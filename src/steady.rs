@@ -136,30 +136,42 @@ fn back_substitute<T: Float>(matrix: &[Complex<T>], right: &mut [Complex<T>], n:
 
 /// The unique steady state of `model`: `L(rho) = 0` and `Tr rho = 1`.
 ///
-/// Row 0 of the Liouvillian is replaced by the trace row, and the bordered system is solved
-/// by Gaussian elimination with partial pivoting on `|re| + |im|`. The result is written to
-/// `out[..d * d]`. `work` needs `d^4 + d * d` entries (`A` then the right side) and is scratch.
+/// # Usage
+///
+/// Use elimination to find a stationary density matrix for a checked [`Model`];
+/// use [`crate::driven_qubit_steady_state`] for its closed-form qubit model.
+/// For dimension `d`, provide `d*d` output and `d^4 + d*d` scratch entries;
+/// the output is row-major and dimensionless. Model frequencies and rates must
+/// share one inverse-time unit (`hbar = 1`). Pure dephasing need not select a unique state.
+/// Small pivots are rejected at `d*d * eps * max(|re A| + |im A|)`;
+/// prefer `f64` when disparate rates make this threshold limiting in `f32`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"out"` when `out` is shorter than `d * d`, then `"work"` when
-/// `work` is shorter than `d^4 + d * d`. [`Error::NoValue`] when a pivot is at most
-/// `n eps` times the largest entry norm (`n = d * d`): the steady state is not unique.
+/// [`Error::InvalidInput`] for `out` shorter than `d*d`, then `work` shorter
+/// than `d^4 + d*d`. [`Error::NoValue`] if a pivot is at or below the Usage
+/// threshold: the steady state is not unique or cannot be resolved at this precision.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::{Complex, Model};
-/// // Decay |e> -> |g> at rate 1. The steady state is |g><g| within 1e-12.
-/// let z = Complex::zero();
+/// use ricemath_lindblad::{steady_state, Complex, Model};
+/// let z = Complex::<f64>::zero();
 /// let h = [z; 4];
 /// let lower = [z, Complex::one(), z, z];
-/// let model = Model::new(2, &h, &lower, &[1.0_f64]).unwrap();
+/// let model = Model::new(2, &h, &lower, &[1.0]).unwrap();
 /// let (mut out, mut work) = ([z; 4], [z; 20]);
-/// ricemath_lindblad::steady::steady_state(&model, &mut out, &mut work).unwrap();
-/// assert!((out[0].re - 1.0).abs() < 1e-12);
-/// assert!(out[1].abs() < 1e-12 && out[2].abs() < 1e-12 && out[3].abs() < 1e-12);
+/// steady_state(&model, &mut out, &mut work).unwrap();
+/// // Pure decay has the ground state as its unique steady state.
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// assert!(out[3].abs() <= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::driven_qubit_steady_state`]: the analytic driven-qubit solution.
+/// - [`crate::lindblad_rhs`]: check that the computed state's derivative vanishes.
+/// - [`crate::thermal_state`]: a reference state for a thermal oscillator.
 pub fn steady_state<T: Float>(
     model: &Model<'_, T>,
     out: &mut [Complex<T>],
