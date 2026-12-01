@@ -64,13 +64,12 @@ use crate::types::MAX_DIM;
 /// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::normalize_ket;
-/// use ricemath_lindblad::Complex;
-/// let mut out = [Complex::zero(); 1];
-/// let norm = normalize_ket(1, &[Complex::real(2.0_f64)], &mut out)?;
-/// assert!((norm - 2.0).abs() < f64::EPSILON);
-/// assert!((out[0].re - 1.0).abs() < f64::EPSILON);
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// use ricemath_lindblad::{Complex, normalize_ket};
+/// let z = Complex::<f64>::zero();
+/// let mut out = [z; 2];
+/// let norm = normalize_ket(2, &[z, Complex::real(2.0)], &mut out).unwrap();
+/// assert_eq!(norm.to_bits(), 2.0_f64.to_bits());
+/// assert_eq!(out[1].re.to_bits(), 1.0_f64.to_bits());
 /// ```
 ///
 /// # See also
@@ -107,15 +106,16 @@ pub fn normalize_ket<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::jump_probabilities;
-/// use ricemath_lindblad::{Complex, Model};
-/// let h = [Complex::zero()];
-/// let jump = [Complex::one()];
-/// let model = Model::new(1, &h, &jump, &[0.5_f64])?;
+/// use ricemath_lindblad::{Complex, Model, jump_probabilities};
+/// let z = Complex::<f64>::zero();
+/// let h = [z; 4];
+/// let lower = [z, Complex::one(), z, z];
+/// let model = Model::new(2, &h, &lower, &[0.5]).unwrap();
 /// let mut rates = [0.0];
-/// let total = jump_probabilities(&model, &[Complex::one()], &mut rates)?;
-/// assert!((total - 0.5).abs() < f64::EPSILON);
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// let total = jump_probabilities(&model, &[z, Complex::one()], &mut rates).unwrap();
+/// // An excited qubit decays at the model rate.
+/// assert_eq!(total.to_bits(), 0.5_f64.to_bits());
+/// assert_eq!(rates[0].to_bits(), total.to_bits());
 /// ```
 ///
 /// # See also
@@ -164,15 +164,16 @@ pub fn jump_probabilities<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::apply_jump;
-/// use ricemath_lindblad::{Complex, Model};
-/// let h = [Complex::zero()];
-/// let jump = [Complex::one()];
-/// let model = Model::new(1, &h, &jump, &[1.0_f64])?;
-/// let mut out = [Complex::zero()];
-/// apply_jump(&model, 0, &[Complex::real(2.0)], &mut out)?;
-/// assert!((out[0].re - 1.0).abs() < f64::EPSILON);
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// use ricemath_lindblad::{Complex, Model, apply_jump};
+/// let z = Complex::<f64>::zero();
+/// let h = [z; 4];
+/// let lower = [z, Complex::one(), z, z];
+/// let model = Model::new(2, &h, &lower, &[0.5]).unwrap();
+/// let mut out = [z; 2];
+/// apply_jump(&model, 0, &[z, Complex::one()], &mut out).unwrap();
+/// // Decay maps the excited ket to the ground ket.
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[1].re.to_bits(), 0.0_f64.to_bits());
 /// ```
 ///
 /// # See also

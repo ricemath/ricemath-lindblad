@@ -87,17 +87,15 @@ use crate::model::Model;
 /// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::evolve_adaptive;
-/// use ricemath_lindblad::{Complex, Model};
+/// use ricemath_lindblad::{Complex, Model, evolve_adaptive};
 /// let z = Complex::<f64>::zero();
-/// let h = [z];
-/// let model = Model::new(1, &h, &[], &[]).unwrap();
-/// let (mut out, mut work) = ([z], [z; 12]);
-/// evolve_adaptive(
-///     &model, &[Complex::one()], 1.0, 1e-6, &mut out, &mut work,
-/// ).unwrap();
-/// // A zero generator preserves this state exactly.
-/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// let h = [z; 4];
+/// let model = Model::new(2, &h, &[], &[]).unwrap();
+/// let excited = [z, z, z, Complex::one()];
+/// let (mut out, mut work) = ([z; 4], [z; 48]);
+/// evolve_adaptive(&model, &excited, 1.0, 1e-6, &mut out, &mut work).unwrap();
+/// // With no Hamiltonian or jumps, the excited state is preserved exactly.
+/// assert_eq!(out[3].re.to_bits(), 1.0_f64.to_bits());
 /// ```
 ///
 /// # See also
