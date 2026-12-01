@@ -29,12 +29,9 @@ assert!((f.re - expected).abs() < 1e-8 && (g.re - expected).abs() < 1e-8);
 Ok::<(), Box<dyn core::error::Error>>(())
 ```
 
-## Choose a method
-
-`evolve_exact` uses the matrix exponential. `evolve_rk4` has a fixed cost. `evolve_adaptive` chooses step sizes from `tol`.
-`propagator` writes `exp(S t)` itself (`d^4` output, `3*d^4` work).
-
 ## Inputs
+
+`evolve_exact` uses the matrix exponential, `evolve_rk4` has a fixed cost, `evolve_adaptive` picks steps from `tol`, and `propagator` writes `exp(S t)` (`d^4` output, `3*d^4` work).
 
 | Name | Unit | Valid range | Outside the range |
 |---|---|---|---|

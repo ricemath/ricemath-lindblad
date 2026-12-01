@@ -18,7 +18,8 @@ let model = Model::new(2, &h, &lower, &rates)?;
 let (mut rho, mut work) = ([z; 4], [z; 20]);
 steady_state(&model, &mut rho, &mut work)?;
 let [ground, .., excited] = rho;
-writeln!(std::io::stdout(), "rho_gg = {}, rho_ee = {}", ground.re, excited.re)?;
+let (pg, pe) = (ground.re, excited.re);
+writeln!(std::io::stdout(), "rho_gg = {pg}, rho_ee = {pe}")?;
 assert!((excited.re - 1.0 / 3.0).abs() < 1e-14);
 assert!((ground.re + excited.re - 1.0).abs() < 1e-14);
 Ok::<(), Box<dyn core::error::Error>>(())
