@@ -47,8 +47,7 @@ use crate::model::Model;
 /// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::lindblad_rhs;
-/// use ricemath_lindblad::{Complex, Model};
+/// use ricemath_lindblad::{Complex, Model, lindblad_rhs};
 /// // Decay |e> -> |g> (basis |g>, |e>) at the rate 2: d rho_ee / dt = -2 rho_ee.
 /// let z = Complex::zero();
 /// let lower = [z, Complex::one(), z, z];
@@ -98,8 +97,7 @@ pub fn lindblad_rhs<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::liouvillian;
-/// use ricemath_lindblad::{Complex, Model};
+/// use ricemath_lindblad::{Complex, Model, liouvillian};
 /// // Pure dephasing of a qubit, L = sigma_z at the rate 1: coherences decay at the rate 2.
 /// let z = Complex::zero();
 /// let sz = [Complex::one(), z, z, Complex::real(-1.0_f64)];
@@ -144,15 +142,13 @@ pub fn liouvillian<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::effective_hamiltonian;
-/// use ricemath_lindblad::{Complex, Model};
+/// use ricemath_lindblad::{Complex, Model, effective_hamiltonian};
 /// let z = Complex::zero();
 /// let lower = [z, Complex::one(), z, z];
 /// let h = [z; 4];
 /// let model = Model::new(2, &h, &lower, &[2.0_f64]).unwrap();
 /// let mut heff = [z; 4];
 /// effective_hamiltonian(&model, &mut heff).unwrap();
-/// // The excited state decays: H_eff[e][e] = -i.
 /// assert_eq!(heff[3].im.to_bits(), (-1.0_f64).to_bits());
 /// ```
 ///

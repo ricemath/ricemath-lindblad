@@ -141,7 +141,6 @@ pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Erro
 /// ```
 /// use ricemath_lindblad::{Complex, hermiticity_defect};
 /// let z = Complex::<f64>::zero();
-/// // A candidate state with mismatched off-diagonal entries.
 /// let candidate = [Complex::real(0.5), Complex::real(0.25), z, Complex::real(0.5)];
 /// let defect = hermiticity_defect(2, &candidate).unwrap();
 /// assert_eq!(defect.to_bits(), 0.25_f64.to_bits());

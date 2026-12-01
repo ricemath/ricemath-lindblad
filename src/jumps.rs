@@ -113,7 +113,6 @@ pub fn normalize_ket<T: Float>(
 /// let model = Model::new(2, &h, &lower, &[0.5]).unwrap();
 /// let mut rates = [0.0];
 /// let total = jump_probabilities(&model, &[z, Complex::one()], &mut rates).unwrap();
-/// // An excited qubit decays at the model rate.
 /// assert_eq!(total.to_bits(), 0.5_f64.to_bits());
 /// assert_eq!(rates[0].to_bits(), total.to_bits());
 /// ```
@@ -171,7 +170,6 @@ pub fn jump_probabilities<T: Float>(
 /// let model = Model::new(2, &h, &lower, &[0.5]).unwrap();
 /// let mut out = [z; 2];
 /// apply_jump(&model, 0, &[z, Complex::one()], &mut out).unwrap();
-/// // Decay maps the excited ket to the ground ket.
 /// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[1].re.to_bits(), 0.0_f64.to_bits());
 /// ```
