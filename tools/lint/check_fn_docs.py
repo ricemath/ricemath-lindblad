@@ -39,7 +39,7 @@ def attached_docs(source: str, code: str, start: int) -> list[str]:
     """Return the preceding triple-slash block, allowing intervening outer attributes."""
     end = start
     while True:
-        while end and code[end - 1].isspace():
+        while end and source[end - 1].isspace():
             end -= 1
         if not end or code[end - 1] != "]":
             break
@@ -52,9 +52,7 @@ def attached_docs(source: str, code: str, start: int) -> list[str]:
             return []
         end -= 1
     # Comments are blank in code; use the original text to recover the doc block.
-    lines = source[:start].splitlines()
-    if end < start and code[end:start].strip():
-        lines = source[:end].splitlines()
+    lines = source[:end].splitlines()
     docs = []
     for line in reversed(lines):
         stripped = line.strip()

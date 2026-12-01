@@ -39,6 +39,8 @@ use crate::model::Model;
 
 /// Writes `exp(S t)` for the model's Liouvillian `S`, in row-major order with `n = d^2`.
 ///
+/// # Usage
+///
 /// Time must be finite; negative time is accepted. `out` needs at least `d^4` entries
 /// and `work` at least `3 d^4`. Only the first `d^4` output entries are written.
 ///
@@ -46,7 +48,7 @@ use crate::model::Model;
 /// Returns [`Error::InvalidInput`] for invalid `t`, `out`, or `work`, checked in that
 /// order. Returns [`Error::NoValue`] if the norm of `S t` or the exponential overflows.
 ///
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_lindblad::{Complex, Model};
 /// let h = [Complex::zero(); 4];
@@ -58,6 +60,9 @@ use crate::model::Model;
 /// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[1].re.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+/// [`evolve_exact`], [`crate::liouvillian`], [`crate::complex_expm`].
 pub fn propagator<T: Float>(
     model: &Model<'_, T>,
     t: T,
@@ -78,6 +83,8 @@ pub fn propagator<T: Float>(
 
 /// Writes `rho(t)` with `vec(rho(t)) = exp(S t) vec(rho0)`, using row-major vectorization.
 ///
+/// # Usage
+///
 /// `rho0` must have exactly `d^2` finite entries; it need not be Hermitian or normalized.
 /// Time must be finite and may be negative. `out` needs at least `d^2` entries and
 /// `work` at least `4 d^4`. Only the first `d^2` output entries are written.
@@ -86,7 +93,7 @@ pub fn propagator<T: Float>(
 /// Returns [`Error::InvalidInput`] for invalid `rho0`, `t`, `out`, or `work`, checked
 /// in that order. Returns [`Error::NoValue`] if the propagator calculation overflows.
 ///
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_lindblad::{Complex, Model};
 /// let h = [Complex::zero()];
@@ -101,6 +108,9 @@ pub fn propagator<T: Float>(
 /// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[0].im.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+/// [`propagator`], [`crate::evolve_rk4`], [`crate::evolve_adaptive`].
 pub fn evolve_exact<T: Float>(
     model: &Model<'_, T>,
     rho0: &[Complex<T>],
