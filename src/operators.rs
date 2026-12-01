@@ -60,7 +60,9 @@ use crate::{Complex, Error, Float, MAX_DIM};
 pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_room("out", out.len(), d * d)?;
-    out.iter_mut().take(d * d).for_each(|z| *z = Complex::zero());
+    out.iter_mut()
+        .take(d * d)
+        .for_each(|z| *z = Complex::zero());
     for n in 1..d {
         set(out, (n - 1) * d + n, Complex::real(T::from_usize(n).sqrt()));
     }
@@ -81,7 +83,9 @@ pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> 
 pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_room("out", out.len(), d * d)?;
-    out.iter_mut().take(d * d).for_each(|z| *z = Complex::zero());
+    out.iter_mut()
+        .take(d * d)
+        .for_each(|z| *z = Complex::zero());
     for n in 1..d {
         set(out, n * d + n - 1, Complex::real(T::from_usize(n).sqrt()));
     }
@@ -102,7 +106,9 @@ pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_room("out", out.len(), d * d)?;
-    out.iter_mut().take(d * d).for_each(|z| *z = Complex::zero());
+    out.iter_mut()
+        .take(d * d)
+        .for_each(|z| *z = Complex::zero());
     for n in 0..d {
         set(out, n * d + n, Complex::real(T::from_usize(n)));
     }
@@ -124,7 +130,9 @@ pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Res
     check_range("d", d, 1, MAX_DIM)?;
     check_nonneg("nbar", nbar)?;
     check_room("out", out.len(), d * d)?;
-    out.iter_mut().take(d * d).for_each(|z| *z = Complex::zero());
+    out.iter_mut()
+        .take(d * d)
+        .for_each(|z| *z = Complex::zero());
     let q = nbar / (T::ONE + nbar);
     let mut w = T::ONE;
     let mut sum = T::ZERO;
@@ -151,7 +159,11 @@ pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Res
 /// assert_eq!(ket[0].re.to_bits(), 1.0_f64.to_bits());
 /// # Ok::<(), ricemath_lindblad::Error>(())
 /// ```
-pub fn coherent_ket<T: Float>(d: usize, alpha: Complex<T>, out: &mut [Complex<T>]) -> Result<(), Error> {
+pub fn coherent_ket<T: Float>(
+    d: usize,
+    alpha: Complex<T>,
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     if !alpha.is_finite() || alpha.abs() > T::from_u32(64) {
         return Err(invalid("alpha", "must be finite with modulus at most 64"));
