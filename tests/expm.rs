@@ -38,7 +38,12 @@ fn c(re: f64, im: f64) -> Complex<f64> {
 }
 
 fn pair() -> [Complex<f64>; 4] {
-    [c(0.25, -0.125), c(0.5, 0.25), c(-0.25, 0.125), c(-0.125, 0.5)]
+    [
+        c(0.25, -0.125),
+        c(0.5, 0.25),
+        c(-0.25, 0.125),
+        c(-0.125, 0.5),
+    ]
 }
 
 fn call<T: Float>(n: usize, a: &[Complex<T>], t: T) -> Vec<Complex<T>> {
@@ -97,7 +102,12 @@ fn exponentials_of_opposite_times_are_inverse() {
     let mats: [&[Complex<f64>]; 3] = [
         &[c(0.5, 0.0)],
         &pair(),
-        &[c(-0.125, 0.25), c(0.0625, 0.0), c(0.0, 0.125), c(0.25, -0.125)],
+        &[
+            c(-0.125, 0.25),
+            c(0.0625, 0.0),
+            c(0.0, 0.125),
+            c(0.25, -0.125),
+        ],
     ];
     let times = [0.5_f64, 1.0, 0.25];
     for (a, t) in mats.into_iter().zip(times) {
@@ -155,12 +165,20 @@ fn imaginary_hermitian_exponential_is_unitary() {
 /// Route P: for `n = 2`, `det exp(A) = exp(Tr A)` within `64 eps` scale.
 #[test]
 fn determinant_of_exponential_is_exponential_of_trace() {
-    let a = [c(0.25, -0.5), c(0.5, 0.25), c(-0.125, 0.0625), c(-0.125, 0.25)];
+    let a = [
+        c(0.25, -0.5),
+        c(0.5, 0.25),
+        c(-0.125, 0.0625),
+        c(-0.125, 0.25),
+    ];
     let e = call(2, &a, 1.0);
     let det = e[0] * e[3] - e[1] * e[2];
     let tr = a[0] + a[3];
     let mag = <f64 as Float>::exp(tr.re);
-    let etr = c(mag * <f64 as Float>::cos(tr.im), mag * <f64 as Float>::sin(tr.im));
+    let etr = c(
+        mag * <f64 as Float>::cos(tr.im),
+        mag * <f64 as Float>::sin(tr.im),
+    );
     assert!(common::close(det.re, etr.re, 64.0));
     assert!(common::close(det.im, etr.im, 64.0));
 }
@@ -185,7 +203,12 @@ fn short_slice_names_the_argument() {
 
 fn as_f32(a: &[Complex<f64>]) -> Vec<Complex<f32>> {
     a.iter()
-        .map(|z| Complex::new(<f32 as Float>::from_f64(z.re), <f32 as Float>::from_f64(z.im)))
+        .map(|z| {
+            Complex::new(
+                <f32 as Float>::from_f64(z.re),
+                <f32 as Float>::from_f64(z.im),
+            )
+        })
         .collect()
 }
 
