@@ -1,12 +1,5 @@
-# Worker notes: demand-93d2ae7cdf8e45f8b100e15a2ccdb31c
+# LINDBLAD-MATRIX-EXPONENTIAL
 
-- 2026-12-01T09:04:48Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T09:05:48Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-93d2ae7cdf8e45f8b100e15a2ccdb31c.md.
-- 2026-12-01T09:06:48Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-93d2ae7cdf8e45f8b100e15a2ccdb31c.md.
-- 2026-12-01T09:07:48Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-93d2ae7cdf8e45f8b100e15a2ccdb31c.md.
-- 2026-12-01T09:08:48Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-93d2ae7cdf8e45f8b100e15a2ccdb31c.md.
-- 2026-12-01T09:09:48Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-93d2ae7cdf8e45f8b100e15a2ccdb31c.md.
-- 2026-12-01T09:10:48Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: docs/worker-notes/demand-93d2ae7cdf8e45f8b100e15a2ccdb31c.md.
-- 2026-12-01T09:11:48Z launcher: no commit for 60 s; 510 s elapsed. Files changed so far: docs/worker-notes/demand-93d2ae7cdf8e45f8b100e15a2ccdb31c.md.
-- 2026-12-01T09:12:48Z launcher: no commit for 60 s; 570 s elapsed. Files changed so far: docs/worker-notes/demand-93d2ae7cdf8e45f8b100e15a2ccdb31c.md.
-- 2026-12-01T09:13:48Z launcher: no commit for 60 s; 630 s elapsed. Files changed so far: docs/worker-notes/demand-93d2ae7cdf8e45f8b100e15a2ccdb31c.md.
+Implement `complex_expm` and `expm_into` in `src/expm.rs` by the module doc: scale `t A` until the 1-norm is at most 1/2, Taylor degree 16 (f64) or 8 (f32), then square. Prove it with `tests/expm.rs` (fixture replay plus route P) and set `spec/expm.yaml` to `implemented`. No other files. Tolerances were measured for that operation order, so the products stay `k` ascending and the norm is `|re| + |im|`.
+
+- Read AGENTS.md, PLAN.md, the expm stub, the spec, the generator tests and the float mirror of `expm`.
