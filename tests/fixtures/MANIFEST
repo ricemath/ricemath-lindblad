@@ -1,0 +1,6 @@
+# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source file). Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.
+4cc4d3b0bcbd5840b47446e672f67e061c6652c0f31519d4ab750f1459a717ca  381  tests/fixtures/values.tsv
+cfb469c9410232da3713f37eefb768a7bc6ae75635ebd12a5b8b5cc7ad8ab9d7  381  tests/fixtures/values_f32.tsv
+8c0556bb7debdcef9bea501ec46ac606a0a344cb95397eed4cd71dc645b8ec81  0  tools/oracle/formulas.py
+432e4792d41e9b69fadeb70f0d147aad4633d8a283a3feadb278e2da00e7145e  0  tools/oracle/mirror.py
+e6786ae9a2636ffa7d4427f996ac214fb2a33f4a1405a241426b22f585884fc2  0  tools/oracle/gen_fixtures.py

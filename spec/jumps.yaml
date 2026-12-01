@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: jumps
+module: jumps
+status: planned
+row: QUANTUM-JUMP-PRIMITIVES
+functions: [normalize_ket, jump_probabilities, apply_jump]
+signatures: |
+  pub fn normalize_ket<T: Float>(d: usize, psi: &[Complex<T>], out: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn jump_probabilities<T: Float>(model: &Model<'_, T>, psi: &[Complex<T>], out: &mut [T]) -> Result<T, Error>
+  pub fn apply_jump<T: Float>(model: &Model<'_, T>, which: usize, psi: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+summary: "the normalization of a ket, the jump rates gamma_k |L_k psi|^2 and the normalized state after a jump"
+fixture: values.tsv normalize_ket
+formula: "psi / |psi|; p_k = gamma_k |L_k psi|^2, total = sum_k p_k; L_k psi / |L_k psi|"
+range_note: "d in 1..=MAX_DIM (else InvalidInput d); model as Model::new; which < m (else InvalidInput which); psi with d finite entries (else InvalidInput psi); out long enough (else InvalidInput out); NoValue for a zero vector"
+citations:
+  - source: "Dalibard, J., Castin, Y. and Molmer, K., Wave-function approach to dissipative processes in quantum optics (1992) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Plenio, M. B. and Knight, P. L., The quantum-jump approach to dissipative dynamics in quantum optics (1998) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: <psi|L^dagger L|psi> for the rates and the norms), values.tsv and its _f32 twin; the error rows"
+    test: tests/jumps.rs
+  - route: X
+    what: "numpy 2.5.5 (BSD-3-Clause) norm and matmul in float64; check as in the fixture header"
+    test: tests/jumps.rs
+  - route: P
+    what: "the result of normalize_ket has norm 1 and is a positive multiple of psi; the total rate is <psi|sum gamma L^dagger L|psi>; apply_jump of an eigenvector is that eigenvector; tiny and huge kets in f32; f32 agrees with f64"
+    test: tests/jumps.rs
+types: [f32, f64]

@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: rk4
+module: rk4
+status: planned
+row: FIXED-STEP-RK4-EVOLUTION
+functions: [evolve_rk4]
+signatures: |
+  pub fn evolve_rk4<T: Float>(model: &Model<'_, T>, rho0: &[Complex<T>], t: T, steps: usize, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
+summary: "the classical Runge-Kutta 4 approximation of rho(t) after a given number of equal steps"
+fixture: values.tsv evolve_rk4
+formula: "y_{n+1} = y_n + (h/6)(k1 + 2 k2 + 2 k3 + k4), k1 = L(y), k2 = L(y + h k1/2), k3 = L(y + h k2/2), k4 = L(y + h k3), h = t / steps"
+range_note: "model as Model::new; rho0 with d*d finite entries (else InvalidInput rho0); t finite (else InvalidInput t); steps in 1..=1048576 (else InvalidInput steps); out, work long enough"
+citations:
+  - source: "Butcher, J. C., Numerical Methods for Ordinary Differential Equations (book) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (book) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "the same RK4 steps in mpmath at 60 digits with the commutator form (route S: the RK4 steps on vec(rho) with the Liouvillian matrix), values.tsv and its _f32 twin; the error rows"
+    test: tests/rk4.rs
+  - route: X
+    what: "scipy 1.18.1 linalg.expm of the Liouvillian (the exact rho(t), BSD-3-Clause), float64: a coarse check, kept only where the RK4 error is below 1e-6 scale"
+    test: tests/rk4.rs
+  - route: P
+    what: "the trace is kept to rounding; the error against the exact rho(t) (evolve with many steps) falls by about 16 when the steps double; steps = 1 is one RK4 step; f32 agrees with f64"
+    test: tests/rk4.rs
+types: [f32, f64]

@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: trajectory
+module: trajectory
+status: planned
+row: QUANTUM-JUMP-TRAJECTORY
+functions: [no_jump_evolve, jump_trajectory]
+signatures: |
+  pub fn no_jump_evolve<T: Float>(model: &Model<'_, T>, psi: &[Complex<T>], t: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn jump_trajectory<T: Float>(model: &Model<'_, T>, psi0: &[Complex<T>], t: T, uniforms: &[T], out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<usize, Error>
+summary: "the evolution without a jump by exp(-i H_eff t) and a whole quantum jump trajectory from caller-supplied uniform numbers"
+fixture: values.tsv no_jump_evolve
+formula: "phi(t) = exp(-i H_eff t) psi; the waiting time s solves |phi(s)|^2 = r; the jump k is the first with p_0 + ... + p_k > r2 sum p"
+range_note: "model as Model::new; psi, psi0 with d finite entries (else InvalidInput psi or psi0); t finite and >= 0 (else InvalidInput t); each uniform finite in (0, 1) (else InvalidInput uniforms); out, work long enough; NoValue for psi0 = 0, when the uniforms run out, after 4096 jumps"
+citations:
+  - source: "Dalibard, J., Castin, Y. and Molmer, K., Wave-function approach to dissipative processes in quantum optics (1992) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Dum, R., Zoller, P. and Ritsch, H., Monte Carlo simulation of the atomic master equation for spontaneous emission (1992) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath expm (Taylor) at 60 digits; for jump_trajectory the stated decisions with the waiting times by 220 bisections (route S: mpmath expm (Pade) and the Illinois root finder); each decision of a fixture row is at least 1e-4 from its edge; values.tsv and its _f32 twin; the error rows"
+    test: tests/trajectory.rs
+  - route: X
+    what: "scipy 1.18.1 linalg.expm and optimize.brentq (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/trajectory.rs
+  - route: P
+    what: "|phi(t)|^2 falls with t and is exp(-gamma t) for a decaying excited qubit; the ket of jump_trajectory has norm 1; with no jump operator no jump happens; the average of |psi><psi| over many uniform sets approaches evolve_exact (a statistical check with a stated bound); f32 agrees with f64"
+    test: tests/trajectory.rs
+types: [f32, f64]
