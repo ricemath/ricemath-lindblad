@@ -175,12 +175,22 @@ fn errors_and_empty_model() {
         apply_jump(&m, 1, &[], &mut []),
         Err(Error::InvalidInput { name: "which", .. })
     ));
+    apply_jump(&m, 0, &[z, Complex::one()], &mut out).unwrap();
+    assert!(common::close(out[0].re, 1.0, 0.0));
+}
+
+#[test]
+fn argument_order_and_empty_model() {
+    let z = Complex::<f64>::zero();
+    let h = [z; 4];
+    let jumps = [z; 4];
+    let m = Model::new(2, &h, &jumps, &[1.0]).unwrap();
     assert!(matches!(
-        normalize_ket(0, &[], &mut []),
+        normalize_ket::<f64>(0, &[], &mut []),
         Err(Error::InvalidInput { name: "d", .. })
     ));
     assert!(matches!(
-        normalize_ket(2, &[], &mut []),
+        normalize_ket::<f64>(2, &[], &mut []),
         Err(Error::InvalidInput { name: "psi", .. })
     ));
     assert!(matches!(
