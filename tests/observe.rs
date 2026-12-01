@@ -29,9 +29,13 @@ fn replay_all<T: Float>() {
 }
 
 #[test]
-fn replay_f64() { replay_all::<f64>(); }
+fn replay_f64() {
+    replay_all::<f64>();
+}
 #[test]
-fn replay_f32() { replay_all::<f32>(); }
+fn replay_f32() {
+    replay_all::<f32>();
+}
 
 fn c<T: Float>(re: f64, im: f64) -> Complex<T> {
     Complex::new(T::from_f64(re), T::from_f64(im))
@@ -61,23 +65,40 @@ fn properties<T: Float>() {
     // Equal amplitudes with nontrivial phases form a normalized pure state.
     for d in 1..=MAX_DIM {
         let n = T::from_usize(d);
-        let psi: Vec<_> = (0..d).map(|i| {
-            let angle = T::from_usize(i);
-            Complex::new(angle.cos(), angle.sin()).div_real(n.sqrt())
-        }).collect();
+        let psi: Vec<_> = (0..d)
+            .map(|i| {
+                let angle = T::from_usize(i);
+                Complex::new(angle.cos(), angle.sin()).div_real(n.sqrt())
+            })
+            .collect();
         let rho: Vec<_> = (0..d * d).map(|k| psi[k / d] * psi[k % d].conj()).collect();
-        assert!(common::close(purity_of(d, &rho).unwrap(), T::ONE, 8.0 * n.to_f64()));
+        assert!(common::close(
+            purity_of(d, &rho).unwrap(),
+            T::ONE,
+            8.0 * n.to_f64()
+        ));
         let mut mixed = vec![z; d * d];
-        for i in 0..d { mixed[i * d + i] = Complex::real(T::ONE / n); }
-        assert!(common::close(purity_of(d, &mixed).unwrap(), T::ONE / n, 4.0));
+        for i in 0..d {
+            mixed[i * d + i] = Complex::real(T::ONE / n);
+        }
+        assert!(common::close(
+            purity_of(d, &mixed).unwrap(),
+            T::ONE / n,
+            4.0
+        ));
     }
     let a = [c(0.3, 0.2), c(-0.7, 0.1), c(0.5, -0.4), c(0.8, 0.6)];
     let b = [c(0.1, -0.6), c(0.9, 0.2), c(-0.3, 0.8), c(0.4, -0.1)];
     let alpha = c::<T>(0.7, -0.2);
     let beta = c::<T>(-0.4, 0.3);
-    let combined: Vec<_> = a.iter().zip(b).map(|(x, y)| alpha * *x + beta * y).collect();
+    let combined: Vec<_> = a
+        .iter()
+        .zip(b)
+        .map(|(x, y)| alpha * *x + beta * y)
+        .collect();
     for rho in states {
-        let want = alpha * expectation(2, &a, &rho).unwrap() + beta * expectation(2, &b, &rho).unwrap();
+        let want =
+            alpha * expectation(2, &a, &rho).unwrap() + beta * expectation(2, &b, &rho).unwrap();
         let got = expectation(2, &combined, &rho).unwrap();
         assert!(common::close(got.re, want.re, 16.0));
         assert!(common::close(got.im, want.im, 16.0));
@@ -93,9 +114,13 @@ fn properties<T: Float>() {
 }
 
 #[test]
-fn properties_f64() { properties::<f64>(); }
+fn properties_f64() {
+    properties::<f64>();
+}
 #[test]
-fn properties_f32() { properties::<f32>(); }
+fn properties_f32() {
+    properties::<f32>();
+}
 
 #[test]
 fn f32_agrees_with_f64() {
@@ -108,14 +133,22 @@ fn f32_agrees_with_f64() {
     let e32 = expectation(2, &a32, &b32).unwrap();
     let t = trace_of(2, &b).unwrap();
     let t32 = trace_of(2, &b32).unwrap();
-    for (x, y) in [(e32.re, e.re), (e32.im, e.im), (t32.re, t.re), (t32.im, t.im),
-        (hermiticity_defect(2, &b32).unwrap(), hermiticity_defect(2, &b).unwrap()),
-        (purity_of(2, &b32).unwrap(), purity_of(2, &b).unwrap())] {
+    for (x, y) in [
+        (e32.re, e.re),
+        (e32.im, e.im),
+        (t32.re, t.re),
+        (t32.im, t.im),
+        (
+            hermiticity_defect(2, &b32).unwrap(),
+            hermiticity_defect(2, &b).unwrap(),
+        ),
+        (purity_of(2, &b32).unwrap(), purity_of(2, &b).unwrap()),
+    ] {
         assert!(common::close(x, <f32 as Float>::from_f64(y), 64.0));
     }
 }
 
-fn invalid<R: core::fmt::Debug>(result: Result<R, Error>, want: &str) {
+fn invalid<R: Copy>(result: Result<R, Error>, want: &str) {
     assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == want));
 }
 
@@ -123,12 +156,17 @@ fn invalid<R: core::fmt::Debug>(result: Result<R, Error>, want: &str) {
 fn checks_in_argument_order() {
     let good = [c::<f64>(1.0, 0.0)];
     for d in [0, MAX_DIM + 1, usize::MAX] {
-        invalid(expectation(d, &[], &[]), "d");
+        invalid(expectation::<f64>(d, &[], &[]), "d");
         invalid(trace_of::<f64>(d, &[]), "d");
         invalid(hermiticity_defect::<f64>(d, &[]), "d");
         invalid(purity_of::<f64>(d, &[]), "d");
     }
-    for bad in [vec![], vec![good[0]; 2], vec![c(f64::NAN, 0.0)], vec![c(0.0, f64::INFINITY)]] {
+    for bad in [
+        vec![],
+        vec![good[0]; 2],
+        vec![c(f64::NAN, 0.0)],
+        vec![c(0.0, f64::INFINITY)],
+    ] {
         invalid(expectation(1, &bad, &bad), "op");
         invalid(expectation(1, &good, &bad), "rho");
         invalid(trace_of(1, &bad), "a");
