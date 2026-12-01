@@ -5,3 +5,4 @@ Implement `complex_expm` and `expm_into` in `src/expm.rs` by the module doc: sca
 - Read AGENTS.md, PLAN.md, the expm stub, the spec, the generator tests and the float mirror of `expm`.
 - Wrote `tests/expm.rs` (replay 22/6/16 and route P) and `src/expm.rs` (scaling and squaring, Taylor 16/8). Next: `cargo test --offline --test expm`.
 - `cargo test --offline --test expm` passed (11 tests, replay f64 and f32 included). Next: clippy, then the gate.
+- 2026-12-01T09:17:49Z launcher: no commit for 60 s; 870 s elapsed. Files changed so far: docs/worker-notes/demand-93d2ae7cdf8e45f8b100e15a2ccdb31c.md, spec/expm.yaml, src/expm.rs, tests/expm.rs.
