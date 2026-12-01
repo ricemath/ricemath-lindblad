@@ -66,6 +66,6 @@ A Taylor polynomial (degree 16 in `f64`, degree 8 in `f32`) is evaluated, then s
 
 ## Related
 
-- [Evolve a density matrix](evolve-density-matrix.md)
 - [Build a Liouvillian](build-lindblad-generator.md)
+- Functions: `propagator`, `evolve_exact`
 - Method, input rules and citations: [spec/expm.yaml](../../spec/expm.yaml)

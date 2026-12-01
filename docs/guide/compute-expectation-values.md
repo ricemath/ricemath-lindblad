@@ -67,6 +67,6 @@ These are fixture results, not a uniform physical accuracy guarantee.
 
 ## Related
 
-- [Evolve a density matrix](evolve-density-matrix.md)
+- [Build a Lindblad generator](build-lindblad-generator.md)
 - [Build oscillator states](build-oscillator-states.md)
 - Method, input rules and citations: [spec/observe.yaml](../../spec/observe.yaml)

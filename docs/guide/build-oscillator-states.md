@@ -20,8 +20,7 @@ let mut rho = [z; 16];
 thermal_state(4, 0.5, &mut rho)?;
 let mut ket = [z; 4];
 coherent_ket(4, Complex::new(0.5, 0.0), &mut ket)?;
-let [p0, ..] = rho;
-let [c0, c1, ..] = ket;
+let ([p0, ..], [c0, c1, ..]) = (rho, ket);
 let norm: f64 = ket.iter().map(|c| c.norm_sqr()).sum();
 writeln!(std::io::stdout(), "thermal p0 = {}", p0.re)?;
 let ratio = c1.re / c0.re;
@@ -49,7 +48,7 @@ Each function returns `Result<(), Error>`. `Error::InvalidInput { name, reason }
 
 ## Accuracy
 
-From [the validation report](../validation-report.json). A row bound is `error <= k * epsilon * scale`; the worst error is in units of `epsilon * scale`.
+From [the validation report](../validation-report.json). A row bound is `error <= k * epsilon * scale`; the worst error is in units of `epsilon * scale`. These are fixture results. They do not measure the error of truncating the infinite Fock basis.
 
 | Function | Rows per type (error rows) | `k` | Worst `f32` | Worst `f64` |
 |---|---|---|---|---|
@@ -59,15 +58,12 @@ From [the validation report](../validation-report.json). A row bound is `error <
 | `thermal_state` | 26 (3) | 32 | 0.600 | 0.500 |
 | `coherent_ket` | 22 (3) | 32 | 1.365 | 0.875 |
 
-These are fixture results. They do not measure the error of truncating the infinite Fock basis.
-
 ## Pitfalls
 
 - `nbar` is an occupation, not a temperature. Convert a temperature to `nbar` yourself.
 - Thermal and coherent states are renormalized over the `d` kept levels, so the mean photon (or phonon) number can differ from `nbar` or `abs(alpha)^2`.
 - The commutator `[a, a†]` is not the identity at the highest level.
 - `coherent_ket` returns a ket of length `d`, not a density matrix. Form `rho[i*d + j] = c_i conj(c_j)` yourself.
-- With `d = 1` the three operators are zero.
 - `f32` supports amplitudes up to 64 through scaled normalization; use `f64` for smaller rounding error.
 
 ## Related

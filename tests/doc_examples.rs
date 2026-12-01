@@ -167,9 +167,7 @@ fn guide_build_lindblad_generator_block_1() -> Result<(), Box<dyn core::error::E
     lindblad_rhs(&model, &excited, &mut drho, &mut [z; 8])?;
     liouvillian(&model, &mut s, &mut [z; 4])?;
     effective_hamiltonian(&model, &mut heff)?;
-    let [gg, _, _, ee] = drho;
-    let [.., s_last] = s;
-    let [.., h_ee] = heff;
+    let ([gg, _, _, ee], [.., s_last], [.., h_ee]) = (drho, s, heff);
     let (dg, de, s15, he) = (gg.re, ee.re, s_last.re, h_ee.im);
     writeln!(std::io::stdout(), "d rho/dt: gg {dg}, ee {de}")?;
     writeln!(std::io::stdout(), "S[15] {s15}, Im H_eff {he}")?;
@@ -193,8 +191,7 @@ fn guide_build_oscillator_states_block_1() -> Result<(), Box<dyn core::error::Er
     thermal_state(4, 0.5, &mut rho)?;
     let mut ket = [z; 4];
     coherent_ket(4, Complex::new(0.5, 0.0), &mut ket)?;
-    let [p0, ..] = rho;
-    let [c0, c1, ..] = ket;
+    let ([p0, ..], [c0, c1, ..]) = (rho, ket);
     let norm: f64 = ket.iter().map(|c| c.norm_sqr()).sum();
     writeln!(std::io::stdout(), "thermal p0 = {}", p0.re)?;
     let ratio = c1.re / c0.re;

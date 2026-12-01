@@ -20,9 +20,7 @@ let (mut drho, mut s, mut heff) = ([z; 4], [z; 16], [z; 4]);
 lindblad_rhs(&model, &excited, &mut drho, &mut [z; 8])?;
 liouvillian(&model, &mut s, &mut [z; 4])?;
 effective_hamiltonian(&model, &mut heff)?;
-let [gg, _, _, ee] = drho;
-let [.., s_last] = s;
-let [.., h_ee] = heff;
+let ([gg, _, _, ee], [.., s_last], [.., h_ee]) = (drho, s, heff);
 let (dg, de, s15, he) = (gg.re, ee.re, s_last.re, h_ee.im);
 writeln!(std::io::stdout(), "d rho/dt: gg {dg}, ee {de}")?;
 writeln!(std::io::stdout(), "S[15] {s15}, Im H_eff {he}")?;
@@ -51,15 +49,13 @@ All three return `Result<(), Error>`. `Error::InvalidInput { name, reason }` nam
 
 ## Accuracy
 
-From [the validation report](../validation-report.json). A row bound is `error <= k * epsilon * scale`; the worst error is in units of `epsilon * scale`.
+From [the validation report](../validation-report.json). A row bound is `error <= k * epsilon * scale`; the worst error is in units of `epsilon * scale`. These are fixture results, not a uniform physical accuracy guarantee.
 
 | Function | Rows per type (error rows) | `k` | Worst `f32` | Worst `f64` |
 |---|---|---|---|---|
 | `lindblad_rhs` | 23 (8) | 32 | 0.318 | 0.144 |
 | `liouvillian` | 16 (6) | 32 | 0.343 | 0.128 |
 | `effective_hamiltonian` | 18 (6) | 32 | 0.116 | 0.201 |
-
-These are fixture results, not a uniform physical accuracy guarantee.
 
 ## Pitfalls
 
@@ -71,7 +67,7 @@ These are fixture results, not a uniform physical accuracy guarantee.
 
 ## Related
 
-- [Evolve a density matrix](evolve-density-matrix.md)
-- [Solve a steady state](solve-lindblad-steady-state.md)
 - [Build ladder operators and oscillator states](build-oscillator-states.md)
+- [Compute expectation values and purity](compute-expectation-values.md)
+- Functions: `propagator`, `evolve_exact`, `steady_state`
 - Method, input rules and citations: [spec/generator.yaml](../../spec/generator.yaml)
