@@ -5,7 +5,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-FUNCTION = re.compile(r"\bpub\s+(?:(?:const|async|unsafe)\s+)*fn\s+(\w+)")
+FUNCTION = re.compile(r"\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+((?:r#)?\w+)")
 NON_CODE = re.compile(
     r'//[^\n]*|/\*|(?:br|r)(?P<hashes>\#*)"[\s\S]*?"(?P=hashes)'
     r'|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\\n])\'',
@@ -84,7 +84,16 @@ def check_source(source: str) -> list[tuple[int, str, list[str]]]:
     faults = []
     for match in FUNCTION.finditer(code):
         required = ["Usage", "Examples", "See also"]
-        start = code.find("(", match.end())
+        start, angles = match.end(), 0
+        while start < len(code):
+            char = code[start]
+            if char == "(" and not angles:
+                break
+            if char == "<":
+                angles += 1
+            elif char == ">" and code[start - 1] != "-":
+                angles -= 1
+            start += 1
         end, depth = start + 1, 1
         while depth and end < len(code):
             depth += {"(": 1, ")": -1}.get(code[end], 0)

@@ -28,6 +28,10 @@ assert check(docs + 'fn other() {}\npub fn bare() {}')[0][2] == ['Usage', 'Examp
 assert check('/// ```rust\n' + docs + '/// ```\npub fn bare() {}')[0][2] == ['Usage', 'Examples', 'See also']
 assert check(docs + '#[cfg_attr(\n feature = "std", inline\n)]\npub async fn good() {}') == []
 assert check(docs + 'pub\nfn good() {}') == []
+assert check(docs + 'pub unsafe extern "C" fn good() {}') == []
+assert check(docs + 'pub fn r#type() {}') == []
+assert check(docs + 'pub fn callback<F: Fn() -> Result<(), Error>>(f: F) {}') == []
+assert check(docs + 'pub fn callback<F: Fn()>(f: F) -> Result<(), Error> {}')[0][2] == ['Errors']
 "##;
     let result = Command::new("python3")
         .args(["-I", "-c", program])
