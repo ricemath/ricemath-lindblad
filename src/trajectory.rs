@@ -1,10 +1,7 @@
 //! Quantum jump (Monte Carlo wave function) trajectories: the evolution without a jump and a
 //! whole trajectory driven by caller-supplied uniform random numbers.
 //!
-//! Status: planned. Row `QUANTUM-JUMP-TRAJECTORY` writes this module and its test file
-//! `tests/trajectory.rs`, and sets `status: implemented` in `spec/trajectory.yaml`. Nothing
-//! else is in this file yet. The row needs `crate::expm::expm_into` (row `MATRIX-EXPONENTIAL`)
-//! and `crate::jumps::normalize_into` (row `QUANTUM-JUMP-PRIMITIVES`).
+//! Status: implemented.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -50,3 +47,156 @@
 //!
 //! The fixture rows keep every decision (`q > r`, the choice of `k`) at least `1e-4` away from
 //! its edge, so the rounding of `f32` does not change a decision.
+
+use crate::complex::Complex;
+use crate::error::{Error, check_nonneg, check_room, check_values, invalid};
+use crate::float::Float;
+use crate::matrix::{get, set};
+use crate::model::Model;
+use crate::types::MAX_DIM;
+
+/// Writes `phi = exp(-i H_eff t) psi`, returning `sum |phi_i|^2`.
+/// Requires exactly `d` finite ket entries, finite `t >= 0`, at least `d`
+/// output entries and `4 d^2` work entries. The ket need not be normalized.
+///
+/// # Errors
+/// Returns `InvalidInput` for the first invalid argument (`psi`, `t`, `out`,
+/// `work`), or `NoValue` if the exponential overflows.
+///
+/// # Example
+/// ```
+/// use ricemath_lindblad::{Complex, Model};
+/// let model = Model::new(1, &[Complex::zero()], &[], &[])?;
+/// let mut out = [Complex::zero()];
+/// let mut work = [Complex::zero(); 4];
+/// let q = ricemath_lindblad::trajectory::no_jump_evolve(
+///     &model, &[Complex::one()], 1.0_f64, &mut out, &mut work)?;
+/// assert!((q - 1.0).abs() <= f64::EPSILON);
+/// # Ok::<(), ricemath_lindblad::Error>(())
+/// ```
+pub fn no_jump_evolve<T: Float>(
+    model: &Model<'_, T>, psi: &[Complex<T>], t: T,
+    out: &mut [Complex<T>], work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    let d = model.dim();
+    check_values("psi", psi, d)?;
+    check_nonneg("t", t)?;
+    check_room("out", out.len(), d)?;
+    check_room("work", work.len(), 4 * d * d)?;
+    generator(model, work);
+    evolve(d, psi, t, out, work)
+}
+
+/// Writes a normalized quantum jump trajectory and returns its jump count.
+/// Waiting times solve `|exp(-i H_eff s) x|^2 = r`; jump weights are
+/// `gamma_k |L_k y|^2`. Requires exactly `d` finite entries in `psi0`, finite
+/// `t >= 0`, all uniforms finite in `(0, 1)`, `d` output and `5 d^2` work entries.
+/// Each waiting decision consumes one uniform and each jump another.
+///
+/// # Errors
+/// Returns `InvalidInput` for the first invalid argument (`psi0`, `t`,
+/// `uniforms`, `out`, `work`), or `NoValue` for a zero ket, exhausted uniforms,
+/// 4096 jumps, or a failed exponential.
+///
+/// # Example
+/// ```
+/// use ricemath_lindblad::{Complex, Model};
+/// let model = Model::new(1, &[Complex::zero()], &[], &[])?;
+/// let mut out = [Complex::zero()];
+/// let mut work = [Complex::zero(); 5];
+/// let n = ricemath_lindblad::trajectory::jump_trajectory(
+///     &model, &[Complex::one()], 1.0_f64, &[0.5], &mut out, &mut work)?;
+/// assert_eq!(n, 0);
+/// assert!((out[0].re - 1.0).abs() <= f64::EPSILON);
+/// # Ok::<(), ricemath_lindblad::Error>(())
+/// ```
+pub fn jump_trajectory<T: Float>(
+    model: &Model<'_, T>, psi0: &[Complex<T>], t: T, uniforms: &[T],
+    out: &mut [Complex<T>], work: &mut [Complex<T>],
+) -> Result<usize, Error> {
+    let d = model.dim();
+    check_values("psi0", psi0, d)?;
+    check_nonneg("t", t)?;
+    if uniforms.iter().any(|u| !u.is_finite() || *u <= T::ZERO || *u >= T::ONE) {
+        return Err(invalid("uniforms", "must be finite and strictly between 0 and 1"));
+    }
+    check_room("out", out.len(), d)?;
+    check_room("work", work.len(), 5 * d * d)?;
+    let (core, phi) = work.split_at_mut(4 * d * d);
+    generator(model, core);
+    normalize(d, psi0, out)?;
+    let mut numbers = uniforms.iter().copied();
+    let mut tau = T::ZERO;
+    let mut jumps = 0;
+    loop {
+        let r = next_uniform(&mut numbers)?;
+        let rem = t - tau;
+        if evolve(d, out, rem, phi, core)? > r {
+            normalize(d, phi, out)?;
+            return Ok(jumps);
+        }
+        let hi = waiting_time(d, out, rem, r, phi, core)?;
+        normalize(d, phi, out)?;
+        tau = tau + hi;
+        let mut v = [Complex::zero(); MAX_DIM];
+        let total = (0..model.jump_count()).fold(T::ZERO, |s, k| {
+            s + jump_weight(model, k, out, &mut v)
+        });
+        let target = next_uniform(&mut numbers)? * total;
+        let mut partial = T::ZERO;
+        let mut chosen = None;
+        for k in 0..model.jump_count() {
+            let p = jump_weight(model, k, out, &mut v);
+            if p > T::ZERO { chosen = Some(k); }
+            partial = partial + p;
+            if partial > target { chosen = Some(k); break; }
+        }
+        let k = chosen.ok_or(Error::NoValue { reason: "zero jump weights" })?;
+        multiply(d, model.jump(k), out, &mut v);
+        normalize(d, &v, out)?;
+        jumps += 1;
+        if jumps == 4096 { return Err(Error::NoValue { reason: "jump limit" }); }
+    }
+}
+
+fn generator<T: Float>(model: &Model<'_, T>, work: &mut [Complex<T>]) {
+    let (g, _) = work.split_at_mut(model.dim() * model.dim());
+    crate::generator::heff_into(model, g);
+    for z in g { *z = z.mul_neg_i(); }
+}
+fn multiply<T: Float>(d: usize, a: &[Complex<T>], x: &[Complex<T>], out: &mut [Complex<T>]) {
+    for i in 0..d {
+        let mut sum = Complex::zero();
+        for j in 0..d { sum = sum + get(a, i * d + j) * get(x, j); }
+        set(out, i, sum);
+    }
+}
+fn evolve<T: Float>(d: usize, x: &[Complex<T>], t: T, phi: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error> {
+    let (g, rest) = work.split_at_mut(d * d);
+    let (e, scratch) = rest.split_at_mut(d * d);
+    crate::expm::expm_into(d, g, t, e, scratch)?;
+    multiply(d, e, x, phi);
+    Ok((0..d).fold(T::ZERO, |s, i| s + get(phi, i).norm_sqr()))
+}
+fn normalize<T: Float>(d: usize, psi: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error> {
+    crate::jumps::normalize_into(d, psi, out).ok_or(Error::NoValue { reason: "zero ket" })?;
+    Ok(())
+}
+fn next_uniform<T: Float>(numbers: &mut impl Iterator<Item = T>) -> Result<T, Error> {
+    numbers.next().ok_or(Error::NoValue { reason: "uniforms exhausted" })
+}
+fn waiting_time<T: Float>(d: usize, x: &[Complex<T>], rem: T, r: T, phi: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error> {
+    let mut lo = T::ZERO;
+    let mut hi = rem;
+    for _ in 0..200 {
+        if hi - lo <= T::from_u32(4) * T::EPSILON * rem { break; }
+        let mid = lo + (hi - lo) / T::TWO;
+        if evolve(d, x, mid, phi, work)? > r { lo = mid; } else { hi = mid; }
+    }
+    evolve(d, x, hi, phi, work)?;
+    Ok(hi)
+}
+fn jump_weight<T: Float>(model: &Model<'_, T>, k: usize, x: &[Complex<T>], v: &mut [Complex<T>]) -> T {
+    multiply(model.dim(), model.jump(k), x, v);
+    (0..model.dim()).fold(T::ZERO, |s, i| s + get(v, i).norm_sqr()) * model.rate(k)
+}
