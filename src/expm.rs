@@ -1,9 +1,7 @@
 //! The exponential `exp(t A)` of a general complex `n x n` matrix (scaling and squaring with a
 //! Taylor polynomial).
 //!
-//! Status: planned. Row `MATRIX-EXPONENTIAL` writes this module and its test file
-//! `tests/expm.rs`, and sets `status: implemented` in `spec/expm.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -42,3 +40,203 @@
 //! fixtures: large norms (many squarings), a non-normal matrix with large cancellation (a
 //! stiff decaying Liouvillian at a long time), `t = 0`, a negative `t`, the zero matrix and a
 //! nilpotent matrix.
+
+use crate::complex::Complex;
+use crate::error::{Error, check_finite, check_range, check_room, check_values};
+use crate::float::Float;
+use crate::matrix::{get, set};
+use crate::types::MAX_SUPER;
+
+/// The exponential `exp(t A)` of a general complex `n x n` matrix, in `out[..n * n]`.
+///
+/// `exp(t A) = sum_k (t A)^k / k! = (exp(t A / 2^s))^(2^s)`. The factor `2^-s` makes the
+/// 1-norm of `t A / 2^s` at most `1/2`; a Taylor polynomial (degree 16 in `f64`, degree 8 in
+/// `f32`) approximates that exponential, and the result is squared `s` times.
+///
+/// `n` is in `1..=MAX_SUPER`. `a` is row-major and holds exactly `n * n` finite entries.
+/// `t` is finite. `out` holds at least `n * n` entries. `work` holds at least `2 n * n`
+/// entries; its content on return is not specified.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first bad argument: `"n"` outside `1..=MAX_SUPER`,
+/// `"a"` of the wrong length or with a non-finite entry, `"t"` not finite, or `"out"` or
+/// `"work"` shorter than its rule. [`Error::NoValue`] when the norm of `t A` or the
+/// exponential overflows.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_lindblad::Complex;
+/// // exp(t * 0) = 1, exactly.
+/// let a = [Complex::new(0.0_f64, 0.0)];
+/// let mut out = [Complex::zero()];
+/// let mut work = [Complex::zero(); 2];
+/// ricemath_lindblad::expm::complex_expm(1, &a, 0.0, &mut out, &mut work).unwrap();
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[0].im.to_bits(), 0.0_f64.to_bits());
+/// ```
+pub fn complex_expm<T: Float>(
+    n: usize,
+    a: &[Complex<T>],
+    t: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error> {
+    check_range("n", n, 1, MAX_SUPER)?;
+    check_values("a", a, n * n)?;
+    check_finite("t", t)?;
+    check_room("out", out.len(), n * n)?;
+    check_room("work", work.len(), 2 * n * n)?;
+    expm_into(n, a, t, out, work)
+}
+
+/// `exp(t A)` into `out[..n * n]` (no input check: the slices have the lengths of the module
+/// doc). Returns [`Error::NoValue`] when the norm of `t A` or an entry of the result is not
+/// finite.
+pub(crate) fn expm_into<T: Float>(
+    n: usize,
+    a: &[Complex<T>],
+    t: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error> {
+    let nn = n * n;
+    let (base, prod) = work.split_at_mut(nn);
+    copy_scaled(nn, a, t, base);
+    let norm = column_norm(n, base);
+    if !norm.is_finite() {
+        return Err(Error::NoValue {
+            reason: "the norm of t A overflows",
+        });
+    }
+    let s = halve_until_half(norm);
+    scale_entries(nn, base, -s);
+    taylor(n, base, out, prod);
+    square_times(n, s, out, prod);
+    if entries_finite(nn, out) {
+        Ok(())
+    } else {
+        Err(Error::NoValue {
+            reason: "the exponential overflows",
+        })
+    }
+}
+
+/// Taylor degree: 16 when the significand has 53 bits (`f64`), else 8 (`f32`).
+fn taylor_degree<T: Float>() -> usize {
+    if T::MANTISSA_DIGITS >= 53 { 16 } else { 8 }
+}
+
+/// `B = (a_ij).scale(t)` into `b[..nn]`.
+fn copy_scaled<T: Float>(nn: usize, a: &[Complex<T>], t: T, b: &mut [Complex<T>]) {
+    for idx in 0..nn {
+        set(b, idx, get(a, idx).scale(t));
+    }
+}
+
+/// Max over columns `j` of `sum_i (|re B_ij| + |im B_ij|)`, `i` ascending.
+fn column_norm<T: Float>(n: usize, b: &[Complex<T>]) -> T {
+    let mut v = T::ZERO;
+    for j in 0..n {
+        let mut sum = T::ZERO;
+        for i in 0..n {
+            let z = get(b, i * n + j);
+            sum = sum + z.re.abs() + z.im.abs();
+        }
+        v = v.max(sum);
+    }
+    v
+}
+
+/// `s` with `v / 2^s <= 1/2`: count the halvings, do not scale the matrix here.
+fn halve_until_half<T: Float>(mut v: T) -> i32 {
+    let mut s = 0_i32;
+    while v > T::HALF {
+        v = v / T::TWO;
+        s += 1;
+    }
+    s
+}
+
+/// Scale each entry by `2^pow` (`scale_pow2` on each part).
+fn scale_entries<T: Float>(nn: usize, b: &mut [Complex<T>], pow: i32) {
+    for idx in 0..nn {
+        let z = get(b, idx);
+        set(
+            b,
+            idx,
+            Complex::new(z.re.scale_pow2(pow), z.im.scale_pow2(pow)),
+        );
+    }
+}
+
+/// `(XY)_ij = sum_k X_ik Y_kj`, `k` ascending, into `w`.
+fn product<T: Float>(n: usize, x: &[Complex<T>], y: &[Complex<T>], w: &mut [Complex<T>]) {
+    for i in 0..n {
+        for j in 0..n {
+            let mut acc = Complex::zero();
+            for k in 0..n {
+                acc = acc + get(x, i * n + k) * get(y, k * n + j);
+            }
+            set(w, i * n + j, acc);
+        }
+    }
+}
+
+/// `P = I`.
+fn set_identity<T: Float>(n: usize, p: &mut [Complex<T>]) {
+    for i in 0..n {
+        for j in 0..n {
+            let v = if i == j { Complex::one() } else { Complex::zero() };
+            set(p, i * n + j, v);
+        }
+    }
+}
+
+/// `P = I + W / k`.
+fn add_identity_over<T: Float>(n: usize, w: &[Complex<T>], k: usize, p: &mut [Complex<T>]) {
+    let denom = T::from_usize(k);
+    for i in 0..n {
+        for j in 0..n {
+            let term = get(w, i * n + j).div_real(denom);
+            let v = if i == j { Complex::one() + term } else { term };
+            set(p, i * n + j, v);
+        }
+    }
+}
+
+/// Copy `nn` entries.
+fn copy_block<T: Float>(nn: usize, src: &[Complex<T>], dst: &mut [Complex<T>]) {
+    for idx in 0..nn {
+        set(dst, idx, get(src, idx));
+    }
+}
+
+/// Horner form of the Taylor polynomial of degree [`taylor_degree`], into `p`.
+fn taylor<T: Float>(n: usize, b: &[Complex<T>], p: &mut [Complex<T>], w: &mut [Complex<T>]) {
+    set_identity(n, p);
+    for k in (1..=taylor_degree::<T>()).rev() {
+        product(n, b, p, w);
+        add_identity_over(n, w, k, p);
+    }
+}
+
+/// `s` squarings: `W = P P`, then `P = W`.
+fn square_times<T: Float>(n: usize, mut s: i32, p: &mut [Complex<T>], w: &mut [Complex<T>]) {
+    while s > 0 {
+        product(n, p, p, w);
+        copy_block(n * n, w, p);
+        s -= 1;
+    }
+}
+
+/// True when every one of the `nn` entries is finite.
+fn entries_finite<T: Float>(nn: usize, p: &[Complex<T>]) -> bool {
+    for idx in 0..nn {
+        if !get(p, idx).is_finite() {
+            return false;
+        }
+    }
+    true
+}
