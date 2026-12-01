@@ -188,7 +188,11 @@ fn product<T: Float>(n: usize, x: &[Complex<T>], y: &[Complex<T>], w: &mut [Comp
 fn set_identity<T: Float>(n: usize, p: &mut [Complex<T>]) {
     for i in 0..n {
         for j in 0..n {
-            let v = if i == j { Complex::one() } else { Complex::zero() };
+            let v = if i == j {
+                Complex::one()
+            } else {
+                Complex::zero()
+            };
             set(p, i * n + j, v);
         }
     }
@@ -213,7 +217,7 @@ fn copy_block<T: Float>(nn: usize, src: &[Complex<T>], dst: &mut [Complex<T>]) {
     }
 }
 
-/// Horner form of the Taylor polynomial of degree [`taylor_degree`], into `p`.
+/// Horner form of the Taylor polynomial of `taylor_degree`, into `p`.
 fn taylor<T: Float>(n: usize, b: &[Complex<T>], p: &mut [Complex<T>], w: &mut [Complex<T>]) {
     set_identity(n, p);
     for k in (1..=taylor_degree::<T>()).rev() {
