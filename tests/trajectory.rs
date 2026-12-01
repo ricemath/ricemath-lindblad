@@ -157,7 +157,9 @@ fn fixture_precision_agrees() {
             assert!(common::close(a[0], f64::from(b[0]), 0.0));
         }
         for (x, y) in a.iter().zip(&b) {
-            assert!((x - f64::from(*y)).abs() <= 0.001 * x.abs().max(1.0));
+            assert!(
+                (x - f64::from(*y)).abs() <= 128.0 * f64::from(f32::EPSILON) * x.abs().max(1.0)
+            );
         }
     }
 }
