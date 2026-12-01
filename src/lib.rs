@@ -16,10 +16,9 @@
 //! [`MAX_DIM`]; the Liouvillian is `d^2 x d^2` for the row-major vectorization
 //! `vec(rho)_{i d + j} = rho_ij`. The functions take output and work slices from the caller.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the type [`Model`] and the module [`generator`] are written. Each other function
-//! module holds the description of the functions that a row writes; functions are called by
-//! their module path, for example `ricemath_lindblad::generator::lindblad_rhs`.
+//! All functions of release 0.1 are written. Each one is reachable at the crate root, for
+//! example `ricemath_lindblad::lindblad_rhs`, and by its module path. The file
+//! `docs/validation-report.json` in the repository holds the result of the fixture replay.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -34,6 +33,44 @@
 //! let (mut drho, mut work) = ([z; 4], [z; 8]);
 //! lindblad_rhs(&model, &rho, &mut drho, &mut work).unwrap();
 //! assert!((drho[3].re + 1.0).abs() < 1e-15 && (drho[0].re - 1.0).abs() < 1e-15);
+//! ```
+//!
+//! One function of each other function module, through the root path:
+//!
+//! ```
+//! use ricemath_lindblad::{Complex, Model, complex_expm, destroy, evolve_adaptive,
+//!     evolve_exact, evolve_rk4, jump_probabilities, no_jump_evolve, qubit_relaxation,
+//!     steady_state, trace_of};
+//! let z = Complex::<f64>::zero();
+//! let mut lower = [z; 4];
+//! destroy(2, &mut lower).unwrap();
+//! let h = [z; 4];
+//! let model = Model::new(2, &h, &lower, &[1.0]).unwrap();
+//! let rho = [z, z, z, Complex::one()];
+//! let excited = (-1.0_f64).exp();
+//! assert!((trace_of(2, &rho).unwrap().re - 1.0).abs() < 1e-15);
+//!
+//! // `lower` is nilpotent, so exp(lower) = 1 + lower.
+//! let mut out = [z; 4];
+//! complex_expm(2, &lower, 1.0, &mut out, &mut [z; 8]).unwrap();
+//! assert!((out[1].re - 1.0).abs() < 1e-14 && (out[0].re - 1.0).abs() < 1e-14);
+//!
+//! evolve_rk4(&model, &rho, 1.0, 64, &mut out, &mut [z; 20]).unwrap();
+//! assert!((out[3].re - excited).abs() < 1e-8);
+//! evolve_adaptive(&model, &rho, 1.0, 1e-10, &mut out, &mut [z; 48]).unwrap();
+//! assert!((out[3].re - excited).abs() < 1e-8);
+//! evolve_exact(&model, &rho, 1.0, &mut out, &mut [z; 64]).unwrap();
+//! assert!((out[3].re - excited).abs() < 1e-12);
+//! qubit_relaxation(1.0, 0.0, 0.0, &rho, 1.0, &mut out).unwrap();
+//! assert!((out[3].re - excited).abs() < 1e-14);
+//! steady_state(&model, &mut out, &mut [z; 20]).unwrap();
+//! assert!((out[0].re - 1.0).abs() < 1e-14);
+//!
+//! let psi = [z, Complex::one()];
+//! let total = jump_probabilities(&model, &psi, &mut [0.0]).unwrap();
+//! assert!((total - 1.0).abs() < 1e-15);
+//! let norm = no_jump_evolve(&model, &psi, 1.0, &mut [z; 2], &mut [z; 16]).unwrap();
+//! assert!((norm - excited).abs() < 1e-12);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
@@ -63,9 +100,18 @@ pub use float::Float;
 pub use model::Model;
 pub use types::{MAX_DIM, MAX_SUPER};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the 25 functions of release 0.1.
+pub use adaptive::evolve_adaptive;
+pub use expm::complex_expm;
 pub use generator::{effective_hamiltonian, lindblad_rhs, liouvillian};
+pub use jumps::{apply_jump, jump_probabilities, normalize_ket};
+pub use observe::{expectation, hermiticity_defect, purity_of, trace_of};
+pub use operators::{coherent_ket, create, destroy, number_operator, thermal_state};
+pub use propagate::{evolve_exact, propagator};
+pub use qubit::{driven_qubit_steady_state, qubit_relaxation};
+pub use rk4::evolve_rk4;
+pub use steady::steady_state;
+pub use trajectory::{jump_trajectory, no_jump_evolve};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
