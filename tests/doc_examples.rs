@@ -134,3 +134,184 @@ fn quoted_field<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
     };
     value.split('"').skip(1).step_by(2).collect()
 }
+
+#[test]
+fn guide_rust_blocks_match_executable_tests() {
+    // Given the guide pages, when a block changes, then its executable copy must change with it.
+    let source = include_str!("doc_examples.rs");
+    let tokens = |text: &str| {
+        text.chars()
+            .filter(|c| !c.is_whitespace())
+            .collect::<String>()
+    };
+    for (name, page) in [
+        (
+            "build_lindblad_generator",
+            include_str!("../docs/guide/build-lindblad-generator.md"),
+        ),
+        (
+            "build_oscillator_states",
+            include_str!("../docs/guide/build-oscillator-states.md"),
+        ),
+        (
+            "compute_expectation_values",
+            include_str!("../docs/guide/compute-expectation-values.md"),
+        ),
+        (
+            "compute_matrix_exponential",
+            include_str!("../docs/guide/compute-matrix-exponential.md"),
+        ),
+        (
+            "evolve_density_matrix",
+            include_str!("../docs/guide/evolve-density-matrix.md"),
+        ),
+        (
+            "solve_lindblad_steady_state",
+            include_str!("../docs/guide/solve-lindblad-steady-state.md"),
+        ),
+    ] {
+        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1, "{name}");
+        let body = source
+            .split_once(&format!("fn guide_{name}_block_1()"))
+            .and_then(|(_, text)| text.split_once("{\n"))
+            .and_then(|(_, text)| text.split_once("\n}"))
+            .map(|(text, _)| text);
+        let block = blocks.first().and_then(|text| text.split("```").next());
+        assert!(body.is_some() && block.is_some(), "{name}");
+        assert_eq!(
+            tokens(body.unwrap_or("")),
+            tokens(block.unwrap_or("")),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn guide_build_lindblad_generator_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, Model, effective_hamiltonian, lindblad_rhs, liouvillian};
+    use std::io::Write;
+    let z = Complex::<f64>::zero();
+    let h = [z; 4];
+    let lower = [z, Complex::one(), z, z];
+    let rates = [2.0];
+    let model = Model::new(2, &h, &lower, &rates)?;
+    let excited = [z, z, z, Complex::one()];
+    let (mut drho, mut s, mut heff) = ([z; 4], [z; 16], [z; 4]);
+    lindblad_rhs(&model, &excited, &mut drho, &mut [z; 8])?;
+    liouvillian(&model, &mut s, &mut [z; 4])?;
+    effective_hamiltonian(&model, &mut heff)?;
+    let [gg, _, _, ee] = drho;
+    let [.., s_last] = s;
+    let [.., h_ee] = heff;
+    writeln!(std::io::stdout(), "d rho_gg/dt = {}, d rho_ee/dt = {}", gg.re, ee.re)?;
+    writeln!(std::io::stdout(), "S[15] = {}, Im H_eff[ee] = {}", s_last.re, h_ee.im)?;
+    assert!((gg.re - 2.0).abs() < 1e-15 && (ee.re + 2.0).abs() < 1e-15);
+    assert!((s_last.re + 2.0).abs() < 1e-15 && (h_ee.im + 1.0).abs() < 1e-15);
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn guide_build_oscillator_states_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, coherent_ket, create, destroy, number_operator, thermal_state};
+    use std::io::Write;
+    let z = Complex::<f64>::zero();
+    let (mut a, mut adag, mut n) = ([z; 16], [z; 16], [z; 16]);
+    destroy(4, &mut a)?;
+    create(4, &mut adag)?;
+    number_operator(4, &mut n)?;
+    let mut rho = [z; 16];
+    thermal_state(4, 0.5, &mut rho)?;
+    let mut ket = [z; 4];
+    coherent_ket(4, Complex::new(0.5, 0.0), &mut ket)?;
+    let [p0, ..] = rho;
+    let [c0, c1, ..] = ket;
+    let norm: f64 = ket.iter().map(|c| c.norm_sqr()).sum();
+    writeln!(std::io::stdout(), "thermal p0 = {}", p0.re)?;
+    writeln!(std::io::stdout(), "c1/c0 = {}, norm = {norm}", c1.re / c0.re)?;
+    assert!(a.get(1).is_some_and(|v| (v.re - 1.0).abs() < 1e-15));
+    assert!(adag.get(4).is_some_and(|v| (v.re - 1.0).abs() < 1e-15));
+    assert!(n.get(15).is_some_and(|v| (v.re - 3.0).abs() < 1e-15));
+    assert!((p0.re - 0.675).abs() < 1e-15);
+    assert!((c1.re / c0.re - 0.5).abs() < 1e-15 && (norm - 1.0).abs() < 1e-14);
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn guide_compute_expectation_values_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, expectation, hermiticity_defect, purity_of, trace_of};
+    use std::io::Write;
+    let z = Complex::<f64>::zero();
+    let projector = [z, z, z, Complex::one()];
+    let quarter = Complex::real(0.25);
+    let rho = [Complex::real(0.75), quarter, quarter, quarter];
+    let population = expectation(2, &projector, &rho)?;
+    let trace = trace_of(2, &rho)?;
+    let purity = purity_of(2, &rho)?;
+    let defect = hermiticity_defect(2, &rho)?;
+    writeln!(std::io::stdout(), "<P_e> = {}, trace = {}", population.re, trace.re)?;
+    writeln!(std::io::stdout(), "purity = {purity}, defect = {defect}")?;
+    assert!((population.re - 0.25).abs() < 1e-15);
+    assert!((trace.re - 1.0).abs() < 1e-15);
+    assert!((purity - 0.75).abs() < 1e-15 && defect < 1e-15);
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn guide_compute_matrix_exponential_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, complex_expm};
+    use std::io::Write;
+    let z = Complex::<f64>::zero();
+    let one = Complex::one();
+    let a = [z, -one, one, z];
+    let t = core::f64::consts::FRAC_PI_2;
+    let (mut out, mut work) = ([z; 4], [z; 8]);
+    complex_expm(2, &a, t, &mut out, &mut work)?;
+    let [cos, minus_sin, sin, _] = out;
+    writeln!(std::io::stdout(), "[[{}, {}], [{}, ..]]", cos.re, minus_sin.re, sin.re)?;
+    assert!(cos.re.abs() < 1e-14);
+    assert!((minus_sin.re + 1.0).abs() < 1e-14 && (sin.re - 1.0).abs() < 1e-14);
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn guide_evolve_density_matrix_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, Model, evolve_adaptive, evolve_exact, evolve_rk4};
+    use std::io::Write;
+    let z = Complex::<f64>::zero();
+    let h = [z; 4];
+    let lower = [z, Complex::one(), z, z];
+    let rates = [1.0];
+    let model = Model::new(2, &h, &lower, &rates)?;
+    let rho0 = [z, z, z, Complex::one()];
+    let (mut exact, mut fixed, mut adaptive) = ([z; 4], [z; 4], [z; 4]);
+    evolve_exact(&model, &rho0, 1.0, &mut exact, &mut [z; 64])?;
+    evolve_rk4(&model, &rho0, 1.0, 64, &mut fixed, &mut [z; 20])?;
+    let accepted = evolve_adaptive(&model, &rho0, 1.0, 1e-10, &mut adaptive, &mut [z; 48])?;
+    let ([.., e], [.., f], [.., g]) = (exact, fixed, adaptive);
+    writeln!(std::io::stdout(), "exact {}, RK4 {}, RK45 {}", e.re, f.re, g.re)?;
+    writeln!(std::io::stdout(), "accepted steps: {accepted}")?;
+    let expected = (-1.0_f64).exp();
+    assert!((e.re - expected).abs() < 1e-12);
+    assert!((f.re - expected).abs() < 1e-8 && (g.re - expected).abs() < 1e-8);
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn guide_solve_lindblad_steady_state_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, Model, steady_state};
+    use std::io::Write;
+    let z = Complex::<f64>::zero();
+    let half = Complex::real(0.5);
+    let h = [z, half, half, z];
+    let lower = [z, Complex::one(), z, z];
+    let rates = [1.0];
+    let model = Model::new(2, &h, &lower, &rates)?;
+    let (mut rho, mut work) = ([z; 4], [z; 20]);
+    steady_state(&model, &mut rho, &mut work)?;
+    let [ground, .., excited] = rho;
+    writeln!(std::io::stdout(), "rho_gg = {}, rho_ee = {}", ground.re, excited.re)?;
+    assert!((excited.re - 1.0 / 3.0).abs() < 1e-14);
+    assert!((ground.re + excited.re - 1.0).abs() < 1e-14);
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
