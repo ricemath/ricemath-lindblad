@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: qubit
 module: qubit
-status: planned
+status: implemented
 row: QUBIT-CLOSED-FORMS
 functions: [qubit_relaxation, driven_qubit_steady_state]
 signatures: |
