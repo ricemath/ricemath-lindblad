@@ -41,7 +41,7 @@ class Ty:
         """Set the types of f32 or f64."""
         self.rt = np.float32 if name == "f32" else np.float64
         self.ct = np.complex64 if name == "f32" else np.complex128
-        self.eps = self.rt(np.finfo(self.rt).eps)
+        self.eps = self.rt(np.finfo(np.float32 if name == "f32" else np.float64).eps)
         self.q = 8 if name == "f32" else 16
 
     def real(self, v: float) -> np.floating:
