@@ -66,7 +66,8 @@ use crate::types::MAX_DIM;
 /// # Example
 /// ```
 /// use ricemath_lindblad::{Complex, Model};
-/// let model = Model::new(1, &[Complex::zero()], &[], &[])?;
+/// let h = [Complex::zero()];
+/// let model = Model::new(1, &h, &[], &[])?;
 /// let mut out = [Complex::zero()];
 /// let mut work = [Complex::zero(); 4];
 /// let q = ricemath_lindblad::trajectory::no_jump_evolve(
@@ -104,7 +105,8 @@ pub fn no_jump_evolve<T: Float>(
 /// # Example
 /// ```
 /// use ricemath_lindblad::{Complex, Model};
-/// let model = Model::new(1, &[Complex::zero()], &[], &[])?;
+/// let h = [Complex::zero()];
+/// let model = Model::new(1, &h, &[], &[])?;
 /// let mut out = [Complex::zero()];
 /// let mut work = [Complex::zero(); 5];
 /// let n = ricemath_lindblad::trajectory::jump_trajectory(
