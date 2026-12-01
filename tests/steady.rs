@@ -123,8 +123,8 @@ fn thermal_weights<T: Float>(d: usize, nbar: T) -> Vec<T> {
         w[level] = w[level - 1] * q;
         sum = sum + w[level];
     }
-    for level in 0..d {
-        w[level] = w[level] / sum;
+    for weight in &mut w {
+        *weight = *weight / sum;
     }
     w
 }
