@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: rk4
 module: rk4
-status: planned
+status: implemented
 row: FIXED-STEP-RK4-EVOLUTION
 functions: [evolve_rk4]
 signatures: |

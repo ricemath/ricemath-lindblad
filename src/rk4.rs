@@ -1,9 +1,7 @@
 //! Time evolution of a density matrix by the classical Runge-Kutta method of order 4 with
 //! equal steps.
 //!
-//! Status: planned. Row `FIXED-STEP-RK4-EVOLUTION` writes this module and its test file
-//! `tests/rk4.rs`, and sets `status: implemented` in `spec/rk4.yaml`. Nothing else is in this
-//! file yet.
+//! Status: implemented.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -38,3 +36,88 @@
 //!   k = f(s);  acc = acc + k
 //!   y = y + acc.scale(h6)
 //! ```
+
+use crate::complex::Complex;
+use crate::error::{Error, check_finite, check_range, check_room, check_values};
+use crate::float::Float;
+use crate::generator::rhs_into;
+use crate::matrix::{get, set};
+use crate::model::Model;
+
+/// Evolves `rho0` through `steps` equal classical RK4 steps of `d rho / dt = L(rho)`.
+///
+/// With `h = t / steps`, each update is `y + (h/6)(k1 + 2 k2 + 2 k3 + k4)`,
+/// where the stages evaluate `L` at `y`, `y + h k1/2`, `y + h k2/2`, and `y + h k3`.
+/// The module doc specifies the rounding order. The result occupies `out[..d*d]`.
+/// `rho0` is any finite complex matrix of exactly `d*d` entries; `t` is finite and
+/// may be negative. `steps` is in `1..=1_048_576`. `out` and `work` have at least
+/// `d*d` and `5*d*d` entries respectively. Extra entries are untouched.
+/// At zero time the input is copied exactly. Work contents on return are unspecified.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"rho0"` for a wrong length or nonfinite entry,
+/// `"t"` for a nonfinite time, `"steps"` for an out-of-range count, or `"out"` or
+/// `"work"` for insufficient capacity. Checks follow argument order before any write.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_lindblad::{Complex, Model};
+/// let z = Complex::<f64>::zero();
+/// let h = [z; 4];
+/// let model = Model::new(2, &h, &[], &[]).unwrap();
+/// let rho = [Complex::one(), z, z, z];
+/// let (mut out, mut work) = ([z; 4], [z; 20]);
+/// ricemath_lindblad::rk4::evolve_rk4(&model, &rho, 1.0, 4, &mut out, &mut work).unwrap();
+/// // With a zero generator, the state remains exactly constant.
+/// assert_eq!(out, rho);
+/// ```
+pub fn evolve_rk4<T: Float>(
+    model: &Model<'_, T>,
+    rho0: &[Complex<T>],
+    t: T,
+    steps: usize,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error> {
+    let dd = model.dim() * model.dim();
+    check_values("rho0", rho0, dd)?;
+    check_finite("t", t)?;
+    check_range("steps", steps, 1, 1_048_576)?;
+    check_room("out", out.len(), dd)?;
+    check_room("work", work.len(), 5 * dd)?;
+    let (y, _) = out.split_at_mut(dd);
+    y.copy_from_slice(rho0);
+    if t.abs() <= T::ZERO {
+        return Ok(());
+    }
+    let (acc, rest) = work.split_at_mut(dd);
+    let (k, rest) = rest.split_at_mut(dd);
+    let (s, rest) = rest.split_at_mut(dd);
+    let (rhs_work, _) = rest.split_at_mut(2 * dd);
+    let h = t / T::from_usize(steps);
+    let h2 = h * T::HALF;
+    let h6 = h / T::from_usize(6);
+    for _ in 0..steps {
+        rhs_into(model, y, k, rhs_work);
+        acc.copy_from_slice(k);
+        for i in 0..dd {
+            set(s, i, get(y, i) + get(k, i).scale(h2));
+        }
+        for factor in [h2, h] {
+            rhs_into(model, s, k, rhs_work);
+            for i in 0..dd {
+                let v = get(k, i);
+                set(acc, i, get(acc, i) + (v + v));
+                set(s, i, get(y, i) + v.scale(factor));
+            }
+        }
+        rhs_into(model, s, k, rhs_work);
+        for i in 0..dd {
+            set(acc, i, get(acc, i) + get(k, i));
+            set(y, i, get(y, i) + get(acc, i).scale(h6));
+        }
+    }
+    Ok(())
+}
