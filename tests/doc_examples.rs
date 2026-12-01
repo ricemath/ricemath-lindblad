@@ -242,3 +242,81 @@ fn guide_compute_matrix_exponential_block_1() -> Result<(), Box<dyn core::error:
     assert!((minus_sin.re + 1.0).abs() < 1e-14 && (sin.re - 1.0).abs() < 1e-14);
     Ok::<(), Box<dyn core::error::Error>>(())
 }
+
+#[test]
+fn guide_evolve_density_matrix_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, Model, evolve_adaptive, evolve_exact, evolve_rk4};
+    use std::io::Write;
+    let z = Complex::<f64>::zero();
+    let lower = [z, Complex::one(), z, z];
+    let h = [z; 4];
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let (mut exact, mut rk4, mut adaptive) = ([z; 4], [z; 4], [z; 4]);
+    evolve_exact(&model, &rho0, 1.0, &mut exact, &mut [z; 64])?;
+    evolve_rk4(&model, &rho0, 1.0, 200, &mut rk4, &mut [z; 20])?;
+    let accepted = evolve_adaptive(&model, &rho0, 1.0, 1e-10, &mut adaptive, &mut [z; 48])?;
+    let want = (-1.0_f64).exp();
+    let pops = [exact[3].re, rk4[3].re, adaptive[3].re];
+    writeln!(std::io::stdout(), "excited population {pops:?}, steps {accepted}")?;
+    assert!(pops.iter().all(|p| (p - want).abs() < 1e-8));
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn guide_solve_lindblad_steady_state_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, Model, driven_qubit_steady_state, steady_state};
+    use std::io::Write;
+    let z = Complex::<f64>::zero();
+    let half = Complex::real(0.5);
+    let h = [z, half, half, z];
+    let lower = [z, Complex::one(), z, z];
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let (mut rho, mut closed) = ([z; 4], [z; 4]);
+    steady_state(&model, &mut rho, &mut [z; 20])?;
+    driven_qubit_steady_state(1.0, 0.0, 1.0, 0.0, &mut closed)?;
+    let pe = rho[3].re;
+    writeln!(std::io::stdout(), "excited population {pe}")?;
+    assert!((rho[0].re + rho[3].re - 1.0).abs() < 1e-12);
+    assert!(
+        rho.iter()
+            .zip(closed.iter())
+            .all(|(a, b)| (a.re - b.re).abs() < 1e-12 && (a.im - b.im).abs() < 1e-12)
+    );
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn guide_compute_qubit_relaxation_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, qubit_relaxation};
+    use std::io::Write;
+    let z = Complex::<f64>::zero();
+    let rho0 = [z, z, z, Complex::one()];
+    let mut rho = [z; 4];
+    qubit_relaxation(1.0, 0.0, 0.0, &rho0, 1.0, &mut rho)?;
+    let pe = rho[3].re;
+    writeln!(std::io::stdout(), "excited population {pe}")?;
+    assert!((pe - (-1.0_f64).exp()).abs() < 1e-14);
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn guide_simulate_quantum_jump_trajectories_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, Model, jump_trajectory, no_jump_evolve};
+    use std::io::Write;
+    let z = Complex::<f64>::zero();
+    let lower = [z, Complex::one(), z, z];
+    let h = [z; 4];
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let psi0 = [z, Complex::one()];
+    let mut phi = [z; 2];
+    let survival = no_jump_evolve(&model, &psi0, 1.0, &mut phi, &mut [z; 20])?;
+    let mut psi = [z; 2];
+    let uniforms = [0.5, 0.5, 0.5, 0.5];
+    let jumps = jump_trajectory(&model, &psi0, 1.0, &uniforms, &mut psi, &mut [z; 20])?;
+    writeln!(std::io::stdout(), "survival {survival}, jumps {jumps}")?;
+    assert!((survival - (-1.0_f64).exp()).abs() < 1e-12);
+    assert_eq!(jumps, 1);
+    assert!((psi[0].re - 1.0).abs() < 1e-12 && psi[1].re.abs() < 1e-12);
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
