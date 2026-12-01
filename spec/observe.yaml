@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: observe
 module: observe
-status: planned
+status: implemented
 row: EXPECTATION-VALUES-AND-STATE-CHECKS
 functions: [expectation, trace_of, hermiticity_defect, purity_of]
 signatures: |

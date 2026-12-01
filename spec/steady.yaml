@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: steady
 module: steady
-status: planned
+status: implemented
 row: STEADY-STATE-BY-ELIMINATION
 functions: [steady_state]
 signatures: |
