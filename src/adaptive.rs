@@ -67,29 +67,40 @@ use crate::model::Model;
 /// Returns the number of accepted steps, with local error bounded by
 /// `tol max(1, max |rho_ij|)` as described in the module documentation.
 ///
-/// `rho0` has exactly `d*d` finite entries; `t` is finite and nonnegative;
-/// `64 eps <= tol <= 1/16`. `out` and `work` have at least `d*d` and `12*d*d`
-/// entries respectively. Only the required prefixes are written.
+/// # Usage
+///
+/// Use for density-matrix evolution with automatic step sizes; use [`crate::evolve_exact`]
+/// for matrix-exponential evolution, or [`crate::evolve_rk4`] for a fixed step count.
+/// For a checked model of dimension `d`, `rho0` has exactly `d*d` finite row-major entries.
+/// Time `t` is finite and nonnegative, in inverse Hamiltonian/rate units (`hbar = 1`).
+/// `tol` is finite in `64 eps..=1/16`; use `f64` when the `f32` lower bound is too coarse.
+/// `out` needs `d*d` entries and `work` needs `12*d*d`; only required prefixes are written.
+/// `tol` controls local error, not a guaranteed final error. At `t = 0`, no steps are taken.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument (`rho0`, `t`, `tol`,
-/// `out`, or `work`). [`Error::NoValue`] occurs after 100,000 attempted steps.
+/// [`Error::InvalidInput`] for `rho0` of the wrong length or with non-finite entries,
+/// `t` non-finite or negative, `tol` non-finite or outside `64 eps..=1/16`, or
+/// `out` / `work` shorter than `d*d` / `12*d*d`. Checks follow argument order.
+/// [`Error::NoValue`] after 100,000 attempted steps.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::{Complex, Model};
+/// use ricemath_lindblad::{Complex, Model, evolve_adaptive};
 /// let z = Complex::<f64>::zero();
-/// let h = [z];
-/// let model = Model::new(1, &h, &[], &[]).unwrap();
-/// let (mut out, mut work) = ([z], [z; 12]);
-/// ricemath_lindblad::adaptive::evolve_adaptive(
-///     &model, &[Complex::one()], 1.0, 1e-6, &mut out, &mut work,
-/// ).unwrap();
-/// // A zero generator preserves this state exactly.
-/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// let h = [z; 4];
+/// let model = Model::new(2, &h, &[], &[]).unwrap();
+/// let excited = [z, z, z, Complex::one()];
+/// let (mut out, mut work) = ([z; 4], [z; 48]);
+/// evolve_adaptive(&model, &excited, 1.0, 1e-6, &mut out, &mut work).unwrap();
+/// assert_eq!(out[3].re.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::evolve_exact`] uses the exponential; [`crate::evolve_rk4`] uses fixed steps.
+/// [`crate::lindblad_rhs`] evaluates the derivative without evolving the state.
 pub fn evolve_adaptive<T: Float>(
     model: &Model<'_, T>,
     rho0: &[Complex<T>],

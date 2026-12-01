@@ -40,19 +40,33 @@ use crate::types::MAX_DIM;
 
 /// Computes `Tr(op rho) = sum_ij op_ij rho_ji` in ascending row, then column order.
 ///
-/// `d` must be in `1..=MAX_DIM`; both row-major matrices must have exactly `d*d`
-/// finite entries. Neither matrix needs to be Hermitian.
+/// # Usage
+///
+/// Use for an observable mean; use [`crate::trace_of`] to check state normalization.
+/// `d` is in `1..=MAX_DIM`; `op` and `rho` each have exactly `d*d` finite row-major entries.
+/// For a dimensionless normalized state, the result has the units of `op`.
+/// Neither matrix is checked for Hermiticity; a complex result is retained.
+/// The function neither normalizes `rho` nor conjugates `op` as an inner product would.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `d`, `op`, or `rho`, checked in that order.
 ///
-/// # Example
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, or `op` or `rho` with a length
+/// other than `d*d` or a non-finite entry, checked in argument order.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_lindblad::{Complex, observe::expectation};
-/// let z = expectation(1, &[Complex::real(2.0_f64)], &[Complex::real(0.5)])?;
-/// assert_eq!(z.re.to_bits(), 1.0_f64.to_bits()); // Exact.
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// use ricemath_lindblad::{Complex, expectation};
+/// let z = Complex::<f64>::zero();
+/// let excited_projector = [z, z, z, Complex::one()];
+/// let mixed = [Complex::real(0.5), z, z, Complex::real(0.5)];
+/// let population = expectation(2, &excited_projector, &mixed).unwrap();
+/// assert_eq!(population.re.to_bits(), 0.5_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::trace_of`] checks normalization; [`crate::purity_of`] measures mixedness.
 pub fn expectation<T: Float>(
     d: usize,
     op: &[Complex<T>],
@@ -72,19 +86,31 @@ pub fn expectation<T: Float>(
 
 /// Computes `Tr(a) = sum_i a_ii` in ascending diagonal order.
 ///
-/// `d` must be in `1..=MAX_DIM`; `a` must have exactly `d*d` finite row-major
-/// entries. The matrix need not be Hermitian.
+/// # Usage
+///
+/// Use to check density-matrix normalization; use [`crate::expectation`] for an observable mean.
+/// `d` is in `1..=MAX_DIM`; `a` has exactly `d*d` finite row-major entries.
+/// The result has the units of `a` and may be complex: Hermiticity is not required.
+/// A unit trace alone does not establish positivity or Hermiticity.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `d` or `a`, checked in that order.
 ///
-/// # Example
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, or `a` with a length
+/// other than `d*d` or a non-finite entry, checked in argument order.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_lindblad::{Complex, observe::trace_of};
-/// let z = trace_of(1, &[Complex::new(2.0_f64, 1.0)])?;
-/// assert_eq!(z.im.to_bits(), 1.0_f64.to_bits()); // Exact.
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// use ricemath_lindblad::{Complex, trace_of};
+/// let z = Complex::<f64>::zero();
+/// let mixed = [Complex::real(0.5), z, z, Complex::real(0.5)];
+/// let trace = trace_of(2, &mixed).unwrap();
+/// assert_eq!(trace.re.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::hermiticity_defect`] checks Hermiticity; [`crate::purity_of`] computes purity.
 pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_values("a", a, d * d)?;
@@ -97,19 +123,32 @@ pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Erro
 
 /// Computes `max_ij |a_ij - conj(a_ji)|`, using `hypot` for each modulus.
 ///
-/// `d` must be in `1..=MAX_DIM`; `a` must have exactly `d*d` finite row-major
-/// entries. The matrix need not be Hermitian; this function measures its defect.
+/// # Usage
+///
+/// Use to measure Hermiticity drift after evolution; use [`crate::trace_of`] for normalization.
+/// `d` is in `1..=MAX_DIM`; `a` has exactly `d*d` finite row-major entries.
+/// The result has the units of `a`; no Hermiticity is required on input.
+/// This is an absolute defect, not a relative error, and it includes imaginary diagonal parts.
+/// A zero defect does not establish positivity or unit trace.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `d` or `a`, checked in that order.
 ///
-/// # Example
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, or `a` with a length
+/// other than `d*d` or a non-finite entry, checked in argument order.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_lindblad::{Complex, observe::hermiticity_defect};
-/// let defect = hermiticity_defect(1, &[Complex::new(0.0_f64, 0.5)])?;
-/// assert_eq!(defect.to_bits(), 1.0_f64.to_bits()); // Exact.
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// use ricemath_lindblad::{Complex, hermiticity_defect};
+/// let z = Complex::<f64>::zero();
+/// let candidate = [Complex::real(0.5), Complex::real(0.25), z, Complex::real(0.5)];
+/// let defect = hermiticity_defect(2, &candidate).unwrap();
+/// assert_eq!(defect.to_bits(), 0.25_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::trace_of`] checks normalization; [`crate::purity_of`] measures mixedness.
 pub fn hermiticity_defect<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_values("a", a, d * d)?;
@@ -124,19 +163,33 @@ pub fn hermiticity_defect<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Err
 
 /// Computes `re Tr(rho rho)` with the complex sum in ascending row, then column order.
 ///
-/// `d` must be in `1..=MAX_DIM`; `rho` must have exactly `d*d` finite row-major
-/// entries. No Hermiticity, positivity, or normalization is required.
+/// # Usage
+///
+/// Use to measure mixedness of a density matrix; use [`crate::expectation`] for an observable mean.
+/// `d` is in `1..=MAX_DIM`; `rho` has exactly `d*d` finite row-major entries.
+/// Purity is dimensionless for a dimensionless normalized state.
+/// No Hermiticity, positivity, or normalization is checked; the result is `re Tr(rho rho)`,
+/// not a squared Frobenius norm for arbitrary non-Hermitian inputs.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `d` or `rho`, checked in that order.
 ///
-/// # Example
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, or `rho` with a length
+/// other than `d*d` or a non-finite entry, checked in argument order.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_lindblad::{Complex, observe::purity_of};
-/// let purity = purity_of(1, &[Complex::real(1.0_f64)])?;
-/// assert_eq!(purity.to_bits(), 1.0_f64.to_bits()); // Exact.
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// use ricemath_lindblad::{Complex, purity_of};
+/// let z = Complex::<f64>::zero();
+/// let mixed = [Complex::real(0.5), z, z, Complex::real(0.5)];
+/// let purity = purity_of(2, &mixed).unwrap();
+/// assert_eq!(purity.to_bits(), 0.5_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::trace_of`] checks normalization; [`crate::hermiticity_defect`] measures
+/// Hermiticity drift before interpreting purity as a state diagnostic.
 pub fn purity_of<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_values("rho", rho, d * d)?;

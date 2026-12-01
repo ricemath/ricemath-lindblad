@@ -49,13 +49,14 @@ use crate::types::MAX_SUPER;
 
 /// The exponential `exp(t A)` of a general complex `n x n` matrix, in `out[..n * n]`.
 ///
-/// `exp(t A) = sum_k (t A)^k / k! = (exp(t A / 2^s))^(2^s)`. The factor `2^-s` makes the
-/// 1-norm of `t A / 2^s` at most `1/2`; a Taylor polynomial (degree 16 in `f64`, degree 8 in
-/// `f32`) approximates that exponential, and the result is squared `s` times.
+/// # Usage
 ///
-/// `n` is in `1..=MAX_SUPER`. `a` is row-major and holds exactly `n * n` finite entries.
-/// `t` is finite. `out` holds at least `n * n` entries. `work` holds at least `2 n * n`
-/// entries; its content on return is not specified.
+/// Use for a general matrix exponential; use [`crate::propagator`] for a Lindblad model.
+/// `n` is in `1..=MAX_SUPER`; `a` has exactly `n*n` finite row-major entries.
+/// `t` is any finite scalar, including negative values; choose units so `t A` is dimensionless.
+/// `out` needs `n*n` entries and `work` needs `2*n*n`; workspace contents are unspecified.
+/// The Taylor degree is 8 for `f32` and 16 for `f64`; prefer `f64` for greater precision.
+/// This is a matrix exponential, not entrywise exponentiation; `t = 0` gives the identity.
 ///
 /// # Errors
 ///
@@ -64,18 +65,23 @@ use crate::types::MAX_SUPER;
 /// `"work"` shorter than its rule. [`Error::NoValue`] when the norm of `t A` or the
 /// exponential overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::Complex;
-/// // exp(t * 0) = 1, exactly.
-/// let a = [Complex::new(0.0_f64, 0.0)];
-/// let mut out = [Complex::zero()];
-/// let mut work = [Complex::zero(); 2];
-/// ricemath_lindblad::expm::complex_expm(1, &a, 0.0, &mut out, &mut work).unwrap();
+/// use ricemath_lindblad::{Complex, complex_expm};
+/// // The qubit lowering matrix is nilpotent: exp(L) = I + L.
+/// let z = Complex::<f64>::zero();
+/// let lower = [z, Complex::one(), z, z];
+/// let (mut out, mut work) = ([z; 4], [z; 8]);
+/// complex_expm(2, &lower, 1.0, &mut out, &mut work).unwrap();
 /// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
-/// assert_eq!(out[0].im.to_bits(), 0.0_f64.to_bits());
+/// assert_eq!(out[1].re.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::propagator`] builds the model propagator; [`crate::evolve_exact`] applies it
+/// to a density matrix; [`crate::no_jump_evolve`] evolves a ket with the effective Hamiltonian.
 pub fn complex_expm<T: Float>(
     n: usize,
     a: &[Complex<T>],
