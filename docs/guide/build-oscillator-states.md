@@ -7,7 +7,9 @@ Build the annihilation (lowering) and creation (raising) operators, the number o
 All results are dimensionless. `nbar` is the thermal occupation parameter and `alpha` the complex coherent amplitude.
 
 ```rust
-use ricemath_lindblad::{Complex, coherent_ket, create, destroy, number_operator, thermal_state};
+use ricemath_lindblad::{
+    Complex, coherent_ket, create, destroy, number_operator, thermal_state,
+};
 use std::io::Write;
 let z = Complex::<f64>::zero();
 let (mut a, mut adag, mut n) = ([z; 16], [z; 16], [z; 16]);
@@ -22,7 +24,8 @@ let [p0, ..] = rho;
 let [c0, c1, ..] = ket;
 let norm: f64 = ket.iter().map(|c| c.norm_sqr()).sum();
 writeln!(std::io::stdout(), "thermal p0 = {}", p0.re)?;
-writeln!(std::io::stdout(), "c1/c0 = {}, norm = {norm}", c1.re / c0.re)?;
+let ratio = c1.re / c0.re;
+writeln!(std::io::stdout(), "c1/c0 = {ratio}, norm = {norm}")?;
 assert!(a.get(1).is_some_and(|v| (v.re - 1.0).abs() < 1e-15));
 assert!(adag.get(4).is_some_and(|v| (v.re - 1.0).abs() < 1e-15));
 assert!(n.get(15).is_some_and(|v| (v.re - 3.0).abs() < 1e-15));

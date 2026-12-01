@@ -16,7 +16,8 @@ let t = core::f64::consts::FRAC_PI_2;
 let (mut out, mut work) = ([z; 4], [z; 8]);
 complex_expm(2, &a, t, &mut out, &mut work)?;
 let [cos, minus_sin, sin, _] = out;
-writeln!(std::io::stdout(), "[[{}, {}], [{}, ..]]", cos.re, minus_sin.re, sin.re)?;
+let (c, m, s) = (cos.re, minus_sin.re, sin.re);
+writeln!(std::io::stdout(), "cos {c}, -sin {m}, sin {s}")?;
 assert!(cos.re.abs() < 1e-14);
 assert!((minus_sin.re + 1.0).abs() < 1e-14 && (sin.re - 1.0).abs() < 1e-14);
 Ok::<(), Box<dyn core::error::Error>>(())

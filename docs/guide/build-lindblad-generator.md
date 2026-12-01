@@ -23,8 +23,9 @@ effective_hamiltonian(&model, &mut heff)?;
 let [gg, _, _, ee] = drho;
 let [.., s_last] = s;
 let [.., h_ee] = heff;
-writeln!(std::io::stdout(), "d rho_gg/dt = {}, d rho_ee/dt = {}", gg.re, ee.re)?;
-writeln!(std::io::stdout(), "S[15] = {}, Im H_eff[ee] = {}", s_last.re, h_ee.im)?;
+let (dg, de, s15, he) = (gg.re, ee.re, s_last.re, h_ee.im);
+writeln!(std::io::stdout(), "d rho/dt: gg {dg}, ee {de}")?;
+writeln!(std::io::stdout(), "S[15] {s15}, Im H_eff {he}")?;
 assert!((gg.re - 2.0).abs() < 1e-15 && (ee.re + 2.0).abs() < 1e-15);
 assert!((s_last.re + 2.0).abs() < 1e-15 && (h_ee.im + 1.0).abs() < 1e-15);
 Ok::<(), Box<dyn core::error::Error>>(())
