@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-lindblad"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Lindblad master equation for open quantum systems: Liouvillian evolution, RK4, Dormand-Prince, steady states and quantum jump trajectories; f32, f64 and no_std without allocation."
