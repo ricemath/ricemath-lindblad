@@ -5,3 +5,5 @@ I will inspect the package file list and run the declared gate, without publishi
 The package dry-run listed the README, src/lib.rs, both licence files, and no forbidden package paths; no exclude key was needed.
 The README table was checked against all 25 report entries; cargo update succeeded without changing dependencies.
 The required gate is running; fmt, spec/fixture checks, clippy and lint checks have passed so far.
+The package listing checks passed and gate checks through the standard-feature tests and doc tests passed; the tool call ended at its 30-second output window during no_std tests.
+I am rerunning the gate after the build cache is warm to capture its final status and confirm the report/doc steps.
