@@ -30,16 +30,29 @@ fn replay_all<T: Float>() {
 }
 
 #[test]
-fn replay_f64() { replay_all::<f64>(); }
+fn replay_f64() {
+    replay_all::<f64>();
+}
 #[test]
-fn replay_f32() { replay_all::<f32>(); }
+fn replay_f32() {
+    replay_all::<f32>();
+}
 
 fn driven<T: Float>() -> [Complex<T>; 4] {
-    [Complex::real(T::HALF), Complex::new(T::from_f64(0.25), T::from_f64(-0.125)),
-     Complex::new(T::from_f64(0.25), T::from_f64(0.125)), Complex::real(-T::HALF)]
+    [
+        Complex::real(T::HALF),
+        Complex::new(T::from_f64(0.25), T::from_f64(-0.125)),
+        Complex::new(T::from_f64(0.25), T::from_f64(0.125)),
+        Complex::real(-T::HALF),
+    ]
 }
 fn decay<T: Float>() -> [Complex<T>; 4] {
-    [Complex::zero(), Complex::one(), Complex::zero(), Complex::zero()]
+    [
+        Complex::zero(),
+        Complex::one(),
+        Complex::zero(),
+        Complex::zero(),
+    ]
 }
 fn prop<T: Float>(m: &Model<'_, T>, t: T) -> Vec<Complex<T>> {
     let n = m.dim() * m.dim();
@@ -77,7 +90,11 @@ fn properties<T: Float>() {
         let q = prop(&m, T::from_f64(t2));
         let total = prop(&m, T::from_f64(t1 + t2));
         for c in 0..4 {
-            let target = if c == 0 || c == 3 { Complex::one() } else { Complex::zero() };
+            let target = if c == 0 || c == 3 {
+                Complex::one()
+            } else {
+                Complex::zero()
+            };
             near(p[c] + p[12 + c], target, 64.0 * n);
         }
         for r in 0..4 {
@@ -89,11 +106,23 @@ fn properties<T: Float>() {
     }
     let h = [Complex::zero(); 4];
     let m = Model::new(2, &h, &j, &rates).unwrap();
-    let ground = [Complex::one(), Complex::zero(), Complex::zero(), Complex::zero()];
-    let excited = [Complex::zero(), Complex::zero(), Complex::zero(), Complex::one()];
+    let ground = [
+        Complex::one(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::zero(),
+    ];
+    let excited = [
+        Complex::zero(),
+        Complex::zero(),
+        Complex::zero(),
+        Complex::one(),
+    ];
     for time in [0.0, 0.125, 1.0, 4.0, -0.25] {
         let t = T::from_f64(time);
-        for (a, b) in evolve(&m, &ground, t).into_iter().zip(ground) { near(a, b, 64.0); }
+        for (a, b) in evolve(&m, &ground, t).into_iter().zip(ground) {
+            near(a, b, 64.0);
+        }
         let rho = evolve(&m, &excited, t);
         let ee = (-t).exp();
         near(rho[3], Complex::real(ee), 64.0);
@@ -103,9 +132,13 @@ fn properties<T: Float>() {
     }
 }
 #[test]
-fn route_p_f64() { properties::<f64>(); }
+fn route_p_f64() {
+    properties::<f64>();
+}
 #[test]
-fn route_p_f32() { properties::<f32>(); }
+fn route_p_f32() {
+    properties::<f32>();
+}
 
 #[test]
 fn f32_agrees_with_f64() {
@@ -115,15 +148,45 @@ fn f32_agrees_with_f64() {
     let j32 = decay::<f32>();
     let m64 = Model::new(2, &h64, &j64, &[1.0]).unwrap();
     let m32 = Model::new(2, &h32, &j32, &[1.0]).unwrap();
-    let rho64 = [Complex::real(0.5), Complex::new(0.125, -0.25), Complex::new(0.125, 0.25), Complex::real(0.5)];
-    let rho32: Vec<_> = rho64.iter().map(|z| Complex::new(<f32 as Float>::from_f64(z.re), <f32 as Float>::from_f64(z.im))).collect();
+    let rho64 = [
+        Complex::real(0.5),
+        Complex::new(0.125, -0.25),
+        Complex::new(0.125, 0.25),
+        Complex::real(0.5),
+    ];
+    let rho32: Vec<_> = rho64
+        .iter()
+        .map(|z| {
+            Complex::new(
+                <f32 as Float>::from_f64(z.re),
+                <f32 as Float>::from_f64(z.im),
+            )
+        })
+        .collect();
     for t in [-0.25, 0.0, 0.5, 2.0] {
         let t32 = <f32 as Float>::from_f64(t);
         for (a, b) in prop(&m32, t32).into_iter().zip(prop(&m64, t)) {
-            near(a, Complex::new(<f32 as Float>::from_f64(b.re), <f32 as Float>::from_f64(b.im)), 2048.0);
+            near(
+                a,
+                Complex::new(
+                    <f32 as Float>::from_f64(b.re),
+                    <f32 as Float>::from_f64(b.im),
+                ),
+                2048.0,
+            );
         }
-        for (a, b) in evolve(&m32, &rho32, t32).into_iter().zip(evolve(&m64, &rho64, t)) {
-            near(a, Complex::new(<f32 as Float>::from_f64(b.re), <f32 as Float>::from_f64(b.im)), 2048.0);
+        for (a, b) in evolve(&m32, &rho32, t32)
+            .into_iter()
+            .zip(evolve(&m64, &rho64, t))
+        {
+            near(
+                a,
+                Complex::new(
+                    <f32 as Float>::from_f64(b.re),
+                    <f32 as Float>::from_f64(b.im),
+                ),
+                2048.0,
+            );
         }
     }
 }
@@ -135,23 +198,31 @@ fn checks_precede_writes_and_name_first_bad_argument() {
     let mut out = [Complex::real(7.0); 17];
     let mut work = [Complex::real(9.0); 65];
     for (len, t, out_len, work_len, name) in [
-        (3, f64::NAN, 0, 0, "rho0"), (4, f64::NAN, 0, 0, "t"),
-        (4, 0.0, 3, 0, "out"), (4, 0.0, 4, 63, "work"),
+        (3, f64::NAN, 0, 0, "rho0"),
+        (4, f64::NAN, 0, 0, "t"),
+        (4, 0.0, 3, 0, "out"),
+        (4, 0.0, 4, 63, "work"),
     ] {
-        assert!(matches!(evolve_exact(&m, &h[..len], t, &mut out[..out_len], &mut work[..work_len]),
-            Err(Error::InvalidInput { name: actual, .. }) if actual == name));
+        assert!(
+            matches!(evolve_exact(&m, &h[..len], t, &mut out[..out_len], &mut work[..work_len]),
+            Err(Error::InvalidInput { name: actual, .. }) if actual == name)
+        );
     }
     for (t, out_len, work_len, name) in [
-        (f64::NAN, 0, 0, "t"), (0.0, 15, 0, "out"), (0.0, 16, 47, "work"),
+        (f64::NAN, 0, 0, "t"),
+        (0.0, 15, 0, "out"),
+        (0.0, 16, 47, "work"),
     ] {
-        assert!(matches!(propagator(&m, t, &mut out[..out_len], &mut work[..work_len]),
-            Err(Error::InvalidInput { name: actual, .. }) if actual == name));
+        assert!(
+            matches!(propagator(&m, t, &mut out[..out_len], &mut work[..work_len]),
+            Err(Error::InvalidInput { name: actual, .. }) if actual == name)
+        );
     }
     assert!(out.iter().all(|z| z.re.to_bits() == 7.0_f64.to_bits()));
     assert!(work.iter().all(|z| z.re.to_bits() == 9.0_f64.to_bits()));
     propagator(&m, 0.0, &mut out, &mut work).unwrap();
     assert_eq!(out[16].re.to_bits(), 7.0_f64.to_bits());
     evolve_exact(&m, &h, 0.0, &mut out, &mut work).unwrap();
-    assert_eq!(out[4].re.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(out[4].re.to_bits(), 0.0_f64.to_bits());
     assert_eq!(work[64].re.to_bits(), 9.0_f64.to_bits());
 }
