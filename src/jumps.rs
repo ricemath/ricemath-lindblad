@@ -84,7 +84,9 @@ pub fn normalize_ket<T: Float>(
 /// # Example
 /// ```
 /// use ricemath_lindblad::{Complex, Model};
-/// let model = Model::new(1, &[Complex::zero()], &[Complex::one()], &[0.5_f64])?;
+/// let h = [Complex::zero()];
+/// let jump = [Complex::one()];
+/// let model = Model::new(1, &h, &jump, &[0.5_f64])?;
 /// let mut rates = [0.0];
 /// let total = ricemath_lindblad::jumps::jump_probabilities(&model, &[Complex::one()], &mut rates)?;
 /// assert!((total - 0.5).abs() < f64::EPSILON);
@@ -125,7 +127,9 @@ pub fn jump_probabilities<T: Float>(
 /// # Example
 /// ```
 /// use ricemath_lindblad::{Complex, Model};
-/// let model = Model::new(1, &[Complex::zero()], &[Complex::one()], &[1.0_f64])?;
+/// let h = [Complex::zero()];
+/// let jump = [Complex::one()];
+/// let model = Model::new(1, &h, &jump, &[1.0_f64])?;
 /// let mut out = [Complex::zero()];
 /// ricemath_lindblad::jumps::apply_jump(&model, 0, &[Complex::real(2.0)], &mut out)?;
 /// assert!((out[0].re - 1.0).abs() < f64::EPSILON);
