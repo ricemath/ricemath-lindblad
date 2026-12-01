@@ -1,9 +1,8 @@
 # PLAN: ricemath-lindblad
 
-Status 2026-12-01: repository seeded (shared API, the `Model` type, the generator functions with
-tests, oracle and fixtures of every planned function, stubs and specs, lint standard v1, gate).
-The rows below are drafted for the SkyBuild project of this repository; a row key is written
-here by its tail (the service adds the project prefix `LINDBLAD-`). Nothing is published.
+Status 2026-12-01: release 0.1 ready, all rows merged, not published.
+The rows below record the SkyBuild project scope; a row key is written here by its tail (the service
+adds the project prefix `LINDBLAD-`). The owner publishes the release.
 Plan source: the owner's `ricemathplan` directory (domains/quantum-information.md row
 QUANTUM-4; 08-owner-decisions.md; 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
@@ -115,21 +114,21 @@ generator run.
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, `Model`, `generator`, oracle, fixtures, stubs, specs, lint standard v1, gate | - |
-| LADDER-OPERATORS-AND-OSCILLATOR-STATES | `operators`: 5 functions | - |
-| EXPECTATION-VALUES-AND-STATE-CHECKS | `observe`: 4 functions | - |
-| MATRIX-EXPONENTIAL | `expm`: 1 function and `expm_into` | - |
-| FIXED-STEP-RK4-EVOLUTION | `rk4`: 1 function | - |
-| ADAPTIVE-DORMAND-PRINCE-EVOLUTION | `adaptive`: 1 function | - |
-| STEADY-STATE-BY-ELIMINATION | `steady`: 1 function | - |
-| QUBIT-CLOSED-FORMS | `qubit`: 2 functions | - |
-| QUANTUM-JUMP-PRIMITIVES | `jumps`: 3 functions and `normalize_into` | - |
-| EXACT-PROPAGATION | `propagate`: 2 functions | MATRIX-EXPONENTIAL |
-| QUANTUM-JUMP-TRAJECTORY | `trajectory`: 2 functions | MATRIX-EXPONENTIAL, QUANTUM-JUMP-PRIMITIVES |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | Status |
+|---|---|---|---|
+| seed | Shared API, `Model`, `generator`, oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| LADDER-OPERATORS-AND-OSCILLATOR-STATES | `operators`: 5 functions | - | done |
+| EXPECTATION-VALUES-AND-STATE-CHECKS | `observe`: 4 functions | - | done |
+| MATRIX-EXPONENTIAL | `expm`: 1 function and `expm_into` | - | done |
+| FIXED-STEP-RK4-EVOLUTION | `rk4`: 1 function | - | done |
+| ADAPTIVE-DORMAND-PRINCE-EVOLUTION | `adaptive`: 1 function | - | done |
+| STEADY-STATE-BY-ELIMINATION | `steady`: 1 function | - | done |
+| QUBIT-CLOSED-FORMS | `qubit`: 2 functions | - | done |
+| QUANTUM-JUMP-PRIMITIVES | `jumps`: 3 functions and `normalize_into` | - | done |
+| EXACT-PROPAGATION | `propagate`: 2 functions | MATRIX-EXPONENTIAL | done |
+| QUANTUM-JUMP-TRAJECTORY | `trajectory`: 2 functions | MATRIX-EXPONENTIAL, QUANTUM-JUMP-PRIMITIVES | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so
 the eight rows without a dependency run in parallel without conflicts. They call only the seed
