@@ -2,7 +2,7 @@
 
 Solve the Lindblad master equation for small dense open quantum systems in Rust, for engineers and scientists using Liouvillian propagation, Runge-Kutta 4, Dormand-Prince 5(4), or quantum jump trajectories, with `hbar = 1`.
 
-## Status: release 0.1 ready; the owner publishes
+**Status: release 0.1 ready; the owner publishes.**
 
 All planned function rows are merged, and the validation report and gate are current. The crate has
 `publish = false` until the owner publishes it. Nothing has been published.
@@ -47,39 +47,6 @@ assert!(rho.get(3).is_some_and(|ee| (ee.re - (-1.0_f64).exp()).abs() < 1e-12));
 Ok::<(), ricemath_lindblad::Error>(())
 ```
 
-## Measured agreement and stated ranges
-
-The route O agreement is the largest observed error in units of `eps * scale`, reported separately for
-f64 and f32 in `docs/validation-report.json`. Ranges are shortened from each function spec.
-
-| Function | What it gives | Stated range | f64 error (`eps * scale`) | f32 error (`eps * scale`) |
-|---|---|---|---:|---:|
-| `apply_jump` | the normalization of a ket, the jump rates gamma_k |L_k psi|^2 and the normalized state after a jump | d in 1..=MAX_DIM (else InvalidInput d) | 0.500 | 0.689 |
-| `coherent_ket` | the truncated ladder operators, the number operator, the truncated thermal state and the truncated coherent ket of a harmonic oscillator | d in 1..=MAX_DIM (else InvalidInput d) | 0.875 | 1.365 |
-| `complex_expm` | the exponential exp(t A) of a general complex matrix by scaling and squaring with a Taylor polynomial | n in 1..=MAX_SUPER (else InvalidInput n) | 170.500 | 118.360 |
-| `create` | the truncated ladder operators, the number operator, the truncated thermal state and the truncated coherent ket of a harmonic oscillator | d in 1..=MAX_DIM (else InvalidInput d) | 0.000 | 0.283 |
-| `destroy` | the truncated ladder operators, the number operator, the truncated thermal state and the truncated coherent ket of a harmonic oscillator | d in 1..=MAX_DIM (else InvalidInput d) | 0.000 | 0.283 |
-| `driven_qubit_steady_state` | closed forms for one qubit: relaxation and dephasing of a free qubit, and the steady state of a driven damped qubit (the optical Bloch equations) | gamma1, gamma_phi finite and >= 0 | 0.500 | 0.205 |
-| `effective_hamiltonian` | the right side of the Lindblad master equation, the Liouvillian matrix (row-major vectorization) and the effective Hamiltonian of the jump method | Model::new: d in 1..=MAX_DIM | 0.201 | 0.116 |
-| `evolve_adaptive` | rho(t) by the embedded Dormand-Prince 5(4) pair with step-size control; the value is the number of accepted steps | model as Model::new | 1651601581018.551 | 3076.383 |
-| `evolve_exact` | the propagator exp(S t) of the Liouvillian and rho(t) by it | model as Model::new | 2775.000 | 1599.748 |
-| `evolve_rk4` | the classical Runge-Kutta 4 approximation of rho(t) after a given number of equal steps | model as Model::new | 2.500 | 1.264 |
-| `expectation` | Tr(op rho), the trace, the Hermiticity defect and the purity of a matrix that an integrator made | d in 1..=MAX_DIM (else InvalidInput d) | 0.171 | 0.351 |
-| `hermiticity_defect` | Tr(op rho), the trace, the Hermiticity defect and the purity of a matrix that an integrator made | d in 1..=MAX_DIM (else InvalidInput d) | 0.000 | 0.210 |
-| `jump_probabilities` | the normalization of a ket, the jump rates gamma_k |L_k psi|^2 and the normalized state after a jump | d in 1..=MAX_DIM (else InvalidInput d) | 0.101 | 0.135 |
-| `jump_trajectory` | the evolution without a jump by exp(-i H_eff t) and a whole quantum jump trajectory from caller-supplied uniform numbers | model as Model::new | 12.531 | 30.633 |
-| `lindblad_rhs` | the right side of the Lindblad master equation, the Liouvillian matrix (row-major vectorization) and the effective Hamiltonian of the jump method | Model::new: d in 1..=MAX_DIM | 0.144 | 0.318 |
-| `liouvillian` | the right side of the Lindblad master equation, the Liouvillian matrix (row-major vectorization) and the effective Hamiltonian of the jump method | Model::new: d in 1..=MAX_DIM | 0.128 | 0.343 |
-| `no_jump_evolve` | the evolution without a jump by exp(-i H_eff t) and a whole quantum jump trajectory from caller-supplied uniform numbers | model as Model::new | 2.000 | 1.673 |
-| `normalize_ket` | the normalization of a ket, the jump rates gamma_k |L_k psi|^2 and the normalized state after a jump | d in 1..=MAX_DIM (else InvalidInput d) | 0.968 | 0.568 |
-| `number_operator` | the truncated ladder operators, the number operator, the truncated thermal state and the truncated coherent ket of a harmonic oscillator | d in 1..=MAX_DIM (else InvalidInput d) | 0.000 | 0.000 |
-| `propagator` | the propagator exp(S t) of the Liouvillian and rho(t) by it | model as Model::new | 2.500 | 5.473 |
-| `purity_of` | Tr(op rho), the trace, the Hermiticity defect and the purity of a matrix that an integrator made | d in 1..=MAX_DIM (else InvalidInput d) | 0.282 | 0.630 |
-| `qubit_relaxation` | closed forms for one qubit: relaxation and dephasing of a free qubit, and the steady state of a driven damped qubit (the optical Bloch equations) | gamma1, gamma_phi finite and >= 0 | 0.125 | 0.288 |
-| `steady_state` | the unique steady state of a Lindblad model by Gaussian elimination of the Liouvillian with the trace row | model as Model::new | 1.250 | 0.512 |
-| `thermal_state` | the truncated ladder operators, the number operator, the truncated thermal state and the truncated coherent ket of a harmonic oscillator | d in 1..=MAX_DIM (else InvalidInput d) | 0.500 | 0.600 |
-| `trace_of` | Tr(op rho), the trace, the Hermiticity defect and the purity of a matrix that an integrator made | d in 1..=MAX_DIM (else InvalidInput d) | 0.000 | 0.388 |
-
 ## Find a function by quantity
 
 All functions below are re-exported at the crate root in [src/lib.rs](src/lib.rs).
@@ -90,33 +57,36 @@ and time has units `U^-1`. Jump operators are dimensionless; the crate converts 
 `Model` borrows `H`, consecutive `d*d` jump-operator blocks and their rates.
 The qubit basis is ground then excited; oscillator basis index `n` means Fock state `|n>`.
 
-| Function | Result or output (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| `lindblad_rhs` | Writes `d rho/dt` (`U`) | Model (`H`, rates: `U`), `rho` (dimensionless) | Lindblad commutator and dissipator. |
-| `liouvillian` | Writes superoperator `S` (`U`) | Model (`H`, rates: `U`) | `d² × d²`; row-major vectorization. |
-| `effective_hamiltonian` | Writes `H_eff` (`U`) | Model (`H`, rates: `U`) | `H - i sum gamma L†L / 2`. |
-| `destroy` | Writes annihilation operator (dimensionless) | `d` (level count) | Truncated Fock basis. |
-| `create` | Writes creation operator (dimensionless) | `d` (level count) | Transpose of `destroy`. |
-| `number_operator` | Writes occupation operator (dimensionless) | `d` (level count) | Diagonal Fock occupations. |
-| `thermal_state` | Writes normalized density matrix (dimensionless) | `d`, `nbar` (dimensionless mean occupation parameter) | Thermal distribution renormalized over retained levels. |
-| `coherent_ket` | Writes normalized ket (dimensionless) | `d`, `alpha` (dimensionless complex amplitude) | Coherent state renormalized over retained levels. |
-| `expectation` | Returns complex `Tr(op rho)` (operator units) | `d`, `op` (operator units), `rho` (dimensionless) | No Hermitian check. |
-| `trace_of` | Returns complex trace (input units) | `d`, `a` (matrix units) | No normalization check. |
-| `purity_of` | Returns real `Tr(rho²)` (dimensionless for a state) | `d`, `rho` (dimensionless) | Computes real part; no positivity check. |
-| `hermiticity_defect` | Returns `max abs(a_ij - conj(a_ji))` (input units) | `d`, `a` (matrix units) | Measures deviation from Hermiticity. |
-| `complex_expm` | Writes `exp(t A)` (dimensionless) | `n`, `a` (`U`), `t` (`U^-1`) | Scaling and squaring with Taylor polynomial; `t A` must be dimensionless. |
-| `propagator` | Writes `exp(S t)` (dimensionless) | Model (`H`, rates: `U`), `t` (`U^-1`) | Exponential propagation; permits negative time. |
-| `evolve_exact` | Writes `rho(t)` (dimensionless) | Model, `rho0` (dimensionless), `t` (`U^-1`) | Applies numerical matrix exponential, with rounding error. |
-| `evolve_rk4` | Writes approximate `rho(t)` (dimensionless) | Model, `rho0`, `t` (`U^-1`), `steps` (count) | Classical fixed-step Runge-Kutta 4; permits negative time. |
-| `evolve_adaptive` | Writes `rho(t)`; returns accepted steps (count) | Model, `rho0`, `t` (`U^-1`), `tol` (dimensionless) | Dormand-Prince 5(4) with step control. |
-| `steady_state` | Writes trace-one `rho` (dimensionless) | Model (`H`, rates: `U`) | Gaussian elimination with partial pivoting. |
-| `qubit_relaxation` | Writes qubit `rho(t)` (dimensionless) | `gamma1`, `gamma_phi`, `omega` (`U`), `rho0`, `t` (`U^-1`) | Closed form; coherence decay rate is `gamma1/2 + gamma_phi`. |
-| `driven_qubit_steady_state` | Writes qubit steady state (dimensionless) | Rabi frequency, detuning, `gamma1`, `gamma_phi` (`U`) | Optical Bloch closed form; requires `gamma1 > 0`. |
-| `normalize_ket` | Writes unit ket; returns original norm (dimensionless) | `d`, `psi` (dimensionless amplitudes) | Scales before computing the norm. |
-| `jump_probabilities` | Writes channel rates; returns their sum (`U`) | Model, `psi` (dimensionless) | Rates, despite the name; does not normalize `psi`. |
-| `apply_jump` | Writes normalized post-jump ket (dimensionless) | Model, `which` (channel index), `psi` (dimensionless) | Normalizes `L_which psi`. |
-| `no_jump_evolve` | Writes unnormalized ket; returns squared norm (dimensionless) | Model, `psi` (dimensionless), `t` (`U^-1`) | Survival probability for an initially normalized ket. |
-| `jump_trajectory` | Writes normalized final ket; returns jumps (count) | Model, `psi0`, `t` (`U^-1`), uniforms (dimensionless) | Caller supplies randomness; caller averages trajectories. |
+The route O agreement is the largest observed error in units of `eps * scale`, reported separately for
+f64 and f32 in `docs/validation-report.json`. Ranges are shortened from each function spec.
+
+| Function | Result or output (units) | Main inputs (units) | Note | Stated range | f64 error (`eps * scale`) | f32 error (`eps * scale`) |
+|---|---|---|---|---|---:|---:|
+| `lindblad_rhs` | Writes `d rho/dt` (`U`) | Model (`H`, rates: `U`), `rho` (dimensionless) | Lindblad commutator and dissipator. | Model::new: d in 1..=MAX_DIM | 0.144 | 0.318 |
+| `liouvillian` | Writes superoperator `S` (`U`) | Model (`H`, rates: `U`) | `d² × d²`; row-major vectorization. | Model::new: d in 1..=MAX_DIM | 0.128 | 0.343 |
+| `effective_hamiltonian` | Writes `H_eff` (`U`) | Model (`H`, rates: `U`) | `H - i sum gamma L†L / 2`. | Model::new: d in 1..=MAX_DIM | 0.201 | 0.116 |
+| `destroy` | Writes annihilation operator (dimensionless) | `d` (level count) | Truncated Fock basis. | d in 1..=MAX_DIM (else InvalidInput d) | 0.000 | 0.283 |
+| `create` | Writes creation operator (dimensionless) | `d` (level count) | Transpose of `destroy`. | d in 1..=MAX_DIM (else InvalidInput d) | 0.000 | 0.283 |
+| `number_operator` | Writes occupation operator (dimensionless) | `d` (level count) | Diagonal Fock occupations. | d in 1..=MAX_DIM (else InvalidInput d) | 0.000 | 0.000 |
+| `thermal_state` | Writes normalized density matrix (dimensionless) | `d`, `nbar` (dimensionless mean occupation parameter) | Thermal distribution renormalized over retained levels. | d in 1..=MAX_DIM (else InvalidInput d) | 0.500 | 0.600 |
+| `coherent_ket` | Writes normalized ket (dimensionless) | `d`, `alpha` (dimensionless complex amplitude) | Coherent state renormalized over retained levels. | d in 1..=MAX_DIM (else InvalidInput d) | 0.875 | 1.365 |
+| `expectation` | Returns complex `Tr(op rho)` (operator units) | `d`, `op` (operator units), `rho` (dimensionless) | No Hermitian check. | d in 1..=MAX_DIM (else InvalidInput d) | 0.171 | 0.351 |
+| `trace_of` | Returns complex trace (input units) | `d`, `a` (matrix units) | No normalization check. | d in 1..=MAX_DIM (else InvalidInput d) | 0.000 | 0.388 |
+| `purity_of` | Returns real `Tr(rho²)` (dimensionless for a state) | `d`, `rho` (dimensionless) | Computes real part; no positivity check. | d in 1..=MAX_DIM (else InvalidInput d) | 0.282 | 0.630 |
+| `hermiticity_defect` | Returns `max abs(a_ij - conj(a_ji))` (input units) | `d`, `a` (matrix units) | Measures deviation from Hermiticity. | d in 1..=MAX_DIM (else InvalidInput d) | 0.000 | 0.210 |
+| `complex_expm` | Writes `exp(t A)` (dimensionless) | `n`, `a` (`U`), `t` (`U^-1`) | Scaling and squaring with Taylor polynomial; `t A` must be dimensionless. | n in 1..=MAX_SUPER (else InvalidInput n) | 170.500 | 118.360 |
+| `propagator` | Writes `exp(S t)` (dimensionless) | Model (`H`, rates: `U`), `t` (`U^-1`) | Exponential propagation; permits negative time. | model as Model::new | 2.500 | 5.473 |
+| `evolve_exact` | Writes `rho(t)` (dimensionless) | Model, `rho0` (dimensionless), `t` (`U^-1`) | Applies numerical matrix exponential, with rounding error. | model as Model::new | 2775.000 | 1599.748 |
+| `evolve_rk4` | Writes approximate `rho(t)` (dimensionless) | Model, `rho0`, `t` (`U^-1`), `steps` (count) | Classical fixed-step Runge-Kutta 4; permits negative time. | model as Model::new | 2.500 | 1.264 |
+| `evolve_adaptive` | Writes `rho(t)`; returns accepted steps (count) | Model, `rho0`, `t` (`U^-1`), `tol` (dimensionless) | Dormand-Prince 5(4) with step control. | model as Model::new | 1651601581018.551 | 3076.383 |
+| `steady_state` | Writes trace-one `rho` (dimensionless) | Model (`H`, rates: `U`) | Gaussian elimination with partial pivoting. | model as Model::new | 1.250 | 0.512 |
+| `qubit_relaxation` | Writes qubit `rho(t)` (dimensionless) | `gamma1`, `gamma_phi`, `omega` (`U`), `rho0`, `t` (`U^-1`) | Closed form; coherence decay rate is `gamma1/2 + gamma_phi`. | gamma1, gamma_phi finite and >= 0 | 0.125 | 0.288 |
+| `driven_qubit_steady_state` | Writes qubit steady state (dimensionless) | Rabi frequency, detuning, `gamma1`, `gamma_phi` (`U`) | Optical Bloch closed form; requires `gamma1 > 0`. | gamma1, gamma_phi finite and >= 0 | 0.500 | 0.205 |
+| `normalize_ket` | Writes unit ket; returns original norm (dimensionless) | `d`, `psi` (dimensionless amplitudes) | Scales before computing the norm. | d in 1..=MAX_DIM (else InvalidInput d) | 0.968 | 0.568 |
+| `jump_probabilities` | Writes channel rates; returns their sum (`U`) | Model, `psi` (dimensionless) | Rates, despite the name; does not normalize `psi`. | d in 1..=MAX_DIM (else InvalidInput d) | 0.101 | 0.135 |
+| `apply_jump` | Writes normalized post-jump ket (dimensionless) | Model, `which` (channel index), `psi` (dimensionless) | Normalizes `L_which psi`. | d in 1..=MAX_DIM (else InvalidInput d) | 0.500 | 0.689 |
+| `no_jump_evolve` | Writes unnormalized ket; returns squared norm (dimensionless) | Model, `psi` (dimensionless), `t` (`U^-1`) | Survival probability for an initially normalized ket. | model as Model::new | 2.000 | 1.673 |
+| `jump_trajectory` | Writes normalized final ket; returns jumps (count) | Model, `psi0`, `t` (`U^-1`), uniforms (dimensionless) | Caller supplies randomness; caller averages trajectories. | model as Model::new | 12.531 | 30.633 |
 
 ## Handle errors and prepare inputs
 
