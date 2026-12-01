@@ -1,9 +1,7 @@
 //! Time evolution of a density matrix by the embedded Runge-Kutta pair 5(4) of Dormand and
 //! Prince with step-size control.
 //!
-//! Status: planned. Row `ADAPTIVE-DORMAND-PRINCE-EVOLUTION` writes this module and its test
-//! file `tests/adaptive.rs`, and sets `status: implemented` in `spec/adaptive.yaml`. Nothing
-//! else is in this file yet.
+//! Status: implemented.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -57,3 +55,167 @@
 //! Work layout (`dd = d * d`): `k1..k7` in `work[..7dd]`, the stage `work[7dd..8dd]`, `y5`
 //! `work[8dd..9dd]`, `err` `work[9dd..10dd]`, the work of `rhs_into` `work[10dd..12dd]`; `y` is
 //! `out`. A stiff row (a rate of 2^10) needs many steps: it stays below the step limit.
+
+use crate::complex::Complex;
+use crate::error::{Error, check_nonneg, check_room, check_values, invalid};
+use crate::float::Float;
+use crate::generator::rhs_into;
+use crate::matrix::{get, set};
+use crate::model::Model;
+
+/// Approximates `rho(t) = exp(S t) vec(rho0)` with the Dormand–Prince 5(4) pair.
+/// Returns the number of accepted steps, with local error bounded by
+/// `tol max(1, max |rho_ij|)` as described in the module documentation.
+///
+/// `rho0` has exactly `d*d` finite entries; `t` is finite and nonnegative;
+/// `64 eps <= tol <= 1/16`. `out` and `work` have at least `d*d` and `12*d*d`
+/// entries respectively. Only the required prefixes are written.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument (`rho0`, `t`, `tol`,
+/// `out`, or `work`). [`Error::NoValue`] occurs after 100,000 attempted steps.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_lindblad::{Complex, Model};
+/// let z = Complex::<f64>::zero();
+/// let h = [z];
+/// let model = Model::new(1, &h, &[], &[]).unwrap();
+/// let (mut out, mut work) = ([z], [z; 12]);
+/// ricemath_lindblad::adaptive::evolve_adaptive(
+///     &model, &[Complex::one()], 1.0, 1e-6, &mut out, &mut work,
+/// ).unwrap();
+/// // A zero generator preserves this state exactly.
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// ```
+pub fn evolve_adaptive<T: Float>(
+    model: &Model<'_, T>,
+    rho0: &[Complex<T>],
+    t: T,
+    tol: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<usize, Error> {
+    let dd = model.dim() * model.dim();
+    check_values("rho0", rho0, dd)?;
+    check_nonneg("t", t)?;
+    if !tol.is_finite() || tol < T::from_f64(64.0) * T::EPSILON || tol > T::from_f64(1.0 / 16.0) {
+        return Err(invalid("tol", "must be finite and in [64 eps, 1/16]"));
+    }
+    check_room("out", out.len(), dd)?;
+    check_room("work", work.len(), 12 * dd)?;
+    let (y, _) = out.split_at_mut(dd);
+    y.copy_from_slice(rho0);
+    let mut h = t / T::from_f64(64.0);
+    let mut tau = T::ZERO;
+    let mut accepted = 0;
+    let mut attempts = 0;
+    while tau < t {
+        if attempts == 100_000 {
+            return Err(Error::NoValue {
+                reason: "the step limit was reached",
+            });
+        }
+        let last = h >= t - tau;
+        if last {
+            h = t - tau;
+        }
+        let sc = tol * y.iter().fold(T::ONE, |m, z| m.max(z.abs()));
+        let r = trial_step(model, y, h, work) / sc;
+        if r <= T::ONE {
+            for i in 0..dd {
+                set(y, i, get(work, 8 * dd + i));
+            }
+            tau = if last { t } else { tau + h };
+            accepted += 1;
+        }
+        let fac = if r <= T::ZERO {
+            T::from_f64(5.0)
+        } else {
+            (T::from_f64(9.0 / 10.0) * r.powf(T::from_f64(-1.0 / 5.0)))
+                .max(T::from_f64(1.0 / 5.0))
+                .min(T::from_f64(5.0))
+        };
+        h = h * fac;
+        attempts += 1;
+    }
+    Ok(accepted)
+}
+
+/// Computes a trial state and its unscaled maximum error in the documented workspace.
+fn trial_step<T: Float>(
+    model: &Model<'_, T>,
+    y: &[Complex<T>],
+    h: T,
+    work: &mut [Complex<T>],
+) -> T {
+    let dd = y.len();
+    let (ks, rest) = work.split_at_mut(7 * dd);
+    let (stage, rest) = rest.split_at_mut(dd);
+    let (y5, rest) = rest.split_at_mut(dd);
+    let (err, rest) = rest.split_at_mut(dd);
+    let (rhs_work, _) = rest.split_at_mut(2 * dd);
+    let (k1, _) = ks.split_at_mut(dd);
+    rhs_into(model, y, k1, rhs_work);
+    let tableau: [&[f64]; 6] = [
+        &[1.0 / 5.0],
+        &[3.0 / 40.0, 9.0 / 40.0],
+        &[44.0 / 45.0, -56.0 / 15.0, 32.0 / 9.0],
+        &[
+            19372.0 / 6561.0,
+            -25360.0 / 2187.0,
+            64448.0 / 6561.0,
+            -212.0 / 729.0,
+        ],
+        &[
+            9017.0 / 3168.0,
+            -355.0 / 33.0,
+            46732.0 / 5247.0,
+            49.0 / 176.0,
+            -5103.0 / 18656.0,
+        ],
+        &[
+            35.0 / 384.0,
+            0.0,
+            500.0 / 1113.0,
+            125.0 / 192.0,
+            -2187.0 / 6784.0,
+            11.0 / 84.0,
+        ],
+    ];
+    for (s, coefficients) in tableau.iter().enumerate() {
+        let (previous, next) = ks.split_at_mut((s + 1) * dd);
+        for i in 0..dd {
+            let mut sum = Complex::zero();
+            for (j, &a) in coefficients.iter().enumerate() {
+                sum = sum + get(previous, j * dd + i).scale(T::from_f64(a));
+            }
+            set(stage, i, get(y, i) + sum.scale(h));
+        }
+        let (next, _) = next.split_at_mut(dd);
+        rhs_into(model, stage, next, rhs_work);
+    }
+    y5.copy_from_slice(stage);
+    let weights = [
+        71.0 / 57600.0,
+        0.0,
+        -71.0 / 16695.0,
+        71.0 / 1920.0,
+        -17253.0 / 339200.0,
+        22.0 / 525.0,
+        -1.0 / 40.0,
+    ];
+    let mut norm = T::ZERO;
+    for i in 0..dd {
+        let mut sum = Complex::zero();
+        for (j, &e) in weights.iter().enumerate() {
+            sum = sum + get(ks, j * dd + i).scale(T::from_f64(e));
+        }
+        let value = sum.scale(h);
+        set(err, i, value);
+        norm = norm.max(value.abs());
+    }
+    norm
+}
