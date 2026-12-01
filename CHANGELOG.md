@@ -1,13 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
-- Repository seeded (gate, rules, licences, lint standard v1 from the first commit).
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Complex` (Smith division), `Error` with the
-  input checks, the limits `MAX_DIM` and `MAX_SUPER`, and the checked model type `Model`.
-- `generator`: the right side of the Lindblad equation, the Liouvillian matrix (row-major
-  vectorization) and the effective Hamiltonian. Unit tests, doc tests and the replay of every fixture
-  row (f64 and f32).
-- Stub modules and specs for the other 22 functions; fixtures for all 25 functions with an mpmath
-  oracle, an independent mpmath route and numpy and scipy values; fixture, spec and lint checks in the
-  gate.
+- Repository foundation: shared API, checked `Model`, offline gate, licences and lint standard v1.
+- `generator`: Lindblad right side, Liouvillian matrix and effective Hamiltonian.
+- `operators`: `destroy`, `create`, `number_operator`, `thermal_state`, `coherent_ket`.
+- `observe`: `expectation`, `trace_of`, `hermiticity_defect`, `purity_of`.
+- `expm`: `complex_expm`.
+- `rk4`: `evolve_rk4`.
+- `adaptive`: `evolve_adaptive`.
+- `steady`: `steady_state`.
+- `qubit`: `qubit_relaxation`, `driven_qubit_steady_state`.
+- `jumps`: `normalize_ket`, `jump_probabilities`, `apply_jump`.
+- `propagate`: `propagator`, `evolve_exact`.
+- `trajectory`: `no_jump_evolve`, `jump_trajectory`.
+- Validation report covers all 25 public functions with route O agreement measurements and route X checks.
