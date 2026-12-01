@@ -1,9 +1,7 @@
 //! Exact time evolution by the exponential of the Liouvillian: the propagator `exp(S t)` and
 //! `rho(t)`.
 //!
-//! Status: planned. Row `EXACT-PROPAGATION` writes this module and its test file
-//! `tests/propagate.rs`, and sets `status: implemented` in `spec/propagate.yaml`. Nothing else
-//! is in this file yet. The row needs `crate::expm::expm_into` (row `MATRIX-EXPONENTIAL`).
+//! Status: implemented.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -32,3 +30,98 @@
 //! evolve_exact: P = propagator into work[..N] (work[N..4N] as its work);
 //!               out_ij = sum_c P[(i d + j) n + c] rho0_c   (c = k d + l ascending)
 //! ```
+
+use crate::complex::Complex;
+use crate::error::{Error, check_finite, check_room, check_values};
+use crate::float::Float;
+use crate::matrix::{get, set};
+use crate::model::Model;
+
+/// Writes `exp(S t)` for the model's Liouvillian `S`, in row-major order with `n = d^2`.
+///
+/// Time must be finite; negative time is accepted. `out` needs at least `d^4` entries
+/// and `work` at least `3 d^4`. Only the first `d^4` output entries are written.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `t`, `out`, or `work`, checked in that
+/// order. Returns [`Error::NoValue`] if the norm of `S t` or the exponential overflows.
+///
+/// # Example
+/// ```
+/// use ricemath_lindblad::{Complex, Model};
+/// let h = [Complex::zero(); 4];
+/// let model = Model::new(2, &h, &[], &[]).unwrap();
+/// let mut out = [Complex::zero(); 16];
+/// let mut work = [Complex::zero(); 48];
+/// ricemath_lindblad::propagate::propagator(&model, 0.0_f64, &mut out, &mut work).unwrap();
+/// // At zero time the propagator is the identity, exactly.
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[1].re.to_bits(), 0.0_f64.to_bits());
+/// ```
+pub fn propagator<T: Float>(
+    model: &Model<'_, T>,
+    t: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error> {
+    let n = model.dim() * model.dim();
+    let size = n * n;
+    check_finite("t", t)?;
+    check_room("out", out.len(), size)?;
+    check_room("work", work.len(), 3 * size)?;
+    let (s, scratch) = work.split_at_mut(size);
+    let (out, _) = out.split_at_mut(size);
+    let (generator_work, _) = out.split_at_mut(n);
+    crate::generator::liouvillian_into(model, s, generator_work);
+    crate::expm::expm_into(n, s, t, out, scratch)
+}
+
+/// Writes `rho(t)` with `vec(rho(t)) = exp(S t) vec(rho0)`, using row-major vectorization.
+///
+/// `rho0` must have exactly `d^2` finite entries; it need not be Hermitian or normalized.
+/// Time must be finite and may be negative. `out` needs at least `d^2` entries and
+/// `work` at least `4 d^4`. Only the first `d^2` output entries are written.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `rho0`, `t`, `out`, or `work`, checked
+/// in that order. Returns [`Error::NoValue`] if the propagator calculation overflows.
+///
+/// # Example
+/// ```
+/// use ricemath_lindblad::{Complex, Model};
+/// let h = [Complex::zero()];
+/// let model = Model::new(1, &h, &[], &[]).unwrap();
+/// let rho = [Complex::one()];
+/// let mut out = [Complex::zero()];
+/// let mut work = [Complex::zero(); 4];
+/// ricemath_lindblad::propagate::evolve_exact(
+///     &model, &rho, 1.0_f64, &mut out, &mut work,
+/// ).unwrap();
+/// // The one-dimensional state is stationary, exactly.
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[0].im.to_bits(), 0.0_f64.to_bits());
+/// ```
+pub fn evolve_exact<T: Float>(
+    model: &Model<'_, T>,
+    rho0: &[Complex<T>],
+    t: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error> {
+    let n = model.dim() * model.dim();
+    let size = n * n;
+    check_values("rho0", rho0, n)?;
+    check_finite("t", t)?;
+    check_room("out", out.len(), n)?;
+    check_room("work", work.len(), 4 * size)?;
+    let (p, scratch) = work.split_at_mut(size);
+    propagator(model, t, p, scratch)?;
+    for r in 0..n {
+        let mut sum = Complex::zero();
+        for c in 0..n {
+            sum = sum + get(p, r * n + c) * get(rho0, c);
+        }
+        set(out, r, sum);
+    }
+    Ok(())
+}
