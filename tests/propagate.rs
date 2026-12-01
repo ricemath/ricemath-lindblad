@@ -127,3 +127,31 @@ fn f32_agrees_with_f64() {
         }
     }
 }
+
+#[test]
+fn checks_precede_writes_and_name_first_bad_argument() {
+    let h = [Complex::<f64>::zero(); 4];
+    let m = Model::new(2, &h, &[], &[]).unwrap();
+    let mut out = [Complex::real(7.0); 17];
+    let mut work = [Complex::real(9.0); 65];
+    for (len, t, out_len, work_len, name) in [
+        (3, f64::NAN, 0, 0, "rho0"), (4, f64::NAN, 0, 0, "t"),
+        (4, 0.0, 3, 0, "out"), (4, 0.0, 4, 63, "work"),
+    ] {
+        assert!(matches!(evolve_exact(&m, &h[..len], t, &mut out[..out_len], &mut work[..work_len]),
+            Err(Error::InvalidInput { name: actual, .. }) if actual == name));
+    }
+    for (t, out_len, work_len, name) in [
+        (f64::NAN, 0, 0, "t"), (0.0, 15, 0, "out"), (0.0, 16, 47, "work"),
+    ] {
+        assert!(matches!(propagator(&m, t, &mut out[..out_len], &mut work[..work_len]),
+            Err(Error::InvalidInput { name: actual, .. }) if actual == name));
+    }
+    assert!(out.iter().all(|z| z.re.to_bits() == 7.0_f64.to_bits()));
+    assert!(work.iter().all(|z| z.re.to_bits() == 9.0_f64.to_bits()));
+    propagator(&m, 0.0, &mut out, &mut work).unwrap();
+    assert_eq!(out[16].re.to_bits(), 7.0_f64.to_bits());
+    evolve_exact(&m, &h, 0.0, &mut out, &mut work).unwrap();
+    assert_eq!(out[4].re.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(work[64].re.to_bits(), 9.0_f64.to_bits());
+}

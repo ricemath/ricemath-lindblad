@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: propagate
 module: propagate
-status: planned
+status: implemented
 row: EXACT-PROPAGATION
 functions: [propagator, evolve_exact]
 signatures: |
