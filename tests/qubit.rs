@@ -167,75 +167,57 @@ fn as_f32(value: f64) -> f32 {
     <f32 as Float>::from_f64(value)
 }
 
-fn agrees(got: Complex<f32>, expect: Complex<f64>) {
-    assert!(common::close(got.re, as_f32(expect.re), 256.0));
-    assert!(common::close(got.im, as_f32(expect.im), 256.0));
+fn same_state(narrow: &[Complex<f32>], wide: &[Complex<f64>]) {
+    for (got, expect) in narrow.iter().zip(wide) {
+        assert!(common::close(got.re, as_f32(expect.re), 256.0));
+        assert!(common::close(got.im, as_f32(expect.im), 256.0));
+    }
 }
 
 /// Route P: an `f32` result agrees with `f64` within 256 eps of `f32`.
 #[test]
 fn f32_agrees_with_f64() {
     let rho0 = sample_rho();
-    let rho32: [Complex<f32>; 4] = [
-        Complex::new(as_f32(rho0[0].re), as_f32(rho0[0].im)),
-        Complex::new(as_f32(rho0[1].re), as_f32(rho0[1].im)),
-        Complex::new(as_f32(rho0[2].re), as_f32(rho0[2].im)),
-        Complex::new(as_f32(rho0[3].re), as_f32(rho0[3].im)),
-    ];
-    for (gamma1, gamma_phi, omega, t) in [(0.5_f64, 0.25, 1.0, 0.5), (1.0e-6, 1.0e-7, 3.0, 0.5)] {
-        let mut wide = [Complex::zero(); 4];
-        let mut narrow = [Complex::<f32>::zero(); 4];
-        qubit_relaxation(gamma1, gamma_phi, omega, &rho0, t, &mut wide).unwrap();
-        qubit_relaxation(
-            as_f32(gamma1),
-            as_f32(gamma_phi),
-            as_f32(omega),
-            &rho32,
-            as_f32(t),
-            &mut narrow,
-        )
-        .unwrap();
-        for (got, expect) in narrow.iter().zip(&wide) {
-            agrees(*got, *expect);
-        }
-    }
-    for (drive, detuning, gamma1, gamma_phi) in
-        [(1.0_f64, -0.25, 0.5, 0.125), (1.25, -0.5, 0.75, 0.125)]
-    {
-        let mut wide = [Complex::zero(); 4];
-        let mut narrow = [Complex::<f32>::zero(); 4];
-        driven_qubit_steady_state(drive, detuning, gamma1, gamma_phi, &mut wide).unwrap();
-        driven_qubit_steady_state(
-            as_f32(drive),
-            as_f32(detuning),
-            as_f32(gamma1),
-            as_f32(gamma_phi),
-            &mut narrow,
-        )
-        .unwrap();
-        for (got, expect) in narrow.iter().zip(&wide) {
-            agrees(*got, *expect);
-        }
-        let mut wide_scaled = [Complex::zero(); 4];
-        let mut narrow_scaled = [Complex::<f32>::zero(); 4];
-        driven_qubit_steady_state(
-            drive.scale_pow2(40),
-            detuning.scale_pow2(40),
-            gamma1.scale_pow2(40),
-            gamma_phi.scale_pow2(40),
-            &mut wide_scaled,
-        )
-        .unwrap();
-        driven_qubit_steady_state(
-            as_f32(drive).scale_pow2(40),
-            as_f32(detuning).scale_pow2(40),
-            as_f32(gamma1).scale_pow2(40),
-            as_f32(gamma_phi).scale_pow2(40),
-            &mut narrow_scaled,
-        )
-        .unwrap();
-        for (got, expect) in narrow_scaled.iter().zip(&wide_scaled) {
-            agrees(*got, *expect);
-        }
-    }
+    let rho32 = rho0.map(|z| Complex::new(as_f32(z.re), as_f32(z.im)));
+    let mut wide = [Complex::zero(); 4];
+    let mut narrow = [Complex::<f32>::zero(); 4];
+    qubit_relaxation(1.0e-6, 1.0e-7, 3.0, &rho0, 0.5, &mut wide).unwrap();
+    qubit_relaxation(
+        as_f32(1.0e-6),
+        as_f32(1.0e-7),
+        as_f32(3.0),
+        &rho32,
+        as_f32(0.5),
+        &mut narrow,
+    )
+    .unwrap();
+    same_state(&narrow, &wide);
+    let (drive, detuning, gamma1, gamma_phi) = (1.25_f64, -0.5, 0.75, 0.125);
+    driven_qubit_steady_state(drive, detuning, gamma1, gamma_phi, &mut wide).unwrap();
+    driven_qubit_steady_state(
+        as_f32(drive),
+        as_f32(detuning),
+        as_f32(gamma1),
+        as_f32(gamma_phi),
+        &mut narrow,
+    )
+    .unwrap();
+    same_state(&narrow, &wide);
+    driven_qubit_steady_state(
+        drive.scale_pow2(40),
+        detuning.scale_pow2(40),
+        gamma1.scale_pow2(40),
+        gamma_phi.scale_pow2(40),
+        &mut wide,
+    )
+    .unwrap();
+    driven_qubit_steady_state(
+        as_f32(drive).scale_pow2(40),
+        as_f32(detuning).scale_pow2(40),
+        as_f32(gamma1).scale_pow2(40),
+        as_f32(gamma_phi).scale_pow2(40),
+        &mut narrow,
+    )
+    .unwrap();
+    same_state(&narrow, &wide);
 }

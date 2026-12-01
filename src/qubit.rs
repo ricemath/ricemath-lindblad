@@ -60,12 +60,11 @@ fn write_qubit<T: Float>(out: &mut [Complex<T>], ground: T, coherence: Complex<T
 
 /// Relaxation and dephasing of a free qubit.
 ///
-/// For a Hermitian initial state the populations and the coherence at time `t` are
 /// `rho_ee(t) = rho_ee exp(-gamma1 t)`,
 /// `rho_gg(t) = rho_gg + rho_ee (1 - exp(-gamma1 t))` and
-/// `rho_eg(t) = rho_eg exp(-gamma2 t) exp(-i omega t)`,
-/// with `gamma2 = gamma1 / 2 + gamma_phi`. The basis is `|g>` at index 0 and `|e>` at
-/// index 1. `out` receives the row-major 2 by 2 density matrix in its first 4 entries.
+/// `rho_eg(t) = rho_eg exp(-(gamma1 / 2 + gamma_phi) t) exp(-i omega t)`.
+/// The basis is `|g>` at index 0 and `|e>` at index 1. `out` receives the row-major
+/// 2 by 2 density matrix in its first 4 entries.
 ///
 /// `gamma1` and `gamma_phi` are finite and not negative, `omega` is finite, `rho0` is a
 /// Hermitian 2 by 2 matrix with finite entries, and `t` is finite and not negative.
@@ -127,12 +126,10 @@ pub fn qubit_relaxation<T: Float>(
 /// Steady state of a driven damped qubit (the optical Bloch equations).
 ///
 /// With `W = omega_rabi`, `D = detuning`, `G1 = gamma1` and `G2 = gamma1 / 2 + gamma_phi`,
-/// `rho_ee = W^2 G2 / (2 G1 (G2^2 + D^2) + 2 W^2 G2)`,
-/// `rho_eg = -W G1 (D + i G2)` over that same denominator,
-/// `rho_gg = 1 - rho_ee` and `rho_ge` is the conjugate of `rho_eg`. The four inputs are
-/// scaled by one power of two before the products, so large rates do not overflow.
-/// The basis is `|g>` at index 0 and `|e>` at index 1. `out` receives the row-major
-/// 2 by 2 density matrix in its first 4 entries.
+/// `rho_ee = W^2 G2 / (2 G1 (G2^2 + D^2) + 2 W^2 G2)` and
+/// `rho_eg = -W G1 (D + i G2)` over that denominator. `rho_gg = 1 - rho_ee` and `rho_ge`
+/// is the conjugate of `rho_eg`. The four inputs are scaled by one power of two first.
+/// The basis is `|g>` at index 0 and `|e>` at index 1. `out` receives the first 4 entries.
 ///
 /// `omega_rabi` and `detuning` are finite, `gamma_phi` is finite and not negative, and
 /// `gamma1` is finite and greater than 0.
@@ -181,23 +178,21 @@ pub fn driven_qubit_steady_state<T: Float>(
     let delta = detuning.scale_pow2(-exponent);
     let decay = gamma1.scale_pow2(-exponent);
     let dephasing = gamma_phi.scale_pow2(-exponent);
-    let half_decay = decay / T::TWO;
-    let gamma2 = half_decay + dephasing;
-    let gamma2_sq = gamma2 * gamma2;
-    let delta_sq = delta * delta;
-    let quad = gamma2_sq + delta_sq;
-    let drive_sq = drive * drive;
-    let weight = drive_sq * gamma2;
+    let gamma2 = decay / T::TWO + dephasing;
+    let quad = gamma2 * gamma2 + delta * delta;
+    let weight = (drive * drive) * gamma2;
     let decay_quad = decay * quad;
     let denominator = (decay_quad + weight) * T::TWO;
-    let excited = weight / denominator;
-    let twice_decay_quad = decay_quad * T::TWO;
-    let ground = (twice_decay_quad + weight) / denominator;
     let drive_decay = drive * decay;
     let coherence = Complex::new(
         -((drive_decay * delta) / denominator),
         -((drive_decay * gamma2) / denominator),
     );
-    write_qubit(out, ground, coherence, excited);
+    write_qubit(
+        out,
+        (decay_quad * T::TWO + weight) / denominator,
+        coherence,
+        weight / denominator,
+    );
     Ok(())
 }
