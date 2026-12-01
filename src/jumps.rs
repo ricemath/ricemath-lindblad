@@ -47,21 +47,35 @@ use crate::types::MAX_DIM;
 
 /// Writes `psi / |psi|` into the first `d` entries of `out`, returning `|psi|`.
 ///
-/// Requires `1 <= d <= MAX_DIM`, exactly `d` finite entries in `psi`, and at least
-/// `d` entries in `out`. Power-of-two scaling avoids squaring the original magnitudes.
+/// # Usage
+///
+/// Use to give a ket unit norm; use [`crate::apply_jump`] to apply an operator as well.
+/// `d` is in `1..=MAX_DIM`; `psi` has exactly `d` finite dimensionless amplitudes.
+/// `out` needs at least `d` entries. The returned norm is that of the original ket.
+/// Power-of-two scaling handles tiny or huge kets whose squared entries underflow or overflow
+/// in `f32`; a zero ket cannot be normalized. This accepts a ket, not a density matrix.
 ///
 /// # Errors
-/// Returns `InvalidInput` for the first invalid argument, or `NoValue` for a zero ket.
 ///
-/// # Example
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, `psi` of the wrong length or
+/// with non-finite entries, or `out` shorter than `d`, checked in that order.
+/// [`Error::NoValue`] for a zero ket.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_lindblad::Complex;
-/// let mut out = [Complex::zero(); 1];
-/// let norm = ricemath_lindblad::jumps::normalize_ket(1, &[Complex::real(2.0_f64)], &mut out)?;
-/// assert!((norm - 2.0).abs() < f64::EPSILON);
-/// assert!((out[0].re - 1.0).abs() < f64::EPSILON);
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// use ricemath_lindblad::{Complex, normalize_ket};
+/// let z = Complex::<f64>::zero();
+/// let mut out = [z; 2];
+/// let norm = normalize_ket(2, &[z, Complex::real(2.0)], &mut out).unwrap();
+/// assert_eq!(norm.to_bits(), 2.0_f64.to_bits());
+/// assert_eq!(out[1].re.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::apply_jump`] applies and normalizes a selected jump;
+/// [`crate::jump_probabilities`] computes rates without normalizing its input.
 pub fn normalize_ket<T: Float>(
     d: usize,
     psi: &[Complex<T>],
@@ -75,23 +89,38 @@ pub fn normalize_ket<T: Float>(
 
 /// Writes `p_k = gamma_k |L_k psi|^2` into `out[..m]`, returning `sum_k p_k`.
 ///
-/// The checked model supplies `d` and `m`. Requires exactly `d` finite entries in
-/// `psi` and at least `m` entries in `out`; the ket need not have unit norm.
+/// # Usage
+///
+/// Use to compute instantaneous jump rates; use [`crate::jump_trajectory`] for a whole path.
+/// The checked model supplies `d` and jump count `m`; `psi` has exactly `d` finite amplitudes
+/// and `out` needs at least `m` entries. For a unit ket, rates have inverse time units.
+/// Despite the name, outputs are rates, not probabilities over a finite time interval.
+/// The ket is not normalized: use [`crate::normalize_ket`] first when unit norm is intended.
+/// With no jumps, the returned total is zero and no output entries are required.
 ///
 /// # Errors
-/// Returns `InvalidInput` for the first invalid argument (`psi`, then `out`).
 ///
-/// # Example
+/// [`Error::InvalidInput`] for `psi` of length other than `d` or with non-finite entries,
+/// or `out` shorter than `model.jump_count()`, checked in that order.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_lindblad::{Complex, Model};
-/// let h = [Complex::zero()];
-/// let jump = [Complex::one()];
-/// let model = Model::new(1, &h, &jump, &[0.5_f64])?;
+/// use ricemath_lindblad::{Complex, Model, jump_probabilities};
+/// let z = Complex::<f64>::zero();
+/// let h = [z; 4];
+/// let lower = [z, Complex::one(), z, z];
+/// let model = Model::new(2, &h, &lower, &[0.5]).unwrap();
 /// let mut rates = [0.0];
-/// let total = ricemath_lindblad::jumps::jump_probabilities(&model, &[Complex::one()], &mut rates)?;
-/// assert!((total - 0.5).abs() < f64::EPSILON);
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// let total = jump_probabilities(&model, &[z, Complex::one()], &mut rates).unwrap();
+/// assert_eq!(total.to_bits(), 0.5_f64.to_bits());
+/// assert_eq!(rates[0].to_bits(), total.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::normalize_ket`] normalizes the input; [`crate::apply_jump`] applies a selected
+/// jump; [`crate::jump_trajectory`] samples a path from caller-supplied uniforms.
 pub fn jump_probabilities<T: Float>(
     model: &Model<'_, T>,
     psi: &[Complex<T>],
@@ -117,24 +146,38 @@ pub fn jump_probabilities<T: Float>(
 
 /// Writes `L_which psi / |L_which psi|` into the first `d` entries of `out`.
 ///
-/// Requires `which < model.jump_count()`, exactly `d` finite entries in `psi`,
-/// and at least `d` entries in `out`. The rate does not affect the normalized ket.
+/// # Usage
+///
+/// Use after selecting a jump; use [`crate::jump_probabilities`] to compute selection rates.
+/// For a checked model of dimension `d`, `which` is in `0..model.jump_count()`;
+/// `psi` has exactly `d` finite dimensionless amplitudes and `out` needs at least `d` entries.
+/// The output is a unit ket, independent of the rate. A zero `L_which psi` cannot be normalized.
+/// The index selects a jump operator, not a basis state.
 ///
 /// # Errors
-/// Returns `InvalidInput` for the first invalid argument (`which`, `psi`, `out`),
-/// or `NoValue` when `L_which psi` is zero.
 ///
-/// # Example
+/// [`Error::InvalidInput`] for `which >= model.jump_count()`, `psi` of the wrong length
+/// or with non-finite entries, or `out` shorter than `d`, checked in that order.
+/// [`Error::NoValue`] when `L_which psi` is zero.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_lindblad::{Complex, Model};
-/// let h = [Complex::zero()];
-/// let jump = [Complex::one()];
-/// let model = Model::new(1, &h, &jump, &[1.0_f64])?;
-/// let mut out = [Complex::zero()];
-/// ricemath_lindblad::jumps::apply_jump(&model, 0, &[Complex::real(2.0)], &mut out)?;
-/// assert!((out[0].re - 1.0).abs() < f64::EPSILON);
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// use ricemath_lindblad::{Complex, Model, apply_jump};
+/// let z = Complex::<f64>::zero();
+/// let h = [z; 4];
+/// let lower = [z, Complex::one(), z, z];
+/// let model = Model::new(2, &h, &lower, &[0.5]).unwrap();
+/// let mut out = [z; 2];
+/// apply_jump(&model, 0, &[z, Complex::one()], &mut out).unwrap();
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[1].re.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::jump_probabilities`] computes selection rates; [`crate::normalize_ket`]
+/// normalizes without applying an operator; [`crate::no_jump_evolve`] evolves between jumps.
 pub fn apply_jump<T: Float>(
     model: &Model<'_, T>,
     which: usize,

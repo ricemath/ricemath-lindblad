@@ -31,20 +31,23 @@ use crate::model::Model;
 /// The right side `L(rho)` of the master equation for the `d x d` matrix `rho`, in
 /// `out[..d * d]`.
 ///
-/// `rho` may be any complex matrix (the generator is linear; an integrator stage is not
-/// exactly Hermitian). `work` holds at least `2 d * d` entries; its content on return is not
-/// specified. The module doc states the method.
+/// # Usage
+///
+/// Use to evaluate a derivative; use [`crate::evolve_adaptive`] to integrate over time.
+/// The checked model supplies `d`, with Hamiltonian and rates in inverse time units (`hbar = 1`).
+/// `rho` has exactly `d*d` finite row-major entries and need not be Hermitian.
+/// `out` needs `d*d` entries and `work` needs `2*d*d`; workspace contents are unspecified.
+/// The result has units of `rho` per time. It is a derivative, not the state after a time step.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"rho"` for a length other than `d * d` or a NaN or infinite
-/// entry; `"out"` or `"work"` for a slice that is too short.
+/// [`Error::InvalidInput`] `"rho"` for a length other than `d*d` or a NaN or infinite
+/// entry; `"out"` for fewer than `d*d` entries; `"work"` for fewer than `2*d*d` entries.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::{Complex, Model};
-/// use ricemath_lindblad::generator::lindblad_rhs;
+/// use ricemath_lindblad::{Complex, Model, lindblad_rhs};
 /// // Decay |e> -> |g> (basis |g>, |e>) at the rate 2: d rho_ee / dt = -2 rho_ee.
 /// let z = Complex::zero();
 /// let lower = [z, Complex::one(), z, z];
@@ -53,8 +56,14 @@ use crate::model::Model;
 /// let excited = [z, z, z, Complex::one()];
 /// let (mut out, mut work) = ([z; 4], [z; 8]);
 /// lindblad_rhs(&model, &excited, &mut out, &mut work).unwrap();
-/// assert!((out[3].re + 2.0).abs() < 1e-15 && (out[0].re - 2.0).abs() < 1e-15);
+/// assert_eq!(out[3].re.to_bits(), (-2.0_f64).to_bits());
+/// assert_eq!(out[0].re.to_bits(), 2.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::liouvillian`] represents the same derivative as a matrix;
+/// [`crate::evolve_adaptive`] integrates it with step-size control.
 pub fn lindblad_rhs<T: Float>(
     model: &Model<'_, T>,
     rho: &[Complex<T>],
@@ -72,17 +81,23 @@ pub fn lindblad_rhs<T: Float>(
 /// The Liouvillian `S` (`n x n`, `n = d^2`, row-major) with `vec(L(rho)) = S vec(rho)` for
 /// the row-major vectorization `vec(rho)_{i d + j} = rho_ij`, in `out[..d^4]`.
 ///
-/// `work` holds at least `d * d` entries. The module doc states the entries.
+/// # Usage
+///
+/// Use to build a matrix acting on vectorized states; use [`crate::lindblad_rhs`]
+/// to evaluate one derivative without storing the superoperator.
+/// The checked model supplies `d`; `out` needs `d^4` entries and `work` needs `d*d`.
+/// The result has inverse time units, with `hbar = 1`; workspace contents are unspecified.
+/// Vectorization is row-major (`i*d + j`), not column-major; reserve `d^4`, not `d*d`, outputs.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"out"` or `"work"` for a slice that is too short.
+/// [`Error::InvalidInput`] `"out"` for fewer than `d^4` entries or `"work"` for fewer
+/// than `d*d` entries.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::{Complex, Model};
-/// use ricemath_lindblad::generator::liouvillian;
+/// use ricemath_lindblad::{Complex, Model, liouvillian};
 /// // Pure dephasing of a qubit, L = sigma_z at the rate 1: coherences decay at the rate 2.
 /// let z = Complex::zero();
 /// let sz = [Complex::one(), z, z, Complex::real(-1.0_f64)];
@@ -90,8 +105,13 @@ pub fn lindblad_rhs<T: Float>(
 /// let model = Model::new(2, &h, &sz, &[1.0]).unwrap();
 /// let (mut s, mut work) = ([z; 16], [z; 4]);
 /// liouvillian(&model, &mut s, &mut work).unwrap();
-/// assert!((s[5].re + 2.0).abs() < 1e-15 && s[0].abs() < 1e-15);
+/// assert_eq!(s[5].re.to_bits(), (-2.0_f64).to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::lindblad_rhs`] acts directly on a state; [`crate::propagator`] exponentiates
+/// the Liouvillian for a specified time.
 pub fn liouvillian<T: Float>(
     model: &Model<'_, T>,
     out: &mut [Complex<T>],
@@ -107,24 +127,35 @@ pub fn liouvillian<T: Float>(
 /// The effective Hamiltonian `H_eff = H - (i/2) sum_k gamma_k L_k^dagger L_k` of the quantum
 /// jump method, in `out[..d * d]`.
 ///
+/// # Usage
+///
+/// Use to inspect the non-Hermitian Hamiltonian for evolution between quantum jumps;
+/// use [`crate::no_jump_evolve`] to evolve a ket directly.
+/// The checked model supplies `d`; `out` needs at least `d*d` row-major entries.
+/// The result has inverse time units (`hbar = 1`), like the model Hamiltonian.
+/// Do not pass this generally non-Hermitian result as the Hamiltonian to [`Model::new`].
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"out"` for a slice shorter than `d * d`.
+/// [`Error::InvalidInput`] `"out"` for a slice shorter than `d*d`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::{Complex, Model};
-/// use ricemath_lindblad::generator::effective_hamiltonian;
+/// use ricemath_lindblad::{Complex, Model, effective_hamiltonian};
 /// let z = Complex::zero();
 /// let lower = [z, Complex::one(), z, z];
 /// let h = [z; 4];
 /// let model = Model::new(2, &h, &lower, &[2.0_f64]).unwrap();
 /// let mut heff = [z; 4];
 /// effective_hamiltonian(&model, &mut heff).unwrap();
-/// // The excited state decays: H_eff[e][e] = -i.
-/// assert!((heff[3].im + 1.0).abs() < 1e-15);
+/// assert_eq!(heff[3].im.to_bits(), (-1.0_f64).to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::no_jump_evolve`] evolves with this Hamiltonian; [`crate::liouvillian`]
+/// includes the jump terms for density-matrix evolution.
 pub fn effective_hamiltonian<T: Float>(
     model: &Model<'_, T>,
     out: &mut [Complex<T>],
