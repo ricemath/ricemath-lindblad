@@ -143,14 +143,45 @@ fn quoted_field<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
 #[test]
 fn guide_rust_blocks_match_executable_tests() {
     // Given the guide pages, when a block changes, then its executable copy must change with it.
-    let generator = include_str!("../docs/guide/build-lindblad-generator.md");
-    assert_block_matches(generator, "guide_build_lindblad_generator");
-    let states = include_str!("../docs/guide/build-oscillator-states.md");
-    assert_block_matches(states, "guide_build_oscillator_states");
-    let values = include_str!("../docs/guide/compute-expectation-values.md");
-    assert_block_matches(values, "guide_compute_expectation_values");
-    let expm = include_str!("../docs/guide/compute-matrix-exponential.md");
-    assert_block_matches(expm, "guide_compute_matrix_exponential");
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    for page in [
+        "build-lindblad-generator",
+        "build-oscillator-states",
+        "compute-expectation-values",
+        "compute-matrix-exponential",
+        "evolve-density-matrix",
+        "solve-lindblad-steady-state",
+        "compute-qubit-relaxation",
+        "simulate-quantum-jump-trajectories",
+    ] {
+        let text = std::fs::read_to_string(dir.join(format!("{page}.md"))).unwrap_or_default();
+        assert_block_matches(&text, &format!("guide_{}", page.replace('-', "_")));
+    }
+}
+
+#[test]
+fn readme_and_guide_links_resolve() {
+    // Given README and guide pages, when links are followed, then each target file exists.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![(root.to_path_buf(), root.join("README.md"))];
+    if let Ok(entries) = std::fs::read_dir(root.join("docs/guide")) {
+        for entry in entries.flatten() {
+            pages.push((root.join("docs/guide"), entry.path()));
+        }
+    }
+    let mut checked = 0;
+    for (base, page) in pages {
+        let text = std::fs::read_to_string(&page).unwrap_or_default();
+        for target in text.split("](").skip(1).filter_map(|t| t.split(')').next()) {
+            if target.starts_with("http") || target.starts_with('#') {
+                continue;
+            }
+            let file = target.split('#').next().unwrap_or("");
+            assert!(base.join(file).exists(), "{} -> {target}", page.display());
+            checked += 1;
+        }
+    }
+    assert!(checked > 20);
 }
 
 #[test]
@@ -240,5 +271,86 @@ fn guide_compute_matrix_exponential_block_1() -> Result<(), Box<dyn core::error:
     writeln!(std::io::stdout(), "cos {c}, -sin {m}, sin {s}")?;
     assert!(cos.re.abs() < 1e-14);
     assert!((minus_sin.re + 1.0).abs() < 1e-14 && (sin.re - 1.0).abs() < 1e-14);
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn guide_evolve_density_matrix_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, Model, evolve_adaptive, evolve_exact, evolve_rk4};
+    use std::io::Write;
+    let z = Complex::<f64>::zero();
+    let lower = [z, Complex::one(), z, z];
+    let h = [z; 4];
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let (mut exact, mut rk4, mut adaptive) = ([z; 4], [z; 4], [z; 4]);
+    evolve_exact(&model, &rho0, 1.0, &mut exact, &mut [z; 64])?;
+    evolve_rk4(&model, &rho0, 1.0, 200, &mut rk4, &mut [z; 20])?;
+    let accepted = evolve_adaptive(&model, &rho0, 1.0, 1e-10, &mut adaptive, &mut [z; 48])?;
+    let want = (-1.0_f64).exp();
+    let pops = [exact[3].re, rk4[3].re, adaptive[3].re];
+    writeln!(
+        std::io::stdout(),
+        "excited population {pops:?}, steps {accepted}"
+    )?;
+    assert!(pops.iter().all(|p| (p - want).abs() < 1e-8));
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn guide_solve_lindblad_steady_state_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, Model, driven_qubit_steady_state, steady_state};
+    use std::io::Write;
+    let z = Complex::<f64>::zero();
+    let half = Complex::real(0.5);
+    let h = [z, half, half, z];
+    let lower = [z, Complex::one(), z, z];
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let (mut rho, mut closed) = ([z; 4], [z; 4]);
+    steady_state(&model, &mut rho, &mut [z; 20])?;
+    driven_qubit_steady_state(1.0, 0.0, 1.0, 0.0, &mut closed)?;
+    let pe = rho[3].re;
+    writeln!(std::io::stdout(), "excited population {pe}")?;
+    assert!((rho[0].re + rho[3].re - 1.0).abs() < 1e-12);
+    assert!(
+        rho.iter()
+            .zip(closed.iter())
+            .all(|(a, b)| (a.re - b.re).abs() < 1e-12 && (a.im - b.im).abs() < 1e-12)
+    );
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn guide_compute_qubit_relaxation_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, qubit_relaxation};
+    use std::io::Write;
+    let z = Complex::<f64>::zero();
+    let rho0 = [z, z, z, Complex::one()];
+    let mut rho = [z; 4];
+    qubit_relaxation(1.0, 0.0, 0.0, &rho0, 1.0, &mut rho)?;
+    let pe = rho[3].re;
+    writeln!(std::io::stdout(), "excited population {pe}")?;
+    assert!((pe - (-1.0_f64).exp()).abs() < 1e-14);
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn guide_simulate_quantum_jump_trajectories_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, Model, jump_trajectory, no_jump_evolve};
+    use std::io::Write;
+    let z = Complex::<f64>::zero();
+    let lower = [z, Complex::one(), z, z];
+    let h = [z; 4];
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let psi0 = [z, Complex::one()];
+    let mut phi = [z; 2];
+    let survival = no_jump_evolve(&model, &psi0, 1.0, &mut phi, &mut [z; 20])?;
+    let mut psi = [z; 2];
+    let uniforms = [0.5, 0.5, 0.5, 0.5];
+    let jumps = jump_trajectory(&model, &psi0, 1.0, &uniforms, &mut psi, &mut [z; 20])?;
+    writeln!(std::io::stdout(), "survival {survival}, jumps {jumps}")?;
+    assert!((survival - (-1.0_f64).exp()).abs() < 1e-12);
+    assert_eq!(jumps, 1);
+    assert!((psi[0].re - 1.0).abs() < 1e-12 && psi[1].re.abs() < 1e-12);
     Ok::<(), Box<dyn core::error::Error>>(())
 }
