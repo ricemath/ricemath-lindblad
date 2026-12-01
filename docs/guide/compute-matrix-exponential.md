@@ -35,26 +35,16 @@ Ok::<(), Box<dyn core::error::Error>>(())
 
 ## Handle errors
 
-`complex_expm` returns `Result<(), Error>`.
-`Error::InvalidInput { name, reason }` names the first bad argument.
-`Error::NoValue { reason }` means that the norm of `t A` or the exponential overflowed.
-Reduce `t`, or use `f64` if the values are too large for `f32`.
+`complex_expm` returns `Result<(), Error>`. `Error::InvalidInput { name, reason }` names the first bad argument. `Error::NoValue { reason }` means that the norm of `t A` or the exponential overflowed: reduce `t`, or use `f64` if the values are too large for `f32`.
 
 ## Accuracy
 
-From [the validation report](../validation-report.json). A row bound is `error <= k * epsilon * scale`; the worst error is in units of `epsilon * scale`.
+From [the validation report](../validation-report.json). A row bound is `error <= k * epsilon * scale`; the worst error is in units of `epsilon * scale`. These are fixture results. The bound for your matrix is not guaranteed: non-normal matrices with large cancellation are hard cases.
 
 | Type | Rows (error rows) | Largest `k` | Worst error |
 |---|---|---|---|
 | `f32` | 22 (6) | 1024 | 118.360 |
 | `f64` | 22 (6) | 2048 | 170.500 |
-
-These are fixture results. The bound for your matrix is not guaranteed: non-normal matrices with large cancellation are hard cases.
-
-## Method
-
-The matrix `t A` is halved `s` times until its 1-norm bound is at most 1/2.
-A Taylor polynomial (degree 16 in `f64`, degree 8 in `f32`) is evaluated, then squared `s` times.
 
 ## Pitfalls
 
@@ -62,6 +52,7 @@ A Taylor polynomial (degree 16 in `f64`, degree 8 in `f32`) is evaluated, then s
 - Units of `A` and `t` must cancel. Do not mix hertz with radians per second.
 - The input matrix is row-major. A column-major matrix gives the exponential of the transpose.
 - The content of `work` after the call is not specified.
+- Method: `t A` is halved `s` times to a 1-norm bound of at most 1/2; a Taylor polynomial (degree 16 in `f64`, 8 in `f32`) is then squared `s` times.
 - For a Lindblad model, use `propagator` or `evolve_exact`; they build the Liouvillian for you.
 
 ## Related
