@@ -48,7 +48,6 @@ Ok::<(), Box<dyn core::error::Error>>(())
 ## Handle errors
 
 All three return `Result<(), Error>`. `Error::InvalidInput { name, reason }` names the first bad argument.
-Use `?`, or match on `name` to report which input to fix.
 
 ## Accuracy
 

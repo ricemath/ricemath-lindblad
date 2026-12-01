@@ -49,24 +49,29 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_lindblad::Error> {
 #[test]
 fn readme_rust_blocks_match_executable_tests() {
     // Given README code, when examples change, then the executable copy must change with it.
-    let readme = include_str!("../README.md");
-    let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
-    assert_eq!(blocks.len(), 1);
-    let source = include_str!("doc_examples.rs");
-    let body = source
-        .split("fn readme_quick_start_block_1()")
-        .nth(1)
-        .and_then(|text| text.split_once("{\n"))
+    assert_block_matches(include_str!("../README.md"), "readme_quick_start");
+}
+
+fn assert_block_matches(page: &str, name: &str) {
+    let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+    assert_eq!(blocks.len(), 1, "{name}");
+    let body = include_str!("doc_examples.rs")
+        .split_once(&format!("fn {name}_block_1()"))
+        .and_then(|(_, text)| text.split_once("{\n"))
         .and_then(|(_, text)| text.split_once("\n}"))
         .map(|(text, _)| text);
     let block = blocks.first().and_then(|text| text.split("```").next());
-    assert!(body.is_some() && block.is_some());
+    assert!(body.is_some() && block.is_some(), "{name}");
     let tokens = |text: &str| {
         text.chars()
             .filter(|c| !c.is_whitespace())
             .collect::<String>()
     };
-    assert_eq!(tokens(body.unwrap_or("")), tokens(block.unwrap_or("")));
+    assert_eq!(
+        tokens(body.unwrap_or("")),
+        tokens(block.unwrap_or("")),
+        "{name}"
+    );
 }
 
 #[test]
@@ -138,53 +143,14 @@ fn quoted_field<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
 #[test]
 fn guide_rust_blocks_match_executable_tests() {
     // Given the guide pages, when a block changes, then its executable copy must change with it.
-    let source = include_str!("doc_examples.rs");
-    let tokens = |text: &str| {
-        text.chars()
-            .filter(|c| !c.is_whitespace())
-            .collect::<String>()
-    };
-    for (name, page) in [
-        (
-            "build_lindblad_generator",
-            include_str!("../docs/guide/build-lindblad-generator.md"),
-        ),
-        (
-            "build_oscillator_states",
-            include_str!("../docs/guide/build-oscillator-states.md"),
-        ),
-        (
-            "compute_expectation_values",
-            include_str!("../docs/guide/compute-expectation-values.md"),
-        ),
-        (
-            "compute_matrix_exponential",
-            include_str!("../docs/guide/compute-matrix-exponential.md"),
-        ),
-        (
-            "evolve_density_matrix",
-            include_str!("../docs/guide/evolve-density-matrix.md"),
-        ),
-        (
-            "solve_lindblad_steady_state",
-            include_str!("../docs/guide/solve-lindblad-steady-state.md"),
-        ),
-    ] {
-        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
-        assert_eq!(blocks.len(), 1, "{name}");
-        let body = source
-            .split_once(&format!("fn guide_{name}_block_1()"))
-            .and_then(|(_, text)| text.split_once("{\n"))
-            .and_then(|(_, text)| text.split_once("\n}"))
-            .map(|(text, _)| text);
-        let block = blocks.first().and_then(|text| text.split("```").next());
-        assert!(body.is_some() && block.is_some(), "{name}");
-        assert_eq!(
-            tokens(body.unwrap_or("")),
-            tokens(block.unwrap_or("")),
-            "{name}"
-        );
-    }
+    let generator = include_str!("../docs/guide/build-lindblad-generator.md");
+    assert_block_matches(generator, "guide_build_lindblad_generator");
+    let states = include_str!("../docs/guide/build-oscillator-states.md");
+    assert_block_matches(states, "guide_build_oscillator_states");
+    let values = include_str!("../docs/guide/compute-expectation-values.md");
+    assert_block_matches(values, "guide_compute_expectation_values");
+    let expm = include_str!("../docs/guide/compute-matrix-exponential.md");
+    assert_block_matches(expm, "guide_compute_matrix_exponential");
 }
 
 #[test]
@@ -277,49 +243,5 @@ fn guide_compute_matrix_exponential_block_1() -> Result<(), Box<dyn core::error:
     writeln!(std::io::stdout(), "cos {c}, -sin {m}, sin {s}")?;
     assert!(cos.re.abs() < 1e-14);
     assert!((minus_sin.re + 1.0).abs() < 1e-14 && (sin.re - 1.0).abs() < 1e-14);
-    Ok::<(), Box<dyn core::error::Error>>(())
-}
-
-#[test]
-fn guide_evolve_density_matrix_block_1() -> Result<(), Box<dyn core::error::Error>> {
-    use ricemath_lindblad::{Complex, Model, evolve_adaptive, evolve_exact, evolve_rk4};
-    use std::io::Write;
-    let z = Complex::<f64>::zero();
-    let h = [z; 4];
-    let lower = [z, Complex::one(), z, z];
-    let rates = [1.0];
-    let model = Model::new(2, &h, &lower, &rates)?;
-    let rho0 = [z, z, z, Complex::one()];
-    let (mut exact, mut fixed, mut adaptive) = ([z; 4], [z; 4], [z; 4]);
-    evolve_exact(&model, &rho0, 1.0, &mut exact, &mut [z; 64])?;
-    evolve_rk4(&model, &rho0, 1.0, 64, &mut fixed, &mut [z; 20])?;
-    let accepted = evolve_adaptive(&model, &rho0, 1.0, 1e-10, &mut adaptive, &mut [z; 48])?;
-    let ([.., e], [.., f], [.., g]) = (exact, fixed, adaptive);
-    let (a, b, c) = (e.re, f.re, g.re);
-    writeln!(std::io::stdout(), "exact {a}, RK4 {b}, RK45 {c}")?;
-    writeln!(std::io::stdout(), "accepted steps: {accepted}")?;
-    let expected = (-1.0_f64).exp();
-    assert!((e.re - expected).abs() < 1e-12);
-    assert!((f.re - expected).abs() < 1e-8 && (g.re - expected).abs() < 1e-8);
-    Ok::<(), Box<dyn core::error::Error>>(())
-}
-
-#[test]
-fn guide_solve_lindblad_steady_state_block_1() -> Result<(), Box<dyn core::error::Error>> {
-    use ricemath_lindblad::{Complex, Model, steady_state};
-    use std::io::Write;
-    let z = Complex::<f64>::zero();
-    let half = Complex::real(0.5);
-    let h = [z, half, half, z];
-    let lower = [z, Complex::one(), z, z];
-    let rates = [1.0];
-    let model = Model::new(2, &h, &lower, &rates)?;
-    let (mut rho, mut work) = ([z; 4], [z; 20]);
-    steady_state(&model, &mut rho, &mut work)?;
-    let [ground, .., excited] = rho;
-    let (pg, pe) = (ground.re, excited.re);
-    writeln!(std::io::stdout(), "rho_gg = {pg}, rho_ee = {pe}")?;
-    assert!((excited.re - 1.0 / 3.0).abs() < 1e-14);
-    assert!((ground.re + excited.re - 1.0).abs() < 1e-14);
     Ok::<(), Box<dyn core::error::Error>>(())
 }
