@@ -1,0 +1,19 @@
+description = "Solve the Lindblad master equation for small dense open quantum systems in Rust: Liouvillian propagation, RK4, adaptive Dormand-Prince, steady states, qubit relaxation and quantum jump trajectories. Supports f32, f64 and no_std without allocation."
+topics = ["lindblad", "master-equation", "open-quantum-systems", "quantum-dynamics", "quantum-optics", "density-matrix", "liouvillian", "steady-state", "quantum-trajectories", "monte-carlo-wave-function", "runge-kutta", "dormand-prince", "matrix-exponential", "qubit", "rust", "no-std"]
+search_phrases = [
+    "Lindblad master equation Rust",
+    "open quantum system simulation Rust",
+    "compute Liouvillian matrix",
+    "Lindblad density matrix time evolution",
+    "Runge Kutta 4 quantum master equation",
+    "adaptive Dormand Prince Lindblad solver",
+    "quantum steady state Gaussian elimination",
+    "quantum jump trajectories Rust",
+    "Monte Carlo wave function simulation",
+    "qubit relaxation and dephasing",
+    "optical Bloch equations steady state",
+    "truncated thermal and coherent states",
+    "quantum expectation value and purity",
+    "complex matrix exponential scaling and squaring",
+    "no_std allocation free quantum simulation",
+]

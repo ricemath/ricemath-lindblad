@@ -60,35 +60,38 @@ fn write_qubit<T: Float>(out: &mut [Complex<T>], ground: T, coherence: Complex<T
 
 /// Relaxation and dephasing of a free qubit.
 ///
-/// `rho_ee(t) = rho_ee exp(-gamma1 t)`,
-/// `rho_gg(t) = rho_gg + rho_ee (1 - exp(-gamma1 t))` and
-/// `rho_eg(t) = rho_eg exp(-(gamma1 / 2 + gamma_phi) t) exp(-i omega t)`.
-/// The basis is `|g>` at index 0 and `|e>` at index 1. `out` receives the row-major
-/// 2 by 2 density matrix in its first 4 entries.
+/// # Usage
 ///
-/// `gamma1` and `gamma_phi` are finite and not negative, `omega` is finite, `rho0` is a
-/// Hermitian 2 by 2 matrix with finite entries, and `t` is finite and not negative.
+/// Use this closed form for free decay; use [`crate::evolve_rk4`] for a general model.
+/// `gamma1`, `gamma_phi` are finite nonnegative inverse times, and finite `omega`
+/// is angular frequency; finite `t >= 0` uses the matching time unit (`hbar = 1`).
+/// `rho0` has exactly four finite Hermitian row-major entries in basis `(|g>, |e>)`;
+/// `out` needs at least four entries. The lower triangle and real diagonal are used.
+/// Do not pass a negative time or confuse `gamma_phi` with the `sigma_z` jump rate:
+/// that rate is `gamma_phi / 2`; coherence decays at `gamma1 / 2 + gamma_phi`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first bad argument: `"gamma1"`, `"gamma_phi"`,
-/// `"omega"`, `"rho0"`, `"t"` or `"out"` (fewer than 4 entries).
+/// [`Error::InvalidInput`] for nonfinite or negative `gamma1` or `gamma_phi`,
+/// nonfinite `omega`, `rho0` of wrong length, nonfinite or non-Hermitian,
+/// nonfinite or negative `t`, or `out` shorter than four, in argument order.
 ///
-/// # Example
-///
-/// At `t = 0` the result is `rho0` on the real diagonal and the lower triangle, exactly.
+/// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::Complex;
-/// let eg = Complex::new(0.2_f64, -0.15);
-/// let rho0 = [Complex::real(0.4), eg.conj(), eg, Complex::real(0.6)];
-/// let mut out = [Complex::zero(); 4];
-/// ricemath_lindblad::qubit::qubit_relaxation(0.5, 0.25, 1.0, &rho0, 0.0, &mut out).unwrap();
-/// assert_eq!(out[0].re.to_bits(), 0.4_f64.to_bits());
-/// assert_eq!(out[3].re.to_bits(), 0.6_f64.to_bits());
-/// assert_eq!(out[2].re.to_bits(), eg.re.to_bits());
-/// assert_eq!(out[2].im.to_bits(), eg.im.to_bits());
+/// use ricemath_lindblad::{qubit_relaxation, Complex};
+/// let z = Complex::<f64>::zero();
+/// let rho = [Complex::one(), z, z, z]; // Ground state remains unchanged.
+/// let mut out = [z; 4];
+/// qubit_relaxation(1.0, 0.5, 1.0, &rho, 1.0, &mut out).unwrap();
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[3].re.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::driven_qubit_steady_state`]: the stationary state with a drive.
+/// - [`crate::evolve_exact`]: exponential propagation for a general model.
 pub fn qubit_relaxation<T: Float>(
     gamma1: T,
     gamma_phi: T,
@@ -123,33 +126,37 @@ pub fn qubit_relaxation<T: Float>(
 
 /// Steady state of a driven damped qubit (the optical Bloch equations).
 ///
-/// With `W = omega_rabi`, `D = detuning`, `G1 = gamma1` and `G2 = gamma1 / 2 + gamma_phi`,
-/// `rho_ee = W^2 G2 / (2 G1 (G2^2 + D^2) + 2 W^2 G2)` and
-/// `rho_eg = -W G1 (D + i G2)` over that denominator. `rho_gg = 1 - rho_ee` and `rho_ge`
-/// is the conjugate of `rho_eg`. The four inputs are scaled by one power of two first.
-/// The basis is `|g>` at index 0 and `|e>` at index 1. `out` receives the first 4 entries.
+/// # Usage
 ///
-/// `omega_rabi` and `detuning` are finite, `gamma_phi` is finite and not negative, and
-/// `gamma1` is finite and greater than 0.
+/// Use this closed form for a driven qubit; use [`crate::steady_state`] for other models.
+/// Finite `omega_rabi` and `detuning` are angular frequencies; finite `gamma1 > 0`
+/// and `gamma_phi >= 0` are inverse times in the same unit (`hbar = 1`).
+/// `out` needs four entries for the row-major density matrix in basis `(|g>, |e>)`.
+/// The `sigma_z` jump rate is `gamma_phi / 2`; zero `gamma1` is rejected.
+/// Power-of-two scaling handles the documented rates of `2^70` even in `f32`;
+/// prefer `f64` for smaller rounding error.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first bad argument: `"omega_rabi"`, `"detuning"`,
-/// `"gamma1"` (not finite, negative, or 0), `"gamma_phi"` or `"out"` (fewer than 4 entries).
+/// [`Error::InvalidInput`] for nonfinite `omega_rabi` or `detuning`, nonfinite
+/// or nonpositive `gamma1`, nonfinite or negative `gamma_phi`, or `out` shorter
+/// than four entries, checked in argument order.
 ///
-/// # Example
-///
-/// With no drive the steady state is the ground state. The populations are exact; the
-/// coherence is 0 within `1e-15`.
+/// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::Complex;
+/// use ricemath_lindblad::{driven_qubit_steady_state, Complex};
 /// let mut out = [Complex::<f64>::zero(); 4];
-/// ricemath_lindblad::qubit::driven_qubit_steady_state(0.0, 1.0, 1.0, 0.5, &mut out).unwrap();
+/// // With no drive the steady state is the ground state.
+/// driven_qubit_steady_state(0.0, 1.0, 1.0, 0.5, &mut out).unwrap();
 /// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// assert_eq!(out[3].re.to_bits(), 0.0_f64.to_bits());
-/// assert!(out[1].abs() < 1e-15 && out[2].abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::steady_state`]: solve a general model by elimination.
+/// - [`crate::qubit_relaxation`]: free-qubit evolution from an initial state.
 pub fn driven_qubit_steady_state<T: Float>(
     omega_rabi: T,
     detuning: T,

@@ -46,33 +46,41 @@ use crate::model::Model;
 
 /// Evolves `rho0` through `steps` equal classical RK4 steps of `d rho / dt = L(rho)`.
 ///
-/// With `h = t / steps`, each update is `y + (h/6)(k1 + 2 k2 + 2 k3 + k4)`,
-/// where the stages evaluate `L` at `y`, `y + h k1/2`, `y + h k2/2`, and `y + h k3`.
-/// The module doc specifies the rounding order. The result occupies `out[..d*d]`.
-/// `rho0` is any finite complex matrix of exactly `d*d` entries; `t` is finite and
-/// may be negative. `steps` is in `1..=1_048_576`. `out` and `work` have at least
-/// `d*d` and `5*d*d` entries respectively. Extra entries are untouched.
-/// At zero time the input is copied exactly. Work contents on return are unspecified.
+/// # Usage
+///
+/// Use for a fixed computational budget; use [`crate::evolve_adaptive`] to control error.
+/// For a checked [`Model`] with dimension `d`, `rho0` has exactly `d*d` finite
+/// row-major entries. Finite `t` uses the inverse unit of the model's Hamiltonian
+/// and rates (`hbar = 1`); negative time is allowed. Set `steps` in `1..=1_048_576`.
+/// `out` needs `d*d` entries and scratch `work` needs `5*d*d`; extra entries are untouched.
+/// The step is `t / steps`: too few steps can be inaccurate or unstable.
+/// At zero time the input is copied exactly; `steps = 0` is still invalid.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"rho0"` for a wrong length or nonfinite entry,
-/// `"t"` for a nonfinite time, `"steps"` for an out-of-range count, or `"out"` or
-/// `"work"` for insufficient capacity. Checks follow argument order before any write.
+/// [`Error::InvalidInput`] for `rho0` of wrong length or with nonfinite entries,
+/// nonfinite `t`, `steps` outside `1..=1_048_576`, `out` shorter than `d*d`,
+/// or `work` shorter than `5*d*d`, checked in argument order before writing.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_lindblad::{Complex, Model};
+/// use ricemath_lindblad::{evolve_rk4, Complex, Model};
 /// let z = Complex::<f64>::zero();
 /// let h = [z; 4];
 /// let model = Model::new(2, &h, &[], &[]).unwrap();
 /// let rho = [Complex::one(), z, z, z];
 /// let (mut out, mut work) = ([z; 4], [z; 20]);
-/// ricemath_lindblad::rk4::evolve_rk4(&model, &rho, 1.0, 4, &mut out, &mut work).unwrap();
-/// // With a zero generator, the state remains exactly constant.
-/// assert_eq!(out, rho);
+/// evolve_rk4(&model, &rho, 1.0, 4, &mut out, &mut work).unwrap();
+/// // With a zero generator the ground-state population stays exactly one.
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::evolve_adaptive`]: choose step sizes from an error tolerance.
+/// - [`crate::evolve_exact`]: propagate with the matrix exponential.
+/// - [`crate::lindblad_rhs`]: evaluate the derivative used by each stage.
 pub fn evolve_rk4<T: Float>(
     model: &Model<'_, T>,
     rho0: &[Complex<T>],

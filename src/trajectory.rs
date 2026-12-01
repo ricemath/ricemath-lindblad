@@ -56,25 +56,42 @@ use crate::model::Model;
 use crate::types::MAX_DIM;
 
 /// Writes `phi = exp(-i H_eff t) psi`, returning `sum |phi_i|^2`.
-/// Requires exactly `d` finite ket entries, finite `t >= 0`, at least `d`
-/// output entries and `4 d^2` work entries. The ket need not be normalized.
+///
+/// # Usage
+///
+/// Use for evolution conditioned on no jump; use [`crate::jump_trajectory`] for sampled jumps.
+/// For a checked [`Model`] of dimension `d`, `psi` has exactly `d` finite amplitudes;
+/// finite `t >= 0` uses the inverse unit of the Hamiltonian and rates (`hbar = 1`).
+/// Provide `d` output entries and `4*d*d` scratch entries.
+/// The output stays unnormalized. Its squared norm is a survival probability only
+/// when the input ket is normalized; a zero ket is accepted here.
 ///
 /// # Errors
-/// Returns `InvalidInput` for the first invalid argument (`psi`, `t`, `out`,
-/// `work`), or `NoValue` if the exponential overflows.
 ///
-/// # Example
+/// [`Error::InvalidInput`] for `psi` of wrong length or with nonfinite entries,
+/// nonfinite or negative `t`, `out` shorter than `d`, or `work` shorter than
+/// `4*d*d`, checked in argument order. [`Error::NoValue`] if the matrix
+/// exponential has a nonfinite norm of `t*(-i H_eff)` or nonfinite result.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_lindblad::{Complex, Model};
-/// let h = [Complex::zero()];
-/// let model = Model::new(1, &h, &[], &[])?;
-/// let mut out = [Complex::zero()];
-/// let mut work = [Complex::zero(); 4];
-/// let q = ricemath_lindblad::trajectory::no_jump_evolve(
-///     &model, &[Complex::one()], 1.0_f64, &mut out, &mut work)?;
-/// assert!((q - 1.0).abs() <= f64::EPSILON);
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// use ricemath_lindblad::{no_jump_evolve, Complex, Model};
+/// let z = Complex::<f64>::zero();
+/// let h = [z; 4];
+/// let model = Model::new(2, &h, &[], &[]).unwrap();
+/// let psi = [Complex::one(), z];
+/// let (mut out, mut work) = ([z; 2], [z; 16]);
+/// let q = no_jump_evolve(&model, &psi, 1.0, &mut out, &mut work).unwrap();
+/// assert_eq!(q.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::jump_trajectory`]: a complete normalized trajectory with jumps.
+/// - [`crate::effective_hamiltonian`]: build the Hamiltonian governing no-jump motion.
+/// - [`crate::normalize_ket`]: normalize the conditional state afterwards.
 pub fn no_jump_evolve<T: Float>(
     model: &Model<'_, T>,
     psi: &[Complex<T>],
@@ -92,29 +109,46 @@ pub fn no_jump_evolve<T: Float>(
 }
 
 /// Writes a normalized quantum jump trajectory and returns its jump count.
-/// Waiting times solve `|exp(-i H_eff s) x|^2 = r`; jump weights are
-/// `gamma_k |L_k y|^2`. Requires exactly `d` finite entries in `psi0`, finite
-/// `t >= 0`, all uniforms finite in `(0, 1)`, `d` output and `5 d^2` work entries.
-/// Each waiting decision consumes one uniform and each jump another.
+///
+/// # Usage
+///
+/// Use for one stochastic pure-state path; use [`crate::evolve_exact`] for density evolution.
+/// For a checked [`Model`] of dimension `d`, `psi0` has exactly `d` finite amplitudes
+/// and must be nonzero; it is normalized internally. Finite `t >= 0` uses the inverse
+/// unit of the Hamiltonian and rates (`hbar = 1`). Provide `d` output and `5*d*d` scratch entries.
+/// Supply dimensionless caller-generated `uniforms`, all finite and strictly in `(0, 1)`.
+/// Each waiting decision consumes one number, each jump another; even `t = 0` needs one.
+/// Do not include endpoints or assume that the jump count equals the number consumed.
 ///
 /// # Errors
-/// Returns `InvalidInput` for the first invalid argument (`psi0`, `t`,
-/// `uniforms`, `out`, `work`), or `NoValue` for a zero ket, exhausted uniforms,
-/// 4096 jumps, or a failed exponential.
 ///
-/// # Example
+/// [`Error::InvalidInput`] for `psi0` of wrong length or with nonfinite entries,
+/// nonfinite or negative `t`, any nonfinite uniform or one outside `(0, 1)`,
+/// `out` shorter than `d`, or `work` shorter than `5*d*d`, in argument order.
+/// [`Error::NoValue`] for a zero ket (initial or intermediate), exhausted uniforms,
+/// zero jump weights, reaching 4096 jumps, or a matrix exponential with a
+/// nonfinite norm of `t*(-i H_eff)` or nonfinite result.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_lindblad::{Complex, Model};
-/// let h = [Complex::zero()];
-/// let model = Model::new(1, &h, &[], &[])?;
-/// let mut out = [Complex::zero()];
-/// let mut work = [Complex::zero(); 5];
-/// let n = ricemath_lindblad::trajectory::jump_trajectory(
-///     &model, &[Complex::one()], 1.0_f64, &[0.5], &mut out, &mut work)?;
-/// assert_eq!(n, 0);
-/// assert!((out[0].re - 1.0).abs() <= f64::EPSILON);
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// use ricemath_lindblad::{jump_trajectory, Complex, Model};
+/// let z = Complex::<f64>::zero();
+/// let h = [z; 4];
+/// let model = Model::new(2, &h, &[], &[]).unwrap();
+/// let psi = [Complex::one(), z];
+/// let (mut out, mut work) = ([z; 2], [z; 20]);
+/// let count = jump_trajectory(&model, &psi, 1.0, &[0.5], &mut out, &mut work).unwrap();
+/// assert_eq!(count, 0);
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::no_jump_evolve`]: unnormalized propagation without jumps.
+/// - [`crate::jump_probabilities`]: instantaneous channel weights.
+/// - [`crate::apply_jump`]: apply a selected jump and normalize.
+/// - [`crate::evolve_exact`]: deterministic density-matrix evolution.
 pub fn jump_trajectory<T: Float>(
     model: &Model<'_, T>,
     psi0: &[Complex<T>],
