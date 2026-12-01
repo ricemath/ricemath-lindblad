@@ -71,7 +71,7 @@ use crate::types::MAX_DIM;
 /// [`Error::InvalidInput`] for `psi` of wrong length or with nonfinite entries,
 /// nonfinite or negative `t`, `out` shorter than `d`, or `work` shorter than
 /// `4*d*d`, checked in argument order. [`Error::NoValue`] if the matrix
-/// exponential fails to produce a finite result or reaches its scaling limit.
+/// exponential has a nonfinite norm of `t*(-i H_eff)` or nonfinite result.
 ///
 /// # Examples
 ///
@@ -126,8 +126,8 @@ pub fn no_jump_evolve<T: Float>(
 /// nonfinite or negative `t`, any nonfinite uniform or one outside `(0, 1)`,
 /// `out` shorter than `d`, or `work` shorter than `5*d*d`, in argument order.
 /// [`Error::NoValue`] for a zero ket (initial or intermediate), exhausted uniforms,
-/// zero jump weights, reaching 4096 jumps, or a matrix exponential that fails to
-/// produce a finite result or reaches its scaling limit.
+/// zero jump weights, reaching 4096 jumps, or a matrix exponential with a
+/// nonfinite norm of `t*(-i H_eff)` or nonfinite result.
 ///
 /// # Examples
 ///
