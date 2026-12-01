@@ -1,9 +1,7 @@
 //! The steps of the quantum jump method: the normalization of a ket, the jump probabilities
 //! and the state after a jump.
 //!
-//! Status: planned. Row `QUANTUM-JUMP-PRIMITIVES` writes this module and its test file
-//! `tests/jumps.rs`, and sets `status: implemented` in `spec/jumps.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented (spec `spec/jumps.yaml`).
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
