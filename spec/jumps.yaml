@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: jumps
 module: jumps
-status: planned
+status: implemented
 row: QUANTUM-JUMP-PRIMITIVES
 functions: [normalize_ket, jump_probabilities, apply_jump]
 signatures: |
