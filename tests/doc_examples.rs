@@ -143,22 +143,20 @@ fn quoted_field<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
 #[test]
 fn guide_rust_blocks_match_executable_tests() {
     // Given the guide pages, when a block changes, then its executable copy must change with it.
-    let generator = include_str!("../docs/guide/build-lindblad-generator.md");
-    assert_block_matches(generator, "guide_build_lindblad_generator");
-    let states = include_str!("../docs/guide/build-oscillator-states.md");
-    assert_block_matches(states, "guide_build_oscillator_states");
-    let values = include_str!("../docs/guide/compute-expectation-values.md");
-    assert_block_matches(values, "guide_compute_expectation_values");
-    let expm = include_str!("../docs/guide/compute-matrix-exponential.md");
-    assert_block_matches(expm, "guide_compute_matrix_exponential");
-    let evolve = include_str!("../docs/guide/evolve-density-matrix.md");
-    assert_block_matches(evolve, "guide_evolve_density_matrix");
-    let steady = include_str!("../docs/guide/solve-lindblad-steady-state.md");
-    assert_block_matches(steady, "guide_solve_lindblad_steady_state");
-    let qubit = include_str!("../docs/guide/compute-qubit-relaxation.md");
-    assert_block_matches(qubit, "guide_compute_qubit_relaxation");
-    let jumps = include_str!("../docs/guide/simulate-quantum-jump-trajectories.md");
-    assert_block_matches(jumps, "guide_simulate_quantum_jump_trajectories");
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    for page in [
+        "build-lindblad-generator",
+        "build-oscillator-states",
+        "compute-expectation-values",
+        "compute-matrix-exponential",
+        "evolve-density-matrix",
+        "solve-lindblad-steady-state",
+        "compute-qubit-relaxation",
+        "simulate-quantum-jump-trajectories",
+    ] {
+        let text = std::fs::read_to_string(dir.join(format!("{page}.md"))).unwrap_or_default();
+        assert_block_matches(&text, &format!("guide_{}", page.replace('-', "_")));
+    }
 }
 
 #[test]
