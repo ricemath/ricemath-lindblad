@@ -1,9 +1,7 @@
 //! Closed forms for one qubit: free relaxation and dephasing, and the steady state of a
 //! driven damped qubit (the optical Bloch equations).
 //!
-//! Status: planned. Row `QUBIT-CLOSED-FORMS` writes this module and its test file
-//! `tests/qubit.rs`, and sets `status: implemented` in `spec/qubit.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented (spec `spec/qubit.yaml`).
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -46,3 +44,152 @@
 //!
 //! The scaling makes the steady state free of overflow: the fixture rows of the case `scaled`
 //! have rates of 2^70, whose squares overflow `f32`.
+
+use crate::complex::Complex;
+use crate::error::{Error, check_finite, check_hermitian, check_nonneg, check_room, invalid};
+use crate::float::Float;
+use crate::matrix::{herm_at, set};
+
+/// Writes the row-major qubit `(ground, conj(coherence); coherence, excited)`.
+fn write_qubit<T: Float>(out: &mut [Complex<T>], ground: T, coherence: Complex<T>, excited: T) {
+    set(out, 0, Complex::real(ground));
+    set(out, 1, coherence.conj());
+    set(out, 2, coherence);
+    set(out, 3, Complex::real(excited));
+}
+
+/// Relaxation and dephasing of a free qubit.
+///
+/// `rho_ee(t) = rho_ee exp(-gamma1 t)`,
+/// `rho_gg(t) = rho_gg + rho_ee (1 - exp(-gamma1 t))` and
+/// `rho_eg(t) = rho_eg exp(-(gamma1 / 2 + gamma_phi) t) exp(-i omega t)`.
+/// The basis is `|g>` at index 0 and `|e>` at index 1. `out` receives the row-major
+/// 2 by 2 density matrix in its first 4 entries.
+///
+/// `gamma1` and `gamma_phi` are finite and not negative, `omega` is finite, `rho0` is a
+/// Hermitian 2 by 2 matrix with finite entries, and `t` is finite and not negative.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first bad argument: `"gamma1"`, `"gamma_phi"`,
+/// `"omega"`, `"rho0"`, `"t"` or `"out"` (fewer than 4 entries).
+///
+/// # Example
+///
+/// At `t = 0` the result is `rho0` on the real diagonal and the lower triangle, exactly.
+///
+/// ```
+/// use ricemath_lindblad::Complex;
+/// let eg = Complex::new(0.2_f64, -0.15);
+/// let rho0 = [Complex::real(0.4), eg.conj(), eg, Complex::real(0.6)];
+/// let mut out = [Complex::zero(); 4];
+/// ricemath_lindblad::qubit::qubit_relaxation(0.5, 0.25, 1.0, &rho0, 0.0, &mut out).unwrap();
+/// assert_eq!(out[0].re.to_bits(), 0.4_f64.to_bits());
+/// assert_eq!(out[3].re.to_bits(), 0.6_f64.to_bits());
+/// assert_eq!(out[2].re.to_bits(), eg.re.to_bits());
+/// assert_eq!(out[2].im.to_bits(), eg.im.to_bits());
+/// ```
+pub fn qubit_relaxation<T: Float>(
+    gamma1: T,
+    gamma_phi: T,
+    omega: T,
+    rho0: &[Complex<T>],
+    t: T,
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    check_nonneg("gamma1", gamma1)?;
+    check_nonneg("gamma_phi", gamma_phi)?;
+    check_finite("omega", omega)?;
+    check_hermitian("rho0", 2, rho0)?;
+    check_nonneg("t", t)?;
+    check_room("out", out.len(), 4)?;
+    let x = gamma1 * t;
+    let decay = (-x).exp();
+    let remain = -(-x).exp_m1();
+    let envelope = (-((gamma1 / T::TWO + gamma_phi) * t)).exp();
+    let phase = omega * t;
+    let rotation = Complex::new(phase.cos(), -phase.sin());
+    let ground0 = herm_at(rho0, 2, 0, 0).re;
+    let excited0 = herm_at(rho0, 2, 1, 1).re;
+    let coherence0 = herm_at(rho0, 2, 1, 0);
+    write_qubit(
+        out,
+        ground0 + excited0 * remain,
+        (coherence0 * rotation).scale(envelope),
+        excited0 * decay,
+    );
+    Ok(())
+}
+
+/// Steady state of a driven damped qubit (the optical Bloch equations).
+///
+/// With `W = omega_rabi`, `D = detuning`, `G1 = gamma1` and `G2 = gamma1 / 2 + gamma_phi`,
+/// `rho_ee = W^2 G2 / (2 G1 (G2^2 + D^2) + 2 W^2 G2)` and
+/// `rho_eg = -W G1 (D + i G2)` over that denominator. `rho_gg = 1 - rho_ee` and `rho_ge`
+/// is the conjugate of `rho_eg`. The four inputs are scaled by one power of two first.
+/// The basis is `|g>` at index 0 and `|e>` at index 1. `out` receives the first 4 entries.
+///
+/// `omega_rabi` and `detuning` are finite, `gamma_phi` is finite and not negative, and
+/// `gamma1` is finite and greater than 0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first bad argument: `"omega_rabi"`, `"detuning"`,
+/// `"gamma1"` (not finite, negative, or 0), `"gamma_phi"` or `"out"` (fewer than 4 entries).
+///
+/// # Example
+///
+/// With no drive the steady state is the ground state. The populations are exact; the
+/// coherence is 0 within `1e-15`.
+///
+/// ```
+/// use ricemath_lindblad::Complex;
+/// let mut out = [Complex::<f64>::zero(); 4];
+/// ricemath_lindblad::qubit::driven_qubit_steady_state(0.0, 1.0, 1.0, 0.5, &mut out).unwrap();
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[3].re.to_bits(), 0.0_f64.to_bits());
+/// assert!(out[1].abs() < 1e-15 && out[2].abs() < 1e-15);
+/// ```
+pub fn driven_qubit_steady_state<T: Float>(
+    omega_rabi: T,
+    detuning: T,
+    gamma1: T,
+    gamma_phi: T,
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    check_finite("omega_rabi", omega_rabi)?;
+    check_finite("detuning", detuning)?;
+    check_nonneg("gamma1", gamma1)?;
+    if gamma1 <= T::ZERO {
+        return Err(invalid("gamma1", "must be positive"));
+    }
+    check_nonneg("gamma_phi", gamma_phi)?;
+    check_room("out", out.len(), 4)?;
+    let largest = omega_rabi
+        .abs()
+        .max(detuning.abs())
+        .max(gamma1)
+        .max(gamma_phi);
+    let exponent = largest.exponent();
+    let drive = omega_rabi.scale_pow2(-exponent);
+    let delta = detuning.scale_pow2(-exponent);
+    let decay = gamma1.scale_pow2(-exponent);
+    let dephasing = gamma_phi.scale_pow2(-exponent);
+    let gamma2 = decay / T::TWO + dephasing;
+    let quad = gamma2 * gamma2 + delta * delta;
+    let weight = (drive * drive) * gamma2;
+    let decay_quad = decay * quad;
+    let denominator = (decay_quad + weight) * T::TWO;
+    let drive_decay = drive * decay;
+    let coherence = Complex::new(
+        -((drive_decay * delta) / denominator),
+        -((drive_decay * gamma2) / denominator),
+    );
+    write_qubit(
+        out,
+        (decay_quad * T::TWO + weight) / denominator,
+        coherence,
+        weight / denominator,
+    );
+    Ok(())
+}
