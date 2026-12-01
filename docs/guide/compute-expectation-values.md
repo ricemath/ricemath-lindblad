@@ -41,12 +41,11 @@ Results: `expectation` returns a complex number in the units of `op`; `trace_of`
 
 ## Handle errors
 
-Each function returns `Result<value, Error>`. `Error::InvalidInput { name, reason }` names the first bad argument.
-A slice that is longer than `d*d` is an error for these inputs.
+Each function returns `Result<value, Error>`. `Error::InvalidInput { name, reason }` names the first bad argument. A slice that is longer than `d*d` is an error for these inputs.
 
 ## Accuracy
 
-From [the validation report](../validation-report.json). A row bound is `error <= k * epsilon * scale`; the worst error is in units of `epsilon * scale`.
+From [the validation report](../validation-report.json). A row bound is `error <= k * epsilon * scale`; the worst error is in units of `epsilon * scale`. These are fixture results, not a uniform physical accuracy guarantee.
 
 | Function | Rows per type (error rows) | `k` | Worst `f32` | Worst `f64` |
 |---|---|---|---|---|
@@ -54,8 +53,6 @@ From [the validation report](../validation-report.json). A row bound is `error <
 | `trace_of` | 12 (3) | 32 | 0.388 | 0.000 |
 | `purity_of` | 12 (3) | 32 | 0.630 | 0.282 |
 | `hermiticity_defect` | 12 (3) | 32 | 0.210 | 0.000 |
-
-These are fixture results, not a uniform physical accuracy guarantee.
 
 ## Pitfalls
 
