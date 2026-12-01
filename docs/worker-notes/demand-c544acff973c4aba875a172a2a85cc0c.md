@@ -1,0 +1,5 @@
+# LINDBLAD-QUBIT-CLOSED-FORMS
+
+2026-12-01T09:03:11Z Start. Implement qubit_relaxation and driven_qubit_steady_state from the stub method in src/qubit.rs, tests/qubit.rs replay plus route P, set spec status implemented. Closed forms only; no other files.
+
+2026-12-01T09:03:11Z Read AGENTS.md, PLAN.md, src/qubit.rs, spec/qubit.yaml. Next: replay pattern in tests/generator.rs, error/matrix helpers, fixture header.
