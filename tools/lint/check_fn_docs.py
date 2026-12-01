@@ -29,8 +29,8 @@ def mask_non_code(source: str) -> str:
                     end += 2
                 else:
                     end += 1
-        parts.append(source[offset:match.start()])
-        parts.append(re.sub(r"[^\n]", " ", source[match.start():end]))
+        parts.extend((source[offset:match.start()],
+                      re.sub(r"[^\n]", " ", source[match.start():end])))
         offset = end
     return "".join(parts) + source[offset:]
 
