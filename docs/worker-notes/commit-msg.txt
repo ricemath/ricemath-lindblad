@@ -1,5 +1,0 @@
-LINDBLAD-DOCS-HOW-TO-GUIDES-PART-2-AND-INDEX: four guide pages, guide index, link and example tests
-
-All README task groups now have a page; no pages remain to write.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
