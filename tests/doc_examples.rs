@@ -204,8 +204,9 @@ fn guide_build_lindblad_generator_block_1() -> Result<(), Box<dyn core::error::E
     let [gg, _, _, ee] = drho;
     let [.., s_last] = s;
     let [.., h_ee] = heff;
-    writeln!(std::io::stdout(), "d rho_gg/dt = {}, d rho_ee/dt = {}", gg.re, ee.re)?;
-    writeln!(std::io::stdout(), "S[15] = {}, Im H_eff[ee] = {}", s_last.re, h_ee.im)?;
+    let (dg, de, s15, he) = (gg.re, ee.re, s_last.re, h_ee.im);
+    writeln!(std::io::stdout(), "d rho/dt: gg {dg}, ee {de}")?;
+    writeln!(std::io::stdout(), "S[15] {s15}, Im H_eff {he}")?;
     assert!((gg.re - 2.0).abs() < 1e-15 && (ee.re + 2.0).abs() < 1e-15);
     assert!((s_last.re + 2.0).abs() < 1e-15 && (h_ee.im + 1.0).abs() < 1e-15);
     Ok::<(), Box<dyn core::error::Error>>(())
@@ -213,7 +214,9 @@ fn guide_build_lindblad_generator_block_1() -> Result<(), Box<dyn core::error::E
 
 #[test]
 fn guide_build_oscillator_states_block_1() -> Result<(), Box<dyn core::error::Error>> {
-    use ricemath_lindblad::{Complex, coherent_ket, create, destroy, number_operator, thermal_state};
+    use ricemath_lindblad::{
+        Complex, coherent_ket, create, destroy, number_operator, thermal_state,
+    };
     use std::io::Write;
     let z = Complex::<f64>::zero();
     let (mut a, mut adag, mut n) = ([z; 16], [z; 16], [z; 16]);
@@ -228,7 +231,8 @@ fn guide_build_oscillator_states_block_1() -> Result<(), Box<dyn core::error::Er
     let [c0, c1, ..] = ket;
     let norm: f64 = ket.iter().map(|c| c.norm_sqr()).sum();
     writeln!(std::io::stdout(), "thermal p0 = {}", p0.re)?;
-    writeln!(std::io::stdout(), "c1/c0 = {}, norm = {norm}", c1.re / c0.re)?;
+    let ratio = c1.re / c0.re;
+    writeln!(std::io::stdout(), "c1/c0 = {ratio}, norm = {norm}")?;
     assert!(a.get(1).is_some_and(|v| (v.re - 1.0).abs() < 1e-15));
     assert!(adag.get(4).is_some_and(|v| (v.re - 1.0).abs() < 1e-15));
     assert!(n.get(15).is_some_and(|v| (v.re - 3.0).abs() < 1e-15));
@@ -249,7 +253,8 @@ fn guide_compute_expectation_values_block_1() -> Result<(), Box<dyn core::error:
     let trace = trace_of(2, &rho)?;
     let purity = purity_of(2, &rho)?;
     let defect = hermiticity_defect(2, &rho)?;
-    writeln!(std::io::stdout(), "<P_e> = {}, trace = {}", population.re, trace.re)?;
+    let (pe, tr) = (population.re, trace.re);
+    writeln!(std::io::stdout(), "<P_e> = {pe}, trace = {tr}")?;
     writeln!(std::io::stdout(), "purity = {purity}, defect = {defect}")?;
     assert!((population.re - 0.25).abs() < 1e-15);
     assert!((trace.re - 1.0).abs() < 1e-15);
@@ -268,7 +273,8 @@ fn guide_compute_matrix_exponential_block_1() -> Result<(), Box<dyn core::error:
     let (mut out, mut work) = ([z; 4], [z; 8]);
     complex_expm(2, &a, t, &mut out, &mut work)?;
     let [cos, minus_sin, sin, _] = out;
-    writeln!(std::io::stdout(), "[[{}, {}], [{}, ..]]", cos.re, minus_sin.re, sin.re)?;
+    let (c, m, s) = (cos.re, minus_sin.re, sin.re);
+    writeln!(std::io::stdout(), "cos {c}, -sin {m}, sin {s}")?;
     assert!(cos.re.abs() < 1e-14);
     assert!((minus_sin.re + 1.0).abs() < 1e-14 && (sin.re - 1.0).abs() < 1e-14);
     Ok::<(), Box<dyn core::error::Error>>(())
@@ -289,7 +295,8 @@ fn guide_evolve_density_matrix_block_1() -> Result<(), Box<dyn core::error::Erro
     evolve_rk4(&model, &rho0, 1.0, 64, &mut fixed, &mut [z; 20])?;
     let accepted = evolve_adaptive(&model, &rho0, 1.0, 1e-10, &mut adaptive, &mut [z; 48])?;
     let ([.., e], [.., f], [.., g]) = (exact, fixed, adaptive);
-    writeln!(std::io::stdout(), "exact {}, RK4 {}, RK45 {}", e.re, f.re, g.re)?;
+    let (a, b, c) = (e.re, f.re, g.re);
+    writeln!(std::io::stdout(), "exact {a}, RK4 {b}, RK45 {c}")?;
     writeln!(std::io::stdout(), "accepted steps: {accepted}")?;
     let expected = (-1.0_f64).exp();
     assert!((e.re - expected).abs() < 1e-12);
