@@ -249,7 +249,7 @@ fn report() -> String {
     let body: Vec<String> = entries
         .iter()
         .map(|(name, (single, double))| {
-            format!("  \"{name}\": {{\n    \"f32\": {single},\n    \"f64\": {double}\n  }}")
+            format!("\"{name}\": {{\"f32\": {single}, \"f64\": {double}}}")
         })
         .collect();
     format!("{{\n{}\n}}\n", body.join(",\n"))

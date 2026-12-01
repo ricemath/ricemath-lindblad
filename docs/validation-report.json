@@ -1,102 +1,27 @@
 {
-  "apply_jump": {
-    "f32": {"error_rows": 9, "k": 32.000, "rows": 18, "worst_error": 0.689, "x_rows": 9},
-    "f64": {"error_rows": 9, "k": 32.000, "rows": 18, "worst_error": 0.500, "x_rows": 9}
-  },
-  "coherent_ket": {
-    "f32": {"error_rows": 3, "k": 32.000, "rows": 22, "worst_error": 1.365, "x_rows": 19},
-    "f64": {"error_rows": 3, "k": 32.000, "rows": 22, "worst_error": 0.875, "x_rows": 19}
-  },
-  "complex_expm": {
-    "f32": {"error_rows": 6, "k": 1024.000, "rows": 22, "worst_error": 118.360, "x_rows": 16},
-    "f64": {"error_rows": 6, "k": 2048.000, "rows": 22, "worst_error": 170.500, "x_rows": 16}
-  },
-  "create": {
-    "f32": {"error_rows": 2, "k": 32.000, "rows": 8, "worst_error": 0.283, "x_rows": 6},
-    "f64": {"error_rows": 2, "k": 32.000, "rows": 8, "worst_error": 0.000, "x_rows": 6}
-  },
-  "destroy": {
-    "f32": {"error_rows": 2, "k": 32.000, "rows": 8, "worst_error": 0.283, "x_rows": 6},
-    "f64": {"error_rows": 2, "k": 32.000, "rows": 8, "worst_error": 0.000, "x_rows": 6}
-  },
-  "driven_qubit_steady_state": {
-    "f32": {"error_rows": 4, "k": 32.000, "rows": 12, "worst_error": 0.205, "x_rows": 8},
-    "f64": {"error_rows": 4, "k": 32.000, "rows": 12, "worst_error": 0.500, "x_rows": 8}
-  },
-  "effective_hamiltonian": {
-    "f32": {"error_rows": 6, "k": 32.000, "rows": 18, "worst_error": 0.116, "x_rows": 12},
-    "f64": {"error_rows": 6, "k": 32.000, "rows": 18, "worst_error": 0.201, "x_rows": 12}
-  },
-  "evolve_adaptive": {
-    "f32": {"error_rows": 10, "k": 32768.000, "rows": 19, "worst_error": 3076.383, "x_rows": 9},
-    "f64": {"error_rows": 10, "k": 17592186044416.000, "rows": 19, "worst_error": 1651601581018.551, "x_rows": 9}
-  },
-  "evolve_exact": {
-    "f32": {"error_rows": 8, "k": 16384.000, "rows": 14, "worst_error": 1599.748, "x_rows": 6},
-    "f64": {"error_rows": 8, "k": 32768.000, "rows": 14, "worst_error": 2775.000, "x_rows": 6}
-  },
-  "evolve_rk4": {
-    "f32": {"error_rows": 9, "k": 32.000, "rows": 17, "worst_error": 1.264, "x_rows": 4},
-    "f64": {"error_rows": 9, "k": 32.000, "rows": 17, "worst_error": 2.500, "x_rows": 4}
-  },
-  "expectation": {
-    "f32": {"error_rows": 3, "k": 32.000, "rows": 16, "worst_error": 0.351, "x_rows": 13},
-    "f64": {"error_rows": 3, "k": 32.000, "rows": 16, "worst_error": 0.171, "x_rows": 13}
-  },
-  "hermiticity_defect": {
-    "f32": {"error_rows": 3, "k": 32.000, "rows": 12, "worst_error": 0.210, "x_rows": 9},
-    "f64": {"error_rows": 3, "k": 32.000, "rows": 12, "worst_error": 0.000, "x_rows": 9}
-  },
-  "jump_probabilities": {
-    "f32": {"error_rows": 7, "k": 32.000, "rows": 11, "worst_error": 0.135, "x_rows": 4},
-    "f64": {"error_rows": 7, "k": 32.000, "rows": 11, "worst_error": 0.101, "x_rows": 4}
-  },
-  "jump_trajectory": {
-    "f32": {"error_rows": 12, "k": 256.000, "rows": 18, "worst_error": 30.633, "x_rows": 6},
-    "f64": {"error_rows": 12, "k": 128.000, "rows": 18, "worst_error": 12.531, "x_rows": 6}
-  },
-  "lindblad_rhs": {
-    "f32": {"error_rows": 8, "k": 32.000, "rows": 23, "worst_error": 0.318, "x_rows": 15},
-    "f64": {"error_rows": 8, "k": 32.000, "rows": 23, "worst_error": 0.144, "x_rows": 15}
-  },
-  "liouvillian": {
-    "f32": {"error_rows": 6, "k": 32.000, "rows": 16, "worst_error": 0.343, "x_rows": 10},
-    "f64": {"error_rows": 6, "k": 32.000, "rows": 16, "worst_error": 0.128, "x_rows": 10}
-  },
-  "no_jump_evolve": {
-    "f32": {"error_rows": 8, "k": 32.000, "rows": 14, "worst_error": 1.673, "x_rows": 6},
-    "f64": {"error_rows": 8, "k": 32.000, "rows": 14, "worst_error": 2.000, "x_rows": 6}
-  },
-  "normalize_ket": {
-    "f32": {"error_rows": 4, "k": 32.000, "rows": 11, "worst_error": 0.568, "x_rows": 7},
-    "f64": {"error_rows": 4, "k": 32.000, "rows": 11, "worst_error": 0.968, "x_rows": 7}
-  },
-  "number_operator": {
-    "f32": {"error_rows": 2, "k": 32.000, "rows": 8, "worst_error": 0.000, "x_rows": 6},
-    "f64": {"error_rows": 2, "k": 32.000, "rows": 8, "worst_error": 0.000, "x_rows": 6}
-  },
-  "propagator": {
-    "f32": {"error_rows": 7, "k": 64.000, "rows": 13, "worst_error": 5.473, "x_rows": 6},
-    "f64": {"error_rows": 7, "k": 32.000, "rows": 13, "worst_error": 2.500, "x_rows": 6}
-  },
-  "purity_of": {
-    "f32": {"error_rows": 3, "k": 32.000, "rows": 12, "worst_error": 0.630, "x_rows": 9},
-    "f64": {"error_rows": 3, "k": 32.000, "rows": 12, "worst_error": 0.282, "x_rows": 9}
-  },
-  "qubit_relaxation": {
-    "f32": {"error_rows": 5, "k": 32.000, "rows": 13, "worst_error": 0.288, "x_rows": 8},
-    "f64": {"error_rows": 5, "k": 32.000, "rows": 13, "worst_error": 0.125, "x_rows": 8}
-  },
-  "steady_state": {
-    "f32": {"error_rows": 8, "k": 32.000, "rows": 18, "worst_error": 0.512, "x_rows": 10},
-    "f64": {"error_rows": 8, "k": 32.000, "rows": 18, "worst_error": 1.250, "x_rows": 10}
-  },
-  "thermal_state": {
-    "f32": {"error_rows": 3, "k": 32.000, "rows": 26, "worst_error": 0.600, "x_rows": 23},
-    "f64": {"error_rows": 3, "k": 32.000, "rows": 26, "worst_error": 0.500, "x_rows": 23}
-  },
-  "trace_of": {
-    "f32": {"error_rows": 3, "k": 32.000, "rows": 12, "worst_error": 0.388, "x_rows": 9},
-    "f64": {"error_rows": 3, "k": 32.000, "rows": 12, "worst_error": 0.000, "x_rows": 9}
-  }
+"apply_jump": {"f32": {"error_rows": 9, "k": 32.000, "rows": 18, "worst_error": 0.689, "x_rows": 9}, "f64": {"error_rows": 9, "k": 32.000, "rows": 18, "worst_error": 0.500, "x_rows": 9}},
+"coherent_ket": {"f32": {"error_rows": 3, "k": 32.000, "rows": 22, "worst_error": 1.365, "x_rows": 19}, "f64": {"error_rows": 3, "k": 32.000, "rows": 22, "worst_error": 0.875, "x_rows": 19}},
+"complex_expm": {"f32": {"error_rows": 6, "k": 1024.000, "rows": 22, "worst_error": 118.360, "x_rows": 16}, "f64": {"error_rows": 6, "k": 2048.000, "rows": 22, "worst_error": 170.500, "x_rows": 16}},
+"create": {"f32": {"error_rows": 2, "k": 32.000, "rows": 8, "worst_error": 0.283, "x_rows": 6}, "f64": {"error_rows": 2, "k": 32.000, "rows": 8, "worst_error": 0.000, "x_rows": 6}},
+"destroy": {"f32": {"error_rows": 2, "k": 32.000, "rows": 8, "worst_error": 0.283, "x_rows": 6}, "f64": {"error_rows": 2, "k": 32.000, "rows": 8, "worst_error": 0.000, "x_rows": 6}},
+"driven_qubit_steady_state": {"f32": {"error_rows": 4, "k": 32.000, "rows": 12, "worst_error": 0.205, "x_rows": 8}, "f64": {"error_rows": 4, "k": 32.000, "rows": 12, "worst_error": 0.500, "x_rows": 8}},
+"effective_hamiltonian": {"f32": {"error_rows": 6, "k": 32.000, "rows": 18, "worst_error": 0.116, "x_rows": 12}, "f64": {"error_rows": 6, "k": 32.000, "rows": 18, "worst_error": 0.201, "x_rows": 12}},
+"evolve_adaptive": {"f32": {"error_rows": 10, "k": 32768.000, "rows": 19, "worst_error": 3076.383, "x_rows": 9}, "f64": {"error_rows": 10, "k": 17592186044416.000, "rows": 19, "worst_error": 1651601581018.551, "x_rows": 9}},
+"evolve_exact": {"f32": {"error_rows": 8, "k": 16384.000, "rows": 14, "worst_error": 1599.748, "x_rows": 6}, "f64": {"error_rows": 8, "k": 32768.000, "rows": 14, "worst_error": 2775.000, "x_rows": 6}},
+"evolve_rk4": {"f32": {"error_rows": 9, "k": 32.000, "rows": 17, "worst_error": 1.264, "x_rows": 4}, "f64": {"error_rows": 9, "k": 32.000, "rows": 17, "worst_error": 2.500, "x_rows": 4}},
+"expectation": {"f32": {"error_rows": 3, "k": 32.000, "rows": 16, "worst_error": 0.351, "x_rows": 13}, "f64": {"error_rows": 3, "k": 32.000, "rows": 16, "worst_error": 0.171, "x_rows": 13}},
+"hermiticity_defect": {"f32": {"error_rows": 3, "k": 32.000, "rows": 12, "worst_error": 0.210, "x_rows": 9}, "f64": {"error_rows": 3, "k": 32.000, "rows": 12, "worst_error": 0.000, "x_rows": 9}},
+"jump_probabilities": {"f32": {"error_rows": 7, "k": 32.000, "rows": 11, "worst_error": 0.135, "x_rows": 4}, "f64": {"error_rows": 7, "k": 32.000, "rows": 11, "worst_error": 0.101, "x_rows": 4}},
+"jump_trajectory": {"f32": {"error_rows": 12, "k": 256.000, "rows": 18, "worst_error": 30.633, "x_rows": 6}, "f64": {"error_rows": 12, "k": 128.000, "rows": 18, "worst_error": 12.531, "x_rows": 6}},
+"lindblad_rhs": {"f32": {"error_rows": 8, "k": 32.000, "rows": 23, "worst_error": 0.318, "x_rows": 15}, "f64": {"error_rows": 8, "k": 32.000, "rows": 23, "worst_error": 0.144, "x_rows": 15}},
+"liouvillian": {"f32": {"error_rows": 6, "k": 32.000, "rows": 16, "worst_error": 0.343, "x_rows": 10}, "f64": {"error_rows": 6, "k": 32.000, "rows": 16, "worst_error": 0.128, "x_rows": 10}},
+"no_jump_evolve": {"f32": {"error_rows": 8, "k": 32.000, "rows": 14, "worst_error": 1.673, "x_rows": 6}, "f64": {"error_rows": 8, "k": 32.000, "rows": 14, "worst_error": 2.000, "x_rows": 6}},
+"normalize_ket": {"f32": {"error_rows": 4, "k": 32.000, "rows": 11, "worst_error": 0.568, "x_rows": 7}, "f64": {"error_rows": 4, "k": 32.000, "rows": 11, "worst_error": 0.968, "x_rows": 7}},
+"number_operator": {"f32": {"error_rows": 2, "k": 32.000, "rows": 8, "worst_error": 0.000, "x_rows": 6}, "f64": {"error_rows": 2, "k": 32.000, "rows": 8, "worst_error": 0.000, "x_rows": 6}},
+"propagator": {"f32": {"error_rows": 7, "k": 64.000, "rows": 13, "worst_error": 5.473, "x_rows": 6}, "f64": {"error_rows": 7, "k": 32.000, "rows": 13, "worst_error": 2.500, "x_rows": 6}},
+"purity_of": {"f32": {"error_rows": 3, "k": 32.000, "rows": 12, "worst_error": 0.630, "x_rows": 9}, "f64": {"error_rows": 3, "k": 32.000, "rows": 12, "worst_error": 0.282, "x_rows": 9}},
+"qubit_relaxation": {"f32": {"error_rows": 5, "k": 32.000, "rows": 13, "worst_error": 0.288, "x_rows": 8}, "f64": {"error_rows": 5, "k": 32.000, "rows": 13, "worst_error": 0.125, "x_rows": 8}},
+"steady_state": {"f32": {"error_rows": 8, "k": 32.000, "rows": 18, "worst_error": 0.512, "x_rows": 10}, "f64": {"error_rows": 8, "k": 32.000, "rows": 18, "worst_error": 1.250, "x_rows": 10}},
+"thermal_state": {"f32": {"error_rows": 3, "k": 32.000, "rows": 26, "worst_error": 0.600, "x_rows": 23}, "f64": {"error_rows": 3, "k": 32.000, "rows": 26, "worst_error": 0.500, "x_rows": 23}},
+"trace_of": {"f32": {"error_rows": 3, "k": 32.000, "rows": 12, "worst_error": 0.388, "x_rows": 9}, "f64": {"error_rows": 3, "k": 32.000, "rows": 12, "worst_error": 0.000, "x_rows": 9}}
 }
