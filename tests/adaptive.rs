@@ -14,7 +14,12 @@ fn replay_all<T: Float>() {
         let mut out = common::zeros(dd);
         let mut work = common::zeros(12 * dd);
         let steps = evolve_adaptive(
-            &m, &rho, p.rest[2 * dd], p.rest[2 * dd + 1], &mut out, &mut work,
+            &m,
+            &rho,
+            p.rest[2 * dd],
+            p.rest[2 * dd + 1],
+            &mut out,
+            &mut work,
         )?;
         assert!(steps < 100_000);
         Ok(common::flat(&out))
@@ -23,9 +28,13 @@ fn replay_all<T: Float>() {
 }
 
 #[test]
-fn replay_f64() { replay_all::<f64>(); }
+fn replay_f64() {
+    replay_all::<f64>();
+}
 #[test]
-fn replay_f32() { replay_all::<f32>(); }
+fn replay_f32() {
+    replay_all::<f32>();
+}
 
 fn decay<T: Float>(rate: T, t: T, tol: T) -> (usize, Vec<Complex<T>>) {
     let z = Complex::zero();
@@ -59,12 +68,19 @@ fn zero_time_copies_bits_and_preserves_tails() {
     let z = Complex::zero();
     let h = [z; 4];
     let m = Model::new(2, &h, &[], &[]).unwrap();
-    let rho = [Complex::new(0.75_f64, -0.0), Complex::new(0.125, -0.25),
-        Complex::new(0.125, 0.25), Complex::real(0.25)];
-    let sentinel = Complex::new(17.0, -3.0);
+    let rho = [
+        Complex::new(0.75_f64, -0.0),
+        Complex::new(0.125, -0.25),
+        Complex::new(0.125, 0.25),
+        Complex::real(0.25),
+    ];
+    let sentinel = Complex::new(17.0_f64, -3.0);
     let mut out = [sentinel; 5];
     let mut work = [sentinel; 49];
-    assert_eq!(evolve_adaptive(&m, &rho, 0.0, 1e-6, &mut out, &mut work), Ok(0));
+    assert_eq!(
+        evolve_adaptive(&m, &rho, 0.0, 1e-6, &mut out, &mut work),
+        Ok(0)
+    );
     for (a, b) in out.iter().zip(rho) {
         assert_eq!(a.re.to_bits(), b.re.to_bits());
         assert_eq!(a.im.to_bits(), b.im.to_bits());
@@ -98,20 +114,33 @@ fn input_checks_follow_argument_order() {
     let mut out = [z; 4];
     let mut work = [z; 48];
     for tol in [1.0, 32.0 * f64::EPSILON, f64::NAN, f64::INFINITY] {
-        assert!(matches!(evolve_adaptive(&m, &rho, 0.0, tol, &mut out, &mut work),
-            Err(Error::InvalidInput { name: "tol", .. })));
+        assert!(matches!(
+            evolve_adaptive(&m, &rho, 0.0, tol, &mut out, &mut work),
+            Err(Error::InvalidInput { name: "tol", .. })
+        ));
     }
     for t in [-1.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(evolve_adaptive(&m, &rho, t, 1.0, &mut out, &mut work),
-            Err(Error::InvalidInput { name: "t", .. })));
+        assert!(matches!(
+            evolve_adaptive(&m, &rho, t, 1.0, &mut out, &mut work),
+            Err(Error::InvalidInput { name: "t", .. })
+        ));
     }
-    assert!(matches!(evolve_adaptive(&m, &rho[..3], -1.0, 1.0, &mut [], &mut []),
-        Err(Error::InvalidInput { name: "rho0", .. })));
-    assert!(matches!(evolve_adaptive(&m, &rho, 0.0, 1e-6, &mut out[..3], &mut []),
-        Err(Error::InvalidInput { name: "out", .. })));
-    assert!(matches!(evolve_adaptive(&m, &rho, 0.0, 1e-6, &mut out, &mut work[..47]),
-        Err(Error::InvalidInput { name: "work", .. })));
+    assert!(matches!(
+        evolve_adaptive(&m, &rho[..3], -1.0, 1.0, &mut [], &mut []),
+        Err(Error::InvalidInput { name: "rho0", .. })
+    ));
+    assert!(matches!(
+        evolve_adaptive(&m, &rho, 0.0, 1e-6, &mut out[..3], &mut []),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
+    assert!(matches!(
+        evolve_adaptive(&m, &rho, 0.0, 1e-6, &mut out, &mut work[..47]),
+        Err(Error::InvalidInput { name: "work", .. })
+    ));
     for tol in [64.0 * f64::EPSILON, 1.0 / 16.0] {
-        assert_eq!(evolve_adaptive(&m, &rho, 0.0, tol, &mut out, &mut work), Ok(0));
+        assert_eq!(
+            evolve_adaptive(&m, &rho, 0.0, tol, &mut out, &mut work),
+            Ok(0)
+        );
     }
 }
