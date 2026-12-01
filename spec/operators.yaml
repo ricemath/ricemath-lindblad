@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: operators
 module: operators
-status: planned
+status: implemented
 row: LADDER-OPERATORS-AND-OSCILLATOR-STATES
 functions: [destroy, create, number_operator, thermal_state, coherent_ket]
 signatures: |
