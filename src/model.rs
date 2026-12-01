@@ -50,7 +50,6 @@ impl<'a, T: Float> Model<'a, T> {
     /// # Examples
     ///
     /// ```
-    /// use ricemath_lindblad::new;
     /// use ricemath_lindblad::{Complex, Model};
     /// // A qubit (basis |g>, |e>) with H = 0 and the decay |e> -> |g> at the rate 0.5.
     /// let z = Complex::zero();
