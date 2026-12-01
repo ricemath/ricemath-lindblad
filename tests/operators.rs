@@ -4,7 +4,6 @@ mod common;
 
 use ricemath_lindblad::operators::{coherent_ket, create, destroy, number_operator, thermal_state};
 use ricemath_lindblad::{Complex, Error, Float};
-
 fn replay_all<T: Float>() {
     for (name, counts) in [
         ("destroy", (8, 2, 6)),
@@ -28,7 +27,6 @@ fn replay_all<T: Float>() {
         assert_eq!((r.rows, r.error_rows, r.x_rows), counts);
     }
 }
-
 #[test]
 fn replay_f64() {
     replay_all::<f64>();
@@ -37,7 +35,6 @@ fn replay_f64() {
 fn replay_f32() {
     replay_all::<f32>();
 }
-
 fn algebra<T: Float>() {
     for d in 1..=16 {
         let mut a = common::zeros::<T>(d * d);
@@ -76,8 +73,7 @@ fn algebra<T: Float>() {
         }
     }
 }
-
-fn states<T: Float>() {
+fn thermal_properties<T: Float>() {
     for d in 1..=16 {
         for nbar in [0.0, 0.5, 2.0, 1e30] {
             let mut rho = common::zeros::<T>(d * d);
@@ -97,6 +93,10 @@ fn states<T: Float>() {
                 }
             }
         }
+    }
+}
+fn coherent_properties<T: Float>() {
+    for d in 1..=16 {
         for (re, im) in [
             (0.0, 0.0),
             (0.3, 0.4),
@@ -130,18 +130,18 @@ fn states<T: Float>() {
         }
     }
 }
-
 #[test]
 fn properties_f64() {
     algebra::<f64>();
-    states::<f64>();
+    thermal_properties::<f64>();
+    coherent_properties::<f64>();
 }
 #[test]
 fn properties_f32() {
     algebra::<f32>();
-    states::<f32>();
+    thermal_properties::<f32>();
+    coherent_properties::<f32>();
 }
-
 #[test]
 fn float_types_agree() {
     for d in [1, 2, 8, 16] {
@@ -178,7 +178,6 @@ fn float_types_agree() {
         }
     }
 }
-
 #[test]
 fn checks_precede_writes_and_preserve_tails() {
     let sentinel = Complex::new(7.0_f64, -3.0);
@@ -197,6 +196,11 @@ fn checks_precede_writes_and_preserve_tails() {
         op(2, &mut out).unwrap();
         assert_eq!(out[4].re.to_bits(), sentinel.re.to_bits());
     }
+}
+#[test]
+fn state_checks_and_tails() {
+    let sentinel = Complex::new(7.0_f64, -3.0);
+    let mut out = [sentinel; 5];
     assert!(matches!(
         thermal_state(0, -1.0, &mut []),
         Err(Error::InvalidInput { name: "d", .. })
