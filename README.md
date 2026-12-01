@@ -89,7 +89,7 @@ invalid rates, times, tolerances or channel indices. `Model::new` checks its inp
 `NoValue { reason }` reports a zero vector to normalize (`normalize_ket`, `apply_jump`,
 `jump_trajectory`), a singular or numerically tiny steady-state pivot (`steady_state`),
 or exponential overflow (`complex_expm` and functions that use it).
-`evolve_adaptive` also reports `NoValue` on step-limit or step-size failure;
+`evolve_adaptive` also reports `NoValue` on reaching its attempt limit;
 `jump_trajectory` reports it when uniforms run out or the jump limit is reached.
 See each function's rustdoc and [specification](spec/) for exact checks and workspace lengths.
 
