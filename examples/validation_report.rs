@@ -9,7 +9,6 @@
 
 #[expect(
     dead_code,
-    clippy::expect_used,
     clippy::indexing_slicing,
     clippy::panic,
     clippy::print_stderr,
@@ -208,8 +207,14 @@ fn kets<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
 /// Calls `name` with the argument layout of the fixture header.
 fn call<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
     match name {
-        "lindblad_rhs" | "liouvillian" | "effective_hamiltonian" | "steady_state"
-        | "propagator" | "evolve_exact" | "evolve_rk4" | "evolve_adaptive" => evolution(name, i, a),
+        "lindblad_rhs"
+        | "liouvillian"
+        | "effective_hamiltonian"
+        | "steady_state"
+        | "propagator"
+        | "evolve_exact"
+        | "evolve_rk4"
+        | "evolve_adaptive" => evolution(name, i, a),
         "jump_probabilities" | "apply_jump" | "no_jump_evolve" | "jump_trajectory" => {
             kets(name, i, a)
         }
