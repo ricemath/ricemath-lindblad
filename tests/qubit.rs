@@ -51,7 +51,6 @@ fn hermitian_by_bits(state: &[Complex<f64>]) {
     assert_eq!(state[1].im.to_bits(), (-state[2].im).to_bits());
 }
 
-/// Route P: `t = 0` returns `rho0` on the real diagonal and the lower triangle, by bits.
 #[test]
 fn zero_time_returns_rho0_by_bits() {
     let rho0 = sample_rho();
@@ -64,7 +63,6 @@ fn zero_time_returns_rho0_by_bits() {
     hermitian_by_bits(&out);
 }
 
-/// Route P: the trace is 1 within 8 eps and the matrix is Hermitian by bits.
 #[test]
 fn trace_is_one_and_matrix_is_hermitian() {
     let rho0 = sample_rho();
@@ -87,7 +85,6 @@ fn trace_is_one_and_matrix_is_hermitian() {
     }
 }
 
-/// Route P: for `t = 60` and `gamma1 = 1` the populations are `|g><g|` within `1e-20`.
 #[test]
 fn long_time_populations_are_the_ground_state() {
     let rho0 = sample_rho();
@@ -99,7 +96,6 @@ fn long_time_populations_are_the_ground_state() {
     assert_eq!(out[3].im.to_bits(), 0.0_f64.to_bits());
 }
 
-/// Route P: `|rho_eg(t)| = |rho_eg(0)| exp(-(gamma1 / 2 + gamma_phi) t)` within 64 eps.
 #[test]
 fn coherence_modulus_follows_the_decay() {
     let rho0 = sample_rho();
@@ -118,7 +114,6 @@ fn coherence_modulus_follows_the_decay() {
     }
 }
 
-/// Route P: `rho_ee` of the steady state is below 1/2 and rises with `omega_rabi`.
 #[test]
 fn steady_excitation_is_below_one_half_and_rises() {
     let mut previous = -1.0_f64;
@@ -132,7 +127,6 @@ fn steady_excitation_is_below_one_half_and_rises() {
     }
 }
 
-/// Route P: scaling all four inputs by `2^40` leaves the steady state within 16 eps.
 #[test]
 fn scaling_the_rates_leaves_the_steady_state() {
     let mut plain = [Complex::zero(); 4];
@@ -152,7 +146,6 @@ fn scaling_the_rates_leaves_the_steady_state() {
     }
 }
 
-/// Route P: `gamma1 = 0` is `InvalidInput` `"gamma1"`.
 #[test]
 fn zero_gamma1_is_invalid_input() {
     let mut out = [Complex::zero(); 4];
@@ -174,7 +167,6 @@ fn same_state(narrow: &[Complex<f32>], wide: &[Complex<f64>]) {
     }
 }
 
-/// Route P: an `f32` result agrees with `f64` within 256 eps of `f32`.
 #[test]
 fn f32_agrees_with_f64() {
     let rho0 = sample_rho();

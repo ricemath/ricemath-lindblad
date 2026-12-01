@@ -106,9 +106,7 @@ pub fn qubit_relaxation<T: Float>(
     let x = gamma1 * t;
     let decay = (-x).exp();
     let remain = -(-x).exp_m1();
-    let half = gamma1 / T::TWO;
-    let coherence_rate = half + gamma_phi;
-    let envelope = (-(coherence_rate * t)).exp();
+    let envelope = (-((gamma1 / T::TWO + gamma_phi) * t)).exp();
     let phase = omega * t;
     let rotation = Complex::new(phase.cos(), -phase.sin());
     let ground0 = herm_at(rho0, 2, 0, 0).re;
@@ -162,7 +160,6 @@ pub fn driven_qubit_steady_state<T: Float>(
     check_finite("omega_rabi", omega_rabi)?;
     check_finite("detuning", detuning)?;
     check_nonneg("gamma1", gamma1)?;
-    // gamma1 = 0 leaves every ground-excited mixture steady.
     if gamma1 <= T::ZERO {
         return Err(invalid("gamma1", "must be positive"));
     }
