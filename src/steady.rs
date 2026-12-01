@@ -50,17 +50,6 @@ fn l1<T: Float>(z: Complex<T>) -> T {
     z.re.abs() + z.im.abs()
 }
 
-/// The largest `|A_rc|_1` of the `n x n` matrix.
-fn max_l1<T: Float>(matrix: &[Complex<T>], n: usize) -> T {
-    let mut amax = T::ZERO;
-    for row in 0..n {
-        for col in 0..n {
-            amax = amax.max(l1(get(matrix, row * n + col)));
-        }
-    }
-    amax
-}
-
 /// Replaces row 0 by the trace row and sets the right side to `e_0`.
 fn write_trace_row<T: Float>(
     d: usize,
@@ -184,7 +173,8 @@ pub fn steady_state<T: Float>(
     let (right, _) = rest.split_at_mut(n);
     liouvillian_into(model, matrix, right);
     write_trace_row(d, n, matrix, right);
-    let tiny = T::from_usize(n) * T::EPSILON * max_l1(matrix, n);
+    let amax = matrix.iter().fold(T::ZERO, |m, &z| m.max(l1(z)));
+    let tiny = T::from_usize(n) * T::EPSILON * amax;
     for c in 0..n {
         let p = pivot_row(matrix, n, c);
         if l1(get(matrix, p * n + c)) <= tiny {

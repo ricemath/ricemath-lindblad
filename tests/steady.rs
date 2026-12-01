@@ -118,10 +118,12 @@ fn driven_properties<T: Float>() {
 fn thermal_weights<T: Float>(d: usize, nbar: T) -> Vec<T> {
     let q = nbar / (T::ONE + nbar);
     let mut w = vec![T::ONE; d];
-    let mut sum = T::ONE;
-    for level in 1..d {
-        w[level] = w[level - 1] * q;
-        sum = sum + w[level];
+    let mut sum = T::ZERO;
+    let mut next = T::ONE;
+    for weight in &mut w {
+        *weight = next;
+        sum = sum + *weight;
+        next = next * q;
     }
     for weight in &mut w {
         *weight = *weight / sum;
