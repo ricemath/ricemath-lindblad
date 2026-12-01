@@ -2,3 +2,6 @@ I will complete the release dry-run edits in the listed files only.
 First I am checking the validation report, specs, and existing release metadata for exact values and names.
 Then I will update the README, changelog, plan, package versions, and release checklist.
 I will inspect the package file list and run the declared gate, without publishing or tagging.
+The package dry-run listed the README, src/lib.rs, both licence files, and no forbidden package paths; no exclude key was needed.
+The README table was checked against all 25 report entries; cargo update succeeded without changing dependencies.
+The required gate is running; fmt, spec/fixture checks, clippy and lint checks have passed so far.
