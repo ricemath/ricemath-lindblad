@@ -122,8 +122,9 @@ pub fn evolve_adaptive<T: Float>(
         if last {
             h = t - tau;
         }
+        let error = trial_step(model, y, h, work);
         let sc = tol * y.iter().fold(T::ONE, |m, z| m.max(z.abs()));
-        let r = trial_step(model, y, h, work) / sc;
+        let r = error / sc;
         if r <= T::ONE {
             for i in 0..dd {
                 set(y, i, get(work, 8 * dd + i));
@@ -159,30 +160,34 @@ fn trial_step<T: Float>(
     let (rhs_work, _) = rest.split_at_mut(2 * dd);
     let (k1, _) = ks.split_at_mut(dd);
     rhs_into(model, y, k1, rhs_work);
-    let tableau: [&[f64]; 6] = [
-        &[1.0 / 5.0],
-        &[3.0 / 40.0, 9.0 / 40.0],
-        &[44.0 / 45.0, -56.0 / 15.0, 32.0 / 9.0],
+    let tableau: [&[T]; 6] = [
+        &[T::from_f64(1.0 / 5.0)],
+        &[T::from_f64(3.0 / 40.0), T::from_f64(9.0 / 40.0)],
         &[
-            19372.0 / 6561.0,
-            -25360.0 / 2187.0,
-            64448.0 / 6561.0,
-            -212.0 / 729.0,
+            T::from_f64(44.0 / 45.0),
+            T::from_f64(-56.0 / 15.0),
+            T::from_f64(32.0 / 9.0),
         ],
         &[
-            9017.0 / 3168.0,
-            -355.0 / 33.0,
-            46732.0 / 5247.0,
-            49.0 / 176.0,
-            -5103.0 / 18656.0,
+            T::from_f64(19372.0 / 6561.0),
+            T::from_f64(-25360.0 / 2187.0),
+            T::from_f64(64448.0 / 6561.0),
+            T::from_f64(-212.0 / 729.0),
         ],
         &[
-            35.0 / 384.0,
-            0.0,
-            500.0 / 1113.0,
-            125.0 / 192.0,
-            -2187.0 / 6784.0,
-            11.0 / 84.0,
+            T::from_f64(9017.0 / 3168.0),
+            T::from_f64(-355.0 / 33.0),
+            T::from_f64(46732.0 / 5247.0),
+            T::from_f64(49.0 / 176.0),
+            T::from_f64(-5103.0 / 18656.0),
+        ],
+        &[
+            T::from_f64(35.0 / 384.0),
+            T::ZERO,
+            T::from_f64(500.0 / 1113.0),
+            T::from_f64(125.0 / 192.0),
+            T::from_f64(-2187.0 / 6784.0),
+            T::from_f64(11.0 / 84.0),
         ],
     ];
     for (s, coefficients) in tableau.iter().enumerate() {
@@ -190,7 +195,7 @@ fn trial_step<T: Float>(
         for i in 0..dd {
             let mut sum = Complex::zero();
             for (j, &a) in coefficients.iter().enumerate() {
-                sum = sum + get(previous, j * dd + i).scale(T::from_f64(a));
+                sum = sum + get(previous, j * dd + i).scale(a);
             }
             set(stage, i, get(y, i) + sum.scale(h));
         }
@@ -199,19 +204,19 @@ fn trial_step<T: Float>(
     }
     y5.copy_from_slice(stage);
     let weights = [
-        71.0 / 57600.0,
-        0.0,
-        -71.0 / 16695.0,
-        71.0 / 1920.0,
-        -17253.0 / 339_200.0,
-        22.0 / 525.0,
-        -1.0 / 40.0,
+        T::from_f64(71.0 / 57600.0),
+        T::ZERO,
+        T::from_f64(-71.0 / 16695.0),
+        T::from_f64(71.0 / 1920.0),
+        T::from_f64(-17253.0 / 339_200.0),
+        T::from_f64(22.0 / 525.0),
+        T::from_f64(-1.0 / 40.0),
     ];
     let mut norm = T::ZERO;
     for i in 0..dd {
         let mut sum = Complex::zero();
         for (j, &e) in weights.iter().enumerate() {
-            sum = sum + get(ks, j * dd + i).scale(T::from_f64(e));
+            sum = sum + get(ks, j * dd + i).scale(e);
         }
         let value = sum.scale(h);
         set(err, i, value);
