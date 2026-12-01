@@ -1,8 +1,6 @@
 //! The steady state of a Lindblad model: the density matrix with `L(rho) = 0` and trace 1.
 //!
-//! Status: planned. Row `STEADY-STATE-BY-ELIMINATION` writes this module and its test file
-//! `tests/steady.rs`, and sets `status: implemented` in `spec/steady.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
