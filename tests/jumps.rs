@@ -35,9 +35,13 @@ fn replay_all<T: Float>() {
 }
 
 #[test]
-fn replay_f64() { replay_all::<f64>(); }
+fn replay_f64() {
+    replay_all::<f64>();
+}
 #[test]
-fn replay_f32() { replay_all::<f32>(); }
+fn replay_f32() {
+    replay_all::<f32>();
+}
 
 fn c<T: Float>(re: f64, im: f64) -> Complex<T> {
     Complex::new(T::from_f64(re), T::from_f64(im))
@@ -45,7 +49,9 @@ fn c<T: Float>(re: f64, im: f64) -> Complex<T> {
 
 fn normalization<T: Float>() {
     for d in [1, 2, 7, 16] {
-        let psi: Vec<_> = (0..d).map(|i| Complex::new(T::from_usize(i + 1), T::HALF)).collect();
+        let psi: Vec<_> = (0..d)
+            .map(|i| Complex::new(T::from_usize(i + 1), T::HALF))
+            .collect();
         let mut out = common::zeros(d + 1);
         out[d] = c(7.0, 0.0);
         let norm = normalize_ket(d, &psi, &mut out).unwrap();
@@ -75,7 +81,11 @@ fn tiny_and_huge_f32_kets() {
         let norm = normalize_ket(2, &psi, &mut out).unwrap();
         assert!(norm.is_finite() && norm > 0.0);
         assert!(out.iter().all(|z| z.is_finite()));
-        assert!(common::close(out.iter().map(|z| z.norm_sqr()).sum::<f32>(), 1.0, 8.0));
+        assert!(common::close(
+            out.iter().map(|z| z.norm_sqr()).sum::<f32>(),
+            1.0,
+            8.0
+        ));
         for (a, b) in out.iter().zip(&psi) {
             assert!(common::close(a.re * (norm / scale), b.re / scale, 8.0));
         }
@@ -85,8 +95,16 @@ fn tiny_and_huge_f32_kets() {
 fn jump_properties<T: Float>() -> Vec<T> {
     let z = Complex::zero();
     let h = [z; 4];
-    let jumps = [c(0.25, 0.5), c(1.0, -0.25), c(-0.5, 0.25), c(0.75, 0.0),
-        c(0.0, 1.0), z, z, c(0.0, -1.0)];
+    let jumps = [
+        c(0.25, 0.5),
+        c(1.0, -0.25),
+        c(-0.5, 0.25),
+        c(0.75, 0.0),
+        c(0.0, 1.0),
+        z,
+        z,
+        c(0.0, -1.0),
+    ];
     let rates = [T::from_f64(0.75), T::HALF];
     let model = Model::new(2, &h, &jumps, &rates).unwrap();
     let psi = [c(0.75, -0.5), c(-0.25, 0.125)];
@@ -100,8 +118,9 @@ fn jump_properties<T: Float>() -> Vec<T> {
             let mut entry = z;
             for k in 0..2 {
                 for q in 0..2 {
-                    entry = entry + (jumps[k * 4 + q * 2 + i].conj()
-                        * jumps[k * 4 + q * 2 + j]).scale(rates[k]);
+                    entry = entry
+                        + (jumps[k * 4 + q * 2 + i].conj() * jumps[k * 4 + q * 2 + j])
+                            .scale(rates[k]);
                 }
             }
             expected = expected + psi[i].conj() * entry * psi[j];
@@ -144,16 +163,50 @@ fn errors_and_empty_model() {
     let jumps = [z, Complex::one(), z, z];
     let m = Model::new(2, &h, &jumps, &[0.0]).unwrap();
     let mut out = [z; 2];
-    assert!(matches!(normalize_ket(2, &[z; 2], &mut out), Err(Error::NoValue { .. })));
-    assert!(matches!(apply_jump(&m, 0, &[Complex::one(), z], &mut out), Err(Error::NoValue { .. })));
-    assert!(matches!(apply_jump(&m, 1, &[], &mut []), Err(Error::InvalidInput { name: "which", .. })));
-    assert!(matches!(normalize_ket(0, &[], &mut []), Err(Error::InvalidInput { name: "d", .. })));
-    assert!(matches!(normalize_ket(2, &[], &mut []), Err(Error::InvalidInput { name: "psi", .. })));
-    assert!(matches!(normalize_ket(2, &[z; 2], &mut []), Err(Error::InvalidInput { name: "out", .. })));
-    assert!(matches!(jump_probabilities(&m, &[], &mut []), Err(Error::InvalidInput { name: "psi", .. })));
-    assert!(matches!(jump_probabilities(&m, &[z; 2], &mut []), Err(Error::InvalidInput { name: "out", .. })));
-    assert!(matches!(apply_jump(&m, 0, &[], &mut []), Err(Error::InvalidInput { name: "psi", .. })));
-    assert!(matches!(apply_jump(&m, 0, &[z; 2], &mut []), Err(Error::InvalidInput { name: "out", .. })));
+    assert!(matches!(
+        normalize_ket(2, &[z; 2], &mut out),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        apply_jump(&m, 0, &[Complex::one(), z], &mut out),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        apply_jump(&m, 1, &[], &mut []),
+        Err(Error::InvalidInput { name: "which", .. })
+    ));
+    assert!(matches!(
+        normalize_ket(0, &[], &mut []),
+        Err(Error::InvalidInput { name: "d", .. })
+    ));
+    assert!(matches!(
+        normalize_ket(2, &[], &mut []),
+        Err(Error::InvalidInput { name: "psi", .. })
+    ));
+    assert!(matches!(
+        normalize_ket(2, &[z; 2], &mut []),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
+    assert!(matches!(
+        jump_probabilities(&m, &[], &mut []),
+        Err(Error::InvalidInput { name: "psi", .. })
+    ));
+    assert!(matches!(
+        jump_probabilities(&m, &[z; 2], &mut []),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
+    assert!(matches!(
+        apply_jump(&m, 0, &[], &mut []),
+        Err(Error::InvalidInput { name: "psi", .. })
+    ));
+    assert!(matches!(
+        apply_jump(&m, 0, &[z; 2], &mut []),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
     let empty = Model::new(2, &h, &[], &[]).unwrap();
-    assert!(common::close(jump_probabilities(&empty, &[z; 2], &mut []).unwrap(), 0.0, 0.0));
+    assert!(common::close(
+        jump_probabilities(&empty, &[z; 2], &mut []).unwrap(),
+        0.0,
+        0.0
+    ));
 }
