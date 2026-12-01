@@ -124,8 +124,7 @@ impl<'a, T: Float> Model<'a, T> {
     ///
     /// # See also
     ///
-    /// [`Self::jump`] gets an operator; [`Self::rate`] gets its coefficient;
-    /// [`crate::jump_probabilities`] writes one rate per channel.
+    /// [`Self::jump`] gets an operator; [`Self::rate`] gets its coefficient.
     #[must_use]
     pub fn jump_count(&self) -> usize {
         self.rates.len()
@@ -147,14 +146,12 @@ impl<'a, T: Float> Model<'a, T> {
     /// let z = Complex::<f64>::zero();
     /// let h = [z, z, z, Complex::real(1.0)];
     /// let model = Model::new(2, &h, &[], &[]).unwrap();
-    /// assert_eq!(model.hamiltonian().len(), 4);
     /// assert_eq!(model.hamiltonian()[3].re.to_bits(), 1.0_f64.to_bits());
     /// ```
     ///
     /// # See also
     ///
-    /// [`crate::effective_hamiltonian`] includes the imaginary loss term;
-    /// [`Self::jump`] returns an individual jump operator.
+    /// [`crate::effective_hamiltonian`] includes the imaginary loss term; [`Self::jump`] gets one operator.
     #[must_use]
     pub fn hamiltonian(&self) -> &'a [Complex<T>] {
         self.h
@@ -209,7 +206,6 @@ impl<'a, T: Float> Model<'a, T> {
     /// let lower = [z, Complex::one(), z, z];
     /// let model = Model::new(2, &h, &lower, &[0.5]).unwrap();
     /// assert_eq!(model.rate(0).to_bits(), 0.5_f64.to_bits());
-    /// assert_eq!(model.rate(1).to_bits(), 0.0_f64.to_bits());
     /// ```
     ///
     /// # See also

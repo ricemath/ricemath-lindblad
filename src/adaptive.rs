@@ -94,7 +94,6 @@ use crate::model::Model;
 /// let excited = [z, z, z, Complex::one()];
 /// let (mut out, mut work) = ([z; 4], [z; 48]);
 /// evolve_adaptive(&model, &excited, 1.0, 1e-6, &mut out, &mut work).unwrap();
-/// // With no Hamiltonian or jumps, the excited state is preserved exactly.
 /// assert_eq!(out[3].re.to_bits(), 1.0_f64.to_bits());
 /// ```
 ///
