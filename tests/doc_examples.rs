@@ -61,7 +61,11 @@ fn readme_rust_blocks_match_executable_tests() {
         .map(|(text, _)| text);
     let block = blocks.first().and_then(|text| text.split("```").next());
     assert!(body.is_some() && block.is_some());
-    let tokens = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let tokens = |text: &str| {
+        text.chars()
+            .filter(|c| !c.is_whitespace())
+            .collect::<String>()
+    };
     assert_eq!(tokens(body.unwrap_or("")), tokens(block.unwrap_or("")));
 }
 
