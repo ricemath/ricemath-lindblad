@@ -1,9 +1,7 @@
 //! Closed forms for one qubit: free relaxation and dephasing, and the steady state of a
 //! driven damped qubit (the optical Bloch equations).
 //!
-//! Status: planned. Row `QUBIT-CLOSED-FORMS` writes this module and its test file
-//! `tests/qubit.rs`, and sets `status: implemented` in `spec/qubit.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented (spec `spec/qubit.yaml`).
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
