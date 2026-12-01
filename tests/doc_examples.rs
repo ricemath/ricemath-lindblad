@@ -291,7 +291,10 @@ fn guide_evolve_density_matrix_block_1() -> Result<(), Box<dyn core::error::Erro
     let accepted = evolve_adaptive(&model, &rho0, 1.0, 1e-10, &mut adaptive, &mut [z; 48])?;
     let want = (-1.0_f64).exp();
     let pops = [exact[3].re, rk4[3].re, adaptive[3].re];
-    writeln!(std::io::stdout(), "excited population {pops:?}, steps {accepted}")?;
+    writeln!(
+        std::io::stdout(),
+        "excited population {pops:?}, steps {accepted}"
+    )?;
     assert!(pops.iter().all(|p| (p - want).abs() < 1e-8));
     Ok::<(), Box<dyn core::error::Error>>(())
 }
