@@ -35,26 +35,38 @@ fn c<T: Float>(re: f64, im: f64) -> Complex<T> {
 }
 
 /// Driven three-level system with decay and complex coherence.
-fn three_level<T: Float>() -> (Vec<Complex<T>>, Vec<Complex<T>>, Vec<Complex<T>>) {
+fn three_level<T: Float>() -> [Vec<Complex<T>>; 3] {
     let z = Complex::zero();
     let h = vec![
-        c(0.5, 0.0), c(0.25, -0.125), z,
-        c(0.25, 0.125), c(-0.25, 0.0), c(0.0, 0.5),
-        z, c(0.0, -0.5), c(1.0, 0.0),
+        c(0.5, 0.0),
+        c(0.25, -0.125),
+        z,
+        c(0.25, 0.125),
+        c(-0.25, 0.0),
+        c(0.0, 0.5),
+        z,
+        c(0.0, -0.5),
+        c(1.0, 0.0),
     ];
     let mut jumps = vec![z; 18];
     jumps[1] = Complex::one();
     jumps[14] = c(0.5, 0.25);
     let rho = vec![
-        c(0.5, 0.0), c(0.125, 0.0625), c(0.0, -0.125),
-        c(0.125, -0.0625), c(0.25, 0.0), c(0.0625, 0.0),
-        c(0.0, 0.125), c(0.0625, 0.0), c(0.25, 0.0),
+        c(0.5, 0.0),
+        c(0.125, 0.0625),
+        c(0.0, -0.125),
+        c(0.125, -0.0625),
+        c(0.25, 0.0),
+        c(0.0625, 0.0),
+        c(0.0, 0.125),
+        c(0.0625, 0.0),
+        c(0.25, 0.0),
     ];
-    (h, jumps, rho)
+    [h, jumps, rho]
 }
 
 fn properties<T: Float>() {
-    let (h, jumps, mut rho) = three_level::<T>();
+    let [h, jumps, mut rho] = three_level::<T>();
     let rates = [T::from_f64(0.75), T::HALF];
     let model = Model::new(3, &h, &jumps, &rates).unwrap();
     let mut out = common::zeros(9);
@@ -79,22 +91,31 @@ fn properties<T: Float>() {
     let mut stages = vec![common::zeros(9); 4];
     let mut state = rho.clone();
     let mut rhs_work = common::zeros(18);
-    for stage in 0..4 {
-        lindblad_rhs(&model, &state, &mut stages[stage], &mut rhs_work).unwrap();
+    for (stage, k) in stages.iter_mut().enumerate() {
+        lindblad_rhs(&model, &state, k, &mut rhs_work).unwrap();
         let factor = if stage < 2 { time * T::HALF } else { time };
-        state = rho.iter().zip(&stages[stage]).map(|(y, k)| *y + k.scale(factor)).collect();
+        state = rho
+            .iter()
+            .zip(k.iter())
+            .map(|(y, k)| *y + k.scale(factor))
+            .collect();
     }
     evolve_rk4(&model, &rho, time, 1, &mut out, &mut work).unwrap();
     for n in 0..9 {
-        let sum = stages[0][n] + stages[1][n].scale(T::TWO)
-            + stages[2][n].scale(T::TWO) + stages[3][n];
+        let sum =
+            stages[0][n] + stages[1][n].scale(T::TWO) + stages[2][n].scale(T::TWO) + stages[3][n];
         let expected = rho[n] + sum.scale(time / T::from_usize(6));
-        assert!((out[n] - expected).abs() <= T::from_usize(16) * T::EPSILON * expected.abs().max(T::ONE));
+        assert!(
+            (out[n] - expected).abs()
+                <= T::from_usize(16) * T::EPSILON * expected.abs().max(T::ONE)
+        );
     }
     // Given invalid arguments, when checked, then the first argument names the error.
     for steps in [0, 1_048_577] {
-        assert!(matches!(evolve_rk4(&model, &rho, T::ONE, steps, &mut [], &mut []),
-            Err(Error::InvalidInput { name: "steps", .. })));
+        assert!(matches!(
+            evolve_rk4(&model, &rho, T::ONE, steps, &mut [], &mut []),
+            Err(Error::InvalidInput { name: "steps", .. })
+        ));
     }
     for (input, time, steps, out_len, work_len, name) in [
         (&rho[..8], T::NAN, 0, 0, 0, "rho0"),
@@ -145,7 +166,7 @@ fn fourth_order_convergence() {
 }
 
 fn evolved<T: Float>() -> Vec<T> {
-    let (h, jumps, rho) = three_level::<T>();
+    let [h, jumps, rho] = three_level::<T>();
     let rates = [T::from_f64(0.75), T::HALF];
     let model = Model::new(3, &h, &jumps, &rates).unwrap();
     let mut out = common::zeros(9);
