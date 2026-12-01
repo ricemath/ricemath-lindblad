@@ -151,6 +151,39 @@ fn guide_rust_blocks_match_executable_tests() {
     assert_block_matches(values, "guide_compute_expectation_values");
     let expm = include_str!("../docs/guide/compute-matrix-exponential.md");
     assert_block_matches(expm, "guide_compute_matrix_exponential");
+    let evolve = include_str!("../docs/guide/evolve-density-matrix.md");
+    assert_block_matches(evolve, "guide_evolve_density_matrix");
+    let steady = include_str!("../docs/guide/solve-lindblad-steady-state.md");
+    assert_block_matches(steady, "guide_solve_lindblad_steady_state");
+    let qubit = include_str!("../docs/guide/compute-qubit-relaxation.md");
+    assert_block_matches(qubit, "guide_compute_qubit_relaxation");
+    let jumps = include_str!("../docs/guide/simulate-quantum-jump-trajectories.md");
+    assert_block_matches(jumps, "guide_simulate_quantum_jump_trajectories");
+}
+
+#[test]
+fn readme_and_guide_links_resolve() {
+    // Given README and guide pages, when links are followed, then each target file exists.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![(root.to_path_buf(), root.join("README.md"))];
+    if let Ok(entries) = std::fs::read_dir(root.join("docs/guide")) {
+        for entry in entries.flatten() {
+            pages.push((root.join("docs/guide"), entry.path()));
+        }
+    }
+    let mut checked = 0;
+    for (base, page) in pages {
+        let text = std::fs::read_to_string(&page).unwrap_or_default();
+        for target in text.split("](").skip(1).filter_map(|t| t.split(')').next()) {
+            if target.starts_with("http") || target.starts_with('#') {
+                continue;
+            }
+            let file = target.split('#').next().unwrap_or("");
+            assert!(base.join(file).exists(), "{} -> {target}", page.display());
+            checked += 1;
+        }
+    }
+    assert!(checked > 20);
 }
 
 #[test]

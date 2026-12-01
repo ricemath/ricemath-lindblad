@@ -18,8 +18,7 @@ All planned function rows are merged, and the validation report and gate are cur
 - [Compute qubit relaxation and optical Bloch steady states](docs/guide/compute-qubit-relaxation.md).
 - [Simulate quantum jump trajectories (Monte Carlo wave functions)](docs/guide/simulate-quantum-jump-trajectories.md).
 
-These guide paths are reserved for the next documentation tasks; the pages are not present yet.
-The function index below covers the implemented API.
+The function index below covers the implemented API. The [guide index](docs/guide/index.md) maps questions to pages.
 
 ## Install and evolve a decaying qubit
 
