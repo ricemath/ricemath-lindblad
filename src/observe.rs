@@ -57,9 +57,11 @@ use crate::types::MAX_DIM;
 ///
 /// ```
 /// use ricemath_lindblad::{Complex, expectation};
-/// let z = expectation(1, &[Complex::real(2.0_f64)], &[Complex::real(0.5)])?;
-/// assert_eq!(z.re.to_bits(), 1.0_f64.to_bits()); // Exact.
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// let z = Complex::<f64>::zero();
+/// let excited_projector = [z, z, z, Complex::one()];
+/// let mixed = [Complex::real(0.5), z, z, Complex::real(0.5)];
+/// let population = expectation(2, &excited_projector, &mixed).unwrap();
+/// assert_eq!(population.re.to_bits(), 0.5_f64.to_bits());
 /// ```
 ///
 /// # See also
@@ -100,9 +102,10 @@ pub fn expectation<T: Float>(
 ///
 /// ```
 /// use ricemath_lindblad::{Complex, trace_of};
-/// let z = trace_of(1, &[Complex::new(2.0_f64, 1.0)])?;
-/// assert_eq!(z.im.to_bits(), 1.0_f64.to_bits()); // Exact.
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// let z = Complex::<f64>::zero();
+/// let mixed = [Complex::real(0.5), z, z, Complex::real(0.5)];
+/// let trace = trace_of(2, &mixed).unwrap();
+/// assert_eq!(trace.re.to_bits(), 1.0_f64.to_bits());
 /// ```
 ///
 /// # See also
@@ -137,9 +140,11 @@ pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Erro
 ///
 /// ```
 /// use ricemath_lindblad::{Complex, hermiticity_defect};
-/// let defect = hermiticity_defect(1, &[Complex::new(0.0_f64, 0.5)])?;
-/// assert_eq!(defect.to_bits(), 1.0_f64.to_bits()); // Exact.
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// let z = Complex::<f64>::zero();
+/// // A candidate state with mismatched off-diagonal entries.
+/// let candidate = [Complex::real(0.5), Complex::real(0.25), z, Complex::real(0.5)];
+/// let defect = hermiticity_defect(2, &candidate).unwrap();
+/// assert_eq!(defect.to_bits(), 0.25_f64.to_bits());
 /// ```
 ///
 /// # See also
@@ -176,9 +181,10 @@ pub fn hermiticity_defect<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Err
 ///
 /// ```
 /// use ricemath_lindblad::{Complex, purity_of};
-/// let purity = purity_of(1, &[Complex::real(1.0_f64)])?;
-/// assert_eq!(purity.to_bits(), 1.0_f64.to_bits()); // Exact.
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// let z = Complex::<f64>::zero();
+/// let mixed = [Complex::real(0.5), z, z, Complex::real(0.5)];
+/// let purity = purity_of(2, &mixed).unwrap();
+/// assert_eq!(purity.to_bits(), 0.5_f64.to_bits());
 /// ```
 ///
 /// # See also
