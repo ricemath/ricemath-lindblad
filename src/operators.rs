@@ -47,16 +47,32 @@ use crate::matrix::{get, set};
 use crate::{Complex, Error, Float, MAX_DIM};
 
 /// Writes `a[n-1, n] = sqrt(n)`, with all other entries zero.
-/// Requires `1 <= d <= MAX_DIM` and at least `d*d` output entries.
+///
+/// # Usage
+///
+/// Use this dimensionless annihilation operator for oscillator loss in the Fock basis;
+/// use [`crate::create`] for excitation. Choose `d` in `1..=MAX_DIM` (at most 16)
+/// and provide at least `d*d` entries in `out` for the row-major matrix.
+/// Truncation changes the commutator at the highest level; `d = 1` gives zero.
+///
 /// # Errors
-/// Returns `InvalidInput` for an invalid `d` or a short `out`, in that order.
-/// # Example
+///
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, then for `out`
+/// shorter than `d*d` entries.
+///
+/// # Examples
+///
 /// ```
-/// let mut a = [ricemath_lindblad::Complex::<f64>::zero(); 4];
-/// ricemath_lindblad::operators::destroy(2, &mut a)?;
+/// use ricemath_lindblad::{destroy, Complex};
+/// let mut a = [Complex::<f64>::zero(); 4];
+/// destroy(2, &mut a).unwrap();
 /// assert_eq!(a[1].re.to_bits(), 1.0_f64.to_bits());
-/// # Ok::<(), ricemath_lindblad::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`crate::create`]: the raising operator.
+/// - [`crate::number_operator`]: the occupation observable.
 pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_room("out", out.len(), d * d)?;
@@ -70,16 +86,32 @@ pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> 
 }
 
 /// Writes `a_dagger[n, n-1] = sqrt(n)`, with all other entries zero.
-/// Requires `1 <= d <= MAX_DIM` and at least `d*d` output entries.
+///
+/// # Usage
+///
+/// Use this dimensionless creation operator for excitation in the Fock basis;
+/// use [`crate::destroy`] for loss. Choose `d` in `1..=MAX_DIM` (at most 16)
+/// and provide at least `d*d` entries in `out` for the row-major matrix.
+/// The highest level cannot be raised within the truncation; `d = 1` gives zero.
+///
 /// # Errors
-/// Returns `InvalidInput` for an invalid `d` or a short `out`, in that order.
-/// # Example
+///
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, then for `out`
+/// shorter than `d*d` entries.
+///
+/// # Examples
+///
 /// ```
-/// let mut a = [ricemath_lindblad::Complex::<f64>::zero(); 4];
-/// ricemath_lindblad::operators::create(2, &mut a)?;
+/// use ricemath_lindblad::{create, Complex};
+/// let mut a = [Complex::<f64>::zero(); 4];
+/// create(2, &mut a).unwrap();
 /// assert_eq!(a[2].re.to_bits(), 1.0_f64.to_bits());
-/// # Ok::<(), ricemath_lindblad::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`crate::destroy`]: the lowering operator.
+/// - [`crate::number_operator`]: the occupation observable.
 pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_room("out", out.len(), d * d)?;
@@ -93,16 +125,32 @@ pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 }
 
 /// Writes the number operator `diag(0, 1, ..., d-1)`.
-/// Requires `1 <= d <= MAX_DIM` and at least `d*d` output entries.
+///
+/// # Usage
+///
+/// Use this dimensionless observable to measure Fock occupation, rather than
+/// [`crate::destroy`] to lower it. Choose `d` in `1..=MAX_DIM` (at most 16)
+/// and provide at least `d*d` entries in `out` for the row-major matrix.
+/// Its entries count quanta, not energy; `d = 1` gives zero.
+///
 /// # Errors
-/// Returns `InvalidInput` for an invalid `d` or a short `out`, in that order.
-/// # Example
+///
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, then for `out`
+/// shorter than `d*d` entries.
+///
+/// # Examples
+///
 /// ```
-/// let mut a = [ricemath_lindblad::Complex::<f64>::zero(); 4];
-/// ricemath_lindblad::operators::number_operator(2, &mut a)?;
-/// assert_eq!(a[3].re.to_bits(), 1.0_f64.to_bits());
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// use ricemath_lindblad::{number_operator, Complex};
+/// let mut n = [Complex::<f64>::zero(); 4];
+/// number_operator(2, &mut n).unwrap();
+/// assert_eq!(n[3].re.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::expectation`]: evaluate the occupation in a density matrix.
+/// - [`crate::thermal_state`]: prepare a diagonal oscillator state.
 pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_room("out", out.len(), d * d)?;
@@ -116,16 +164,35 @@ pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(),
 }
 
 /// Writes the diagonal state `p_n = q^n / sum_m q^m`, `q = nbar/(1+nbar)`.
-/// Requires `1 <= d <= MAX_DIM`, finite nonnegative `nbar`, and `d*d` output entries.
+///
+/// # Usage
+///
+/// Use this density matrix for a thermal oscillator; use [`crate::coherent_ket`]
+/// for a pure coherent state. Choose `d` in `1..=MAX_DIM` (at most 16), finite
+/// `nbar >= 0`, and at least `d*d` output entries for the row-major matrix.
+/// `nbar` is dimensionless occupation, not temperature; zero gives the vacuum.
+/// Normalization is over the retained levels, so the truncated mean can differ from `nbar`.
+///
 /// # Errors
-/// Returns `InvalidInput` for invalid `d`, `nbar`, or short `out`, in that order.
-/// # Example
+///
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, nonfinite or negative
+/// `nbar`, or `out` shorter than `d*d`, checked in that order.
+///
+/// # Examples
+///
 /// ```
-/// let mut rho = [ricemath_lindblad::Complex::<f64>::zero(); 4];
-/// ricemath_lindblad::operators::thermal_state(2, 0.0, &mut rho)?;
+/// use ricemath_lindblad::{thermal_state, Complex};
+/// let mut rho = [Complex::<f64>::zero(); 4];
+/// thermal_state(2, 0.0, &mut rho).unwrap();
 /// assert_eq!(rho[0].re.to_bits(), 1.0_f64.to_bits());
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// assert_eq!(rho[3].re.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::coherent_ket`]: a normalized pure state vector.
+/// - [`crate::number_operator`]: the observable for occupation.
+/// - [`crate::trace_of`]: check density-matrix normalization.
 pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_nonneg("nbar", nbar)?;
@@ -148,17 +215,36 @@ pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Res
 }
 
 /// Writes `c_n` proportional to `alpha^n / sqrt(n!)`, normalized over `d` levels.
-/// Requires `1 <= d <= MAX_DIM`, finite `alpha` with modulus at most 64, and `d` output entries.
+///
+/// # Usage
+///
+/// Use this pure oscillator ket; use [`crate::thermal_state`] for a thermal density matrix.
+/// Choose `d` in `1..=MAX_DIM` (at most 16), finite dimensionless complex `alpha`
+/// with `|alpha| <= 64`, and at least `d` output entries. Zero amplitude gives the vacuum.
+/// The ket is normalized over retained levels, not the infinite Fock basis.
+/// Both `f32` and `f64` support the amplitude limit through scaled normalization;
+/// prefer `f64` when you need smaller rounding error.
+///
 /// # Errors
-/// Returns `InvalidInput` for invalid `d`, `alpha`, or short `out`, in that order.
-/// # Example
+///
+/// [`Error::InvalidInput`] for `d` outside `1..=MAX_DIM`, nonfinite `alpha`
+/// or modulus above 64, or `out` shorter than `d`, checked in that order.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_lindblad::Complex;
+/// use ricemath_lindblad::{coherent_ket, Complex};
 /// let mut ket = [Complex::<f64>::zero(); 2];
-/// ricemath_lindblad::operators::coherent_ket(2, Complex::zero(), &mut ket)?;
+/// coherent_ket(2, Complex::zero(), &mut ket).unwrap();
 /// assert_eq!(ket[0].re.to_bits(), 1.0_f64.to_bits());
-/// # Ok::<(), ricemath_lindblad::Error>(())
+/// assert_eq!(ket[1].re.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::thermal_state`]: a mixed oscillator state as a density matrix.
+/// - [`crate::normalize_ket`]: normalize an arbitrary ket.
+/// - [`crate::destroy`]: the annihilation operator in the same basis.
 pub fn coherent_ket<T: Float>(
     d: usize,
     alpha: Complex<T>,
