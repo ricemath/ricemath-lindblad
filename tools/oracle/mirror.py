@@ -41,7 +41,7 @@ class Ty:
         """Set the types of f32 or f64."""
         self.rt = np.float32 if name == "f32" else np.float64
         self.ct = np.complex64 if name == "f32" else np.complex128
-        self.eps = self.rt(np.finfo(self.rt).eps)
+        self.eps = self.rt(np.finfo(np.float32 if name == "f32" else np.float64).eps)
         self.q = 8 if name == "f32" else 16
 
     def real(self, v: float) -> np.floating:
@@ -77,8 +77,29 @@ def lower(t: Ty, a: np.ndarray) -> np.ndarray:
 
 
 def mm(t: Ty, a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    """Return the product in the complex type."""
-    return (a @ b).astype(t.ct)
+    """Return the product in the complex type by plain scalar loops (no BLAS).
+
+    The order is that of `product` in src/expm.rs: for each i and j (once for a vector b),
+    acc = 0, then for k ascending acc = acc + a[i,k] * b[k,j] with every operation in the
+    real type t.rt. The result has the shape of a @ b (1-D for a 1-D b).
+    """
+    vec = b.ndim == 1
+    bb = b.reshape(b.shape[0], 1) if vec else b
+    n, m = a.shape
+    p = bb.shape[1]
+    out = np.zeros((n, p), dtype=t.ct)
+    for i in range(n):
+        for j in range(p):
+            acc_r, acc_i = t.rt(0), t.rt(0)
+            for k in range(m):
+                ar, ai = t.rt(a[i, k].real), t.rt(a[i, k].imag)
+                br, bi = t.rt(bb[k, j].real), t.rt(bb[k, j].imag)
+                pr = t.rt(t.rt(ar * br) - t.rt(ai * bi))
+                pi = t.rt(t.rt(ar * bi) + t.rt(ai * br))
+                acc_r = t.rt(acc_r + pr)
+                acc_i = t.rt(acc_i + pi)
+            out[i, j] = t.ct(complex(float(acc_r), float(acc_i)))
+    return out.reshape(n) if vec else out
 
 
 def model(t: Ty, ints: list[int], a: list[float]) -> tuple:
