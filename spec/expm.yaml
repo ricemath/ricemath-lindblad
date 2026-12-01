@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: expm
+module: expm
+status: planned
+row: MATRIX-EXPONENTIAL
+functions: [complex_expm]
+signatures: |
+  pub fn complex_expm<T: Float>(n: usize, a: &[Complex<T>], t: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
+summary: "the exponential exp(t A) of a general complex matrix by scaling and squaring with a Taylor polynomial"
+fixture: values.tsv complex_expm
+formula: "exp(t A) = sum_k (t A)^k / k! = (exp(t A / 2^s))^(2^s)"
+range_note: "n in 1..=MAX_SUPER (else InvalidInput n); a with n*n finite entries (else InvalidInput a); t finite (else InvalidInput t); out, work long enough (else InvalidInput with their name); NoValue when the norm of t A or the result overflows"
+citations:
+  - source: "Moler, C. and Van Loan, C., Nineteen dubious ways to compute the exponential of a matrix, twenty-five years later (2003) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Higham, N. J., The scaling and squaring method for the matrix exponential revisited (2005) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath expm (Taylor method) at 60 digits (route S: mpmath expm, Pade method), values.tsv and its _f32 twin; the error rows"
+    test: tests/expm.rs
+  - route: X
+    what: "scipy 1.18.1 linalg.expm (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/expm.rs
+  - route: P
+    what: "exp(0 A) = I; exp(t A) exp(-t A) = I; exp of a diagonal matrix is the diagonal of exponentials; exp(-i t H) is unitary for a Hermitian H; det exp(A) = exp(Tr A) for n = 2; f32 agrees with f64"
+    test: tests/expm.rs
+types: [f32, f64]

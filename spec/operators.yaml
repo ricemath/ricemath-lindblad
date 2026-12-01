@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: operators
+module: operators
+status: planned
+row: LADDER-OPERATORS-AND-OSCILLATOR-STATES
+functions: [destroy, create, number_operator, thermal_state, coherent_ket]
+signatures: |
+  pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn coherent_ket<T: Float>(d: usize, alpha: Complex<T>, out: &mut [Complex<T>]) -> Result<(), Error>
+summary: "the truncated ladder operators, the number operator, the truncated thermal state and the truncated coherent ket of a harmonic oscillator"
+fixture: values.tsv destroy
+formula: "a|n> = sqrt(n)|n-1>; a^dagger = transpose of a; N = diag(0..d-1); thermal p_n = q^n / sum_m q^m, q = nbar/(1+nbar); coherent c_n = alpha^n / sqrt(n!) normalized over d levels"
+range_note: "d in 1..=MAX_DIM (else InvalidInput d); nbar finite and >= 0 (else InvalidInput nbar); alpha finite with |alpha| <= 64 (else InvalidInput alpha); out long enough (else InvalidInput out)"
+citations:
+  - source: "Walls, D. F. and Milburn, G. J., Quantum Optics (book) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Gerry, C. C. and Knight, P. L., Introductory Quantum Optics (book) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: factorial ratios for the ladder entries, a^dagger a for N, the Boltzmann weights exp(-beta n) for the thermal state, exp(n log alpha - loggamma(n+1)/2) for the coherent ket), values.tsv and its _f32 twin; the error rows"
+    test: tests/operators.rs
+  - route: X
+    what: "numpy 2.5.5 (BSD-3-Clause) in float64; check as in the fixture header"
+    test: tests/operators.rs
+  - route: P
+    what: "[a, a^dagger] = I except the last diagonal entry (1 - d); a^dagger a = N; the trace of the thermal state is 1 and p_n falls with n; the coherent ket has norm 1 and a|alpha> = alpha |alpha> except the last level; f32 agrees with f64"
+    test: tests/operators.rs
+types: [f32, f64]

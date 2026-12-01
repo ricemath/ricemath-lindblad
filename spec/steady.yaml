@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: steady
+module: steady
+status: planned
+row: STEADY-STATE-BY-ELIMINATION
+functions: [steady_state]
+signatures: |
+  pub fn steady_state<T: Float>(model: &Model<'_, T>, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
+summary: "the unique steady state of a Lindblad model by Gaussian elimination of the Liouvillian with the trace row"
+fixture: values.tsv steady_state
+formula: "S vec(rho) = 0 and Tr rho = 1: row 0 of S replaced by vec(I)^T, right side e_0"
+range_note: "model as Model::new; out, work long enough (else InvalidInput with their name); NoValue when a pivot is at most n eps max |A| (the steady state is not unique)"
+citations:
+  - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (book) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Golub, G. H. and Van Loan, C. F., Matrix Computations (book) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath lu_solve of the bordered system at 60 digits, NoValue when its smallest singular value is below 1e-30 of the largest (route S: the eigenvector of mpmath eig for the eigenvalue nearest 0, scaled to trace 1), values.tsv and its _f32 twin; the error rows"
+    test: tests/steady.rs
+  - route: X
+    what: "numpy 2.5.5 linalg.solve of the bordered system (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/steady.rs
+  - route: P
+    what: "L(rho_ss) = 0 within the bound by lindblad_rhs; trace 1; Hermitian; the damped oscillator at the thermal occupation n gives the thermal state; the driven qubit agrees with driven_qubit_steady_state where both exist; f32 agrees with f64"
+    test: tests/steady.rs
+types: [f32, f64]

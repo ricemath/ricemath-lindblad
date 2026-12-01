@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: observe
+module: observe
+status: planned
+row: EXPECTATION-VALUES-AND-STATE-CHECKS
+functions: [expectation, trace_of, hermiticity_defect, purity_of]
+signatures: |
+  pub fn expectation<T: Float>(d: usize, op: &[Complex<T>], rho: &[Complex<T>]) -> Result<Complex<T>, Error>
+  pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Error>
+  pub fn hermiticity_defect<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error>
+  pub fn purity_of<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error>
+summary: "Tr(op rho), the trace, the Hermiticity defect and the purity of a matrix that an integrator made"
+fixture: values.tsv expectation
+formula: "Tr(op rho) = sum_ij op_ij rho_ji; Tr a = sum_i a_ii; defect = max_ij |a_ij - conj(a_ji)|; purity = re sum_ij rho_ij rho_ji"
+range_note: "d in 1..=MAX_DIM (else InvalidInput d); op, rho, a with d*d finite entries (else InvalidInput with their name)"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: the trace of the product matrix, the trace as vec(I)^T vec(a), the modulus of a - a^dagger by the square root of its parts), values.tsv and its _f32 twin; the error rows"
+    test: tests/observe.rs
+  - route: X
+    what: "numpy 2.5.5 (BSD-3-Clause) trace and matmul in float64; check as in the fixture header"
+    test: tests/observe.rs
+  - route: P
+    what: "Tr(I rho) = Tr rho; the defect of a Hermitian matrix is 0; the purity of a pure state is 1 and of I/d is 1/d; the expectation is linear in op; f32 agrees with f64"
+    test: tests/observe.rs
+types: [f32, f64]

@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: adaptive
+module: adaptive
+status: planned
+row: ADAPTIVE-DORMAND-PRINCE-EVOLUTION
+functions: [evolve_adaptive]
+signatures: |
+  pub fn evolve_adaptive<T: Float>(model: &Model<'_, T>, rho0: &[Complex<T>], t: T, tol: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<usize, Error>
+summary: "rho(t) by the embedded Dormand-Prince 5(4) pair with step-size control; the value is the number of accepted steps"
+fixture: values.tsv evolve_adaptive
+formula: "the Dormand-Prince 5(4) tableau; accept when max |err| <= tol max(1, max |y|); h = h min(5, max(1/5, 0.9 r^(-1/5)))"
+range_note: "model as Model::new; rho0 with d*d finite entries (else InvalidInput rho0); t finite and >= 0 (else InvalidInput t); tol finite in [64 eps, 1/16] (else InvalidInput tol); out, work long enough; NoValue after 100000 attempts"
+citations:
+  - source: "Dormand, J. R. and Prince, P. J., A family of embedded Runge-Kutta formulae (1980) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Hairer, E., Norsett, S. P. and Wanner, G., Solving Ordinary Differential Equations I (book) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "the exact rho(t) = exp(S t) vec(rho0), mpmath expm (Taylor) at 60 digits (route S: Pade), values.tsv and its _f32 twin; the tolerance factor of a row is 8 times the error of the float mirror of the stated method; the error rows"
+    test: tests/adaptive.rs
+  - route: X
+    what: "scipy 1.18.1 linalg.expm (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/adaptive.rs
+  - route: P
+    what: "the error against the exact rho(t) is at most a small multiple of tol; a smaller tol gives more accepted steps; t = 0 gives rho0 and 0 steps; the trace is kept; f32 agrees with f64 within the f32 tolerance"
+    test: tests/adaptive.rs
+types: [f32, f64]

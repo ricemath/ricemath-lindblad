@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: propagate
+module: propagate
+status: planned
+row: EXACT-PROPAGATION
+functions: [propagator, evolve_exact]
+signatures: |
+  pub fn propagator<T: Float>(model: &Model<'_, T>, t: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn evolve_exact<T: Float>(model: &Model<'_, T>, rho0: &[Complex<T>], t: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
+summary: "the propagator exp(S t) of the Liouvillian and rho(t) by it"
+fixture: values.tsv propagator
+formula: "vec(rho(t)) = exp(S t) vec(rho0)"
+range_note: "model as Model::new; rho0 with d*d finite entries (else InvalidInput rho0); t finite (else InvalidInput t); out, work long enough; NoValue when the exponential overflows"
+citations:
+  - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (book) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath expm (Taylor) of the Kronecker-form Liouvillian at 60 digits (route S: mpmath expm (Pade) of the Liouvillian built column by column), values.tsv and its _f32 twin; the error rows"
+    test: tests/propagate.rs
+  - route: X
+    what: "scipy 1.18.1 linalg.expm (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/propagate.rs
+  - route: P
+    what: "exp(S 0) = I; the propagator keeps the trace (vec(I)^T P = vec(I)^T); P(t1) P(t2) = P(t1 + t2); evolve_exact of the steady state is the steady state; f32 agrees with f64"
+    test: tests/propagate.rs
+types: [f32, f64]

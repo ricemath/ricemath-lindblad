@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: generator
+module: generator
+status: implemented
+row: seed
+functions: [lindblad_rhs, liouvillian, effective_hamiltonian]
+signatures: |
+  pub fn lindblad_rhs<T: Float>(model: &Model<'_, T>, rho: &[Complex<T>], out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn liouvillian<T: Float>(model: &Model<'_, T>, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn effective_hamiltonian<T: Float>(model: &Model<'_, T>, out: &mut [Complex<T>]) -> Result<(), Error>
+summary: "the right side of the Lindblad master equation, the Liouvillian matrix (row-major vectorization) and the effective Hamiltonian of the jump method"
+fixture: values.tsv lindblad_rhs
+formula: "L(rho) = -i [H, rho] + sum_k gamma_k (L_k rho L_k^dagger - (1/2) {L_k^dagger L_k, rho}); S = -i (H x I - I x H^T) + sum_k gamma_k (L_k x conj(L_k) - (1/2) N_k x I - (1/2) I x N_k^T), N_k = L_k^dagger L_k; H_eff = H - (i/2) sum_k gamma_k N_k"
+range_note: "Model::new: d in 1..=MAX_DIM (else InvalidInput d); h Hermitian with d*d finite entries (else InvalidInput h); jumps with rates.len()*d*d finite entries (else InvalidInput jumps); each rate finite and >= 0 (else InvalidInput rates); lindblad_rhs: rho with d*d finite entries (else InvalidInput rho); out, work long enough (else InvalidInput with their name)"
+citations:
+  - source: "Lindblad, G., On the generators of quantum dynamical semigroups (1976) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Gorini, V., Kossakowski, A. and Sudarshan, E. C. G., Completely positive dynamical semigroups of N-level systems (1976) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (book) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, the commutator form (route S: the Kronecker form of the Liouvillian times vec(rho); the Liouvillian column by column from the commutator form), values.tsv and its _f32 twin; the error rows"
+    test: tests/generator.rs
+  - route: X
+    what: "numpy 2.5.5 (BSD-3-Clause) kron and matmul in float64; check as in the fixture header"
+    test: tests/generator.rs
+  - route: P
+    what: "Tr L(rho) = 0; L(rho) Hermitian for a Hermitian rho; column k d + l of S is vec(L(E_kl)); S vec(rho) = vec(L(rho)); H_eff - H_eff^dagger = -i sum gamma N and its Hermitian part is H; f32 agrees with f64"
+    test: tests/generator.rs
+types: [f32, f64]

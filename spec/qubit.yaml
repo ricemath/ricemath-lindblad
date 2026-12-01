@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: qubit
+module: qubit
+status: planned
+row: QUBIT-CLOSED-FORMS
+functions: [qubit_relaxation, driven_qubit_steady_state]
+signatures: |
+  pub fn qubit_relaxation<T: Float>(gamma1: T, gamma_phi: T, omega: T, rho0: &[Complex<T>], t: T, out: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn driven_qubit_steady_state<T: Float>(omega_rabi: T, detuning: T, gamma1: T, gamma_phi: T, out: &mut [Complex<T>]) -> Result<(), Error>
+summary: "closed forms for one qubit: relaxation and dephasing of a free qubit, and the steady state of a driven damped qubit (the optical Bloch equations)"
+fixture: values.tsv qubit_relaxation
+formula: "rho_ee(t) = rho_ee e^(-gamma1 t); rho_gg(t) = rho_gg + rho_ee (1 - e^(-gamma1 t)); rho_eg(t) = rho_eg e^(-gamma2 t) e^(-i omega t), gamma2 = gamma1/2 + gamma_phi; steady: rho_ee = W^2 G2 / (2 G1 (G2^2 + D^2) + 2 W^2 G2), rho_eg = -W G1 (D + i G2) / (same denominator)"
+range_note: "gamma1, gamma_phi finite and >= 0; omega, omega_rabi, detuning finite; rho0 Hermitian 2 x 2 with finite entries; t finite and >= 0; driven_qubit_steady_state needs gamma1 > 0; out at least 4 entries (else InvalidInput with the argument name)"
+citations:
+  - source: "Allen, L. and Eberly, J. H., Optical Resonance and Two-Level Atoms (book) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (book) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "the closed forms in mpmath at 60 digits (route S: mpmath expm (Pade) of the Liouvillian of the stated qubit model applied to rho0; the bordered steady-state solve of the stated driven model), values.tsv and its _f32 twin; the error rows"
+    test: tests/qubit.rs
+  - route: X
+    what: "scipy 1.18.1 linalg.expm and numpy 2.5.5 linalg.solve of the same models (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/qubit.rs
+  - route: P
+    what: "the trace is 1 and the matrix Hermitian; t = 0 gives rho0; the populations approach |g><g| for long t; rho_ee of the steady state is below 1/2 and rises with omega_rabi; a scale of all four rates leaves the steady state the same; f32 agrees with f64"
+    test: tests/qubit.rs
+types: [f32, f64]
