@@ -10,17 +10,11 @@ fn replay_all<T: Float>() {
         let p = common::parts(i, a);
         let m = p.model()?;
         let dd = i[0] * i[0];
-        let rho = common::cm(&p.rest[..2 * dd]);
+        let (rho, tail) = common::split_tail(&p.rest, 2);
+        let rho = common::cm(rho);
         let mut out = common::zeros(dd);
         let mut work = common::zeros(12 * dd);
-        let steps = evolve_adaptive(
-            &m,
-            &rho,
-            p.rest[2 * dd],
-            p.rest[2 * dd + 1],
-            &mut out,
-            &mut work,
-        )?;
+        let steps = evolve_adaptive(&m, &rho, tail[0], tail[1], &mut out, &mut work)?;
         assert!(steps < 100_000);
         Ok(common::flat(&out))
     });
