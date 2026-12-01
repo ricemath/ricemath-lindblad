@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: trajectory
 module: trajectory
-status: planned
+status: implemented
 row: QUANTUM-JUMP-TRAJECTORY
 functions: [no_jump_evolve, jump_trajectory]
 signatures: |
