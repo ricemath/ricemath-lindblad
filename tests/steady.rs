@@ -68,7 +68,12 @@ fn frobenius<T: Float>(a: &[Complex<T>]) -> T {
 }
 
 /// Term size `|H| |rho| + sum gamma |L|^2 |rho|`, and at least 1.
-fn term_scale<T: Float>(h: &[Complex<T>], jumps: &[Complex<T>], rates: &[T], rho: &[Complex<T>]) -> T {
+fn term_scale<T: Float>(
+    h: &[Complex<T>],
+    jumps: &[Complex<T>],
+    rates: &[T],
+    rho: &[Complex<T>],
+) -> T {
     let rho_norm = frobenius(rho);
     let mut term = frobenius(h) * rho_norm;
     let dd = rho.len();
@@ -87,7 +92,10 @@ fn driven_properties<T: Float>() {
     let n = T::from_usize(4);
     let trace = rho[0] + rho[3];
     let trace_bound = (T::from_usize(16) * T::EPSILON * n).to_f64();
-    assert!(common::within((trace - Complex::one()).abs().to_f64(), trace_bound));
+    assert!(common::within(
+        (trace - Complex::one()).abs().to_f64(),
+        trace_bound
+    ));
     let herm_bound = (T::from_usize(64) * T::EPSILON * n).to_f64();
     for i in 0..2 {
         for j in 0..2 {
@@ -99,7 +107,8 @@ fn driven_properties<T: Float>() {
     let mut rhs = common::zeros(4);
     let mut rhs_work = common::zeros(8);
     lindblad_rhs(&model, &rho, &mut rhs, &mut rhs_work).unwrap();
-    let limit = (T::from_usize(64) * T::EPSILON * n * term_scale(&h, &jumps, &rates, &rho)).to_f64();
+    let limit =
+        (T::from_usize(64) * T::EPSILON * n * term_scale(&h, &jumps, &rates, &rho)).to_f64();
     for z in &rhs {
         assert!(common::within(z.abs().to_f64(), limit));
     }
@@ -151,8 +160,15 @@ fn thermal_matches_formula<T: Float>() {
     let bound = (T::from_usize(256) * T::EPSILON).to_f64();
     for i in 0..d {
         for j in 0..d {
-            let expect = if i == j { Complex::real(p[i]) } else { Complex::zero() };
-            assert!(common::within((rho[i * d + j] - expect).abs().to_f64(), bound));
+            let expect = if i == j {
+                Complex::real(p[i])
+            } else {
+                Complex::zero()
+            };
+            assert!(common::within(
+                (rho[i * d + j] - expect).abs().to_f64(),
+                bound
+            ));
         }
     }
 }
