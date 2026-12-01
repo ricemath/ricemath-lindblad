@@ -88,7 +88,7 @@ fn zero_time_is_identity_by_bits() {
     for i in 0..2 {
         for j in 0..2 {
             let z = out[i * 2 + j];
-            let re = if i == j { 1.0 } else { 0.0 };
+            let re = if i == j { 1.0_f64 } else { 0.0 };
             assert_eq!(z.re.to_bits(), re.to_bits());
             assert_eq!(z.im.to_bits(), 0.0_f64.to_bits());
         }
