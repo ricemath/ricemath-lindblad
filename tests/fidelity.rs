@@ -50,6 +50,7 @@ fn vectors<T: Float>(d: usize, a: &[Complex<T>], l: &[T], v: &[Complex<T>]) {
     assert!(within(orthogonal.to_f64(), bound));
 }
 fn replay<T: Float>(file: &str) {
+    edge_cases::<T>();
     let t = Table::read_file(file);
     assert_eq!(t.rows.len(), 26);
     for r in &t.rows {
@@ -86,12 +87,7 @@ fn replay_both_precisions() {
 fn pure_states_and_workspace_tails() {
     let z = Complex::<f64>::zero();
     let rho = [Complex::one(), z, z, z];
-    let sigma = [
-        Complex::real(0.5),
-        Complex::new(0.0, -0.5),
-        Complex::new(0.0, 0.5),
-        Complex::real(0.5),
-    ];
+    let sigma = cm(&[0.5, 0.0, 0.0, -0.5, 0.0, 0.5, 0.5, 0.0]);
     let mut w = vec![Complex::real(7.0); 17];
     let f = fidelity(2, &rho, &sigma, &mut w).unwrap();
     assert!(within((f - 0.5).abs(), 1e-6));
@@ -104,11 +100,6 @@ fn pure_states_and_workspace_tails() {
     assert!(close(l[2], 9.0, 0.0) && close(v[4].re, 9.0, 0.0) && close(w[4].re, 7.0, 0.0));
 }
 
-#[test]
-fn c7_view_and_nonfinite_results() {
-    edge_cases::<f64>();
-    edge_cases::<f32>();
-}
 fn edge_cases<T: Float>() {
     let mut a = vec![Complex::real(T::HALF); 4];
     let mut w = zeros(16);
@@ -129,11 +120,9 @@ fn edge_cases<T: Float>() {
         fidelity(2, &a, &a, &mut w),
         fidelity(1, &a[..1], &a[..1], &mut w),
     ];
-    assert!(
-        overflow
-            .iter()
-            .all(|r| matches!(r, Err(Error::NoValue { .. })))
-    );
+    for r in overflow {
+        assert!(matches!(r, Err(Error::NoValue { .. })));
+    }
     a[0] = Complex::real(T::NAN);
     assert!(matches!(
         eigen(2, &a, &mut l, &mut v, &mut w),

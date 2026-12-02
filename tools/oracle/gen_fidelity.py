@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-    import numpy as numpy_types
+    from numpy.typing import NDArray
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 F = SimpleNamespace(**runpy.run_path(str(ROOT / "tools/oracle/formulas.py")))
@@ -19,7 +19,7 @@ mp, np = F.mp, F.np
 E, S = "hermitian_eigensystem", "state_fidelity"
 
 
-def mirror(matrix: numpy_types.ndarray, real: type) -> tuple[numpy_types.ndarray, numpy_types.ndarray]:
+def mirror(matrix: NDArray, real: type) -> tuple[NDArray, NDArray]:
     """Accumulate V U independently using typed numpy matrix products."""
     a = np.array(matrix, dtype=np.complex64 if real is np.float32 else np.complex128)
     d = len(a)
@@ -52,7 +52,7 @@ def mirror(matrix: numpy_types.ndarray, real: type) -> tuple[numpy_types.ndarray
     raise F.NoValueError
 
 
-def cases() -> Iterable[tuple[str, str, numpy_types.ndarray, numpy_types.ndarray | None, str]]:
+def cases() -> Iterable[tuple[str, str, NDArray, NDArray | None, str]]:
     """Eighteen full-rank cases and eight invalid arguments, all dimensions through 16."""
     for d in (1, 2, 3, 4, 8, 16):
         grid = np.arange(d*d).reshape(d, d)
@@ -110,8 +110,7 @@ def main() -> None:
                 assert np.linalg.eigvalsh(a).min() >= 1/64
                 if b is not None:
                     assert np.linalg.eigvalsh(b).min() >= 1/64
-                ma = mp.matrix(a.tolist())
-                lam, v = mp.eighe(ma)
+                lam, v = mp.eighe(mp.matrix(a.tolist()))
                 yl, yv = mirror(a, dtype)
                 x = np.linalg.eigh(a)[0]
                 o = [float(z) for z in lam]
@@ -129,8 +128,7 @@ def main() -> None:
                 scale = max(1.0, float(np.linalg.norm(a)),
                             0 if b is None else float(np.linalg.norm(b)))
                 assert max(abs(ov-xv) for ov, xv in zip(o, x, strict=True)) <= 1e-6*scale
-                diff = max(abs(yv-ov) for yv, ov in zip(y, o, strict=True))
-                units = diff/(np.finfo(dtype).eps*scale)
+                units = max(abs(yv-ov) for yv, ov in zip(y, o, strict=True))/(np.finfo(dtype).eps*scale)
                 k = 2**F.math.ceil(F.math.log2(max(32.0, 8*units)))
                 values = [";".join(map(repr, o)), repr(scale), str(k),
                           ";".join(str(float(z)) for z in x)]
