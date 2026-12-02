@@ -31,11 +31,12 @@
 //! hermiticity_defect: max over i, j of (a_ij - conj(a_ji)).abs()   (abs by hypot)
 //! purity_of:          re of the sum over i, then j, of rho_ij rho_ji
 //! ```
+//! Hermitian spectra, entropy and trace distance use cyclic Jacobi and the C7 matrix view.
 
 use crate::complex::Complex;
-use crate::error::{Error, check_range, check_values};
+use crate::error::{Error, check_hermitian, check_range, check_room, check_values};
 use crate::float::Float;
-use crate::matrix::get;
+use crate::matrix::{get, herm_at, set};
 use crate::types::MAX_DIM;
 
 /// Computes `Tr(op rho) = sum_ij op_ij rho_ji` in ascending row, then column order.
@@ -200,4 +201,157 @@ pub fn purity_of<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error> {
         }
     }
     Ok(sum.re)
+}
+
+const NO_SPECTRUM: Error = Error::NoValue {
+    reason: "spectral overflow or nonconvergence",
+};
+/// # Usage
+/// Ascending cyclic-Jacobi eigenvalues: `a` has `d*d` C7 Hermitian entries; `out` needs `d`, `work` needs `d*d`; tails are untouched.
+/// # Errors
+/// Checks `d`, Hermitian `a`, `out`, then `work`; overflow or 64-sweep failure gives `NoValue`.
+/// # Examples
+/// The spectrum of the one-dimensional matrix `[2]` is `[2]`.
+/// # See also
+/// [`von_neumann_entropy`], [`trace_distance`].
+pub fn hermitian_eigenvalues<T: Float>(
+    d: usize,
+    a: &[Complex<T>],
+    out: &mut [T],
+    work: &mut [Complex<T>],
+) -> Result<(), Error> {
+    check_range("d", d, 1, MAX_DIM)?;
+    check_hermitian("a", d, a)?;
+    check_room("out", out.len(), d)?;
+    check_room("work", work.len(), d * d)?;
+    for (i, z) in work.iter_mut().take(d * d).enumerate() {
+        *z = herm_at(a, d, i / d, i % d);
+    }
+    jacobi(d, work)?;
+    for (i, v) in out.iter_mut().take(d).enumerate() {
+        *v = get(work, i * d + i).re;
+    }
+    let (values, _) = out.split_at_mut(d);
+    values.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap_or(core::cmp::Ordering::Equal));
+    Ok(())
+}
+fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
+    let scale = a
+        .iter()
+        .take(d * d)
+        .fold(T::MIN_POSITIVE, |m, z| m.max(z.max_part()));
+    let norm = a.iter_mut().take(d * d).fold(T::ZERO, |n, z| {
+        *z = z.div_real(scale);
+        n.hypot(z.abs())
+    });
+    for sweep in 0..=64 {
+        let off = a
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| *i < d * d && i / d != i % d)
+            .fold(T::ZERO, |n, (_, z)| n.hypot(z.abs()));
+        if off <= T::EPSILON * norm {
+            for i in 0..d {
+                let v = get(a, i * d + i).re * scale;
+                if !v.is_finite() {
+                    return Err(NO_SPECTRUM);
+                }
+                set(a, i * d + i, Complex::real(v));
+            }
+            return Ok(());
+        }
+        if sweep == 64 {
+            break;
+        }
+        for p in 0..d {
+            for q in p + 1..d {
+                let apq = get(a, p * d + q);
+                let b = apq.abs();
+                if b <= T::ZERO {
+                    continue;
+                }
+                let phase = apq.div_real(b);
+                let (app, aqq) = (get(a, p * d + p).re, get(a, q * d + q).re);
+                let delta = (aqq - app) * T::HALF;
+                // Equivalent to sign(z)/(|z|+hypot(1,z)); avoids forming a large z.
+                let t = b / (delta.abs() + delta.hypot(b));
+                let t = if delta < T::ZERO { -t } else { t };
+                let c = T::ONE / T::ONE.hypot(t);
+                let s = t * c;
+                // U = [[c, s phase], [-s conj(phase), c]]; replace A with U^* A U.
+                for k in (0..d).filter(|k| *k != p && *k != q) {
+                    let x = get(a, k * d + p);
+                    let y = get(a, k * d + q);
+                    for (j, v) in [
+                        (p, x.scale(c) - (y * phase.conj()).scale(s)),
+                        (q, (x * phase).scale(s) + y.scale(c)),
+                    ] {
+                        set(a, k * d + j, v);
+                        set(a, j * d + k, v.conj());
+                    }
+                }
+                set(a, p * d + p, Complex::real(app - t * b));
+                set(a, q * d + q, Complex::real(aqq + t * b));
+                set(a, p * d + q, Complex::zero());
+                set(a, q * d + p, Complex::zero());
+            }
+        }
+    }
+    Err(NO_SPECTRUM)
+}
+/// # Usage
+/// Natural entropy `-sum(v ln v)` for `v>0`: `rho` has `d*d` C7 Hermitian entries, `work` needs `d*d+d`; positivity/unit trace are unchecked.
+/// # Errors
+/// Checks `d`, Hermitian `rho`, then workspace. Jacobi failure or overflow gives `NoValue`.
+/// # Examples
+/// A one-dimensional unit state has entropy zero.
+/// # See also
+/// [`hermitian_eigenvalues`], [`trace_distance`].
+pub fn von_neumann_entropy<T: Float>(
+    d: usize,
+    rho: &[Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    check_range("d", d, 1, MAX_DIM)?;
+    check_hermitian("rho", d, rho)?;
+    check_room("work", work.len(), d * d + d)?;
+    let mut out = [T::ZERO; MAX_DIM];
+    hermitian_eigenvalues(d, rho, &mut out, work)?;
+    let sum = out
+        .iter()
+        .filter(|v| **v > T::ZERO)
+        .fold(T::ZERO, |s, v| s - *v * v.ln());
+    sum.is_finite().then_some(sum).ok_or(NO_SPECTRUM)
+}
+/// # Usage
+/// Half the absolute eigenvalue sum of `rho-sigma`; each state has `d*d` C7 Hermitian entries; `work` needs `d*d+d`; density-state distance is in `[0,1]`.
+/// # Errors
+/// Checks `d`, `rho`, `sigma`, then workspace. Overflow or Jacobi failure gives `NoValue`.
+/// # Examples
+/// Identical states have distance zero.
+/// # See also
+/// [`hermitian_eigenvalues`], [`von_neumann_entropy`].
+pub fn trace_distance<T: Float>(
+    d: usize,
+    rho: &[Complex<T>],
+    sigma: &[Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    check_range("d", d, 1, MAX_DIM)?;
+    check_hermitian("rho", d, rho)?;
+    check_hermitian("sigma", d, sigma)?;
+    check_room("work", work.len(), d * d + d)?;
+    for (i, z) in work.iter_mut().take(d * d).enumerate() {
+        *z = herm_at(rho, d, i / d, i % d) - herm_at(sigma, d, i / d, i % d);
+        if !z.is_finite() {
+            return Err(NO_SPECTRUM);
+        }
+    }
+    jacobi(d, work)?;
+    let sum = work
+        .iter()
+        .take(d * d)
+        .step_by(d + 1)
+        .fold(T::ZERO, |s, v| s + v.re.abs() * T::HALF);
+    sum.is_finite().then_some(sum).ok_or(NO_SPECTRUM)
 }
