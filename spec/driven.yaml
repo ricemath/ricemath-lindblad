@@ -1,0 +1,29 @@
+name: driven
+module: rk4
+status: implemented
+row: RK4-WITH-PERIODIC-DRIVE
+functions: [evolve_rk4_driven]
+signatures: |
+  pub fn evolve_rk4_driven<T: Float>(model: &Model<'_, T>, h1: &[Complex<T>], omega: T, rho0: &[Complex<T>], t: T, steps: usize, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
+summary: "fixed-step classical RK4 with H(s) = H + cos(omega s) H1"
+fixture: ../data/driven.tsv evolve_rk4_driven
+formula: "f(s,y)=L(y)-i cos(omega s)[H1,y]; h=t/steps; k1=f(nh,y), k2=f(nh+h/2,y+h*k1/2), k3=f(nh+h/2,y+h*k2/2), k4=f(nh+h,y+h*k3); y += h*(k1+2*k2+2*k3+k4)/6"
+range_note: "check h1 Hermitian (C7), omega finite, then evolve_rk4 rules; negative t and omega allowed; work 5*d*d; no allocation; zero time copies rho0"
+citations:
+  - source: "Butcher, Numerical Methods for Ordinary Differential Equations"
+    locator: missing
+    read: none
+  - source: "Breuer and Petruccione, The Theory of Open Quantum Systems"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit commutator RK4 at exact stage times; both fixture files; eight error rows"
+    test: tests/driven.rs
+  - route: X
+    what: "independent numpy float64 RK4 on row-major vec(rho) using nliou and drive Kronecker matrix"
+    test: tests/driven.rs
+  - route: P
+    what: "zero drive (k=1), zero frequency versus H+H1 (k=1024), trace (k=64), f32 versus f64"
+    test: tests/driven.rs
+types: [f32, f64]
