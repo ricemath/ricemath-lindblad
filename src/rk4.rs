@@ -21,7 +21,7 @@
 //! least `5 d * d` entries (`check_room`, `"out"`, `"work"`).
 //!
 //! Method (the tolerance factors of the fixture rows were measured for it,
-//! `tools/oracle/mirror.py`; use `crate::matrix::{get, herm_at, set}`, not indexing). `f(y)` is
+//! `tools/oracle/mirror.py`; use `crate::matrix::{get, set}`, not indexing). `f(y)` is
 //! `crate::generator::rhs_into(model, y, k, rhs_work)`. Work layout: `acc = work[..dd]`,
 //! `k = work[dd..2dd]`, `s = work[2dd..3dd]`, `rhs_work = work[3dd..5dd]` (`dd = d * d`); `y`
 //! is `out`.
@@ -105,8 +105,7 @@ pub fn evolve_rk4<T: Float>(
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for invalid `h1`, then nonfinite `omega`, then the
-/// invalid arguments of [`evolve_rk4`] in their documented order, before writing.
+/// [`Error::InvalidInput`] for invalid arguments, checked in signature order before writing.
 ///
 /// # Examples
 ///
