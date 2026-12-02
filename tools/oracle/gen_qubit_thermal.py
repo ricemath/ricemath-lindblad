@@ -1,20 +1,23 @@
 """Generate thermal-qubit O/X values and C8 bounds from a typed formula mirror."""
 import argparse
+import importlib
 import math
 import pathlib
 import platform
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy.linalg import expm
+
+# Oracle-only packages are installed in the separate generator environment.
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
+expm = importlib.import_module("scipy.linalg").expm
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 THERMAL, VECTOR, STATE = "qubit_thermal_relaxation", "bloch_vector", "bloch_state"
 
 
-def evaluate(name: str, a: list, real: type) -> list:
+def evaluate(name: str, a: Sequence[float], real: type) -> list:
     """Evaluate the defining closed form in mpmath or the requested numpy precision."""
     v = [real(x) for x in a]
     if name == STATE:
