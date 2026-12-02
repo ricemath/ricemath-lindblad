@@ -2,11 +2,9 @@ package lindblad
 
 import "math"
 
-// Abs, comparisons, conversions, Frexp and Ldexp give exact libm bits when
-// representable; Sqrt is correctly rounded (float32 converts the float64 result).
-// Other math wrappers use algorithms other than Rust libm, evaluating float32
-// inputs in float64 before rounding; agreement is within fixture tolerances,
-// rather than a promise of bit identity for transcendental functions or hypot.
+// Abs, Frexp and representable Ldexp results match libm bits; Sqrt is correctly rounded.
+// Other math algorithms differ from Rust libm; float32 uses float64 then rounds.
+// Transcendental functions and hypot agree within fixture tolerances, not necessarily bits.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
 func epsilon[T Float]() T {
@@ -55,10 +53,7 @@ func exponent[T Float](x T) int         { _, e := math.Frexp(float64(x)); return
 func scalePow2[T Float](x T, n int) T   { return T(math.Ldexp(float64(x), n)) }
 func invalid(name, reason string) error { return &InvalidInputError{Name: name, Reason: reason} }
 func checkRange(name string, v, lo, hi int) error {
-	if v < lo || v > hi {
-		return invalid(name, "is outside its range")
-	}
-	return nil
+	return check(name, "is outside its range", v >= lo && v <= hi)
 }
 
 func checkValues[T Float](name string, values []Complex[T], n int) error {
@@ -95,12 +90,7 @@ func checkHermitian[T Float](name string, d int, a []Complex[T]) error {
 	return nil
 }
 
-func checkFinite[T Float](name string, x T) error {
-	if !isFinite(x) {
-		return invalid(name, "must be finite")
-	}
-	return nil
-}
+func checkFinite[T Float](name string, x T) error { return check(name, "must be finite", isFinite(x)) }
 
 func checkNonneg[T Float](name string, x T) error {
 	if err := checkFinite(name, x); err != nil {
@@ -112,9 +102,11 @@ func checkNonneg[T Float](name string, x T) error {
 	return nil
 }
 
-func checkRoom(name string, n, need int) error {
-	if n < need {
-		return invalid(name, "is too short")
+func checkRoom(name string, n, need int) error { return check(name, "is too short", n >= need) }
+
+func check(name, reason string, ok bool) error {
+	if !ok {
+		return invalid(name, reason)
 	}
 	return nil
 }
