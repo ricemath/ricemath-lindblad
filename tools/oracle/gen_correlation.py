@@ -147,7 +147,7 @@ def main() -> None:
                  "# O: Taylor; S: Pade; 60 digits; X: scipy float64; inputs rounded to f32.",
                  "# ints: d;hn;jn;rn;count;work_len; args: model;a;b;rho;delay (re/im pairs).",
                  "# max component error <= k eps scale; eps: 2^-52 (f64), 2^-23 (f32).",
-                 "# scale=max(1,|A|_F |B|_F |rho|_F); k=2^ceil(log2(max(32,8*mirror/(eps*scale)))).",
+                 "# scale=max(1,|A|_F |B|_F |rho|_F); k=2^ceil(log2(max(32,8*err/(eps*scale)))).",
                  "# X check: error <= k eps scale + max|x-o|. Errors: InvalidInput:<argument>.",
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for function, case, ints, args, error in rows:
