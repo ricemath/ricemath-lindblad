@@ -106,11 +106,6 @@ def step_rk4(rhs: object, state: object, now: object, step: object, t: object = 
     return state + (((k1+(k2+k2))+(k3+k3))+k4)*sixth
 
 
-def field(values: list) -> str:
-    """Serialize an existing value list, using the common fixture format."""
-    return ";".join(map(str, values)) or "-"
-
-
 def main() -> None:
     """Write both files with mirror-derived C8 bounds."""
     parser = argparse.ArgumentParser()
@@ -136,8 +131,8 @@ def main() -> None:
                 if max(abs(v-w) for v, w in zip(o, x, strict=True)) > 1e-6*scale:
                     msg = f"O/X disagreement: {name}"
                     raise SystemExit(msg)
-            lines.append("\t".join(["evolve_rk4_driven", "-", name, field(i), field(a),
-                                    error, field(o), str(scale), str(k), field(x)]))
+            fields = [["evolve_rk4_driven"], ["-"], [name], i, a, [error], o, [scale], [k], x]
+            lines.append("\t".join(";".join(map(str, v)) or "-" for v in fields))
         suffix = "_f32" if ty == "f32" else ""
         (dest / f"driven{suffix}.tsv").write_text("\n".join(lines)+"\n", encoding="utf-8")
 
