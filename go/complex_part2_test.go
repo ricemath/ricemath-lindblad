@@ -19,10 +19,16 @@ func sameComplex[T Float](t *testing.T, got, want Complex[T]) {
 func TestComplexArithmetic(t *testing.T) {
 	p, q := NewComplex(1.0, 2.0), NewComplex(3.0, -1.0)
 	for _, c := range []struct{ got, want Complex[float64] }{
-		{p.Add(q), NewComplex(4.0, 1.0)}, {p.Sub(q), NewComplex(-2.0, 3.0)}, {p.Mul(q), NewComplex(5.0, 5.0)},
-		{p.Neg(), NewComplex(-1.0, -2.0)}, {p.Conj(), NewComplex(1.0, -2.0)}, {p.Scale(0.5), NewComplex(0.5, 1.0)},
-		{ComplexZero[float64]().Add(ComplexOne[float64]()), ComplexReal(1.0)}, {ComplexReal(2.5), NewComplex(2.5, 0.0)},
-		{p.DivReal(2), NewComplex(0.5, 1.0)}, {p.MulNegI(), NewComplex(2.0, -1.0)},
+		{p.Add(q), NewComplex(4.0, 1.0)},
+		{p.Sub(q), NewComplex(-2.0, 3.0)},
+		{p.Mul(q), NewComplex(5.0, 5.0)},
+		{p.Neg(), NewComplex(-1.0, -2.0)},
+		{p.Conj(), NewComplex(1.0, -2.0)},
+		{p.Scale(0.5), NewComplex(0.5, 1.0)},
+		{ComplexZero[float64]().Add(ComplexOne[float64]()), ComplexReal(1.0)},
+		{ComplexReal(2.5), NewComplex(2.5, 0.0)},
+		{p.DivReal(2), NewComplex(0.5, 1.0)},
+		{p.MulNegI(), NewComplex(2.0, -1.0)},
 		{NewComplex(5.0, 5.0).Div(NewComplex(2.0, 1.0)), NewComplex(3.0, 1.0)},
 		{NewComplex(5.0, 5.0).Div(NewComplex(1.0, 2.0)), NewComplex(3.0, -1.0)},
 	} {
@@ -79,8 +85,11 @@ func TestModelInputChecksInArgumentOrder(t *testing.T) {
 		rates []float32
 		name  string
 	}{
-		{0, bad, nil, []float32{-1}, "d"}, {17, z, z, []float32{1}, "d"}, {2, bad, z, []float32{1}, "h"},
-		{2, z, z, []float32{1, 2}, "jumps"}, {2, z, z, []float32{-1}, "rates"},
+		{0, bad, nil, []float32{-1}, "d"},
+		{17, z, z, []float32{1}, "d"},
+		{2, bad, z, []float32{1}, "h"},
+		{2, z, z, []float32{1, 2}, "jumps"},
+		{2, z, z, []float32{-1}, "rates"},
 	} {
 		_, err := NewModel(c.d, c.h, c.l, c.rates)
 		checkModelError(t, err, c.name)

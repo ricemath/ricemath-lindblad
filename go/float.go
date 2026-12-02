@@ -8,6 +8,7 @@ import "math"
 // inputs in float64 before rounding; agreement is within fixture tolerances,
 // rather than a promise of bit identity for transcendental functions or hypot.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
+
 func epsilon[T Float]() T {
 	if is32[T]() {
 		return T(0x1p-23)
@@ -29,6 +30,7 @@ func fmin[T Float](x, y T) T {
 	}
 	return y
 }
+
 func fmax[T Float](x, y T) T {
 	if x > y {
 		return x
@@ -56,6 +58,7 @@ func checkRange(name string, v, lo, hi int) error {
 	}
 	return nil
 }
+
 func checkValues[T Float](name string, values []Complex[T], n int) error {
 	if len(values) != n {
 		return invalid(name, "has the wrong length")
@@ -67,6 +70,7 @@ func checkValues[T Float](name string, values []Complex[T], n int) error {
 	}
 	return nil
 }
+
 func checkHermitian[T Float](name string, d int, a []Complex[T]) error {
 	if err := checkValues(name, a, d*d); err != nil {
 		return err
@@ -88,12 +92,14 @@ func checkHermitian[T Float](name string, d int, a []Complex[T]) error {
 	}
 	return nil
 }
+
 func checkFinite[T Float](name string, x T) error {
 	if !isFinite(x) {
 		return invalid(name, "must be finite")
 	}
 	return nil
 }
+
 func checkNonneg[T Float](name string, x T) error {
 	if err := checkFinite(name, x); err != nil {
 		return err
@@ -103,6 +109,7 @@ func checkNonneg[T Float](name string, x T) error {
 	}
 	return nil
 }
+
 func checkRoom(name string, n, need int) error {
 	if n < need {
 		return invalid(name, "is too short")
