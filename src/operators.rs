@@ -292,10 +292,10 @@ pub fn coherent_ket<T: Float>(
 /// # See also
 /// [`spin_raise`], [`spin_lower`], [`spin_x`], [`spin_y`].
 pub fn spin_z<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
-    spin_clear(d, out)?;
+    number_operator(d, out)?;
     let j = T::from_usize(d - 1) * T::HALF;
     for k in 0..d {
-        set(out, k * d + k, Complex::real(T::from_usize(k) - j));
+        set(out, k * d + k, Complex::real(get(out, k * d + k).re - j));
     }
     Ok(())
 }
@@ -316,9 +316,14 @@ pub fn spin_z<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 /// # See also
 /// [`spin_lower`], [`spin_z`].
 pub fn spin_raise<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
-    spin_clear(d, out)?;
+    check_range("d", d, 1, MAX_DIM)?;
+    check_room("out", out.len(), d * d)?;
+    out.iter_mut()
+        .take(d * d)
+        .for_each(|z| *z = Complex::zero());
     for k in 0..d - 1 {
-        set(out, (k + 1) * d + k, Complex::real(spin_step(d, k)));
+        let v = T::from_usize((k + 1) * (d - 1 - k)).sqrt();
+        set(out, (k + 1) * d + k, Complex::real(v));
     }
     Ok(())
 }
@@ -339,9 +344,10 @@ pub fn spin_raise<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Erro
 /// # See also
 /// [`spin_raise`], [`spin_z`].
 pub fn spin_lower<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
-    spin_clear(d, out)?;
+    spin_raise(d, out)?;
     for k in 0..d - 1 {
-        set(out, k * d + k + 1, Complex::real(spin_step(d, k)));
+        set(out, k * d + k + 1, get(out, (k + 1) * d + k));
+        set(out, (k + 1) * d + k, Complex::zero());
     }
     Ok(())
 }
@@ -362,9 +368,9 @@ pub fn spin_lower<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Erro
 /// # See also
 /// [`spin_y`], [`spin_z`], [`spin_raise`].
 pub fn spin_x<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
-    spin_clear(d, out)?;
+    spin_raise(d, out)?;
     for k in 0..d - 1 {
-        let v = Complex::real(spin_step::<T>(d, k) * T::HALF);
+        let v = get(out, (k + 1) * d + k).scale(T::HALF);
         set(out, k * d + k + 1, v);
         set(out, (k + 1) * d + k, v);
     }
@@ -387,23 +393,11 @@ pub fn spin_x<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 /// # See also
 /// [`spin_x`], [`spin_z`], [`spin_lower`].
 pub fn spin_y<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
-    spin_clear(d, out)?;
+    spin_x(d, out)?;
     for k in 0..d - 1 {
-        let v = spin_step::<T>(d, k) * T::HALF;
+        let v = get(out, k * d + k + 1).re;
         set(out, k * d + k + 1, Complex::new(T::ZERO, v));
         set(out, (k + 1) * d + k, Complex::new(T::ZERO, -v));
     }
     Ok(())
-}
-
-fn spin_clear<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
-    check_range("d", d, 1, MAX_DIM)?;
-    check_room("out", out.len(), d * d)?;
-    out.iter_mut()
-        .take(d * d)
-        .for_each(|z| *z = Complex::zero());
-    Ok(())
-}
-fn spin_step<T: Float>(d: usize, k: usize) -> T {
-    T::from_usize((k + 1) * (d - 1 - k)).sqrt()
 }

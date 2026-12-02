@@ -52,17 +52,17 @@ fn replay<T: Float>(file: &str) {
         }
     }
 }
-fn product<T: Float>(d: usize, a: &[Complex<T>], b: &[Complex<T>]) -> Vec<Complex<T>> {
-    (0..d * d)
-        .map(|ij| {
-            (0..d).fold(Complex::zero(), |s, k| {
-                s + a[ij / d * d + k] * b[k * d + ij % d]
-            })
-        })
-        .collect()
-}
 fn properties<T: Float>() {
     for d in 1..=16 {
+        let product = |a: &[Complex<T>], b: &[Complex<T>]| -> Vec<Complex<T>> {
+            (0..d * d)
+                .map(|ij| {
+                    (0..d).fold(Complex::zero(), |s, k| {
+                        s + a[ij / d * d + k] * b[k * d + ij % d]
+                    })
+                })
+                .collect()
+        };
         let mut ops = Vec::new();
         for name in ["spin_z", "spin_raise", "spin_lower", "spin_x", "spin_y"] {
             let mut a = zeros::<T>(d * d);
@@ -95,11 +95,11 @@ fn properties<T: Float>() {
                     .collect(),
             ),
         ] {
-            for ((ab, ba), want) in product(d, a, b).iter().zip(product(d, b, a)).zip(expected) {
+            for ((ab, ba), want) in product(a, b).iter().zip(product(b, a)).zip(expected) {
                 assert!(within((*ab - ba - want).abs().to_f64(), bound));
             }
         }
-        let (xx, yy, zz) = (product(d, x, x), product(d, y, y), product(d, z, z));
+        let (xx, yy, zz) = (product(x, x), product(y, y), product(z, z));
         for k in 0..d * d {
             let want = if k / d == k % d {
                 T::from_usize(d * d - 1) * T::HALF * T::HALF
@@ -119,28 +119,25 @@ fn properties<T: Float>() {
             assert!(within((p[k] - m[k % d * d + k / d]).abs().to_f64(), bound));
         }
         if d == 2 {
-            qubit_conventions(z, m, y, bound);
+            // C11: sigma_z = |e><e| - |g><g|; sigma_- = |g><e|.
+            for k in 0..4 {
+                let sz = if k == 0 {
+                    -T::HALF
+                } else if k == 3 {
+                    T::HALF
+                } else {
+                    T::ZERO
+                };
+                let sm = if k == 1 { T::ONE } else { T::ZERO };
+                assert!(within((z[k] - Complex::real(sz)).abs().to_f64(), bound));
+                assert!(within((m[k] - Complex::real(sm)).abs().to_f64(), bound));
+            }
+            assert!(within(
+                (y[1] - Complex::new(T::ZERO, T::HALF)).abs().to_f64(),
+                bound
+            ));
         }
     }
-}
-fn qubit_conventions<T: Float>(z: &[Complex<T>], m: &[Complex<T>], y: &[Complex<T>], bound: f64) {
-    // C11: sigma_z = |e><e| - |g><g|; sigma_- = |g><e|.
-    for k in 0..4 {
-        let sz = if k == 0 {
-            -T::HALF
-        } else if k == 3 {
-            T::HALF
-        } else {
-            T::ZERO
-        };
-        let sm = if k == 1 { T::ONE } else { T::ZERO };
-        assert!(within((z[k] - Complex::real(sz)).abs().to_f64(), bound));
-        assert!(within((m[k] - Complex::real(sm)).abs().to_f64(), bound));
-    }
-    assert!(within(
-        (y[1] - Complex::new(T::ZERO, T::HALF)).abs().to_f64(),
-        bound
-    ));
 }
 #[test]
 fn replay_both_precisions() {
