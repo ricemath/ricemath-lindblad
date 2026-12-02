@@ -135,3 +135,96 @@ pub fn evolve_exact<T: Float>(
     }
     Ok(())
 }
+
+/// Evaluates `Tr(A exp(S tau) vec(B rho))` by quantum regression.
+/// # Usage
+/// `a`, `b`, `rho`: `d^2` finite entries; `tau`: finite, nonnegative; `work`: `4 d^4 + 2 d^2` entries.
+/// # Errors
+/// [`Error::InvalidInput`] for `a`, `b`, `rho`, `tau`, `work`, in order; [`Error::NoValue`] from the propagator.
+/// # Examples
+/// See [`correlation_series`] for workspace setup.
+/// # See also
+/// [`propagator`], [`correlation_series`].
+pub fn two_time_correlation<T: Float>(
+    model: &Model<'_, T>,
+    a: &[Complex<T>],
+    b: &[Complex<T>],
+    rho: &[Complex<T>],
+    tau: T,
+    work: &mut [Complex<T>],
+) -> Result<Complex<T>, Error> {
+    correlation_check(model, a, b, rho, "tau", tau)?;
+    let mut out = [Complex::zero(); 2];
+    correlation_series(model, a, b, rho, tau, &mut out, work)?;
+    Ok(get(&out, 1))
+}
+
+/// Writes correlations at delays `m dtau`, starting at zero, reusing one propagator.
+/// # Usage
+/// `a`, `b`, `rho`: exactly `d^2` finite entries; `dtau`: finite, nonnegative.
+/// `out.len()` is the positive sample count; `work` needs `4 d^4 + 2 d^2` entries.
+/// # Errors
+/// [`Error::InvalidInput`] for `a`, `b`, `rho`, `dtau`, `out`, `work`, in order; [`Error::NoValue`] from the propagator.
+/// # Examples
+/// ```
+/// use ricemath_lindblad::{Complex, Model, propagate::correlation_series};
+/// let one = [Complex::one()];
+/// let m = Model::new(1, &one, &[], &[]).unwrap();
+/// correlation_series(&m, &one, &one, &one, 0.5_f64,
+///     &mut [Complex::zero(); 2], &mut [Complex::zero(); 6]).unwrap();
+/// ```
+/// # See also
+/// [`two_time_correlation`], [`propagator`].
+pub fn correlation_series<T: Float>(
+    model: &Model<'_, T>,
+    a: &[Complex<T>],
+    b: &[Complex<T>],
+    rho: &[Complex<T>],
+    dtau: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error> {
+    correlation_check(model, a, b, rho, "dtau", dtau)?;
+    let n = model.dim() * model.dim();
+    check_room("out", out.len(), 1)?;
+    check_room("work", work.len(), 4 * n * n + 2 * n)?;
+    let (p, scratch) = work.split_at_mut(n * n);
+    let (scratch, vectors) = scratch.split_at_mut(3 * n * n);
+    let (vectors, _) = vectors.split_at_mut(2 * n);
+    let (mut x, mut y) = vectors.split_at_mut(n);
+    propagator(model, dtau, p, scratch)?;
+    product(model.dim(), b, rho, x);
+    for value in out {
+        *value = correlation_trace(model.dim(), a, x);
+        product(n, p, x, y);
+        core::mem::swap(&mut x, &mut y);
+    }
+    Ok(())
+}
+fn correlation_check<T: Float>(
+    model: &Model<'_, T>,
+    a: &[Complex<T>],
+    b: &[Complex<T>],
+    rho: &[Complex<T>],
+    name: &'static str,
+    time: T,
+) -> Result<(), Error> {
+    let n = model.dim() * model.dim();
+    check_values("a", a, n)?;
+    check_values("b", b, n)?;
+    check_values("rho", rho, n)?;
+    crate::error::check_nonneg(name, time)
+}
+fn product<T: Float>(d: usize, a: &[Complex<T>], b: &[Complex<T>], out: &mut [Complex<T>]) {
+    let cols = b.len() / d;
+    for (r, value) in out.iter_mut().take(d * cols).enumerate() {
+        *value = (0..d).fold(Complex::zero(), |sum, k| {
+            sum + get(a, r / cols * d + k) * get(b, k * cols + r % cols)
+        });
+    }
+}
+fn correlation_trace<T: Float>(d: usize, a: &[Complex<T>], x: &[Complex<T>]) -> Complex<T> {
+    (0..d * d).fold(Complex::zero(), |sum, k| {
+        sum + get(a, k) * get(x, k % d * d + k / d)
+    })
+}

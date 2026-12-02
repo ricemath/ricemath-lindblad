@@ -1,0 +1,27 @@
+name: correlation
+module: propagate
+status: implemented
+row: TWO-TIME-CORRELATION-FUNCTIONS
+functions: [two_time_correlation, correlation_series]
+signatures: |
+  pub fn two_time_correlation<T: Float>(model: &Model<'_, T>, a: &[Complex<T>], b: &[Complex<T>], rho: &[Complex<T>], tau: T, work: &mut [Complex<T>]) -> Result<Complex<T>, Error>
+  pub fn correlation_series<T: Float>(model: &Model<'_, T>, a: &[Complex<T>], b: &[Complex<T>], rho: &[Complex<T>], dtau: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
+summary: "Two-time correlations by quantum regression, at one delay or equally spaced delays"
+fixture: ../data/correlation.tsv two_time_correlation
+formula: "C(tau) = Tr(A Y), vec(Y) = exp(S tau) vec(B rho); series samples m dtau starting at zero"
+range_note: "a,b,rho: d*d finite entries, checked in order; tau/dtau finite nonnegative; series out nonempty; work >= 4 d^4 + 2 d^2; NoValue from expm_into"
+citations:
+  - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (book)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath Taylor exponential of liou_o, checked against Pade exponential of liou_s; both precision files and eight error rows"
+    test: tests/correlation.rs
+  - route: X
+    what: "scipy.linalg.expm of nliou in float64, replayed with the fixture bound"
+    test: tests/correlation.rs
+  - route: P
+    what: "Zero delay equals expectation(A B,rho), long-delay decay limit, linearity in A"
+    test: tests/correlation.rs
+types: [f32, f64]
