@@ -8,17 +8,14 @@ import runpy
 import types
 from collections.abc import Iterable
 
-import mpmath as mp
-import numpy as np
-import scipy.linalg
-
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 
 
 G = types.SimpleNamespace(**runpy.run_path(str(HERE / "gen_fixtures.py")))
 F, M = G.F, G.M
-mp.mp.dps = 60
+# Reuse the oracle modules and 60-digit context initialized by gen_fixtures.
+mp, np, scipy = G.mp, G.np, G.scipy
 
 
 def values(ints: list[int], args: list[float], function: str, ty: str) -> list[str]:
@@ -96,7 +93,7 @@ def main() -> None:
                                ("rho", 33, math.nan), ("tau", 41, -1.0),
                                ("tau", 41, math.nan), ("dtau", 41, -1.0),
                                ("out", -1, 0), ("work", -1, 0)):
-        i, a = list(base_i), list(base_a)
+        i, a = base_i.copy(), base_a.copy()
         function = "correlation_series" if name in {"dtau", "out"} else fn
         if index >= 0:
             a[index] = value
