@@ -119,25 +119,28 @@ fn properties<T: Float>() {
             assert!(within((p[k] - m[k % d * d + k / d]).abs().to_f64(), bound));
         }
         if d == 2 {
-            // C11: sigma_z = |e><e| - |g><g|; sigma_- = |g><e|.
-            for k in 0..4 {
-                let sz = if k == 0 {
-                    -T::HALF
-                } else if k == 3 {
-                    T::HALF
-                } else {
-                    T::ZERO
-                };
-                let sm = if k == 1 { T::ONE } else { T::ZERO };
-                assert!(within((z[k] - Complex::real(sz)).abs().to_f64(), bound));
-                assert!(within((m[k] - Complex::real(sm)).abs().to_f64(), bound));
-            }
-            assert!(within(
-                (y[1] - Complex::new(T::ZERO, T::HALF)).abs().to_f64(),
-                bound
-            ));
+            qubit_conventions(z, m, y, bound);
         }
     }
+}
+fn qubit_conventions<T: Float>(z: &[Complex<T>], m: &[Complex<T>], y: &[Complex<T>], bound: f64) {
+    // C11: sigma_z = |e><e| - |g><g|; sigma_- = |g><e|.
+    for k in 0..4 {
+        let sz = if k == 0 {
+            -T::HALF
+        } else if k == 3 {
+            T::HALF
+        } else {
+            T::ZERO
+        };
+        let sm = if k == 1 { T::ONE } else { T::ZERO };
+        assert!(within((z[k] - Complex::real(sz)).abs().to_f64(), bound));
+        assert!(within((m[k] - Complex::real(sm)).abs().to_f64(), bound));
+    }
+    assert!(within(
+        (y[1] - Complex::new(T::ZERO, T::HALF)).abs().to_f64(),
+        bound
+    ));
 }
 #[test]
 fn replay_both_precisions() {
