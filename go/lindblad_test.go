@@ -23,6 +23,19 @@ func TestVersion(t *testing.T) {
 	}
 }
 
+func TestModule(t *testing.T) {
+	data, err := os.ReadFile("go.mod")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(data) != "module github.com/ricemath/ricemath-lindblad-rust/go\n\ngo 1.24\n" {
+		t.Fatalf("unexpected module: %s", data)
+	}
+	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("go.sum must be absent: %v", err)
+	}
+}
+
 func TestErrors(t *testing.T) {
 	invalid := &InvalidInputError{Name: "d", Reason: "is outside its range"}
 	absent := &NoValueError{Reason: "not unique"}
@@ -111,7 +124,7 @@ func TestFixtureFloats(t *testing.T) {
 		t.Fatal("accepted invalid float")
 	}
 	values, err := fixture.Floats("1.25;-inf;nan", ";")
-	if err != nil || len(values) != 3 || !math.IsInf(values[1], -1) || !math.IsNaN(values[2]) {
+	if err != nil || len(values) != 3 || math.Float64bits(values[0]) != math.Float64bits(1.25) || !math.IsInf(values[1], -1) || !math.IsNaN(values[2]) {
 		t.Fatalf("list: %v, %v", values, err)
 	}
 	values, err = fixture.Floats("-", ";")
