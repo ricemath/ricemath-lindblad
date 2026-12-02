@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import argparse
 import pathlib
-from platform import python_version
 import runpy
+from platform import python_version
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
