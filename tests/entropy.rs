@@ -69,19 +69,19 @@ fn replay<T: Float>(file: &str) {
             mixed[i * d + i] = Complex::real(T::ONE / T::from_usize(d));
         }
         let mut w = zeros(d * d + d);
-        assert!(close(entropy(d, &pure, &mut w).unwrap(), T::ZERO, 32.0));
-        assert!(close(
-            entropy(d, &mixed, &mut w).unwrap(),
-            T::from_usize(d).ln(),
-            32.0
-        ));
-        assert!(close(
-            distance(d, &pure, &pure, &mut w).unwrap(),
-            T::ZERO,
-            32.0
-        ));
         let ab = distance(d, &pure, &mixed, &mut w).unwrap();
-        assert!(close(ab, distance(d, &mixed, &pure, &mut w).unwrap(), 32.0));
+        let values = [
+            entropy(d, &pure, &mut w).unwrap(),
+            entropy(d, &mixed, &mut w).unwrap(),
+            distance(d, &pure, &pure, &mut w).unwrap(),
+            distance(d, &mixed, &pure, &mut w).unwrap(),
+        ];
+        for (got, want) in values
+            .into_iter()
+            .zip([T::ZERO, T::from_usize(d).ln(), T::ZERO, ab])
+        {
+            assert!(close(got, want, 32.0));
+        }
         assert!(ab >= T::ZERO && ab <= T::ONE);
     }
 }
