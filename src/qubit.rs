@@ -207,6 +207,12 @@ pub fn driven_qubit_steady_state<T: Float>(
 /// with downward rate `gamma1 * (nbar + 1)` and upward rate `gamma1 * nbar`.
 /// The real trace is preserved without requiring normalization or positivity.
 ///
+/// # Usage
+/// Pass caller-owned slices; see the formula and bounds in `spec/qubit_thermal.yaml`.
+///
+/// # See also
+/// [`qubit_relaxation`]
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for negative or nonfinite rates, occupation or
 /// time, nonfinite `omega`, a non-Hermitian 2 by 2 `rho0`, or `out.len() < 4`.
@@ -253,7 +259,9 @@ pub fn qubit_thermal_relaxation<T: Float>(
     let envelope = (-((rate / T::TWO + gamma_phi) * t)).exp();
     let coherence = (herm_at(rho0, 2, 1, 0) * rotation).scale(envelope);
     if !rate.is_finite() || !ground.is_finite() || !excited.is_finite() || !coherence.is_finite() {
-        return Err(Error::NoValue { reason: "thermal evolution is not finite" });
+        return Err(Error::NoValue {
+            reason: "thermal evolution is not finite",
+        });
     }
     write_qubit(out, ground, coherence, excited);
     Ok(())
@@ -263,6 +271,12 @@ pub fn qubit_thermal_relaxation<T: Float>(
 ///
 /// Reads the lower triangle and real diagonal; normalization and positivity are unchecked.
 /// Output entries after the first three are untouched.
+///
+/// # Usage
+/// Pass caller-owned slices; see the formula and bounds in `spec/qubit_thermal.yaml`.
+///
+/// # See also
+/// [`qubit_relaxation`]
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for a nonfinite, non-Hermitian or incorrectly
@@ -291,6 +305,12 @@ pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), E
 /// Uses `sigma_z = diag(-1, 1)` and `sigma_y = [[0, -i], [i, 0]]`.
 /// Coordinates outside the unit ball are accepted; output tails are untouched.
 ///
+/// # Usage
+/// Pass caller-owned slices; see the formula and bounds in `spec/qubit_thermal.yaml`.
+///
+/// # See also
+/// [`qubit_relaxation`]
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for nonfinite coordinates or `out.len() < 4`,
 /// checked in argument order.
@@ -307,6 +327,11 @@ pub fn bloch_state<T: Float>(x: T, y: T, z: T, out: &mut [Complex<T>]) -> Result
     check_finite("y", y)?;
     check_finite("z", z)?;
     check_room("out", out.len(), 4)?;
-    write_qubit(out, (T::ONE - z) * T::HALF, Complex::new(x * T::HALF, y * T::HALF), (T::ONE + z) * T::HALF);
+    write_qubit(
+        out,
+        (T::ONE - z) * T::HALF,
+        Complex::new(x * T::HALF, y * T::HALF),
+        (T::ONE + z) * T::HALF,
+    );
     Ok(())
 }
