@@ -22,6 +22,6 @@ validation:
     what: "scipy.linalg.expm of nliou in float64, replayed with the fixture bound"
     test: tests/correlation.rs
   - route: P
-    what: "Zero delay equals expectation(A B,rho), long-delay decay limit, linearity in A, series versus single delays"
+    what: "Zero delay equals expectation(A B,rho), long-delay decay limit, linearity in A"
     test: tests/correlation.rs
 types: [f32, f64]

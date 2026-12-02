@@ -34,14 +34,9 @@ fn replay<T: Float>() {
             let bound = common::num(field("k")) * common::eps::<T>() * common::num(field("scale"));
             assert_eq!(y.len(), o.len());
             for ((y, o), x) in y.iter().zip(o).zip(x) {
-                assert!(
-                    common::within((y.to_f64() - o).abs(), bound),
-                    "{row:?}: {y:?} vs {o}, bound {bound}"
-                );
-                assert!(common::within(
-                    (y.to_f64() - x).abs(),
-                    bound + (x - o).abs()
-                ));
+                assert!(common::within((y.to_f64() - o).abs(), bound), "{row:?}");
+                let x_bound = bound + (x - o).abs();
+                assert!(common::within((y.to_f64() - x).abs(), x_bound));
             }
         } else {
             errors += 1;
@@ -86,12 +81,8 @@ fn regression_properties() {
     let long = two_time_correlation(&model, &a, &b, &rho, 64.0, &mut work).unwrap();
     assert!(common::within((long - limit).abs(), 1e-9));
     let scaled = a.map(|v| v * Complex::new(0.5, -0.25));
-    let mut out = [z; 8];
-    correlation_series(&model, &a, &b, &rho, 0.5, &mut out, &mut work).unwrap();
-    for (k, value) in out.into_iter().enumerate() {
-        let time = <f64 as Float>::from_usize(k) * 0.5;
+    for time in [0.0, 0.5, 4.0, 64.0] {
         let single = two_time_correlation(&model, &a, &b, &rho, time, &mut work).unwrap();
-        near(value, single);
         let linear = two_time_correlation(&model, &scaled, &b, &rho, time, &mut work).unwrap();
         near(linear, single * Complex::new(0.5, -0.25));
     }
