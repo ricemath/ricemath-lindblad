@@ -6,6 +6,10 @@ import pathlib
 import platform
 import runpy
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 F = SimpleNamespace(**runpy.run_path(str(ROOT / "tools/oracle/formulas.py")))
@@ -13,7 +17,7 @@ mp, np = F.mp, F.np
 E, S = "hermitian_eigensystem", "state_fidelity"
 
 
-def mirror(matrix, real):
+def mirror(matrix: np.ndarray, real: type) -> tuple[np.ndarray, np.ndarray]:
     """Accumulate V U independently using typed numpy matrix products."""
     a = np.array(matrix, dtype=np.complex64 if real is np.float32 else np.complex128)
     d = len(a)
@@ -46,7 +50,7 @@ def mirror(matrix, real):
     raise F.NoValueError
 
 
-def cases():
+def cases() -> Iterable[tuple[str, str, np.ndarray, np.ndarray | None, str]]:
     """Eighteen full-rank cases and eight invalid arguments, all dimensions through 16."""
     for d in (1, 2, 3, 4, 8, 16):
         grid = np.arange(d*d).reshape(d, d)
@@ -68,16 +72,18 @@ def cases():
         yield name, "error", np.eye(2), np.eye(2) if name == S else None, bad
 
 
-def main():
+def main() -> None:
     """Write independent O/X references with C8 bounds from the typed method."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        lines = [f"# generator: tools/oracle/gen_fidelity.py 1; python {platform.python_version()};"
-                 f" mpmath {mp.__version__}; numpy {np.__version__}; scipy {F.scipy.__version__}; date {date}",
-                 "# O: mpmath eighe at 60 digits; X: numpy eigh/scipy sqrtm float64; inputs f32-exact.",
-                 "# ints: d;rho len;sigma len;values len;vectors len;work len; args: row-major re;im.",
+        lines = [("# generator: tools/oracle/gen_fidelity.py 1;"
+                 f" python {platform.python_version()};"
+                 f" mpmath {mp.__version__}; numpy {np.__version__};"
+                 f" scipy {F.scipy.__version__}; date {date}"),
+                 "# O: mpmath eighe at 60 digits; X: numpy eigh/scipy sqrtm; inputs f32-exact.",
+                 "# ints: d;rho len;sigma len;values len;vectors len;work len; args: re;im pairs.",
                  "# O: max |y-o| <= k eps scale; scale=max(1, |rho|_F, |sigma|_F).",
                  "# k: power of two >= max(32, 8*typed mirror error/(eps*scale)); X adds |x-o|.",
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
@@ -92,31 +98,40 @@ def main():
             elif bad:
                 (b if bad == "sigma" else a)[0, 1] = 1j
             args = F.flat(mp.matrix((a if b is None else np.concatenate((a, b))).tolist()))
-            prefix = [name, "-", label, ";".join(map(str, sizes)), ";".join(str(float(x)) for x in args),
+            prefix = [name, "-", label, ";".join(map(str, sizes)),
+                      ";".join(str(float(x)) for x in args),
                       f"InvalidInput:{bad}" if bad else "-"]
             values = ["-"]*4
             if not bad:
+                assert np.linalg.eigvalsh(a).min() >= 1/64
+                if b is not None:
+                    assert np.linalg.eigvalsh(b).min() >= 1/64
                 ma = mp.matrix(a.tolist())
-                l, v = mp.eighe(ma)
+                lam, v = mp.eighe(ma)
                 yl, yv = mirror(a, dtype)
                 x = np.linalg.eigh(a)[0]
-                o = [float(z) for z in l]
+                o = [float(z) for z in lam]
                 y = yl
                 if name == S:
-                    r = v*mp.diag([mp.sqrt(max(z, 0)) for z in l])*v.H
-                    o = [float(sum(mp.sqrt(max(z, 0)) for z in mp.eighe(r*mp.matrix(b.tolist())*r, eigvals_only=True))**2)]
+                    r = v*mp.diag([mp.sqrt(max(z, 0)) for z in lam])*v.H
+                    mu = mp.eighe(r*mp.matrix(b.tolist())*r, eigvals_only=True)
+                    o = [float(sum(mp.sqrt(max(z, 0)) for z in mu)**2)]
                     xr = F.scipy.linalg.sqrtm(a)
                     x = [float(np.trace(F.scipy.linalg.sqrtm(xr @ b @ xr)).real**2)]
                     yr = (yv*np.sqrt(np.maximum(yl, 0))) @ yv.conjugate().T
                     mu = mirror(yr @ b.astype(yv.dtype) @ yr, dtype)[0]
                     y = [float(np.sum(np.sqrt(np.maximum(mu, 0)), dtype=dtype)**2)]
-                scale = max(1.0, float(np.linalg.norm(a)), 0 if b is None else float(np.linalg.norm(b)))
+                scale = max(1.0, float(np.linalg.norm(a)),
+                            0 if b is None else float(np.linalg.norm(b)))
                 assert max(abs(ov-xv) for ov, xv in zip(o, x, strict=True)) <= 1e-6*scale
-                units = max(abs(yv-ov) for yv, ov in zip(y, o, strict=True))/(np.finfo(dtype).eps*scale)
+                diff = max(abs(yv-ov) for yv, ov in zip(y, o, strict=True))
+                units = diff/(np.finfo(dtype).eps*scale)
                 k = 2**F.math.ceil(F.math.log2(max(32.0, 8*units)))
-                values = [";".join(map(repr, o)), repr(scale), str(k), ";".join(str(float(z)) for z in x)]
+                values = [";".join(map(repr, o)), repr(scale), str(k),
+                          ";".join(str(float(z)) for z in x)]
             lines.append("\t".join([*prefix, *values]))
-        (ROOT / "tests/data" / f"fidelity{suffix}.tsv").write_text("\n".join(lines)+"\n", encoding="utf-8")
+        path = ROOT / "tests/data" / f"fidelity{suffix}.tsv"
+        path.write_text("\n".join(lines)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
