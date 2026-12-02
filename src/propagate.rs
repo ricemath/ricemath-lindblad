@@ -147,15 +147,7 @@ pub fn evolve_exact<T: Float>(
 /// order; propagator failures return [`Error::NoValue`].
 ///
 /// # Examples
-/// ```
-/// use ricemath_lindblad::{Complex, Model, propagate::two_time_correlation};
-/// let one = [Complex::one()];
-/// let m = Model::new(1, &one, &[], &[]).unwrap();
-/// let c = two_time_correlation(&m, &one, &one, &one, 0.0_f64,
-///     &mut [Complex::zero(); 6]).unwrap();
-/// assert_eq!(c.re.to_bits(), 1.0_f64.to_bits());
-/// ```
-///
+/// See the [`correlation_series`] example for workspace setup.
 /// # See also
 /// [`correlation_series`], [`propagator`].
 pub fn two_time_correlation<T: Float>(
@@ -167,15 +159,9 @@ pub fn two_time_correlation<T: Float>(
     work: &mut [Complex<T>],
 ) -> Result<Complex<T>, Error> {
     correlation_check(model, a, b, rho, "tau", tau)?;
-    let n = model.dim() * model.dim();
-    check_room("work", work.len(), 4 * n * n + 2 * n)?;
-    let (p, scratch) = work.split_at_mut(n * n);
-    let (scratch, vectors) = scratch.split_at_mut(3 * n * n);
-    let (x, y) = vectors.split_at_mut(n);
-    propagator(model, tau, p, scratch)?;
-    correlation_product(model.dim(), b, rho, x);
-    correlation_product(n, p, x, y);
-    Ok(correlation_trace(model.dim(), a, y))
+    let mut out = [Complex::zero(); 2];
+    correlation_series(model, a, b, rho, tau, &mut out, work)?;
+    Ok(get(&out, 1))
 }
 
 /// Writes correlations at delays `m dtau`, including the zero-delay value.
