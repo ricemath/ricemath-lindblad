@@ -50,7 +50,18 @@ fn vectors<T: Float>(d: usize, a: &[Complex<T>], l: &[T], v: &[Complex<T>]) {
     assert!(within(orthogonal.to_f64(), bound));
 }
 fn replay<T: Float>(file: &str) {
-    edge_cases::<T>();
+    let a = vec![Complex::real(T::MAX); 4];
+    let mut w = zeros(16);
+    let mut l = vec![T::ZERO; 2];
+    let mut v = zeros(4);
+    let overflow = [
+        eigen(2, &a, &mut l, &mut v, &mut w).map(|()| T::ZERO),
+        fidelity(2, &a, &a, &mut w),
+        fidelity(1, &a[..1], &a[..1], &mut w),
+    ];
+    for r in overflow {
+        assert!(matches!(r, Err(Error::NoValue { .. })));
+    }
     let t = Table::read_file(file);
     assert_eq!(t.rows.len(), 26);
     for r in &t.rows {
@@ -99,19 +110,4 @@ fn pure_states_and_workspace_tails() {
     eigen(2, &sigma, &mut l, &mut v, &mut w[..5]).unwrap();
     vectors(2, &sigma, &l, &v);
     assert!(close(l[2], 9.0, 0.0) && close(v[4].re, 9.0, 0.0) && close(w[4].re, 7.0, 0.0));
-}
-
-fn edge_cases<T: Float>() {
-    let a = vec![Complex::real(T::MAX); 4];
-    let mut w = zeros(16);
-    let mut l = vec![T::ZERO; 2];
-    let mut v = zeros(4);
-    let overflow = [
-        eigen(2, &a, &mut l, &mut v, &mut w).map(|()| T::ZERO),
-        fidelity(2, &a, &a, &mut w),
-        fidelity(1, &a[..1], &a[..1], &mut w),
-    ];
-    for r in overflow {
-        assert!(matches!(r, Err(Error::NoValue { .. })));
-    }
 }

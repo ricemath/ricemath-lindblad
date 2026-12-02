@@ -403,16 +403,14 @@ pub fn hermitian_eigensystem<T: Float>(
     for (i, v) in values.iter_mut().take(d).enumerate() {
         *v = get(work, i * d + i).re;
     }
-    for i in 0..d {
-        let mut k = i;
-        for j in i + 1..d {
-            if get(values, j) < get(values, k) {
-                k = j;
+    for i in 1..d {
+        let mut j = i;
+        while j > 0 && get(values, j) < get(values, j - 1) {
+            values.swap(j, j - 1);
+            for k in 0..d {
+                vectors.swap(k * d + j, k * d + j - 1);
             }
-        }
-        values.swap(i, k);
-        for j in 0..d {
-            vectors.swap(j * d + i, j * d + k);
+            j -= 1;
         }
     }
     Ok(())
