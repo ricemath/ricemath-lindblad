@@ -15,6 +15,7 @@ func require(t *testing.T, ok bool) {
 		t.Fatal("requirement failed")
 	}
 }
+
 func must(t *testing.T, err error) {
 	t.Helper()
 	if err != nil {
@@ -32,22 +33,11 @@ func sameComplex[T Float](t *testing.T, got, want Complex[T]) {
 func TestComplexArithmetic(t *testing.T) {
 	p, q := NewComplex(1.0, 2.0), NewComplex(3.0, -1.0)
 	for _, c := range []struct{ got, want Complex[float64] }{
-		{p.Add(q), NewComplex(4.0, 1.0)},
-		{p.Sub(q), NewComplex(-2.0, 3.0)},
-		{p.Mul(q), NewComplex(5.0, 5.0)},
-		{p.Neg(), NewComplex(-1.0, -2.0)},
-		{p.Conj(), NewComplex(1.0, -2.0)},
-		{p.Scale(0.5), NewComplex(0.5, 1.0)},
-		{ComplexZero[float64]().Add(ComplexOne[float64]()), ComplexReal(1.0)},
-		{ComplexReal(2.5), NewComplex(2.5, 0.0)},
-		{p.DivReal(2), NewComplex(0.5, 1.0)},
-		{p.MulNegI(), NewComplex(2.0, -1.0)},
-		{NewComplex(5.0, 5.0).Div(NewComplex(2.0, 1.0)), NewComplex(3.0, 1.0)},
-		{NewComplex(5.0, 5.0).Div(NewComplex(1.0, 2.0)), NewComplex(3.0, -1.0)},
+		{p.Add(q), NewComplex(4.0, 1.0)}, {p.Sub(q), NewComplex(-2.0, 3.0)}, {p.Mul(q), NewComplex(5.0, 5.0)}, {p.Neg(), NewComplex(-1.0, -2.0)}, {p.Conj(), NewComplex(1.0, -2.0)}, {p.Scale(0.5), NewComplex(0.5, 1.0)}, {ComplexZero[float64]().Add(ComplexOne[float64]()), ComplexReal(1.0)}, {ComplexReal(2.5), NewComplex(2.5, 0.0)}, {p.DivReal(2), NewComplex(0.5, 1.0)}, {p.MulNegI(), NewComplex(2.0, -1.0)}, {NewComplex(5.0, 5.0).Div(NewComplex(2.0, 1.0)), NewComplex(3.0, 1.0)}, {NewComplex(5.0, 5.0).Div(NewComplex(1.0, 2.0)), NewComplex(3.0, -1.0)},
 	} {
 		sameComplex(t, c.got, c.want)
 	}
-	require(t, !(math.Abs(NewComplex(-3.0, 2.0).MaxPart()-3) > 0))
+	require(t, math.Abs(NewComplex(-3.0, 2.0).MaxPart()-3) <= 0)
 }
 
 func TestComplexDivisionDoesNotOverflow(t *testing.T) {
@@ -60,7 +50,7 @@ func TestComplexDivisionDoesNotOverflow(t *testing.T) {
 
 func TestComplexModulusAndFlags(t *testing.T) {
 	z := NewComplex(float32(3), float32(4))
-	require(t, !(math.Abs(float64(z.Abs())-5) > 0 || math.Abs(float64(z.NormSqr())-25) > 0 || !z.IsFinite() || !isFinite(NewComplex(float32(3e30), float32(4e30)).Abs()) || NewComplex(1.0, math.NaN()).IsFinite()))
+	require(t, math.Abs(float64(z.Abs())-5) <= 0 && math.Abs(float64(z.NormSqr())-25) <= 0 && z.IsFinite() && isFinite(NewComplex(float32(3e30), float32(4e30)).Abs()) && !NewComplex(1.0, math.NaN()).IsFinite())
 	var zero Complex[float64]
 	sameComplex(t, zero, ComplexZero[float64]())
 }
@@ -117,7 +107,9 @@ func replayModels[T Float](t *testing.T, file string) {
 	must(t, err)
 	count, rejected := 0, 0
 	for _, row := range table.Rows {
-		if !strings.Contains("|lindblad_rhs|liouvillian|effective_hamiltonian|evolve_rk4|evolve_adaptive|steady_state|propagator|evolve_exact|jump_probabilities|apply_jump|no_jump_evolve|jump_trajectory|", "|"+row[0]+"|") {
+		switch row[0] {
+		case "lindblad_rhs", "liouvillian", "effective_hamiltonian", "evolve_rk4", "evolve_adaptive", "steady_state", "propagator", "evolve_exact", "jump_probabilities", "apply_jump", "no_jump_evolve", "jump_trajectory":
+		default:
 			continue
 		}
 		ints, e := fixture.Floats(row[3], ";")
@@ -135,14 +127,13 @@ func replayModels[T Float](t *testing.T, file string) {
 		}
 		m, e := NewModel(d, entries[:hn], entries[hn:], rates)
 		name := strings.TrimPrefix(row[5], "InvalidInput:")
-		if name == "d" || name == "h" || name == "jumps" || name == "rates" {
+		switch name {
+		case "d", "h", "jumps", "rates":
 			checkModelError(t, e, name)
 			rejected++
 			continue
 		}
-		if e != nil {
-			t.Fatalf("%s %s: %v", row[0], row[2], e)
-		}
+		must(t, e)
 		require(t, !(m.Dim() != d || m.JumpCount() != rn))
 		count++
 	}
@@ -170,25 +161,7 @@ func TestComplexMatrixAndLimits(t *testing.T) {
 
 func TestComplexFloatHelpers(t *testing.T) {
 	for _, pair := range [][2]float64{
-		{float64(epsilon[float32]()), 0x1p-23},
-		{epsilon[float64](), 0x1p-52},
-		{toF64(fromF64[float32](0.5)), 0.5},
-		{fromUsize[float64](64), 64},
-		{sqrt(4.0), 2},
-		{float64(sqrt(float32(9))), 3},
-		{exp(0.0), 1},
-		{exp_m1(0.0), 0},
-		{sin(0.0), 0},
-		{cos(0.0), 1},
-		{ln(1.0), 0},
-		{log2(8.0), 3},
-		{powf(2.0, 10.0), 1024},
-		{scalePow2(0.75, 4), 12},
-		{fmin(1.0, 2.0), 1},
-		{fmax(1.0, 2.0), 2},
-		{fmin(math.NaN(), 2.0), 2},
-		{fmax(math.NaN(), 2.0), 2},
-		{abs(math.Copysign(0, -1)), 0},
+		{float64(epsilon[float32]()), 0x1p-23}, {epsilon[float64](), 0x1p-52}, {toF64(fromF64[float32](0.5)), 0.5}, {fromUsize[float64](64), 64}, {sqrt(4.0), 2}, {float64(sqrt(float32(9))), 3}, {exp(0.0), 1}, {exp_m1(0.0), 0}, {sin(0.0), 0}, {cos(0.0), 1}, {ln(1.0), 0}, {log2(8.0), 3}, {powf(2.0, 10.0), 1024}, {scalePow2(0.75, 4), 12}, {fmin(1.0, 2.0), 1}, {fmax(1.0, 2.0), 2}, {fmin(math.NaN(), 2.0), 2}, {fmax(math.NaN(), 2.0), 2}, {abs(math.Copysign(0, -1)), 0},
 	} {
 		require(t, math.Float64bits(pair[0]) == math.Float64bits(pair[1]))
 	}

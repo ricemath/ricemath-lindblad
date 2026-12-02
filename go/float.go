@@ -37,12 +37,14 @@ func fmax[T Float](x, y T) T {
 	}
 	return y
 }
-func isNaN[T Float](x T) bool           { return math.IsNaN(float64(x)) }
-func isFinite[T Float](x T) bool        { return !isNaN(x) && !math.IsInf(float64(x), 0) }
-func abs[T Float](x T) T                { return T(math.Abs(float64(x))) }
-func sqrt[T Float](x T) T               { return T(math.Sqrt(float64(x))) }
-func hypot[T Float](x, y T) T           { return T(math.Hypot(float64(x), float64(y))) }
-func exp[T Float](x T) T                { return T(math.Exp(float64(x))) }
+func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
+func isFinite[T Float](x T) bool { return !isNaN(x) && !math.IsInf(float64(x), 0) }
+func abs[T Float](x T) T         { return T(math.Abs(float64(x))) }
+func sqrt[T Float](x T) T        { return T(math.Sqrt(float64(x))) }
+func hypot[T Float](x, y T) T    { return T(math.Hypot(float64(x), float64(y))) }
+func exp[T Float](x T) T         { return T(math.Exp(float64(x))) }
+
+//nolint:revive // Match the required Rust Float method name.
 func exp_m1[T Float](x T) T             { return T(math.Expm1(float64(x))) }
 func sin[T Float](x T) T                { return T(math.Sin(float64(x))) }
 func cos[T Float](x T) T                { return T(math.Cos(float64(x))) }
