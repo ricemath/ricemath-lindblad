@@ -9,17 +9,10 @@ func ComplexExpm[T Float](n int, a []Complex[T], t T, out, work []Complex[T]) er
 	if err := checkRange("n", n, 1, maxSuper); err != nil {
 		return err
 	}
-	if err := checkValues("a", a, n*n); err != nil {
-		return err
-	}
-	if err := checkFinite("t", t); err != nil {
-		return err
-	}
-	if err := checkRoom("out", len(out), n*n); err != nil {
-		return err
-	}
-	if err := checkRoom("work", len(work), 2*n*n); err != nil {
-		return err
+	for _, err := range [...]error{checkValues("a", a, n*n), checkFinite("t", t), checkRoom("out", len(out), n*n), checkRoom("work", len(work), 2*n*n)} {
+		if err != nil {
+			return err
+		}
 	}
 	return expmInto(n, a, t, out, work)
 }
@@ -42,7 +35,9 @@ func expmInto[T Float](n int, a []Complex[T], t T, out, work []Complex[T]) error
 	for i, z := range base {
 		base[i] = NewComplex(scalePow2(z.Re, -s), scalePow2(z.Im, -s))
 	}
-	identity(n, out)
+	for i := range nn {
+		out[i] = ComplexReal(choose(i/n == i%n, T(1), T(0)))
+	}
 	for k := choose(is32[T](), 8, 16); k > 0; k-- {
 		product(n, base, out, prod)
 		for i := range nn {
@@ -88,14 +83,5 @@ func product[T Float](n int, x, y, w []Complex[T]) {
 			}
 			w[i*n+j] = acc
 		}
-	}
-}
-
-func identity[T Float](n int, p []Complex[T]) {
-	for i := range n * n {
-		p[i] = ComplexZero[T]()
-	}
-	for i := range n {
-		p[i*n+i] = ComplexOne[T]()
 	}
 }

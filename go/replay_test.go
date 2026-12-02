@@ -12,16 +12,9 @@ import (
 )
 
 // Numeric fields accept nan, inf, -inf and round-trip decimals; '-' is an empty list.
-func num(s string) float64 {
-	v, ok, err := fixture.Float(s)
-	if err != nil || !ok {
-		panic("bad number: " + s)
-	}
-	return v
-}
-
-func nums(s string) []float64 {
-	v, err := fixture.Floats(s, ";")
+func num(s string) float64    { return must(strconv.ParseFloat(s, 64)) }
+func nums(s string) []float64 { return must(fixture.Floats(s, ";")) }
+func must[T any](v T, err error) T {
 	if err != nil {
 		panic(err)
 	}
@@ -94,7 +87,7 @@ func parts[T Float](i []int, a []T) replayParts[T] {
 	return replayParts[T]{i[0], cm(h), cm(j), r, rest}
 }
 
-func close[T Float](a, b T, k float64) bool {
+func near[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Max(1, math.Abs(float64(b))))
 }
 
@@ -162,17 +155,10 @@ func replay[T Float](t interface{ Errorf(string, ...any) }, function string, f f
 			failures = append(failures, fmt.Sprintf("%s: expected a value, got %v", at, err))
 			continue
 		}
-		y := make([]float64, len(got))
-		for i, v := range got {
-			y[i] = float64(v)
-		}
-		o := nums(col("o"))
+		y, o := widen(got), nums(col("o"))
 		unit := eps[T]() * num(col("scale"))
-		bound := num(col("k")) * unit
-		diff := maxDiff(y, o)
-		if !math.IsNaN(diff / unit) {
-			report.worst = math.Max(report.worst, diff/unit)
-		}
+		bound, diff := num(col("k"))*unit, maxDiff(y, o)
+		report.worst = math.Max(report.worst, choose(math.IsNaN(diff/unit), 0, diff/unit))
 		if !within(diff, bound) {
 			failures = append(failures, fmt.Sprintf("%s: route O: error %e, bound %e (%d values, oracle %d)", at, diff, bound, len(y), len(o)))
 		}
@@ -222,4 +208,12 @@ func TestReplayHelpers(t *testing.T) {
 	replay[float32](r, "missing", expmRow[float32])
 	require(t, len(r.messages) == 1 && strings.Contains(r.messages[0], "no rows"))
 	require(t, !replayError("InvalidInput:a", invalid("t", "finite")) && !replayError("NoValue", invalid("a", "finite")))
+}
+
+func widen[T Float](a []T) []float64 {
+	out := make([]float64, len(a))
+	for i, v := range a {
+		out[i] = float64(v)
+	}
+	return out
 }
