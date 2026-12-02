@@ -16,16 +16,10 @@ fn call<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
         if name == "bloch_state" {
             bloch_state(a[0], a[1], a[2], &mut out)?;
         } else {
-            thermal(
-                a[0],
-                a[1],
-                a[2],
-                a[3],
-                &cm(&a[4..4 + 2 * i[0]]),
-                a[12],
-                &mut out,
-            )?;
+            let rho = cm(&a[4..4 + 2 * i[0]]);
+            thermal(a[0], a[1], a[2], a[3], &rho, a[12], &mut out)?;
         }
+        assert!(out.iter().skip(4).all(|z| close(z.re, T::ZERO, 1.0)));
         Ok(flat(&out[..4]))
     }
 }
