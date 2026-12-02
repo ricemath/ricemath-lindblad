@@ -233,7 +233,9 @@ pub fn hermitian_eigenvalues<T: Float>(
     check_hermitian("a", d, a)?;
     check_room("out", out.len(), d)?;
     check_room("work", work.len(), d * d)?;
-    copy_hermitian(d, a, work);
+    for (i, z) in work.iter_mut().take(d * d).enumerate() {
+        *z = herm_at(a, d, i / d, i % d);
+    }
     jacobi(d, work)?;
     for i in 0..d {
         let v = get(work, i * d + i).re;
@@ -245,14 +247,6 @@ pub fn hermitian_eigenvalues<T: Float>(
         set(out, j, v);
     }
     Ok(())
-}
-
-fn copy_hermitian<T: Float>(d: usize, a: &[Complex<T>], work: &mut [Complex<T>]) {
-    for i in 0..d {
-        for j in 0..d {
-            set(work, i * d + j, herm_at(a, d, i, j));
-        }
-    }
 }
 
 fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
@@ -364,7 +358,9 @@ pub fn von_neumann_entropy<T: Float>(
     check_range("d", d, 1, MAX_DIM)?;
     check_hermitian("rho", d, rho)?;
     check_room("work", work.len(), d * d + d)?;
-    copy_hermitian(d, rho, work);
+    for (i, z) in work.iter_mut().take(d * d).enumerate() {
+        *z = herm_at(rho, d, i / d, i % d);
+    }
     jacobi(d, work)?;
     let mut sum = T::ZERO;
     for i in 0..d {
@@ -373,7 +369,9 @@ pub fn von_neumann_entropy<T: Float>(
             sum = sum - v * v.ln();
         }
     }
-    finite_sum(sum)
+    sum.is_finite().then_some(sum).ok_or(Error::NoValue {
+        reason: "spectral sum overflow",
+    })
 }
 
 /// Computes half the sum of absolute eigenvalues of `rho - sigma`.
@@ -422,15 +420,7 @@ pub fn trace_distance<T: Float>(
     for i in 0..d {
         sum = sum + get(work, i * d + i).re.abs() * T::HALF;
     }
-    finite_sum(sum)
-}
-
-fn finite_sum<T: Float>(sum: T) -> Result<T, Error> {
-    if sum.is_finite() {
-        Ok(sum)
-    } else {
-        Err(Error::NoValue {
-            reason: "spectral sum overflow",
-        })
-    }
+    sum.is_finite().then_some(sum).ok_or(Error::NoValue {
+        reason: "spectral sum overflow",
+    })
 }
