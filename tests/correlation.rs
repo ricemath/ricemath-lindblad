@@ -31,17 +31,7 @@ fn replay<T: Float>() {
                 Ok(out)
             }
         })();
-        if field("error") != "-" {
-            errors += 1;
-            assert!(
-                match field("error").strip_prefix("InvalidInput:") {
-                    Some(want) =>
-                        matches!(result, Err(Error::InvalidInput { name, .. }) if name == want),
-                    None => matches!(result, Err(Error::NoValue { .. })),
-                },
-                "{row:?}: {result:?}"
-            );
-        } else {
+        if field("error") == "-" {
             let y = common::flat(&result.unwrap());
             let o = common::nums(field("o"));
             let x = common::nums(field("x"));
@@ -57,6 +47,16 @@ fn replay<T: Float>() {
                     bound + (x - o).abs()
                 ));
             }
+        } else {
+            errors += 1;
+            assert!(
+                match field("error").strip_prefix("InvalidInput:") {
+                    Some(want) =>
+                        matches!(result, Err(Error::InvalidInput { name, .. }) if name == want),
+                    None => matches!(result, Err(Error::NoValue { .. })),
+                },
+                "{row:?}: {result:?}"
+            );
         }
     }
     assert_eq!((t.rows.len(), errors), (28, 8));
