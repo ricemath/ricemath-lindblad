@@ -229,27 +229,43 @@ pub fn correlation_series<T: Float>(
     Ok(())
 }
 
-fn correlation_check<T: Float>(model: &Model<'_, T>, a: &[Complex<T>], b: &[Complex<T>], rho: &[Complex<T>], name: &'static str, time: T) -> Result<(), Error> {
+fn correlation_check<T: Float>(
+    model: &Model<'_, T>,
+    a: &[Complex<T>],
+    b: &[Complex<T>],
+    rho: &[Complex<T>],
+    name: &'static str,
+    time: T,
+) -> Result<(), Error> {
     let n = model.dim() * model.dim();
     check_values("a", a, n)?;
     check_values("b", b, n)?;
     check_values("rho", rho, n)?;
     crate::error::check_nonneg(name, time)
 }
-fn correlation_product<T: Float>(d: usize, a: &[Complex<T>], b: &[Complex<T>], out: &mut [Complex<T>]) {
+fn correlation_product<T: Float>(
+    d: usize,
+    a: &[Complex<T>],
+    b: &[Complex<T>],
+    out: &mut [Complex<T>],
+) {
     let cols = b.len() / d;
     for r in 0..d {
         for c in 0..cols {
             let mut sum = Complex::zero();
-            for k in 0..d { sum = sum + get(a, r*d+k) * get(b, k*cols+c); }
-            set(out, r*cols+c, sum);
+            for k in 0..d {
+                sum = sum + get(a, r * d + k) * get(b, k * cols + c);
+            }
+            set(out, r * cols + c, sum);
         }
     }
 }
 fn correlation_trace<T: Float>(d: usize, a: &[Complex<T>], x: &[Complex<T>]) -> Complex<T> {
     let mut sum = Complex::zero();
     for i in 0..d {
-        for j in 0..d { sum = sum + get(a, i*d+j) * get(x, j*d+i); }
+        for j in 0..d {
+            sum = sum + get(a, i * d + j) * get(x, j * d + i);
+        }
     }
     sum
 }
