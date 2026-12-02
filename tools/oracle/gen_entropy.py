@@ -104,18 +104,18 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        lines = [f"# generator: tools/oracle/gen_entropy.py 1; python {platform.python_version()};"
+        lines = [(f"# generator: tools/oracle/gen_entropy.py 1; python {platform.python_version()};"
                  f" mpmath {mp.__version__}; numpy {np.__version__};"
-                 f" scipy {F.scipy.__version__}; date {date}",
+                 f" scipy {F.scipy.__version__}; date {date}"),
                  "# O: mpmath eighe, 60 digits; X: numpy eigvalsh float64; inputs f32-exact.",
                  "# ints: d;rho len;sigma len;out len;work len; args: row-major re;im pairs.",
                  "# O: max |y-o| <= k eps scale; scale=max(1, Frobenius norm); eps of file type.",
                  "# k: power of two >= max(32, 8*typed Jacobi mirror error/(eps*scale)).",
                  "# X: |y-x| <= k eps scale + |x-o|. Errors name first invalid argument.",
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
-        for name, label, source_a, source_b, bad in cases():
-            a = source_a.astype(np.complex64).astype(np.complex128)
-            b = source_b.astype(np.complex64).astype(np.complex128) if source_b is not None else None
+        for name, label, sa, sb, bad in cases():
+            a = sa.astype(np.complex64).astype(np.complex128)
+            b = sb.astype(np.complex64).astype(np.complex128) if sb is not None else None
             d = len(a)
             ints = [d, d*d, d*d if b is not None else 0, d, d*d + (0 if name == E else d)]
             if bad in {"d", "out", "work"}:
@@ -135,11 +135,13 @@ def main() -> None:
                 scale = max(1.0, float(F.fro(m)))
                 assert max(abs(ov-xv) for ov, xv in zip(o, x, strict=True)) <= 1e-6*scale
                 y = reduce_values(name, mirror(matrix, dtype))
-                units = max(abs(yv-ov) for yv, ov in zip(y, o, strict=True)) / (np.finfo(dtype).eps*scale)
+                diff = max(abs(yv-ov) for yv, ov in zip(y, o, strict=True))
+                units = diff / (np.finfo(dtype).eps*scale)
                 k = 2**math.ceil(math.log2(max(32.0, 8*units)))
                 values = [";".join(map(repr, o)), repr(scale), str(k), ";".join(map(repr, x))]
             lines.append("\t".join([*prefix, *values]))
-        (ROOT / "tests/data" / f"entropy{suffix}.tsv").write_text("\n".join(lines)+"\n", encoding="utf-8")
+        path = ROOT / "tests/data" / f"entropy{suffix}.tsv"
+        path.write_text("\n".join(lines)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
