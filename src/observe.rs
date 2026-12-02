@@ -405,11 +405,7 @@ pub fn hermitian_eigensystem<T: Float>(
     }
     for i in 0..d {
         let k = (i..d).fold(i, |k, j| {
-            if get(values, j) < get(values, k) {
-                j
-            } else {
-                k
-            }
+            (get(values, j) < get(values, k)).then_some(j).unwrap_or(k)
         });
         values.swap(i, k);
         for j in 0..d {
@@ -463,9 +459,7 @@ pub fn state_fidelity<T: Float>(
             let sum = (0..d).fold(Complex::zero(), |s, k| {
                 s + get(temp, i * d + k) * get(r, k * d + j)
             });
-            if !sum.is_finite() {
-                return Err(NO_SPECTRUM);
-            }
+            let sum = sum.is_finite().then_some(sum).ok_or(NO_SPECTRUM)?;
             let sum = if i == j { Complex::real(sum.re) } else { sum };
             set(a, i * d + j, sum);
             set(a, j * d + i, sum.conj());
