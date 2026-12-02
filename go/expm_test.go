@@ -36,7 +36,7 @@ func nearIdentity(t *testing.T, n int, p []Complex[float64], k float64) {
 	t.Helper()
 	for i := range n {
 		for j := range n {
-			require(t, close(p[i*n+j].Re, choose(i == j, 1.0, 0.0), k) && close(p[i*n+j].Im, 0.0, k))
+			require(t, near(p[i*n+j].Re, choose(i == j, 1.0, 0.0), k) && near(p[i*n+j].Im, 0.0, k))
 		}
 	}
 }
@@ -67,7 +67,7 @@ func TestComplexExpmDiagonalExponentialIsScalarExponentials(t *testing.T) {
 			v := a[i]
 			want = NewComplex(math.Exp(v.Re)*math.Cos(v.Im), math.Exp(v.Re)*math.Sin(v.Im))
 		}
-		require(t, close(z.Re, want.Re, 16) && close(z.Im, want.Im, 16))
+		require(t, near(z.Re, want.Re, 16) && near(z.Im, want.Im, 16))
 	}
 }
 
@@ -84,7 +84,7 @@ func TestComplexExpmDeterminantIsExpTrace(t *testing.T) {
 	a := []Complex[float64]{{.25, -.5}, {.5, .25}, {-.125, .0625}, {-.125, .25}}
 	p := callExpm(t, 2, a, 1.0)
 	det, tr := p[0].Mul(p[3]).Sub(p[1].Mul(p[2])), a[0].Add(a[3])
-	require(t, close(det.Re, math.Exp(tr.Re)*math.Cos(tr.Im), 64) && close(det.Im, math.Exp(tr.Re)*math.Sin(tr.Im), 64))
+	require(t, near(det.Re, math.Exp(tr.Re)*math.Cos(tr.Im), 64) && near(det.Im, math.Exp(tr.Re)*math.Sin(tr.Im), 64))
 }
 
 func TestComplexExpmShortSliceNamesTheArgument(t *testing.T) {
@@ -102,7 +102,7 @@ func TestComplexExpmF32AgreesWithF64(t *testing.T) {
 		}
 		wide, small := callExpm(t, n, a, time), callExpm(t, n, narrow, float32(time))
 		for j, z := range small {
-			require(t, close(z.Re, float32(wide[j].Re), 512) && close(z.Im, float32(wide[j].Im), 512))
+			require(t, near(z.Re, float32(wide[j].Re), 512) && near(z.Im, float32(wide[j].Im), 512))
 		}
 	}
 }
