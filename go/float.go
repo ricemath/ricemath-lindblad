@@ -7,12 +7,7 @@ import "math"
 // Transcendental functions and hypot agree within fixture tolerances, not necessarily bits.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
-func epsilon[T Float]() T {
-	if is32[T]() {
-		return T(0x1p-23)
-	}
-	return T(0x1p-52)
-}
+func epsilon[T Float]() T          { return choose(is32[T](), T(0x1p-23), T(0x1p-52)) }
 func fromF64[T Float](v float64) T { return T(v) }
 func fromU32[T Float](v uint32) T  { return fromF64[T](float64(v)) }
 func fromUsize[T Float](v uint) T {
@@ -22,19 +17,14 @@ func fromUsize[T Float](v uint) T {
 	return fromU32[T](uint32(v))
 }
 func toF64[T Float](x T) float64 { return float64(x) }
-func fmin[T Float](x, y T) T {
-	if x < y {
+func choose[T any](ok bool, x, y T) T {
+	if ok {
 		return x
 	}
 	return y
 }
-
-func fmax[T Float](x, y T) T {
-	if x > y {
-		return x
-	}
-	return y
-}
+func fmin[T Float](x, y T) T     { return choose(x < y, x, y) }
+func fmax[T Float](x, y T) T     { return choose(x > y, x, y) }
 func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
 func isFinite[T Float](x T) bool { return !isNaN(x) && !math.IsInf(float64(x), 0) }
 func abs[T Float](x T) T         { return T(math.Abs(float64(x))) }
@@ -96,10 +86,7 @@ func checkNonneg[T Float](name string, x T) error {
 	if err := checkFinite(name, x); err != nil {
 		return err
 	}
-	if x < 0 {
-		return invalid(name, "must not be negative")
-	}
-	return nil
+	return check(name, "must not be negative", x >= 0)
 }
 
 func checkRoom(name string, n, need int) error { return check(name, "is too short", n >= need) }
