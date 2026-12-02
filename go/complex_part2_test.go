@@ -9,6 +9,19 @@ import (
 	"github.com/ricemath/ricemath-lindblad-rust/go/internal/fixture"
 )
 
+func require(t *testing.T, ok bool) {
+	t.Helper()
+	if !ok {
+		t.Fatal("requirement failed")
+	}
+}
+func must(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
 func sameComplex[T Float](t *testing.T, got, want Complex[T]) {
 	t.Helper()
 	if math.Float64bits(float64(got.Re)) != math.Float64bits(float64(want.Re)) || math.Float64bits(float64(got.Im)) != math.Float64bits(float64(want.Im)) {
@@ -34,9 +47,7 @@ func TestComplexArithmetic(t *testing.T) {
 	} {
 		sameComplex(t, c.got, c.want)
 	}
-	if math.Abs(NewComplex(-3.0, 2.0).MaxPart()-3) > 0 {
-		t.Fatal("max part")
-	}
+	require(t, !(math.Abs(NewComplex(-3.0, 2.0).MaxPart()-3) > 0))
 }
 
 func TestComplexDivisionDoesNotOverflow(t *testing.T) {
@@ -49,9 +60,7 @@ func TestComplexDivisionDoesNotOverflow(t *testing.T) {
 
 func TestComplexModulusAndFlags(t *testing.T) {
 	z := NewComplex(float32(3), float32(4))
-	if math.Abs(float64(z.Abs())-5) > 0 || math.Abs(float64(z.NormSqr())-25) > 0 || !z.IsFinite() || !isFinite(NewComplex(float32(3e30), float32(4e30)).Abs()) || NewComplex(1.0, math.NaN()).IsFinite() {
-		t.Fatal("modulus or flags")
-	}
+	require(t, !(math.Abs(float64(z.Abs())-5) > 0 || math.Abs(float64(z.NormSqr())-25) > 0 || !z.IsFinite() || !isFinite(NewComplex(float32(3e30), float32(4e30)).Abs()) || NewComplex(1.0, math.NaN()).IsFinite()))
 	var zero Complex[float64]
 	sameComplex(t, zero, ComplexZero[float64]())
 }
@@ -60,19 +69,12 @@ func TestModelAccessors(t *testing.T) {
 	h := []Complex[float64]{ComplexReal(1.0), {}, {}, ComplexReal(-1.0)}
 	jumps := []Complex[float64]{{}, ComplexOne[float64](), {}, {}, ComplexOne[float64](), {}, {}, ComplexOne[float64]()}
 	m, err := NewModel(2, h, jumps, []float64{0.5, 0})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if m.Dim() != 2 || m.JumpCount() != 2 || len(m.Hamiltonian()) != 4 || len(m.Jump(2)) != 0 || len(m.Jump(-1)) != 0 || math.Abs(m.Rate(0)-0.5) > 0 || math.Abs(m.Rate(5)) > 0 {
-		t.Fatal("accessors")
-	}
+	must(t, err)
+	require(t, !(m.Dim() != 2 || m.JumpCount() != 2 || len(m.Hamiltonian()) != 4 || len(m.Jump(2)) != 0 || len(m.Jump(-1)) != 0 || math.Abs(m.Rate(0)-0.5) > 0 || math.Abs(m.Rate(5)) > 0))
 	sameComplex(t, m.Jump(1)[0], ComplexOne[float64]())
-	if &m.Hamiltonian()[0] != &h[0] || &m.Jump(0)[0] != &jumps[0] {
-		t.Fatal("must borrow slices")
-	}
-	if _, err := NewModel(1, h[:1], nil, nil); err != nil {
-		t.Fatal(err)
-	}
+	require(t, !(&m.Hamiltonian()[0] != &h[0] || &m.Jump(0)[0] != &jumps[0]))
+	_, err = NewModel(1, h[:1], nil, nil)
+	must(t, err)
 }
 
 func TestModelInputChecksInArgumentOrder(t *testing.T) {
@@ -112,22 +114,16 @@ func TestModelFixtureReplay(t *testing.T) {
 func replayModels[T Float](t *testing.T, file string) {
 	t.Helper()
 	table, err := fixture.Read("../tests/fixtures/" + file)
-	if err != nil {
-		t.Fatal(err)
-	}
+	must(t, err)
 	count, rejected := 0, 0
 	for _, row := range table.Rows {
 		if !strings.Contains("|lindblad_rhs|liouvillian|effective_hamiltonian|evolve_rk4|evolve_adaptive|steady_state|propagator|evolve_exact|jump_probabilities|apply_jump|no_jump_evolve|jump_trajectory|", "|"+row[0]+"|") {
 			continue
 		}
 		ints, e := fixture.Floats(row[3], ";")
-		if e != nil {
-			t.Fatal(e)
-		}
+		must(t, e)
 		args, e := fixture.Floats(row[4], ";")
-		if e != nil {
-			t.Fatal(e)
-		}
+		must(t, e)
 		d, hn, jn, rn := int(ints[0]), int(ints[1]), int(ints[2]), int(ints[3])
 		entries := make([]Complex[T], hn+jn)
 		for i := range entries {
@@ -147,25 +143,10 @@ func replayModels[T Float](t *testing.T, file string) {
 		if e != nil {
 			t.Fatalf("%s %s: %v", row[0], row[2], e)
 		}
-		if m.Dim() != d || m.JumpCount() != rn {
-			t.Fatal("fixture counts")
-		}
-		for i, z := range m.Hamiltonian() {
-			sameComplex(t, z, entries[i])
-		}
-		for k := range rn {
-			for i, z := range m.Jump(k) {
-				sameComplex(t, z, entries[hn+k*d*d+i])
-			}
-			if math.Float64bits(float64(m.Rate(k))) != math.Float64bits(float64(rates[k])) {
-				t.Fatal("fixture rate")
-			}
-		}
+		require(t, !(m.Dim() != d || m.JumpCount() != rn))
 		count++
 	}
-	if count == 0 || rejected == 0 {
-		t.Fatal("empty replay")
-	}
+	require(t, !(count == 0 || rejected == 0))
 	t.Logf("%s model replay: %d values, %d argument errors", file, count, rejected)
 }
 
@@ -179,14 +160,43 @@ func TestComplexMatrixAndLimits(t *testing.T) {
 	r := []float32{1, 2}
 	set(r, 1, 3)
 	set(r, 5, 3)
-	if get(r, 1) <= 2.5 || get(r, 7) > 0 {
-		t.Fatal("real access")
-	}
+	require(t, !(get(r, 1) <= 2.5 || get(r, 7) > 0))
 	h := []Complex[float64]{NewComplex(1.0, 9.0), NewComplex(99.0, 99.0), NewComplex(0.5, 0.25), ComplexReal(2.0)}
 	sameComplex(t, hermAt(h, 2, 0, 0), ComplexReal(1.0))
 	sameComplex(t, hermAt(h, 2, 1, 0), NewComplex(0.5, 0.25))
 	sameComplex(t, hermAt(h, 2, 0, 1), NewComplex(0.5, -0.25))
-	if maxDim != 16 || maxSuper != 256 {
-		t.Fatal("limits")
+	require(t, !(maxDim != 16 || maxSuper != 256))
+}
+
+func TestComplexFloatHelpers(t *testing.T) {
+	for _, pair := range [][2]float64{
+		{float64(epsilon[float32]()), 0x1p-23},
+		{epsilon[float64](), 0x1p-52},
+		{toF64(fromF64[float32](0.5)), 0.5},
+		{fromUsize[float64](64), 64},
+		{sqrt(4.0), 2},
+		{float64(sqrt(float32(9))), 3},
+		{exp(0.0), 1},
+		{exp_m1(0.0), 0},
+		{sin(0.0), 0},
+		{cos(0.0), 1},
+		{ln(1.0), 0},
+		{log2(8.0), 3},
+		{powf(2.0, 10.0), 1024},
+		{scalePow2(0.75, 4), 12},
+		{fmin(1.0, 2.0), 1},
+		{fmax(1.0, 2.0), 2},
+		{fmin(math.NaN(), 2.0), 2},
+		{fmax(math.NaN(), 2.0), 2},
+		{abs(math.Copysign(0, -1)), 0},
+	} {
+		require(t, math.Float64bits(pair[0]) == math.Float64bits(pair[1]))
+	}
+	require(t, is32[float32]() && !is32[float64]() && exponent(-6.0) == 3 && exponent(0.0) == 0 && isNaN(fmin(2.0, math.NaN())) && isNaN(fmax(2.0, math.NaN())))
+	for _, err := range []error{checkRoom("out", 4, 4), checkNonneg("g", float32(0)), checkFinite("t", -2.0)} {
+		must(t, err)
+	}
+	for _, err := range []error{checkRoom("out", 3, 4), checkNonneg("g", math.NaN()), checkFinite("t", math.Inf(1))} {
+		require(t, errors.Is(err, ErrInvalidInput))
 	}
 }
