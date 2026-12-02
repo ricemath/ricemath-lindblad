@@ -62,7 +62,7 @@ fn replay<T: Float>() {
                 let trace: f64 = (0..d).map(|i| a[2 * (i * d + i)]).sum();
                 assert!(common::within(
                     (y.iter().sum::<f64>() - trace).abs(),
-                    bound * d as f64
+                    bound * f64::from_usize(d)
                 ));
             }
         }
@@ -124,7 +124,7 @@ fn precision_and_hermitian_view() {
     ];
     let b: Vec<_> = a
         .iter()
-        .map(|z| Complex::new(z.re as f32, z.im as f32))
+        .map(|z| Complex::new(f32::from_f64(z.re), f32::from_f64(z.im)))
         .collect();
     let mut x = [0.0; 3];
     let mut y = [0.0_f32; 2];
@@ -132,7 +132,7 @@ fn precision_and_hermitian_view() {
     hermitian_eigenvalues(2, &a, &mut x, &mut w).unwrap();
     hermitian_eigenvalues(2, &b, &mut y, &mut [Complex::zero(); 4]).unwrap();
     for i in 0..2 {
-        assert!(common::close(y[i], x[i] as f32, 32.0));
+        assert!(common::close(y[i], f32::from_f64(x[i]), 32.0));
     }
     let mut perturbed = a;
     perturbed[1].re += f64::EPSILON;
