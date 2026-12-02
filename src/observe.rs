@@ -227,7 +227,7 @@ pub fn hermitian_eigenvalues<T: Float>(
     for (i, z) in work.iter_mut().take(d * d).enumerate() {
         *z = herm_at(a, d, i / d, i % d);
     }
-    jacobi(d, work)?;
+    jacobi(d, work, None)?;
     for (i, v) in out.iter_mut().take(d).enumerate() {
         *v = get(work, i * d + i).re;
     }
@@ -235,7 +235,12 @@ pub fn hermitian_eigenvalues<T: Float>(
     values.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap_or(core::cmp::Ordering::Equal));
     Ok(())
 }
-fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
+fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>], mut vectors: Option<&mut [Complex<T>]>) -> Result<(), Error> {
+    if let Some(v) = vectors.as_deref_mut() {
+        for (i, z) in v.iter_mut().take(d * d).enumerate() {
+            *z = if i / d == i % d { Complex::one() } else { Complex::zero() };
+        }
+    }
     let scale = a
         .iter()
         .take(d * d)
@@ -279,6 +284,15 @@ fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
                 let c = T::ONE / T::ONE.hypot(t);
                 let s = t * c;
                 // U = [[c, s phase], [-s conj(phase), c]]; replace A with U^* A U.
+                if let Some(v) = vectors.as_deref_mut() {
+                    for k in 0..d {
+                        let x = get(v, k * d + p);
+                        let y = get(v, k * d + q);
+                        // V U: column p = c Vp - s conj(phase) Vq, column q = s phase Vp + c Vq.
+                        set(v, k * d + p, x.scale(c) - (y * phase.conj()).scale(s));
+                        set(v, k * d + q, (x * phase).scale(s) + y.scale(c));
+                    }
+                }
                 for k in (0..d).filter(|k| *k != p && *k != q) {
                     let x = get(a, k * d + p);
                     let y = get(a, k * d + q);
@@ -347,11 +361,102 @@ pub fn trace_distance<T: Float>(
             return Err(NO_SPECTRUM);
         }
     }
-    jacobi(d, work)?;
+    jacobi(d, work, None)?;
     let sum = work
         .iter()
         .take(d * d)
         .step_by(d + 1)
         .fold(T::ZERO, |s, v| s + v.re.abs() * T::HALF);
     sum.is_finite().then_some(sum).ok_or(NO_SPECTRUM)
+}
+
+/// # Usage
+/// Ascending Hermitian eigenvalues and orthonormal eigenvectors in columns of a row-major matrix.
+/// `a` has exactly `d*d` finite C7 Hermitian entries, `values` needs `d` entries, and
+/// `vectors` and `work` each need `d*d`. Tails are untouched; the C7 lower triangle is used.
+/// # Errors
+/// Checks `d`, `a`, `values`, `vectors`, then `work`. Spectral overflow or nonconvergence gives `NoValue`.
+/// # Examples
+/// The eigensystem of `[2]` is the eigenvalue `[2]` and vector `[1]`.
+/// # See also
+/// [`hermitian_eigenvalues`], [`state_fidelity`].
+pub fn hermitian_eigensystem<T: Float>(
+    d: usize, a: &[Complex<T>], values: &mut [T], vectors: &mut [Complex<T>], work: &mut [Complex<T>],
+) -> Result<(), Error> {
+    check_range("d", d, 1, MAX_DIM)?;
+    check_hermitian("a", d, a)?;
+    check_room("values", values.len(), d)?;
+    check_room("vectors", vectors.len(), d * d)?;
+    check_room("work", work.len(), d * d)?;
+    for (i, z) in work.iter_mut().take(d * d).enumerate() {
+        *z = herm_at(a, d, i / d, i % d);
+    }
+    jacobi(d, work, Some(vectors))?;
+    for (i, v) in values.iter_mut().take(d).enumerate() {
+        *v = get(work, i * d + i).re;
+    }
+    for i in 0..d {
+        let mut k = i;
+        for j in i + 1..d {
+            if get(values, j) < get(values, k) { k = j; }
+        }
+        values.swap(i, k);
+        for j in 0..d { vectors.swap(j * d + i, j * d + k); }
+    }
+    Ok(())
+}
+/// # Usage
+/// Squared Uhlmann fidelity `(Tr sqrt(sqrt(rho) sigma sqrt(rho)))^2`.
+/// Inputs have exactly `d*d` finite C7 Hermitian entries; `work` needs `4*d*d` entries.
+/// Positivity and normalization are unchecked. Negative eigenvalues are clamped to zero
+/// before square roots. The C7 lower triangles and real diagonals are used; tails are untouched.
+/// # Errors
+/// Checks `d`, `rho`, `sigma`, then `work`. Non-finite results or Jacobi failure give `NoValue`.
+/// # Examples
+/// Two identical normalized states have fidelity one.
+/// # See also
+/// [`hermitian_eigensystem`], [`trace_distance`].
+pub fn state_fidelity<T: Float>(
+    d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    check_range("d", d, 1, MAX_DIM)?;
+    check_hermitian("rho", d, rho)?;
+    check_hermitian("sigma", d, sigma)?;
+    let n = d * d;
+    check_room("work", work.len(), 4 * n)?;
+    let (v, rest) = work.split_at_mut(n);
+    let (r, rest) = rest.split_at_mut(n);
+    let (temp, a) = rest.split_at_mut(n);
+    let mut values = [T::ZERO; MAX_DIM];
+    hermitian_eigensystem(d, rho, &mut values, v, a)?;
+    for i in 0..d {
+        for j in 0..d {
+            let mut sum = Complex::zero();
+            for k in 0..d {
+                sum = sum + (get(v, i*d+k)*get(v, j*d+k).conj()).scale(get(&values, k).max(T::ZERO).sqrt());
+            }
+            set(r, i*d+j, sum);
+        }
+    }
+    for i in 0..d {
+        for j in 0..d {
+            let mut sum = Complex::zero();
+            for k in 0..d { sum = sum + get(r, i*d+k)*herm_at(sigma, d, k, j); }
+            set(temp, i*d+j, sum);
+        }
+    }
+    for i in 0..d {
+        for j in 0..=i {
+            let mut sum = Complex::zero();
+            for k in 0..d { sum = sum + get(temp, i*d+k)*get(r, k*d+j); }
+            if !sum.is_finite() { return Err(NO_SPECTRUM); }
+            let sum = if i == j { Complex::real(sum.re) } else { sum };
+            set(a, i*d+j, sum);
+            set(a, j*d+i, sum.conj());
+        }
+    }
+    jacobi(d, a, None)?;
+    let sum = (0..d).fold(T::ZERO, |s, i| s + get(a, i*d+i).re.max(T::ZERO).sqrt());
+    let f = sum * sum;
+    if f.is_finite() { Ok(f) } else { Err(NO_SPECTRUM) }
 }
