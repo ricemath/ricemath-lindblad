@@ -1,36 +1,6 @@
-//! Expectation values and checks of a density matrix: `Tr(A rho)`, the trace, the purity and
-//! the Hermiticity defect (for the output of an integrator).
-//!
-//! Status: implemented.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn expectation<T: Float>(d: usize, op: &[Complex<T>], rho: &[Complex<T>]) -> Result<Complex<T>, Error>
-//! pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Error>
-//! pub fn hermiticity_defect<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error>
-//! pub fn purity_of<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error>
-//! ```
-//!
-//! Convention: row-major `d x d` matrices, any complex entries (no Hermitian check: these
-//! functions measure states that an integrator made). `expectation = Tr(op rho)`;
-//! `trace_of = Tr a`; `hermiticity_defect = max_ij |a_ij - conj(a_ji)|`; `purity_of =
-//! re Tr(rho rho)`.
-//!
-//! Inputs, checked first in the order of the arguments (helpers of `crate::error`): `d` in
-//! `1..=MAX_DIM` (`check_range`, `"d"`); `op`, `rho`, `a` with `d * d` finite entries
-//! (`check_values`, the argument name).
-//!
-//! Method (the tolerance factors of the fixture rows were measured for it,
-//! `tools/oracle/mirror.py`; use `crate::matrix::get`, not indexing):
-//!
-//! ```text
-//! expectation:        sum over i ascending, then j ascending, of op_ij rho_ji
-//! trace_of:           sum over i ascending of a_ii
-//! hermiticity_defect: max over i, j of (a_ij - conj(a_ji)).abs()   (abs by hypot)
-//! purity_of:          re of the sum over i, then j, of rho_ij rho_ji
-//! ```
+//! Expectation values, density-matrix checks, Hermitian eigenvalues and spectral state measures.
+//! Matrices are row-major; spectral functions use the C7 lower triangle and real diagonal.
+//! Cyclic Jacobi rotations stop at relative off-diagonal norm `eps`, within 64 sweeps.
 
 use crate::complex::Complex;
 use crate::error::{Error, check_hermitian, check_range, check_room, check_values};
@@ -243,10 +213,7 @@ fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
     let scale = a
         .iter()
         .take(d * d)
-        .fold(T::ZERO, |m, z| m.max(z.max_part()));
-    if scale <= T::ZERO {
-        return Ok(());
-    }
+        .fold(T::MIN_POSITIVE, |m, z| m.max(z.max_part()));
     let norm = a.iter_mut().take(d * d).fold(T::ZERO, |n, z| {
         *z = z.div_real(scale);
         n.hypot(z.abs())
@@ -279,8 +246,7 @@ fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
                     continue;
                 }
                 let phase = apq.div_real(b);
-                let app = get(a, p * d + p).re;
-                let aqq = get(a, q * d + q).re;
+                let (app, aqq) = (get(a, p * d + p).re, get(a, q * d + q).re);
                 let delta = (aqq - app) * T::HALF;
                 // Equivalent to sign(z)/(|z|+hypot(1,z)); avoids forming a large z.
                 let t = b / (delta.abs() + delta.hypot(b));
@@ -288,17 +254,15 @@ fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
                 let c = T::ONE / T::ONE.hypot(t);
                 let s = t * c;
                 // U = [[c, s phase], [-s conj(phase), c]]; replace A with U^* A U.
-                for k in 0..d {
-                    if k != p && k != q {
-                        let x = get(a, k * d + p);
-                        let y = get(a, k * d + q);
-                        for (j, v) in [
-                            (p, x.scale(c) - (y * phase.conj()).scale(s)),
-                            (q, (x * phase).scale(s) + y.scale(c)),
-                        ] {
-                            set(a, k * d + j, v);
-                            set(a, j * d + k, v.conj());
-                        }
+                for k in (0..d).filter(|k| *k != p && *k != q) {
+                    let x = get(a, k * d + p);
+                    let y = get(a, k * d + q);
+                    for (j, v) in [
+                        (p, x.scale(c) - (y * phase.conj()).scale(s)),
+                        (q, (x * phase).scale(s) + y.scale(c)),
+                    ] {
+                        set(a, k * d + j, v);
+                        set(a, j * d + k, v.conj());
                     }
                 }
                 set(a, p * d + p, Complex::real(app - t * b));
