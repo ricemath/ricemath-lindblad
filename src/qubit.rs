@@ -201,32 +201,17 @@ pub fn driven_qubit_steady_state<T: Float>(
     Ok(())
 }
 
-/// Relaxes a qubit toward a thermal population with mean occupation `nbar`.
-///
-/// Uses the free-qubit Hamiltonian and phase convention of [`qubit_relaxation`],
-/// with downward rate `gamma1 * (nbar + 1)` and upward rate `gamma1 * nbar`.
-/// The real trace is preserved without requiring normalization or positivity.
-///
+/// Thermal relaxation with downward/upward rates `gamma1*(nbar+1)` and `gamma1*nbar`.
 /// # Usage
-/// Pass caller-owned slices; see the formula and bounds in `spec/qubit_thermal.yaml`.
-///
-/// # See also
-/// [`qubit_relaxation`]
-///
+/// Pass a Hermitian 2 by 2 state; its real trace is preserved. Output tails are untouched.
+/// Uses the Hamiltonian, phase and dephasing conventions of [`qubit_relaxation`].
 /// # Errors
-/// Returns [`Error::InvalidInput`] for negative or nonfinite rates, occupation or
-/// time, nonfinite `omega`, a non-Hermitian 2 by 2 `rho0`, or `out.len() < 4`.
-/// Checks follow argument order. Returns [`Error::NoValue`] if the combined rate
-/// or result is nonfinite. Output tails are untouched.
-///
+/// Checks nonnegative finite rates, occupation and time, finite omega, Hermitian rho0
+/// and output room in argument order. Nonfinite combined rate or result gives NoValue.
 /// # Examples
-/// ```
-/// use ricemath_lindblad::{Complex, qubit::qubit_thermal_relaxation};
-/// let rho = [Complex::real(1.0), Complex::zero(), Complex::zero(), Complex::zero()];
-/// let mut out = [Complex::zero(); 4];
-/// qubit_thermal_relaxation(1.0, 0.5, 0.0, 0.0, &rho, 40.0, &mut out)?;
-/// # Ok::<(), ricemath_lindblad::Error>(())
-/// ```
+/// `qubit_thermal_relaxation(1.0, 0.5, 0.0, 0.0, &rho, 40.0, &mut out)?;`
+/// # See also
+/// [`qubit_relaxation`], [`bloch_vector`]
 pub fn qubit_thermal_relaxation<T: Float>(
     gamma1: T,
     nbar: T,
@@ -268,28 +253,16 @@ pub fn qubit_thermal_relaxation<T: Float>(
 }
 
 /// Writes `(2 Re rho10, 2 Im rho10, rho11 - rho00)` in the qubit basis.
-///
-/// Reads the lower triangle and real diagonal; normalization and positivity are unchecked.
-/// Output entries after the first three are untouched.
-///
 /// # Usage
-/// Pass caller-owned slices; see the formula and bounds in `spec/qubit_thermal.yaml`.
-///
-/// # See also
-/// [`qubit_relaxation`]
-///
+/// Reads the lower triangle and real diagonal. Output tails are untouched.
+/// Normalization and positivity are unchecked.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for a nonfinite, non-Hermitian or incorrectly
-/// sized `rho`, or `out.len() < 3`, in argument order.
-///
+/// Returns InvalidInput for nonfinite, non-Hermitian or incorrectly sized rho,
+/// or fewer than three output entries, checked in argument order.
 /// # Examples
-/// ```
-/// use ricemath_lindblad::{Complex, qubit::bloch_vector};
-/// let rho = [Complex::real(1.0), Complex::zero(), Complex::zero(), Complex::zero()];
-/// let mut out = [0.0; 3];
-/// bloch_vector(&rho, &mut out)?;
-/// # Ok::<(), ricemath_lindblad::Error>(())
-/// ```
+/// `bloch_vector(&rho, &mut xyz)?;`
+/// # See also
+/// [`bloch_state`]
 pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), Error> {
     check_hermitian("rho", 2, rho)?;
     check_room("out", out.len(), 3)?;
@@ -301,27 +274,16 @@ pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), E
 }
 
 /// Writes the trace-one qubit matrix with Bloch coordinates `(x, y, z)`.
-///
-/// Uses `sigma_z = diag(-1, 1)` and `sigma_y = [[0, -i], [i, 0]]`.
-/// Coordinates outside the unit ball are accepted; output tails are untouched.
-///
 /// # Usage
-/// Pass caller-owned slices; see the formula and bounds in `spec/qubit_thermal.yaml`.
-///
-/// # See also
-/// [`qubit_relaxation`]
-///
+/// Uses `sigma_z=diag(-1,1)` and `sigma_y=[[0,-i],[i,0]]`; output tails are untouched.
+/// Coordinates outside the unit ball are accepted.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for nonfinite coordinates or `out.len() < 4`,
+/// Returns InvalidInput for nonfinite coordinates or fewer than four output entries,
 /// checked in argument order.
-///
 /// # Examples
-/// ```
-/// use ricemath_lindblad::{Complex, qubit::bloch_state};
-/// let mut rho = [Complex::zero(); 4];
-/// bloch_state(0.0, 0.0, -1.0, &mut rho)?;
-/// # Ok::<(), ricemath_lindblad::Error>(())
-/// ```
+/// `bloch_state(0.0, 0.0, -1.0, &mut rho)?;`
+/// # See also
+/// [`bloch_vector`]
 pub fn bloch_state<T: Float>(x: T, y: T, z: T, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_finite("x", x)?;
     check_finite("y", y)?;
