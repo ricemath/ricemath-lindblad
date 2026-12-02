@@ -275,3 +275,135 @@ pub fn coherent_ket<T: Float>(
     }
     Ok(())
 }
+
+/// Writes `J_z[k,k] = k - (d-1)/2` in ascending magnetic order.
+/// # Usage
+/// Provide a row-major matrix of at least `d*d` entries, `1 <= d <= MAX_DIM`.
+/// The spin is `j = (d-1)/2`; `d = 1` gives zero.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `d`, then insufficient `out`.
+/// # Examples
+/// ```
+/// use ricemath_lindblad::{operators::spin_z, Complex};
+/// let mut z = [Complex::<f64>::zero(); 4];
+/// spin_z(2, &mut z).unwrap();
+/// assert_eq!(z[0].re.to_bits(), (-0.5_f64).to_bits());
+/// ```
+/// # See also
+/// [`spin_raise`], [`spin_lower`], [`spin_x`], [`spin_y`].
+pub fn spin_z<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
+    spin_clear(d, out)?;
+    let j = T::from_usize(d - 1) * T::HALF;
+    for k in 0..d {
+        set(out, k * d + k, Complex::real(T::from_usize(k) - j));
+    }
+    Ok(())
+}
+
+/// Writes `J_+[k+1,k] = sqrt((k+1)(d-1-k))`.
+/// # Usage
+/// Use ascending magnetic order for spin `j = (d-1)/2`, `1 <= d <= MAX_DIM`.
+/// Supply at least `d*d` row-major entries; `d = 1` gives zero.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `d`, then insufficient `out`.
+/// # Examples
+/// ```
+/// use ricemath_lindblad::{operators::spin_raise, Complex};
+/// let mut p = [Complex::<f64>::zero(); 4];
+/// spin_raise(2, &mut p).unwrap();
+/// assert_eq!(p[2].re.to_bits(), 1.0_f64.to_bits());
+/// ```
+/// # See also
+/// [`spin_lower`], [`spin_z`].
+pub fn spin_raise<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
+    spin_clear(d, out)?;
+    for k in 0..d - 1 {
+        set(out, (k + 1) * d + k, Complex::real(spin_step(d, k)));
+    }
+    Ok(())
+}
+
+/// Writes `J_-`, the transpose of `J_+` in ascending magnetic order.
+/// # Usage
+/// Supply at least `d*d` row-major entries, `1 <= d <= MAX_DIM`.
+/// At `d = 2` this is `sigma_- = |g><e|`; `d = 1` gives zero.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `d`, then insufficient `out`.
+/// # Examples
+/// ```
+/// use ricemath_lindblad::{operators::spin_lower, Complex};
+/// let mut m = [Complex::<f64>::zero(); 4];
+/// spin_lower(2, &mut m).unwrap();
+/// assert_eq!(m[1].re.to_bits(), 1.0_f64.to_bits());
+/// ```
+/// # See also
+/// [`spin_raise`], [`spin_z`].
+pub fn spin_lower<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
+    spin_clear(d, out)?;
+    for k in 0..d - 1 {
+        set(out, k * d + k + 1, Complex::real(spin_step(d, k)));
+    }
+    Ok(())
+}
+
+/// Writes `J_x = (J_+ + J_-)/2`.
+/// # Usage
+/// Supply at least `d*d` row-major entries in ascending magnetic order.
+/// Choose `1 <= d <= MAX_DIM`; `d = 1` gives zero.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `d`, then insufficient `out`.
+/// # Examples
+/// ```
+/// use ricemath_lindblad::{operators::spin_x, Complex};
+/// let mut x = [Complex::<f64>::zero(); 4];
+/// spin_x(2, &mut x).unwrap();
+/// assert_eq!(x[1].re.to_bits(), 0.5_f64.to_bits());
+/// ```
+/// # See also
+/// [`spin_y`], [`spin_z`], [`spin_raise`].
+pub fn spin_x<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
+    spin_clear(d, out)?;
+    for k in 0..d - 1 {
+        let v = Complex::real(spin_step::<T>(d, k) * T::HALF);
+        set(out, k * d + k + 1, v);
+        set(out, (k + 1) * d + k, v);
+    }
+    Ok(())
+}
+
+/// Writes `J_y = (J_+ - J_-)/(2i)`, with upper entry `+i/2` at `d = 2`.
+/// # Usage
+/// Supply at least `d*d` row-major entries in ascending magnetic order.
+/// Choose `1 <= d <= MAX_DIM`; `d = 1` gives zero.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `d`, then insufficient `out`.
+/// # Examples
+/// ```
+/// use ricemath_lindblad::{operators::spin_y, Complex};
+/// let mut y = [Complex::<f64>::zero(); 4];
+/// spin_y(2, &mut y).unwrap();
+/// assert_eq!(y[1].im.to_bits(), 0.5_f64.to_bits());
+/// ```
+/// # See also
+/// [`spin_x`], [`spin_z`], [`spin_lower`].
+pub fn spin_y<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
+    spin_clear(d, out)?;
+    for k in 0..d - 1 {
+        let v = spin_step::<T>(d, k) * T::HALF;
+        set(out, k * d + k + 1, Complex::new(T::ZERO, v));
+        set(out, (k + 1) * d + k, Complex::new(T::ZERO, -v));
+    }
+    Ok(())
+}
+
+fn spin_clear<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
+    check_range("d", d, 1, MAX_DIM)?;
+    check_room("out", out.len(), d * d)?;
+    out.iter_mut()
+        .take(d * d)
+        .for_each(|z| *z = Complex::zero());
+    Ok(())
+}
+fn spin_step<T: Float>(d: usize, k: usize) -> T {
+    T::from_usize((k + 1) * (d - 1 - k)).sqrt()
+}
