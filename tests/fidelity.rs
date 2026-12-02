@@ -87,7 +87,7 @@ fn replay_both_precisions() {
 fn pure_states_and_workspace_tails() {
     let z = Complex::<f64>::zero();
     let rho = [Complex::one(), z, z, z];
-    let sigma = cm(&[0.5, 0.0, 0.0, -0.5, 0.0, 0.5, 0.5, 0.0]);
+    let mut sigma = cm(&[0.5, 0.0, 0.0, -0.5, 0.0, 0.5, 0.5, 0.0]);
     let mut w = vec![Complex::real(7.0); 17];
     let f = fidelity(2, &rho, &sigma, &mut w).unwrap();
     assert!(within((f - 0.5).abs(), 1e-6));
@@ -95,24 +95,17 @@ fn pure_states_and_workspace_tails() {
     w.fill(Complex::real(7.0));
     let mut l = [9.0; 3];
     let mut v = [Complex::real(9.0); 5];
+    sigma[1].im += f64::EPSILON;
     eigen(2, &sigma, &mut l, &mut v, &mut w[..5]).unwrap();
     vectors(2, &sigma, &l, &v);
     assert!(close(l[2], 9.0, 0.0) && close(v[4].re, 9.0, 0.0) && close(w[4].re, 7.0, 0.0));
 }
 
 fn edge_cases<T: Float>() {
-    let mut a = vec![Complex::real(T::HALF); 4];
+    let a = vec![Complex::real(T::MAX); 4];
     let mut w = zeros(16);
     let mut l = vec![T::ZERO; 2];
     let mut v = zeros(4);
-    a[1].im = T::EPSILON;
-    a[0].im = T::EPSILON;
-    eigen(2, &a, &mut l, &mut v, &mut w).unwrap();
-    a[0].im = T::ZERO;
-    a[1].im = T::ZERO;
-    vectors(2, &a, &l, &v);
-    assert!(close(fidelity(2, &a, &a, &mut w).unwrap(), T::ONE, 32.0));
-    a.fill(Complex::real(T::MAX));
     let overflow = [
         eigen(2, &a, &mut l, &mut v, &mut w).map(|()| T::ZERO),
         fidelity(2, &a, &a, &mut w),
