@@ -129,7 +129,11 @@ fn edge_cases<T: Float>() {
         fidelity(2, &a, &a, &mut w),
         fidelity(1, &a[..1], &a[..1], &mut w),
     ];
-    assert!(overflow.iter().all(|r| matches!(r, Err(Error::NoValue { .. }))));
+    assert!(
+        overflow
+            .iter()
+            .all(|r| matches!(r, Err(Error::NoValue { .. })))
+    );
     a[0] = Complex::real(T::NAN);
     assert!(matches!(
         eigen(2, &a, &mut l, &mut v, &mut w),
