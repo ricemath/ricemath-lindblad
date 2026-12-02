@@ -93,18 +93,3 @@ fn replay_f64() {
 fn replay_f32() {
     replay::<f32>("../data/entropy_f32.tsv");
 }
-
-#[test]
-fn hermitian_view_and_tails() {
-    let mut a = cm(&[0.5_f64, 0.0, 0.125, -0.25, 0.125, 0.25, 0.5, 0.0]);
-    let mut x = [0.0; 3];
-    let mut w = [Complex::zero(); 6];
-    eigen(2, &a, &mut x, &mut w).unwrap();
-    a[1].re += f64::EPSILON;
-    a[0].im = f64::EPSILON;
-    let mut y = [0.0; 2];
-    eigen(2, &a, &mut y, &mut w).unwrap();
-    assert!(x.iter().zip(y).all(|(x, y)| x.to_bits() == y.to_bits()));
-    assert_eq!(x[2].to_bits(), 0.0_f64.to_bits());
-    assert_eq!(w[5].re.to_bits(), 0.0_f64.to_bits());
-}

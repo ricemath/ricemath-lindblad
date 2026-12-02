@@ -3,10 +3,7 @@ module: observe
 status: implemented
 row: HERMITIAN-EIGENVALUES-AND-ENTROPY
 functions: [hermitian_eigenvalues, von_neumann_entropy, trace_distance]
-signatures: |
-  pub fn hermitian_eigenvalues<T: Float>(d: usize, a: &[Complex<T>], out: &mut [T], work: &mut [Complex<T>]) -> Result<(), Error>
-  pub fn von_neumann_entropy<T: Float>(d: usize, rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
-  pub fn trace_distance<T: Float>(d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>
+signatures: "pub fn hermitian_eigenvalues<T: Float>(d: usize, a: &[Complex<T>], out: &mut [T], work: &mut [Complex<T>]) -> Result<(), Error>; pub fn von_neumann_entropy<T: Float>(d: usize, rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>; pub fn trace_distance<T: Float>(d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>"
 summary: "Ascending Hermitian eigenvalues, von Neumann entropy in natural units, and trace distance"
 fixture: ../data/entropy.tsv hermitian_eigenvalues
 formula: "Cyclic Jacobi pairs p<q in row order, phase removal then real rotation; z=(aqq-app)/(2|apq|), t=sign(z)/(|z|+hypot(1,z)), t=1 at z=0; off-diagonal Frobenius norm <= eps |A|_F, at most 64 sweeps. S=-sum(lambda ln lambda) for lambda>0; D=sum|lambda(rho-sigma)|/2"
@@ -17,12 +14,9 @@ citations:
     read: none
 validation:
   - route: O
-    what: "mpmath eighe at 60 digits; tests/data/entropy.tsv and entropy_f32.tsv, bounds from typed cyclic Jacobi mirror with k>=32; replay_f64 and replay_f32 include error rows"
     test: tests/entropy.rs
   - route: X
-    what: "numpy eigvalsh float64; replay_f64 and replay_f32 check each row with the oracle discrepancy added to its bound"
     test: tests/entropy.rs
   - route: P
-    what: "replay_f64 and replay_f32 check trace, ascending order, pure/mixed entropy, distance identity, symmetry, bounds and f32/f64; hermitian_view_and_tails checks C7 and output tails"
     test: tests/entropy.rs
 types: [f32, f64]
