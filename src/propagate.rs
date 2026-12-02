@@ -225,22 +225,14 @@ fn correlation_product<T: Float>(
     out: &mut [Complex<T>],
 ) {
     let cols = b.len() / d;
-    for r in 0..d {
-        for c in 0..cols {
-            let mut sum = Complex::zero();
-            for k in 0..d {
-                sum = sum + get(a, r * d + k) * get(b, k * cols + c);
-            }
-            set(out, r * cols + c, sum);
-        }
+    for (r, value) in out.iter_mut().take(d * cols).enumerate() {
+        *value = (0..d).fold(Complex::zero(), |sum, k| {
+            sum + get(a, r / cols * d + k) * get(b, k * cols + r % cols)
+        });
     }
 }
 fn correlation_trace<T: Float>(d: usize, a: &[Complex<T>], x: &[Complex<T>]) -> Complex<T> {
-    let mut sum = Complex::zero();
-    for i in 0..d {
-        for j in 0..d {
-            sum = sum + get(a, i * d + j) * get(x, j * d + i);
-        }
-    }
-    sum
+    (0..d * d).fold(Complex::zero(), |sum, k| {
+        sum + get(a, k) * get(x, k % d * d + k / d)
+    })
 }
