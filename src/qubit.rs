@@ -200,3 +200,93 @@ pub fn driven_qubit_steady_state<T: Float>(
     );
     Ok(())
 }
+
+/// Thermal relaxation with downward/upward rates `gamma1*(nbar+1)` and `gamma1*nbar`.
+/// # Usage
+/// Pass a Hermitian 2 by 2 state; its real trace is preserved. Output tails are untouched.
+/// # Errors
+/// Checks arguments in order as in `qubit_relaxation`, plus nonnegative finite nbar.
+/// Nonfinite combined rate or result gives `NoValue`.
+/// # Examples
+/// `qubit_thermal_relaxation(1.0, 0.5, 0.0, 0.0, &rho, 40.0, &mut out)?;`
+/// # See also
+/// [`qubit_relaxation`], [`bloch_vector`]
+pub fn qubit_thermal_relaxation<T: Float>(
+    gamma1: T,
+    nbar: T,
+    gamma_phi: T,
+    omega: T,
+    rho0: &[Complex<T>],
+    t: T,
+    out: &mut [Complex<T>],
+) -> Result<(), Error> {
+    check_nonneg("gamma1", gamma1)?;
+    check_nonneg("nbar", nbar)?;
+    check_nonneg("gamma_phi", gamma_phi)?;
+    check_finite("omega", omega)?;
+    check_hermitian("rho0", 2, rho0)?;
+    check_nonneg("t", t)?;
+    check_room("out", out.len(), 4)?;
+    let factor = T::TWO * nbar + T::ONE;
+    let rate = gamma1 * factor;
+    let q = nbar / factor;
+    let decay = (-(rate * t)).exp();
+    let remain = -(-(rate * t)).exp_m1();
+    let ground0 = herm_at(rho0, 2, 0, 0).re;
+    let excited0 = herm_at(rho0, 2, 1, 1).re;
+    let trace = ground0 + excited0;
+    let ground = ground0 * decay + trace * (T::ONE - q) * remain;
+    let excited = excited0 * decay + trace * q * remain;
+    let rotation = Complex::new((omega * t).cos(), -(omega * t).sin());
+    let envelope = (-((rate / T::TWO + gamma_phi) * t)).exp();
+    let coherence = (herm_at(rho0, 2, 1, 0) * rotation).scale(envelope);
+    if !rate.is_finite() || !ground.is_finite() || !excited.is_finite() || !coherence.is_finite() {
+        return Err(Error::NoValue {
+            reason: "thermal evolution is not finite",
+        });
+    }
+    write_qubit(out, ground, coherence, excited);
+    Ok(())
+}
+
+/// Writes `(2 Re rho10, 2 Im rho10, rho11 - rho00)` in the qubit basis.
+/// # Usage
+/// Reads the lower triangle and real diagonal. Output tails are untouched.
+/// # Errors
+/// Checks finite Hermitian rho of length four, then out length >=3 (`InvalidInput`).
+/// # Examples
+/// `bloch_vector(&rho, &mut xyz)?;`
+/// # See also
+/// [`bloch_state`]
+pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), Error> {
+    check_hermitian("rho", 2, rho)?;
+    check_room("out", out.len(), 3)?;
+    let coherence = herm_at(rho, 2, 1, 0);
+    set(out, 0, T::TWO * coherence.re);
+    set(out, 1, T::TWO * coherence.im);
+    set(out, 2, herm_at(rho, 2, 1, 1).re - herm_at(rho, 2, 0, 0).re);
+    Ok(())
+}
+
+/// Writes the trace-one qubit matrix with Bloch coordinates `(x, y, z)`.
+/// # Usage
+/// Uses `sigma_z=diag(-1,1)` and `sigma_y=[[0,-i],[i,0]]`; output tails are untouched.
+/// # Errors
+/// Checks finite coordinates, then out length >=4 (`InvalidInput`), in argument order.
+/// # Examples
+/// `bloch_state(0.0, 0.0, -1.0, &mut rho)?;`
+/// # See also
+/// [`bloch_vector`]
+pub fn bloch_state<T: Float>(x: T, y: T, z: T, out: &mut [Complex<T>]) -> Result<(), Error> {
+    check_finite("x", x)?;
+    check_finite("y", y)?;
+    check_finite("z", z)?;
+    check_room("out", out.len(), 4)?;
+    write_qubit(
+        out,
+        (T::ONE - z) * T::HALF,
+        Complex::new(x * T::HALF, y * T::HALF),
+        (T::ONE + z) * T::HALF,
+    );
+    Ok(())
+}
