@@ -6,6 +6,7 @@ use ricemath_lindblad::operators::{spin_lower, spin_raise, spin_x, spin_y, spin_
 use ricemath_lindblad::{Complex, Error, Float};
 
 type Operator<T> = fn(usize, &mut [Complex<T>]) -> Result<(), Error>;
+const F64_OPERATORS: [Operator<f64>; 5] = [spin_z, spin_raise, spin_lower, spin_x, spin_y];
 
 fn replay<T: Float>(file: &str) {
     let operators: [(&str, Operator<T>); 5] = [
@@ -51,17 +52,10 @@ fn replay<T: Float>(file: &str) {
             );
         }
     }
-    properties::<T>();
+    properties::<T>(operators.map(|(_, call)| call));
 }
 
-fn properties<T: Float>() {
-    let operators: [(Operator<T>, Operator<f64>); 5] = [
-        (spin_z, spin_z),
-        (spin_raise, spin_raise),
-        (spin_lower, spin_lower),
-        (spin_x, spin_x),
-        (spin_y, spin_y),
-    ];
+fn properties<T: Float>(operators: [Operator<T>; 5]) {
     for d in 1..=16 {
         let product = |a: &[Complex<T>], b: &[Complex<T>]| -> Vec<Complex<T>> {
             (0..d * d)
@@ -73,7 +67,7 @@ fn properties<T: Float>() {
                 .collect()
         };
         let mut ops = Vec::new();
-        for (call, call_f64) in operators {
+        for (call, call_f64) in operators.into_iter().zip(F64_OPERATORS) {
             let mut a = zeros::<T>(d * d);
             call(d, &mut a).unwrap();
             let mut hi = zeros::<f64>(d * d);
