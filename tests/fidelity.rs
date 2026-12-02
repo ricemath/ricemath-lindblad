@@ -33,7 +33,9 @@ fn vectors<T: Float>(d: usize, a: &[Complex<T>], l: &[T], v: &[Complex<T>]) {
     let norm = a.iter().fold(T::ZERO, |s, z| s.hypot(z.abs()));
     let bound = 64.0 * f64::from_usize(d) * eps::<T>() * norm.to_f64().max(1.0);
     assert!(l[..d].windows(2).all(|p| p[0] <= p[1]));
+    let mut orthogonal = T::ZERO;
     for k in 0..d {
+        let mut residual = T::ZERO;
         for i in 0..d {
             let av = (0..d).fold(Complex::zero(), |s, j| s + a[i * d + j] * v[j * d + k]);
             assert!(within(
@@ -48,9 +50,11 @@ fn vectors<T: Float>(d: usize, a: &[Complex<T>], l: &[T], v: &[Complex<T>]) {
             } else {
                 Complex::zero()
             };
-            assert!(within((dot - want).abs().to_f64(), bound));
+            orthogonal = orthogonal.hypot((dot - want).abs());
         }
+        assert!(within(residual.to_f64(), bound));
     }
+    assert!(within(orthogonal.to_f64(), bound));
 }
 fn replay<T: Float>(file: &str) {
     let t = Table::read_file(file);
@@ -109,4 +113,45 @@ fn pure_states_and_workspace_tails() {
     eigen(2, &sigma, &mut l, &mut v, &mut w[..5]).unwrap();
     vectors(2, &sigma, &l, &v);
     assert!(close(l[2], 9.0, 0.0) && close(v[4].re, 9.0, 0.0) && close(w[4].re, 7.0, 0.0));
+}
+
+#[test]
+fn c7_view_and_nonfinite_results() {
+    edge_cases::<f64>();
+    edge_cases::<f32>();
+}
+fn edge_cases<T: Float>() {
+    let mut a = vec![Complex::real(T::HALF); 4];
+    let mut w = zeros(16);
+    let mut l = vec![T::ZERO; 2];
+    let mut v = zeros(4);
+    eigen(2, &a, &mut l, &mut v, &mut w).unwrap();
+    let original = v.clone();
+    a[1].im = T::EPSILON;
+    a[0].im = T::EPSILON;
+    eigen(2, &a, &mut l, &mut v, &mut w).unwrap();
+    assert!(
+        v.iter()
+            .zip(original)
+            .all(|(x, y)| close((*x - y).abs(), T::ZERO, 0.0))
+    );
+    assert!(close(fidelity(2, &a, &a, &mut w).unwrap(), T::ONE, 32.0));
+    a.fill(Complex::real(T::MAX));
+    assert!(matches!(
+        eigen(2, &a, &mut l, &mut v, &mut w),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        fidelity(2, &a, &a, &mut w),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        fidelity(1, &a[..1], &a[..1], &mut w),
+        Err(Error::NoValue { .. })
+    ));
+    a[0] = Complex::real(T::NAN);
+    assert!(matches!(
+        eigen(2, &a, &mut l, &mut v, &mut w),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
 }
