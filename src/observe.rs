@@ -242,11 +242,7 @@ fn jacobi<T: Float>(
 ) -> Result<(), Error> {
     if let Some(v) = vectors.as_deref_mut() {
         for (i, z) in v.iter_mut().take(d * d).enumerate() {
-            *z = if i / d == i % d {
-                Complex::one()
-            } else {
-                Complex::zero()
-            };
+            *z = Complex::real(if i / d == i % d { T::ONE } else { T::ZERO });
         }
     }
     let scale = a
@@ -408,12 +404,13 @@ pub fn hermitian_eigensystem<T: Float>(
         *v = get(work, i * d + i).re;
     }
     for i in 0..d {
-        let mut k = i;
-        for j in i + 1..d {
+        let k = (i..d).fold(i, |k, j| {
             if get(values, j) < get(values, k) {
-                k = j;
+                j
+            } else {
+                k
             }
-        }
+        });
         values.swap(i, k);
         for j in 0..d {
             vectors.swap(j * d + i, j * d + k);
@@ -448,22 +445,18 @@ pub fn state_fidelity<T: Float>(
     let (temp, a) = rest.split_at_mut(n);
     let mut values = [T::ZERO; MAX_DIM];
     hermitian_eigensystem(d, rho, &mut values, v, a)?;
-    for i in 0..d {
-        for j in 0..d {
-            let sum = (0..d).fold(Complex::zero(), |s, k| {
-                s + (get(v, i * d + k) * get(v, j * d + k).conj())
-                    .scale(get(&values, k).max(T::ZERO).sqrt())
-            });
-            set(r, i * d + j, sum);
-        }
+    for (index, z) in r.iter_mut().enumerate() {
+        let (i, j) = (index / d, index % d);
+        *z = (0..d).fold(Complex::zero(), |s, k| {
+            s + (get(v, i * d + k) * get(v, j * d + k).conj())
+                .scale(get(&values, k).max(T::ZERO).sqrt())
+        });
     }
-    for i in 0..d {
-        for j in 0..d {
-            let sum = (0..d).fold(Complex::zero(), |s, k| {
-                s + get(r, i * d + k) * herm_at(sigma, d, k, j)
-            });
-            set(temp, i * d + j, sum);
-        }
+    for (index, z) in temp.iter_mut().enumerate() {
+        let (i, j) = (index / d, index % d);
+        *z = (0..d).fold(Complex::zero(), |s, k| {
+            s + get(r, i * d + k) * herm_at(sigma, d, k, j)
+        });
     }
     for i in 0..d {
         for j in 0..=i {
