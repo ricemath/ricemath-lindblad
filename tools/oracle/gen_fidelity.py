@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import argparse
 import pathlib
-import platform
+from platform import python_version
 import runpy
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
@@ -80,7 +80,7 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        lines = [(f"# generator: tools/oracle/gen_fidelity.py 1; python {platform.python_version()};"
+        lines = [(f"# generator: tools/oracle/gen_fidelity.py 1; python {python_version()};"
                  f" mpmath {mp.__version__}; numpy {np.__version__};"
                  f" scipy {F.scipy.__version__}; date {date}"),
                  "# O: mpmath eighe at 60 digits; X: numpy eigh/scipy sqrtm; inputs f32-exact.",
