@@ -5,24 +5,24 @@ use common::{Table, eps, flat, ints, num, nums, within, zeros};
 use ricemath_lindblad::operators::{spin_lower, spin_raise, spin_x, spin_y, spin_z};
 use ricemath_lindblad::{Complex, Error, Float};
 
-fn call<T: Float>(name: &str, d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
-    match name {
-        "spin_z" => spin_z(d, out),
-        "spin_raise" => spin_raise(d, out),
-        "spin_lower" => spin_lower(d, out),
-        "spin_x" => spin_x(d, out),
-        "spin_y" => spin_y(d, out),
-        _ => panic!("unknown spin function {name}"),
-    }
-}
-fn replay<T: Float>(file: &str) {
+type Operator<T> = fn(usize, &mut [Complex<T>]) -> Result<(), Error>;
+
+fn validate<T: Float>(file: &str) {
+    let operators: [(&str, Operator<T>, Operator<f64>); 5] = [
+        ("spin_z", spin_z, spin_z),
+        ("spin_raise", spin_raise, spin_raise),
+        ("spin_lower", spin_lower, spin_lower),
+        ("spin_x", spin_x, spin_x),
+        ("spin_y", spin_y, spin_y),
+    ];
     let table = Table::read_file(file);
     assert_eq!(table.rows.len(), 40);
     for r in &table.rows {
         let name = &r[table.col("function")];
         let i = ints(&r[table.col("ints")]);
         let mut out = vec![Complex::new(T::NAN, T::NAN); i[1]];
-        let got = call(name, i[0], &mut out);
+        let (_, call, _) = operators.iter().find(|(n, _, _)| n == name).unwrap();
+        let got = call(i[0], &mut out);
         if let Some(want) = r[table.col("error")].strip_prefix("InvalidInput:") {
             assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == want));
             assert!(
@@ -51,8 +51,6 @@ fn replay<T: Float>(file: &str) {
             );
         }
     }
-}
-fn properties<T: Float>() {
     for d in 1..=16 {
         let product = |a: &[Complex<T>], b: &[Complex<T>]| -> Vec<Complex<T>> {
             (0..d * d)
@@ -64,11 +62,11 @@ fn properties<T: Float>() {
                 .collect()
         };
         let mut ops = Vec::new();
-        for name in ["spin_z", "spin_raise", "spin_lower", "spin_x", "spin_y"] {
+        for (_, call, call_f64) in operators {
             let mut a = zeros::<T>(d * d);
-            call(name, d, &mut a).unwrap();
+            call(d, &mut a).unwrap();
             let mut hi = zeros::<f64>(d * d);
-            call(name, d, &mut hi).unwrap();
+            call_f64(d, &mut hi).unwrap();
             for (lo, hi) in a.iter().zip(hi) {
                 let delta = Complex::new(lo.re.to_f64(), lo.im.to_f64()) - hi;
                 assert!(within(delta.abs(), 8.0 * eps::<T>() * hi.abs().max(1.0)));
@@ -135,12 +133,7 @@ fn properties<T: Float>() {
     }
 }
 #[test]
-fn replay_both_precisions() {
-    replay::<f64>("../data/spin.tsv");
-    replay::<f32>("../data/spin_f32.tsv");
-}
-#[test]
-fn commutators_casimir_and_conventions() {
-    properties::<f64>();
-    properties::<f32>();
+fn replay_commutators_casimir_and_conventions() {
+    validate::<f64>("../data/spin.tsv");
+    validate::<f32>("../data/spin_f32.tsv");
 }
