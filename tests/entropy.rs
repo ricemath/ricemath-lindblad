@@ -22,12 +22,11 @@ fn call<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
 }
 
 fn replay<T: Float>() {
-    let file = if T::MANTISSA_DIGITS == 53 {
+    let t = common::Table::read_file(if T::MANTISSA_DIGITS == 53 {
         "../data/entropy.tsv"
     } else {
         "../data/entropy_f32.tsv"
-    };
-    let t = common::Table::read_file(file);
+    });
     assert_eq!(t.rows.len(), 36);
     for r in &t.rows {
         let name = &r[t.col("function")];
@@ -84,29 +83,29 @@ fn properties<T: Float>() {
     for d in [1, 2, 3, 4, 8, 16] {
         let mut pure = common::zeros(d * d);
         pure[0] = Complex::one();
-        let mut mixed = common::zeros(d * d);
-        for i in 0..d {
-            mixed[i * d + i] = Complex::real(T::ONE / T::from_usize(d));
-        }
+        let mixed: Vec<_> = (0..d * d)
+            .map(|i| {
+                Complex::real(if i / d == i % d {
+                    T::ONE / T::from_usize(d)
+                } else {
+                    T::ZERO
+                })
+            })
+            .collect();
         let mut w = common::zeros(d * d + d);
-        assert!(common::close(
-            von_neumann_entropy(d, &pure, &mut w).unwrap(),
-            T::ZERO,
-            32.0
-        ));
-        assert!(common::close(
-            von_neumann_entropy(d, &mixed, &mut w).unwrap(),
-            T::from_usize(d).ln(),
-            32.0
-        ));
-        assert!(common::close(
-            trace_distance(d, &pure, &pure, &mut w).unwrap(),
-            T::ZERO,
-            32.0
-        ));
+        let sp = von_neumann_entropy(d, &pure, &mut w).unwrap();
+        let sm = von_neumann_entropy(d, &mixed, &mut w).unwrap();
+        let aa = trace_distance(d, &pure, &pure, &mut w).unwrap();
         let ab = trace_distance(d, &pure, &mixed, &mut w).unwrap();
         let ba = trace_distance(d, &mixed, &pure, &mut w).unwrap();
-        assert!(common::close(ab, ba, 32.0));
+        for (got, want) in [
+            (sp, T::ZERO),
+            (sm, T::from_usize(d).ln()),
+            (aa, T::ZERO),
+            (ab, ba),
+        ] {
+            assert!(common::close(got, want, 32.0));
+        }
         assert!(ab >= T::ZERO && ab <= T::ONE);
     }
 }
