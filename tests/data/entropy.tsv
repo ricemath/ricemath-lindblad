@@ -1,9 +1,9 @@
 # generator: tools/oracle/gen_entropy.py 1; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
-# O: mpmath eighe at 60 digits; X: numpy eigvalsh float64; all inputs f32-exact.
-# ints: d;rho length;sigma length;out length;work length; args: row-major re;im pairs.
-# O bound: max |y-o| <= k eps scale, eps of file type, scale=max(1, Frobenius norm).
+# O: mpmath eighe, 60 digits; X: numpy eigvalsh float64; inputs f32-exact.
+# ints: d;rho len;sigma len;out len;work len; args: row-major re;im pairs.
+# O: max |y-o| <= k eps scale; eps of file type; scale=max(1, Frobenius norm).
 # k: power of two >= max(32, 8*typed Jacobi mirror error/(eps*scale)).
-# X bound: |y-x| <= k eps scale + |x-o|. Errors name the first invalid argument.
+# X: |y-x| <= k eps scale + |x-o|. Errors name first invalid argument.
 function	variant	case	ints	args	error	o	scale	k	x
 hermitian_eigenvalues	-	pure	1;1;0;1;2	1.0;0.0	-	1.0	1.0	32	1.0
 von_neumann_entropy	-	thermal	1;1;0;1;2	1.0;0.0	-	0.0	1.0	32	-0.0
