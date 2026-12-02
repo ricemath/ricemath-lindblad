@@ -8,8 +8,12 @@ import importlib.util
 import math
 import pathlib
 import platform
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 VERSION = "1"
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -34,15 +38,11 @@ def mirror(matrix: np.ndarray, dtype: type) -> np.ndarray:
     if scale == 0:
         return np.zeros(d, dtype=real)
     a /= scale
-    norm = real(0)
-    for v in a.flat:
-        norm = np.hypot(norm, np.hypot(v.real, v.imag))
+    norm = np.hypot.reduce(np.hypot(a.real, a.imag).ravel(), initial=real(0))
     for _ in range(65):
-        off = real(0)
-        for p in range(d):
-            for q in range(d):
-                if p != q:
-                    off = np.hypot(off, np.hypot(a[p, q].real, a[p, q].imag))
+        off = np.hypot.reduce(
+            np.hypot(a.real, a.imag)[~np.eye(d, dtype=bool)], initial=real(0),
+        )
         if off <= np.finfo(real).eps * norm:
             return np.sort(a.diagonal().real * scale)
         for p in range(d):
@@ -70,12 +70,18 @@ def mirror(matrix: np.ndarray, dtype: type) -> np.ndarray:
     raise ArithmeticError(msg)
 
 
-def main() -> None:
-    """Write the paired tables; never import or call the implementation under test."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
-    mp.mp.prec = 203  # At least 60 decimal digits, matching the oracle contract.
+def reduce_values(name: str, eigenvalues: Iterable[Any]) -> list[float]:
+    """Apply the defining spectral function in high precision or numpy arithmetic."""
+    if name == "hermitian_eigenvalues":
+        return [float(v) for v in eigenvalues]
+    if name == "trace_distance":
+        return [float(sum(abs(v)*0.5 for v in eigenvalues))]
+    return [float(-sum(v*mp.log(v) if isinstance(v, mp.mpf) else v*np.log(v)
+                       for v in eigenvalues if v > 0))]
+
+
+def cases() -> list[tuple[str, str, np.ndarray, np.ndarray | None, str, str]]:
+    """Build f32-exact inputs including complex states, degeneracy, scales and errors."""
     rows = []
     for d in (1, 2, 3, 4, 8, 16):
         v = np.array([1j**i for i in range(d)])
@@ -110,23 +116,28 @@ def main() -> None:
                       ("von_neumann_entropy", "rho"), ("von_neumann_entropy", "work"),
                       ("trace_distance", "sigma"), ("trace_distance", "work")):
         rows.append((name, "error", np.eye(2), np.eye(2), f"InvalidInput:{arg}", arg))
+    return rows
+
+
+def main() -> None:
+    """Write the paired tables; never import or call the implementation under test."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
     tables = {np.float64: [], np.float32: []}
-    for name, label, source_a, source_b, error, bad in rows:
+    for name, label, source_a, source_b, error, bad in cases():
         a = source_a.astype(np.complex64).astype(np.complex128)
         b = source_b.astype(np.complex64).astype(np.complex128) if source_b is not None else None
         d = len(a)
-        ints = [d, d*d, d*d if b is not None else 0, d, d*d+d]
-        if bad == "d":
-            ints[0] = 0
-        elif bad in {"a", "rho"}:
-            a[0, 1] = 1
-        elif bad == "sigma":
-            assert b is not None
-            b[0, 1] = 1
-        elif bad == "out":
-            ints[3] = d-1
-        elif bad == "work":
-            ints[4] = d*d-1 if name == "hermitian_eigenvalues" else d*d+d-1
+        wn = d*d + (0 if name == "hermitian_eigenvalues" else d)
+        ints = [d, d*d, d*d if b is not None else 0, d, wn]
+        if bad in {"d", "out", "work"}:
+            index, length = {"d": (0, 0), "out": (3, d-1), "work": (4, ints[4]-1)}[bad]
+            ints[index] = length
+        elif bad in {"a", "rho", "sigma"}:
+            invalid = b if bad == "sigma" else a
+            assert invalid is not None
+            invalid[0, 1] = 1
         args = [float(x) for z in (a.flat if b is None else np.concatenate((a, b)).flat)
                 for x in (z.real, z.imag)]
         prefix = [name, "-", label, ";".join(map(str, ints)), ";".join(map(repr, args)), error]
@@ -139,21 +150,12 @@ def main() -> None:
             assert b is not None
             matrix = a-b
         m = F.mat([float(x) for z in matrix.flat for x in (z.real, z.imag)], d)
-        spectra = (mp.eighe(m, eigvals_only=True), np.linalg.eigvalsh(matrix),
-                   mirror(matrix, np.float64), mirror(matrix, np.float32))
-        values = []
-        for route, spectrum in enumerate(spectra):
-            log = mp.log if route == 0 else np.log
-            if name == "hermitian_eigenvalues":
-                values.append([float(v) for v in spectrum])
-            elif name == "trace_distance":
-                values.append([float(sum(abs(v)*0.5 for v in spectrum))])
-            else:
-                values.append([float(-sum(v*log(v) for v in spectrum if v > 0))])
-        o, x, *mirrored = values
+        o = reduce_values(name, mp.eighe(m, eigvals_only=True))
+        x = reduce_values(name, np.linalg.eigvalsh(matrix))
         scale = max(1.0, float(np.linalg.norm(matrix)))
         assert max(abs(ov-xv) for ov, xv in zip(o, x, strict=True)) <= 1e-6*scale
-        for (dtype, table), y in zip(tables.items(), mirrored, strict=True):
+        for dtype, table in tables.items():
+            y = reduce_values(name, mirror(matrix, dtype))
             diff = max(abs(yv-ov) for yv, ov in zip(y, o, strict=True))
             units = diff / (np.finfo(dtype).eps*scale)
             k = 2**math.ceil(math.log2(max(32.0, 8*units)))
@@ -163,7 +165,8 @@ def main() -> None:
         suffix = "_f32" if dtype is np.float32 else ""
         header = [(f"# generator: tools/oracle/gen_entropy.py {VERSION};"
                    f" python {platform.python_version()}; mpmath {mp.__version__};"
-                   f" numpy {np.__version__}; scipy {importlib.metadata.version("scipy")}; date {date}"),
+                   f" numpy {np.__version__}; scipy {importlib.metadata.version('scipy')};"
+                   f" date {date}"),
                   "# O: mpmath eighe, 60 digits; X: numpy eigvalsh float64; inputs f32-exact.",
                   "# ints: d;rho len;sigma len;out len;work len; args: row-major re;im pairs.",
                   "# O: max |y-o| <= k eps scale; eps of file type; scale=max(1, Frobenius norm).",
@@ -176,4 +179,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        main()
