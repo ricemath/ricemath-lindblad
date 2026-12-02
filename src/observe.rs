@@ -33,9 +33,9 @@
 //! ```
 
 use crate::complex::Complex;
-use crate::error::{Error, check_range, check_values};
+use crate::error::{Error, check_hermitian, check_range, check_room, check_values};
 use crate::float::Float;
-use crate::matrix::get;
+use crate::matrix::{get, herm_at, set};
 use crate::types::MAX_DIM;
 
 /// Computes `Tr(op rho) = sum_ij op_ij rho_ji` in ascending row, then column order.
@@ -200,4 +200,194 @@ pub fn purity_of<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error> {
         }
     }
     Ok(sum.re)
+}
+
+/// Returns ascending eigenvalues of a Hermitian matrix by cyclic Jacobi rotations.
+///
+/// # Usage
+/// `a` has `d*d` entries, `out` needs `d`, and `work` needs `d*d` entries.
+/// The C7 lower triangle and real diagonal define the matrix; tails are untouched.
+///
+/// # Errors
+/// Invalid `d`, non-Hermitian `a`, short `out`, then short `work`, in that order.
+/// Returns [`Error::NoValue`] on nonconvergence after 64 sweeps or overflow.
+///
+/// # Examples
+/// ```
+/// use ricemath_lindblad::{Complex, observe::hermitian_eigenvalues};
+/// let mut out = [0.0_f64];
+/// hermitian_eigenvalues(1, &[Complex::real(2.0)], &mut out, &mut [Complex::zero()])?;
+/// assert_eq!(out[0].to_bits(), 2.0_f64.to_bits());
+/// # Ok::<(), ricemath_lindblad::Error>(())
+/// ```
+///
+/// # See also
+/// [`von_neumann_entropy`], [`trace_distance`].
+pub fn hermitian_eigenvalues<T: Float>(
+    d: usize, a: &[Complex<T>], out: &mut [T], work: &mut [Complex<T>],
+) -> Result<(), Error> {
+    check_range("d", d, 1, MAX_DIM)?;
+    check_hermitian("a", d, a)?;
+    check_room("out", out.len(), d)?;
+    check_room("work", work.len(), d * d)?;
+    copy_hermitian(d, a, work);
+    jacobi(d, work)?;
+    for i in 0..d {
+        let v = get(work, i * d + i).re;
+        let mut j = i;
+        while j > 0 && get(out, j - 1) > v {
+            set(out, j, get(out, j - 1));
+            j -= 1;
+        }
+        set(out, j, v);
+    }
+    Ok(())
+}
+
+fn copy_hermitian<T: Float>(d: usize, a: &[Complex<T>], work: &mut [Complex<T>]) {
+    for i in 0..d {
+        for j in 0..d { set(work, i * d + j, herm_at(a, d, i, j)); }
+    }
+}
+
+fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
+    let scale = a.iter().take(d * d).fold(T::ZERO, |m, z| m.max(z.max_part()));
+    if scale <= T::ZERO { return Ok(()); }
+    let mut norm = T::ZERO;
+    for z in a.iter_mut().take(d * d) {
+        *z = z.div_real(scale);
+        norm = norm.hypot(z.abs());
+    }
+    for sweep in 0..=64 {
+        let mut off = T::ZERO;
+        for p in 0..d {
+            for q in 0..d {
+                if p != q { off = off.hypot(get(a, p * d + q).abs()); }
+            }
+        }
+        if off <= T::EPSILON * norm {
+            for i in 0..d {
+                let v = get(a, i * d + i).re * scale;
+                if !v.is_finite() { return Err(Error::NoValue { reason: "eigenvalue overflow" }); }
+                set(a, i * d + i, Complex::real(v));
+            }
+            return Ok(());
+        }
+        if sweep == 64 { break; }
+        for p in 0..d {
+            for q in p + 1..d { rotate(d, a, p, q); }
+        }
+    }
+    Err(Error::NoValue { reason: "Jacobi sweep limit" })
+}
+
+fn rotate<T: Float>(d: usize, a: &mut [Complex<T>], p: usize, q: usize) {
+    let apq = get(a, p * d + q);
+    let b = apq.abs();
+    if b <= T::ZERO { return; }
+    let phase = apq.div_real(b);
+    let app = get(a, p * d + p).re;
+    let aqq = get(a, q * d + q).re;
+    let delta = (aqq - app) * T::HALF;
+    // Equivalent to sign(z)/(|z|+hypot(1,z)); avoids forming a large z.
+    let t = b / (delta.abs() + delta.hypot(b));
+    let t = if delta < T::ZERO { -t } else { t };
+    let c = T::ONE / T::ONE.hypot(t);
+    let s = t * c;
+    // U = [[c, s phase], [-s conj(phase), c]]; replace A with U^* A U.
+    for k in 0..d {
+        if k != p && k != q {
+            let x = get(a, k * d + p);
+            let y = get(a, k * d + q);
+            let xp = x.scale(c) - (y * phase.conj()).scale(s);
+            let yq = (x * phase).scale(s) + y.scale(c);
+            set(a, k * d + p, xp);
+            set(a, p * d + k, xp.conj());
+            set(a, k * d + q, yq);
+            set(a, q * d + k, yq.conj());
+        }
+    }
+    set(a, p * d + p, Complex::real(app - t * b));
+    set(a, q * d + q, Complex::real(aqq + t * b));
+    set(a, p * d + q, Complex::zero());
+    set(a, q * d + p, Complex::zero());
+}
+
+/// Computes `-sum(lambda ln lambda)` over positive eigenvalues, in natural units.
+///
+/// # Usage
+/// `rho` is Hermitian with `d*d` entries; `work` needs `d*d+d` entries.
+/// Positivity and unit trace are the caller's responsibility; negative eigenvalues are skipped.
+///
+/// # Errors
+/// Checks `d`, Hermitian `rho`, then workspace. Jacobi failure or overflow gives `NoValue`.
+///
+/// # Examples
+/// ```
+/// use ricemath_lindblad::{Complex, observe::von_neumann_entropy};
+/// let s = von_neumann_entropy(1, &[Complex::real(1.0_f64)], &mut [Complex::zero(); 2])?;
+/// assert!(s.abs() < 1e-15);
+/// # Ok::<(), ricemath_lindblad::Error>(())
+/// ```
+///
+/// # See also
+/// [`hermitian_eigenvalues`], [`trace_distance`].
+pub fn von_neumann_entropy<T: Float>(
+    d: usize, rho: &[Complex<T>], work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    check_range("d", d, 1, MAX_DIM)?;
+    check_hermitian("rho", d, rho)?;
+    check_room("work", work.len(), d * d + d)?;
+    copy_hermitian(d, rho, work);
+    jacobi(d, work)?;
+    let mut sum = T::ZERO;
+    for i in 0..d {
+        let v = get(work, i * d + i).re;
+        if v > T::ZERO { sum = sum - v * v.ln(); }
+    }
+    finite_sum(sum)
+}
+
+/// Computes half the sum of absolute eigenvalues of `rho - sigma`.
+///
+/// # Usage
+/// Both states have `d*d` Hermitian entries; `work` needs `d*d+d` entries.
+/// For normalized positive states the result lies in `[0,1]`.
+///
+/// # Errors
+/// Checks `d`, `rho`, `sigma`, then workspace. Overflow or Jacobi failure gives `NoValue`.
+///
+/// # Examples
+/// ```
+/// use ricemath_lindblad::{Complex, observe::trace_distance};
+/// let rho = [Complex::real(1.0_f64)];
+/// let d = trace_distance(1, &rho, &rho, &mut [Complex::zero(); 2])?;
+/// assert!(d.abs() < 1e-15);
+/// # Ok::<(), ricemath_lindblad::Error>(())
+/// ```
+///
+/// # See also
+/// [`hermitian_eigenvalues`], [`von_neumann_entropy`].
+pub fn trace_distance<T: Float>(
+    d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    check_range("d", d, 1, MAX_DIM)?;
+    check_hermitian("rho", d, rho)?;
+    check_hermitian("sigma", d, sigma)?;
+    check_room("work", work.len(), d * d + d)?;
+    for i in 0..d {
+        for j in 0..d {
+            let z = herm_at(rho, d, i, j) - herm_at(sigma, d, i, j);
+            if !z.is_finite() { return Err(Error::NoValue { reason: "state difference overflow" }); }
+            set(work, i * d + j, z);
+        }
+    }
+    jacobi(d, work)?;
+    let mut sum = T::ZERO;
+    for i in 0..d { sum = sum + get(work, i * d + i).re.abs() * T::HALF; }
+    finite_sum(sum)
+}
+
+fn finite_sum<T: Float>(sum: T) -> Result<T, Error> {
+    if sum.is_finite() { Ok(sum) } else { Err(Error::NoValue { reason: "spectral sum overflow" }) }
 }
