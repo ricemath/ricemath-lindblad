@@ -15,31 +15,30 @@ mp, np = F.mp, F.np
 NAMES = ("spin_z", "spin_raise", "spin_lower", "spin_x", "spin_y")
 
 
-def matrices(d: int, dtype: type | None = None) -> list:
-    """O uses integer products; X uses j(j+1)-m(m+1); mirror rounds each step."""
-    if dtype is None:
+if __name__ == "__main__":
+    mp.mp.dps = 60
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    # Precompute the independent O/X definitions and typed mirrors for reuse by each row.
+    matrices = {}
+    for d in (1, 2, 3, 6, 16):
         j = mp.mpf(d-1)/2
         z, p = mp.matrix(d), mp.matrix(d)
         for k in range(d):
             z[k, k] = k-j
         for k in range(d-1):
             p[k+1, k] = mp.sqrt((k+1)*(d-1-k))
-        return [z, p, p.T, (p+p.T)/2, (p-p.T)/(2j)]
-    j = dtype(d-1)*dtype(0.5)
-    z = np.diag(np.arange(d, dtype=dtype)-j).astype(complex)
-    p = np.zeros((d, d), dtype=complex)
-    for k in range(d-1):
-        m = dtype(k)-j
-        radicand = j*(j+dtype(1))-m*(m+dtype(1)) if dtype is np.float64 else dtype((k+1)*(d-1-k))
-        p[k+1, k] = np.sqrt(radicand)
-    return [z, p, p.T, (p+p.T)*0.5, (p-p.T)/2j]
-
-
-if __name__ == "__main__":
-    mp.mp.dps = 60
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
+        matrices[d, None] = [z, p, p.T, (p+p.T)/2, (p-p.T)/(2j)]
+        for dtype in (np.float64, np.float32):
+            j = dtype(d-1)*dtype(0.5)
+            z = np.diag(np.arange(d, dtype=dtype)-j).astype(complex)
+            p = np.zeros((d, d), dtype=complex)
+            for k in range(d-1):
+                m = dtype(k)-j
+                radicand = j*(j+dtype(1))-m*(m+dtype(1)) if dtype is np.float64 else dtype((k+1)*(d-1-k))
+                p[k+1, k] = np.sqrt(radicand)
+            matrices[d, dtype] = [z, p, p.T, (p+p.T)*0.5, (p-p.T)/2j]
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         lines = [(f"# generator: tools/oracle/gen_spin.py 1; python {platform.python_version()};"
                   f" mpmath {mp.__version__}; numpy {np.__version__};"
@@ -55,9 +54,9 @@ if __name__ == "__main__":
                     (0, 0, "d"), (17, 0, "d"), (2, 3, "out")]:
                 values = ["-"]*4
                 if not bad:
-                    o = F.flat(matrices(d)[index])
-                    x = F.flat(mp.matrix(matrices(d, np.float64)[index].tolist()))
-                    y = F.flat(mp.matrix(matrices(d, dtype)[index].tolist()))
+                    o = F.flat(matrices[d, None][index])
+                    x = F.flat(mp.matrix(matrices[d, np.float64][index].tolist()))
+                    y = F.flat(mp.matrix(matrices[d, dtype][index].tolist()))
                     scale = max(mp.mpf(1), *(abs(v) for v in o))
                     error = max(abs(a-b) for a, b in zip(y, o, strict=True))
                     units = error/(float(np.finfo(dtype).eps)*scale)

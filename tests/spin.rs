@@ -7,13 +7,13 @@ use ricemath_lindblad::{Complex, Error, Float};
 
 type Operator<T> = fn(usize, &mut [Complex<T>]) -> Result<(), Error>;
 
-fn validate<T: Float>(file: &str) {
-    let operators: [(&str, Operator<T>, Operator<f64>); 5] = [
-        ("spin_z", spin_z, spin_z),
-        ("spin_raise", spin_raise, spin_raise),
-        ("spin_lower", spin_lower, spin_lower),
-        ("spin_x", spin_x, spin_x),
-        ("spin_y", spin_y, spin_y),
+fn replay<T: Float>(file: &str) {
+    let operators: [(&str, Operator<T>); 5] = [
+        ("spin_z", spin_z),
+        ("spin_raise", spin_raise),
+        ("spin_lower", spin_lower),
+        ("spin_x", spin_x),
+        ("spin_y", spin_y),
     ];
     let table = Table::read_file(file);
     assert_eq!(table.rows.len(), 40);
@@ -21,7 +21,7 @@ fn validate<T: Float>(file: &str) {
         let name = &r[table.col("function")];
         let i = ints(&r[table.col("ints")]);
         let mut out = vec![Complex::new(T::NAN, T::NAN); i[1]];
-        let (_, call, _) = operators.iter().find(|(n, _, _)| n == name).unwrap();
+        let (_, call) = operators.iter().find(|(n, _)| n == name).unwrap();
         let got = call(i[0], &mut out);
         if let Some(want) = r[table.col("error")].strip_prefix("InvalidInput:") {
             assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == want));
@@ -51,6 +51,17 @@ fn validate<T: Float>(file: &str) {
             );
         }
     }
+    properties::<T>();
+}
+
+fn properties<T: Float>() {
+    let operators: [(Operator<T>, Operator<f64>); 5] = [
+        (spin_z, spin_z),
+        (spin_raise, spin_raise),
+        (spin_lower, spin_lower),
+        (spin_x, spin_x),
+        (spin_y, spin_y),
+    ];
     for d in 1..=16 {
         let product = |a: &[Complex<T>], b: &[Complex<T>]| -> Vec<Complex<T>> {
             (0..d * d)
@@ -62,7 +73,7 @@ fn validate<T: Float>(file: &str) {
                 .collect()
         };
         let mut ops = Vec::new();
-        for (_, call, call_f64) in operators {
+        for (call, call_f64) in operators {
             let mut a = zeros::<T>(d * d);
             call(d, &mut a).unwrap();
             let mut hi = zeros::<f64>(d * d);
@@ -134,6 +145,6 @@ fn validate<T: Float>(file: &str) {
 }
 #[test]
 fn replay_commutators_casimir_and_conventions() {
-    validate::<f64>("../data/spin.tsv");
-    validate::<f32>("../data/spin_f32.tsv");
+    replay::<f64>("../data/spin.tsv");
+    replay::<f32>("../data/spin_f32.tsv");
 }
