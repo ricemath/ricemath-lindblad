@@ -288,47 +288,43 @@ fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
         }
         for p in 0..d {
             for q in p + 1..d {
-                rotate(d, a, p, q);
+                let apq = get(a, p * d + q);
+                let b = apq.abs();
+                if b <= T::ZERO {
+                    continue;
+                }
+                let phase = apq.div_real(b);
+                let app = get(a, p * d + p).re;
+                let aqq = get(a, q * d + q).re;
+                let delta = (aqq - app) * T::HALF;
+                // Equivalent to sign(z)/(|z|+hypot(1,z)); avoids forming a large z.
+                let t = b / (delta.abs() + delta.hypot(b));
+                let t = if delta < T::ZERO { -t } else { t };
+                let c = T::ONE / T::ONE.hypot(t);
+                let s = t * c;
+                // U = [[c, s phase], [-s conj(phase), c]]; replace A with U^* A U.
+                for k in 0..d {
+                    if k != p && k != q {
+                        let x = get(a, k * d + p);
+                        let y = get(a, k * d + q);
+                        let xp = x.scale(c) - (y * phase.conj()).scale(s);
+                        let yq = (x * phase).scale(s) + y.scale(c);
+                        set(a, k * d + p, xp);
+                        set(a, p * d + k, xp.conj());
+                        set(a, k * d + q, yq);
+                        set(a, q * d + k, yq.conj());
+                    }
+                }
+                set(a, p * d + p, Complex::real(app - t * b));
+                set(a, q * d + q, Complex::real(aqq + t * b));
+                set(a, p * d + q, Complex::zero());
+                set(a, q * d + p, Complex::zero());
             }
         }
     }
     Err(Error::NoValue {
         reason: "Jacobi sweep limit",
     })
-}
-
-fn rotate<T: Float>(d: usize, a: &mut [Complex<T>], p: usize, q: usize) {
-    let apq = get(a, p * d + q);
-    let b = apq.abs();
-    if b <= T::ZERO {
-        return;
-    }
-    let phase = apq.div_real(b);
-    let app = get(a, p * d + p).re;
-    let aqq = get(a, q * d + q).re;
-    let delta = (aqq - app) * T::HALF;
-    // Equivalent to sign(z)/(|z|+hypot(1,z)); avoids forming a large z.
-    let t = b / (delta.abs() + delta.hypot(b));
-    let t = if delta < T::ZERO { -t } else { t };
-    let c = T::ONE / T::ONE.hypot(t);
-    let s = t * c;
-    // U = [[c, s phase], [-s conj(phase), c]]; replace A with U^* A U.
-    for k in 0..d {
-        if k != p && k != q {
-            let x = get(a, k * d + p);
-            let y = get(a, k * d + q);
-            let xp = x.scale(c) - (y * phase.conj()).scale(s);
-            let yq = (x * phase).scale(s) + y.scale(c);
-            set(a, k * d + p, xp);
-            set(a, p * d + k, xp.conj());
-            set(a, k * d + q, yq);
-            set(a, q * d + k, yq.conj());
-        }
-    }
-    set(a, p * d + p, Complex::real(app - t * b));
-    set(a, q * d + q, Complex::real(aqq + t * b));
-    set(a, p * d + q, Complex::zero());
-    set(a, q * d + p, Complex::zero());
 }
 
 /// Computes `-sum(lambda ln lambda)` over positive eigenvalues, in natural units.
