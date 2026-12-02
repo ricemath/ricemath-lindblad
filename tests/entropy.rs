@@ -28,6 +28,7 @@ fn replay<T: Float>() {
         "../data/entropy_f32.tsv"
     };
     let t = common::Table::read_file(file);
+    assert_eq!(t.rows.len(), 36);
     for r in &t.rows {
         let name = &r[t.col("function")];
         let got = call::<T>(
@@ -48,6 +49,7 @@ fn replay<T: Float>() {
             let bound =
                 common::num(&r[t.col("k")]) * common::eps::<T>() * common::num(&r[t.col("scale")]);
             assert_eq!(y.len(), o.len());
+            assert_eq!(x.len(), o.len());
             for ((y, o), x) in y.iter().zip(&o).zip(&x) {
                 assert!(common::within((y - o).abs(), bound), "O {r:?}: {y} vs {o}");
                 assert!(
