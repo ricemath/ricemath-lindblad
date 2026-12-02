@@ -80,8 +80,7 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        lines = [("# generator: tools/oracle/gen_fidelity.py 1;"
-                 f" python {platform.python_version()};"
+        lines = [(f"# generator: tools/oracle/gen_fidelity.py 1; python {platform.python_version()};"
                  f" mpmath {mp.__version__}; numpy {np.__version__};"
                  f" scipy {F.scipy.__version__}; date {date}"),
                  "# O: mpmath eighe at 60 digits; X: numpy eigh/scipy sqrtm; inputs f32-exact.",
@@ -90,8 +89,7 @@ def main() -> None:
                  "# k: power of two >= max(32, 8*typed mirror error/(eps*scale)); X adds |x-o|.",
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for name, label, sa, sb, bad in cases():
-            a = sa.astype(np.complex64).astype(np.complex128)
-            b = sb.astype(np.complex64).astype(np.complex128)
+            a, b = (m.astype(np.complex64).astype(np.complex128) for m in (sa, sb))
             d = len(a)
             sizes = [d, d*d, 0 if name == E else d*d, d, d*d, (1 if name == E else 4)*d*d]
             if bad in {"d", "values", "vectors", "work"}:
@@ -105,13 +103,11 @@ def main() -> None:
                       f"InvalidInput:{bad}" if bad else "-"]
             values = ["-"]*4
             if not bad:
-                assert np.linalg.eigvalsh(a).min() >= 1/64
-                assert np.linalg.eigvalsh(b).min() >= 1/64
+                assert min(np.linalg.eigvalsh(m).min() for m in (a, b)) >= 1/64
                 lam, v = mp.eighe(mp.matrix(a.tolist()))
                 yl, yv = mirror(a, dtype)
                 x = np.linalg.eigh(a)[0]
-                o = [float(z) for z in lam]
-                y = yl
+                o, y = [float(z) for z in lam], yl
                 if name == S:
                     r = v*mp.diag([mp.sqrt(max(z, 0)) for z in lam])*v.H
                     mu = mp.eighe(r*mp.matrix(b.tolist())*r, eigvals_only=True)
@@ -121,8 +117,7 @@ def main() -> None:
                     yr = (yv*np.sqrt(np.maximum(yl, 0))) @ yv.conjugate().T
                     mu = mirror(yr @ b.astype(yv.dtype) @ yr, dtype)[0]
                     y = [float(np.sum(np.sqrt(np.maximum(mu, 0)), dtype=dtype)**2)]
-                scale = max(1.0, float(np.linalg.norm(a)),
-                            float(np.linalg.norm(b)))
+                scale = max(1.0, float(np.linalg.norm(a)), float(np.linalg.norm(b)))
                 assert max(abs(ov-xv) for ov, xv in zip(o, x, strict=True)) <= 1e-6*scale
                 units = max(abs(u-v) for u, v in zip(y, o, strict=True))/(np.finfo(dtype).eps*scale)
                 k = 2**F.math.ceil(F.math.log2(max(32.0, 8*units)))

@@ -404,9 +404,12 @@ pub fn hermitian_eigensystem<T: Float>(
         *v = get(work, i * d + i).re;
     }
     for i in 0..d {
-        let k = (i..d).fold(i, |k, j| {
-            (get(values, j) < get(values, k)).then_some(j).unwrap_or(k)
-        });
+        let mut k = i;
+        for j in i + 1..d {
+            if get(values, j) < get(values, k) {
+                k = j;
+            }
+        }
         values.swap(i, k);
         for j in 0..d {
             vectors.swap(j * d + i, j * d + k);
