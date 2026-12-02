@@ -11,13 +11,15 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
+    import numpy as numpy_types
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 F = SimpleNamespace(**runpy.run_path(str(ROOT / "tools/oracle/formulas.py")))
 mp, np = F.mp, F.np
 E, S = "hermitian_eigensystem", "state_fidelity"
 
 
-def mirror(matrix: np.ndarray, real: type) -> tuple[np.ndarray, np.ndarray]:
+def mirror(matrix: numpy_types.ndarray, real: type) -> tuple[numpy_types.ndarray, numpy_types.ndarray]:
     """Accumulate V U independently using typed numpy matrix products."""
     a = np.array(matrix, dtype=np.complex64 if real is np.float32 else np.complex128)
     d = len(a)
@@ -50,7 +52,7 @@ def mirror(matrix: np.ndarray, real: type) -> tuple[np.ndarray, np.ndarray]:
     raise F.NoValueError
 
 
-def cases() -> Iterable[tuple[str, str, np.ndarray, np.ndarray | None, str]]:
+def cases() -> Iterable[tuple[str, str, numpy_types.ndarray, numpy_types.ndarray | None, str]]:
     """Eighteen full-rank cases and eight invalid arguments, all dimensions through 16."""
     for d in (1, 2, 3, 4, 8, 16):
         grid = np.arange(d*d).reshape(d, d)
@@ -96,7 +98,9 @@ def main() -> None:
                 index = {"d": 0, "values": 3, "vectors": 4, "work": 5}[bad]
                 sizes[index] = 0 if bad == "d" else sizes[index]-1
             elif bad:
-                (b if bad == "sigma" else a)[0, 1] = 1j
+                target = b if bad == "sigma" else a
+                assert target is not None
+                target[0, 1] = 1j
             args = F.flat(mp.matrix((a if b is None else np.concatenate((a, b))).tolist()))
             prefix = [name, "-", label, ";".join(map(str, sizes)),
                       ";".join(str(float(x)) for x in args),
@@ -113,6 +117,7 @@ def main() -> None:
                 o = [float(z) for z in lam]
                 y = yl
                 if name == S:
+                    assert b is not None
                     r = v*mp.diag([mp.sqrt(max(z, 0)) for z in lam])*v.H
                     mu = mp.eighe(r*mp.matrix(b.tolist())*r, eigvals_only=True)
                     o = [float(sum(mp.sqrt(max(z, 0)) for z in mu)**2)]
