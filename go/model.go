@@ -1,21 +1,17 @@
 package lindblad
 
-// Model holds H, jump operators L_k and rates gamma_k for
-// d(rho)/dt = -i[H,rho] + sum gamma_k (L_k rho L_k† - {L_k†L_k,rho}/2).
-// H and rates have inverse time units (hbar=1); jumps are dimensionless.
-// Slices are borrowed: callers must keep them unchanged after NewModel validates them.
-// Calculations read H's lower triangle and real diagonal. Accessors return no errors.
+// Model borrows H, L_k and gamma_k for d(rho)/dt=-i[H,rho]+sum gamma_k(L_k rho L_k†-{L_k†L_k,rho}/2).
+// H and rates have inverse time units (hbar=1); jumps are dimensionless. Keep slices unchanged.
+// Calculations read H's lower triangle and real diagonal; accessors return no errors.
 type Model[T Float] struct {
 	d        int
 	h, jumps []Complex[T]
 	rates    []T
 }
 
-// NewModel validates d, h, jumps, then rates and borrows their slices, copying no data.
-// H has d*d Hermitian entries; jumps has len(rates)*d*d entries, and rates >= 0.
-// H and rates use inverse time units. InvalidInputError names the first invalid
-// argument: d outside [1,16], h with wrong length, nonfinite or non-Hermitian
-// entries, jumps with wrong length or nonfinite entries, or nonfinite/negative rates.
+// NewModel borrows slices after checking d in [1,16], finite Hermitian d*d H,
+// finite len(rates)*d*d jumps, then finite nonnegative rates; InvalidInputError names the first failure.
+// H and rates use inverse time units; jumps are dimensionless. No input data is copied.
 func NewModel[T Float](d int, h, jumps []Complex[T], rates []T) (Model[T], error) {
 	var zero Model[T]
 	if err := checkRange("d", d, 1, maxDim); err != nil {

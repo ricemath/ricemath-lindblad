@@ -16,18 +16,11 @@ func require(t *testing.T, ok bool) {
 	}
 }
 
-func must(t *testing.T, err error) {
-	t.Helper()
-	if err != nil {
-		t.Fatal(err)
-	}
-}
+func must(t *testing.T, err error) { t.Helper(); require(t, err == nil) }
 
 func sameComplex[T Float](t *testing.T, got, want Complex[T]) {
 	t.Helper()
-	if math.Float64bits(float64(got.Re)) != math.Float64bits(float64(want.Re)) || math.Float64bits(float64(got.Im)) != math.Float64bits(float64(want.Im)) {
-		t.Fatalf("got %v, want %v", got, want)
-	}
+	require(t, math.Float64bits(float64(got.Re)) == math.Float64bits(float64(want.Re)) && math.Float64bits(float64(got.Im)) == math.Float64bits(float64(want.Im)))
 }
 
 func TestComplexArithmetic(t *testing.T) {
@@ -43,9 +36,7 @@ func TestComplexArithmetic(t *testing.T) {
 func TestComplexDivisionDoesNotOverflow(t *testing.T) {
 	big := NewComplex(float32(3e30), float32(4e30))
 	q := big.Div(big)
-	if math.Abs(float64(q.Re)-1) >= 1e-6 || math.Abs(float64(q.Im)) >= 1e-6 {
-		t.Fatal(q)
-	}
+	require(t, math.Abs(float64(q.Re)-1) < 1e-6 && math.Abs(float64(q.Im)) < 1e-6)
 }
 
 func TestComplexModulusAndFlags(t *testing.T) {
@@ -69,23 +60,17 @@ func TestModelAccessors(t *testing.T) {
 
 func TestModelInputChecksInArgumentOrder(t *testing.T) {
 	z := make([]Complex[float32], 4)
-	bad := append([]Complex[float32](nil), z...)
-	bad[1] = ComplexOne[float32]()
-	for _, c := range []struct {
-		d     int
-		h, l  []Complex[float32]
-		rates []float32
-		name  string
-	}{
-		{0, bad, nil, []float32{-1}, "d"},
-		{17, z, z, []float32{1}, "d"},
-		{2, bad, z, []float32{1}, "h"},
-		{2, z, z, []float32{1, 2}, "jumps"},
-		{2, z, z, []float32{-1}, "rates"},
-	} {
-		_, err := NewModel(c.d, c.h, c.l, c.rates)
-		checkModelError(t, err, c.name)
+	bad := []Complex[float32]{{}, ComplexOne[float32](), {}, {}}
+	for _, d := range []int{0, 17} {
+		_, err := NewModel(d, bad, nil, []float32{-1})
+		checkModelError(t, err, "d")
 	}
+	_, err := NewModel(2, bad, z, []float32{1})
+	checkModelError(t, err, "h")
+	_, err = NewModel(2, z, z, []float32{1, 2})
+	checkModelError(t, err, "jumps")
+	_, err = NewModel(2, z, z, []float32{-1})
+	checkModelError(t, err, "rates")
 }
 
 func checkModelError(t *testing.T, err error, name string) {
