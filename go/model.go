@@ -1,16 +1,14 @@
 package lindblad
 
 // Model borrows H, L_k and gamma_k for d(rho)/dt=-i[H,rho]+sum gamma_k(L_k rho L_k†-{L_k†L_k,rho}/2).
-// H and rates have inverse time units (hbar=1); jumps are dimensionless. Keep slices unchanged.
-// Calculations read H's lower triangle and real diagonal; accessors return no errors.
+// H and rates have inverse time units (hbar=1); jumps are dimensionless. Keep slices unchanged; calculations read H's lower triangle and real diagonal. Accessors return no errors.
 type Model[T Float] struct {
 	d        int
 	h, jumps []Complex[T]
 	rates    []T
 }
 
-// NewModel borrows slices after checking d in [1,16], finite Hermitian d*d H,
-// finite len(rates)*d*d jumps, then finite nonnegative rates; InvalidInputError names the first failure.
+// NewModel borrows slices after checking d in [1,16], finite Hermitian d*d H, finite len(rates)*d*d jumps, then finite nonnegative rates; InvalidInputError names the first failure.
 // H and rates use inverse time units; jumps are dimensionless. No input data is copied.
 func NewModel[T Float](d int, h, jumps []Complex[T], rates []T) (Model[T], error) {
 	var zero Model[T]
