@@ -34,10 +34,8 @@ func callExpm[T Float](t *testing.T, n int, a []Complex[T], time T) []Complex[T]
 
 func nearIdentity(t *testing.T, n int, p []Complex[float64], k float64) {
 	t.Helper()
-	for i := range n {
-		for j := range n {
-			require(t, near(p[i*n+j].Re, choose(i == j, 1.0, 0.0), k) && near(p[i*n+j].Im, 0.0, k))
-		}
+	for i, z := range p[:n*n] {
+		require(t, near(z.Re, choose(i/n == i%n, 1.0, 0.0), k) && near(z.Im, 0.0, k))
 	}
 }
 
@@ -62,12 +60,7 @@ func TestComplexExpmDiagonalExponentialIsScalarExponentials(t *testing.T) {
 	a := []Complex[float64]{{.5, 0}, {}, {}, {}, {-.25, 0}, {}, {}, {}, {.125, 0}}
 	out := callExpm(t, 3, a, 1.0)
 	for i, z := range out {
-		want := ComplexZero[float64]()
-		if i%4 == 0 {
-			v := a[i]
-			want = NewComplex(math.Exp(v.Re)*math.Cos(v.Im), math.Exp(v.Re)*math.Sin(v.Im))
-		}
-		require(t, near(z.Re, want.Re, 16) && near(z.Im, want.Im, 16))
+		require(t, near(z.Re, choose(i%4 == 0, math.Exp(a[i].Re), 0.0), 16) && near(z.Im, 0.0, 16))
 	}
 }
 

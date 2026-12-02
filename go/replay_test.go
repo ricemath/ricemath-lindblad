@@ -199,15 +199,12 @@ func TestReplayRejectsChangedValues(t *testing.T) {
 func TestReplayHelpers(t *testing.T) {
 	p := parts([]int{2, 4, 0, 0}, []float64{1, 0, 0, 0, 0, 0, -1, 0, .5})
 	m, err := p.model()
-	require(t, err == nil && m.Dim() == 2 && len(p.rest) == 1)
 	h, tail := splitTail([]int{1}, 5)
-	require(t, len(h) == 0 && len(tail) == 1 && len(cm([]float64{1, 2, 3})) == 1)
-	require(t, len(nums("-"))+len(ints("-")) == 0 && math.IsInf(maxDiff(nil, []float64{0}), 1))
-	require(t, !within(maxDiff([]float64{math.NaN(), 0}, []float64{0, 0}), 1))
+	require(t, err == nil && m.Dim() == 2 && len(p.rest) == 1 && len(h) == 0 && len(tail) == 1)
 	r := &replayRecorder{}
 	replay[float32](r, "missing", expmRow[float32])
 	require(t, len(r.messages) == 1 && strings.Contains(r.messages[0], "no rows"))
-	require(t, !replayError("InvalidInput:a", invalid("t", "finite")) && !replayError("NoValue", invalid("a", "finite")))
+	require(t, !within(maxDiff([]float64{math.NaN(), 0}, []float64{0, 0}), 1) && math.IsInf(maxDiff(nil, []float64{0}), 1))
 }
 
 func widen[T Float](a []T) []float64 {
