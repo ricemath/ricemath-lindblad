@@ -450,30 +450,26 @@ pub fn state_fidelity<T: Float>(
     hermitian_eigensystem(d, rho, &mut values, v, a)?;
     for i in 0..d {
         for j in 0..d {
-            let mut sum = Complex::zero();
-            for k in 0..d {
-                sum = sum
-                    + (get(v, i * d + k) * get(v, j * d + k).conj())
-                        .scale(get(&values, k).max(T::ZERO).sqrt());
-            }
+            let sum = (0..d).fold(Complex::zero(), |s, k| {
+                s + (get(v, i * d + k) * get(v, j * d + k).conj())
+                    .scale(get(&values, k).max(T::ZERO).sqrt())
+            });
             set(r, i * d + j, sum);
         }
     }
     for i in 0..d {
         for j in 0..d {
-            let mut sum = Complex::zero();
-            for k in 0..d {
-                sum = sum + get(r, i * d + k) * herm_at(sigma, d, k, j);
-            }
+            let sum = (0..d).fold(Complex::zero(), |s, k| {
+                s + get(r, i * d + k) * herm_at(sigma, d, k, j)
+            });
             set(temp, i * d + j, sum);
         }
     }
     for i in 0..d {
         for j in 0..=i {
-            let mut sum = Complex::zero();
-            for k in 0..d {
-                sum = sum + get(temp, i * d + k) * get(r, k * d + j);
-            }
+            let sum = (0..d).fold(Complex::zero(), |s, k| {
+                s + get(temp, i * d + k) * get(r, k * d + j)
+            });
             if !sum.is_finite() {
                 return Err(NO_SPECTRUM);
             }
@@ -485,9 +481,5 @@ pub fn state_fidelity<T: Float>(
     jacobi(d, a, None)?;
     let sum = (0..d).fold(T::ZERO, |s, i| s + get(a, i * d + i).re.max(T::ZERO).sqrt());
     let f = sum * sum;
-    if f.is_finite() {
-        Ok(f)
-    } else {
-        Err(NO_SPECTRUM)
-    }
+    f.is_finite().then_some(f).ok_or(NO_SPECTRUM)
 }
