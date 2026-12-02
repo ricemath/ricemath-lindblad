@@ -5,12 +5,8 @@ use ricemath_lindblad::propagate::{correlation_series, two_time_correlation};
 use ricemath_lindblad::{Complex, Error, Float, Model};
 
 fn replay<T: Float>() {
-    let file = if T::MANTISSA_DIGITS == 53 {
-        "../data/correlation.tsv"
-    } else {
-        "../data/correlation_f32.tsv"
-    };
-    let t = common::Table::read_file(file);
+    let suffix = if T::MANTISSA_DIGITS == 53 { "" } else { "_f32" };
+    let t = common::Table::read_file(&format!("../data/correlation{suffix}.tsv"));
     let mut errors = 0;
     for row in &t.rows {
         let field = |key| row[t.col(key)].as_str();
@@ -62,14 +58,13 @@ fn replay<T: Float>() {
     assert_eq!((t.rows.len(), errors), (28, 8));
 }
 #[test]
-fn fixtures_f64() {
+fn fixtures() {
     replay::<f64>();
-}
-#[test]
-fn fixtures_f32() {
     replay::<f32>();
 }
-
+fn near(a: Complex<f64>, b: Complex<f64>) {
+    assert!(common::close(a.re, b.re, 64.0) && common::close(a.im, b.im, 64.0));
+}
 #[test]
 fn regression_properties() {
     let z = Complex::zero();
@@ -77,19 +72,13 @@ fn regression_properties() {
     let h = [z; 4];
     let b = [z, one, z, z];
     let a = [z, z, one, z];
-    let rho = [
-        Complex::real(0.25),
-        Complex::new(0.125, 0.25),
-        Complex::new(0.125, -0.25),
-        Complex::real(0.75),
-    ];
+    let rho = common::cm(&[0.25, 0.0, 0.125, 0.25, 0.125, -0.25, 0.75, 0.0]);
     let model = Model::new(2, &h, &b, &[1.0_f64]).unwrap();
     let mut work = [z; 72];
     let ab = [z, z, z, one];
     let at_zero = two_time_correlation(&model, &a, &b, &rho, 0.0, &mut work).unwrap();
     let expected = ricemath_lindblad::expectation(2, &ab, &rho).unwrap();
-    assert!(common::close(at_zero.re, expected.re, 64.0));
-    assert!(common::close(at_zero.im, expected.im, 64.0));
+    near(at_zero, expected);
     let mut ss = [z; 4];
     ricemath_lindblad::steady_state(&model, &mut ss, &mut [z; 20]).unwrap();
     let limit = ricemath_lindblad::expectation(2, &a, &ss).unwrap()
@@ -102,18 +91,8 @@ fn regression_properties() {
     for (k, value) in out.into_iter().enumerate() {
         let time = <f64 as Float>::from_usize(k) * 0.5;
         let single = two_time_correlation(&model, &a, &b, &rho, time, &mut work).unwrap();
-        assert!(common::close(value.re, single.re, 64.0));
-        assert!(common::close(value.im, single.im, 64.0));
+        near(value, single);
         let linear = two_time_correlation(&model, &scaled, &b, &rho, time, &mut work).unwrap();
-        assert!(common::close(
-            linear.re,
-            (single * Complex::new(0.5, -0.25)).re,
-            64.0
-        ));
-        assert!(common::close(
-            linear.im,
-            (single * Complex::new(0.5, -0.25)).im,
-            64.0
-        ));
+        near(linear, single * Complex::new(0.5, -0.25));
     }
 }
