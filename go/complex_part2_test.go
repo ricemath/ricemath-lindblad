@@ -16,8 +16,6 @@ func require(t *testing.T, ok bool) {
 	}
 }
 
-func must(t *testing.T, err error) { t.Helper(); require(t, err == nil) }
-
 func sameComplex[T Float](t *testing.T, got, want Complex[T]) {
 	t.Helper()
 	require(t, math.Float64bits(float64(got.Re)) == math.Float64bits(float64(want.Re)) && math.Float64bits(float64(got.Im)) == math.Float64bits(float64(want.Im)))
@@ -50,12 +48,12 @@ func TestModelAccessors(t *testing.T) {
 	h := []Complex[float64]{ComplexReal(1.0), {}, {}, ComplexReal(-1.0)}
 	jumps := []Complex[float64]{{}, ComplexOne[float64](), {}, {}, ComplexOne[float64](), {}, {}, ComplexOne[float64]()}
 	m, err := NewModel(2, h, jumps, []float64{0.5, 0})
-	must(t, err)
+	require(t, err == nil)
 	require(t, !(m.Dim() != 2 || m.JumpCount() != 2 || len(m.Hamiltonian()) != 4 || len(m.Jump(2)) != 0 || len(m.Jump(-1)) != 0 || math.Abs(m.Rate(0)-0.5) > 0 || math.Abs(m.Rate(5)) > 0))
 	sameComplex(t, m.Jump(1)[0], ComplexOne[float64]())
-	require(t, !(&m.Hamiltonian()[0] != &h[0] || &m.Jump(0)[0] != &jumps[0]))
+	require(t, &m.Hamiltonian()[0] == &h[0] && &m.Jump(0)[0] == &jumps[0])
 	_, err = NewModel(1, h[:1], nil, nil)
-	must(t, err)
+	require(t, err == nil)
 }
 
 func TestModelInputChecksInArgumentOrder(t *testing.T) {
@@ -76,9 +74,7 @@ func TestModelInputChecksInArgumentOrder(t *testing.T) {
 func checkModelError(t *testing.T, err error, name string) {
 	t.Helper()
 	var invalid *InvalidInputError
-	if !errors.Is(err, ErrInvalidInput) || !errors.As(err, &invalid) || invalid.Name != name {
-		t.Fatalf("want %s, got %v", name, err)
-	}
+	require(t, errors.Is(err, ErrInvalidInput) && errors.As(err, &invalid) && invalid.Name == name)
 }
 
 func TestModelFixtureReplay(t *testing.T) {
@@ -89,7 +85,7 @@ func TestModelFixtureReplay(t *testing.T) {
 func replayModels[T Float](t *testing.T, file string) {
 	t.Helper()
 	table, err := fixture.Read("../tests/fixtures/" + file)
-	must(t, err)
+	require(t, err == nil)
 	count, rejected := 0, 0
 	for _, row := range table.Rows {
 		switch row[0] {
@@ -98,9 +94,9 @@ func replayModels[T Float](t *testing.T, file string) {
 			continue
 		}
 		ints, e := fixture.Floats(row[3], ";")
-		must(t, e)
+		require(t, e == nil)
 		args, e := fixture.Floats(row[4], ";")
-		must(t, e)
+		require(t, e == nil)
 		d, hn, jn, rn := int(ints[0]), int(ints[1]), int(ints[2]), int(ints[3])
 		entries := make([]Complex[T], hn+jn)
 		for i := range entries {
@@ -118,11 +114,11 @@ func replayModels[T Float](t *testing.T, file string) {
 			rejected++
 			continue
 		}
-		must(t, e)
-		require(t, !(m.Dim() != d || m.JumpCount() != rn))
+		require(t, e == nil)
+		require(t, m.Dim() == d && m.JumpCount() == rn)
 		count++
 	}
-	require(t, !(count == 0 || rejected == 0))
+	require(t, count > 0 && rejected > 0)
 	t.Logf("%s model replay: %d values, %d argument errors", file, count, rejected)
 }
 
@@ -141,7 +137,7 @@ func TestComplexMatrixAndLimits(t *testing.T) {
 	sameComplex(t, hermAt(h, 2, 0, 0), ComplexReal(1.0))
 	sameComplex(t, hermAt(h, 2, 1, 0), NewComplex(0.5, 0.25))
 	sameComplex(t, hermAt(h, 2, 0, 1), NewComplex(0.5, -0.25))
-	require(t, !(maxDim != 16 || maxSuper != 256))
+	require(t, maxDim == 16 && maxSuper == 256)
 }
 
 func TestComplexFloatHelpers(t *testing.T) {
@@ -152,7 +148,7 @@ func TestComplexFloatHelpers(t *testing.T) {
 	}
 	require(t, is32[float32]() && !is32[float64]() && exponent(-6.0) == 3 && exponent(0.0) == 0 && isNaN(fmin(2.0, math.NaN())) && isNaN(fmax(2.0, math.NaN())))
 	for _, err := range []error{checkRoom("out", 4, 4), checkNonneg("g", float32(0)), checkFinite("t", -2.0)} {
-		must(t, err)
+		require(t, err == nil)
 	}
 	for _, err := range []error{checkRoom("out", 3, 4), checkNonneg("g", math.NaN()), checkFinite("t", math.Inf(1))} {
 		require(t, errors.Is(err, ErrInvalidInput))
