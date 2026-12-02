@@ -216,9 +216,8 @@ fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
     for sweep in 0..=64 {
         let off = a
             .iter()
-            .take(d * d)
             .enumerate()
-            .filter(|(i, _)| i / d != i % d)
+            .filter(|(i, _)| *i < d * d && i / d != i % d)
             .fold(T::ZERO, |n, (_, z)| n.hypot(z.abs()));
         if off <= T::EPSILON * norm {
             for i in 0..d {
@@ -289,7 +288,6 @@ pub fn von_neumann_entropy<T: Float>(
     hermitian_eigenvalues(d, rho, &mut out, work)?;
     let sum = out
         .iter()
-        .take(d)
         .filter(|v| **v > T::ZERO)
         .fold(T::ZERO, |s, v| s - *v * v.ln());
     sum.is_finite().then_some(sum).ok_or(NO_SPECTRUM)
