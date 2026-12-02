@@ -38,14 +38,7 @@ func ints(s string) []int {
 }
 
 // args rounds to T; every fixture argument is an f32 value.
-func args[T Float](s string) []T {
-	v := nums(s)
-	out := make([]T, len(v))
-	for i, x := range v {
-		out[i] = T(x)
-	}
-	return out
-}
+func args[T Float](s string) []T     { return convert[T](nums(s)) }
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
@@ -155,7 +148,7 @@ func replay[T Float](t interface{ Errorf(string, ...any) }, function string, f f
 			failures = append(failures, fmt.Sprintf("%s: expected a value, got %v", at, err))
 			continue
 		}
-		y, o := widen(got), nums(col("o"))
+		y, o := convert[float64](got), nums(col("o"))
 		unit := eps[T]() * num(col("scale"))
 		bound, diff := num(col("k"))*unit, maxDiff(y, o)
 		report.worst = math.Max(report.worst, choose(math.IsNaN(diff/unit), 0, diff/unit))
@@ -207,10 +200,10 @@ func TestReplayHelpers(t *testing.T) {
 	require(t, !within(maxDiff([]float64{math.NaN(), 0}, []float64{0, 0}), 1) && math.IsInf(maxDiff(nil, []float64{0}), 1))
 }
 
-func widen[T Float](a []T) []float64 {
-	out := make([]float64, len(a))
+func convert[T, U Float](a []U) []T {
+	out := make([]T, len(a))
 	for i, v := range a {
-		out[i] = float64(v)
+		out[i] = T(v)
 	}
 	return out
 }

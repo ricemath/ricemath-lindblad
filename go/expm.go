@@ -52,10 +52,8 @@ func expmInto[T Float](n int, a []Complex[T], t T, out, work []Complex[T]) error
 		product(n, out, out, prod)
 		copy(out[:nn], prod)
 	}
-	for _, z := range out[:nn] {
-		if !z.IsFinite() {
-			return &NoValueError{Reason: "the exponential overflows"}
-		}
+	if checkValues("out", out[:nn], nn) != nil {
+		return &NoValueError{Reason: "the exponential overflows"}
 	}
 	return nil
 }
