@@ -58,15 +58,17 @@ def main() -> None:
                     o = F.flat(matrices(d)[index])
                     x = F.flat(mp.matrix(matrices(d, np.float64)[index].tolist()))
                     y = F.flat(mp.matrix(matrices(d, dtype)[index].tolist()))
-                    scale = max(mp.mpf(1), max(abs(v) for v in o))
-                    units = max(abs(a-b) for a, b in zip(y, o, strict=True))/(float(np.finfo(dtype).eps)*scale)
+                    scale = max(mp.mpf(1), *(abs(v) for v in o))
+                    error = max(abs(a-b) for a, b in zip(y, o, strict=True))
+                    units = error/(float(np.finfo(dtype).eps)*scale)
                     k = 2**math.ceil(math.log2(max(32, 8*float(units))))
                     assert max(abs(a-b) for a, b in zip(x, o, strict=True)) <= mp.mpf("1e-6")*scale
                     values = [";".join(mp.nstr(v, 60) for v in o), str(float(scale)), str(k),
                               ";".join(str(float(v)) for v in x)]
                 lines.append("\t".join([name, "-", bad or f"d{d}", f"{d};{size}", "-",
                                         f"InvalidInput:{bad}" if bad else "-", *values]))
-        (ROOT / "tests/data" / f"spin{suffix}.tsv").write_text("\n".join(lines)+"\n", encoding="utf-8")
+        path = ROOT / "tests/data" / f"spin{suffix}.tsv"
+        path.write_text("\n".join(lines)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
