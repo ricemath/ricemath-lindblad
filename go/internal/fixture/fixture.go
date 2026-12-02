@@ -23,7 +23,7 @@ func Read(path string) (*Table, error) {
 	}
 	table := &Table{}
 	scanner := bufio.NewScanner(strings.NewReader(string(data)))
-	scanner.Buffer(make([]byte, 4096), max(64*1024, len(data)))
+	scanner.Buffer(make([]byte, 4096), max(64*1024, len(data)+1))
 	for line := 1; scanner.Scan(); line++ {
 		text := scanner.Text()
 		if strings.HasPrefix(text, "#") {
