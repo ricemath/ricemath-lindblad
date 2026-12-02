@@ -55,6 +55,9 @@ fn replay<T: Float>(file: &str) {
             assert!(within(trace_error, bound * f64::from_usize(i[0])));
         }
     }
+    properties::<T>();
+}
+fn properties<T: Float>() {
     for d in [1, 2, 3, 4, 8, 16] {
         let mut pure = zeros(d * d);
         pure[0] = Complex::one();
