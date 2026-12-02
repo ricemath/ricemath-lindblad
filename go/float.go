@@ -3,8 +3,7 @@ package lindblad
 import "math"
 
 // Abs, Frexp and representable Ldexp results match libm bits; Sqrt is correctly rounded.
-// Other math algorithms differ from Rust libm; float32 uses float64 then rounds.
-// Transcendental functions and hypot agree within fixture tolerances, not necessarily bits.
+// Other algorithms differ from Rust libm: float32 uses float64 then rounds; transcendental functions and hypot agree within fixture tolerances, not necessarily bits.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
 func epsilon[T Float]() T          { return choose(is32[T](), T(0x1p-23), T(0x1p-52)) }
@@ -32,8 +31,7 @@ func sqrt[T Float](x T) T        { return T(math.Sqrt(float64(x))) }
 func hypot[T Float](x, y T) T    { return T(math.Hypot(float64(x), float64(y))) }
 func exp[T Float](x T) T         { return T(math.Exp(float64(x))) }
 
-//nolint:revive // Match the required Rust Float method name.
-func exp_m1[T Float](x T) T             { return T(math.Expm1(float64(x))) }
+func expM1[T Float](x T) T              { return T(math.Expm1(float64(x))) }
 func sin[T Float](x T) T                { return T(math.Sin(float64(x))) }
 func cos[T Float](x T) T                { return T(math.Cos(float64(x))) }
 func ln[T Float](x T) T                 { return T(math.Log(float64(x))) }

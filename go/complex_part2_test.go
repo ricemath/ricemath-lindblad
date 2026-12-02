@@ -32,16 +32,14 @@ func TestComplexArithmetic(t *testing.T) {
 }
 
 func TestComplexDivisionDoesNotOverflow(t *testing.T) {
-	big := NewComplex(float32(3e30), float32(4e30))
-	q := big.Div(big)
+	q := NewComplex(float32(3e30), float32(4e30)).Div(NewComplex(float32(3e30), float32(4e30)))
 	require(t, math.Abs(float64(q.Re)-1) < 1e-6 && math.Abs(float64(q.Im)) < 1e-6)
 }
 
 func TestComplexModulusAndFlags(t *testing.T) {
 	z := NewComplex(float32(3), float32(4))
 	require(t, math.Abs(float64(z.Abs())-5) <= 0 && math.Abs(float64(z.NormSqr())-25) <= 0 && z.IsFinite() && isFinite(NewComplex(float32(3e30), float32(4e30)).Abs()) && !NewComplex(1.0, math.NaN()).IsFinite())
-	var zero Complex[float64]
-	sameComplex(t, zero, ComplexZero[float64]())
+	sameComplex(t, Complex[float64]{}, ComplexZero[float64]())
 }
 
 func TestModelAccessors(t *testing.T) {
@@ -142,7 +140,7 @@ func TestComplexMatrixAndLimits(t *testing.T) {
 
 func TestComplexFloatHelpers(t *testing.T) {
 	for _, pair := range [][2]float64{
-		{float64(epsilon[float32]()), 0x1p-23}, {epsilon[float64](), 0x1p-52}, {toF64(fromF64[float32](0.5)), 0.5}, {fromUsize[float64](64), 64}, {sqrt(4.0), 2}, {float64(sqrt(float32(9))), 3}, {exp(0.0), 1}, {exp_m1(0.0), 0}, {sin(0.0), 0}, {cos(0.0), 1}, {ln(1.0), 0}, {log2(8.0), 3}, {powf(2.0, 10.0), 1024}, {scalePow2(0.75, 4), 12}, {fmin(1.0, 2.0), 1}, {fmax(1.0, 2.0), 2}, {fmin(math.NaN(), 2.0), 2}, {fmax(math.NaN(), 2.0), 2}, {abs(math.Copysign(0, -1)), 0},
+		{float64(epsilon[float32]()), 0x1p-23}, {epsilon[float64](), 0x1p-52}, {toF64(fromF64[float32](0.5)), 0.5}, {fromUsize[float64](64), 64}, {sqrt(4.0), 2}, {float64(sqrt(float32(9))), 3}, {exp(0.0), 1}, {expM1(0.0), 0}, {sin(0.0), 0}, {cos(0.0), 1}, {ln(1.0), 0}, {log2(8.0), 3}, {powf(2.0, 10.0), 1024}, {scalePow2(0.75, 4), 12}, {fmin(1.0, 2.0), 1}, {fmax(1.0, 2.0), 2}, {fmin(math.NaN(), 2.0), 2}, {fmax(math.NaN(), 2.0), 2}, {abs(math.Copysign(0, -1)), 0},
 	} {
 		require(t, math.Float64bits(pair[0]) == math.Float64bits(pair[1]))
 	}
