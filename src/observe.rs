@@ -376,8 +376,8 @@ pub fn trace_distance<T: Float>(
 
 /// # Usage
 /// Ascending Hermitian eigenvalues and orthonormal eigenvectors in columns of a row-major matrix.
-/// `a` has exactly `d*d` finite C7 Hermitian entries, `values` needs `d` entries, and
-/// `vectors` and `work` each need `d*d`. Tails are untouched; the C7 lower triangle is used.
+/// C7 Hermitian `a` needs `d*d` entries, `values` needs `d`, `vectors`/`work` need `d*d`.
+/// Tails are untouched; the C7 lower triangle is used.
 /// # Errors
 /// Checks `d`, `a`, `values`, `vectors`, then `work`. Spectral overflow or nonconvergence gives `NoValue`.
 /// # Examples
@@ -421,8 +421,8 @@ pub fn hermitian_eigensystem<T: Float>(
 /// # Usage
 /// Squared Uhlmann fidelity `(Tr sqrt(sqrt(rho) sigma sqrt(rho)))^2`.
 /// Inputs have exactly `d*d` finite C7 Hermitian entries; `work` needs `4*d*d` entries.
-/// Positivity and normalization are unchecked. Negative eigenvalues are clamped to zero
-/// before square roots. The C7 lower triangles and real diagonals are used; tails are untouched.
+/// Positivity/unit trace are unchecked; negative eigenvalues are clamped before square roots.
+/// C7 lower triangles and real diagonals are used; tails are untouched.
 /// # Errors
 /// Checks `d`, `rho`, `sigma`, then `work`. Non-finite results or Jacobi failure give `NoValue`.
 /// # Examples

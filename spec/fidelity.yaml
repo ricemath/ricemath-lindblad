@@ -12,8 +12,6 @@ citations:
   - {source: "Uhlmann (fidelity; not read)", locator: missing, read: none}
   - {source: "Jozsa (fidelity; not read)", locator: missing, read: none}
   - {source: "Golub and Van Loan, Matrix Computations (book; not read)", locator: missing, read: none}
-validation:
-  - {route: O, test: tests/fidelity.rs}
-  - {route: X, test: tests/fidelity.rs}
-  - {route: P, test: tests/fidelity.rs}
+validation: [{route: O, test: tests/fidelity.rs}, {route: X, test: tests/fidelity.rs},
+             {route: P, test: tests/fidelity.rs}]
 types: [f32, f64]
