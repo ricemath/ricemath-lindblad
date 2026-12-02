@@ -28,34 +28,19 @@ def load(name: str) -> types.ModuleType:
     return module
 
 
-F = load("formulas")
-M = load("mirror")
+G = load("gen_fixtures")
+F, M = G.F, G.M
 mp.mp.dps = 60
 
 
-def pairs(a: np.ndarray) -> list[float]:
-    """Encode an array as f32 real/imaginary pairs."""
-    return [float(np.float32(w)) for z in np.asarray(a).flat for w in (z.real, z.imag)]
-
-
-def models() -> Iterator[tuple[np.ndarray, np.ndarray, np.ndarray]]:
+def models() -> Iterator[tuple[list[int], list[float]]]:
     """Build decay, driven steady state, oscillator and generic models."""
-    sm = np.array([[0, 1], [0, 0]], dtype=complex)
-    rng = np.random.default_rng(20261201)
-    for case, d in enumerate((2, 2, 4, 3)):
-        b = np.diag(np.sqrt(np.arange(1, d)), 1).astype(complex)
-        h = np.diag(np.arange(d) * 0.5).astype(complex)
-        if d != 2:
-            h += (b + b.T.conj()) * 0.25
-        if d == 3:
-            b += (rng.random((d, d)) + 1j * rng.random((d, d))) * 0.125
-        rho = np.eye(d, dtype=complex) / d
-        if case == 1:
-            h = (sm + sm.T.conj()) * 0.25
-            hm, bm = F.mat(pairs(h), d), F.mat(pairs(b), d)
-            ss = F.steady_of(d, hm, [bm], [mp.mpf(1)])
-            rho = np.array(ss.tolist(), dtype=complex)
-        yield h, b, rho
+    for case, model in enumerate((G.decay(), G.qubit(), G.oscillator(4), G.generic(3))):
+        d, h, ls, g, _ = F.model(model.ints, model.args)
+        b = ls[0]
+        rho = F.steady_of(d, h, ls, g) if case == 1 else F.eye(d) / d
+        rest = [float(np.float32(v)) for m in (F.adj(b), b, rho) for v in F.flat(m)]
+        yield model.ints, model.args + rest
 
 
 def values(ints: list[int], args: list[float], function: str, ty: str) -> list[str]:
@@ -119,13 +104,12 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     rows = []
-    for case, (h, b, rho) in enumerate(models()):
-        d = len(h)
+    for case, (model_ints, args) in enumerate(models()):
+        d = model_ints[0]
         n = d*d
-        args = pairs(h) + pairs(b) + [1.0] + pairs(b.T.conj()) + pairs(b) + pairs(rho)
-        rows.extend(("two_time_correlation", str(case), [d,n,n,1,1,4*n*n+2*n],
+        rows.extend(("two_time_correlation", str(case), [*model_ints,1,4*n*n+2*n],
                      [*args, delay], "-") for delay in (0.0, 0.5, 4.0, 64.0))
-        rows.append(("correlation_series", str(case), [d,n,n,1,8,4*n*n+2*n], [*args, 0.5], "-"))
+        rows.append(("correlation_series", str(case), [*model_ints,8,4*n*n+2*n], [*args, 0.5], "-"))
     fn, _, base_i, base_a, _ = rows[0]
     for name, index, value in (("a", 17, math.nan), ("b", 25, math.inf),
                                ("rho", 33, math.nan), ("tau", 41, -1.0),
