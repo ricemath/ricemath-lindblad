@@ -3,16 +3,26 @@
 from __future__ import annotations
 
 import argparse
+import importlib.metadata
+import importlib.util
 import math
 import pathlib
 import platform
 
-import mpmath as mp
 import numpy as np
-import scipy
 
 VERSION = "1"
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+# Load the shared oracle by path so the documented isolated-Python invocation works.
+FORMULAS_SPEC = importlib.util.spec_from_file_location(
+    "formulas", ROOT / "tools" / "oracle" / "formulas.py",
+)
+if FORMULAS_SPEC is None or FORMULAS_SPEC.loader is None:
+    msg = "cannot load the shared oracle formulas"
+    raise SystemExit(msg)
+F = importlib.util.module_from_spec(FORMULAS_SPEC)
+FORMULAS_SPEC.loader.exec_module(F)
+mp = F.mp
 
 
 def mirror(matrix: np.ndarray, dtype: type) -> np.ndarray:
@@ -37,46 +47,35 @@ def mirror(matrix: np.ndarray, dtype: type) -> np.ndarray:
             return np.sort(a.diagonal().real * scale)
         for p in range(d):
             for q in range(p + 1, d):
-                rotate(a, p, q, real)
+                b = np.hypot(a[p, q].real, a[p, q].imag)
+                if b == 0:
+                    continue
+                phase = a[p, q] / b
+                app, aqq = a[p, p].real, a[q, q].real
+                delta = real((aqq - app) * real(0.5))
+                t = real(b / (abs(delta) + np.hypot(delta, b)))
+                if delta < 0:
+                    t = -t
+                c = real(1) / np.hypot(real(1), t)
+                s = real(t * c)
+                for k in range(len(a)):
+                    if k not in (p, q):
+                        x, y = a[k, p], a[k, q]
+                        a[k, p] = c*x - s*y*phase.conjugate()
+                        a[k, q] = s*x*phase + c*y
+                        a[p, k], a[q, k] = a[k, p].conjugate(), a[k, q].conjugate()
+                a[p, p], a[q, q] = app-t*b, aqq+t*b
+                a[p, q] = a[q, p] = 0
     msg = "mirror did not converge"
     raise ArithmeticError(msg)
 
 
-def rotate(a: np.ndarray, p: int, q: int, real: type) -> None:
-    """Apply one phase-adjusted plane rotation in mirror arithmetic."""
-    b = np.hypot(a[p, q].real, a[p, q].imag)
-    if b == 0:
-        return
-    phase = a[p, q] / b
-    app, aqq = a[p, p].real, a[q, q].real
-    delta = real((aqq - app) * real(0.5))
-    t = real(b / (abs(delta) + np.hypot(delta, b)))
-    if delta < 0:
-        t = -t
-    c = real(1) / np.hypot(real(1), t)
-    s = real(t * c)
-    for k in range(len(a)):
-        if k not in (p, q):
-            x, y = a[k, p], a[k, q]
-            a[k, p] = c*x - s*y*phase.conjugate()
-            a[k, q] = s*x*phase + c*y
-            a[p, k], a[q, k] = a[k, p].conjugate(), a[k, q].conjugate()
-    a[p, p], a[q, q] = app-t*b, aqq+t*b
-    a[p, q] = a[q, p] = 0
-
-
-def reduce_values(name: str, eigenvalues: object) -> list[float]:
-    """Apply the defining spectral function in high precision or numpy arithmetic."""
-    if name == "hermitian_eigenvalues":
-        return [float(v) for v in eigenvalues]
-    if name == "trace_distance":
-        return [float(sum(abs(v)*0.5 for v in eigenvalues))]
-    return [float(-sum(v*mp.log(v) if isinstance(v, mp.mpf) else v*np.log(v)
-                       for v in eigenvalues if v > 0))]
-
-
-def cases() -> list[tuple[str, str, np.ndarray, np.ndarray | None, str, str]]:
-    """Build f32-exact inputs including complex states, degeneracy, scales and errors."""
+def main() -> None:
+    """Write the paired tables; never import or call the implementation under test."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    mp.mp.prec = 203  # At least 60 decimal digits, matching the oracle contract.
     rows = []
     for d in (1, 2, 3, 4, 8, 16):
         v = np.array([1j**i for i in range(d)])
@@ -95,8 +94,10 @@ def cases() -> list[tuple[str, str, np.ndarray, np.ndarray | None, str, str]]:
         v = np.sin(grid+1) + 1j*np.cos(2*grid+1)
         rho = v @ v.conjugate().T
         rho /= np.trace(rho)
-        rows.append(("hermitian_eigenvalues", "dense", rho, None, "-", "-"))
-        rows.append(("von_neumann_entropy", "dense", rho, None, "-", "-"))
+        rows.extend((
+            ("hermitian_eigenvalues", "dense", rho, None, "-", "-"),
+            ("von_neumann_entropy", "dense", rho, None, "-", "-"),
+        ))
     a = np.array([[1, 0.25-0.5j], [0.25+0.5j, -0.5]])
     rows.extend(("hermitian_eigenvalues", f"scale{e}", a*2.0**e, None, "-", "-")
                 for e in (-40, 40))
@@ -109,38 +110,23 @@ def cases() -> list[tuple[str, str, np.ndarray, np.ndarray | None, str, str]]:
                       ("von_neumann_entropy", "rho"), ("von_neumann_entropy", "work"),
                       ("trace_distance", "sigma"), ("trace_distance", "work")):
         rows.append((name, "error", np.eye(2), np.eye(2), f"InvalidInput:{arg}", arg))
-    return rows
-
-
-def inject_error(name: str, bad: str, a: np.ndarray, b: np.ndarray | None,
-                 ints: list[int]) -> None:
-    """Introduce the selected invalid argument without changing the valid cases."""
-    d = len(a)
-    if bad == "d":
-        ints[0] = 0
-    elif bad in {"a", "rho"}:
-        a[0, 1] = 1
-    elif bad == "sigma":
-        b[0, 1] = 1
-    elif bad == "out":
-        ints[3] = d-1
-    elif bad == "work":
-        ints[4] = d*d-1 if name == "hermitian_eigenvalues" else d*d+d-1
-
-
-def main() -> None:
-    """Write the paired tables; never import or call the implementation under test."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
-    mp.mp.dps = 60
     tables = {np.float64: [], np.float32: []}
-    for name, label, source_a, source_b, error, bad in cases():
+    for name, label, source_a, source_b, error, bad in rows:
         a = source_a.astype(np.complex64).astype(np.complex128)
         b = source_b.astype(np.complex64).astype(np.complex128) if source_b is not None else None
         d = len(a)
         ints = [d, d*d, d*d if b is not None else 0, d, d*d+d]
-        inject_error(name, bad, a, b, ints)
+        if bad == "d":
+            ints[0] = 0
+        elif bad in {"a", "rho"}:
+            a[0, 1] = 1
+        elif bad == "sigma":
+            assert b is not None
+            b[0, 1] = 1
+        elif bad == "out":
+            ints[3] = d-1
+        elif bad == "work":
+            ints[4] = d*d-1 if name == "hermitian_eigenvalues" else d*d+d-1
         args = [float(x) for z in (a.flat if b is None else np.concatenate((a, b)).flat)
                 for x in (z.real, z.imag)]
         prefix = [name, "-", label, ";".join(map(str, ints)), ";".join(map(repr, args)), error]
@@ -148,14 +134,26 @@ def main() -> None:
             for table in tables.values():
                 table.append("\t".join([*prefix, "-", "-", "-", "-"]))
             continue
-        matrix = a-b if name == "trace_distance" else a
-        m = mp.matrix([[mp.mpc(z.real, z.imag) for z in row] for row in matrix])
-        o = reduce_values(name, mp.eighe(m, eigvals_only=True))
-        x = reduce_values(name, np.linalg.eigvalsh(matrix))
+        matrix = a
+        if name == "trace_distance":
+            assert b is not None
+            matrix = a-b
+        m = F.mat([float(x) for z in matrix.flat for x in (z.real, z.imag)], d)
+        spectra = (mp.eighe(m, eigvals_only=True), np.linalg.eigvalsh(matrix),
+                   mirror(matrix, np.float64), mirror(matrix, np.float32))
+        values = []
+        for route, spectrum in enumerate(spectra):
+            log = mp.log if route == 0 else np.log
+            if name == "hermitian_eigenvalues":
+                values.append([float(v) for v in spectrum])
+            elif name == "trace_distance":
+                values.append([float(sum(abs(v)*0.5 for v in spectrum))])
+            else:
+                values.append([float(-sum(v*log(v) for v in spectrum if v > 0))])
+        o, x, *mirrored = values
         scale = max(1.0, float(np.linalg.norm(matrix)))
         assert max(abs(ov-xv) for ov, xv in zip(o, x, strict=True)) <= 1e-6*scale
-        for dtype, table in tables.items():
-            y = reduce_values(name, mirror(matrix, dtype))
+        for (dtype, table), y in zip(tables.items(), mirrored, strict=True):
             diff = max(abs(yv-ov) for yv, ov in zip(y, o, strict=True))
             units = diff / (np.finfo(dtype).eps*scale)
             k = 2**math.ceil(math.log2(max(32.0, 8*units)))
@@ -165,7 +163,7 @@ def main() -> None:
         suffix = "_f32" if dtype is np.float32 else ""
         header = [(f"# generator: tools/oracle/gen_entropy.py {VERSION};"
                    f" python {platform.python_version()}; mpmath {mp.__version__};"
-                   f" numpy {np.__version__}; scipy {scipy.__version__}; date {date}"),
+                   f" numpy {np.__version__}; scipy {importlib.metadata.version("scipy")}; date {date}"),
                   "# O: mpmath eighe, 60 digits; X: numpy eigvalsh float64; inputs f32-exact.",
                   "# ints: d;rho len;sigma len;out len;work len; args: row-major re;im pairs.",
                   "# O: max |y-o| <= k eps scale; eps of file type; scale=max(1, Frobenius norm).",
