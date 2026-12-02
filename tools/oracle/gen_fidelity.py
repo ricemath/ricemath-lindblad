@@ -52,7 +52,7 @@ def mirror(matrix: NDArray, real: type) -> tuple[NDArray, NDArray]:
     raise F.NoValueError
 
 
-def cases() -> Iterable[tuple[str, str, NDArray, NDArray | None, str]]:
+def cases() -> Iterable[tuple[str, str, NDArray, NDArray, str]]:
     """Eighteen full-rank cases and eight invalid arguments, all dimensions through 16."""
     for d in (1, 2, 3, 4, 8, 16):
         grid = np.arange(d*d).reshape(d, d)
@@ -61,7 +61,7 @@ def cases() -> Iterable[tuple[str, str, NDArray, NDArray | None, str]]:
         rho = (rho/np.trace(rho)+np.eye(d)/d)/2
         sigma = np.diag(1+np.arange(d)/d)
         sigma /= np.trace(sigma)
-        yield E, "dense", rho, None, ""
+        yield E, "dense", rho, rho, ""
         yield S, "thermal_mixed", rho, sigma, ""
     for d in (2, 3, 8):
         a = (np.eye(d)+np.ones((d, d))/d)/(d+1)
@@ -71,7 +71,7 @@ def cases() -> Iterable[tuple[str, str, NDArray, NDArray | None, str]]:
         yield S, "commuting", a, np.diag(1+np.arange(d)/d)/((3*d-1)/2), ""
     for name, bad in ((E, "d"), (E, "a"), (E, "values"), (E, "vectors"),
                       (E, "work"), (S, "rho"), (S, "sigma"), (S, "work")):
-        yield name, "error", np.eye(2), np.eye(2) if name == S else None, bad
+        yield name, "error", np.eye(2), np.eye(2), bad
 
 
 def main() -> None:
@@ -91,32 +91,28 @@ def main() -> None:
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for name, label, sa, sb, bad in cases():
             a = sa.astype(np.complex64).astype(np.complex128)
-            b = sb.astype(np.complex64).astype(np.complex128) if sb is not None else None
+            b = sb.astype(np.complex64).astype(np.complex128)
             d = len(a)
-            sizes = [d, d*d, 0 if b is None else d*d, d, d*d, (1 if name == E else 4)*d*d]
+            sizes = [d, d*d, 0 if name == E else d*d, d, d*d, (1 if name == E else 4)*d*d]
             if bad in {"d", "values", "vectors", "work"}:
                 index = {"d": 0, "values": 3, "vectors": 4, "work": 5}[bad]
                 sizes[index] = 0 if bad == "d" else sizes[index]-1
             elif bad:
-                target = b if bad == "sigma" else a
-                assert target is not None
-                target[0, 1] = 1j
-            args = F.flat(mp.matrix((a if b is None else np.concatenate((a, b))).tolist()))
+                (b if bad == "sigma" else a)[0, 1] = 1j
+            args = F.flat(mp.matrix((a if name == E else np.concatenate((a, b))).tolist()))
             prefix = [name, "-", label, ";".join(map(str, sizes)),
                       ";".join(str(float(x)) for x in args),
                       f"InvalidInput:{bad}" if bad else "-"]
             values = ["-"]*4
             if not bad:
                 assert np.linalg.eigvalsh(a).min() >= 1/64
-                if b is not None:
-                    assert np.linalg.eigvalsh(b).min() >= 1/64
+                assert np.linalg.eigvalsh(b).min() >= 1/64
                 lam, v = mp.eighe(mp.matrix(a.tolist()))
                 yl, yv = mirror(a, dtype)
                 x = np.linalg.eigh(a)[0]
                 o = [float(z) for z in lam]
                 y = yl
                 if name == S:
-                    assert b is not None
                     r = v*mp.diag([mp.sqrt(max(z, 0)) for z in lam])*v.H
                     mu = mp.eighe(r*mp.matrix(b.tolist())*r, eigvals_only=True)
                     o = [float(sum(mp.sqrt(max(z, 0)) for z in mu)**2)]
@@ -126,9 +122,9 @@ def main() -> None:
                     mu = mirror(yr @ b.astype(yv.dtype) @ yr, dtype)[0]
                     y = [float(np.sum(np.sqrt(np.maximum(mu, 0)), dtype=dtype)**2)]
                 scale = max(1.0, float(np.linalg.norm(a)),
-                            0 if b is None else float(np.linalg.norm(b)))
+                            float(np.linalg.norm(b)))
                 assert max(abs(ov-xv) for ov, xv in zip(o, x, strict=True)) <= 1e-6*scale
-                units = max(abs(yv-ov) for yv, ov in zip(y, o, strict=True))/(np.finfo(dtype).eps*scale)
+                units = max(abs(yv-ov) for yv, ov in zip(y, o, strict=True)) / (np.finfo(dtype).eps*scale)
                 k = 2**F.math.ceil(F.math.log2(max(32.0, 8*units)))
                 values = [";".join(map(repr, o)), repr(scale), str(k),
                           ";".join(str(float(z)) for z in x)]
