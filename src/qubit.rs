@@ -205,8 +205,8 @@ pub fn driven_qubit_steady_state<T: Float>(
 /// # Usage
 /// Pass a Hermitian 2 by 2 state; its real trace is preserved. Output tails are untouched.
 /// # Errors
-/// Checks nonnegative finite rates, occupation and time, finite omega, Hermitian rho0
-/// and output room in argument order. Nonfinite combined rate or result gives NoValue.
+/// Checks arguments in order as in `qubit_relaxation`, plus nonnegative finite nbar.
+/// Nonfinite combined rate or result gives `NoValue`.
 /// # Examples
 /// `qubit_thermal_relaxation(1.0, 0.5, 0.0, 0.0, &rho, 40.0, &mut out)?;`
 /// # See also
@@ -253,8 +253,7 @@ pub fn qubit_thermal_relaxation<T: Float>(
 /// # Usage
 /// Reads the lower triangle and real diagonal. Output tails are untouched.
 /// # Errors
-/// Returns InvalidInput for nonfinite, non-Hermitian or incorrectly sized rho,
-/// or fewer than three output entries, checked in argument order.
+/// Checks finite Hermitian rho of length four, then out length >=3 (`InvalidInput`).
 /// # Examples
 /// `bloch_vector(&rho, &mut xyz)?;`
 /// # See also
@@ -273,8 +272,7 @@ pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), E
 /// # Usage
 /// Uses `sigma_z=diag(-1,1)` and `sigma_y=[[0,-i],[i,0]]`; output tails are untouched.
 /// # Errors
-/// Returns InvalidInput for nonfinite coordinates or fewer than four output entries,
-/// checked in argument order.
+/// Checks finite coordinates, then out length >=4 (`InvalidInput`), in argument order.
 /// # Examples
 /// `bloch_state(0.0, 0.0, -1.0, &mut rho)?;`
 /// # See also

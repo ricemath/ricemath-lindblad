@@ -1,6 +1,6 @@
 # generator: tools/oracle/gen_qubit_thermal.py 1; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
 # O: mpmath 60 digits; X: scipy expm / Pauli traces; inputs f32-exact.
-# Bound=k eps scale; scale=max(1,|o|,|rho0|); k=pow2>=max(32,8*mirror/bound*k).
+# e=eps; s=max(1,|o|,|rho|); k=pow2>=max(32,8*mirror_err/(e*s)); bound=k*e*s.
 function	variant	case	ints	args	error	o	scale	k	x
 qubit_thermal_relaxation	-	0	4;5	0.75;0.0;0.0;0.0;0.25;0.0;0.125;-0.25;0.125;0.25;0.75;0.0;0.0	-	0.25;0.0;0.125;-0.25;0.125;0.25;0.75;0.0	1	32	0.25;0.0;0.125;-0.25;0.125;0.25;0.75;0.0
 qubit_thermal_relaxation	-	1	4;5	0.75;0.0;0.25;1.0;0.25;0.0;0.125;-0.25;0.125;0.25;0.75;0.0;9.999999974752427e-07	-	0.25000056249978764;0.0;0.12500017187480522;-0.24999971875000265;0.12500017187480522;0.24999971875000265;0.7499994375002124;0.0	1	32	0.25000056249978764;0.0;0.12500017187480525;-0.24999971875000268;0.12500017187480525;0.24999971875000268;0.7499994375002124;0.0

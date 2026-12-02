@@ -22,11 +22,9 @@ def evaluate(name: str, a: list, real: type) -> list:
         return [(1-z)/2, 0, x/2, -y/2, x/2, y/2, (1+z)/2, 0]
     if name == VECTOR:
         return [2*v[4], 2*v[5], v[6]-v[0]]
-    g, n, p, w = v[:4]
-    r, t = v[4:12], v[12]
+    g, n, p, w, r, t = *v[:4], v[4:12], v[12]
     two, one = real(2), real(1)
-    rate, q = real(g*real(two*n+one)), real(n/real(two*n+one))
-    f = mp if real is mp.mpf else np
+    rate, q, f = real(g*real(two*n+one)), real(n/real(two*n+one)), mp if real is mp.mpf else np
     decay, remain = real(f.exp(-rate*t)), real(-f.expm1(-rate*t))
     envelope, phase = real(f.exp(-(rate/two+p)*t)), real(w*t)
     c, s = real(f.cos(phase)), real(f.sin(phase))
@@ -91,7 +89,7 @@ def main() -> None:
                  f" mpmath {mp.__version__}; numpy {np.__version__};"
                  f" scipy {scipy.__version__}; date {date}"),
                  "# O: mpmath 60 digits; X: scipy expm / Pauli traces; inputs f32-exact.",
-                 "# Bound=k eps scale; scale=max(1,|o|,|rho0|); k=pow2>=max(32,8*mirror/bound*k).",
+                 "# e=eps; s=max(1,|o|,|rho|); k=pow2>=max(32,8*mirror_err/(e*s)); bound=k*e*s.",
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for index, (name, sizes, inputs, error) in enumerate(cases()):
             a = [float(np.float32(v)) for v in inputs]
@@ -104,8 +102,8 @@ def main() -> None:
                 rho = a[4:12] if name == THERMAL else a if name == VECTOR else []
                 scale = max(1, *map(abs, o), *map(abs, rho))
                 assert max(abs(v-w) for v, w in zip(o, x, strict=True)) <= 1e-6*scale
-                y = evaluate(name, a, dtype)
-                diff = max(abs(float(v)-w) for v, w in zip(y, o, strict=True))
+                diff = max(abs(float(v)-w)
+                           for v, w in zip(evaluate(name, a, dtype), o, strict=True))
                 units = diff/(np.finfo(dtype).eps*scale)
                 k = 2**math.ceil(math.log2(max(32, 8*units)))
                 values = [";".join(map(repr, o)), str(scale), str(k), ";".join(map(repr, x))]
