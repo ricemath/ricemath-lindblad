@@ -1,0 +1,28 @@
+name: fidelity
+module: observe
+status: implemented
+row: HERMITIAN-EIGENVECTORS-AND-FIDELITY
+functions: [hermitian_eigensystem, state_fidelity]
+signatures: "pub fn hermitian_eigensystem<T: Float>(d: usize, a: &[Complex<T>], values: &mut [T], vectors: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>; pub fn state_fidelity<T: Float>(d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>"
+summary: "Ascending Hermitian eigensystem and squared Uhlmann fidelity"
+fixture: ../data/fidelity.tsv state_fidelity
+formula: "Cyclic Jacobi with V=I and V=V U at every rotation, sorted eigenvalues and corresponding columns. R=V diag(sqrt(max(lambda,0))) V^dagger; M=R sigma R using its lower triangle; F=(sum sqrt(max(mu,0)))^2. Stop at off-diagonal Frobenius norm <= eps |A|_F, at most 64 sweeps."
+range_note: "Check d in 1..=16; exact finite C7 Hermitian a or rho then sigma; values >= d, vectors >= d*d, work >= d*d for eigensystem and >= 4*d*d for fidelity. Tails untouched. Positivity and normalization unchecked; overflow or nonconvergence gives NoValue."
+citations:
+  - source: "Uhlmann (fidelity; not read)"
+    locator: missing
+    read: none
+  - source: "Jozsa (fidelity; not read)"
+    locator: missing
+    read: none
+  - source: "Golub and Van Loan, Matrix Computations (book; not read)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    test: tests/fidelity.rs
+  - route: X
+    test: tests/fidelity.rs
+  - route: P
+    test: tests/fidelity.rs
+types: [f32, f64]
