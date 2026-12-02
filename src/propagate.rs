@@ -138,11 +138,9 @@ pub fn evolve_exact<T: Float>(
 
 /// Evaluates `Tr(A exp(S tau) vec(B rho))` by quantum regression.
 /// # Usage
-/// `a`, `b`, `rho`: exactly `d^2` finite entries; `tau`: finite, nonnegative.
-/// `work`: at least `4 d^4 + 2 d^2` entries; operators may be non-Hermitian.
+/// `a`, `b`, `rho`: `d^2` finite entries; `tau`: finite, nonnegative; `work`: `4 d^4 + 2 d^2` entries.
 /// # Errors
-/// [`Error::InvalidInput`] for `a`, `b`, `rho`, `tau`, `work`, in order;
-/// [`Error::NoValue`] for a propagator failure.
+/// [`Error::InvalidInput`] for `a`, `b`, `rho`, `tau`, `work`, in order; [`Error::NoValue`] from the propagator.
 /// # Examples
 /// See [`correlation_series`] for workspace setup.
 /// # See also
@@ -166,8 +164,7 @@ pub fn two_time_correlation<T: Float>(
 /// `a`, `b`, `rho`: exactly `d^2` finite entries; `dtau`: finite, nonnegative.
 /// `out.len()` is the positive sample count; `work` needs `4 d^4 + 2 d^2` entries.
 /// # Errors
-/// [`Error::InvalidInput`] for `a`, `b`, `rho`, `dtau`, `out`, `work`, in order;
-/// [`Error::NoValue`] for a propagator failure.
+/// [`Error::InvalidInput`] for `a`, `b`, `rho`, `dtau`, `out`, `work`, in order; [`Error::NoValue`] from the propagator.
 /// # Examples
 /// ```
 /// use ricemath_lindblad::{Complex, Model, propagate::correlation_series};
