@@ -36,7 +36,10 @@ if __name__ == "__main__":
             p = np.zeros((d, d), dtype=complex)
             for k in range(d-1):
                 m = dtype(k)-j
-                radicand = j*(j+dtype(1))-m*(m+dtype(1)) if dtype is np.float64 else dtype((k+1)*(d-1-k))
+                radicand = (
+                    j*(j+dtype(1))-m*(m+dtype(1))
+                    if dtype is np.float64 else dtype((k+1)*(d-1-k))
+                )
                 p[k+1, k] = np.sqrt(radicand)
             matrices[d, dtype] = [z, p, p.T, (p+p.T)*0.5, (p-p.T)/2j]
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
