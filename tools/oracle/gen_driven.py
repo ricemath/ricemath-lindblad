@@ -8,7 +8,6 @@ import platform
 import runpy
 import types
 from collections.abc import Callable
-from typing import Any
 
 import numpy as np
 
@@ -77,7 +76,7 @@ def calculate(i: list[int], a: list[float], ty: str) -> tuple:
     th, td, yr = h.astype(t.ct), drive.astype(t.ct), rho.astype(t.ct)
     tls, tg = [v.astype(t.ct) for v in ls], [t.real(v) for v in g]
     rh = t.real(t.real(time) / t.real(steps))
-    def oracle(s: Any, y: Any) -> Any:
+    def oracle(s: mp.mpf, y: mp.matrix) -> mp.matrix:
         return F.rhs_o(mh, ml, mg, y) - mp.j * mp.cos(mp.mpf(omega)*s) * (md*y-y*md)
     def mirror(s: np.floating, y: np.ndarray) -> np.ndarray:
         drive_rhs = (M.mm(t, td, y) - M.mm(t, y, td)) * t.ct(-1j)
@@ -93,8 +92,9 @@ def calculate(i: list[int], a: list[float], ty: str) -> tuple:
     return [float(v) for v in F.flat(yo)], M.flat(yx), M.flat(yr), float(np.linalg.norm(rho))
 
 
-def step_rk4(rhs: Callable[[Any, Any], Any], state: Any, now: Any,
-             step: Any, t: Any = None) -> Any:
+def step_rk4(rhs: Callable, state: mp.matrix | np.ndarray, now: mp.mpf | np.floating,
+             step: mp.mpf | np.floating, t: types.SimpleNamespace | None = None
+             ) -> mp.matrix | np.ndarray:
     """Advance one discrete step with route-specific arithmetic and derivatives."""
     half, sixth = step/2, step/6
     if t is not None:
