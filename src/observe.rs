@@ -235,10 +235,18 @@ pub fn hermitian_eigenvalues<T: Float>(
     values.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap_or(core::cmp::Ordering::Equal));
     Ok(())
 }
-fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>], mut vectors: Option<&mut [Complex<T>]>) -> Result<(), Error> {
+fn jacobi<T: Float>(
+    d: usize,
+    a: &mut [Complex<T>],
+    mut vectors: Option<&mut [Complex<T>]>,
+) -> Result<(), Error> {
     if let Some(v) = vectors.as_deref_mut() {
         for (i, z) in v.iter_mut().take(d * d).enumerate() {
-            *z = if i / d == i % d { Complex::one() } else { Complex::zero() };
+            *z = if i / d == i % d {
+                Complex::one()
+            } else {
+                Complex::zero()
+            };
         }
     }
     let scale = a
@@ -381,7 +389,11 @@ pub fn trace_distance<T: Float>(
 /// # See also
 /// [`hermitian_eigenvalues`], [`state_fidelity`].
 pub fn hermitian_eigensystem<T: Float>(
-    d: usize, a: &[Complex<T>], values: &mut [T], vectors: &mut [Complex<T>], work: &mut [Complex<T>],
+    d: usize,
+    a: &[Complex<T>],
+    values: &mut [T],
+    vectors: &mut [Complex<T>],
+    work: &mut [Complex<T>],
 ) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_hermitian("a", d, a)?;
@@ -398,10 +410,14 @@ pub fn hermitian_eigensystem<T: Float>(
     for i in 0..d {
         let mut k = i;
         for j in i + 1..d {
-            if get(values, j) < get(values, k) { k = j; }
+            if get(values, j) < get(values, k) {
+                k = j;
+            }
         }
         values.swap(i, k);
-        for j in 0..d { vectors.swap(j * d + i, j * d + k); }
+        for j in 0..d {
+            vectors.swap(j * d + i, j * d + k);
+        }
     }
     Ok(())
 }
@@ -417,7 +433,10 @@ pub fn hermitian_eigensystem<T: Float>(
 /// # See also
 /// [`hermitian_eigensystem`], [`trace_distance`].
 pub fn state_fidelity<T: Float>(
-    d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>],
+    d: usize,
+    rho: &[Complex<T>],
+    sigma: &[Complex<T>],
+    work: &mut [Complex<T>],
 ) -> Result<T, Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_hermitian("rho", d, rho)?;
@@ -433,30 +452,42 @@ pub fn state_fidelity<T: Float>(
         for j in 0..d {
             let mut sum = Complex::zero();
             for k in 0..d {
-                sum = sum + (get(v, i*d+k)*get(v, j*d+k).conj()).scale(get(&values, k).max(T::ZERO).sqrt());
+                sum = sum
+                    + (get(v, i * d + k) * get(v, j * d + k).conj())
+                        .scale(get(&values, k).max(T::ZERO).sqrt());
             }
-            set(r, i*d+j, sum);
+            set(r, i * d + j, sum);
         }
     }
     for i in 0..d {
         for j in 0..d {
             let mut sum = Complex::zero();
-            for k in 0..d { sum = sum + get(r, i*d+k)*herm_at(sigma, d, k, j); }
-            set(temp, i*d+j, sum);
+            for k in 0..d {
+                sum = sum + get(r, i * d + k) * herm_at(sigma, d, k, j);
+            }
+            set(temp, i * d + j, sum);
         }
     }
     for i in 0..d {
         for j in 0..=i {
             let mut sum = Complex::zero();
-            for k in 0..d { sum = sum + get(temp, i*d+k)*get(r, k*d+j); }
-            if !sum.is_finite() { return Err(NO_SPECTRUM); }
+            for k in 0..d {
+                sum = sum + get(temp, i * d + k) * get(r, k * d + j);
+            }
+            if !sum.is_finite() {
+                return Err(NO_SPECTRUM);
+            }
             let sum = if i == j { Complex::real(sum.re) } else { sum };
-            set(a, i*d+j, sum);
-            set(a, j*d+i, sum.conj());
+            set(a, i * d + j, sum);
+            set(a, j * d + i, sum.conj());
         }
     }
     jacobi(d, a, None)?;
-    let sum = (0..d).fold(T::ZERO, |s, i| s + get(a, i*d+i).re.max(T::ZERO).sqrt());
+    let sum = (0..d).fold(T::ZERO, |s, i| s + get(a, i * d + i).re.max(T::ZERO).sqrt());
     let f = sum * sum;
-    if f.is_finite() { Ok(f) } else { Err(NO_SPECTRUM) }
+    if f.is_finite() {
+        Ok(f)
+    } else {
+        Err(NO_SPECTRUM)
+    }
 }
