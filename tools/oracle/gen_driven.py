@@ -84,7 +84,6 @@ def calculate(i: list[int], a: list[float], ty: str) -> tuple:
         def external(s: float, y: np.ndarray) -> np.ndarray:
             return (base + math.cos(omega*s)*delta) @ y
         yo = step_rk4(oracle, yo, n*hh, hh)
-        # X uses its own vector stage loop, independently of the O/mirror step.
         dt, stages = float(hh), []
         for offset, factor in [(0, 0), (0.5, 0.5), (0.5, 0.5), (1, 1)]:
             state = yx if not stages else yx + dt*factor*stages[-1]
