@@ -19,10 +19,8 @@ func testExpmReplay[T Float](t *testing.T) {
 	t.Logf("complex_expm: %+v", r)
 	require(t, r.rows == 22 && r.errorRows == 6 && r.xRows == 16)
 }
-
 func TestComplexExpmReplayF64(t *testing.T) { testExpmReplay[float64](t) }
 func TestComplexExpmReplayF32(t *testing.T) { testExpmReplay[float32](t) }
-
 func expmPair() []Complex[float64] {
 	return []Complex[float64]{{.25, -.125}, {.5, .25}, {-.25, .125}, {-.125, .5}}
 }
@@ -61,12 +59,12 @@ func TestComplexExpmExponentialsOfOppositeTimesAreInverse(t *testing.T) {
 }
 
 func TestComplexExpmDiagonalExponentialIsScalarExponentials(t *testing.T) {
-	a := []Complex[float64]{{.25, -.5}, {}, {}, {-.125, .25}}
-	out := callExpm(t, 2, a, .5)
+	a := []Complex[float64]{{.5, 0}, {}, {}, {}, {-.25, 0}, {}, {}, {}, {.125, 0}}
+	out := callExpm(t, 3, a, 1.0)
 	for i, z := range out {
 		want := ComplexZero[float64]()
-		if i%3 == 0 {
-			v := a[i].Scale(.5)
+		if i%4 == 0 {
+			v := a[i]
 			want = NewComplex(math.Exp(v.Re)*math.Cos(v.Im), math.Exp(v.Re)*math.Sin(v.Im))
 		}
 		require(t, close(z.Re, want.Re, 16) && close(z.Im, want.Im, 16))
@@ -74,16 +72,16 @@ func TestComplexExpmDiagonalExponentialIsScalarExponentials(t *testing.T) {
 }
 
 func TestComplexExpmImaginaryHermitianExponentialIsUnitary(t *testing.T) {
-	a := []Complex[float64]{{0, -.25}, {.125, -.5}, {-.125, -.5}, {0, .125}}
-	p := callExpm(t, 2, a, 2.0)
+	a := []Complex[float64]{{0, -.5}, {-.125, -.25}, {.125, -.25}, {0, .25}}
+	p := callExpm(t, 2, a, 64.0)
 	adj := []Complex[float64]{p[0].Conj(), p[2].Conj(), p[1].Conj(), p[3].Conj()}
 	w := zeros[float64](4)
-	product(2, p, adj, w)
+	product(2, adj, p, w)
 	nearIdentity(t, 2, w, 128)
 }
 
 func TestComplexExpmDeterminantIsExpTrace(t *testing.T) {
-	a := expmPair()
+	a := []Complex[float64]{{.25, -.5}, {.5, .25}, {-.125, .0625}, {-.125, .25}}
 	p := callExpm(t, 2, a, 1.0)
 	det, tr := p[0].Mul(p[3]).Sub(p[1].Mul(p[2])), a[0].Add(a[3])
 	require(t, close(det.Re, math.Exp(tr.Re)*math.Cos(tr.Im), 64) && close(det.Im, math.Exp(tr.Re)*math.Sin(tr.Im), 64))
