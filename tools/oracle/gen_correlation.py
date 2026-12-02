@@ -1,10 +1,10 @@
 """Generate correlation fixtures from independent O/S/X routes and a float mirror."""
 
 import argparse
-import importlib.util
 import math
 import pathlib
 import platform
+import runpy
 import types
 from collections.abc import Iterable, Iterator
 
@@ -17,18 +17,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 
 
-def load(name: str) -> types.ModuleType:
-    """Load an existing oracle helper without changing it."""
-    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
-    if spec is None or spec.loader is None:
-        msg = "missing oracle helper"
-        raise RuntimeError(msg)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-G = load("gen_fixtures")
+G = types.SimpleNamespace(**runpy.run_path(str(HERE / "gen_fixtures.py")))
 F, M = G.F, G.M
 mp.mp.dps = 60
 

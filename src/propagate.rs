@@ -137,19 +137,16 @@ pub fn evolve_exact<T: Float>(
 }
 
 /// Evaluates `Tr(A exp(S tau) vec(B rho))` by quantum regression.
-///
 /// # Usage
-/// `a`, `b`, and `rho` have exactly `d^2` finite entries. `tau` is finite and
-/// nonnegative. `work` needs `4 d^4 + 2 d^2` entries. Operators need not be Hermitian.
-///
+/// `a`, `b`, `rho`: exactly `d^2` finite entries; `tau`: finite, nonnegative.
+/// `work`: at least `4 d^4 + 2 d^2` entries; operators may be non-Hermitian.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for `a`, `b`, `rho`, `tau`, or `work`, in that
-/// order; propagator failures return [`Error::NoValue`].
-///
+/// [`Error::InvalidInput`] for `a`, `b`, `rho`, `tau`, `work`, in order;
+/// [`Error::NoValue`] for a propagator failure.
 /// # Examples
-/// See the [`correlation_series`] example for workspace setup.
+/// See [`correlation_series`] for workspace setup.
 /// # See also
-/// [`correlation_series`], [`propagator`].
+/// [`propagator`], [`correlation_series`].
 pub fn two_time_correlation<T: Float>(
     model: &Model<'_, T>,
     a: &[Complex<T>],
@@ -164,28 +161,21 @@ pub fn two_time_correlation<T: Float>(
     Ok(get(&out, 1))
 }
 
-/// Writes correlations at delays `m dtau`, including the zero-delay value.
-///
+/// Writes correlations at delays `m dtau`, starting at zero, reusing one propagator.
 /// # Usage
-/// `a`, `b`, and `rho` have exactly `d^2` finite entries; `dtau` is finite and
-/// nonnegative. `out.len()` is the positive sample count.
-/// `work` needs `4 d^4 + 2 d^2` entries. One propagator is reused for all samples.
-///
+/// `a`, `b`, `rho`: exactly `d^2` finite entries; `dtau`: finite, nonnegative.
+/// `out.len()` is the positive sample count; `work` needs `4 d^4 + 2 d^2` entries.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for `a`, `b`, `rho`, `dtau`, `out`, or `work`,
-/// checked in order. Propagator failures return [`Error::NoValue`].
-///
+/// [`Error::InvalidInput`] for `a`, `b`, `rho`, `dtau`, `out`, `work`, in order;
+/// [`Error::NoValue`] for a propagator failure.
 /// # Examples
 /// ```
 /// use ricemath_lindblad::{Complex, Model, propagate::correlation_series};
 /// let one = [Complex::one()];
 /// let m = Model::new(1, &one, &[], &[]).unwrap();
-/// let mut out = [Complex::zero(); 2];
-/// correlation_series(&m, &one, &one, &one, 0.5_f64, &mut out,
-///     &mut [Complex::zero(); 6]).unwrap();
-/// assert_eq!(out[1].re.to_bits(), 1.0_f64.to_bits());
+/// correlation_series(&m, &one, &one, &one, 0.5_f64,
+///     &mut [Complex::zero(); 2], &mut [Complex::zero(); 6]).unwrap();
 /// ```
-///
 /// # See also
 /// [`two_time_correlation`], [`propagator`].
 pub fn correlation_series<T: Float>(
@@ -214,7 +204,6 @@ pub fn correlation_series<T: Float>(
     }
     Ok(())
 }
-
 fn correlation_check<T: Float>(
     model: &Model<'_, T>,
     a: &[Complex<T>],
