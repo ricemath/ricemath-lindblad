@@ -70,14 +70,8 @@ fn properties<T: Float>() {
             let mut hi = zeros::<f64>(d * d);
             call(name, d, &mut hi).unwrap();
             for (lo, hi) in a.iter().zip(hi) {
-                assert!(within(
-                    (lo.re.to_f64() - hi.re).abs(),
-                    8.0 * eps::<T>() * hi.abs().max(1.0)
-                ));
-                assert!(within(
-                    (lo.im.to_f64() - hi.im).abs(),
-                    8.0 * eps::<T>() * hi.abs().max(1.0)
-                ));
+                let delta = Complex::new(lo.re.to_f64(), lo.im.to_f64()) - hi;
+                assert!(within(delta.abs(), 8.0 * eps::<T>() * hi.abs().max(1.0)));
             }
             ops.push(a);
         }
@@ -120,17 +114,18 @@ fn properties<T: Float>() {
         }
         if d == 2 {
             // C11: sigma_z = |e><e| - |g><g|; sigma_- = |g><e|.
-            for k in 0..4 {
-                let sz = if k == 0 {
-                    -T::HALF
-                } else if k == 3 {
-                    T::HALF
-                } else {
-                    T::ZERO
-                };
-                let sm = if k == 1 { T::ONE } else { T::ZERO };
-                assert!(within((z[k] - Complex::real(sz)).abs().to_f64(), bound));
-                assert!(within((m[k] - Complex::real(sm)).abs().to_f64(), bound));
+            for (k, (sz, sm)) in [(-0.5, 0.0), (0.0, 1.0), (0.0, 0.0), (0.5, 0.0)]
+                .into_iter()
+                .enumerate()
+            {
+                assert!(within(
+                    (z[k] - Complex::real(T::from_f64(sz))).abs().to_f64(),
+                    bound
+                ));
+                assert!(within(
+                    (m[k] - Complex::real(T::from_f64(sm))).abs().to_f64(),
+                    bound
+                ));
             }
             assert!(within(
                 (y[1] - Complex::new(T::ZERO, T::HALF)).abs().to_f64(),
