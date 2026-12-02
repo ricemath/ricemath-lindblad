@@ -1,9 +1,4 @@
-# generator: tools/oracle/gen_correlation.py 1.0; date 2026-12-01; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
-# O: Taylor; S: Pade; 60 digits; X: scipy float64; inputs rounded to f32.
-# ints: d;hn;jn;rn;count;work_len; args: model;a;b;rho;delay (re/im pairs).
-# max component error <= k eps scale; eps: 2^-52 (f64), 2^-23 (f32).
-# scale=max(1,|A|_F |B|_F |rho|_F); k=2^ceil(log2(max(32,8*err/(eps*scale)))).
-# X check: error <= k eps scale + max|x-o|. Errors: InvalidInput:<argument>.
+# generator: tools/oracle/gen_correlation.py 1.0; date 2026-12-01; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1 # O: Taylor; S: Pade; 60 digits; X: scipy float64; inputs rounded to f32. # ints: d;hn;jn;rn;count;work_len; args: model;a;b;rho;delay (re/im pairs). # max component error <= k eps scale; eps: 2^-52 (f64), 2^-23 (f32). # scale=max(1,|A|_F |B|_F |rho|_F); k=2^ceil(log2(max(32,8*err/(eps*scale)))). # X check: error <= k eps scale + max|x-o|. Errors: InvalidInput:<argument>.
 function	variant	case	ints	args	error	o	scale	k	x
 two_time_correlation	-	0	2;4;4;1;1;72	-0.5;0.0;0.0;0.0;0.0;0.0;0.5;0.0;0.0;0.0;1.0;0.0;0.0;0.0;0.0;0.0;1.0;0.0;0.0;0.0;0.0;1.0;0.0;0.0;0.0;0.0;0.0;1.0;0.0;0.0;0.0;0.0;0.0;0.5;0.0;0.0;0.0;0.0;0.0;0.5;0.0;0.0	-	0.5;0.0	1.0	32	0.5;0.0
 two_time_correlation	-	0	2;4;4;1;1;72	-0.5;0.0;0.0;0.0;0.0;0.0;0.5;0.0;0.0;0.0;1.0;0.0;0.0;0.0;0.0;0.0;1.0;0.0;0.0;0.0;0.0;1.0;0.0;0.0;0.0;0.0;0.0;1.0;0.0;0.0;0.0;0.0;0.0;0.5;0.0;0.0;0.0;0.0;0.0;0.5;0.0;0.5	-	0.34173099320501593;0.18668849244469168	1.0	32	0.341730993205016;0.18668849244469166
