@@ -42,11 +42,7 @@ fn vectors<T: Float>(d: usize, a: &[Complex<T>], l: &[T], v: &[Complex<T>]) {
             let dot = (0..d).fold(Complex::zero(), |s, j| {
                 s + v[j * d + i].conj() * v[j * d + k]
             });
-            let want = if i == k {
-                Complex::one()
-            } else {
-                Complex::zero()
-            };
+            let want = Complex::real(if i == k { T::ONE } else { T::ZERO });
             orthogonal = orthogonal.hypot((dot - want).abs());
         }
         assert!(within(residual.to_f64(), bound));
@@ -72,10 +68,8 @@ fn replay<T: Float>(file: &str) {
         assert_eq!((y.len(), x.len()), (o.len(), o.len()));
         for ((y, o), x) in y.iter().zip(&o).zip(&x) {
             assert!(within((y.to_f64() - o).abs(), bound), "O {r:?}");
-            assert!(
-                within((y.to_f64() - x).abs(), bound + (x - o).abs()),
-                "X {r:?}"
-            );
+            let x_bound = bound + (x - o).abs();
+            assert!(within((y.to_f64() - x).abs(), x_bound), "X {r:?}");
         }
         let low: Vec<_> = a.iter().map(|v| f32::from_f64(v.to_f64())).collect();
         for (hi, lo) in y.iter().zip(call(name, &i, &low).unwrap()) {
@@ -99,10 +93,8 @@ fn pure_states_and_workspace_tails() {
         Complex::real(0.5),
     ];
     let mut w = vec![Complex::real(7.0); 17];
-    assert!(within(
-        (fidelity(2, &rho, &sigma, &mut w).unwrap() - 0.5).abs(),
-        1e-6
-    ));
+    let f = fidelity(2, &rho, &sigma, &mut w).unwrap();
+    assert!(within((f - 0.5).abs(), 1e-6));
     assert!(close(w[16].re, 7.0, 0.0));
     w.fill(Complex::real(7.0));
     let mut l = [9.0; 3];
@@ -127,25 +119,17 @@ fn edge_cases<T: Float>() {
     a[1].im = T::EPSILON;
     a[0].im = T::EPSILON;
     eigen(2, &a, &mut l, &mut v, &mut w).unwrap();
-    assert!(
-        v.iter()
-            .zip(original)
-            .all(|(x, y)| close((*x - y).abs(), T::ZERO, 0.0))
-    );
+    for (x, y) in v.iter().zip(original) {
+        assert!(close((*x - y).abs(), T::ZERO, 0.0));
+    }
     assert!(close(fidelity(2, &a, &a, &mut w).unwrap(), T::ONE, 32.0));
     a.fill(Complex::real(T::MAX));
-    assert!(matches!(
-        eigen(2, &a, &mut l, &mut v, &mut w),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
+    let overflow = [
+        eigen(2, &a, &mut l, &mut v, &mut w).map(|()| T::ZERO),
         fidelity(2, &a, &a, &mut w),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
         fidelity(1, &a[..1], &a[..1], &mut w),
-        Err(Error::NoValue { .. })
-    ));
+    ];
+    assert!(overflow.iter().all(|r| matches!(r, Err(Error::NoValue { .. }))));
     a[0] = Complex::real(T::NAN);
     assert!(matches!(
         eigen(2, &a, &mut l, &mut v, &mut w),
