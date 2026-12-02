@@ -21,7 +21,7 @@
 //! least `5 d * d` entries (`check_room`, `"out"`, `"work"`).
 //!
 //! Method (the tolerance factors of the fixture rows were measured for it,
-//! `tools/oracle/mirror.py`; use `crate::matrix::{get, set}`, not indexing). `f(y)` is
+//! `tools/oracle/mirror.py`; use `crate::matrix::{get, herm_at, set}`, not indexing). `f(y)` is
 //! `crate::generator::rhs_into(model, y, k, rhs_work)`. Work layout: `acc = work[..dd]`,
 //! `k = work[dd..2dd]`, `s = work[2dd..3dd]`, `rhs_work = work[3dd..5dd]` (`dd = d * d`); `y`
 //! is `out`.
@@ -38,10 +38,10 @@
 //! ```
 
 use crate::complex::Complex;
-use crate::error::{Error, check_finite, check_range, check_room, check_values};
+use crate::error::{Error, check_finite, check_hermitian, check_range, check_room, check_values};
 use crate::float::Float;
 use crate::generator::rhs_into;
-use crate::matrix::{get, set};
+use crate::matrix::{get, herm_at, set};
 use crate::model::Model;
 
 /// Evolves `rho0` through `steps` equal classical RK4 steps of `d rho / dt = L(rho)`.
@@ -89,6 +89,82 @@ pub fn evolve_rk4<T: Float>(
     out: &mut [Complex<T>],
     work: &mut [Complex<T>],
 ) -> Result<(), Error> {
+    evolve_with(model, rho0, t, steps, out, work, |_, y, k, w| {
+        rhs_into(model, y, k, w);
+    })
+}
+
+/// Evolves with `H(s) = H + cos(omega*s) H1` using classical RK4.
+///
+/// # Usage
+///
+/// `h1` has `d*d` finite Hermitian entries in row-major order, in inverse time units.
+/// Its lower triangle and real diagonal define the drive (the same convention as `Model`).
+/// `omega` is finite, in inverse time units; negative frequencies and times are allowed.
+/// `rho0`, `t`, `steps`, `out` and the `5*d*d` scratch entries follow [`evolve_rk4`].
+/// Stage times are `n*h`, `n*h+h/2`, `n*h+h/2`, `n*h+h`, with `h = t/steps`.
+/// This is the discrete approximation; choose enough steps to resolve the drive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `h1`, then nonfinite `omega`, then the
+/// invalid arguments of [`evolve_rk4`] in their documented order, before writing.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_lindblad::{Complex, Model, rk4::evolve_rk4_driven};
+/// let z = Complex::<f64>::zero();
+/// let h = [z; 4];
+/// let drive = [z, Complex::one(), Complex::one(), z];
+/// let model = Model::new(2, &h, &[], &[]).unwrap();
+/// let rho = [Complex::one(), z, z, z];
+/// let (mut out, mut work) = ([z; 4], [z; 20]);
+/// evolve_rk4_driven(&model, &drive, 1.0, &rho, 2.0, 128, &mut out, &mut work).unwrap();
+/// ```
+///
+/// # See also
+///
+/// [`evolve_rk4`] evolves an autonomous Hamiltonian.
+pub fn evolve_rk4_driven<T: Float>(
+    model: &Model<'_, T>,
+    h1: &[Complex<T>],
+    omega: T,
+    rho0: &[Complex<T>],
+    t: T,
+    steps: usize,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error> {
+    let d = model.dim();
+    check_hermitian("h1", d, h1)?;
+    check_finite("omega", omega)?;
+    evolve_with(model, rho0, t, steps, out, work, |time, y, k, w| {
+        rhs_into(model, y, k, w);
+        let c = (omega * time).cos();
+        for i in 0..d {
+            for j in 0..d {
+                let (mut left, mut right) = (Complex::zero(), Complex::zero());
+                for l in 0..d {
+                    left = left + herm_at(h1, d, i, l) * get(y, l * d + j);
+                    right = right + get(y, i * d + l) * herm_at(h1, d, l, j);
+                }
+                let pos = i * d + j;
+                set(k, pos, get(k, pos) + (left - right).mul_neg_i().scale(c));
+            }
+        }
+    })
+}
+
+fn evolve_with<T: Float>(
+    model: &Model<'_, T>,
+    rho0: &[Complex<T>],
+    t: T,
+    steps: usize,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+    rhs: impl Fn(T, &[Complex<T>], &mut [Complex<T>], &mut [Complex<T>]),
+) -> Result<(), Error> {
     let dd = model.dim() * model.dim();
     check_values("rho0", rho0, dd)?;
     check_finite("t", t)?;
@@ -107,21 +183,22 @@ pub fn evolve_rk4<T: Float>(
     let h = t / T::from_usize(steps);
     let h2 = h * T::HALF;
     let h6 = h / T::from_usize(6);
-    for _ in 0..steps {
-        rhs_into(model, y, k, rhs_work);
+    for n in 0..steps {
+        let time = T::from_usize(n) * h;
+        rhs(time, y, k, rhs_work);
         acc.copy_from_slice(k);
         for i in 0..dd {
             set(s, i, get(y, i) + get(k, i).scale(h2));
         }
         for factor in [h2, h] {
-            rhs_into(model, s, k, rhs_work);
+            rhs(time + h2, s, k, rhs_work);
             for i in 0..dd {
                 let v = get(k, i);
                 set(acc, i, get(acc, i) + (v + v));
                 set(s, i, get(y, i) + v.scale(factor));
             }
         }
-        rhs_into(model, s, k, rhs_work);
+        rhs(time + h, s, k, rhs_work);
         for i in 0..dd {
             set(acc, i, get(acc, i) + get(k, i));
             set(y, i, get(y, i) + get(acc, i).scale(h6));
