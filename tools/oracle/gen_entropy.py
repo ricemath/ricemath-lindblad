@@ -7,8 +7,8 @@ import math
 import pathlib
 import platform
 import runpy
+from collections.abc import Iterable
 from types import SimpleNamespace
-from typing import Any
 
 import numpy as np
 
@@ -46,19 +46,18 @@ def mirror(matrix: np.ndarray, dtype: type) -> np.ndarray:
                     t = -t
                 c = real(1) / np.hypot(real(1), t)
                 s = real(t * c)
-                for k in range(len(a)):
-                    if k not in (p, q):
-                        x, y = a[k, p], a[k, q]
-                        a[k, p] = c*x - s*y*phase.conjugate()
-                        a[k, q] = s*x*phase + c*y
-                        a[p, k], a[q, k] = a[k, p].conjugate(), a[k, q].conjugate()
+                mask = np.arange(d) != p
+                mask[q] = False
+                x, y = a[mask, p].copy(), a[mask, q].copy()
+                a[mask, p], a[mask, q] = c*x - (y*phase.conjugate())*s, (x*phase)*s + c*y
+                a[p, mask], a[q, mask] = a[mask, p].conjugate(), a[mask, q].conjugate()
                 a[p, p], a[q, q] = app-t*b, aqq+t*b
                 a[p, q] = a[q, p] = 0
     msg = "mirror did not converge"
     raise ArithmeticError(msg)
 
 
-def reduce_values(name: str, eigenvalues: Any) -> list[float]:
+def reduce_values(name: str, eigenvalues: Iterable) -> list[float]:
     """Apply the defining spectral function in high precision or numpy arithmetic."""
     if name == "hermitian_eigenvalues":
         return [float(v) for v in eigenvalues]
