@@ -193,10 +193,10 @@ pub fn correlation_series<T: Float>(
     let (vectors, _) = vectors.split_at_mut(2 * n);
     let (mut x, mut y) = vectors.split_at_mut(n);
     propagator(model, dtau, p, scratch)?;
-    correlation_product(model.dim(), b, rho, x);
+    product(model.dim(), b, rho, x);
     for value in out {
         *value = correlation_trace(model.dim(), a, x);
-        correlation_product(n, p, x, y);
+        product(n, p, x, y);
         core::mem::swap(&mut x, &mut y);
     }
     Ok(())
@@ -215,12 +215,7 @@ fn correlation_check<T: Float>(
     check_values("rho", rho, n)?;
     crate::error::check_nonneg(name, time)
 }
-fn correlation_product<T: Float>(
-    d: usize,
-    a: &[Complex<T>],
-    b: &[Complex<T>],
-    out: &mut [Complex<T>],
-) {
+fn product<T: Float>(d: usize, a: &[Complex<T>], b: &[Complex<T>], out: &mut [Complex<T>]) {
     let cols = b.len() / d;
     for (r, value) in out.iter_mut().take(d * cols).enumerate() {
         *value = (0..d).fold(Complex::zero(), |sum, k| {

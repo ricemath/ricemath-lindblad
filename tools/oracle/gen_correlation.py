@@ -10,7 +10,6 @@ from collections.abc import Iterable
 
 import mpmath as mp
 import numpy as np
-import scipy
 import scipy.linalg
 
 HERE = pathlib.Path(__file__).resolve().parent
