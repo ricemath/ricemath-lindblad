@@ -26,15 +26,11 @@ def mirror(matrix: np.ndarray, dtype: type) -> np.ndarray:
     real = dtype
     a = np.array(matrix, dtype=np.complex64 if real is np.float32 else np.complex128)
     d = len(a)
-    scale = real(max(np.max(np.abs(a.real)), np.max(np.abs(a.imag))))
-    if scale == 0:
-        return np.zeros(d, dtype=real)
+    scale = real(max(np.max(np.abs(a.real)), np.max(np.abs(a.imag)))) or real(1)
     a /= scale
-    norm = np.hypot.reduce(np.hypot(a.real, a.imag).ravel(), initial=real(0))
+    norm = np.linalg.norm(a)
     for _ in range(65):
-        off = np.hypot.reduce(
-            np.hypot(a.real, a.imag)[~np.eye(d, dtype=bool)], initial=real(0),
-        )
+        off = np.linalg.norm(np.triu(a, 1)) * np.sqrt(real(2))
         if off <= np.finfo(real).eps * norm:
             return np.sort(a.diagonal().real * scale)
         for p in range(d):
@@ -46,8 +42,7 @@ def mirror(matrix: np.ndarray, dtype: type) -> np.ndarray:
                 app, aqq = a[p, p].real, a[q, q].real
                 delta = real((aqq - app) * real(0.5))
                 t = real(b / (abs(delta) + np.hypot(delta, b)))
-                if delta < 0:
-                    t = -t
+                t = -t if delta < 0 else t
                 c = real(1) / np.hypot(real(1), t)
                 s = real(t * c)
                 mask = np.arange(d) != p

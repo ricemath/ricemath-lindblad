@@ -205,14 +205,11 @@ pub fn purity_of<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error> {
 const NO_SPECTRUM: Error = Error::NoValue {
     reason: "spectral overflow or nonconvergence",
 };
-
 /// Returns ascending eigenvalues of a Hermitian matrix by cyclic Jacobi rotations.
 /// # Usage
-/// `a` has `d*d` entries, `out` needs `d`, and `work` needs `d*d` entries.
-/// The C7 lower triangle and real diagonal define the matrix; tails are untouched.
+/// `a` has `d*d` C7 Hermitian entries; `out` needs `d`, `work` needs `d*d`; tails are untouched.
 /// # Errors
-/// Invalid `d`, non-Hermitian `a`, short `out`, then short `work`, in that order.
-/// Returns [`Error::NoValue`] on nonconvergence after 64 sweeps or overflow.
+/// Checks `d`, Hermitian `a`, `out`, then `work`; overflow or 64-sweep failure gives `NoValue`.
 /// # Examples
 /// ```
 /// use ricemath_lindblad::{Complex, observe::hermitian_eigenvalues};
@@ -242,7 +239,6 @@ pub fn hermitian_eigenvalues<T: Float>(
     }
     Ok(())
 }
-
 fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
     let scale = a
         .iter()
@@ -251,11 +247,10 @@ fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
     if scale <= T::ZERO {
         return Ok(());
     }
-    let mut norm = T::ZERO;
-    for z in a.iter_mut().take(d * d) {
+    let norm = a.iter_mut().take(d * d).fold(T::ZERO, |n, z| {
         *z = z.div_real(scale);
-        norm = norm.hypot(z.abs());
-    }
+        n.hypot(z.abs())
+    });
     for sweep in 0..=64 {
         let off = a
             .iter()
@@ -315,11 +310,9 @@ fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
     }
     Err(NO_SPECTRUM)
 }
-
 /// Computes `-sum(lambda ln lambda)` over positive eigenvalues, in natural units.
 /// # Usage
-/// `rho` is Hermitian with `d*d` entries; `work` needs `d*d+d` entries.
-/// Positivity and unit trace are the caller's responsibility; negative eigenvalues are skipped.
+/// `rho` has `d*d` C7 Hermitian entries, `work` needs `d*d+d`; positivity/unit trace are unchecked.
 /// # Errors
 /// Checks `d`, Hermitian `rho`, then workspace. Jacobi failure or overflow gives `NoValue`.
 /// # Examples
@@ -346,18 +339,15 @@ pub fn von_neumann_entropy<T: Float>(
         .fold(T::ZERO, |s, v| s - *v * v.ln());
     sum.is_finite().then_some(sum).ok_or(NO_SPECTRUM)
 }
-
 /// Computes half the sum of absolute eigenvalues of `rho - sigma`.
 /// # Usage
-/// Both states have `d*d` Hermitian entries; `work` needs `d*d+d` entries.
-/// For normalized positive states the result lies in `[0,1]`.
+/// Each state has `d*d` C7 Hermitian entries; `work` needs `d*d+d`; density-state distance is in `[0,1]`.
 /// # Errors
 /// Checks `d`, `rho`, `sigma`, then workspace. Overflow or Jacobi failure gives `NoValue`.
 /// # Examples
 /// ```
-/// use ricemath_lindblad::{Complex, observe::trace_distance};
-/// let rho = [Complex::real(1.0_f64)];
-/// trace_distance(1, &rho, &rho, &mut [Complex::zero(); 2]).unwrap();
+/// use ricemath_lindblad::{Complex as C, observe::trace_distance};
+/// trace_distance(1, &[C::one(); 1], &[C::one(); 1], &mut [C::<f64>::zero(); 2]).unwrap();
 /// ```
 /// # See also
 /// [`hermitian_eigenvalues`], [`von_neumann_entropy`].
