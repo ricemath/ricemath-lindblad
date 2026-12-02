@@ -5,7 +5,7 @@ status: implemented
 row: RK4-WITH-PERIODIC-DRIVE
 functions: [evolve_rk4_driven]
 signatures: |
-  pub fn evolve_rk4_driven<T: Float>(model: &Model<\x27_, T>, h1: &[Complex<T>], omega: T, rho0: &[Complex<T>], t: T, steps: usize, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
+  pub fn evolve_rk4_driven<T: Float>(model: &Model<'_, T>, h1: &[Complex<T>], omega: T, rho0: &[Complex<T>], t: T, steps: usize, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
 summary: "fixed-step classical RK4 with H(s) = H + cos(omega s) H1"
 fixture: ../data/driven.tsv evolve_rk4_driven
 formula: "f(s,y)=L(y)-i cos(omega s)[H1,y]; h=t/steps; k1=f(nh,y), k2=f(nh+h/2,y+h*k1/2), k3=f(nh+h/2,y+h*k2/2), k4=f(nh+h,y+h*k3); y += h*(k1+2*k2+2*k3+k4)/6"

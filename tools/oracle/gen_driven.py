@@ -46,7 +46,8 @@ def cases() -> list[tuple]:
             drive[1, 2], drive[2, 1] = 0.125j, -0.125j
         if name == "zero_drive":
             drive *= 0
-        jump = np.zeros((d, d)); jump[0, 1] = 1
+        jump = np.zeros((d, d))
+        jump[0, 1] = 1
         rho = np.full((d, d), 0.125, dtype=complex)
         np.fill_diagonal(rho, [0.5, 0.5] if d == 2 else [0.5, 0.25, 0.25])
         a = [*M.flat(h), *M.flat(jump), 0.125, *M.flat(drive), omega,
@@ -96,32 +97,24 @@ def calculate(i: list[int], a: list[float], ty: str) -> tuple:
         return M.rhs(t, th, tls, tg, y) + drive_rhs * t.real(np.cos(t.real(omega)*s))
 
     for n in range(steps):
-        # Each route has its own state, arithmetic, derivative and exact step-index time.
-        for route in ("o", "x", "mirror"):
-            step = hh if route == "o" else float(hh) if route == "x" else rh
-            state = yo if route == "o" else yx if route == "x" else yr
-            now = n*step if route != "mirror" else t.real(n)*step
-            half, sixth = step/2, step/6
-            if route == "mirror":
-                half, sixth = t.real(step*t.real(0.5)), t.real(step/t.real(6))
-            def rhs(s: object, y: object, route: str = route) -> object:
-                if route == "o":
-                    return oracle(s, y)
-                if route == "x":
-                    return (base + math.cos(omega*s)*delta) @ y
-                return mirror(s, y)
-            k1 = rhs(now, state)
-            k2 = rhs(now+half, state+k1*half)
-            k3 = rhs(now+half, state+k2*half)
-            k4 = rhs(now+step, state+k3*step)
-            value = state + (((k1+(k2+k2))+(k3+k3))+k4)*sixth
-            if route == "o":
-                yo = value
-            elif route == "x":
-                yx = value
-            else:
-                yr = value
+        def external(s: float, y: np.ndarray) -> np.ndarray:
+            return (base + math.cos(omega*s)*delta) @ y
+        yo = step_rk4(oracle, yo, n*hh, hh)
+        yx = step_rk4(external, yx, n*float(hh), float(hh))
+        yr = step_rk4(mirror, yr, t.real(n)*rh, rh, t)
     return [float(v) for v in F.flat(yo)], M.flat(yx), M.flat(yr), float(np.linalg.norm(rho))
+
+
+def step_rk4(rhs: object, state: object, now: object, step: object, t: object = None) -> object:
+    """Advance one discrete step with route-specific arithmetic and derivatives."""
+    half, sixth = step/2, step/6
+    if t is not None:
+        half, sixth = t.real(step*t.real(0.5)), t.real(step/t.real(6))
+    k1 = rhs(now, state)
+    k2 = rhs(now+half, state+k1*half)
+    k3 = rhs(now+half, state+k2*half)
+    k4 = rhs(now+step, state+k3*step)
+    return state + (((k1+(k2+k2))+(k3+k3))+k4)*sixth
 
 
 def main() -> None:
@@ -133,10 +126,12 @@ def main() -> None:
     dest = HERE.parents[1] / "tests" / "data"
     dest.mkdir(exist_ok=True)
     for ty in ("f64", "f32"):
-        lines = [f"# gen_driven.py 1.0; date {date}; Python {platform.python_version()}; "
-                 f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; 60 digits",
+        lines = [(f"# gen_driven.py 1.0; date {date}; Python {platform.python_version()}; "
+                 f"mpmath {mp.__version__}; numpy {np.__version__}; "
+                  f"scipy {scipy.__version__}; 60 digits"),
                  "# O: discrete RK4; X: row-major Kronecker RK4; bound k*eps*scale.",
-                 "# scale=max(1,max|o_i|,||rho0||F); k=power of two >=max(32,8*mirror error/(eps*scale)).",
+                 ("# scale=max(1,max|o_i|,||rho0||F); "
+                  "k=power of two >=max(32,8*mirror error/(eps*scale))."),
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for name, i, a, error in cases():
             o, x, scale, k = [], [], 1.0, 32
