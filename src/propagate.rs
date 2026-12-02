@@ -135,3 +135,28 @@ pub fn evolve_exact<T: Float>(
     }
     Ok(())
 }
+
+/// Evaluates `Tr(A exp(S tau) vec(B rho))` by quantum regression.
+///
+/// # Usage
+/// `a`, `b`, and `rho` have exactly `d^2` finite entries. `tau` is finite and
+/// nonnegative. `work` needs `4 d^4 + 2 d^2` entries. Operators need not be Hermitian.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for `a`, `b`, `rho`, `tau`, or `work`, in that
+/// order; propagator failures return [`Error::NoValue`].
+///
+/// # Examples
+/// ```
+/// use ricemath_lindblad::{Complex, Model, propagate::two_time_correlation};
+/// let one = [Complex::one()];
+/// let m = Model::new(1, &one, &[], &[]).unwrap();
+/// let c = two_time_correlation(&m, &one, &one, &one, 0.0_f64,
+///     &mut [Complex::zero(); 6]).unwrap();
+/// assert_eq!(c.re.to_bits(), 1.0_f64.to_bits());
+/// ```
+///
+/// # See also
+/// [`correlation_series`], [`propagator`].
+pub fn two_time_correlation<T: Float>(
+    model: &Model<_,
