@@ -1,4 +1,6 @@
 package lindblad
 
-const maxDim = 16
-const maxSuper = maxDim * maxDim
+const (
+	maxDim   = 16
+	maxSuper = maxDim * maxDim
+)
