@@ -1,0 +1,22 @@
+name: qubit_thermal
+module: qubit
+status: implemented
+row: QUBIT-THERMAL-RELAXATION-AND-BLOCH
+functions: [qubit_thermal_relaxation, bloch_vector, bloch_state]
+signatures: "pub fn qubit_thermal_relaxation<T: Float>(gamma1: T, nbar: T, gamma_phi: T, omega: T, rho0: &[Complex<T>], t: T, out: &mut [Complex<T>]) -> Result<(), Error>; pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), Error>; pub fn bloch_state<T: Float>(x: T, y: T, z: T, out: &mut [Complex<T>]) -> Result<(), Error>"
+summary: "Thermal free-qubit relaxation and Bloch coordinates in the ground/excited basis"
+fixture: ../data/qubit_thermal.tsv qubit_thermal_relaxation
+formula: "G=gamma1*(2*nbar+1); q=nbar/(2*nbar+1); e=exp(-G*t); m=-expm1(-G*t); tau=Re(r00+r11); out00=r00*e+tau*(1-q)*m; out11=r11*e+tau*q*m; out10=r10*exp(-i*omega*t)*exp(-(G/2+gamma_phi)*t). Bloch=(2 Re r10,2 Im r10,r11-r00); inverse diagonal=(1-z,1+z)/2, lower=(x+i*y)/2."
+range_note: "Argument-order checks: nonnegative finite gamma1,nbar,gamma_phi,t; finite omega,x,y,z; exact 4-entry Hermitian rho0/rho using C7 lower triangle; out >=4 (>=3 for vector). No positivity or normalization check; tails untouched. Nonfinite G or thermal result gives NoValue."
+citations:
+  - source: "Breuer and Petruccione, The Theory of Open Quantum Systems (book; not read)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    test: tests/qubit_thermal.rs
+  - route: X
+    test: tests/qubit_thermal.rs
+  - route: P
+    test: tests/qubit_thermal.rs
+types: [f32, f64]
