@@ -38,10 +38,7 @@ fn vectors<T: Float>(d: usize, a: &[Complex<T>], l: &[T], v: &[Complex<T>]) {
         let mut residual = T::ZERO;
         for i in 0..d {
             let av = (0..d).fold(Complex::zero(), |s, j| s + a[i * d + j] * v[j * d + k]);
-            assert!(within(
-                (av - v[i * d + k].scale(l[k])).abs().to_f64(),
-                bound
-            ));
+            residual = residual.hypot((av - v[i * d + k].scale(l[k])).abs());
             let dot = (0..d).fold(Complex::zero(), |s, j| {
                 s + v[j * d + i].conj() * v[j * d + k]
             });
