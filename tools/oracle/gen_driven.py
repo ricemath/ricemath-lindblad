@@ -1,10 +1,10 @@
 """Generate periodic-drive RK4 values from independent O/X routes and a float mirror."""
 
 import argparse
-import importlib.util
 import math
 import pathlib
 import platform
+import runpy
 import types
 
 import mpmath as mp
@@ -14,18 +14,8 @@ import scipy
 HERE = pathlib.Path(__file__).resolve().parent
 
 
-def load(name: str) -> types.ModuleType:
-    """Load the existing oracle helpers without changing them."""
-    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
-    if spec is None or spec.loader is None:
-        msg = f"cannot load {name}"
-        raise SystemExit(msg)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-F, M = load("formulas"), load("mirror")
+F = types.SimpleNamespace(**runpy.run_path(str(HERE / "formulas.py")))
+M = types.SimpleNamespace(**runpy.run_path(str(HERE / "mirror.py")))
 
 
 def cases() -> list[tuple]:
@@ -39,10 +29,9 @@ def cases() -> list[tuple]:
     ]:
         h = np.diag([-0.5, 0.5] if d == 2 else [-0.5, 0.25, 0.75])
         drive = np.zeros((d, d), dtype=complex)
-        drive[0, 1], drive[1, 0] = 0.25 - 0.125j, 0.25 + 0.125j
-        if d == 2:
-            drive[0, 1] = drive[1, 0] = 0.25
-        else:
+        drive[0, 1] = 0.25 - (0.125j if d == 3 else 0)
+        drive[1, 0] = drive[0, 1].conjugate()
+        if d == 3:
             drive[1, 2], drive[2, 1] = 0.125j, -0.125j
         if name == "zero_drive":
             drive *= 0
@@ -88,19 +77,21 @@ def calculate(i: list[int], a: list[float], ty: str) -> tuple:
     th, td, yr = h.astype(t.ct), drive.astype(t.ct), rho.astype(t.ct)
     tls, tg = [v.astype(t.ct) for v in ls], [t.real(v) for v in g]
     rh = t.real(t.real(time) / t.real(steps))
-
     def oracle(s: mp.mpf, y: mp.matrix) -> mp.matrix:
         return F.rhs_o(mh, ml, mg, y) - mp.j * mp.cos(mp.mpf(omega)*s) * (md*y-y*md)
-
     def mirror(s: np.floating, y: np.ndarray) -> np.ndarray:
         drive_rhs = (M.mm(t, td, y) - M.mm(t, y, td)) * t.ct(-1j)
         return M.rhs(t, th, tls, tg, y) + drive_rhs * t.real(np.cos(t.real(omega)*s))
-
     for n in range(steps):
         def external(s: float, y: np.ndarray) -> np.ndarray:
             return (base + math.cos(omega*s)*delta) @ y
         yo = step_rk4(oracle, yo, n*hh, hh)
-        yx = step_rk4(external, yx, n*float(hh), float(hh))
+        # X uses its own vector stage loop, independently of the O/mirror step.
+        dt, stages = float(hh), []
+        for offset, factor in [(0, 0), (0.5, 0.5), (0.5, 0.5), (1, 1)]:
+            state = yx if not stages else yx + dt*factor*stages[-1]
+            stages.append(external((n+offset)*dt, state))
+        yx += dt/6 * (stages[0] + 2*stages[1] + 2*stages[2] + stages[3])
         yr = step_rk4(mirror, yr, t.real(n)*rh, rh, t)
     return [float(v) for v in F.flat(yo)], M.flat(yx), M.flat(yr), float(np.linalg.norm(rho))
 
@@ -117,6 +108,11 @@ def step_rk4(rhs: object, state: object, now: object, step: object, t: object = 
     return state + (((k1+(k2+k2))+(k3+k3))+k4)*sixth
 
 
+def field(values: list) -> str:
+    """Serialize an existing value list, using the common fixture format."""
+    return ";".join(map(str, values)) or "-"
+
+
 def main() -> None:
     """Write both files; derive k solely from the independent float mirror (C8)."""
     parser = argparse.ArgumentParser()
@@ -129,7 +125,6 @@ def main() -> None:
         lines = [(f"# gen_driven.py 1.0; date {date}; Python {platform.python_version()}; "
                  f"mpmath {mp.__version__}; numpy {np.__version__}; "
                   f"scipy {scipy.__version__}; 60 digits"),
-                 "# O: discrete RK4; X: row-major Kronecker RK4; bound k*eps*scale.",
                  ("# scale=max(1,max|o_i|,||rho0||F); "
                   "k=power of two >=max(32,8*mirror error/(eps*scale))."),
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
@@ -144,8 +139,6 @@ def main() -> None:
                 if max(abs(v-w) for v, w in zip(o, x, strict=True)) > 1e-6*scale:
                     msg = f"O/X disagreement: {name}"
                     raise SystemExit(msg)
-            def field(values: list) -> str:
-                return ";".join(map(str, values)) or "-"
             lines.append("\t".join(["evolve_rk4_driven", "-", name, field(i), field(a),
                                     error, field(o), str(scale), str(k), field(x)]))
         suffix = "_f32" if ty == "f32" else ""
