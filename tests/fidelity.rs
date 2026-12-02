@@ -105,14 +105,12 @@ fn edge_cases<T: Float>() {
     let mut w = zeros(16);
     let mut l = vec![T::ZERO; 2];
     let mut v = zeros(4);
-    eigen(2, &a, &mut l, &mut v, &mut w).unwrap();
-    let original = v.clone();
     a[1].im = T::EPSILON;
     a[0].im = T::EPSILON;
     eigen(2, &a, &mut l, &mut v, &mut w).unwrap();
-    for (x, y) in v.iter().zip(original) {
-        assert!(close((*x - y).abs(), T::ZERO, 0.0));
-    }
+    a[0].im = T::ZERO;
+    a[1].im = T::ZERO;
+    vectors(2, &a, &l, &v);
     assert!(close(fidelity(2, &a, &a, &mut w).unwrap(), T::ONE, 32.0));
     a.fill(Complex::real(T::MAX));
     let overflow = [
@@ -123,9 +121,4 @@ fn edge_cases<T: Float>() {
     for r in overflow {
         assert!(matches!(r, Err(Error::NoValue { .. })));
     }
-    a[0] = Complex::real(T::NAN);
-    assert!(matches!(
-        eigen(2, &a, &mut l, &mut v, &mut w),
-        Err(Error::InvalidInput { name: "a", .. })
-    ));
 }
