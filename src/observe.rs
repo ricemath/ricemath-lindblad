@@ -224,7 +224,10 @@ pub fn purity_of<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error> {
 /// # See also
 /// [`von_neumann_entropy`], [`trace_distance`].
 pub fn hermitian_eigenvalues<T: Float>(
-    d: usize, a: &[Complex<T>], out: &mut [T], work: &mut [Complex<T>],
+    d: usize,
+    a: &[Complex<T>],
+    out: &mut [T],
+    work: &mut [Complex<T>],
 ) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_hermitian("a", d, a)?;
@@ -246,13 +249,20 @@ pub fn hermitian_eigenvalues<T: Float>(
 
 fn copy_hermitian<T: Float>(d: usize, a: &[Complex<T>], work: &mut [Complex<T>]) {
     for i in 0..d {
-        for j in 0..d { set(work, i * d + j, herm_at(a, d, i, j)); }
+        for j in 0..d {
+            set(work, i * d + j, herm_at(a, d, i, j));
+        }
     }
 }
 
 fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
-    let scale = a.iter().take(d * d).fold(T::ZERO, |m, z| m.max(z.max_part()));
-    if scale <= T::ZERO { return Ok(()); }
+    let scale = a
+        .iter()
+        .take(d * d)
+        .fold(T::ZERO, |m, z| m.max(z.max_part()));
+    if scale <= T::ZERO {
+        return Ok(());
+    }
     let mut norm = T::ZERO;
     for z in a.iter_mut().take(d * d) {
         *z = z.div_real(scale);
@@ -262,29 +272,43 @@ fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
         let mut off = T::ZERO;
         for p in 0..d {
             for q in 0..d {
-                if p != q { off = off.hypot(get(a, p * d + q).abs()); }
+                if p != q {
+                    off = off.hypot(get(a, p * d + q).abs());
+                }
             }
         }
         if off <= T::EPSILON * norm {
             for i in 0..d {
                 let v = get(a, i * d + i).re * scale;
-                if !v.is_finite() { return Err(Error::NoValue { reason: "eigenvalue overflow" }); }
+                if !v.is_finite() {
+                    return Err(Error::NoValue {
+                        reason: "eigenvalue overflow",
+                    });
+                }
                 set(a, i * d + i, Complex::real(v));
             }
             return Ok(());
         }
-        if sweep == 64 { break; }
+        if sweep == 64 {
+            break;
+        }
         for p in 0..d {
-            for q in p + 1..d { rotate(d, a, p, q); }
+            for q in p + 1..d {
+                rotate(d, a, p, q);
+            }
         }
     }
-    Err(Error::NoValue { reason: "Jacobi sweep limit" })
+    Err(Error::NoValue {
+        reason: "Jacobi sweep limit",
+    })
 }
 
 fn rotate<T: Float>(d: usize, a: &mut [Complex<T>], p: usize, q: usize) {
     let apq = get(a, p * d + q);
     let b = apq.abs();
-    if b <= T::ZERO { return; }
+    if b <= T::ZERO {
+        return;
+    }
     let phase = apq.div_real(b);
     let app = get(a, p * d + p).re;
     let aqq = get(a, q * d + q).re;
@@ -333,7 +357,9 @@ fn rotate<T: Float>(d: usize, a: &mut [Complex<T>], p: usize, q: usize) {
 /// # See also
 /// [`hermitian_eigenvalues`], [`trace_distance`].
 pub fn von_neumann_entropy<T: Float>(
-    d: usize, rho: &[Complex<T>], work: &mut [Complex<T>],
+    d: usize,
+    rho: &[Complex<T>],
+    work: &mut [Complex<T>],
 ) -> Result<T, Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_hermitian("rho", d, rho)?;
@@ -343,7 +369,9 @@ pub fn von_neumann_entropy<T: Float>(
     let mut sum = T::ZERO;
     for i in 0..d {
         let v = get(work, i * d + i).re;
-        if v > T::ZERO { sum = sum - v * v.ln(); }
+        if v > T::ZERO {
+            sum = sum - v * v.ln();
+        }
     }
     finite_sum(sum)
 }
@@ -369,7 +397,10 @@ pub fn von_neumann_entropy<T: Float>(
 /// # See also
 /// [`hermitian_eigenvalues`], [`von_neumann_entropy`].
 pub fn trace_distance<T: Float>(
-    d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>],
+    d: usize,
+    rho: &[Complex<T>],
+    sigma: &[Complex<T>],
+    work: &mut [Complex<T>],
 ) -> Result<T, Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_hermitian("rho", d, rho)?;
@@ -378,16 +409,28 @@ pub fn trace_distance<T: Float>(
     for i in 0..d {
         for j in 0..d {
             let z = herm_at(rho, d, i, j) - herm_at(sigma, d, i, j);
-            if !z.is_finite() { return Err(Error::NoValue { reason: "state difference overflow" }); }
+            if !z.is_finite() {
+                return Err(Error::NoValue {
+                    reason: "state difference overflow",
+                });
+            }
             set(work, i * d + j, z);
         }
     }
     jacobi(d, work)?;
     let mut sum = T::ZERO;
-    for i in 0..d { sum = sum + get(work, i * d + i).re.abs() * T::HALF; }
+    for i in 0..d {
+        sum = sum + get(work, i * d + i).re.abs() * T::HALF;
+    }
     finite_sum(sum)
 }
 
 fn finite_sum<T: Float>(sum: T) -> Result<T, Error> {
-    if sum.is_finite() { Ok(sum) } else { Err(Error::NoValue { reason: "spectral sum overflow" }) }
+    if sum.is_finite() {
+        Ok(sum)
+    } else {
+        Err(Error::NoValue {
+            reason: "spectral sum overflow",
+        })
+    }
 }
