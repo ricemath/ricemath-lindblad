@@ -373,7 +373,6 @@ pub fn trace_distance<T: Float>(
         .fold(T::ZERO, |s, v| s + v.re.abs() * T::HALF);
     sum.is_finite().then_some(sum).ok_or(NO_SPECTRUM)
 }
-
 /// # Usage
 /// Ascending Hermitian eigenvalues and orthonormal eigenvectors in columns of a row-major matrix.
 /// C7 Hermitian `a` needs `d*d` entries, `values` needs `d`, `vectors`/`work` need `d*d`.
