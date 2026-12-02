@@ -5,6 +5,8 @@ import importlib.util
 import math
 import pathlib
 import platform
+import types
+from collections.abc import Iterable, Iterator
 
 import mpmath as mp
 import numpy as np
@@ -15,7 +17,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 
 
-def load(name: str):
+def load(name: str) -> types.ModuleType:
     """Load an existing oracle helper without changing it."""
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     if spec is None or spec.loader is None:
@@ -31,39 +33,32 @@ M = load("mirror")
 mp.mp.dps = 60
 
 
-def pairs(a):
+def pairs(a: np.ndarray) -> list[float]:
     """Encode an array as f32 real/imaginary pairs."""
     return [float(np.float32(w)) for z in np.asarray(a).flat for w in (z.real, z.imag)]
 
 
-def models():
+def models() -> Iterator[tuple[np.ndarray, np.ndarray, np.ndarray]]:
     """Build decay, driven steady state, oscillator and generic models."""
     sm = np.array([[0, 1], [0, 0]], dtype=complex)
     rng = np.random.default_rng(20261201)
-    for d in (2, 2, 4, 3):
+    for case, d in enumerate((2, 2, 4, 3)):
         b = np.diag(np.sqrt(np.arange(1, d)), 1).astype(complex)
         h = np.diag(np.arange(d) * 0.5).astype(complex)
         if d != 2:
             h += (b + b.T.conj()) * 0.25
         if d == 3:
             b += (rng.random((d, d)) + 1j * rng.random((d, d))) * 0.125
-        yield h, b, np.eye(d, dtype=complex) / d
-        if d == 2:
+        rho = np.eye(d, dtype=complex) / d
+        if case == 1:
             h = (sm + sm.T.conj()) * 0.25
             hm, bm = F.mat(pairs(h), d), F.mat(pairs(b), d)
             ss = F.steady_of(d, hm, [bm], [mp.mpf(1)])
             rho = np.array(ss.tolist(), dtype=complex)
-            yield h, b, rho
-            break
-    for d in (4, 3):
-        b = np.diag(np.sqrt(np.arange(1, d)), 1).astype(complex)
-        h = np.diag(np.arange(d) * 0.5) + (b + b.T.conj()) * 0.25
-        if d == 3:
-            b += (rng.random((d, d)) + 1j * rng.random((d, d))) * 0.125
-        yield h, b, np.eye(d, dtype=complex) / d
+        yield h, b, rho
 
 
-def values(ints, args, function, ty):
+def values(ints: list[int], args: list[float], function: str, ty: str) -> list[str]:
     """Compute oracle, independent checks, scale and mirror-derived k."""
     d, h, ls, g, rest = F.model(ints, args)
     n = d * d
@@ -113,12 +108,12 @@ def values(ints, args, function, ty):
     return [encode(o), repr(scale), str(k), encode(x)]
 
 
-def encode(items):
+def encode(items: Iterable[float]) -> str:
     """Serialize numbers separated by semicolons."""
     return ";".join(map(str, items))
 
 
-def main():
+def main() -> None:
     """Write both precision files; never invoke the crate under test."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -128,9 +123,9 @@ def main():
         d = len(h)
         n = d*d
         args = pairs(h) + pairs(b) + [1.0] + pairs(b.T.conj()) + pairs(b) + pairs(rho)
-        for delay in (0.0, 0.5, 4.0, 64.0):
-            rows.append(("two_time_correlation", str(case), [d,n,n,1,1,4*n*n+2*n], args+[delay], "-"))
-        rows.append(("correlation_series", str(case), [d,n,n,1,8,4*n*n+2*n], args+[0.5], "-"))
+        rows.extend(("two_time_correlation", str(case), [d,n,n,1,1,4*n*n+2*n],
+                     [*args, delay], "-") for delay in (0.0, 0.5, 4.0, 64.0))
+        rows.append(("correlation_series", str(case), [d,n,n,1,8,4*n*n+2*n], [*args, 0.5], "-"))
     fn, _, base_i, base_a, _ = rows[0]
     for name, index, value in (("a", 17, math.nan), ("b", 25, math.inf),
                                ("rho", 33, math.nan), ("tau", 41, -1.0),
@@ -146,12 +141,13 @@ def main():
     dest = ROOT / "tests" / "data"
     dest.mkdir(exist_ok=True)
     for ty, suffix in (("f64", ""), ("f32", "_f32")):
-        lines = [f"# generator: tools/oracle/gen_correlation.py 1.0; python {platform.python_version()};"
-                 f" mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}",
+        lines = [(f"# generator: tools/oracle/gen_correlation.py 1.0; date {date};"
+                  f" python {platform.python_version()}; mpmath {mp.__version__};"
+                  f" numpy {np.__version__}; scipy {scipy.__version__}"),
                  "# O: Taylor; S: Pade; 60 digits; X: scipy float64; inputs rounded to f32.",
-                 "# ints: d;hn;jn;rn;count;work_len; args: model;a;b;rho;delay (complex re/im pairs).",
+                 "# ints: d;hn;jn;rn;count;work_len; args: model;a;b;rho;delay (re/im pairs).",
                  "# max component error <= k eps scale; eps: 2^-52 (f64), 2^-23 (f32).",
-                 "# scale=max(1,|A|_F |B|_F |rho|_F); k=power of two >= max(32,8*mirror error/(eps*scale)).",
+                 "# scale=max(1,|A|_F |B|_F |rho|_F); k=2^ceil(log2(max(32,8*mirror/(eps*scale)))).",
                  "# X check: error <= k eps scale + max|x-o|. Errors: InvalidInput:<argument>.",
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for function, case, ints, args, error in rows:
