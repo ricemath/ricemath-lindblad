@@ -204,7 +204,6 @@ pub fn driven_qubit_steady_state<T: Float>(
 /// Thermal relaxation with downward/upward rates `gamma1*(nbar+1)` and `gamma1*nbar`.
 /// # Usage
 /// Pass a Hermitian 2 by 2 state; its real trace is preserved. Output tails are untouched.
-/// Uses the Hamiltonian, phase and dephasing conventions of [`qubit_relaxation`].
 /// # Errors
 /// Checks nonnegative finite rates, occupation and time, finite omega, Hermitian rho0
 /// and output room in argument order. Nonfinite combined rate or result gives NoValue.
@@ -231,16 +230,14 @@ pub fn qubit_thermal_relaxation<T: Float>(
     let factor = T::TWO * nbar + T::ONE;
     let rate = gamma1 * factor;
     let q = nbar / factor;
-    let x = rate * t;
-    let decay = (-x).exp();
-    let remain = -(-x).exp_m1();
+    let decay = (-(rate * t)).exp();
+    let remain = -(-(rate * t)).exp_m1();
     let ground0 = herm_at(rho0, 2, 0, 0).re;
     let excited0 = herm_at(rho0, 2, 1, 1).re;
     let trace = ground0 + excited0;
     let ground = ground0 * decay + trace * (T::ONE - q) * remain;
     let excited = excited0 * decay + trace * q * remain;
-    let phase = omega * t;
-    let rotation = Complex::new(phase.cos(), -phase.sin());
+    let rotation = Complex::new((omega * t).cos(), -(omega * t).sin());
     let envelope = (-((rate / T::TWO + gamma_phi) * t)).exp();
     let coherence = (herm_at(rho0, 2, 1, 0) * rotation).scale(envelope);
     if !rate.is_finite() || !ground.is_finite() || !excited.is_finite() || !coherence.is_finite() {
@@ -255,7 +252,6 @@ pub fn qubit_thermal_relaxation<T: Float>(
 /// Writes `(2 Re rho10, 2 Im rho10, rho11 - rho00)` in the qubit basis.
 /// # Usage
 /// Reads the lower triangle and real diagonal. Output tails are untouched.
-/// Normalization and positivity are unchecked.
 /// # Errors
 /// Returns InvalidInput for nonfinite, non-Hermitian or incorrectly sized rho,
 /// or fewer than three output entries, checked in argument order.
@@ -276,7 +272,6 @@ pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), E
 /// Writes the trace-one qubit matrix with Bloch coordinates `(x, y, z)`.
 /// # Usage
 /// Uses `sigma_z=diag(-1,1)` and `sigma_y=[[0,-i],[i,0]]`; output tails are untouched.
-/// Coordinates outside the unit ball are accepted.
 /// # Errors
 /// Returns InvalidInput for nonfinite coordinates or fewer than four output entries,
 /// checked in argument order.

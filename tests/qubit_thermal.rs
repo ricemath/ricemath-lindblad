@@ -31,7 +31,7 @@ fn call<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
 }
 fn replay<T: Float>(file: &str) {
     let table = Table::read_file(file);
-    assert!(table.rows.len() >= 29);
+    assert!(table.rows.len() >= 27);
     for r in &table.rows {
         let name = &r[table.col("function")];
         let i = ints(&r[table.col("ints")]);

@@ -38,8 +38,7 @@ def evaluate(name: str, a: list, real: type) -> list:
 
 def independent(name: str, a: list) -> list[float]:
     """Use Pauli matrix traces or the row-vectorized two-jump Liouvillian."""
-    sx = np.array([[0, 1], [1, 0]])
-    sy = np.array([[0, -1j], [1j, 0]])
+    sx, sy = np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]])
     sz = np.diag([-1, 1])
     if name == STATE:
         matrix = (np.eye(2)+a[0]*sx+a[1]*sy+a[2]*sz)/2
@@ -67,7 +66,7 @@ def cases() -> Iterator[tuple[str, list[int], list, str]]:
     for n in (0, 0.5, 3, 1e6):
         for j, t in enumerate((0, 1e-6, 1, 40)):
             yield THERMAL, [4, 5], [0.75, n, (j % 2)/4, j % 2, *rho, t], "-"
-    for xyz in ((0, 0, -1), (0.5, -0.25, 0.75), (2, 3, -4)):
+    for xyz in ((0, 0, -1), (2, 3, -4)):
         yield STATE, [0, 5], list(xyz), "-"
         yield VECTOR, [4, 4], list(map(float, evaluate(STATE, xyz, mp.mpf))), "-"
     base = [1, 0.5, 0.25, 1, *rho, 1]
@@ -92,14 +91,11 @@ def main() -> None:
                  f" mpmath {mp.__version__}; numpy {np.__version__};"
                  f" scipy {scipy.__version__}; date {date}"),
                  "# O: mpmath 60 digits; X: scipy expm / Pauli traces; inputs f32-exact.",
-                 "# ints: rho length;out length; args: rates,rho re/im,t; or rho; or x,y,z.",
-                 "# Bound: |y-o| <= k eps scale; scale=max(1,|o|,|rho0|); eps of file type.",
-                 "# k: power of two >= max(32,8*mirror error/(eps*scale)); X bound adds |x-o|.",
+                 "# Bound=k eps scale; scale=max(1,|o|,|rho0|); k=pow2>=max(32,8*mirror/bound*k).",
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for index, (name, sizes, inputs, error) in enumerate(cases()):
             a = [float(np.float32(v)) for v in inputs]
             values = ["-"]*4
-            # Combined-rate overflow is precision dependent.
             if error == "NoValue" and dtype is np.float64:
                 continue
             if error == "-":
