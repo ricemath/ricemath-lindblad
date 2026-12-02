@@ -85,6 +85,13 @@ def cases() -> list[tuple[str, str, np.ndarray, np.ndarray | None, str, str]]:
             ("trace_distance", "mixed", pure, mixed),
         ):
             rows.append((name, label, a, b, "-", "-"))
+    for d in (3, 8, 16):
+        grid = np.arange(d*d).reshape(d, d)
+        v = np.sin(grid+1) + 1j*np.cos(2*grid+1)
+        rho = v @ v.conjugate().T
+        rho /= np.trace(rho)
+        rows.append(("hermitian_eigenvalues", "dense", rho, None, "-", "-"))
+        rows.append(("von_neumann_entropy", "dense", rho, None, "-", "-"))
     a = np.array([[1, 0.25-0.5j], [0.25+0.5j, -0.5]])
     for exponent in (-40, 40):
         rows.append(("hermitian_eigenvalues", f"scale{exponent}", a*2.0**exponent,
