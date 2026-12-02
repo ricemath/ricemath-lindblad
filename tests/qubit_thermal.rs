@@ -3,7 +3,7 @@
 mod common;
 use common::{Table, args, close, cm, eps, flat, ints, num, nums, within, zeros};
 use ricemath_lindblad::qubit::{
-    bloch_state, bloch_vector, qubit_relaxation, qubit_thermal_relaxation,
+    bloch_state, bloch_vector, qubit_relaxation, qubit_thermal_relaxation as thermal,
 };
 use ricemath_lindblad::{Complex, Error, Float};
 fn call<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
@@ -16,7 +16,7 @@ fn call<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
         if name == "bloch_state" {
             bloch_state(a[0], a[1], a[2], &mut out)?;
         } else {
-            qubit_thermal_relaxation(
+            thermal(
                 a[0],
                 a[1],
                 a[2],
@@ -80,14 +80,14 @@ fn properties<T: Float>() {
     for t in [T::ZERO, T::from_f64(1e-6), T::ONE, T::from_u32(40)] {
         let mut out = [Complex::real(T::TWO); 5];
         let mut cold = [Complex::zero(); 4];
-        qubit_thermal_relaxation(T::ONE, T::ZERO, T::HALF, -T::ONE, &rho, t, &mut out).unwrap();
+        thermal(T::ONE, T::ZERO, T::HALF, -T::ONE, &rho, t, &mut out).unwrap();
         qubit_relaxation(T::ONE, T::HALF, -T::ONE, &rho, t, &mut cold).unwrap();
         for (a, b) in flat(&out[..4]).into_iter().zip(flat(&cold)) {
             assert!(close(a, b, 64.0));
         }
         assert!(close(out[4].re, T::TWO, 1.0));
         for n in [T::HALF, T::from_u32(3), T::from_u32(1_000_000)] {
-            qubit_thermal_relaxation(T::ONE, n, T::HALF, T::ONE, &rho, t, &mut out).unwrap();
+            thermal(T::ONE, n, T::HALF, T::ONE, &rho, t, &mut out).unwrap();
             assert!(close(out[0].re + out[3].re, T::ONE, 64.0));
             if t >= T::from_u32(40) {
                 assert!(close(out[3].re, n / (T::TWO * n + T::ONE), 64.0));
@@ -96,7 +96,7 @@ fn properties<T: Float>() {
     }
     bloch_state(T::TWO, T::ONE, -T::ONE, &mut rho).unwrap();
     let scaled = rho.map(|v| v.scale(T::TWO));
-    qubit_thermal_relaxation(
+    thermal(
         T::ONE,
         T::ONE,
         T::ZERO,

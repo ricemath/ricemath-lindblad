@@ -3,6 +3,7 @@ import argparse
 import math
 import pathlib
 import platform
+from collections.abc import Iterator
 
 import mpmath as mp
 import numpy as np
@@ -13,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 THERMAL, VECTOR, STATE = "qubit_thermal_relaxation", "bloch_vector", "bloch_state"
 
 
-def evaluate(name, a, real):
+def evaluate(name: str, a: list, real: type) -> list:
     """Evaluate the defining closed form in mpmath or the requested numpy precision."""
     v = [real(x) for x in a]
     if name == STATE:
@@ -39,7 +40,7 @@ def evaluate(name, a, real):
             real(r[6]*decay+real(real(trace*q)*remain)), 0]
 
 
-def independent(name, a):
+def independent(name: str, a: list) -> list[float]:
     """Use Pauli matrix traces or the row-vectorized two-jump Liouvillian."""
     sx = np.array([[0, 1], [1, 0]])
     sy = np.array([[0, -1j], [1j, 0]])
@@ -64,7 +65,7 @@ def independent(name, a):
     return np.column_stack((matrix.ravel().real, matrix.ravel().imag)).ravel().tolist()
 
 
-def cases():
+def cases() -> Iterator[tuple[str, list[int], list, str]]:
     """Cover occupation/time extremes, both Bloch signs and ordered input errors."""
     rho = [0.25, 0, 0.125, -0.25, 0.125, 0.25, 0.75, 0]
     for n in (0, 0.5, 3, 1e6):
@@ -90,21 +91,22 @@ def cases():
     yield THERMAL, [4, 4], [2.0**127, 3, *base[2:]], "NoValue"
 
 
-def main():
+def main() -> None:
     """Write both generated tables; no library under test is called."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        lines = [f"# generator: tools/oracle/gen_qubit_thermal.py 1; python {platform.python_version()};"
-                 f" mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}",
-                 "# O: closed form, mpmath 60 digits; X: scipy expm / Pauli traces; inputs f32-exact.",
-                 "# ints: rho length;out length; args: rates, rho re/im pairs, t; or rho; or x,y,z.",
+        lines = [(f"# generator: tools/oracle/gen_qubit_thermal.py 1; python {platform.python_version()};"
+                 f" mpmath {mp.__version__}; numpy {np.__version__};"
+                 f" scipy {scipy.__version__}; date {date}"),
+                 "# O: mpmath 60 digits; X: scipy expm / Pauli traces; inputs f32-exact.",
+                 "# ints: rho length;out length; args: rates,rho re/im,t; or rho; or x,y,z.",
                  "# Bound: |y-o| <= k eps scale; scale=max(1,|o|,|rho0|); eps of file type.",
                  "# k: power of two >= max(32,8*mirror error/(eps*scale)); X bound adds |x-o|.",
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
-        for index, (name, sizes, a, error) in enumerate(cases()):
-            a = [float(np.float32(v)) for v in a]
+        for index, (name, sizes, inputs, error) in enumerate(cases()):
+            a = [float(np.float32(v)) for v in inputs]
             values = ["-"]*4
             # Combined-rate overflow is precision dependent.
             if error == "NoValue" and dtype is np.float64:
@@ -116,12 +118,14 @@ def main():
                 scale = max(1, *map(abs, o), *map(abs, rho))
                 assert max(abs(v-w) for v, w in zip(o, x, strict=True)) <= 1e-6*scale
                 y = evaluate(name, a, dtype)
-                units = max(abs(float(v)-w) for v, w in zip(y, o, strict=True))/(np.finfo(dtype).eps*scale)
+                diff = max(abs(float(v)-w) for v, w in zip(y, o, strict=True))
+                units = diff/(np.finfo(dtype).eps*scale)
                 k = 2**math.ceil(math.log2(max(32, 8*units)))
                 values = [";".join(map(repr, o)), str(scale), str(k), ";".join(map(repr, x))]
             lines.append("\t".join([name, "-", str(index), ";".join(map(str, sizes)),
                                     ";".join(map(repr, a)), error, *values]))
-        (ROOT/"tests/data"/f"qubit_thermal{suffix}.tsv").write_text("\n".join(lines)+"\n", encoding="utf-8")
+        path = ROOT/"tests/data"/f"qubit_thermal{suffix}.tsv"
+        path.write_text("\n".join(lines)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
