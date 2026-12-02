@@ -30,8 +30,7 @@ fn replay<T: Float>() {
             counts[1] += 1;
             assert!(
                 matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
-                "{}: {got:?}",
-                field("case")
+                "{got:?}"
             );
             continue;
         }
@@ -47,24 +46,17 @@ fn replay<T: Float>() {
         };
         let bound = common::num(field("k")) * common::eps::<T>() * common::num(field("scale"));
         assert_eq!(y.len(), o.len());
-        assert!(common::within(diff(&y, &o), bound), "O: {}", field("case"));
+        assert!(common::within(diff(&y, &o), bound));
         assert_eq!(x.len(), o.len());
-        assert!(
-            common::within(diff(&y, &x), bound + diff(&x, &o)),
-            "X: {}",
-            field("case")
-        );
+        assert!(common::within(diff(&y, &x), bound + diff(&x, &o)));
         counts[2] += 1;
     }
     assert_eq!(counts, [16, 8, 8]);
 }
 
 #[test]
-fn replay_f64() {
+fn replay_both_precisions() {
     replay::<f64>();
-}
-#[test]
-fn replay_f32() {
     replay::<f32>();
 }
 

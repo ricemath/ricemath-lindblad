@@ -12,8 +12,6 @@ import numpy as np
 import scipy
 
 HERE = pathlib.Path(__file__).resolve().parent
-
-
 F = types.SimpleNamespace(**runpy.run_path(str(HERE / "formulas.py")))
 M = types.SimpleNamespace(**runpy.run_path(str(HERE / "mirror.py")))
 
@@ -114,7 +112,7 @@ def field(values: list) -> str:
 
 
 def main() -> None:
-    """Write both files; derive k solely from the independent float mirror (C8)."""
+    """Write both files with mirror-derived C8 bounds."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -125,8 +123,7 @@ def main() -> None:
         lines = [(f"# gen_driven.py 1.0; date {date}; Python {platform.python_version()}; "
                  f"mpmath {mp.__version__}; numpy {np.__version__}; "
                   f"scipy {scipy.__version__}; 60 digits"),
-                 ("# scale=max(1,max|o_i|,||rho0||F); "
-                  "k=power of two >=max(32,8*mirror error/(eps*scale))."),
+                 "# scale=max(1,max|o_i|,||rho0||F); k=pow2 >=max(32,8*err/(eps*scale)).",
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for name, i, a, error in cases():
             o, x, scale, k = [], [], 1.0, 32

@@ -98,11 +98,10 @@ pub fn evolve_rk4<T: Float>(
 ///
 /// # Usage
 ///
-/// `h1` has `d*d` finite Hermitian entries in row-major order, in inverse time units.
-/// Its lower triangle and real diagonal define the drive (C7).
-/// `omega` is finite, in inverse time units; negative frequencies and times are allowed.
-/// `rho0`, `t`, `steps`, `out` and the `5*d*d` scratch entries follow [`evolve_rk4`].
-/// Stage times are `n*h`, `n*h+h/2`, `n*h+h/2`, `n*h+h`, with `h = t/steps`.
+/// `h1` has `d*d` finite Hermitian entries (C7), in inverse time units.
+/// Finite `omega` has inverse time units; negative frequencies and times are allowed.
+/// Other arguments follow [`evolve_rk4`], including `5*d*d` scratch entries.
+/// Stage times: `n*h`, `n*h+h/2`, `n*h+h/2`, `n*h+h`, with `h = t/steps`.
 ///
 /// # Errors
 ///

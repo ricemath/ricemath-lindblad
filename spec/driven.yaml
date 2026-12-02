@@ -1,4 +1,3 @@
-# Periodic-drive extension of the fixed-step RK4 integrator.
 name: driven
 module: rk4
 status: implemented
@@ -25,6 +24,6 @@ validation:
     what: "independent numpy float64 RK4 on row-major vec(rho) using nliou and drive Kronecker matrix"
     test: tests/driven.rs
   - route: P
-    what: "zero drive (k=1), zero frequency versus H+H1 (k=1024), trace (k=64), f32 versus f64, validation order and buffer tails"
+    what: "zero drive (k=1), zero frequency versus H+H1 (k=1024), trace (k=64), f32 versus f64"
     test: tests/driven.rs
 types: [f32, f64]
