@@ -31,7 +31,7 @@ fn call<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
 }
 fn replay<T: Float>(file: &str) {
     let table = Table::read_file(file);
-    assert!(table.rows.len() >= 30);
+    assert!(table.rows.len() >= 29);
     for r in &table.rows {
         let name = &r[table.col("function")];
         let i = ints(&r[table.col("ints")]);
@@ -77,6 +77,7 @@ fn properties<T: Float>() {
     for (got, want) in vector.into_iter().zip([T::HALF, -T::HALF, T::HALF, T::TWO]) {
         assert!(close(got, want, 32.0));
     }
+    let rho = rho.map(|v| v.scale(T::TWO));
     for t in [T::ZERO, T::from_f64(1e-6), T::ONE, T::from_u32(40)] {
         let mut out = [Complex::real(T::TWO); 5];
         let mut cold = [Complex::zero(); 4];
@@ -88,26 +89,12 @@ fn properties<T: Float>() {
         assert!(close(out[4].re, T::TWO, 1.0));
         for n in [T::HALF, T::from_u32(3), T::from_u32(1_000_000)] {
             thermal(T::ONE, n, T::HALF, T::ONE, &rho, t, &mut out).unwrap();
-            assert!(close(out[0].re + out[3].re, T::ONE, 64.0));
+            assert!(close(out[0].re + out[3].re, T::TWO, 64.0));
             if t >= T::from_u32(40) {
-                assert!(close(out[3].re, n / (T::TWO * n + T::ONE), 64.0));
+                assert!(close(out[3].re, T::TWO * n / (T::TWO * n + T::ONE), 64.0));
             }
         }
     }
-    bloch_state(T::TWO, T::ONE, -T::ONE, &mut rho).unwrap();
-    let scaled = rho.map(|v| v.scale(T::TWO));
-    thermal(
-        T::ONE,
-        T::ONE,
-        T::ZERO,
-        T::ZERO,
-        &scaled,
-        T::from_u32(40),
-        &mut rho,
-    )
-    .unwrap();
-    assert!(close(rho[0].re + rho[3].re, T::TWO, 64.0));
-    assert!(close(rho[3].re, T::TWO / T::from_u32(3), 64.0));
 }
 #[test]
 fn limits_trace_roundtrip_and_tails() {

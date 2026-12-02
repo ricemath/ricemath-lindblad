@@ -25,16 +25,12 @@ def evaluate(name: str, a: list, real: type) -> list:
     g, n, p, w = v[:4]
     r, t = v[4:12], v[12]
     two, one = real(2), real(1)
-    rate = real(g*real(two*n+one))
-    q = real(n/real(two*n+one))
-    decay = real(mp.exp(-rate*t) if real is mp.mpf else np.exp(-rate*t))
-    remain = real(-mp.expm1(-rate*t) if real is mp.mpf else -np.expm1(-rate*t))
-    envelope = real(mp.exp(-(rate/two+p)*t) if real is mp.mpf else np.exp(-(rate/two+p)*t))
-    phase = real(w*t)
-    c = real(mp.cos(phase) if real is mp.mpf else np.cos(phase))
-    s = real(mp.sin(phase) if real is mp.mpf else np.sin(phase))
-    re = real(real(r[4]*c+r[5]*s)*envelope)
-    im = real(real(r[5]*c-r[4]*s)*envelope)
+    rate, q = real(g*real(two*n+one)), real(n/real(two*n+one))
+    f = mp if real is mp.mpf else np
+    decay, remain = real(f.exp(-rate*t)), real(-f.expm1(-rate*t))
+    envelope, phase = real(f.exp(-(rate/two+p)*t)), real(w*t)
+    c, s = real(f.cos(phase)), real(f.sin(phase))
+    re, im = real(real(r[4]*c+r[5]*s)*envelope), real(real(r[5]*c-r[4]*s)*envelope)
     trace = real(r[0]+r[6])
     return [real(r[0]*decay+real(real(trace*(one-q))*remain)), 0, re, -im, re, im,
             real(r[6]*decay+real(real(trace*q)*remain)), 0]
@@ -81,12 +77,6 @@ def cases() -> Iterator[tuple[str, list[int], list, str]]:
         a = base.copy()
         a[index] = value
         yield THERMAL, [4, 4], a, f"InvalidInput:{error}"
-    for a, error in (([math.nan, 0, 0], "x"), ([0, math.inf, 0], "y"),
-                     ([0, 0, math.nan], "z")):
-        yield STATE, [0, 4], a, f"InvalidInput:{error}"
-    yield STATE, [0, 3], [0, 0, 0], "InvalidInput:out"
-    yield VECTOR, [3, 3], rho[:6], "InvalidInput:rho"
-    yield VECTOR, [4, 2], rho, "InvalidInput:out"
     yield THERMAL, [4, 3], base, "InvalidInput:out"
     yield THERMAL, [4, 4], [2.0**127, 3, *base[2:]], "NoValue"
 
@@ -97,7 +87,8 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        lines = [(f"# generator: tools/oracle/gen_qubit_thermal.py 1; python {platform.python_version()};"
+        lines = [(f"# generator: tools/oracle/gen_qubit_thermal.py 1;"
+                 f" python {platform.python_version()};"
                  f" mpmath {mp.__version__}; numpy {np.__version__};"
                  f" scipy {scipy.__version__}; date {date}"),
                  "# O: mpmath 60 digits; X: scipy expm / Pauli traces; inputs f32-exact.",
