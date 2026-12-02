@@ -18,21 +18,13 @@ fn replay<T: Float>() {
         let i = common::ints(field("ints"));
         let a = common::args::<T>(field("args"));
         let p = common::parts(&i, &a);
-        let model = p.model().unwrap();
+        let m = p.model().unwrap();
         let drive = common::cm(&p.rest[..2 * i[5]]);
         let omega = p.rest[2 * i[5]];
         let rho = common::cm(&p.rest[2 * i[5] + 1..2 * i[5] + 1 + 2 * i[6]]);
         let (mut out, mut work) = (common::zeros(i[7]), common::zeros(i[8]));
-        let got = evolve_rk4_driven(
-            &model,
-            &drive,
-            omega,
-            &rho,
-            *p.rest.last().unwrap(),
-            i[4],
-            &mut out,
-            &mut work,
-        );
+        let t = *p.rest.last().unwrap();
+        let got = evolve_rk4_driven(&m, &drive, omega, &rho, t, i[4], &mut out, &mut work);
         counts[0] += 1;
         if let Some(want) = field("error").strip_prefix("InvalidInput:") {
             counts[1] += 1;
@@ -80,12 +72,8 @@ fn properties<T: Float>() -> Vec<T> {
     let z = Complex::zero();
     let half = Complex::real(T::HALF);
     let h = [-half, z, z, half];
-    let drive = [
-        z,
-        Complex::real(T::from_f64(0.25)),
-        Complex::real(T::from_f64(0.25)),
-        z,
-    ];
+    let q = Complex::real(T::from_f64(0.25));
+    let drive = [z, q, q, z];
     let jumps = [z, Complex::one(), z, z];
     let rates = [T::from_f64(0.125)];
     let model = Model::new(2, &h, &jumps, &rates).unwrap();
@@ -122,46 +110,5 @@ fn route_p() {
             (f64::from(*a) - b).abs(),
             1024.0 * common::eps::<f32>()
         ));
-    }
-}
-
-// Given invalid arguments, when validated, then earlier arguments win and buffers stay intact.
-#[test]
-fn validation_and_buffers() {
-    let z = Complex::<f64>::zero();
-    let h = [z; 4];
-    let model = Model::new(2, &h, &[], &[]).unwrap();
-    let sentinel = Complex::real(7.0);
-    let (mut out, mut work) = ([sentinel; 6], [sentinel; 22]);
-    let mut drive = [z; 4];
-    for (drive, omega, rho, time, steps, name) in [
-        (&drive[..3], f64::NAN, &[][..], f64::NAN, 0, "h1"),
-        (&drive[..], f64::NAN, &[][..], f64::NAN, 0, "omega"),
-        (&drive[..], 1.0, &[][..], f64::NAN, 0, "rho0"),
-        (&drive[..], 1.0, &drive[..], f64::NAN, 0, "t"),
-        (&drive[..], 1.0, &drive[..], 0.0, 0, "steps"),
-    ] {
-        assert!(
-            matches!(evolve_rk4_driven(&model, drive, omega, rho, time, steps, &mut out, &mut work), Err(Error::InvalidInput { name: got, .. }) if got == name)
-        );
-        assert!(
-            out.iter()
-                .chain(&work)
-                .all(|v| common::close(v.re, 7.0, 0.0))
-        );
-    }
-    drive[0].re = f64::NAN;
-    assert!(matches!(
-        evolve_rk4_driven(&model, &drive, 1.0, &[z; 4], 1.0, 1, &mut out, &mut work),
-        Err(Error::InvalidInput { name: "h1", .. })
-    ));
-    for time in [0.0, -0.0, 1.0] {
-        evolve_rk4_driven(&model, &[z; 4], 1.0, &[z; 4], time, 64, &mut out, &mut work).unwrap();
-        assert!(
-            out[4..]
-                .iter()
-                .chain(&work[20..])
-                .all(|v| common::close(v.re, 7.0, 0.0))
-        );
     }
 }

@@ -99,11 +99,10 @@ pub fn evolve_rk4<T: Float>(
 /// # Usage
 ///
 /// `h1` has `d*d` finite Hermitian entries in row-major order, in inverse time units.
-/// Its lower triangle and real diagonal define the drive (the same convention as `Model`).
+/// Its lower triangle and real diagonal define the drive (C7).
 /// `omega` is finite, in inverse time units; negative frequencies and times are allowed.
 /// `rho0`, `t`, `steps`, `out` and the `5*d*d` scratch entries follow [`evolve_rk4`].
 /// Stage times are `n*h`, `n*h+h/2`, `n*h+h/2`, `n*h+h`, with `h = t/steps`.
-/// This is the discrete approximation; choose enough steps to resolve the drive.
 ///
 /// # Errors
 ///
@@ -114,13 +113,10 @@ pub fn evolve_rk4<T: Float>(
 ///
 /// ```
 /// use ricemath_lindblad::{Complex, Model, rk4::evolve_rk4_driven};
-/// let z = Complex::<f64>::zero();
-/// let h = [z; 4];
-/// let drive = [z, Complex::one(), Complex::one(), z];
-/// let model = Model::new(2, &h, &[], &[]).unwrap();
-/// let rho = [Complex::one(), z, z, z];
-/// let (mut out, mut work) = ([z; 4], [z; 20]);
-/// evolve_rk4_driven(&model, &drive, 1.0, &rho, 2.0, 128, &mut out, &mut work).unwrap();
+/// let h = [Complex::real(0.0_f64)];
+/// let model = Model::new(1, &h, &[], &[]).unwrap();
+/// let (mut out, mut work) = ([Complex::zero(); 1], [Complex::zero(); 5]);
+/// evolve_rk4_driven(&model, &h, 1.0, &h, 2.0, 128, &mut out, &mut work).unwrap();
 /// ```
 ///
 /// # See also
