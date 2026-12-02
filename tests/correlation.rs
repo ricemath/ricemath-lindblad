@@ -40,14 +40,8 @@ fn replay<T: Float>() {
             }
         } else {
             errors += 1;
-            assert!(
-                match field("error").strip_prefix("InvalidInput:") {
-                    Some(want) =>
-                        matches!(result, Err(Error::InvalidInput { name, .. }) if name == want),
-                    None => matches!(result, Err(Error::NoValue { .. })),
-                },
-                "{row:?}: {result:?}"
-            );
+            let want = field("error").strip_prefix("InvalidInput:").unwrap();
+            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == want));
         }
     }
     assert_eq!((t.rows.len(), errors), (28, 8));

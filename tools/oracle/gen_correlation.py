@@ -6,7 +6,7 @@ import pathlib
 import platform
 import runpy
 import types
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable
 
 import mpmath as mp
 import numpy as np
@@ -20,16 +20,6 @@ ROOT = HERE.parent.parent
 G = types.SimpleNamespace(**runpy.run_path(str(HERE / "gen_fixtures.py")))
 F, M = G.F, G.M
 mp.mp.dps = 60
-
-
-def models() -> Iterator[tuple[list[int], list[float]]]:
-    """Build decay, driven steady state, oscillator and generic models."""
-    for case, model in enumerate((G.decay(), G.qubit(), G.oscillator(4), G.generic(3))):
-        d, h, ls, g, _ = F.model(model.ints, model.args)
-        b = ls[0]
-        rho = F.steady_of(d, h, ls, g) if case == 1 else F.eye(d) / d
-        rest = [float(np.float32(v)) for m in (F.adj(b), b, rho) for v in F.flat(m)]
-        yield model.ints, model.args + rest
 
 
 def values(ints: list[int], args: list[float], function: str, ty: str) -> list[str]:
@@ -93,9 +83,12 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     rows = []
-    for case, (model_ints, args) in enumerate(models()):
-        d = model_ints[0]
-        n = d*d
+    for case, model in enumerate((G.decay(), G.qubit(), G.oscillator(4), G.generic(3))):
+        d, h, ls, g, _ = F.model(model.ints, model.args)
+        b = ls[0]
+        rho = F.steady_of(d, h, ls, g) if case == 1 else F.eye(d) / d
+        args = model.args + [float(np.float32(v)) for m in (F.adj(b), b, rho) for v in F.flat(m)]
+        model_ints, n = model.ints, d*d
         rows.extend(("two_time_correlation", str(case), [*model_ints,1,4*n*n+2*n],
                      [*args, delay], "-") for delay in (0.0, 0.5, 4.0, 64.0))
         rows.append(("correlation_series", str(case), [*model_ints,8,4*n*n+2*n], [*args, 0.5], "-"))
@@ -123,6 +116,7 @@ def main() -> None:
                  "# scale=max(1,|A|_F |B|_F |rho|_F); k=2^ceil(log2(max(32,8*err/(eps*scale)))).",
                  "# X check: error <= k eps scale + max|x-o|. Errors: InvalidInput:<argument>.",
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
+        lines = [" ".join(lines[:-1]), lines[-1]]
         for function, case, ints, args, error in rows:
             tail = values(ints, args, function, ty) if error == "-" else ["-"] * 4
             lines.append("\t".join([function, "-", case, encode(ints), encode(args), error, *tail]))
