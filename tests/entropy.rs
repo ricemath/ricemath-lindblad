@@ -6,7 +6,6 @@ use ricemath_lindblad::observe::{
     hermitian_eigenvalues as eigen, trace_distance as distance, von_neumann_entropy as entropy,
 };
 use ricemath_lindblad::{Complex, Error, Float};
-
 fn call<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
     let (d, an, bn, on, wn) = (i[0], i[1], i[2], i[3], i[4]);
     let rho = cm(&a[..2 * an]);
@@ -22,7 +21,6 @@ fn call<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
         Ok(vec![distance(d, &rho, &sigma, &mut w)?])
     }
 }
-
 fn replay<T: Float>(file: &str) {
     let t = Table::read_file(file);
     assert_eq!(t.rows.len(), 36);
@@ -42,10 +40,8 @@ fn replay<T: Float>(file: &str) {
         assert_eq!((y.len(), x.len()), (o.len(), o.len()));
         for ((y, o), x) in y.iter().zip(&o).zip(&x) {
             assert!(within((y.to_f64() - o).abs(), bound), "O {r:?}");
-            assert!(
-                within((y.to_f64() - x).abs(), bound + (x - o).abs()),
-                "X {r:?}"
-            );
+            let dx = (y.to_f64() - x).abs();
+            assert!(within(dx, bound + (x - o).abs()), "X {r:?}");
         }
         let f32_args: Vec<_> = a.iter().map(|v| f32::from_f64(v.to_f64())).collect();
         for (hi, lo) in y.iter().zip(call(name, &i, &f32_args).unwrap()) {
@@ -55,10 +51,8 @@ fn replay<T: Float>(file: &str) {
             assert!(y.windows(2).all(|p| p[0] <= p[1]));
             let trace: T = (0..i[0]).fold(T::ZERO, |s, j| s + a[2 * (j * i[0] + j)]);
             let sum = y.iter().fold(T::ZERO, |s, v| s + *v);
-            assert!(within(
-                (sum - trace).to_f64().abs(),
-                bound * f64::from_usize(i[0])
-            ));
+            let trace_error = (sum - trace).to_f64().abs();
+            assert!(within(trace_error, bound * f64::from_usize(i[0])));
         }
     }
     for d in [1, 2, 3, 4, 8, 16] {
