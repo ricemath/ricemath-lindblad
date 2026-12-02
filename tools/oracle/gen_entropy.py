@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import math
 import pathlib
 import platform
 import runpy
@@ -13,11 +12,9 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 from types import SimpleNamespace
 
-import numpy as np
-
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 F = SimpleNamespace(**runpy.run_path(str(ROOT / "tools/oracle/formulas.py")))
-mp = F.mp
+mp, np = F.mp, F.np
 E, S, D = "hermitian_eigenvalues", "von_neumann_entropy", "trace_distance"
 
 
@@ -45,15 +42,11 @@ def mirror(matrix: np.ndarray, dtype: type) -> np.ndarray:
                 t = -t if delta < 0 else t
                 c = real(1) / np.hypot(real(1), t)
                 s = real(t * c)
-                mask = np.arange(d) != p
-                mask[q] = False
-                x, y = a[mask, p].copy(), a[mask, q].copy()
-                a[mask, p], a[mask, q] = c*x - (y*phase.conjugate())*s, (x*phase)*s + c*y
-                a[p, mask], a[q, mask] = a[mask, p].conjugate(), a[mask, q].conjugate()
-                a[p, p], a[q, q] = app-t*b, aqq+t*b
+                u = np.array([[c, s*phase], [-s*phase.conjugate(), c]], dtype=a.dtype)
+                a[:, [p, q]] = a[:, [p, q]] @ u
+                a[[p, q], :] = u.conjugate().T @ a[[p, q], :]
                 a[p, q] = a[q, p] = 0
-    msg = "mirror did not converge"
-    raise ArithmeticError(msg)
+    raise F.NoValueError
 
 
 def reduce_values(name: str, eigenvalues: Iterable) -> list[float]:
@@ -69,8 +62,7 @@ def reduce_values(name: str, eigenvalues: Iterable) -> list[float]:
 def cases() -> Iterable[tuple[str, str, np.ndarray, np.ndarray | None, str]]:
     """Yield pure, mixed, thermal, dense, degenerate, scaled and eight invalid cases."""
     for d in (1, 2, 3, 4, 8, 16):
-        v = np.array([1j**i for i in range(d)])
-        pure = np.outer(v, v.conjugate()) / d
+        pure = np.array([[1j**(i-j)/d for j in range(d)] for i in range(d)])
         thermal = np.diag(2.0**-np.arange(d))
         for name, label, a, b in ((E, "pure", pure, None),
                                   (S, "thermal", thermal/np.trace(thermal), None),
@@ -132,7 +124,7 @@ def main() -> None:
                 y = reduce_values(name, mirror(matrix, dtype))
                 diff = max(abs(yv-ov) for yv, ov in zip(y, o, strict=True))
                 units = diff / (np.finfo(dtype).eps*scale)
-                k = 2**math.ceil(math.log2(max(32.0, 8*units)))
+                k = 2**F.math.ceil(F.math.log2(max(32.0, 8*units)))
                 values = [";".join(map(repr, o)), repr(scale), str(k), ";".join(map(repr, x))]
             lines.append("\t".join([*prefix, *values]))
         path = ROOT / "tests/data" / f"entropy{suffix}.tsv"

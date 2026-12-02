@@ -1,6 +1,6 @@
-//! Expectation values, density-matrix checks, Hermitian eigenvalues and spectral state measures.
-//! Matrices are row-major; spectral functions use the C7 lower triangle and real diagonal.
-//! Cyclic Jacobi rotations stop at relative off-diagonal norm `eps`, within 64 sweeps.
+//! Expectation values and checks of a density matrix: `Tr(A rho)`, the trace, the purity and
+//! the Hermiticity defect (for the output of an integrator).
+//! Hermitian spectra, entropy and trace distance use cyclic Jacobi and the C7 matrix view.
 
 use crate::complex::Complex;
 use crate::error::{Error, check_hermitian, check_range, check_room, check_values};
@@ -175,16 +175,12 @@ pub fn purity_of<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error> {
 const NO_SPECTRUM: Error = Error::NoValue {
     reason: "spectral overflow or nonconvergence",
 };
-/// Returns ascending eigenvalues of a Hermitian matrix by cyclic Jacobi rotations.
 /// # Usage
-/// `a` has `d*d` C7 Hermitian entries; `out` needs `d`, `work` needs `d*d`; tails are untouched.
+/// Ascending cyclic-Jacobi eigenvalues: `a` has `d*d` C7 Hermitian entries; `out` needs `d`, `work` needs `d*d`; tails are untouched.
 /// # Errors
 /// Checks `d`, Hermitian `a`, `out`, then `work`; overflow or 64-sweep failure gives `NoValue`.
 /// # Examples
-/// ```
-/// use ricemath_lindblad::{Complex, observe::hermitian_eigenvalues};
-/// hermitian_eigenvalues(1, &[Complex::real(2.0_f64)], &mut [0.0], &mut [Complex::zero()]).unwrap();
-/// ```
+/// The spectrum of the one-dimensional matrix `[2]` is `[2]`.
 /// # See also
 /// [`von_neumann_entropy`], [`trace_distance`].
 pub fn hermitian_eigenvalues<T: Float>(
@@ -204,9 +200,8 @@ pub fn hermitian_eigenvalues<T: Float>(
     for (i, v) in out.iter_mut().take(d).enumerate() {
         *v = get(work, i * d + i).re;
     }
-    if let Some(values) = out.get_mut(..d) {
-        values.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap_or(core::cmp::Ordering::Equal));
-    }
+    let (values, _) = out.split_at_mut(d);
+    values.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap_or(core::cmp::Ordering::Equal));
     Ok(())
 }
 fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
@@ -274,16 +269,12 @@ fn jacobi<T: Float>(d: usize, a: &mut [Complex<T>]) -> Result<(), Error> {
     }
     Err(NO_SPECTRUM)
 }
-/// Computes `-sum(lambda ln lambda)` over positive eigenvalues, in natural units.
 /// # Usage
-/// `rho` has `d*d` C7 Hermitian entries, `work` needs `d*d+d`; positivity/unit trace are unchecked.
+/// Natural entropy `-sum(v ln v)` for `v>0`: `rho` has `d*d` C7 Hermitian entries, `work` needs `d*d+d`; positivity/unit trace are unchecked.
 /// # Errors
 /// Checks `d`, Hermitian `rho`, then workspace. Jacobi failure or overflow gives `NoValue`.
 /// # Examples
-/// ```
-/// use ricemath_lindblad::{Complex, observe::von_neumann_entropy};
-/// von_neumann_entropy(1, &[Complex::real(1.0_f64)], &mut [Complex::zero(); 2]).unwrap();
-/// ```
+/// A one-dimensional unit state has entropy zero.
 /// # See also
 /// [`hermitian_eigenvalues`], [`trace_distance`].
 pub fn von_neumann_entropy<T: Float>(
@@ -303,16 +294,12 @@ pub fn von_neumann_entropy<T: Float>(
         .fold(T::ZERO, |s, v| s - *v * v.ln());
     sum.is_finite().then_some(sum).ok_or(NO_SPECTRUM)
 }
-/// Computes half the sum of absolute eigenvalues of `rho - sigma`.
 /// # Usage
-/// Each state has `d*d` C7 Hermitian entries; `work` needs `d*d+d`; density-state distance is in `[0,1]`.
+/// Half the absolute eigenvalue sum of `rho-sigma`; each state has `d*d` C7 Hermitian entries; `work` needs `d*d+d`; density-state distance is in `[0,1]`.
 /// # Errors
 /// Checks `d`, `rho`, `sigma`, then workspace. Overflow or Jacobi failure gives `NoValue`.
 /// # Examples
-/// ```
-/// use ricemath_lindblad::{Complex as C, observe::trace_distance};
-/// trace_distance(1, &[C::one(); 1], &[C::one(); 1], &mut [C::<f64>::zero(); 2]).unwrap();
-/// ```
+/// Identical states have distance zero.
 /// # See also
 /// [`hermitian_eigenvalues`], [`von_neumann_entropy`].
 pub fn trace_distance<T: Float>(

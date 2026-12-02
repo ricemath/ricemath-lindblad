@@ -73,20 +73,15 @@ fn properties<T: Float>() {
             distance(d, &pure, &pure, &mut w).unwrap(),
             distance(d, &mixed, &pure, &mut w).unwrap(),
         ];
-        for (got, want) in values
-            .into_iter()
-            .zip([T::ZERO, T::from_usize(d).ln(), T::ZERO, ab])
-        {
+        let expected = [T::ZERO, T::from_usize(d).ln(), T::ZERO, ab];
+        for (got, want) in values.into_iter().zip(expected) {
             assert!(close(got, want, 32.0));
         }
         assert!(ab >= T::ZERO && ab <= T::ONE);
     }
 }
 #[test]
-fn replay_f64() {
+fn replay_both_precisions() {
     replay::<f64>("../data/entropy.tsv");
-}
-#[test]
-fn replay_f32() {
     replay::<f32>("../data/entropy_f32.tsv");
 }
