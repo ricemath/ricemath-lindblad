@@ -1,6 +1,6 @@
 # generator: tools/oracle/gen_fidelity.py 1; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
-# O: mpmath eighe at 60 digits; X: numpy eigh/scipy sqrtm float64; inputs f32-exact.
-# ints: d;rho len;sigma len;values len;vectors len;work len; args: row-major re;im.
+# O: mpmath eighe at 60 digits; X: numpy eigh/scipy sqrtm; inputs f32-exact.
+# ints: d;rho len;sigma len;values len;vectors len;work len; args: re;im pairs.
 # O: max |y-o| <= k eps scale; scale=max(1, |rho|_F, |sigma|_F).
 # k: power of two >= max(32, 8*typed mirror error/(eps*scale)); X adds |x-o|.
 function	variant	case	ints	args	error	o	scale	k	x
