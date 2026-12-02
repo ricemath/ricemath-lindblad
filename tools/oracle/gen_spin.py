@@ -35,8 +35,8 @@ def matrices(d: int, dtype: type | None = None) -> list:
     return [z, p, p.T, (p+p.T)*0.5, (p-p.T)/2j]
 
 
-def main() -> None:
-    """Write both precisions with C8 bounds, valid dimensions and ordered errors."""
+if __name__ == "__main__":
+    mp.mp.dps = 60
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -70,7 +70,3 @@ def main() -> None:
         path = ROOT / "tests/data" / f"spin{suffix}.tsv"
         path.write_text("\n".join(lines)+"\n", encoding="utf-8")
 
-
-if __name__ == "__main__":
-    with mp.workdps(60):
-        main()
