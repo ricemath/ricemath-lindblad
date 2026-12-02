@@ -1,30 +1,32 @@
 """Generate periodic-drive RK4 values from independent O/X routes and a float mirror."""
 
 import argparse
+import importlib.metadata
 import math
 import pathlib
 import platform
 import runpy
 import types
+from collections.abc import Callable
+from typing import Any
 
-import mpmath as mp
 import numpy as np
-import scipy
 
 HERE = pathlib.Path(__file__).resolve().parent
 F = types.SimpleNamespace(**runpy.run_path(str(HERE / "formulas.py")))
 M = types.SimpleNamespace(**runpy.run_path(str(HERE / "mirror.py")))
+mp = F.mp
 
 
 def cases() -> list[tuple]:
     """Build eight value and eight invalid-input cases, with exactly f32 inputs."""
     rows = []
-    for name, d, omega, time, steps in [
+    for name, d, omega, time, steps in (
         ("resonant", 2, 1, 4, 64), ("detuned", 2, 1.5, 8, 256),
         ("long", 2, 1, 16, 1024), ("three", 3, 0.75, 2, 128),
         ("zero_drive", 2, 1, 4, 64), ("static", 2, 0, 4, 128),
         ("backward", 3, -0.75, -0.5, 64), ("zero_time", 2, 1, 0, 64),
-    ]:
+    ):
         h = np.diag([-0.5, 0.5] if d == 2 else [-0.5, 0.25, 0.75])
         drive = np.zeros((d, d), dtype=complex)
         drive[0, 1] = 0.25 - (0.125j if d == 3 else 0)
@@ -40,7 +42,7 @@ def cases() -> list[tuple]:
         a = [*M.flat(h), *M.flat(jump), 0.125, *M.flat(drive), omega,
              *M.flat(rho), time]
         rows.append((name, [d, d*d, d*d, 1, steps, d*d, d*d, d*d, 5*d*d], a, "-"))
-    for name in ["h1_short", "h1_hermitian", "omega", "rho0", "t", "steps", "out", "work"]:
+    for name in ("h1_short", "h1_hermitian", "omega", "rho0", "t", "steps", "out", "work"):
         _, ints, args, _ = rows[0]
         i, a = ints.copy(), args.copy()
         offset = 2 * (i[1] + i[2]) + i[3]
@@ -66,34 +68,33 @@ def calculate(i: list[int], a: list[float], ty: str) -> tuple:
     drive, omega = F.nmat(rest, d), rest[2*d*d]
     rho, time = F.nmat(rest[2*d*d+1:], d), rest[-1]
     hh, steps = mp.mpf(time) / i[4], i[4]
-    mh, ml, mg = mp.matrix(h.tolist()), [mp.matrix(v.tolist()) for v in ls], list(map(mp.mpf, g))
-    md = mp.matrix(drive.tolist())
-    yo, yx = mp.matrix(rho.tolist()), rho.reshape(-1).copy()
+    _, mh, ml, mg, exact = F.model(i, a)
+    md = F.mat(exact, d)
+    yo, yx = F.mat(exact[2*d*d+1:], d), rho.reshape(-1).copy()
     base = F.nliou(d, h, ls, g)
     delta = -1j * (np.kron(drive, np.eye(d)) - np.kron(np.eye(d), drive.T))
     t = M.Ty(ty)
     th, td, yr = h.astype(t.ct), drive.astype(t.ct), rho.astype(t.ct)
     tls, tg = [v.astype(t.ct) for v in ls], [t.real(v) for v in g]
     rh = t.real(t.real(time) / t.real(steps))
-    def oracle(s: mp.mpf, y: mp.matrix) -> mp.matrix:
+    def oracle(s: Any, y: Any) -> Any:
         return F.rhs_o(mh, ml, mg, y) - mp.j * mp.cos(mp.mpf(omega)*s) * (md*y-y*md)
     def mirror(s: np.floating, y: np.ndarray) -> np.ndarray:
         drive_rhs = (M.mm(t, td, y) - M.mm(t, y, td)) * t.ct(-1j)
         return M.rhs(t, th, tls, tg, y) + drive_rhs * t.real(np.cos(t.real(omega)*s))
     for n in range(steps):
-        def external(s: float, y: np.ndarray) -> np.ndarray:
-            return (base + math.cos(omega*s)*delta) @ y
         yo = step_rk4(oracle, yo, n*hh, hh)
         dt, stages = float(hh), []
-        for offset, factor in [(0, 0), (0.5, 0.5), (0.5, 0.5), (1, 1)]:
+        for offset, factor in ((0, 0), (0.5, 0.5), (0.5, 0.5), (1, 1)):
             state = yx if not stages else yx + dt*factor*stages[-1]
-            stages.append(external((n+offset)*dt, state))
+            stages.append((base + math.cos(omega*((n+offset)*dt))*delta) @ state)
         yx += dt/6 * (stages[0] + 2*stages[1] + 2*stages[2] + stages[3])
         yr = step_rk4(mirror, yr, t.real(n)*rh, rh, t)
     return [float(v) for v in F.flat(yo)], M.flat(yx), M.flat(yr), float(np.linalg.norm(rho))
 
 
-def step_rk4(rhs: object, state: object, now: object, step: object, t: object = None) -> object:
+def step_rk4(rhs: Callable[[Any, Any], Any], state: Any, now: Any,
+             step: Any, t: Any = None) -> Any:
     """Advance one discrete step with route-specific arithmetic and derivatives."""
     half, sixth = step/2, step/6
     if t is not None:
@@ -110,13 +111,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 60
     dest = HERE.parents[1] / "tests" / "data"
     dest.mkdir(exist_ok=True)
     for ty in ("f64", "f32"):
         lines = [(f"# gen_driven.py 1.0; date {date}; Python {platform.python_version()}; "
                  f"mpmath {mp.__version__}; numpy {np.__version__}; "
-                  f"scipy {scipy.__version__}; 60 digits"),
+                  f"scipy {importlib.metadata.version('scipy')}; 60 digits"),
                  "# scale=max(1,max|o_i|,||rho0||F); k=pow2 >=max(32,8*err/(eps*scale)).",
                  "function\tvariant\tcase\tints\targs\terror\to\tscale\tk\tx"]
         for name, i, a, error in cases():
@@ -137,4 +137,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        main()
