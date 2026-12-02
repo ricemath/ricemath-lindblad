@@ -9,11 +9,22 @@ fixture: ../data/fidelity.tsv state_fidelity
 formula: "Cyclic Jacobi with V=I and V=V U at every rotation, sorted eigenvalues and corresponding columns. R=V diag(sqrt(max(lambda,0))) V^dagger; M=R sigma R using its lower triangle; F=(sum sqrt(max(mu,0)))^2. Stop at off-diagonal Froben <<cut 42 chars by kit>>
 range_note: "Check d in 1..=16; exact finite C7 Hermitian a or rho then sigma; values >= d, vectors >= d*d, work >= d*d for eigensystem and >= 4*d*d for fidelity. Tails untouched. Positivity and normalization unchecked; overflow or nonconve <<cut 22 chars by kit>>
 citations:
-  - {source: "Uhlmann (fidelity; not read)", locator: missing, read: none}
-  - {source: "Jozsa (fidelity; not read)", locator: missing, read: none}
-  - {source: "Golub and Van Loan, Matrix Computations (book; not read)", locator: missing, read: none}
-validation: [{route: O, test: tests/fidelity.rs}, {route: X, test: tests/fidelity.rs},
-             {route: P, test: tests/fidelity.rs}]
+  - source: "Uhlmann (fidelity; not read)"
+    locator: missing
+    read: none
+  - source: "Jozsa (fidelity; not read)"
+    locator: missing
+    read: none
+  - source: "Golub and Van Loan, Matrix Computations (book; not read)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    test: tests/fidelity.rs
+  - route: X
+    test: tests/fidelity.rs
+  - route: P
+    test: tests/fidelity.rs
 types: [f32, f64]
 
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 54 bytes)

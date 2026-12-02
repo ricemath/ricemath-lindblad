@@ -124,7 +124,7 @@ def main() -> None:
                 scale = max(1.0, float(np.linalg.norm(a)),
                             float(np.linalg.norm(b)))
                 assert max(abs(ov-xv) for ov, xv in zip(o, x, strict=True)) <= 1e-6*scale
-                units = max(abs(u-v) for u, v in zip(y, o, strict=True))/ (np.finfo(dtype).eps*scale)
+                units = max(abs(u-v) for u, v in zip(y, o, strict=True))/(np.finfo(dtype).eps*scale)
                 k = 2**F.math.ceil(F.math.log2(max(32.0, 8*units)))
                 values = [";".join(map(repr, o)), repr(scale), str(k),
                           ";".join(str(float(z)) for z in x)]
