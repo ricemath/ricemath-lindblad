@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from inspect import Parameter, Signature
 
 from ._errors import check
-from ._native import LIB, PROTOTYPES, Complex, Complex32, Detail, fields
+from ._native import C32, LIB, PROTOTYPES, Complex, Detail, fields
 
 
 @dataclass(frozen=True)
@@ -42,7 +42,7 @@ def factory(row: str, suffix: str) -> Callable:
 def invoke(row: str, suffix: str, signature: Signature, args: tuple, kwargs: dict) -> object:
     """Marshal one call and copy successful outputs back to caller buffers."""
     name = row.split(maxsplit=1)[0]
-    comp, real = (Complex32, ct.c_float) if suffix else (Complex, ct.c_double)
+    comp, real = (C32, ct.c_float) if suffix else (Complex, ct.c_double)
     declaration = fields(row)
     bound = signature.bind(*args, **kwargs).arguments
     if "model" in bound:
@@ -70,7 +70,8 @@ def invoke(row: str, suffix: str, signature: Signature, args: tuple, kwargs: dic
             native[key] = (ct.c_size_t if kind == "u" else real if kind == "v" else comp)()
     detail = Detail()
     code = getattr(LIB, "rm_lindblad_" + name + suffix)(
-        *(native[key] for key, _ in declaration), ct.byref(detail)
+        *(native[key] for key, _ in declaration),
+        ct.byref(detail),
     )
     check(code, detail)
     for values, buffer, kind in copies:

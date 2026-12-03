@@ -4,29 +4,12 @@
 from . import _errors, _functions, _native
 
 __version__ = _native.LIB.rm_lindblad_version().decode()
-__all__ = [
-    "InvalidInputError",
-    "Kind",
-    "LibraryNotFoundError",
-    "LindbladError",
-    "Model",
-    "NoValueError",
-    "NullPointerError",
-    "PanicError",
-    "UnknownError",
-]
-Model = _functions.Model
-LibraryNotFoundError = _native.LibraryNotFoundError
-for _name in (
-    "Kind",
-    "LindbladError",
-    "InvalidInputError",
-    "NoValueError",
-    "NullPointerError",
-    "PanicError",
-    "UnknownError",
-):
-    globals()[_name] = getattr(_errors, _name)
+_types = (
+    "InvalidInputError Kind LindbladError NoValueError NullPointerError PanicError UnknownError"
+)
+globals().update((name, getattr(_errors, name)) for name in _types.split())
+Model, LibraryNotFoundError = _functions.Model, _native.LibraryNotFoundError
+__all__ = ["Model", "LibraryNotFoundError", *_types.split()]
 for _row in _functions.FUNCTIONS.values():
     for _suffix in ("", "_f32"):
         _function = _functions.factory(_row, _suffix)
