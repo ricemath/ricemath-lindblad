@@ -3,6 +3,7 @@
 import pathlib
 import re
 import sys
+from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = pathlib.Path("capi/include/ricemath_lindblad.h")
@@ -33,7 +34,7 @@ extern "C" {
 """
 
 
-def fail(item: str) -> None:
+def fail(item: str) -> NoReturn:
     """Reject unsupported or ambiguous source rather than omit an ABI item."""
     message = f"cannot generate: {item}"
     raise ValueError(message)
