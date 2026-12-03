@@ -160,3 +160,26 @@ fn rounded_channel_target_uses_positive_fallback() {
     );
     assert_eq!(out[0].re.to_bits(), 1.0_f32.to_bits());
 }
+
+// Given smooth exponential decay, when tolerance is 1e-8, then fifth-order step
+// control reaches the accurate solution within forty accepted steps.
+#[test]
+fn adaptive_controller_efficiency() {
+    let z = Complex::<f64>::zero();
+    let h = [z; 4];
+    let lower = [z, Complex::one(), z, z];
+    let model = Model::new(2, &h, &lower, &[1.0]).unwrap();
+    let mut out = [z; 4];
+    let mut work = [z; 48];
+    let steps = evolve_adaptive(
+        &model,
+        &[z, z, z, Complex::one()],
+        4.0,
+        1e-8,
+        &mut out,
+        &mut work,
+    )
+    .unwrap();
+    assert!(steps <= 40, "accepted steps: {steps}");
+    assert!((out[3].re - libm::exp(-4.0)).abs() < 1e-8);
+}
