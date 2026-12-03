@@ -1,8 +1,8 @@
 package lindblad
 
 import (
-	"math"
 	"io/fs"
+	"math"
 	"os"
 	"regexp"
 	"slices"
