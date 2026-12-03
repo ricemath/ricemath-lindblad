@@ -3,21 +3,24 @@
 
 import ctypes as ct
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import make_dataclass
+from functools import partial
 from inspect import Parameter, Signature
 
 from ._errors import check
 from ._native import C32, LIB, PROTOTYPES, Complex, Detail, fields
 
-
-@dataclass(frozen=True)
-class Model:
-    """Row-major Hamiltonian, consecutive jump matrices and their rates."""
-
-    d: int
-    h: Sequence[complex]
-    jumps: Sequence[complex]
-    rates: Sequence[float]
+Model = make_dataclass(
+    "Model",
+    [
+        ("d", int),
+        ("h", Sequence[complex]),
+        ("jumps", Sequence[complex]),
+        ("rates", Sequence[float]),
+    ],
+    frozen=True,
+)
+Model.__doc__ = "Row-major Hamiltonian, consecutive jump matrices and their rates."
 
 
 FUNCTIONS = {row.split()[0]: row for row in PROTOTYPES[:17]}
@@ -31,9 +34,7 @@ def factory(row: str, suffix: str) -> Callable:
         names = ["d", "a", "values", "vectors", "work"]
     signature = Signature([Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in names])
 
-    def call(*args: object, **kwargs: object) -> object:
-        return invoke(row, suffix, signature, args, kwargs)
-
+    call = partial(invoke, row, suffix, signature)
     call.__name__, call.__doc__ = name + suffix, f"Call {name}; write caller buffers on success."
     call.__signature__ = signature
     return call
