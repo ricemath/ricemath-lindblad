@@ -11,3 +11,4 @@ All f64 calls passed; f32 rejected the test tolerance 1e-6 as below its core min
 All 41 named members now agree with raw ABI calls in both precisions; documented checks also pass for errors, declaration parity, all source forms and memory growth.
 Confirmed full positioned C error status and unknown-name rejection preserving module results; strict type checking passes. Gate passed lint steps and is compiling workspace tests.
 Additional Node checks passed for DataView input, actual memory growth inside args(), recovery after a malformed large call, and the no_value error. Workspace tests passed; no_std tests are running.
+Gate passed workspace/no_std tests, report comparison, rustdoc and the microcontroller build; Go checks are in progress. Documented tests also cover growth during args() and no_value.
