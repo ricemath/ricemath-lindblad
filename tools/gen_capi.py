@@ -84,15 +84,16 @@ def put(lines: list[str], names: set[str], name: str, line: str) -> None:
 def structures(source: str, lines: list[str], names: set[str]) -> dict[str, bool]:
     """Read every repr(C) struct and every field in source order."""
     structs: dict[str, bool] = {}
-    for tail in source.split("#[repr(C)]")[1:]:
+    for tail in re.split(r"^#\[repr\(C\)\]", source, flags=re.MULTILINE)[1:]:
         match = re.match(r"\s*(?:#\[[^\n]*\]\s*)*pub struct (\w+)(<T>)?\s*{([^}]+)}", tail)
         if not match:
             fail("struct " + tail.strip().splitlines()[0])
         name, generic, body = match.groups()
         structs[name] = bool(generic)
+        body = re.sub(r'#\[doc = "[^"\n]*"\]\s*', "", body)
         fields = []
         for field in body.strip().removesuffix(",").split(","):
-            parsed = checked(r'(?:#\[doc = "[^"\n]*"\]\s*)?pub (\w+):\s*(.+)',
+            parsed = checked(r"pub (\w+):\s*(.+)",
                              field, f"struct {name}: {field.strip()}")
             fields.append((parsed[1], parsed[2]))
         for scalar in (["f64", "f32"] if generic else ["f64"]):
@@ -162,8 +163,9 @@ def generate(source: str) -> str:
         for param in signature[1].split(",") if signature[1].strip() else []:
             parsed = checked(r"(\w+):\s*(.+)", param, name)
             args.append(declaration(parsed[1], parsed[2], structs))
-        put(lines, names, name, f"{ctype(signature[2], structs)} {name}({', '.join(args) or 'void'});")
-    return "\n".join([*lines, '#ifdef __cplusplus', '}', '#endif', '#endif', ''])
+        result = ctype(signature[2], structs)
+        put(lines, names, name, f"{result} {name}({', '.join(args) or 'void'});")
+    return "\n".join([*lines, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
 
 
 def main() -> int:
