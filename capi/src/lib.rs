@@ -375,138 +375,68 @@ export!("Compute exp(t A); t has the inverse unit of A.", rm_lindblad_complex_ex
     unsafe { expm(Expm { n, a, t, out, work }, a_len, out_len, work_len) }
 });
 
+#[cfg(all(test, not(feature = "std")))]
+extern crate std;
 #[cfg(test)]
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use core::ptr::{null, null_mut};
 
+    #[rustfmt::skip]
     macro_rules! check_expm {
         ($test:ident, $t:ty, $call:ident) => {
             #[test]
             fn $test() {
-                let row = include_str!("../../tests/fixtures/values.tsv")
-                    .lines()
-                    .find(|s| s.starts_with("complex_expm\t-\tgeneric\t1\t"))
-                    .unwrap();
-                let args: std::vec::Vec<$t> = row
-                    .split('\t')
-                    .nth(4)
-                    .unwrap()
-                    .split(';')
-                    .map(|s| s.parse().unwrap())
-                    .collect();
-                let a = RmLindbladComplex {
-                    re: args[0],
-                    im: args[1],
-                };
+                let row = include_str!("../../tests/fixtures/values.tsv").lines()
+                    .find(|s| s.starts_with("complex_expm\t-\tgeneric\t1\t")).unwrap();
+                let args: std::vec::Vec<$t> = row.split('\t').nth(4).unwrap()
+                    .split(';').map(|s| s.parse().unwrap()).collect();
+                let a = RmLindbladComplex { re: args[0], im: args[1] };
                 let mut out = RmLindbladComplex { re: 7.0, im: 9.0 };
                 let mut work = [a; 2];
-                let mut detail = Fault {
-                    code: 9,
-                    field: "old",
-                    reason: "old",
-                }
-                .detail();
+                let mut detail = RmLindbladErrorDetail::default();
                 let mut expected = [Complex::zero(); 1];
-                complex_expm(
-                    1,
-                    &[Complex::new(a.re, a.im)],
-                    args[2],
-                    &mut expected,
-                    &mut [Complex::zero(); 2],
-                )
-                .unwrap();
-                // SAFETY: all pointers refer to separate live buffers of the stated lengths.
-                let code = unsafe {
-                    $call(
-                        1,
-                        &a,
-                        1,
-                        args[2],
-                        &mut out,
-                        1,
-                        work.as_mut_ptr(),
-                        2,
-                        &mut detail,
-                    )
-                };
+                complex_expm(1, &[Complex::new(a.re, a.im)], args[2], &mut expected,
+                    &mut [Complex::zero(); 2]).unwrap();
+                // SAFETY: separate live buffers have the stated lengths.
+                let code = unsafe { $call(1, &a, 1, args[2], &mut out, 1, work.as_mut_ptr(), 2, &mut detail) };
                 assert_eq!(code, 0);
                 assert_eq!(out.re.to_bits(), expected[0].re.to_bits());
                 assert_eq!(out.im.to_bits(), expected[0].im.to_bits());
-                assert_eq!(detail.code, 0);
-                assert_eq!(detail.field, [0; 32]);
                 let saved = out;
-                // SAFETY: valid disjoint buffers; invalid n is checked before conversion.
-                let code = unsafe {
-                    $call(
-                        0,
-                        &a,
-                        1,
-                        args[2],
-                        &mut out,
-                        1,
-                        work.as_mut_ptr(),
-                        2,
-                        &mut detail,
-                    )
-                };
-                assert_eq!(code, 257);
-                assert_eq!(detail.field, text("n"));
-                assert_eq!(detail.reason, text("is outside its range"));
-                assert_eq!(out.re.to_bits(), saved.re.to_bits());
-                // SAFETY: null out is detected before any dereference.
-                let code = unsafe {
-                    $call(
-                        0,
-                        &a,
-                        1,
-                        args[2],
-                        null_mut(),
-                        1,
-                        work.as_mut_ptr(),
-                        2,
-                        &mut detail,
-                    )
-                };
-                assert_eq!(code, 3 + 256 * 5);
+                for (n, al, t, ol, wl, code, field, reason) in [
+                    (0, 1, args[2], 1, 2, 257, "n", "is outside its range"),
+                    (1, 0, args[2], 1, 2, 513, "a", "has the wrong length"),
+                    (1, 1, <$t>::NAN, 1, 2, 1025, "t", "must be finite"),
+                    (1, 1, args[2], 0, 2, 1281, "out", "is too short"),
+                    (1, 1, args[2], 1, 0, 1793, "work", "is too short"),
+                ] {
+                    // SAFETY: valid buffers, including when a declared length is shorter.
+                    assert_eq!(unsafe { $call(n, &a, al, t, &mut out, ol, work.as_mut_ptr(), wl, &mut detail) }, code);
+                    assert_eq!(detail.code, code);
+                    assert_eq!(detail.field, text(field));
+                    assert_eq!(detail.reason, text(reason));
+                    assert_eq!(out.re.to_bits(), saved.re.to_bits());
+                    assert_eq!(out.im.to_bits(), saved.im.to_bits());
+                }
+                // SAFETY: null out is detected before all other checks.
+                let code = unsafe { $call(0, &a, 1, args[2], null_mut(), 1, work.as_mut_ptr(), 2, &mut detail) };
+                assert_eq!(code, 1283);
                 assert_eq!(detail.field, text("out"));
                 assert_eq!(detail.reason, text("the pointer is null"));
-                // SAFETY: null detail is expressly permitted and null out is checked.
-                assert_eq!(
-                    unsafe {
-                        $call(
-                            0,
-                            &a,
-                            1,
-                            args[2],
-                            null_mut(),
-                            1,
-                            work.as_mut_ptr(),
-                            2,
-                            null_mut(),
-                        )
-                    },
-                    code
-                );
+                // SAFETY: null detail is allowed, and null out is checked.
+                assert_eq!(unsafe { $call(0, &a, 1, args[2], null_mut(), 1, work.as_mut_ptr(), 2, null_mut()) }, code);
                 // SAFETY: both null pointers are checked in parameter order.
-                assert_eq!(
-                    unsafe {
-                        $call(
-                            1,
-                            null(),
-                            1,
-                            args[2],
-                            null_mut(),
-                            1,
-                            work.as_mut_ptr(),
-                            2,
-                            &mut detail,
-                        )
-                    },
-                    515
-                );
+                assert_eq!(unsafe { $call(1, null(), 1, args[2], null_mut(), 1, work.as_mut_ptr(), 2, &mut detail) }, 515);
                 assert_eq!(detail.field, text("a"));
+                let large = RmLindbladComplex { re: <$t>::MAX, im: 0.0 };
+                // SAFETY: live disjoint buffers; overflow is a core error.
+                assert_eq!(unsafe { $call(1, &large, 1, <$t>::MAX, &mut out, 1, work.as_mut_ptr(), 2, &mut detail) }, 2);
+                assert_eq!(detail.reason, text("the norm of t A overflows"));
+                assert_eq!(out.re.to_bits(), saved.re.to_bits());
+                // SAFETY: live buffers and optional null detail.
+                assert_eq!(unsafe { $call(1, &a, 1, args[2], &mut out, 1, work.as_mut_ptr(), 2, null_mut()) }, 0);
             }
         };
     }
@@ -514,25 +444,84 @@ mod tests {
     check_expm!(expm_f32, f32, rm_lindblad_complex_expm_f32);
 
     #[test]
-    fn layouts() {
+    fn layouts_and_metadata() {
         assert_eq!(size_of::<RmLindbladErrorDetail>(), 208);
+        macro_rules! offsets {
+            ($($f:ident),*) => { [$(offset_of!(RmLindbladErrorDetail, $f)),*] };
+        }
         assert_eq!(
-            [
-                offset_of!(RmLindbladErrorDetail, code),
-                offset_of!(RmLindbladErrorDetail, set),
-                offset_of!(RmLindbladErrorDetail, expected),
-                offset_of!(RmLindbladErrorDetail, found),
-                offset_of!(RmLindbladErrorDetail, index),
-                offset_of!(RmLindbladErrorDetail, expected_value),
-                offset_of!(RmLindbladErrorDetail, found_value),
-                offset_of!(RmLindbladErrorDetail, field),
-                offset_of!(RmLindbladErrorDetail, reason)
-            ],
+            offsets!(
+                code,
+                set,
+                expected,
+                found,
+                index,
+                expected_value,
+                found_value,
+                field,
+                reason
+            ),
             [0, 4, 8, 16, 24, 32, 40, 48, 80]
         );
         assert_eq!(size_of::<RmLindbladComplex<f64>>(), 16);
         assert_eq!(size_of::<RmLindbladComplex<f32>>(), 8);
+        assert_eq!(offset_of!(RmLindbladComplex<f64>, re), 0);
+        assert_eq!(offset_of!(RmLindbladComplex<f32>, re), 0);
         assert_eq!(offset_of!(RmLindbladComplex<f64>, im), 8);
         assert_eq!(offset_of!(RmLindbladComplex<f32>, im), 4);
+        // SAFETY: fixed functions return static null-terminated texts.
+        let version = unsafe { core::ffi::CStr::from_ptr(rm_lindblad_version()) };
+        assert_eq!(version.to_bytes(), ricemath_lindblad::VERSION.as_bytes());
+        for (code, name) in [
+            (0, c"ok"),
+            (257, c"invalid_input"),
+            (2, c"no_value"),
+            (515, c"null_pointer"),
+            (4, c"panic"),
+            (5, c"unknown_error"),
+            (255, c"unknown"),
+        ] {
+            assert_eq!(rm_lindblad_error_kind(code), code & 255);
+            // SAFETY: kind names are static null-terminated texts.
+            assert_eq!(
+                unsafe { core::ffi::CStr::from_ptr(rm_lindblad_error_kind_name(code)) },
+                name
+            );
+        }
+    }
+
+    #[test]
+    fn mapping_and_text() {
+        let e = Error::InvalidInput {
+            name: "core",
+            reason: "reason",
+        };
+        assert_eq!(error_code(&e, &[&[], &["alias", "core"]]), 513);
+        assert_eq!(error_code(&e, &[]), 1);
+        let d = fault_of(&e, &[]).detail();
+        assert_eq!(d.set, 0);
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+        assert_eq!(
+            (d.expected_value.to_bits(), d.found_value.to_bits()),
+            (0, 0)
+        );
+        assert_eq!(
+            text::<4>("aéé"),
+            [
+                97,
+                c_char::from_ne_bytes([195]),
+                c_char::from_ne_bytes([169]),
+                0
+            ]
+        );
+        assert_eq!(text::<3>("aé"), [97, 0, 0]);
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn caught_panic() {
+        let e = run(&[], || panic!("test panic")).unwrap_err();
+        assert_eq!(e.code, 4);
+        assert_eq!(e.detail().reason, text("the library had an internal error"));
     }
 }
