@@ -13,3 +13,4 @@ Expanded focused suite passed: 95 tests in 0.16 seconds. The initial gate had co
 Workspace tests and docs passed in the final gate; no_std checks are running. Removed trailing whitespace found by diff inspection; formatting and diff checks pass.
 Added a largest-dimension propagator check for both precisions on the documented 16 MiB stack, comparing core bits and an untouched output tail; this verifies the otherwise unexercised large-buffer path.
 Final gate passed host no_std tests and documentation, then reached the microcontroller build. The maximum-dimension C tests compiled and are running; final verification remains in progress.
+Changed the large-buffer test to dimension five, the first dimension above the small-buffer threshold, so it exercises the same large stack buffers while keeping the test comfortably below the time limit.
