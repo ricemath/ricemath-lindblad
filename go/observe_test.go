@@ -46,9 +46,7 @@ func observeRow[T Float](name string, i []int, a []T) ([]T, error) {
 }
 
 func observeReplay[T Float](t *testing.T) {
-	t.Helper()
-	names := []string{"expectation", "trace_of", "hermiticity_defect", "purity_of"}
-	for j, name := range names {
+	for j, name := range []string{"expectation", "trace_of", "hermiticity_defect", "purity_of"} {
 		r := replay[T](t, name, func(_ string, i []int, a []T) ([]T, error) { return observeRow(name, i, a) })
 		t.Logf("%s: %+v", name, r)
 		want := choose(j == 0, 16, 12)
@@ -72,16 +70,14 @@ func observeReplay[T Float](t *testing.T) {
 				t.Fatalf("%s %s: %v", name, col("case"), err)
 			}
 			o, x := nums(col("o")), nums(col("x"))
-			unit := eps[T]() * num(col("scale"))
+			diff, unit := maxDiff(convert[float64](y), nums(col("o"))), eps[T]()*num(col("scale"))
 			bound := num(col("k")) * unit
-			diff := maxDiff(convert[float64](y), o)
 			r.worst = math.Max(r.worst, diff/unit)
 			if !within(diff, bound) {
 				t.Fatalf("%s %s O: %g > %g", name, col("case"), diff, bound)
 			}
 			require(t, within(maxDiff(convert[float64](y), x), bound+maxDiff(x, o)))
 			r.xRows++
-
 		}
 		require(t, r.rows == choose(family == "entropy", 36, 26))
 		t.Logf("%s %s: %+v", family, suffix, r)
@@ -104,6 +100,5 @@ func TestExpectationChecksInArgumentOrder(t *testing.T) {
 		checkModelError(t, e, "op")
 		_, e = Expectation(1, good, bad)
 		checkModelError(t, e, "rho")
-
 	}
 }
