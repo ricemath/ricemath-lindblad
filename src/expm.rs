@@ -261,7 +261,7 @@ mod tests {
     fn halving_count_at_the_limit() {
         assert_eq!(halve_until_half(0.0_f64), 0);
         assert_eq!(halve_until_half(0.5_f64), 0);
-        assert_eq!(halve_until_half(0.5000001_f64), 1);
+        assert_eq!(halve_until_half(0.500_000_1_f64), 1);
         assert_eq!(halve_until_half(1.0_f64), 1);
         assert_eq!(halve_until_half(2.0_f64), 2);
     }
