@@ -15,10 +15,8 @@ fn trajectory_scratch_boundaries() {
     let psi = [Complex::one(), z];
     let mut out = [z; 2];
     let mut work = [z; 20];
-    assert_eq!(
-        no_jump_evolve(&model, &psi, 0.0, &mut out, &mut work[..16]),
-        Ok(1.0)
-    );
+    let q = no_jump_evolve(&model, &psi, 0.0, &mut out, &mut work[..16]).unwrap();
+    assert_eq!(q.to_bits(), 1.0_f64.to_bits());
     assert!(matches!(
         no_jump_evolve(&model, &psi, 0.0, &mut out, &mut work[..15]),
         Err(Error::InvalidInput { name: "work", .. })
