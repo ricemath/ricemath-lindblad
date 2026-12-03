@@ -22,3 +22,4 @@ Rust no_std host tests, the validation report comparison, and warning-free rustd
 Gate reached Go lint, then staticcheck failed because its default cache is read-only; rerunning with temporary writable caches.
 Writable cache rerun is progressing through the unchanged Rust checks; final scope is 460 added lines across the four task files.
 Writable caches resolved the environment failure; staticcheck and golangci-lint passed with zero issues.
+Full Go race suite passed in 4.301 seconds; the five architecture builds are the remaining active gate step.
