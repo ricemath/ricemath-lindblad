@@ -684,21 +684,132 @@ mod tests {
                         (c, zb(&o))
                     }, |bad| Ok(cb(&[trace_of(if bad { 0 } else { d }, &zc(&v))?])), 1027, "out");
                 }
-                // One real result: defect, purity, entropy (which also takes a work buffer).
-                macro_rules! real1 { ($name:ident, $file:ident, $row:literal, $c:ident, $core:ident, $pos:literal, $w:expr, ($($wa:ident)?), ($($wc:expr)?)) => {
+                // One real result: defect, purity.
+                macro_rules! real1 { ($name:ident, $row:literal, $c:ident, $core:ident) => {
                     #[test]
                     fn $name() {
-                        let (dims, v) = $file($row, false);
+                        let (dims, v) = fx($row);
                         let (d, a) = (dims[0], z(&v));
                         check(|bad, nul, det| {
-                            let (mut o, mut w) = (7.0, vec![sz(); $w(d)]);
+                            let mut o = 7.0;
                             // SAFETY: live buffers with the stated lengths.
-                            let c = unsafe { $c(if bad { 0 } else { d }, a.as_ptr(), a.len(), $($wa)?(w.as_mut_ptr(), w.len()),) if nul { null_mut() } else { &mut o }, det) };
+                            let c = unsafe { $c(if bad { 0 } else { d }, a.as_ptr(), a.len(), if nul { null_mut() } else { &mut o }, det) };
                             (c, vec![b(o)])
-                        }, |bad| Ok(vec![b($core(if bad { 0 } else { d }, &zc(&v)$(, $wc)?)?)]), $pos, "out");
+                        }, |bad| Ok(vec![b($core(if bad { 0 } else { d }, &zc(&v))?)]), 1027, "out");
                     }
                 }; }
+                real1!(observe_defect, "hermiticity_defect", $hd, hermiticity_defect);
+                real1!(observe_purity, "purity_of", $pu, purity_of);
+                #[test]
+                fn observe_eigenvalues() {
+                    let (dims, v) = fo("hermitian_eigenvalues", false);
+                    let (d, a) = (dims[0], z(&v));
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![7.0; d], vec![sz(); d * d]);
+                        // SAFETY: live buffers with the stated lengths.
+                        let c = unsafe { $ev(if bad { 0 } else { d }, a.as_ptr(), a.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), w.as_mut_ptr(), w.len(), det) };
+                        (c, rb(&o))
+                    }, |bad| {
+                        let mut o = vec![0.0; d];
+                        hermitian_eigenvalues(if bad { 0 } else { d }, &zc(&v), &mut o, &mut vec![cz(); d * d])?;
+                        Ok(rb(&o))
+                    }, 1027, "out");
+                }
+                #[test]
+                fn observe_entropy() {
+                    let (dims, v) = fo("von_neumann_entropy", false);
+                    let (d, a) = (dims[0], z(&v));
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (7.0, vec![sz(); d * d + d]);
+                        // SAFETY: live buffers with the stated lengths.
+                        let c = unsafe { $vn(if bad { 0 } else { d }, a.as_ptr(), a.len(), w.as_mut_ptr(), w.len(), if nul { null_mut() } else { &mut o }, det) };
+                        (c, vec![b(o)])
+                    }, |bad| Ok(vec![b(von_neumann_entropy(if bad { 0 } else { d }, &zc(&v), &mut vec![cz(); d * d + d])?)]), 1539, "out");
+                }
+                // Two states, a work buffer and a real result: trace distance, fidelity.
+                macro_rules! pair { ($name:ident, $row:literal, $c:ident, $core:ident, $w:expr) => {
+                    #[test]
+                    fn $name() {
+                        let (dims, v) = fo($row, true);
+                        let (d, k) = (dims[0], 2 * dims[0] * dims[0]);
+                        let (r, s, wn) = (z(&v[..k]), z(&v[k..2 * k]), $w(d));
+                        check(|bad, nul, det| {
+                            let (mut o, mut w) = (7.0, vec![sz(); wn]);
+                            // SAFETY: live buffers with the stated lengths.
+                            let c = unsafe { $c(if bad { 0 } else { d }, r.as_ptr(), r.len(), s.as_ptr(), s.len(), w.as_mut_ptr(), w.len(), if nul { null_mut() } else { &mut o }, det) };
+                            (c, vec![b(o)])
+                        }, |bad| Ok(vec![b($core(if bad { 0 } else { d }, &zc(&v[..k]), &zc(&v[k..2 * k]), &mut vec![cz(); wn])?)]), 2051, "out");
+                    }
+                }; }
+                pair!(observe_trace_distance, "trace_distance", $td, trace_distance, |d: usize| d * d + d);
+                pair!(observe_fidelity, "state_fidelity", $sf, state_fidelity, |d: usize| 4 * d * d);
+                #[test]
+                fn observe_eigensystem() {
+                    let (dims, v) = fo("hermitian_eigensystem", false);
+                    let (d, a) = (dims[0], z(&v));
+                    check(|bad, nul, det| {
+                        let (mut o, mut x, mut w) = (vec![7.0; d], vec![sz(); d * d], vec![sz(); d * d]);
+                        // SAFETY: live buffers with the stated lengths.
+                        let c = unsafe { $es(if bad { 0 } else { d }, a.as_ptr(), a.len(), w.as_mut_ptr(), w.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), x.as_mut_ptr(), x.len(), det) };
+                        (c, [rb(&o), zb(&x)].concat())
+                    }, |bad| {
+                        let (mut o, mut x) = (vec![0.0; d], vec![cz(); d * d]);
+                        hermitian_eigensystem(if bad { 0 } else { d }, &zc(&v), &mut o, &mut x, &mut vec![cz(); d * d])?;
+                        Ok([rb(&o), cb(&x)].concat())
+                    }, 1539, "values");
+                }
             }
         };
+    }
+    suite!(c64, f64, "../../tests/fixtures/values.tsv", "../../tests/data/entropy.tsv", "../../tests/data/fidelity.tsv", rm_lindblad_lindblad_rhs, rm_lindblad_liouvillian, rm_lindblad_effective_hamiltonian,
+        rm_lindblad_evolve_adaptive, rm_lindblad_normalize_ket, rm_lindblad_jump_probabilities, rm_lindblad_apply_jump, rm_lindblad_expectation,
+        rm_lindblad_trace_of, rm_lindblad_hermiticity_defect, rm_lindblad_purity_of, rm_lindblad_hermitian_eigenvalues,
+        rm_lindblad_von_neumann_entropy, rm_lindblad_trace_distance, rm_lindblad_hermitian_eigensystem, rm_lindblad_state_fidelity);
+    suite!(c32, f32, "../../tests/fixtures/values_f32.tsv", "../../tests/data/entropy_f32.tsv", "../../tests/data/fidelity_f32.tsv", rm_lindblad_lindblad_rhs_f32, rm_lindblad_liouvillian_f32, rm_lindblad_effective_hamiltonian_f32,
+        rm_lindblad_evolve_adaptive_f32, rm_lindblad_normalize_ket_f32, rm_lindblad_jump_probabilities_f32, rm_lindblad_apply_jump_f32, rm_lindblad_expectation_f32,
+        rm_lindblad_trace_of_f32, rm_lindblad_hermiticity_defect_f32, rm_lindblad_purity_of_f32, rm_lindblad_hermitian_eigenvalues_f32,
+        rm_lindblad_von_neumann_entropy_f32, rm_lindblad_trace_distance_f32, rm_lindblad_hermitian_eigensystem_f32, rm_lindblad_state_fidelity_f32);
+    check_expm!(expm_f64, f64, rm_lindblad_complex_expm);
+    check_expm!(expm_f32, f32, rm_lindblad_complex_expm_f32);
+    #[test]
+    fn layouts_and_metadata() {
+        assert_eq!(size_of::<RmLindbladErrorDetail>(), 208);
+        macro_rules! offsets {
+            ($($f:ident),*) => { [$(offset_of!(RmLindbladErrorDetail, $f)),*] };
+        }
+        assert_eq!(offsets!(code, set, expected, found, index, expected_value, found_value, field, reason),
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!((size_of::<RmLindbladComplex<f64>>(), size_of::<RmLindbladComplex<f32>>()), (16, 8));
+        assert_eq!((offset_of!(RmLindbladComplex<f64>, re), offset_of!(RmLindbladComplex<f32>, re)), (0, 0));
+        assert_eq!((offset_of!(RmLindbladComplex<f64>, im), offset_of!(RmLindbladComplex<f32>, im)), (8, 4));
+        // SAFETY: fixed functions return static null-terminated texts.
+        let version = unsafe { core::ffi::CStr::from_ptr(rm_lindblad_version()) };
+        assert_eq!(version.to_bytes(), ricemath_lindblad::VERSION.as_bytes());
+        for (code, name) in [(0, c"ok"), (257, c"invalid_input"), (2, c"no_value"),
+            (515, c"null_pointer"), (4, c"panic"), (5, c"unknown_error"), (255, c"unknown")] {
+            assert_eq!(rm_lindblad_error_kind(code), code & 255);
+            // SAFETY: kind names are static null-terminated texts.
+            let actual = unsafe { core::ffi::CStr::from_ptr(rm_lindblad_error_kind_name(code)) };
+            assert_eq!(actual, name);
+        }
+    }
+    #[test]
+    fn mapping_and_text() {
+        let e = Error::InvalidInput { name: "core", reason: "reason" };
+        assert_eq!(error_code(&e, &[&[], &["alias", "core"]]), 513);
+        assert_eq!(error_code(&e, &[]), 1);
+        let d = fault_of(&e, &[]).detail();
+        assert_eq!(d.set, 0);
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        assert_eq!(text::<4>("aéé"), [97, c_char::from_ne_bytes([195]), c_char::from_ne_bytes([169]), 0]);
+        assert_eq!(text::<3>("aé"), [97, 0, 0]);
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn caught_panic() {
+        let e = run(&[], || panic!("test panic")).unwrap_err();
+        assert_eq!(e.code, 4);
+        assert_eq!(e.detail().reason, text("the library had an internal error"));
     }
 }
