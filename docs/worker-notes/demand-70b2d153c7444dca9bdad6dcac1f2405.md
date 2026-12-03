@@ -7,3 +7,4 @@ Ran the exact WebAssembly example gate step successfully. Temporarily changed do
 The full gate has passed fixture/spec checks, formatting, Clippy and lint steps; workspace tests are building. No fixture, wrapper, core or plan changes were needed.
 Workspace Rust, C-boundary and WebAssembly tests and doctests passed. The gate is now compiling the no_std host tests; the deliberate example mismatch has already been verified and restored.
 The no_std tests, validation report comparison, rustdoc and microcontroller build passed. The gate has reached the Go checks before the final C and Node comparisons.
+The first full gate stopped at staticcheck because its default cache is on a read-only filesystem. Rerunning the same gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no source workaround or lint change.
