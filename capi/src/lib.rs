@@ -246,6 +246,216 @@ export!("Compute exp(t A); t has the inverse unit of A.", rm_lindblad_complex_ex
     // SAFETY: run has checked null pointers; remaining obligations are the C contract.
     unsafe { expm(Expm { n, a, t, out, work }, a_len, out_len, work_len) }
 });
+// Core complex numbers have no fixed layout, so each call copies through bounded stack buffers.
+#[rustfmt::skip]
+struct Buf<T, const N: usize> { v: [Complex<T>; N], n: usize }
+#[rustfmt::skip]
+impl<T: Float, const N: usize> Buf<T, N> {
+    fn blank(len: usize) -> Self { Self { v: [Complex::zero(); N], n: len.min(N) } }
+    fn s(&self) -> &[Complex<T>] { self.v.get(..self.n).unwrap_or(&[]) }
+    fn m(&mut self) -> &mut [Complex<T>] { self.v.get_mut(..self.n).unwrap_or(&mut []) }
+}
+#[rustfmt::skip]
+fn zeros<T: Float, const N: usize>() -> [T; N] { [T::ZERO; N] }
+#[rustfmt::skip]
+unsafe fn load<T: Float, const N: usize>(p: *const RmLindbladComplex<T>, len: usize, name: &'static str) -> Result<Buf<T, N>, Error> {
+    if len > N { return Err(Error::InvalidInput { name, reason: "is too long" }); }
+    let mut b = Buf::<T, N>::blank(len);
+    for (i, z) in b.v.iter_mut().take(len).enumerate() {
+        // SAFETY: the boundary contract gives len readable entries at p.
+        let v = unsafe { p.wrapping_add(i).read() };
+        *z = Complex::new(v.re, v.im);
+    }
+    Ok(b)
+}
+#[rustfmt::skip]
+unsafe fn store<T: Float>(p: *mut RmLindbladComplex<T>, b: &[Complex<T>], count: usize) {
+    for (i, z) in b.iter().take(count).enumerate() {
+        // SAFETY: after success, each of the first count entries is in the caller buffer.
+        unsafe { put(p.wrapping_add(i), RmLindbladComplex { re: z.re, im: z.im }); }
+    }
+}
+#[rustfmt::skip]
+unsafe fn rload<T: Float, const N: usize>(p: *const T, len: usize, name: &'static str) -> Result<[T; N], Error> {
+    if len > N { return Err(Error::InvalidInput { name, reason: "is too long" }); }
+    let mut b = zeros::<T, N>();
+    for (i, z) in b.iter_mut().take(len).enumerate() {
+        // SAFETY: the boundary contract gives len readable entries at p.
+        *z = unsafe { p.wrapping_add(i).read() };
+    }
+    Ok(b)
+}
+#[rustfmt::skip]
+unsafe fn rstore<T: Copy>(p: *mut T, b: &[T], count: usize) {
+    for (i, z) in b.iter().take(count).enumerate() {
+        // SAFETY: after success, each of the first count entries is in the caller buffer.
+        unsafe { put(p.wrapping_add(i), *z); }
+    }
+}
+macro_rules! ld { ($p:ident, $l:ident, $n:literal) => {
+    // SAFETY: the pointer is non-null (checked by run) and valid for its length (C contract).
+    unsafe { load::<_, $n>($p, $l, stringify!($p)) }?
+}; }
+macro_rules! st { ($p:ident, $b:expr, $c:expr) => {
+    // SAFETY: the pointer is non-null and valid for the written count (C contract).
+    unsafe { store($p, $b, $c) }
+}; }
+macro_rules! rst { ($p:ident, $b:expr, $c:expr) => {
+    // SAFETY: the pointer is non-null and valid for the written count (C contract).
+    unsafe { rstore($p, $b, $c) }
+}; }
+macro_rules! pt { ($p:ident, $v:expr) => {
+    // SAFETY: the result pointer is non-null and valid for one value (C contract).
+    unsafe { put($p, $v) }
+}; }
+macro_rules! mdl { ($d:ident, $h:ident, $hl:ident, $j:ident, $jl:ident, $r:ident, $rl:ident) => {
+    Mdl { d: $d, h: $h, hl: $hl, j: $j, jl: $jl, r: $r, rl: $rl }
+}; }
+#[rustfmt::skip]
+struct Mdl<T> { d: usize, h: *const RmLindbladComplex<T>, hl: usize, j: *const RmLindbladComplex<T>,
+    jl: usize, r: *const T, rl: usize }
+// A model holds at most 256 Hamiltonian entries and 4096 jump entries or rates.
+#[rustfmt::skip]
+fn with_model<T: Float, R>(c: Mdl<T>, f: impl FnOnce(&Model<'_, T>) -> Result<R, Error>) -> Result<R, Error> {
+    // SAFETY: run has checked null pointers; each length is the C contract.
+    let h = unsafe { load::<T, 256>(c.h, c.hl, "h") }?;
+    // SAFETY: as above.
+    let j = unsafe { load::<T, 4096>(c.j, c.jl, "jumps") }?;
+    // SAFETY: as above.
+    let r = unsafe { rload::<T, 4096>(c.r, c.rl, "rates") }?;
+    f(&Model::new(c.d, h.s(), j.s(), r.get(..c.rl).unwrap_or(&[]))?)
+}
+#[inline(never)]
+#[rustfmt::skip]
+fn liou<T: Float, const N: usize>(m: &Model<'_, T>, out: *mut RmLindbladComplex<T>, ol: usize, wl: usize) -> Result<(), Error> {
+    let (mut o, mut w) = (Buf::<T, N>::blank(ol), Buf::<T, 256>::blank(wl));
+    liouvillian(m, o.m(), w.m())?;
+    let nn = m.dim() * m.dim();
+    st!(out, o.s(), nn * nn);
+    Ok(())
+}
+export!("Evaluate the Lindblad right-hand side for the model and state rho.", rm_lindblad_lindblad_rhs, rm_lindblad_lindblad_rhs_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, rho: input, rho_len: size, out: output, out_len: size, work: output, work_len: size), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let r = ld!(rho, rho_len, 256);
+        let (mut o, mut w) = (Buf::<_, 256>::blank(out_len), Buf::<_, 512>::blank(work_len));
+        lindblad_rhs(m, r.s(), o.m(), w.m())?;
+        st!(out, o.s(), m.dim() * m.dim());
+        Ok(())
+    })
+});
+export!("Write the Liouvillian of the model; out has d^4 entries.", rm_lindblad_liouvillian, rm_lindblad_liouvillian_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, out: output, out_len: size, work: output, work_len: size), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        if m.dim() <= 4 { liou::<_, 256>(m, out, out_len, work_len) } else { liou::<_, 65536>(m, out, out_len, work_len) }
+    })
+});
+export!("Write the effective non-Hermitian Hamiltonian of the model.", rm_lindblad_effective_hamiltonian, rm_lindblad_effective_hamiltonian_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, out: output, out_len: size), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let mut o = Buf::<_, 256>::blank(out_len);
+        effective_hamiltonian(m, o.m())?;
+        st!(out, o.s(), m.dim() * m.dim());
+        Ok(())
+    })
+});
+export!("Integrate rho0 to time t with step control; steps gets the accepted step count.", rm_lindblad_evolve_adaptive, rm_lindblad_evolve_adaptive_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, rho0: input, rho0_len: size, t: real, tol: real, out: output, out_len: size, work: output, work_len: size, steps: sout), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let r = ld!(rho0, rho0_len, 256);
+        let (mut o, mut w) = (Buf::<_, 256>::blank(out_len), Buf::<_, 3072>::blank(work_len));
+        let n = evolve_adaptive(m, r.s(), t, tol, o.m(), w.m())?;
+        st!(out, o.s(), m.dim() * m.dim());
+        pt!(steps, n);
+        Ok(())
+    })
+});
+export!("Write psi / |psi| and its norm.", rm_lindblad_normalize_ket, rm_lindblad_normalize_ket_f32,
+    (d: size, psi: input, psi_len: size, out: output, out_len: size, norm: rout), {
+    let p = ld!(psi, psi_len, 16);
+    let mut o = Buf::<_, 16>::blank(out_len);
+    let n = normalize_ket(d, p.s(), o.m())?;
+    st!(out, o.s(), d);
+    pt!(norm, n);
+    Ok(())
+});
+export!("Write the jump rates (one per operator) and their sum.", rm_lindblad_jump_probabilities, rm_lindblad_jump_probabilities_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, psi: input, psi_len: size, out: rout, out_len: size, total: rout), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let p = ld!(psi, psi_len, 16);
+        let mut o = zeros::<_, 4096>();
+        let s = jump_probabilities(m, p.s(), o.get_mut(..out_len.min(4096)).unwrap_or(&mut []))?;
+        rst!(out, &o, m.jump_count());
+        pt!(total, s);
+        Ok(())
+    })
+});
+export!("Write the normalized state after jump `which`.", rm_lindblad_apply_jump, rm_lindblad_apply_jump_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, which: size, psi: input, psi_len: size, out: output, out_len: size), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let p = ld!(psi, psi_len, 16);
+        let mut o = Buf::<_, 16>::blank(out_len);
+        apply_jump(m, which, p.s(), o.m())?;
+        st!(out, o.s(), m.dim());
+        Ok(())
+    })
+});
+export!("Write Tr(op rho).", rm_lindblad_expectation, rm_lindblad_expectation_f32,
+    (d: size, op: input, op_len: size, rho: input, rho_len: size, out: output), {
+    let (a, r) = (ld!(op, op_len, 256), ld!(rho, rho_len, 256));
+    st!(out, &[expectation(d, a.s(), r.s())?], 1);
+    Ok(())
+});
+export!("Write the trace of a.", rm_lindblad_trace_of, rm_lindblad_trace_of_f32, (d: size, a: input, a_len: size, out: output), {
+    let m = ld!(a, a_len, 256);
+    st!(out, &[trace_of(d, m.s())?], 1);
+    Ok(())
+});
+export!("Write the largest entry of |a - a^H|.", rm_lindblad_hermiticity_defect, rm_lindblad_hermiticity_defect_f32, (d: size, a: input, a_len: size, out: rout), {
+    let m = ld!(a, a_len, 256);
+    pt!(out, hermiticity_defect(d, m.s())?);
+    Ok(())
+});
+export!("Write the purity Re Tr(rho rho).", rm_lindblad_purity_of, rm_lindblad_purity_of_f32, (d: size, rho: input, rho_len: size, out: rout), {
+    let m = ld!(rho, rho_len, 256);
+    pt!(out, purity_of(d, m.s())?);
+    Ok(())
+});
+export!("Write the d ascending eigenvalues of a Hermitian matrix.", rm_lindblad_hermitian_eigenvalues, rm_lindblad_hermitian_eigenvalues_f32,
+    (d: size, a: input, a_len: size, out: rout, out_len: size, work: output, work_len: size), {
+    let m = ld!(a, a_len, 256);
+    let (mut v, mut w) = (zeros::<_, 16>(), Buf::<_, 1024>::blank(work_len));
+    hermitian_eigenvalues(d, m.s(), v.get_mut(..out_len.min(16)).unwrap_or(&mut []), w.m())?;
+    rst!(out, &v, d);
+    Ok(())
+});
+export!("Write the von Neumann entropy of rho.", rm_lindblad_von_neumann_entropy, rm_lindblad_von_neumann_entropy_f32,
+    (d: size, rho: input, rho_len: size, work: output, work_len: size, out: rout), {
+    let (m, mut w) = (ld!(rho, rho_len, 256), Buf::<_, 1024>::blank(work_len));
+    pt!(out, von_neumann_entropy(d, m.s(), w.m())?);
+    Ok(())
+});
+export!("Write the trace distance of two states.", rm_lindblad_trace_distance, rm_lindblad_trace_distance_f32,
+    (d: size, rho: input, rho_len: size, sigma: input, sigma_len: size, work: output, work_len: size, out: rout), {
+    let (a, b, mut w) = (ld!(rho, rho_len, 256), ld!(sigma, sigma_len, 256), Buf::<_, 1024>::blank(work_len));
+    pt!(out, trace_distance(d, a.s(), b.s(), w.m())?);
+    Ok(())
+});
+export!("Write the eigenvalues and eigenvectors (columns) of a Hermitian matrix.", rm_lindblad_hermitian_eigensystem, rm_lindblad_hermitian_eigensystem_f32,
+    (d: size, a: input, a_len: size, work: output, work_len: size, values: rout, values_len: size, vectors: output, vectors_len: size), {
+    let m = ld!(a, a_len, 256);
+    let (mut v, mut x, mut w) = (zeros::<_, 16>(), Buf::<_, 256>::blank(vectors_len), Buf::<_, 1024>::blank(work_len));
+    hermitian_eigensystem(d, m.s(), v.get_mut(..values_len.min(16)).unwrap_or(&mut []), x.m(), w.m())?;
+    rst!(values, &v, d);
+    st!(vectors, x.s(), d * d);
+    Ok(())
+});
+export!("Write the fidelity of two states.", rm_lindblad_state_fidelity, rm_lindblad_state_fidelity_f32,
+    (d: size, rho: input, rho_len: size, sigma: input, sigma_len: size, work: output, work_len: size, out: rout), {
+    let (a, b, mut w) = (ld!(rho, rho_len, 256), ld!(sigma, sigma_len, 256), Buf::<_, 1024>::blank(work_len));
+    pt!(out, state_fidelity(d, a.s(), b.s(), w.m())?);
+    Ok(())
+});
 #[cfg(all(test, not(feature = "std")))]
 extern crate std;
 #[cfg(test)]
