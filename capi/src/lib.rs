@@ -4,11 +4,8 @@ use core::ffi::c_char;
 use ricemath_lindblad::{Complex, Error, Float, MAX_SUPER, complex_expm};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
-fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
-    loop {
-        core::hint::spin_loop();
-    }
-}
+#[rustfmt::skip]
+fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! { loop { core::hint::spin_loop(); } }
 /// Successful call.
 pub const RM_LINDBLAD_OK: i32 = 0;
 /// Core `Error::InvalidInput`.
@@ -55,12 +52,8 @@ pub struct RmLindbladErrorDetail {
     #[doc = "Null-terminated explanation."] pub reason: [c_char; 128],
 }
 #[rustfmt::skip]
-impl Default for RmLindbladErrorDetail {
-    fn default() -> Self {
-        Self { code: 0, set: 0, expected: 0, found: 0, index: 0,
-            expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
-    }
-}
+const EMPTY: RmLindbladErrorDetail = RmLindbladErrorDetail { code: 0, set: 0, expected: 0,
+    found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] };
 /// Stateless description of one failed call.
 #[derive(Debug)]
 #[rustfmt::skip]
@@ -71,7 +64,7 @@ impl Fault {
     #[must_use]
     pub fn detail(&self) -> RmLindbladErrorDetail {
         RmLindbladErrorDetail { code: self.code, field: text(self.field), reason: text(self.reason),
-            ..RmLindbladErrorDetail::default() }
+            ..EMPTY }
     }
 }
 #[rustfmt::skip]
@@ -84,9 +77,8 @@ fn text<const N: usize>(s: &str) -> [c_char; N] {
 }
 /// Encode an error using the first parameter whose aliases include its core name.
 #[must_use]
-pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
-    fault_of(e, params).code
-}
+#[rustfmt::skip]
+pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 { fault_of(e, params).code }
 /// Preserve the core field and reason while mapping its argument position.
 #[must_use]
 #[rustfmt::skip]
@@ -98,12 +90,10 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
         _ => Fault { code: 5, field: "", reason: "unknown core error" },
     }
 }
+#[rustfmt::skip]
 fn positioned(kind: i32, pos: Option<usize>) -> i32 {
-    pos.and_then(|p| i32::try_from(p).ok())
-        .and_then(|p| p.checked_add(1))
-        .and_then(|p| p.checked_mul(256))
-        .and_then(|p| p.checked_add(kind))
-        .unwrap_or(kind)
+    pos.and_then(|p| i32::try_from(p).ok()).and_then(|p| p.checked_add(1))
+        .and_then(|p| p.checked_mul(256)).and_then(|p| p.checked_add(kind)).unwrap_or(kind)
 }
 #[rustfmt::skip]
 fn run(checks: &[(bool, &'static str)], call: impl FnOnce() -> Result<(), Fault>) -> Result<(), Fault> {
@@ -123,7 +113,7 @@ unsafe fn put<T>(out: *mut T, value: T) {
 }
 #[rustfmt::skip]
 unsafe fn finish(result: Result<(), Fault>, detail: *mut RmLindbladErrorDetail) -> i32 {
-    let d = result.map_or_else(|e| e.detail(), |()| RmLindbladErrorDetail::default());
+    let d = result.map_or_else(|e| e.detail(), |()| EMPTY);
     let code = d.code;
     if !detail.is_null() {
         // SAFETY: non-null detail is a separate aligned writable struct by the contract.
@@ -139,12 +129,10 @@ macro_rules! null {
     ($p:ident, size) => { false }; ($p:ident, real) => { false }; ($p:ident, input) => { $p.is_null() }; ($p:ident, output) => { $p.is_null() };
 }
 #[rustfmt::skip]
-macro_rules! names {
-    ($p:ident) => { &[stringify!($p)] };
-}
+macro_rules! names { ($p:ident) => { &[stringify!($p)] }; }
 macro_rules! export {
     ($doc:literal, $f:ident, $g:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
-        #[doc = concat!($doc, "\n\n# Safety\nNon-null pointers must be aligned, initialized and valid for their stated counts. Buffers and detail must be disjoint. Null detail is allowed. Large matrices require at least 8 MiB of stack.")]
+        #[doc = concat!($doc, "\n\n# Safety\nNon-null pointers must be aligned, initialized and valid for their stated counts. Buffers and detail must be disjoint. Null detail is allowed. Large matrices require at least 16 MiB of stack.")]
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f($($p: abi!($kind, f64)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
@@ -154,7 +142,7 @@ macro_rules! export {
             // SAFETY: detail is null or satisfies the documented boundary contract.
             unsafe { finish(result, detail) }
         }
-        #[doc = concat!($doc, "\n\n# Safety\nNon-null pointers must be aligned, initialized and valid for their stated counts. Buffers and detail must be disjoint. Null detail is allowed. Large matrices require at least 8 MiB of stack.")]
+        #[doc = concat!($doc, "\n\n# Safety\nNon-null pointers must be aligned, initialized and valid for their stated counts. Buffers and detail must be disjoint. Null detail is allowed. Large matrices require at least 16 MiB of stack.")]
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $g($($p: abi!($kind, f32)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
@@ -202,7 +190,9 @@ struct Expm<T> { n: usize, a: *const RmLindbladComplex<T>, t: T,
 #[inline(never)]
 #[rustfmt::skip]
 unsafe fn expm_buffer<T: Float, const N: usize, const W: usize>(c: &Expm<T>) -> Result<(), Error> {
-    let (mut a, mut out, mut work) = ([Complex::zero(); N], [Complex::zero(); N], [Complex::zero(); W]);
+    let mut a = [Complex::zero(); N];
+    let mut out = [Complex::zero(); N];
+    let mut work = [Complex::zero(); W];
     let nn = c.n * c.n;
     for (i, z) in a.iter_mut().take(nn).enumerate() {
         // SAFETY: p is within the validated input buffer.
@@ -249,7 +239,6 @@ mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use core::ptr::{null, null_mut};
-    #[rustfmt::skip]
     macro_rules! check_expm {
         ($test:ident, $t:ty, $call:ident) => {
             #[test]
@@ -261,7 +250,7 @@ mod tests {
                 let a = RmLindbladComplex { re: args[0], im: args[1] };
                 let mut out = RmLindbladComplex { re: 7.0, im: 9.0 };
                 let mut work = [a; 2];
-                let mut detail = RmLindbladErrorDetail::default();
+                let mut detail = EMPTY;
                 let mut expected = [Complex::zero(); 1];
                 complex_expm(1, &[Complex::new(a.re, a.im)], args[2], &mut expected,
                     &mut [Complex::zero(); 2]).unwrap();
@@ -323,12 +312,9 @@ mod tests {
         }
         assert_eq!(offsets!(code, set, expected, found, index, expected_value, found_value, field, reason),
             [0, 4, 8, 16, 24, 32, 40, 48, 80]);
-        assert_eq!(size_of::<RmLindbladComplex<f64>>(), 16);
-        assert_eq!(size_of::<RmLindbladComplex<f32>>(), 8);
-        assert_eq!(offset_of!(RmLindbladComplex<f64>, re), 0);
-        assert_eq!(offset_of!(RmLindbladComplex<f32>, re), 0);
-        assert_eq!(offset_of!(RmLindbladComplex<f64>, im), 8);
-        assert_eq!(offset_of!(RmLindbladComplex<f32>, im), 4);
+        assert_eq!((size_of::<RmLindbladComplex<f64>>(), size_of::<RmLindbladComplex<f32>>()), (16, 8));
+        assert_eq!((offset_of!(RmLindbladComplex<f64>, re), offset_of!(RmLindbladComplex<f32>, re)), (0, 0));
+        assert_eq!((offset_of!(RmLindbladComplex<f64>, im), offset_of!(RmLindbladComplex<f32>, im)), (8, 4));
         // SAFETY: fixed functions return static null-terminated texts.
         let version = unsafe { core::ffi::CStr::from_ptr(rm_lindblad_version()) };
         assert_eq!(version.to_bytes(), ricemath_lindblad::VERSION.as_bytes());
