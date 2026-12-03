@@ -28,7 +28,7 @@ Detail = type(
     {"_fields_": list(zip(_DETAIL_NAMES.split(), _DETAIL_TYPES, strict=True))},
 )
 # Uppercase pointer kinds carry an adjacent size_t length; M expands the model.
-PROTOTYPES = (
+PROTOTYPES = [
     "complex_expm n:s a:I t:r out:O work:O",
     "lindblad_rhs model:M rho:I out:O work:O",
     "liouvillian model:M out:O work:O",
@@ -70,7 +70,7 @@ PROTOTYPES = (
     "qubit_thermal_relaxation gamma1:r nbar:r gamma_phi:r omega:r rho0:I t:r out:O",
     "bloch_vector rho:I out:V",
     "bloch_state x:r y:r z:r out:O",
-)
+]
 FIXED = {
     "error_kind": ([ct.c_int32], ct.c_int32),
     "error_kind_name": ([ct.c_int32], ct.c_char_p),

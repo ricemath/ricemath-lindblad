@@ -39,28 +39,17 @@ def test_package() -> None:
             require(name in ast.unparse(tree))
     require(f'version = "{rm.__version__}"' in (ROOT / "Cargo.toml").read_text())
     env = {**os.environ, "RICEMATH_LINDBLAD_LIB": str(ROOT / "target/absent-library")}
-    result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_lindblad"],
-        env=env,
-        capture_output=True,
-        check=False,
-        timeout=5,
-    )
+    command = [sys.executable, "-c", "import ricemath_lindblad"]
+    result = subprocess.run(command, env=env, capture_output=True, check=False, timeout=5)
     require(result.returncode and b"LibraryNotFoundError" in result.stderr)
     require(b"target/release" in result.stderr and b"absent-library" in result.stderr)
 
 
 # Hex results come from one native Rust run; no oracle or fixture values are typed here.
+_path = os.environ.get("RICEMATH_LINDBLAD_RESULTS", ROOT / "target/python/fixture_results.tsv")
 ROWS = [
     line.split("\t")
-    for line in Path(
-        os.environ.get(
-            "RICEMATH_LINDBLAD_RESULTS",
-            ROOT / "target/python/fixture_results.tsv",
-        ),
-    )
-    .read_text()
-    .splitlines()
+    for line in Path(_path).read_text().splitlines()
     if line.startswith("R\t") and line.split("\t")[3].split(":")[2] in _functions.FUNCTIONS
 ]
 
@@ -88,15 +77,15 @@ def test_rust_bits(row: list[str]) -> None:
         if key in {"t", "tol"}:
             bound[key] = data.pop(0)
         else:
-            n = (
-                int(data.pop(0))
-                if index in {0, 4, 8, 14, 16}
-                and key in {"a", "rho0", "op", "rho"}
-                and not (number == "8" and key == "rho")
-                else d
-                if key == "psi"
-                else d * d
-            )
+            n = d if key == "psi" else d * d
+            if (key, number) in {
+                ("a", "0"),
+                ("rho0", "4"),
+                ("op", "8"),
+                ("rho", "14"),
+                ("rho", "16"),
+            }:
+                n = int(data.pop(0))
             bound[key], data = convert(data[: 2 * n]), data[2 * n :]
     count = {
         "liouvillian": d**4,
@@ -106,7 +95,10 @@ def test_rust_bits(row: list[str]) -> None:
         "jump_probabilities": len(bound.get("rates", [])),
     }.get(row_spec.split()[0], d * d)
     bound.update(
-        out=[0j] * count, work=[0j] * (12 * d * d), values=[0.0] * d, vectors=[0j] * (d * d)
+        out=[0j] * count,
+        work=[0j] * (12 * d * d),
+        values=[0.0] * d,
+        vectors=[0j] * (d * d),
     )
     if index in {6, 12}:
         bound["out"] = [0.0] * count
@@ -128,13 +120,9 @@ def test_rust_bits(row: list[str]) -> None:
         for part in ((value.real, value.imag) if isinstance(value, complex) else (value,))
     ]
     # f32 round trips through struct.pack before comparing the Rust f64 transport bits.
-    actual = [
-        struct.pack(
-            "<d",
-            struct.unpack("<f", struct.pack("<f", v))[0] if precision == "f32" else v,
-        )[::-1].hex()
-        for v in flattened
-    ]
+    if precision == "f32":
+        flattened = [struct.unpack("<f", struct.pack("<f", v))[0] for v in flattened]
+    actual = [struct.pack("<d", v)[::-1].hex() for v in flattened]
     require(";".join(actual) == expected)
 
 
