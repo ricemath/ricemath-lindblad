@@ -105,3 +105,27 @@ fn adaptive_relative_scale() {
     }
     assert_eq!(counts[0], counts[1]);
 }
+
+// Given a positive subnormal duration whose initial step underflows, when no progress is
+// possible, then the finite attempt budget returns its documented error.
+#[test]
+fn adaptive_underflow_hits_attempt_limit() {
+    let z = Complex::<f64>::zero();
+    let h = [z];
+    let model = Model::new(1, &h, &[], &[]).unwrap();
+    let mut out = [z];
+    let mut work = [z; 12];
+    assert_eq!(
+        evolve_adaptive(
+            &model,
+            &[Complex::one()],
+            f64::from_bits(1),
+            1e-6,
+            &mut out,
+            &mut work
+        ),
+        Err(Error::NoValue {
+            reason: "the step limit was reached"
+        })
+    );
+}
