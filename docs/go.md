@@ -17,12 +17,9 @@ The Go port covers every public Rust function. It is not published.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-lindblad-rust/go`; the package is `lindblad`.
-It uses the Go standard library only, with no third-party module.
+Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-lindblad-rust/go`; the package is `lindblad`. It uses the Go standard library only, with no third-party module.
 
-Use a local clone because the module is not published. In your own module,
-add the following lines to `go.mod`, replacing the local path with your clone:
+Use a local clone because the module is not published. In your own module, add the following lines to `go.mod`, replacing the local path with your clone:
 
 ```go
 require github.com/ricemath/ricemath-lindblad-rust/go v0.0.0
@@ -36,30 +33,16 @@ Import it with:
 import lindblad "github.com/ricemath/ricemath-lindblad-rust/go"
 ```
 
-Allocate the output and workspace slices before calling a function. Check its
-error before using its result. `NewModel` borrows its input slices; keep those
-slices unchanged while using the model. See the comments in `go/*.go` for each
-function's checks and required workspace length.
+Allocate the output and workspace slices before calling a function. Check its error before using its result. `NewModel` borrows its input slices; keep those slices unchanged while using the model. See the comments in `go/*.go` for each function's checks and required workspace length.
 
 ## API
 
-`Float` is the type set `~float32 | ~float64`. Generic functions and
-`Complex[T]` and `Model[T]` support both `float32` and `float64`, including
-user-defined types with those underlying types. Use one type consistently
-for the model, matrices, rates, times, and tolerances.
+`Float` is the type set `~float32 | ~float64`. Generic functions and `Complex[T]` and `Model[T]` support both `float32` and `float64`, including user-defined types with those underlying types. Use one type consistently for the model, matrices, rates, times, and tolerances.
 
-Matrices are row-major `[]Complex[T]`, with exactly `d*d` input entries;
-kets have `d` entries. Jump operators are consecutive `d*d` blocks.
-The dimension is between 1 and 16. `ComplexExpm` accepts sizes up to 256.
-The qubit basis is ground then excited; oscillator index n denotes Fock state
+Matrices are row-major `[]Complex[T]`, with exactly `d*d` input entries; kets have `d` entries. Jump operators are consecutive `d*d` blocks. The dimension is between 1 and 16. `ComplexExpm` accepts sizes up to 256. The qubit basis is ground then excited; oscillator index n denotes Fock state
 |n>. Spin operators use ascending magnetic order.
 
-Units use `hbar = 1`. States, kets, jump operators, occupations, spin operators,
-and Bloch coordinates are dimensionless. Hamiltonians, angular frequencies,
-and rates share an inverse-time unit; times use its inverse. The package
-converts no units. Expectations have the operator's units, eigenvalues have
-the matrix's units, and correlations have the product of the operator units.
-Entropy is in nats. `JumpProbabilities` returns rates, not time-step probabilities.
+Units use `hbar = 1`. States, kets, jump operators, occupations, spin operators, and Bloch coordinates are dimensionless. Hamiltonians, angular frequencies, and rates share an inverse-time unit; times use its inverse. The package converts no units. Expectations have the operator's units, eigenvalues have the matrix's units, and correlations have the product of the operator units. Entropy is in nats. `JumpProbabilities` returns rates, not time-step probabilities.
 
 | Rust function | Go function |
 |---|---|
@@ -124,22 +107,13 @@ Entropy is in nats. `JumpProbabilities` returns rates, not time-step probabiliti
 | `Model::new` | `NewModel` |
 | `Model::dim`, `jump_count`, `hamiltonian`, `jump`, `rate` | `Model.Dim`, `Model.JumpCount`, `Model.Hamiltonian`, `Model.Jump`, `Model.Rate` |
 
-Rust's `Float` arithmetic helpers are internal Go functions, not methods on
-`Float`. Rust's `MAX_DIM` and `MAX_SUPER` correspond to the internal Go limits
-16 and 256. Go's `Version` is the library version.
+Rust's `Float` arithmetic helpers are internal Go functions, not methods on `Float`. Rust's `MAX_DIM` and `MAX_SUPER` correspond to the internal Go limits 16 and 256. Go's `Version` is the library version.
 
 ## Errors
 
-The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use
-`errors.Is(err, lindblad.ErrInvalidInput)` or
-`errors.Is(err, lindblad.ErrNoValue)` to test the category, including wrapped
-errors. Use `errors.As` with a `*lindblad.InvalidInputError` or
-`*lindblad.NoValueError` target to read details.
+The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use `errors.Is(err, lindblad.ErrInvalidInput)` or `errors.Is(err, lindblad.ErrNoValue)` to test the category, including wrapped errors. Use `errors.As` with a `*lindblad.InvalidInputError` or `*lindblad.NoValueError` target to read details.
 
-`InvalidInputError` reports the first invalid argument in check order.
-`NoValueError` reports valid inputs with no finite or unique result: for
-example a zero ket to normalize, a nonunique steady state, exponential
-overflow, a spectral iteration limit, or exhausted trajectory uniforms.
+`InvalidInputError` reports the first invalid argument in check order. `NoValueError` reports valid inputs with no finite or unique result: for example a zero ket to normalize, a nonunique steady state, exponential overflow, a spectral iteration limit, or exhausted trajectory uniforms.
 
 The error texts preserve the Rust `Display` forms:
 
@@ -148,41 +122,21 @@ invalid input {name}: {reason}
 no value: {reason}
 ```
 
-For example, a zero dimension produces
-`invalid input d: is outside its range`. `Name` and `Reason` are strings;
-the error example below shows both category checking and detail extraction.
+For example, a zero dimension produces `invalid input d: is outside its range`. `Name` and `Reason` are strings; the error example below shows both category checking and detail extraction.
 
 ## Results and bits
 
-The Go functions follow the steps of the Rust code. Go's `math` transcendental
-functions are not the Rust `libm` algorithms. The Go port computes the
-`float32` transcendental functions in `float64` and converts back to `float32`.
-Go results can therefore differ from Rust results in the last bits; they are
-not bit-identical to Rust results.
+The Go functions follow the steps of the Rust code. Go's `math` transcendental functions are not the Rust `libm` algorithms. The Go port computes the `float32` transcendental functions in `float64` and converts back to `float32`. Go results can therefore differ from Rust results in the last bits; they are not bit-identical to Rust results.
 
-The Go tests hold every fixture result within that row's tolerance, with the
-same bounds as the Rust tests: maximum component error is at most
-`k * epsilon * scale`, with `k` and `scale` from the fixture row. Route X adds
-the stored difference between the independent reference and the oracle.
-These bounds validate the supplied cases; they are not a uniform accuracy
-guarantee. RK4's oracle measures the discrete method, while adaptive fixtures
-compare with exact evolution at the requested tolerance.
+The Go tests hold every fixture result within that row's tolerance, with the same bounds as the Rust tests: maximum component error is at most `k * epsilon * scale`, with `k` and `scale` from the fixture row. Route X adds the stored difference between the independent reference and the oracle. These bounds validate the supplied cases; they are not a uniform accuracy guarantee. RK4's oracle measures the discrete method, while adaptive fixtures compare with exact evolution at the requested tolerance.
 
-Products that feed a sum are written `T(x*y) + z`. The explicit conversion
-rounds the product, so no architecture fuses it with the addition into an FMA
-(fused multiply-add).
+Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds the product, so no architecture fuses it with the addition into an FMA (fused multiply-add).
 
 ## Tests
 
-Run the project gate from the repository root with `tools/gate.sh`.
-Go replays the shared `tests/fixtures/values.tsv` and `values_f32.tsv`, plus
-`tests/data/spin.tsv`, `qubit_thermal.tsv`, `entropy.tsv`, `fidelity.tsv`,
-and `driven.tsv`, each with its `_f32.tsv` counterpart.
-Fixture headers define the routes and bounds; fixture values come from the
-oracle generators, never hand edits.
+Run the project gate from the repository root with `tools/gate.sh`. Go replays the shared `tests/fixtures/values.tsv` and `values_f32.tsv`, plus `tests/data/spin.tsv`, `qubit_thermal.tsv`, `entropy.tsv`, `fidelity.tsv`, and `driven.tsv`, each with its `_f32.tsv` counterpart. Fixture headers define the routes and bounds; fixture values come from the oracle generators, never hand edits.
 
-The gate checks that `go/go.sum` is absent and `go/go.mod` has no `require`.
-It runs these Go checks (formatters and extra linters run when installed):
+The gate checks that `go/go.sum` is absent and `go/go.mod` has no `require`. It runs these Go checks (formatters and extra linters run when installed):
 
 ```sh
 gofumpt -l go
@@ -200,24 +154,13 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The race detector needs a C compiler. Without one, the gate runs tests and
-benchmarks with `CGO_ENABLED=0`. The five cross builds include big-endian
-linux/s390x. Formatter checks must print nothing.
+The race detector needs a C compiler. Without one, the gate runs tests and benchmarks with `CGO_ENABLED=0`. The five cross builds include big-endian linux/s390x. Formatter checks must print nothing.
 
-`go test -race -run 'Example|Docs' -v ./...` from `go/` checks all five examples
-and both document tests. `TestDocsGoHoldsTheExample` keeps the two marked
-snippets and their output equal to this document, reporting the document
-line for changed output. `TestDocsGoNamesEveryFunction` checks all 41 Go
-function names against `TestEveryRustFunctionHasAGoFunction`'s coverage map.
-The examples use the first successful fixture row for each function; the
-error example uses the first `lindblad_rhs` error row, rejected by `NewModel`.
-`ExampleRHS` demonstrates the Go name of Rust's `lindblad_rhs`.
+`go test -race -run 'Example|Docs' -v ./...` from `go/` checks all five examples and both document tests. `TestDocsGoHoldsTheExample` keeps the two marked snippets and their output equal to this document, reporting the document line for changed output. `TestDocsGoNamesEveryFunction` checks all 41 Go function names against `TestEveryRustFunctionHasAGoFunction`'s coverage map. The examples use the first successful fixture row for each function; the error example uses the first `lindblad_rhs` error row, rejected by `NewModel`. `ExampleRHS` demonstrates the Go name of Rust's `lindblad_rhs`.
 
 ## Example
 
-These snippets are function bodies. Import `fmt` and `lindblad` as above;
-add `errors` for the error example. The complete runnable versions are in
-[`go/example_test.go`](../go/example_test.go).
+These snippets are function bodies. Import `fmt` and `lindblad` as above; add `errors` for the error example. The complete runnable versions are in [`go/example_test.go`](../go/example_test.go).
 
 Compute a one-by-one complex matrix exponential:
 
