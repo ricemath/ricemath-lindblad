@@ -869,58 +869,58 @@ mod tests {
                 }
                 // Given fixture input, when both interfaces run, then bits and failure details agree.
                 #[test] fn part4_qubit_relaxation() {
-                    let (_, a) = fx("qubit_relaxation"); let nn = 4; let wl = 0; let v = z(&a[3..11]);
+                    let (_, a) = fx("qubit_relaxation"); let nn = 4; let v = z(&a[3..11]);
                     check(|bad, nul, det| {
-                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]);
+                        let mut o = vec![sz(); nn];
                         let op = if nul { null_mut() } else { o.as_mut_ptr() };
                         // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
                         let c = unsafe { $p4(if bad { -1.0 } else { a[0] }, a[1], a[2], v.as_ptr(), v.len(), a[11], op, o.len(), det) };
                         (c, [zb(&o)].concat())
-                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); qubit::qubit_relaxation(if bad { -1.0 } else { a[0] }, a[1], a[2], &zc(&a[3..11]), a[11], &mut o)?; Ok([cb(&o)].concat()) }, 2051, "out");
+                    }, |bad| { let mut o = vec![cz(); nn]; qubit::qubit_relaxation(if bad { -1.0 } else { a[0] }, a[1], a[2], &zc(&a[3..11]), a[11], &mut o)?; Ok([cb(&o)].concat()) }, 2051, "out");
                 }
                 // Given fixture input, when both interfaces run, then bits and failure details agree.
                 #[test] fn part4_driven_qubit_steady_state() {
-                    let (_, a) = fx("driven_qubit_steady_state"); let nn = 4; let wl = 0;
+                    let (_, a) = fx("driven_qubit_steady_state"); let nn = 4;
                     check(|bad, nul, det| {
-                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]);
+                        let mut o = vec![sz(); nn];
                         let op = if nul { null_mut() } else { o.as_mut_ptr() };
                         // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
                         let c = unsafe { $p5(if bad { F::NAN } else { a[0] }, a[1], a[2], a[3], op, o.len(), det) };
                         (c, [zb(&o)].concat())
-                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); qubit::driven_qubit_steady_state(if bad { F::NAN } else { a[0] }, a[1], a[2], a[3], &mut o)?; Ok([cb(&o)].concat()) }, 1283, "out");
+                    }, |bad| { let mut o = vec![cz(); nn]; qubit::driven_qubit_steady_state(if bad { F::NAN } else { a[0] }, a[1], a[2], a[3], &mut o)?; Ok([cb(&o)].concat()) }, 1283, "out");
                 }
                 // Given fixture input, when both interfaces run, then bits and failure details agree.
                 #[test] fn part4_qubit_thermal_relaxation() {
-                    let (_, a) = fx("qubit_thermal_relaxation"); let nn = 4; let wl = 0; let v = z(&a[4..12]);
+                    let (_, a) = fx("qubit_thermal_relaxation"); let nn = 4; let v = z(&a[4..12]);
                     check(|bad, nul, det| {
-                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]);
+                        let mut o = vec![sz(); nn];
                         let op = if nul { null_mut() } else { o.as_mut_ptr() };
                         // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
                         let c = unsafe { $p6(if bad { -1.0 } else { a[0] }, a[1], a[2], a[3], v.as_ptr(), v.len(), a[12], op, o.len(), det) };
                         (c, [zb(&o)].concat())
-                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); qubit::qubit_thermal_relaxation(if bad { -1.0 } else { a[0] }, a[1], a[2], a[3], &zc(&a[4..12]), a[12], &mut o)?; Ok([cb(&o)].concat()) }, 2307, "out");
+                    }, |bad| { let mut o = vec![cz(); nn]; qubit::qubit_thermal_relaxation(if bad { -1.0 } else { a[0] }, a[1], a[2], a[3], &zc(&a[4..12]), a[12], &mut o)?; Ok([cb(&o)].concat()) }, 2307, "out");
                 }
                 // Given fixture input, when both interfaces run, then bits and failure details agree.
                 #[test] fn part4_bloch_vector() {
-                    let (_, a) = fx("bloch_vector"); let nn = 3; let wl = 0; let v = z(&a);
+                    let (_, a) = fx("bloch_vector"); let nn = 3; let v = z(&a);
                     check(|bad, nul, det| {
-                        let (mut o, mut w) = (vec![7.0; nn], vec![sz(); wl]);
+                        let mut o = vec![7.0; nn];
                         let op = if nul { null_mut() } else { o.as_mut_ptr() };
                         // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
                         let c = unsafe { $p7(v.as_ptr(), if bad { 0 } else { v.len() }, op, o.len(), det) };
                         (c, [rb(&o)].concat())
-                    }, |bad| { let (mut o, mut w) = (vec![0.0; nn], vec![cz(); wl]); qubit::bloch_vector(if bad { &[] } else { &zc(&a) }, &mut o)?; Ok([rb(&o)].concat()) }, 771, "out");
+                    }, |bad| { let mut o = vec![0.0; nn]; qubit::bloch_vector(if bad { &[] } else { &zc(&a) }, &mut o)?; Ok([rb(&o)].concat()) }, 771, "out");
                 }
                 // Given fixture input, when both interfaces run, then bits and failure details agree.
                 #[test] fn part4_bloch_state() {
-                    let (_, a) = fx("bloch_state"); let nn = 4; let wl = 0;
+                    let (_, a) = fx("bloch_state"); let nn = 4;
                     check(|bad, nul, det| {
-                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]);
+                        let mut o = vec![sz(); nn];
                         let op = if nul { null_mut() } else { o.as_mut_ptr() };
                         // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
                         let c = unsafe { $p8(if bad { F::NAN } else { a[0] }, a[1], a[2], op, o.len(), det) };
                         (c, [zb(&o)].concat())
-                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); qubit::bloch_state(if bad { F::NAN } else { a[0] }, a[1], a[2], &mut o)?; Ok([cb(&o)].concat()) }, 1027, "out");
+                    }, |bad| { let mut o = vec![cz(); nn]; qubit::bloch_state(if bad { F::NAN } else { a[0] }, a[1], a[2], &mut o)?; Ok([cb(&o)].concat()) }, 1027, "out");
                 }
                 // Given fixture input, when both interfaces run, then bits and failure details agree.
                 #[test] fn part4_evolve_rk4() {
@@ -959,7 +959,7 @@ mod tests {
                 #[test] fn part4_no_jump_evolve() {
                     let m = Md::get("no_jump_evolve"); let dd = m.d * m.d; let v = z(&m.rest[..2 * m.d]); let t = m.rest[2 * m.d]; let (nn, wl) = (m.d, 5 * dd);
                     check(|bad, nul, det| {
-                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]); let mut value: F = 7;
+                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]); let mut value: F = 7.0;
                         let op = if nul { null_mut() } else { o.as_mut_ptr() };
                         // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
                         let c = unsafe { $p12(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), v.as_ptr(), v.len(), t, op, o.len(), w.as_mut_ptr(), w.len(), &raw mut value, det) };
