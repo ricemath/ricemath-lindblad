@@ -9,3 +9,4 @@ Workspace tests and doctests passed, including the C replay target. The gate is 
 The no_std host tests, validation report comparison, warning-free documentation build, and microcontroller build passed. The gate has advanced to Go checks and will then verify C symbols, headers, and smoke tests.
 First gate stopped at Go staticcheck because its default cache is on a read-only filesystem, after all Rust checks passed. Rerunning the unchanged gate with XDG_CACHE_HOME and GOCACHE under the permitted /tmp tree resolves the environment restriction without repository changes.
 The gate rerun again passed all Rust, fixture, lint, documentation, and microcontroller checks; Go is rebuilding its cache in /tmp before the remaining checks.
+Go staticcheck and golangci-lint passed with zero issues using the writable cache. The gate is running Go race tests and benchmarks, followed by cross builds and C smoke checks.
