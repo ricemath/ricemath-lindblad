@@ -7,3 +7,4 @@ Confirmed 41 existing ABI functions and recorded the expected missing-wrapper fa
 Wrote wrapper, package metadata and declarations; checking strict JavaScript types and building wasm32 before value/error checks.
 Strict JavaScript type checks passed and release wasm32 build succeeded; running the documented Node criteria and the complete gate.
 Documented Node checks passed (trace { re: 1, im: 0 }); extending validation to every named member and malformed calls while the gate runs.
+All f64 calls passed; f32 rejected the test tolerance 1e-6 as below its core minimum. Updated test input to 0.001 and added persistent all-member checks to the documentation.
