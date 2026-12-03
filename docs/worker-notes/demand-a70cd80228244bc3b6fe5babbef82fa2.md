@@ -20,3 +20,4 @@ The new large-buffer boundary test exposed a real stack overflow caused by tempo
 The direct-array staging fix passed both large-buffer tests on a 16 MiB stack in 0.07 seconds. Final gate is rerunning with that fix and writable caches; formatting and diff checks are clean.
 Final gate passed strict clippy with the direct-array fix and is proceeding through workspace tests. No further implementation changes are planned.
 The final gate completed Rust workspace tests, host no_std checks, docs, and the microcontroller build; Go lint is now running with writable caches.
+Go staticcheck and golangci-lint passed with zero issues. The final gate is running Go race tests and one-pass benchmarks; all Rust/C checks passed.
