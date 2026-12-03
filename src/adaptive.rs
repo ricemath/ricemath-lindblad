@@ -252,6 +252,8 @@ mod mutant_tests {
         let e1 = trial_step(&model, &y, 1.0, &mut work);
         // For y'=-y, the fifth-order stability polynomial at -1 is 221/600.
         assert!((get(&work, 35).re - 221.0 / 600.0).abs() < 1e-14);
+        // The signed fifth-minus-fourth scalar error at -1 is 47/40000.
+        assert!((get(&work, 39).re - 47.0 / 40000.0).abs() < 1e-14);
         let e2 = trial_step(&model, &y, 0.5, &mut work);
         assert!(e1 > 0.0001 && e1 < 0.002);
         assert!(e1 / e2 > 32.0 && e1 / e2 < 45.0);
