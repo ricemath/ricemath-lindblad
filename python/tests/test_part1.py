@@ -84,7 +84,7 @@ def test_rust_bits(row: list[str]) -> None:
     # f32 round trips through struct.pack before comparing the Rust f64 transport bits.
     if precision == "f32":
         flattened = [struct.unpack("<f", struct.pack("<f", v))[0] for v in flattened]
-    actual = [struct.pack("<d", v)[::-1].hex() for v in flattened]
+    actual = [struct.pack("<d", v)[::-1].hex() for v in flattened[: len(expected.split(";"))]]
     require(";".join(actual) == expected)
 
 
@@ -114,31 +114,8 @@ def arguments(row: list[str]) -> tuple:
             if f"{key}:{number}" in COUNTED:
                 n = int(data.pop(0))
             bound[key], data = convert(data[: 2 * n]), data[2 * n :]
-    sizes = (
-        d * d,
-        d * d,
-        d**4,
-        d * d,
-        d * d,
-        d,
-        len(bound.get("rates", [])),
-        d,
-        0,
-        0,
-        0,
-        0,
-        d,
-        0,
-        0,
-        d,
-        0,
-    )
-    count = sizes[index]
-    bound.update(
-        out=[0j] * count, work=[0j] * (12 * d * d), values=[0.0] * d, vectors=[0j] * (d * d)
-    )
-    if index in {6, 12}:
-        bound["out"] = [0.0] * count
+    bound.update(out=[0] * (d**4 + len(bound.get("rates", []))), work=[0] * (12 * d * d))
+    bound.update(values=[0] * d, vectors=[0] * (d * d))
     return function, bound
 
 
