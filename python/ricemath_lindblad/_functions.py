@@ -1,3 +1,4 @@
+# Copyright 2026 Kevin J. Rice
 """Table-created Rust-shaped calls with separate native buffers per invocation."""
 
 import ctypes as ct
@@ -27,50 +28,57 @@ def factory(row: str, suffix: str) -> Callable:
     name, *params = row.split()
     names = [word.split(":")[0] for word in params]
     if name == "hermitian_eigensystem":
-        names = "d a values vectors work".split()
+        names = ["d", "a", "values", "vectors", "work"]
     signature = Signature([Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in names])
-    comp, real = (Complex32, ct.c_float) if suffix else (Complex, ct.c_double)
-    declaration = fields(row)
 
     def call(*args: object, **kwargs: object) -> object:
-        bound = signature.bind(*args, **kwargs).arguments
-        if "model" in bound:
-            model = bound.pop("model")
-            bound.update((key, getattr(model, key)) for key in ("d", "h", "jumps", "rates"))
-        native, copies = {}, []
-        for key, kind in declaration:
-            if key.endswith("_len"):
-                native[key] = len(bound[key[:-4]])
-            elif kind in "s r":
-                value = bound[key]
-                if kind == "s" and (not isinstance(value, int) or value < 0):
-                    message = f"{key} must be a nonnegative integer"
-                    raise ValueError(message)
-                native[key] = value
-            elif key in bound:
-                values = bound[key]
-                element = real if kind == "v" else comp
-                entries = [v if kind == "v" else comp(complex(v).real, complex(v).imag)
-                           for v in values]
-                buffer = (element * max(1, len(entries)))(*entries)
-                native[key] = buffer
-                if kind != "i" and key not in {"h", "jumps", "rates"}:
-                    copies.append((values, buffer, kind))
-            else:
-                native[key] = (ct.c_size_t if kind == "u" else real if kind == "v" else comp)()
-        detail = Detail()
-        code = getattr(LIB, "rm_lindblad_" + name + suffix)(
-            *(native[key] for key, _ in declaration), ct.byref(detail))
-        check(code, detail)
-        for values, buffer, kind in copies:
-            values[:] = [v if kind == "v" else complex(v.re, v.im) for v in buffer][:len(values)]
-        results = [native[key] for key, _ in declaration if key not in bound
-                   and not key.endswith("_len")]
-        if results:
-            value = results[0]
-            return complex(value.re, value.im) if isinstance(value, comp) else value.value
-        return None
+        return invoke(row, suffix, signature, args, kwargs)
 
     call.__name__, call.__doc__ = name + suffix, f"Call {name}; write caller buffers on success."
     call.__signature__ = signature
     return call
+
+
+def invoke(row: str, suffix: str, signature: Signature, args: tuple, kwargs: dict) -> object:
+    """Marshal one call and copy successful outputs back to caller buffers."""
+    name = row.split(maxsplit=1)[0]
+    comp, real = (Complex32, ct.c_float) if suffix else (Complex, ct.c_double)
+    declaration = fields(row)
+    bound = signature.bind(*args, **kwargs).arguments
+    if "model" in bound:
+        model = bound.pop("model")
+        bound.update((key, getattr(model, key)) for key in ("d", "h", "jumps", "rates"))
+    native, copies = {}, []
+    for key, kind in declaration:
+        if key.endswith("_len"):
+            native[key] = len(bound[key[:-4]])
+        elif kind in "s r":
+            value = bound[key]
+            if kind == "s" and (not isinstance(value, int) or value < 0):
+                message = f"{key} must be a nonnegative integer"
+                raise ValueError(message)
+            native[key] = value
+        elif key in bound:
+            values = bound[key]
+            element = real if kind == "v" else comp
+            entries = [v if kind == "v" else comp(complex(v).real, complex(v).imag) for v in values]
+            buffer = (element * max(1, len(entries)))(*entries)
+            native[key] = buffer
+            if kind != "i" and key not in {"h", "jumps", "rates"}:
+                copies.append((values, buffer, kind))
+        else:
+            native[key] = (ct.c_size_t if kind == "u" else real if kind == "v" else comp)()
+    detail = Detail()
+    code = getattr(LIB, "rm_lindblad_" + name + suffix)(
+        *(native[key] for key, _ in declaration), ct.byref(detail)
+    )
+    check(code, detail)
+    for values, buffer, kind in copies:
+        values[:] = [v if kind == "v" else complex(v.re, v.im) for v in buffer][: len(values)]
+    results = [
+        native[key] for key, _ in declaration if key not in bound and not key.endswith("_len")
+    ]
+    if results:
+        value = results[0]
+        return complex(value.re, value.im) if isinstance(value, comp) else value.value
+    return None
