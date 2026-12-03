@@ -77,7 +77,8 @@ The sole survivor is `steady:74:21`, `+` to `*`, explained in the table above.
 Both timeouts are the attempt-counter mutations at `adaptive:154`.
 For the original 39 identities this leaves 36 assertion failures, 2 counter
 timeouts, and the single equivalent pivot-range mutation; none is unaccounted for.
-The gate passed Rust tests in both feature modes, lint checks, documentation,
-the microcontroller build, and Go staticcheck. Go race compilation then failed
-because `/tmp` was full. A retry with temporary directories under `target/`
-could not start: the execution sandbox itself needed space in `/tmp`.
+The final `tools/gate.sh` run exited zero and ended with `GATE GREEN`, including
+Rust tests in both feature modes, lint checks, documentation, the microcontroller
+build, Go race tests, and cross builds. Earlier retries encountered a read-only
+staticcheck cache and a full `/tmp`; the successful run set `TMPDIR`, `GOTMPDIR`,
+`XDG_CACHE_HOME`, and `GOCACHE` to writable directories under `target/`.
