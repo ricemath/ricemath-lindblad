@@ -12,7 +12,50 @@ record of the C library `capi/` (see `docs/c-api.md`).
 | 2 | Calls of the other 24 functions (numbers 17 to 40) | done |
 | 3 | JavaScript wrapper | done |
 | 4 | Gate step: types check and fixture replay | done |
-| 5 | This document in full, and the example | open |
+| 5 | This document in full, and the example | done |
+
+## Build
+
+The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
+From the repository root, build the module:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-lindblad-wasm --target wasm32-unknown-unknown
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_lindblad_wasm.wasm`.
+The gate copies it to `target/wasm/ricemath_lindblad_wasm.wasm`.
+
+## Use from Node
+
+Use Node 22 or later. Read the module bytes and pass them to `load`; paths below
+are relative to the repository root:
+
+```js
+import { readFileSync } from 'node:fs';
+import { load } from './wasm/js/lindblad.js';
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_lindblad_wasm.wasm'));
+const rho = m.f64.thermalState(2, 0.5);
+console.log(m.f64.traceOf(2, rho));
+```
+
+Use `m.f32` for single precision. The wrapper members and return shapes are
+listed below; [example.mjs](../wasm/js/example.mjs) shows values and error handling.
+
+## Rules
+
+- Use one instance per thread or worker. The module reuses argument, result and
+  error storage; do not share an instance between concurrent calls.
+- The WebAssembly import list is empty (`WebAssembly.Module.imports(module)` returns
+  `[]`): no WASI, JavaScript imports or wasm-bindgen runtime is required.
+- Every ABI float slot is f64. The f32 entry rounds inputs to f32 in the module,
+  computes in f32 and promotes results to f64; wrapper buffers are Float64Arrays.
+- An argument list has at most 16777216 values. Counts and indices must be integer
+  values in that range; core input limits still apply (for example, `d <= 16`).
+- A panic traps as a `WebAssembly.RuntimeError`. Ordinary input and numerical
+  errors throw `LindbladError` with status, code, input and reason.
+- The JavaScript package is private (`private: true`), has no dependencies and is
+  not published. Use the wrapper and module built from the same checkout.
 
 ## Tests and proof of equal bits
 
@@ -130,11 +173,7 @@ The delays are 0, `dtau`, …, `(samples - 1) dtau`. The final `uniforms` list i
 `wasm/js/lindblad.js` is an ES module for Node 22 and browsers. It exports frozen `STATUS`
 (C error kinds and `BAD_CALL: 100`), `LindbladError`, and async `load(source)`. Supply an
 `ArrayBuffer`, a typed-array view (only its byte range is used), or a compiled
-`WebAssembly.Module`. Loading does no network access. Build from the repository root:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-lindblad-wasm --target wasm32-unknown-unknown
-```
+`WebAssembly.Module`. Loading does no network access. See Build above for the cargo command.
 
 `load` returns exactly `version`, `exports` (the raw WebAssembly exports), `functionNames`,
 `f64`, and `f32`. Each precision object has `call(name, args)` for the flat ABI above and
@@ -170,79 +209,22 @@ or `{count, out}` respectively. Buffer contents remain writable. The hand-writte
 C record's field names, presence bits and numeric values (`expected`, `found`, `index`
 are BigInt). Unknown names throw status 100 before any module call.
 
-This Node example also checks the value, error and declaration criteria. Run from the root;
-the assertions compare named results with the core module, without reference fixtures:
+## Example
 
-```js
-// node --input-type=module <<'JS'
-import { readFileSync } from 'node:fs';
-import assert from 'node:assert/strict';
-import { load, LindbladError, STATUS } from './wasm/js/lindblad.js';
-const bytes = readFileSync('target/wasm32-unknown-unknown/release/ricemath_lindblad_wasm.wasm');
-const m = await load(bytes);
-assert.deepEqual(Object.keys(m).sort(), ['exports', 'f32', 'f64', 'functionNames', 'version']);
-for (const f of [m.f64, m.f32]) {
-  const rho = f.thermalState(2, 0);
-  const trace = f.traceOf(2, rho);
-  assert.deepEqual([...rho], [...f.call('thermal_state', [2, 0])]);
-  assert.deepEqual([trace.re, trace.im], [...f.call('trace_of', [2, ...rho])]);
-  assert.ok(Object.isFrozen(trace));
-  assert.throws(() => f.destroy(0), e => e instanceof LindbladError &&
-    e.status === (256 | STATUS.INVALID_INPUT) && e.code === 'invalid_input' && e.input === 'd');
-  assert.throws(() => f.call('absent', []), e => e instanceof LindbladError && e.status === 100);
-}
-const declarations = readFileSync('wasm/js/lindblad.d.ts', 'utf8');
-const body = declarations.split('export interface Functions {')[1].split('\n}')[0];
-const names = [...body.matchAll(/^  (\w+)\(/gm)].map(match => match[1]).sort();
-assert.deepEqual(names, Object.keys(m.f64).sort());
-const padded = new Uint8Array(bytes.length + 16);
-padded.set(bytes, 8);
-assert.equal((await load(padded.subarray(8, -8))).version, m.version);
-assert.equal((await load(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))).version, m.version);
-assert.equal((await load(await WebAssembly.compile(bytes))).version, m.version);
-const saved = m.f64.destroy(2);
-m.exports.memory.grow(1);
-assert.deepEqual([...m.f64.destroy(2)], [...saved]);
-// Given each declared signature, compare its packed call and decoded result with the ABI.
-const model = { d: 2, h: [0,0,0,0,0,0,0,0], jumps: [0,0,1,0,0,0,0,0], rates: [1] };
-const rho = [1,0,0,0,0,0,0,0], psi = [0,0,1,0];
-const inputs = { model, d: 2, n: 2, a: rho, b: rho, op: rho, h1: model.h,
-  rho, rho0: rho, sigma: rho, psi, psi0: psi, uniforms: [0.5], alpha: { re: 0.2, im: 0.1 },
-  t: 0.1, tau: 0.1, dtau: 0.1, tol: 0.001, steps: 2, samples: 2, which: 0,
-  gamma1: 1, gamma_phi: 0.1, omega: 0.2, omega_rabi: 0.5, detuning: 0.1, nbar: 0.2, x: 0, y: 0, z: -1 };
-for (const f of [m.f64, m.f32]) for (const match of body.matchAll(/^  (\w+)\(([^)]*)\)/gm)) {
-  const [, member, signature] = match;
-  if (member === 'call') continue;
-  const parameters = signature.split(', ').map(p => p.split(':')[0]);
-  const args = parameters.map(p => inputs[p]), raw = [];
-  parameters.forEach((p, i) => {
-    const v = args[i];
-    if (p === 'model') raw.push(v.d, v.h.length/2, ...v.h, v.jumps.length/2, ...v.jumps, v.rates.length, ...v.rates);
-    else if (p === 'alpha') raw.push(v.re, v.im);
-    else if (Array.isArray(v)) { if (i + 1 < args.length) raw.push(v.length/2); raw.push(...v); }
-    else raw.push(v);
-  });
-  const result = f[member](...args);
-  const flat = typeof result === 'number' ? [result] : result instanceof Float64Array ? [...result]
-    : 're' in result ? [result.re, result.im] : 'values' in result ? [...result.values, ...result.vectors]
-    : [result[Object.keys(result).find(k => k !== 'out')], ...result.out];
-  assert.deepEqual(flat, [...f.call(member.replace(/[A-Z]/g, c => '_' + c.toLowerCase()), raw)], member);
-}
-const resultPtr = m.exports.rm_lindblad_wasm_result_ptr();
-const resultLen = m.exports.rm_lindblad_wasm_result_len();
-const before = [...new Float64Array(m.exports.memory.buffer, resultPtr, resultLen)];
-assert.throws(() => m.f64.call('toString', []), e => e instanceof LindbladError && e.status === 100);
-assert.deepEqual([...new Float64Array(m.exports.memory.buffer, resultPtr, resultLen)], before);
-assert.throws(() => m.f64.destroy(2, 3), e => e instanceof LindbladError && e.status === 100);
-assert.throws(() => m.f64.call('destroy', []), e => e instanceof LindbladError && e.status === 100);
-assert.throws(() => m.f64.traceOf(2, [1]), e => e instanceof LindbladError && e.status === 100);
-const memorySize = m.exports.memory.buffer.byteLength;
-assert.throws(() => m.f64.call('destroy', new Float64Array(1048576)), e => e instanceof LindbladError && e.status === 100);
-assert.ok(m.exports.memory.buffer.byteLength > memorySize);
-assert.deepEqual([...m.f64.destroy(2)], [...saved]);
-assert.throws(() => m.f64.steadyState({ ...model, jumps: [], rates: [] }), e => e instanceof LindbladError && e.status === 2);
-console.log('all 41 members in both precisions: OK');
-console.log('trace', m.f64.traceOf(2, m.f64.thermalState(2, 0)));
-console.log('wrapper values, errors, declarations, source forms and memory growth: OK');
-// JS
+[example.mjs](../wasm/js/example.mjs) calls oscillator, observation, jump,
+exponential and qubit members, then reports an invalid dimension. Every printed
+number comes from the module, including the f32 result promoted to f64.
+Run it from the repository root after the build above:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_lindblad_wasm.wasm
+```
+
+Given Node and the target, the example step in `tools/gate.sh` compares its output
+with the block below. Given one changed number in the block, that step fails.
+Without Node or the target, it reports `SKIPPED` under the same conditions as the
+fixture replay step.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
 ```
