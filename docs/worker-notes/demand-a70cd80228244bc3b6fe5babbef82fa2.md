@@ -11,3 +11,4 @@ All initial 87 C tests passed. Added core-module failure checks, including exhau
 The added failure tests cover invalid evolution times, insufficient steady-state scratch, and trajectory exhaustion; build jobs are serialized by Cargo while the workspace gate completes.
 Expanded focused suite passed: 95 tests in 0.16 seconds. The initial gate had compiled the earlier expected-position assertions; the final gate uses the corrected tests and is progressing through workspace checks.
 Workspace tests and docs passed in the final gate; no_std checks are running. Removed trailing whitespace found by diff inspection; formatting and diff checks pass.
+Added a largest-dimension propagator check for both precisions on the documented 16 MiB stack, comparing core bits and an untouched output tail; this verifies the otherwise unexercised large-buffer path.

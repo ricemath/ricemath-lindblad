@@ -992,6 +992,20 @@ mod tests {
                         (c, [zb(&o), vec![nb(value)]].concat())
                     }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); let value = trajectory::jump_trajectory(&m.model(bad)?, &zc(&m.rest[..2 * m.d]), t, u, &mut o, &mut w)?; Ok([cb(&o), vec![nb(value)]].concat()) }, 3331, "out");
                 }
+                // Given the largest model, when the propagator uses large buffers, then core bits and the output tail agree.
+                #[test] fn part4_largest_model() {
+                    std::thread::Builder::new().stack_size(16 * 1024 * 1024).spawn(|| {
+                        let h = vec![Z { re: 0.0, im: 0.0 }; 256];
+                        let (mut out, mut work) = (vec![sz(); 65537], vec![sz(); 196608]);
+                        let mut expected = vec![Complex::new(7.0, 7.0); out.len()];
+                        let hc = vec![cz(); 256]; let model = Model::new(16, &hc, &[], &[]).unwrap();
+                        propagate::propagator(&model, 0.0, &mut expected, &mut vec![cz(); work.len()]).unwrap();
+                        // SAFETY: all buffers are disjoint; zero-length inputs have non-null aligned pointers.
+                        assert_eq!(unsafe { $p0(16, h.as_ptr(), h.len(), [].as_ptr(), 0, [].as_ptr(), 0,
+                            0.0, out.as_mut_ptr(), out.len(), work.as_mut_ptr(), work.len(), null_mut()) }, 0);
+                        assert_eq!(zb(&out), cb(&expected));
+                    }).unwrap().join().unwrap();
+                }
                 #[test] fn part4_propagate_failure() {
                     let m = Md::get("evolve_exact"); let dd = m.d * m.d; let mut co = vec![cz(); dd]; let v = z(&m.rest[..2 * dd]);
                     let error = propagate::evolve_exact(&m.model(false).unwrap(), &zc(&m.rest[..2 * dd]), F::NAN, &mut co, &mut vec![cz(); 5 * dd * dd]).unwrap_err();
