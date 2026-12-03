@@ -70,7 +70,7 @@ func observeReplay[T Float](t *testing.T) {
 				t.Fatalf("%s %s: %v", name, col("case"), err)
 			}
 			o, x := nums(col("o")), nums(col("x"))
-			diff, unit := maxDiff(convert[float64](y), nums(col("o"))), eps[T]()*num(col("scale"))
+			diff, unit := maxDiff(convert[float64](y), o), eps[T]()*num(col("scale"))
 			bound := num(col("k")) * unit
 			r.worst = math.Max(r.worst, diff/unit)
 			if !within(diff, bound) {
