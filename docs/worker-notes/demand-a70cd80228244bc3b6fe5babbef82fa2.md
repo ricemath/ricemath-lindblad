@@ -7,3 +7,5 @@ Added fixture-driven tests for all fourteen functions in both precisions and con
 Fixed test compilation issues in the new macro; focused tests and strict workspace lint checks are now running. No lint exceptions or dependencies added.
 Strict workspace clippy passed without exceptions. Initial runtime checks found four mistaken expected null-output positions in tests; corrected them to match the expanded C parameter lists.
 All initial 87 C tests passed. Added core-module failure checks, including exhausted trajectory uniforms, to verify complete detail replacement and unchanged output/work buffers even after core computation starts.
+- 2026-12-03T10:06:53Z launcher: no commit for 60 s; 533 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-a70cd80228244bc3b6fe5babbef82fa2.md.
+The added failure tests cover invalid evolution times, insufficient steady-state scratch, and trajectory exhaustion; build jobs are serialized by Cargo while the workspace gate completes.
