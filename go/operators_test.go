@@ -228,7 +228,7 @@ func spinAlgebra[T Float](t *testing.T, ops map[string]func(int, []Complex[T]) e
 				at := func(a, b []Complex[T]) Complex[T] { return entry(d, a, b, i, k).Sub(entry(d, b, a, i, k)) }
 				require(t, le(at(z, p).Sub(p[i*d+k]).Abs(), bound))
 				require(t, le(at(p, lo).Sub(z[i*d+k].Scale(2)).Abs(), bound))
-				require(t, le(at(x, y).Sub(z[i*d+k].Mul(NewComplex(0, 1))).Abs(), bound))
+				require(t, le(at(x, y).Sub(z[i*d+k].Mul(NewComplex[T](0, 1))).Abs(), bound))
 				cas := entry(d, x, x, i, k).Add(entry(d, y, y, i, k)).Add(entry(d, z, z, i, k))
 				want := choose(i == k, float64(d*d-1)/4, 0.)
 				require(t, le(cas.Sub(ComplexReal(T(want))).Abs(), bound))
