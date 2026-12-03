@@ -16,8 +16,7 @@ func LindbladRHS[T Float](model *Model[T], rho, out, work []Complex[T]) error {
 // S has inverse time units. InvalidInputError checks out has at least d^4
 // entries, then work has at least d*d entries. Output tails are preserved.
 func Liouvillian[T Float](model *Model[T], out, work []Complex[T]) error {
-	d := model.d
-	n := d * d
+	d, n := model.d, model.d*model.d
 	if err := firstError(checkRoom("out", len(out), n*n), checkRoom("work", len(work), n)); err != nil {
 		return err
 	}
@@ -25,13 +24,7 @@ func Liouvillian[T Float](model *Model[T], out, work []Complex[T]) error {
 		i, j := ij/d, ij%d
 		for kl := range d * d {
 			k, l := kl/d, kl%d
-			v := ComplexZero[T]()
-			if j == l {
-				v = v.Add(hermAt(model.h, d, i, k))
-			}
-			if i == k {
-				v = v.Sub(hermAt(model.h, d, l, j))
-			}
+			v := choose(j == l, hermAt(model.h, d, i, k), ComplexZero[T]()).Sub(choose(i == k, hermAt(model.h, d, l, j), ComplexZero[T]()))
 			out[(i*d+j)*n+k*d+l] = v.MulNegI()
 		}
 	}
@@ -51,13 +44,7 @@ func liouvillianJump[T Float](d int, lm []Complex[T], g T, out, work []Complex[T
 		i, j := ij/d, ij%d
 		for kl := range d * d {
 			k, l := kl/d, kl%d
-			b := ComplexZero[T]()
-			if j == l {
-				b = b.Add(work[i*d+k])
-			}
-			if i == k {
-				b = b.Add(work[l*d+j])
-			}
+			b := choose(j == l, work[i*d+k], ComplexZero[T]()).Add(choose(i == k, work[l*d+j], ComplexZero[T]()))
 			a := lm[i*d+k].Mul(lm[j*d+l].Conj())
 			at := (i*d+j)*d*d + k*d + l
 			out[at] = out[at].Add(a.Sub(b.Scale(T(.5))).Scale(g))
@@ -92,8 +79,7 @@ func daggerProduct[T Float](l []Complex[T], d, i, j int) Complex[T] {
 }
 
 func rhsInto[T Float](model *Model[T], rho, out, work []Complex[T]) {
-	d := model.d
-	dd := d * d
+	d, dd := model.d, model.d*model.d
 	for ij := range d * d {
 		i, j := ij/d, ij%d
 		left, right := ComplexZero[T](), ComplexZero[T]()
