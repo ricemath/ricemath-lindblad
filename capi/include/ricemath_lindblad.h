@@ -116,9 +116,9 @@ typedef struct { int32_t code; uint32_t set; uint64_t expected; uint64_t found; 
 /* Call core bloch_vector; output tails are untouched. */ int32_t rm_lindblad_bloch_vector_f32(const RmLindbladComplex_f32 * rho, size_t rho_len, float * out, size_t out_len, RmLindbladErrorDetail * detail);
 /* Call core bloch_state; output tails are untouched. */ int32_t rm_lindblad_bloch_state(double x, double y, double z, RmLindbladComplex * out, size_t out_len, RmLindbladErrorDetail * detail);
 /* Call core bloch_state; output tails are untouched. */ int32_t rm_lindblad_bloch_state_f32(float x, float y, float z, RmLindbladComplex_f32 * out, size_t out_len, RmLindbladErrorDetail * detail);
-int32_t rm_lindblad_error_kind(int32_t code);
-const char * rm_lindblad_error_kind_name(int32_t code);
-const char * rm_lindblad_version(void);
+/* Return the low-byte error kind. */ int32_t rm_lindblad_error_kind(int32_t code);
+/* Return a static null-terminated kind name. */ const char * rm_lindblad_error_kind_name(int32_t code);
+/* Return the static null-terminated core version. */ const char * rm_lindblad_version(void);
 #ifdef __cplusplus
 }
 #endif

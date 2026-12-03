@@ -92,9 +92,13 @@ def structures(source: str, lines: list[str], names: set[str]) -> dict[str, bool
         structs[name] = bool(generic)
         body = re.sub(r'#\[doc = "[^"\n]*"\]\s*', "", body)
         fields = []
+        field_names: set[str] = set()
         for field in body.strip().removesuffix(",").split(","):
             parsed = checked(r"pub (\w+):\s*(.+)",
                              field, f"struct {name}: {field.strip()}")
+            if parsed[1] in field_names:
+                fail(f"struct {name}: duplicate field {parsed[1]}")
+            field_names.add(parsed[1])
             fields.append((parsed[1], parsed[2]))
         for scalar in (["f64", "f32"] if generic else ["f64"]):
             cname = name + ("_f32" if generic and scalar == "f32" else "")
@@ -164,7 +168,9 @@ def generate(source: str) -> str:
             parsed = checked(r"(\w+):\s*(.+)", param, name)
             args.append(declaration(parsed[1], parsed[2], structs))
         result = ctype(signature[2], structs)
-        put(lines, names, name, f"{result} {name}({', '.join(args) or 'void'});")
+        doc = re.search(r"/// ([^\n]+)\n(?:#\[[^\n]+\]\n)*$", source[:match.start()])
+        comment = f"/* {doc[1]} */ " if doc else ""
+        put(lines, names, name, f"{comment}{result} {name}({', '.join(args) or 'void'});")
     return "\n".join([*lines, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
 
 
@@ -177,7 +183,7 @@ def main() -> int:
         text = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8"))
         path = ROOT / HEADER
         if sys.argv[1:]:
-            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+            if not path.is_file() or path.read_bytes() != text.encode("utf-8"):
                 print(f"not current: {HEADER}", file=sys.stderr)
                 return 1
         else:
