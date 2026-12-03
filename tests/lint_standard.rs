@@ -46,7 +46,9 @@ mod checker {
 
         fn run(&self, self_test: bool) -> Output {
             let mut command = Command::new("python3");
-            command.arg("-I").arg(self.0.join("tools/lint/check_lints.py"));
+            command
+                .arg("-I")
+                .arg(self.0.join("tools/lint/check_lints.py"));
             if self_test {
                 command.arg("--self-test");
             }
@@ -104,7 +106,10 @@ mod checker {
         for body in ["exit 2", "printf '[]'; exit 2", "printf 'invalid'; exit 0"] {
             repository.fake_ruff(body);
             let output = repository.run(false);
-            assert!(!output.status.success(), "Ruff failure was accepted: {body}");
+            assert!(
+                !output.status.success(),
+                "Ruff failure was accepted: {body}"
+            );
             assert!(String::from_utf8_lossy(&output.stdout).contains("check_lints: ruff:"));
         }
     }

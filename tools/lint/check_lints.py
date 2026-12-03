@@ -242,8 +242,11 @@ def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | 
     cmd = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
            *targets]
     done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+    if done.returncode not in (0, 1):
+        faults.append(f"ruff: exited {done.returncode}: {done.stderr.strip()[:200]}")
+        return set()
     try:
-        found = json.loads(done.stdout or "[]")
+        found = json.loads(done.stdout)
     except ValueError:
         faults.append(f"ruff: no JSON output: {done.stderr.strip()[:200]}")
         return set()
