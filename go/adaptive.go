@@ -7,19 +7,13 @@ package lindblad
 // NoValueError reports 100000 attempted steps. Tails are preserved; work is scratch.
 func EvolveAdaptive[T Float](model *Model[T], rho0 []Complex[T], t, tol T, out, work []Complex[T]) (int, error) {
 	dd := model.d * model.d
-	if err := checkValues("rho0", rho0, dd); err != nil {
-		return 0, err
-	}
-	if err := checkNonneg("t", t); err != nil {
+	if err := firstError(checkValues("rho0", rho0, dd), checkNonneg("t", t)); err != nil {
 		return 0, err
 	}
 	if !isFinite(tol) || tol < T(64)*epsilon[T]() || tol > T(1.0/16) {
 		return 0, invalid("tol", "must be finite and in [64 eps, 1/16]")
 	}
-	if err := checkRoom("out", len(out), dd); err != nil {
-		return 0, err
-	}
-	if err := checkRoom("work", len(work), 12*dd); err != nil {
+	if err := firstError(checkRoom("out", len(out), dd), checkRoom("work", len(work), 12*dd)); err != nil {
 		return 0, err
 	}
 	y := out[:dd]
@@ -41,20 +35,10 @@ func EvolveAdaptive[T Float](model *Model[T], rho0 []Complex[T], t, tol T, out, 
 		r := estimate / T(tol*scale)
 		if r <= T(1) {
 			copy(y, work[8*dd:9*dd])
-			if last {
-				tau = t
-			} else {
-				tau += h
-			}
+			tau = choose(last, t, tau+h)
 			accepted++
 		}
-		var fac T
-		if r <= 0 {
-			fac = T(5)
-		} else {
-			fac = fmin(T(5), fmax(T(1.0/5), T(T(9.0/10)*powf(r, T(-1.0/5)))))
-		}
-		h *= fac
+		h *= choose(r <= 0, T(5), fmin(T(5), fmax(T(1.0/5), T(T(9.0/10)*powf(r, T(-1.0/5))))))
 	}
 	return accepted, nil
 }
