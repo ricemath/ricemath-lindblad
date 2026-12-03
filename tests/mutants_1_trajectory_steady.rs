@@ -137,7 +137,7 @@ fn rounded_channel_target_uses_positive_fallback() {
     let z = Complex::<f32>::zero();
     let h = [z];
     let jumps = [Complex::one(), z];
-    let rates = [f32::from_bits(2), 1.0];
+    let rates = [f32::from_bits(4), 1.0];
     let model = Model::new(1, &h, &jumps, &rates).unwrap();
     let mut out = [z];
     let mut work = [z; 5];
@@ -146,7 +146,7 @@ fn rounded_channel_target_uses_positive_fallback() {
             &model,
             &[Complex::one()],
             1e38,
-            &[0.9, f32::from_bits(1.0_f32.to_bits() - 1), 0.1],
+            &[0.99, f32::from_bits(1.0_f32.to_bits() - 1), 0.1],
             &mut out,
             &mut work,
         ),
