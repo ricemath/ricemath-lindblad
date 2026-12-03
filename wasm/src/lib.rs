@@ -252,6 +252,146 @@ fn c_pair<T: Float>(f: u32, r: &mut Reader<'_>, o: &mut Vec<f64>) -> Res {
     Ok(())
 }
 
+// Operators have only scalar inputs and a dimension-sized output.
+#[rustfmt::skip]
+fn c_operator<T: Float>(f: u32, r: &mut Reader<'_>, o: &mut Vec<f64>) -> Res {
+    let d = r.size()?;
+    let mut out = zc::<T>(if f == 21 { dd(d).min(d) } else { dd(d) });
+    let names: &[&[&str]] = match f {
+        20 => &[&["d", "nbar", "out", "out_len"]],
+        21 => &[&["d", "alpha", "out", "out_len"]],
+        _ => &[&["d", "out", "out_len"]],
+    };
+    let scalar = if f == 20 || f == 21 { r.real::<T>()? } else { T::ZERO };
+    let imag = if f == 21 { r.real::<T>()? } else { T::ZERO };
+    r.done()?;
+    let result = match f {
+        17 => operators::destroy(d, &mut out), 18 => operators::create(d, &mut out),
+        19 => operators::number_operator(d, &mut out), 20 => operators::thermal_state(d, scalar, &mut out),
+        21 => operators::coherent_ket(d, Complex::new(scalar, imag), &mut out),
+        22 => operators::spin_z(d, &mut out), 23 => operators::spin_raise(d, &mut out),
+        24 => operators::spin_lower(d, &mut out), 25 => operators::spin_x(d, &mut out),
+        _ => operators::spin_y(d, &mut out),
+    };
+    cx(result, names)?;
+    put_c(o, &out);
+    Ok(())
+}
+#[rustfmt::skip]
+fn c_propagate<T: Float>(f: u32, r: &mut Reader<'_>, o: &mut Vec<f64>) -> Res {
+    let m = r.model::<T>()?;
+    let n = dd(m.d);
+    if f >= 29 {
+        let (a, b, rho, t) = (r.counted::<T>()?, r.counted::<T>()?, r.counted::<T>()?, r.real::<T>()?);
+        let count = if f == 30 { r.size()? } else { 1 };
+        r.done()?;
+        let (mut out, mut work) = (zc::<T>(count), zc::<T>(4 * n * n + 2 * n));
+        if f == 29 {
+            let z = cx(m.build().and_then(|k| propagate::two_time_correlation(&k, &a, &b, &rho, t, &mut work)),
+                &[MODEL, &["a", "a_len", "b", "b_len", "rho", "rho_len", "tau", "work", "work_len", "out"]])?;
+            put_c(o, &[z]);
+        } else {
+            cx(m.build().and_then(|k| propagate::correlation_series(&k, &a, &b, &rho, t, &mut out, &mut work)),
+                &[MODEL, &["a", "a_len", "b", "b_len", "rho", "rho_len", "dtau", "out", "out_len", "work", "work_len"]])?;
+            put_c(o, &out);
+        }
+    } else {
+        let rho = if f == 28 { r.counted::<T>()? } else { vec![] };
+        let t = r.real::<T>()?;
+        r.done()?;
+        let (mut out, mut work) = (zc::<T>(if f == 27 { n * n } else { n }), zc::<T>(4 * n * n));
+        if f == 27 {
+            cx(m.build().and_then(|k| propagate::propagator(&k, t, &mut out, &mut work)), &[MODEL, &["t", "out", "out_len", "work", "work_len"]])?;
+        } else {
+            cx(m.build().and_then(|k| propagate::evolve_exact(&k, &rho, t, &mut out, &mut work)), &[MODEL, &["rho0", "rho0_len", "t", "out", "out_len", "work", "work_len"]])?;
+        }
+        put_c(o, &out);
+    }
+    Ok(())
+}
+#[rustfmt::skip]
+fn c_rk4<T: Float>(f: u32, r: &mut Reader<'_>, o: &mut Vec<f64>) -> Res {
+    let m = r.model::<T>()?;
+    let h1 = if f == 32 { r.counted::<T>()? } else { vec![] };
+    let omega = if f == 32 { r.real::<T>()? } else { T::ZERO };
+    let (rho, t, steps) = (r.counted::<T>()?, r.real::<T>()?, r.size()?);
+    r.done()?;
+    let (mut out, mut work) = (zc::<T>(dd(m.d)), zc::<T>(5 * dd(m.d)));
+    if f == 31 {
+        cx(m.build().and_then(|k| rk4::evolve_rk4(&k, &rho, t, steps, &mut out, &mut work)),
+            &[MODEL, &["rho0", "rho0_len", "t", "steps", "out", "out_len", "work", "work_len"]])?;
+    } else {
+        cx(m.build().and_then(|k| rk4::evolve_rk4_driven(&k, &h1, omega, &rho, t, steps, &mut out, &mut work)),
+            &[MODEL, &["h1", "h1_len", "omega", "rho0", "rho0_len", "t", "steps", "out", "out_len", "work", "work_len"]])?;
+    }
+    put_c(o, &out);
+    Ok(())
+}
+#[rustfmt::skip]
+fn c_steady<T: Float>(r: &mut Reader<'_>, o: &mut Vec<f64>) -> Res {
+    let m = r.model::<T>()?;
+    r.done()?;
+    let n = dd(m.d);
+    let (mut out, mut work) = (zc::<T>(n), zc::<T>(n * n + n));
+    cx(m.build().and_then(|k| steady::steady_state(&k, &mut out, &mut work)), &[MODEL, &["out", "out_len", "work", "work_len"]])?;
+    put_c(o, &out);
+    Ok(())
+}
+#[rustfmt::skip]
+fn c_trajectory<T: Float>(f: u32, r: &mut Reader<'_>, o: &mut Vec<f64>) -> Res {
+    let (m, psi, t) = (r.model::<T>()?, r.counted::<T>()?, r.real::<T>()?);
+    let uniforms: Vec<T> = if f == 35 { let n = r.rest.len(); r.block(n)?.iter().map(|x| T::from_f64(*x)).collect() } else { vec![] };
+    r.done()?;
+    let (mut out, mut work) = (zc::<T>(dd(m.d).min(m.d)), zc::<T>(5 * dd(m.d)));
+    if f == 34 {
+        o.push(cx(m.build().and_then(|k| trajectory::no_jump_evolve(&k, &psi, t, &mut out, &mut work)),
+            &[MODEL, &["psi", "psi_len", "t", "out", "out_len", "work", "work_len", "survival"]])?.to_f64());
+    } else {
+        o.push(num(cx(m.build().and_then(|k| trajectory::jump_trajectory(&k, &psi, t, &uniforms, &mut out, &mut work)),
+            &[MODEL, &["psi0", "psi0_len", "t", "uniforms", "uniforms_len", "out", "out_len", "work", "work_len", "count"]])?));
+    }
+    put_c(o, &out);
+    Ok(())
+}
+#[rustfmt::skip]
+fn c_qubit<T: Float>(f: u32, r: &mut Reader<'_>, o: &mut Vec<f64>) -> Res {
+    let mut out = zc::<T>(4);
+    match f {
+        36 | 38 => {
+            let gamma1 = r.real::<T>()?;
+            let nbar = if f == 38 { r.real::<T>()? } else { T::ZERO };
+            let (gamma_phi, omega, rho, t) = (r.real::<T>()?, r.real::<T>()?, r.counted::<T>()?, r.real::<T>()?);
+            r.done()?;
+            if f == 36 {
+                cx(qubit::qubit_relaxation(gamma1, gamma_phi, omega, &rho, t, &mut out),
+                    &[&["gamma1", "gamma_phi", "omega", "rho0", "rho0_len", "t", "out", "out_len"]])?;
+            } else {
+                cx(qubit::qubit_thermal_relaxation(gamma1, nbar, gamma_phi, omega, &rho, t, &mut out),
+                    &[&["gamma1", "nbar", "gamma_phi", "omega", "rho0", "rho0_len", "t", "out", "out_len"]])?;
+            }
+        }
+        37 => {
+            let (omega, detuning, gamma1, gamma_phi) = (r.real::<T>()?, r.real::<T>()?, r.real::<T>()?, r.real::<T>()?);
+            r.done()?;
+            cx(qubit::driven_qubit_steady_state(omega, detuning, gamma1, gamma_phi, &mut out), &[&["omega_rabi", "detuning", "gamma1", "gamma_phi", "out", "out_len"]])?;
+        }
+        39 => {
+            let rho = r.rest_c::<T>()?;
+            let mut v = vec![T::ZERO; 3];
+            cx(qubit::bloch_vector(&rho, &mut v), &[&["rho", "rho_len", "out", "out_len"]])?;
+            put_r(o, &v);
+            return Ok(());
+        }
+        _ => {
+            let (x, y, z) = (r.real::<T>()?, r.real::<T>()?, r.real::<T>()?);
+            r.done()?;
+            cx(qubit::bloch_state(x, y, z, &mut out), &[&["x", "y", "z", "out", "out_len"]])?;
+        }
+    }
+    put_c(o, &out);
+    Ok(())
+}
+
 /// Call function number `function` with the list `args` (every float argument rounded to `T`);
 /// `out` gets the result list and is empty after an error. No formula of its own.
 ///
@@ -268,7 +408,11 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             3 => c_heff::<T>(&mut r, out), 4 => c_adaptive::<T>(&mut r, out), 5 => c_normalize::<T>(&mut r, out),
             6 => c_jump_probabilities::<T>(&mut r, out), 7 => c_apply_jump::<T>(&mut r, out),
             8 => c_expectation::<T>(&mut r, out), 9..=13 | 15 => c_matrix::<T>(function, &mut r, out),
-            14 | 16 => c_pair::<T>(function, &mut r, out), _ => bad("unknown function number"),
+            14 | 16 => c_pair::<T>(function, &mut r, out),
+            17..=26 => c_operator::<T>(function, &mut r, out), 27..=30 => c_propagate::<T>(function, &mut r, out),
+            31 | 32 => c_rk4::<T>(function, &mut r, out), 33 => c_steady::<T>(&mut r, out),
+            34 | 35 => c_trajectory::<T>(function, &mut r, out), 36..=40 => c_qubit::<T>(function, &mut r, out),
+            _ => bad("unknown function number"),
         }
     };
     if res.is_err() { out.clear(); }
