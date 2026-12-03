@@ -3,6 +3,7 @@
 
 import ctypes as ct
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -56,25 +57,19 @@ FIXED = {
 
 def fields(row: str) -> list[tuple[str, str]]:
     """Expand compact declarations into the exact C parameter order."""
-    expanded = row.replace("model:M", "d:s h:I jumps:I rates:V").split()[1:]
-    return [
-        (name, kind)
-        for word in expanded
-        for name, kind in [word.split(":")]
-        for name, kind in (
-            [(name, kind.lower()), (name + "_len", "s")] if kind.isupper() else [(name, kind)]
-        )
-    ]
+    expanded = re.sub(
+        r"(\w+):([IOV])",
+        lambda m: f"{m[1]}:{m[2].lower()} {m[1]}_len:s",
+        row.replace("model:M", "d:s h:I jumps:I rates:V"),
+    )
+    return [tuple(word.split(":")) for word in expanded.split()[1:]]
 
 
 def load() -> ct.CDLL:
     """Load an explicit path, or the platform library under target/release."""
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
-    fallback = (
-        Path(__file__).resolve().parents[2]
-        / "target/release"
-        / ("libricemath_lindblad_capi" + suffix)
-    )
+    folder = Path(__file__).resolve().parents[2] / "target/release"
+    fallback = folder / ("libricemath_lindblad_capi" + suffix)
     selected = os.environ.get("RICEMATH_LINDBLAD_LIB", str(fallback))
     try:
         lib = ct.CDLL(selected)

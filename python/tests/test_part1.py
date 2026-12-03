@@ -34,14 +34,16 @@ def test_package() -> None:
         if isinstance(node, ast.FunctionDef)
     }
     for name in rm.__all__:
-        if inspect.isfunction(getattr(rm, name)):
+        if name in _functions.FUNCTIONS or name.removesuffix("_f32") in _functions.FUNCTIONS:
             require(names[name] == list(inspect.signature(getattr(rm, name)).parameters))
         require(name in ast.unparse(tree))
     require(f'version = "{rm.__version__}"' in (ROOT / "Cargo.toml").read_text())
     env = {**os.environ, "RICEMATH_LINDBLAD_LIB": str(ROOT / "target/absent-library")}
-    options = {"env": env, "capture_output": True, "check": False, "timeout": 5}
+    options = {"env": env, "capture_output": True, "timeout": 5}
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_lindblad"], check=False, **options
+        [sys.executable, "-c", "import ricemath_lindblad"],
+        check=False,
+        **options,
     )
     require(result.returncode and b"LibraryNotFoundError" in result.stderr)
     require(b"target/release" in result.stderr and b"absent-library" in result.stderr)
@@ -112,18 +114,28 @@ def arguments(row: list[str]) -> tuple:
             if f"{key}:{number}" in COUNTED:
                 n = int(data.pop(0))
             bound[key], data = convert(data[: 2 * n]), data[2 * n :]
-    count = {
-        "liouvillian": d**4,
-        "normalize_ket": d,
-        "apply_jump": d,
-        "hermitian_eigenvalues": d,
-        "jump_probabilities": len(bound.get("rates", [])),
-    }.get(row_spec.split()[0], d * d)
+    sizes = (
+        d * d,
+        d * d,
+        d**4,
+        d * d,
+        d * d,
+        d,
+        len(bound.get("rates", [])),
+        d,
+        0,
+        0,
+        0,
+        0,
+        d,
+        0,
+        0,
+        d,
+        0,
+    )
+    count = sizes[index]
     bound.update(
-        out=[0j] * count,
-        work=[0j] * (12 * d * d),
-        values=[0.0] * d,
-        vectors=[0j] * (d * d),
+        out=[0j] * count, work=[0j] * (12 * d * d), values=[0.0] * d, vectors=[0j] * (d * d)
     )
     if index in {6, 12}:
         bound["out"] = [0.0] * count
