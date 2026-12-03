@@ -4,3 +4,4 @@ Write failing tests first, verify core bit parity and error/output behavior for 
 Run the focused C library tests and the declared gate; leave all work on disk for the launcher.
 Read the ABI helpers and core contracts; wrappers will stage complex outputs and expose trajectory scalar results through separate output pointers, matching existing ABI practice.
 Added fixture-driven tests for all fourteen functions in both precisions and confirmed compilation fails on the missing C exports. Implemented wrappers using existing staging helpers; running the focused suite now.
+Fixed test compilation issues in the new macro; focused tests and strict workspace lint checks are now running. No lint exceptions or dependencies added.

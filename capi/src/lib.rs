@@ -489,7 +489,7 @@ macro_rules! stage {
 export!("Call core propagator; scratch is caller-owned and outputs are written on success.", rm_lindblad_propagator, rm_lindblad_propagator_f32,
     (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, t: real, out: output, out_len: size, work: output, work_len: size), {
     with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
-        
+
         stage!(m.dim(), out_len, work_len, |o, w| { propagate::propagator(m, t, o, w)?; st!(out, o, m.dim().pow(4)); Ok(()) })
     })
 });
@@ -531,7 +531,7 @@ export!("Call core evolve_rk4_driven; scratch is caller-owned and outputs are wr
 export!("Call core steady_state; scratch is caller-owned and outputs are written on success.", rm_lindblad_steady_state, rm_lindblad_steady_state_f32,
     (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, out: output, out_len: size, work: output, work_len: size), {
     with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
-        
+
         stage!(m.dim(), out_len, work_len, |o, w| { steady::steady_state(m, o, w)?; st!(out, o, m.dim().pow(2)); Ok(()) })
     })
 });
@@ -854,7 +854,7 @@ mod tests {
                         // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
                         let c = unsafe { $p2(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), a.as_ptr(), a.len(), q.as_ptr(), q.len(), r.as_ptr(), r.len(), t, w.as_mut_ptr(), w.len(), op, det) };
                         (c, [zb(&o)].concat())
-                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); o[0] = propagate::two_time_correlation(&m.model(bad)?, &zc(&m.rest[..2 * dd]), &zc(&m.rest[2 * dd..4 * dd]), &zc(&m.rest[4 * dd..6 * dd]), t, &mut w)?; Ok([cb(&o)].concat()) }, 4867, "out");
+                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); o[0] = propagate::two_time_correlation(&m.model(bad)?, &zc(&m.rest[..2 * dd]), &zc(&m.rest[2 * dd..4 * dd]), &zc(&m.rest[4 * dd..6 * dd]), t, &mut w)?; Ok([cb(&o)].concat()) }, 4355, "out");
                 }
                 // Given fixture input, when both interfaces run, then bits and failure details agree.
                 #[test] fn part4_correlation_series() {
@@ -865,7 +865,7 @@ mod tests {
                         // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
                         let c = unsafe { $p3(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), a.as_ptr(), a.len(), q.as_ptr(), q.len(), r.as_ptr(), r.len(), t, op, o.len(), w.as_mut_ptr(), w.len(), det) };
                         (c, [zb(&o)].concat())
-                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); propagate::correlation_series(&m.model(bad)?, &zc(&m.rest[..2 * dd]), &zc(&m.rest[2 * dd..4 * dd]), &zc(&m.rest[4 * dd..6 * dd]), t, &mut o, &mut w)?; Ok([cb(&o)].concat()) }, 4355, "out");
+                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); propagate::correlation_series(&m.model(bad)?, &zc(&m.rest[..2 * dd]), &zc(&m.rest[2 * dd..4 * dd]), &zc(&m.rest[4 * dd..6 * dd]), t, &mut o, &mut w)?; Ok([cb(&o)].concat()) }, 3843, "out");
                 }
                 // Given fixture input, when both interfaces run, then bits and failure details agree.
                 #[test] fn part4_qubit_relaxation() {
@@ -876,7 +876,7 @@ mod tests {
                         // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
                         let c = unsafe { $p4(if bad { -1.0 } else { a[0] }, a[1], a[2], v.as_ptr(), v.len(), a[11], op, o.len(), det) };
                         (c, [zb(&o)].concat())
-                    }, |bad| { let mut o = vec![cz(); nn]; qubit::qubit_relaxation(if bad { -1.0 } else { a[0] }, a[1], a[2], &zc(&a[3..11]), a[11], &mut o)?; Ok([cb(&o)].concat()) }, 2051, "out");
+                    }, |bad| { let mut o = vec![cz(); nn]; qubit::qubit_relaxation(if bad { -1.0 } else { a[0] }, a[1], a[2], &zc(&a[3..11]), a[11], &mut o)?; Ok([cb(&o)].concat()) }, 1795, "out");
                 }
                 // Given fixture input, when both interfaces run, then bits and failure details agree.
                 #[test] fn part4_driven_qubit_steady_state() {
@@ -898,7 +898,7 @@ mod tests {
                         // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
                         let c = unsafe { $p6(if bad { -1.0 } else { a[0] }, a[1], a[2], a[3], v.as_ptr(), v.len(), a[12], op, o.len(), det) };
                         (c, [zb(&o)].concat())
-                    }, |bad| { let mut o = vec![cz(); nn]; qubit::qubit_thermal_relaxation(if bad { -1.0 } else { a[0] }, a[1], a[2], a[3], &zc(&a[4..12]), a[12], &mut o)?; Ok([cb(&o)].concat()) }, 2307, "out");
+                    }, |bad| { let mut o = vec![cz(); nn]; qubit::qubit_thermal_relaxation(if bad { -1.0 } else { a[0] }, a[1], a[2], a[3], &zc(&a[4..12]), a[12], &mut o)?; Ok([cb(&o)].concat()) }, 2051, "out");
                 }
                 // Given fixture input, when both interfaces run, then bits and failure details agree.
                 #[test] fn part4_bloch_vector() {
