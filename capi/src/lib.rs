@@ -909,7 +909,7 @@ mod tests {
                         // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
                         let c = unsafe { $p7(v.as_ptr(), if bad { 0 } else { v.len() }, op, o.len(), det) };
                         (c, [rb(&o)].concat())
-                    }, |bad| { let mut o = vec![0.0; nn]; qubit::bloch_vector(if bad { &[] } else { &zc(&a) }, &mut o)?; Ok([rb(&o)].concat()) }, 771, "out");
+                    }, |bad| { let mut o = vec![0.0; nn]; let r = zc(&a); qubit::bloch_vector(if bad { &[] } else { &r }, &mut o)?; Ok([rb(&o)].concat()) }, 771, "out");
                 }
                 // Given fixture input, when both interfaces run, then bits and failure details agree.
                 #[test] fn part4_bloch_state() {
