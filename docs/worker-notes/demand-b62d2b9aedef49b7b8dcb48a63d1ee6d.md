@@ -15,3 +15,5 @@ Focused tests exposed a tiny RHS rounding residual; its printed expectation now 
 Separated docs:end and Output comment groups so Go discovers all five executable examples; lint reports zero issues.
 All five examples and both document tests pass under the race detector.
 Mutation test changed the exponential output: the document check failed at docs/go.md:251; the document was restored.
+README diff against the dependency head shows exactly the requested two added lines; full gate is compiling Rust test targets.
+README numstat confirms two added lines and zero removed lines; Rust workspace tests and doctests passed.
