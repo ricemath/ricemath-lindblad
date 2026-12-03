@@ -8,3 +8,4 @@ Confirmed the new regression fails on the original checker (Ruff exit 2 was acce
 Focused regression now passes. Strict Clippy caught one test import that needed core::sync::atomic; fixed without an exception. Restarted the gate after script edits so Bash reads a stable file; bash -n passes.
 - 2026-12-03T06:15:38Z launcher: no commit for 61 s; 277 s elapsed. Files changed so far: docs/worker-notes/demand-30ef76c6ce2949b6bdab5fe49ce83cbf.md, tests/lint_standard.rs, tools/gate.sh, tools/lint/check_lints.py.
 - 2026-12-03T06:16:42Z launcher: no commit for 60 s; 341 s elapsed. Files changed so far: docs/worker-notes/demand-30ef76c6ce2949b6bdab5fe49ce83cbf.md, tests/lint_standard.rs, tools/gate.sh, tools/lint/check_lints.py.
+- 2026-12-03T06:17:43Z launcher: no commit for 60 s; 402 s elapsed. Files changed so far: docs/worker-notes/demand-30ef76c6ce2949b6bdab5fe49ce83cbf.md, tests/lint_standard.rs, tools/gate.sh, tools/lint/check_lints.py.
