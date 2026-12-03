@@ -92,7 +92,7 @@ def test_rust_bits(row: list[str]) -> None:
                 int(data.pop(0))
                 if index in {0, 4, 8, 14, 16}
                 and key in {"a", "rho0", "op", "rho"}
-                and not (index == 8 and key == "rho")
+                and not (index in {8} and key == "rho")
                 else d
                 if key == "psi"
                 else d * d
