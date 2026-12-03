@@ -9,3 +9,5 @@ Generated example arguments and expected output from the first specified fixture
 Wrote the API mapping, use instructions, numerical caveats, and fixture-derived snippets.
 Focused race tests and lint checks are running; RHS uses its real exported Go name for vet compatibility.
 Corrected the explicit lindblad import alias and named every replayed fixture table; focused race compilation continues.
+All requested document sections are present; the Go additions total 199 lines.
+Waiting for first race build and linters before mutation validation and the complete gate.
