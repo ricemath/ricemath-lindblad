@@ -1,5 +1,6 @@
 //! Fixture rows replayed through the exported C functions, compared with the core bits and errors, and a thread test.
 #![cfg(test)]
+#![rustfmt::skip]
 use ricemath_lindblad::operators::{self, create, destroy, number_operator, thermal_state};
 use ricemath_lindblad::propagate::{evolve_exact, two_time_correlation};
 use ricemath_lindblad::{Complex, Error, Float, Model};
@@ -117,8 +118,9 @@ fn evo_args<T: Float>(p: &Parts<T>) -> (Vec<Complex<T>>, T) {
     let (rho, t) = cut(&p.rest, 2 * p.d * p.d);
     (cm(rho), t.first().copied().unwrap_or(T::ZERO))
 }
-/// The matrices a, b, the state and the delay of a correlation row.
-fn corr_args<T: Float>(p: &Parts<T>) -> (Vec<Complex<T>>, Vec<Complex<T>>, Vec<Complex<T>>, T) {
+type CorrArgs<T> = (Vec<Complex<T>>, Vec<Complex<T>>, Vec<Complex<T>>, T);
+fn corr_args<T: Float>(p: &Parts<T>) -> CorrArgs<T> {
+
     let n = 2 * p.d * p.d;
     let (a, rest) = cut(&p.rest, n);
     let (b, rest) = cut(rest, n);
@@ -283,15 +285,14 @@ fn c_thermal<T: Float>(f: ThermalFn<T>, row: &Row<T>) -> Out {
     let code = unsafe { f(row.ints[0], row.args.first().copied().unwrap_or(T::ZERO), out.as_mut_ptr(), n, &raw mut det) };
     out_of(code, &det, &cflat(&out))
 }
-
+fn list(s: &str) -> Vec<&str> {
+    if s == "-" { vec![] } else { s.split(';').collect() }
+}
 fn rows<T: Float>(text: &str) -> Vec<(String, Row<T>)> {
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     let cols: Vec<&str> = lines.next().unwrap().split('\t').collect();
     let at = |n: &str| cols.iter().position(|c| *c == n).unwrap();
     let (f, i, a) = (at("function"), at("ints"), at("args"));
-    fn list(s: &str) -> Vec<&str> {
-        if s == "-" { vec![] } else { s.split(';').collect() }
-    }
     lines
         .map(|l| {
             let v: Vec<&str> = l.split('\t').collect();
