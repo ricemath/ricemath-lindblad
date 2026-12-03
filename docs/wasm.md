@@ -12,7 +12,50 @@ record of the C library `capi/` (see `docs/c-api.md`).
 | 2 | Calls of the other 24 functions (numbers 17 to 40) | done |
 | 3 | JavaScript wrapper | done |
 | 4 | Gate step: types check and fixture replay | done |
-| 5 | This document in full, and the example | open |
+| 5 | This document in full, and the example | done |
+
+## Build
+
+The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
+From the repository root, build the module:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-lindblad-wasm --target wasm32-unknown-unknown
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_lindblad_wasm.wasm`.
+The gate copies it to `target/wasm/ricemath_lindblad_wasm.wasm`.
+
+## Use from Node
+
+Use Node 22 or later. Read the module bytes and pass them to `load`; paths below
+are relative to the repository root:
+
+```js
+import { readFileSync } from 'node:fs';
+import { load } from './wasm/js/lindblad.js';
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_lindblad_wasm.wasm'));
+const rho = m.f64.thermalState(2, 0.5);
+console.log(m.f64.traceOf(2, rho));
+```
+
+Use `m.f32` for single precision. The wrapper members and return shapes are
+listed below; [example.mjs](../wasm/js/example.mjs) shows values and error handling.
+
+## Rules
+
+- Use one instance per thread or worker. The module reuses argument, result and
+  error storage; do not share an instance between concurrent calls.
+- The WebAssembly import list is empty (`WebAssembly.Module.imports(module)` returns
+  `[]`): no WASI, JavaScript imports or wasm-bindgen runtime is required.
+- Every ABI float slot is f64. The f32 entry rounds inputs to f32 in the module,
+  computes in f32 and promotes results to f64; wrapper buffers are Float64Arrays.
+- An argument list has at most 16777216 values. Counts and indices must be integer
+  values in that range; core input limits still apply (for example, `d <= 16`).
+- A panic traps as a `WebAssembly.RuntimeError`. Ordinary input and numerical
+  errors throw `LindbladError` with status, code, input and reason.
+- The JavaScript package is private (`private: true`), has no dependencies and is
+  not published. Use the wrapper and module built from the same checkout.
 
 ## Tests and proof of equal bits
 
@@ -130,11 +173,7 @@ The delays are 0, `dtau`, …, `(samples - 1) dtau`. The final `uniforms` list i
 `wasm/js/lindblad.js` is an ES module for Node 22 and browsers. It exports frozen `STATUS`
 (C error kinds and `BAD_CALL: 100`), `LindbladError`, and async `load(source)`. Supply an
 `ArrayBuffer`, a typed-array view (only its byte range is used), or a compiled
-`WebAssembly.Module`. Loading does no network access. Build from the repository root:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-lindblad-wasm --target wasm32-unknown-unknown
-```
+`WebAssembly.Module`. Loading does no network access. See Build above for the cargo command.
 
 `load` returns exactly `version`, `exports` (the raw WebAssembly exports), `functionNames`,
 `f64`, and `f32`. Each precision object has `call(name, args)` for the flat ABI above and
@@ -169,6 +208,8 @@ or `{count, out}` respectively. Buffer contents remain writable. The hand-writte
 `input` the detail field, and `reason` the explanation. Its frozen `detail` retains the
 C record's field names, presence bits and numeric values (`expected`, `found`, `index`
 are BigInt). Unknown names throw status 100 before any module call.
+
+### Wrapper checks
 
 This Node example also checks the value, error and declaration criteria. Run from the root;
 the assertions compare named results with the core module, without reference fixtures:
@@ -245,4 +286,30 @@ console.log('all 41 members in both precisions: OK');
 console.log('trace', m.f64.traceOf(2, m.f64.thermalState(2, 0)));
 console.log('wrapper values, errors, declarations, source forms and memory growth: OK');
 // JS
+```
+
+## Example
+
+[example.mjs](../wasm/js/example.mjs) calls oscillator, observation, jump,
+exponential and qubit members, then reports an invalid dimension. Every printed
+number comes from the module, including the f32 result promoted to f64.
+Run it from the repository root after the build above:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_lindblad_wasm.wasm
+```
+
+Given Node and the target, the example step in `tools/gate.sh` compares its output
+with the block below. Given one changed number in the block, that step fails.
+Without Node or the target, it reports `SKIPPED` under the same conditions as the
+fixture replay step.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+destroy_f32: 1.4142135381698608
+purity: 0.625
+normalize: norm = 5, ket = (0.6, 0.8)
+expm: 0.36787944117144233
+relaxation: excited = 0.09196986029286058
+error: status = 257, code = invalid_input, input = d, reason = is outside its range
 ```
