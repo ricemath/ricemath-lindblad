@@ -3,23 +3,15 @@
 
 import ctypes as ct
 from collections.abc import Callable, Sequence
-from dataclasses import make_dataclass
+from dataclasses import dataclass
 from functools import partial
 from inspect import Parameter, Signature
 
 from ._errors import check
 from ._native import C32, LIB, PROTOTYPES, Complex, Detail, fields
 
-Model = make_dataclass(
-    "Model",
-    [
-        ("d", int),
-        ("h", Sequence[complex]),
-        ("jumps", Sequence[complex]),
-        ("rates", Sequence[float]),
-    ],
-    frozen=True,
-)
+_fields = dict(d=int, h=Sequence[complex], jumps=Sequence[complex], rates=Sequence[float])
+Model = dataclass(type("Model", (), {"__annotations__": _fields}), frozen=True)
 Model.__doc__ = "Row-major Hamiltonian, consecutive jump matrices and their rates."
 
 
