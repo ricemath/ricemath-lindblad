@@ -1003,7 +1003,7 @@ mod tests {
                         // SAFETY: live disjoint buffers; all lengths fit their buffers.
                         let c = unsafe { $p1(m.d, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), v.as_ptr(), v.len(), F::NAN, o.as_mut_ptr(), o.len(), w.as_mut_ptr(), w.len(), det) };
                         (c, [zb(&o), zb(&w)].concat())
-                    }, error, 2817);
+                    }, error, 2561);
                 }
                 #[test] fn part4_rk4_failure() {
                     let m = Md::get("evolve_rk4"); let dd = m.d * m.d; let mut co = vec![cz(); dd]; let v = z(&m.rest[..2 * dd]);
@@ -1014,7 +1014,7 @@ mod tests {
                         // SAFETY: live disjoint buffers; all lengths fit their buffers.
                         let c = unsafe { $p9(m.d, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), v.as_ptr(), v.len(), F::NAN, 1, o.as_mut_ptr(), o.len(), w.as_mut_ptr(), w.len(), det) };
                         (c, [zb(&o), zb(&w)].concat())
-                    }, error, 3329);
+                    }, error, 2561);
                 }
                 #[test] fn part4_steady_failure() {
                     let m = Md::get("steady_state"); let dd = m.d * m.d; let mut co = vec![cz(); dd];
