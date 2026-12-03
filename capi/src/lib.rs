@@ -124,15 +124,8 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmLindbladErrorDetail) 
     }
     code
 }
-/// Argument rules of every C function. `f64` is `double`; the generic float type gives an f64
-/// function and an `_f32` twin with `float`; integers keep their width (`u64` is `uint64_t`, `i64`
-/// `int64_t`, `usize` `size_t`, `u32` `uint32_t`); `bool` is `int32_t` 0 or 1; a slice is a pointer
-/// and a `size_t` length (an empty slice is a pointer that is not null with length 0); a result
-/// struct is a `#[repr(C)]` mirror with a `From` of the core struct; an `Option` result is the
-/// value and an `int32_t` flag; a `Vec` result is a caller buffer, its capacity and a written
-/// count; a callback is a C function pointer with a `void *ctx`; an enum without data is an
-/// `int32_t` code. Kinds here: `size`, `real`, `input`/`output` (complex), `rin`/`rout` (real
-/// pointer; a scalar result is a `rout` of one value) and `sout` (a `size_t` result).
+/// Argument rules of every C function. `f64` is `double`; the generic float type gives an f64 function and an `_f32` twin with `float`; integers keep their width (`u64` is `uint64_t`, `i64` `int64_t`, `usize` `size_t`, `u32` `uint32_t`); `bool` is `int32_t` 0 or 1; a slice is a pointer and a `size_t` length (an empty slice is a pointer that is not null with length 0); a result struct is a `#[repr(C)]` mirror with a `From` of the core struct; an `Option` result is the value and an `int32_t` flag; a `Vec` result is a caller buffer, its capacity and a written count; a callback is a C function pointer with a `void *ctx`; an enum without data is an `int32_t` code.
+/// Kinds here: `size`, `real`, `input`/`output` (complex), `rin`/`rout` (real pointer; a scalar result is a `rout` of one value) and `sout` (a `size_t` result).
 #[rustfmt::skip]
 macro_rules! abi {
     (size, $t:ty) => { usize }; (real, $t:ty) => { $t }; (input, $t:ty) => { *const RmLindbladComplex<$t> }; (output, $t:ty) => { *mut RmLindbladComplex<$t> };
@@ -332,12 +325,8 @@ fn with_model<T: Float, R>(c: Mdl<T>, f: impl FnOnce(&Model<'_, T>) -> Result<R,
 #[rustfmt::skip]
 fn liou<T: Float, const N: usize>(m: &Model<'_, T>, out: *mut RmLindbladComplex<T>, ol: usize, wl: usize) -> Result<(), Error> {
     let (mut o, mut w) = (Buf::<T, N>::blank(ol), Buf::<T, 256>::blank(wl));
-    liouvillian(m, o.m(), w.m())?;
-    let nn = m.dim() * m.dim();
-    st!(out, o.s(), nn * nn);
-    Ok(())
-}
-export!("Evaluate the Lindblad right-hand side for the model and state rho.", rm_lindblad_lindblad_rhs, rm_lindblad_lindblad_rhs_f32,
+    liouvillian(m, o.m(), w.m())?; st!(out, o.s(), m.dim().pow(4)); Ok(())
+}export!("Evaluate the Lindblad right-hand side for the model and state rho.", rm_lindblad_lindblad_rhs, rm_lindblad_lindblad_rhs_f32,
     (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, rho: input, rho_len: size, out: output, out_len: size, work: output, work_len: size), {
     with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
         let (r, mut o, mut w) = (ld!(rho, rho_len, 256), Buf::<_, 256>::blank(out_len), Buf::<_, 512>::blank(work_len));
@@ -522,11 +511,8 @@ mod tests {
                 fn nb(n: usize) -> u64 { if n == 7 { b(7.0) } else { u64::try_from(n).unwrap() } }
                 fn sz() -> Z { Z { re: 7.0, im: 7.0 } }
                 fn cz() -> Complex<F> { Complex::zero() }
-                // The first non-error row of the function gives the input; the spectral and fidelity rows are in the observable files.
                 fn fx(name: &str) -> (Vec<usize>, Vec<F>) { rows(include_str!($file), name, false).unwrap() }
-                fn fo(name: &str, pair: bool) -> (Vec<usize>, Vec<F>) {
-                    [include_str!($obs), include_str!($fid)].iter().find_map(|t| rows(t, name, pair)).unwrap()
-                }
+                fn fo(name: &str, pair: bool) -> (Vec<usize>, Vec<F>) { [include_str!($obs), include_str!($fid)].iter().find_map(|t| rows(t, name, pair)).unwrap() }
                 fn rows(text: &str, name: &str, pair: bool) -> Option<(Vec<usize>, Vec<F>)> {
                     let row = text.lines().find(|s| {
                         let c: Vec<&str> = s.split('\t').collect();
@@ -542,71 +528,44 @@ mod tests {
                         let (dims, v) = fx(name);
                         let (d, m) = (dims[0], dims[3]);
                         let (k, h, j) = (2 * d * d * (m + 1), v[..2 * d * d].to_vec(), v[2 * d * d..2 * d * d * (m + 1)].to_vec());
-                        Self { d, which: dims.get(4).copied().unwrap_or(0), h: z(&h), j: z(&j), r: v[k..k + m].to_vec(),
-                            rest: v[k + m..].to_vec(), hc: zc(&h), jc: zc(&j) }
+                        Self { d, which: dims.get(4).copied().unwrap_or(0), h: z(&h), j: z(&j), r: v[k..k + m].to_vec(), rest: v[k + m..].to_vec(), hc: zc(&h), jc: zc(&j) }
                     }
-                    fn model(&self, bad: bool) -> Result<Model<'_, F>, Error> {
-                        Model::new(if bad { 0 } else { self.d }, &self.hc, &self.jc, &self.r)
-                    }
+                    fn model(&self, bad: bool) -> Result<Model<'_, F>, Error> { Model::new(if bad { 0 } else { self.d }, &self.hc, &self.jc, &self.r) }
                 }
-                #[test]
-                fn generator_rhs() {
-                    let m = Md::get("lindblad_rhs");
-                    let (dd, rho) = (m.d * m.d, z(&m.rest));
+                #[test] fn generator_rhs() {
+                    let m = Md::get("lindblad_rhs"); let (dd, rho) = (m.d * m.d, z(&m.rest));
                     check(|bad, nul, det| {
                         let (mut o, mut w) = (vec![sz(); dd], vec![sz(); 2 * dd]);
                         // SAFETY: live disjoint buffers with the stated lengths; null out is allowed to fail.
-                        let c = unsafe { $rhs(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(),
-                            rho.as_ptr(), rho.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), w.as_mut_ptr(), w.len(), det) };
+                        let c = unsafe { $rhs(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), rho.as_ptr(), rho.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), w.as_mut_ptr(), w.len(), det) };
                         (c, zb(&o))
-                    }, |bad| {
-                        let mut o = vec![cz(); dd];
-                        lindblad_rhs(&m.model(bad)?, &zc(&m.rest), &mut o, &mut vec![cz(); 2 * dd])?;
-                        Ok(cb(&o))
-                    }, 2563, "out");
+                    }, |bad| { let mut o = vec![cz(); dd]; lindblad_rhs(&m.model(bad)?, &zc(&m.rest), &mut o, &mut vec![cz(); 2 * dd])?; Ok(cb(&o)) }, 2563, "out");
                 }
-                #[test]
-                fn generator_liouvillian() {
-                    let m = Md::get("liouvillian");
-                    let dd = m.d * m.d;
+                #[test] fn generator_liouvillian() {
+                    let m = Md::get("liouvillian"); let dd = m.d * m.d;
                     check(|bad, nul, det| {
                         let (mut o, mut w) = (vec![sz(); dd * dd], vec![sz(); dd]);
                         // SAFETY: live disjoint buffers with the stated lengths.
-                        let c = unsafe { $liou(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(),
-                            if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), w.as_mut_ptr(), w.len(), det) };
+                        let c = unsafe { $liou(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), w.as_mut_ptr(), w.len(), det) };
                         (c, zb(&o))
-                    }, |bad| {
-                        let mut o = vec![cz(); dd * dd];
-                        liouvillian(&m.model(bad)?, &mut o, &mut vec![cz(); dd])?;
-                        Ok(cb(&o))
-                    }, 2051, "out");
+                    }, |bad| { let mut o = vec![cz(); dd * dd]; liouvillian(&m.model(bad)?, &mut o, &mut vec![cz(); dd])?; Ok(cb(&o)) }, 2051, "out");
                 }
-                #[test]
-                fn generator_effective_hamiltonian() {
-                    let m = Md::get("effective_hamiltonian");
-                    let dd = m.d * m.d;
+                #[test] fn generator_effective_hamiltonian() {
+                    let m = Md::get("effective_hamiltonian"); let dd = m.d * m.d;
                     check(|bad, nul, det| {
                         let mut o = vec![sz(); dd];
                         // SAFETY: live buffers with the stated lengths.
-                        let c = unsafe { $heff(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(),
-                            if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), det) };
+                        let c = unsafe { $heff(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), det) };
                         (c, zb(&o))
-                    }, |bad| {
-                        let mut o = vec![cz(); dd];
-                        effective_hamiltonian(&m.model(bad)?, &mut o)?;
-                        Ok(cb(&o))
-                    }, 2051, "out");
+                    }, |bad| { let mut o = vec![cz(); dd]; effective_hamiltonian(&m.model(bad)?, &mut o)?; Ok(cb(&o)) }, 2051, "out");
                 }
-                #[test]
-                fn adaptive_evolve() {
-                    let m = Md::get("evolve_adaptive");
-                    let (dd, k) = (m.d * m.d, m.rest.len());
+                #[test] fn adaptive_evolve() {
+                    let m = Md::get("evolve_adaptive"); let (dd, k) = (m.d * m.d, m.rest.len());
                     let (rho, t, tol) = (z(&m.rest[..2 * dd]), m.rest[k - 2], m.rest[k - 1]);
                     check(|bad, nul, det| {
                         let (mut o, mut w, mut n) = (vec![sz(); dd], vec![sz(); 12 * dd], 7usize);
                         // SAFETY: live disjoint buffers with the stated lengths.
-                        let c = unsafe { $adapt(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(),
-                            rho.as_ptr(), rho.len(), t, tol, if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), w.as_mut_ptr(), w.len(), &mut n, det) };
+                        let c = unsafe { $adapt(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), rho.as_ptr(), rho.len(), t, tol, if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), w.as_mut_ptr(), w.len(), &mut n, det) };
                         (c, [zb(&o), vec![nb(n)]].concat())
                     }, |bad| {
                         let mut o = vec![cz(); dd];
@@ -614,58 +573,35 @@ mod tests {
                         Ok([cb(&o), vec![nb(n)]].concat())
                     }, 3075, "out");
                 }
-                #[test]
-                fn jumps_normalize() {
-                    let (dims, v) = fx("normalize_ket");
-                    let (d, p) = (dims[0], z(&v));
+                #[test] fn jumps_normalize() {
+                    let (dims, v) = fx("normalize_ket"); let (d, p) = (dims[0], z(&v));
                     check(|bad, nul, det| {
                         let (mut o, mut n) = (vec![sz(); d], 7.0);
                         // SAFETY: live buffers with the stated lengths.
                         let c = unsafe { $norm(if bad { 0 } else { d }, p.as_ptr(), p.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), &mut n, det) };
                         (c, [zb(&o), vec![b(n)]].concat())
-                    }, |bad| {
-                        let mut o = vec![cz(); d];
-                        let n = normalize_ket(if bad { 0 } else { d }, &zc(&v), &mut o)?;
-                        Ok([cb(&o), vec![b(n)]].concat())
-                    }, 1027, "out");
+                    }, |bad| { let mut o = vec![cz(); d]; let n = normalize_ket(if bad { 0 } else { d }, &zc(&v), &mut o)?; Ok([cb(&o), vec![b(n)]].concat()) }, 1027, "out");
                 }
-                #[test]
-                fn jumps_probabilities() {
-                    let m = Md::get("jump_probabilities");
-                    let p = z(&m.rest);
+                #[test] fn jumps_probabilities() {
+                    let m = Md::get("jump_probabilities"); let p = z(&m.rest);
                     check(|bad, nul, det| {
                         let (mut o, mut s) = (vec![7.0; m.r.len()], 7.0);
                         // SAFETY: live buffers with the stated lengths.
-                        let c = unsafe { $jp(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(),
-                            p.as_ptr(), p.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), &mut s, det) };
+                        let c = unsafe { $jp(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), p.as_ptr(), p.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), &mut s, det) };
                         (c, [rb(&o), vec![b(s)]].concat())
-                    }, |bad| {
-                        let mut o = vec![0.0; m.r.len()];
-                        let s = jump_probabilities(&m.model(bad)?, &zc(&m.rest), &mut o)?;
-                        Ok([rb(&o), vec![b(s)]].concat())
-                    }, 2563, "out");
+                    }, |bad| { let mut o = vec![0.0; m.r.len()]; let s = jump_probabilities(&m.model(bad)?, &zc(&m.rest), &mut o)?; Ok([rb(&o), vec![b(s)]].concat()) }, 2563, "out");
                 }
-                #[test]
-                fn jumps_apply() {
-                    let m = Md::get("apply_jump");
-                    let p = z(&m.rest);
+                #[test] fn jumps_apply() {
+                    let m = Md::get("apply_jump"); let p = z(&m.rest);
                     check(|bad, nul, det| {
                         let mut o = vec![sz(); m.d];
                         // SAFETY: live buffers with the stated lengths.
-                        let c = unsafe { $aj(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(),
-                            m.which, p.as_ptr(), p.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), det) };
+                        let c = unsafe { $aj(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), m.which, p.as_ptr(), p.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), det) };
                         (c, zb(&o))
-                    }, |bad| {
-                        let mut o = vec![cz(); m.d];
-                        apply_jump(&m.model(bad)?, m.which, &zc(&m.rest), &mut o)?;
-                        Ok(cb(&o))
-                    }, 2819, "out");
+                    }, |bad| { let mut o = vec![cz(); m.d]; apply_jump(&m.model(bad)?, m.which, &zc(&m.rest), &mut o)?; Ok(cb(&o)) }, 2819, "out");
                 }
-                #[test]
-                fn observe_expectation() {
-                    let (dims, v) = fx("expectation");
-                    let (d, k) = (dims[0], 2 * dims[0] * dims[0]);
-                    let (op, rho) = (z(&v[..k]), z(&v[k..]));
+                #[test] fn observe_expectation() {
+                    let (dims, v) = fx("expectation"); let (d, k) = (dims[0], 2 * dims[0] * dims[0]); let (op, rho) = (z(&v[..k]), z(&v[k..]));
                     check(|bad, nul, det| {
                         let mut o = [sz()];
                         // SAFETY: live buffers with the stated lengths.
@@ -673,10 +609,8 @@ mod tests {
                         (c, zb(&o))
                     }, |bad| Ok(cb(&[expectation(if bad { 0 } else { d }, &zc(&v[..k]), &zc(&v[k..]))?])), 1539, "out");
                 }
-                #[test]
-                fn observe_trace() {
-                    let (dims, v) = fx("trace_of");
-                    let (d, a) = (dims[0], z(&v));
+                #[test] fn observe_trace() {
+                    let (dims, v) = fx("trace_of"); let (d, a) = (dims[0], z(&v));
                     check(|bad, nul, det| {
                         let mut o = [sz()];
                         // SAFETY: live buffers with the stated lengths.
@@ -684,12 +618,9 @@ mod tests {
                         (c, zb(&o))
                     }, |bad| Ok(cb(&[trace_of(if bad { 0 } else { d }, &zc(&v))?])), 1027, "out");
                 }
-                // One real result: defect, purity.
                 macro_rules! real1 { ($name:ident, $row:literal, $c:ident, $core:ident) => {
-                    #[test]
-                    fn $name() {
-                        let (dims, v) = fx($row);
-                        let (d, a) = (dims[0], z(&v));
+                    #[test] fn $name() {
+                        let (dims, v) = fx($row); let (d, a) = (dims[0], z(&v));
                         check(|bad, nul, det| {
                             let mut o = 7.0;
                             // SAFETY: live buffers with the stated lengths.
@@ -700,25 +631,17 @@ mod tests {
                 }; }
                 real1!(observe_defect, "hermiticity_defect", $hd, hermiticity_defect);
                 real1!(observe_purity, "purity_of", $pu, purity_of);
-                #[test]
-                fn observe_eigenvalues() {
-                    let (dims, v) = fo("hermitian_eigenvalues", false);
-                    let (d, a) = (dims[0], z(&v));
+                #[test] fn observe_eigenvalues() {
+                    let (dims, v) = fo("hermitian_eigenvalues", false); let (d, a) = (dims[0], z(&v));
                     check(|bad, nul, det| {
                         let (mut o, mut w) = (vec![7.0; d], vec![sz(); d * d]);
                         // SAFETY: live buffers with the stated lengths.
                         let c = unsafe { $ev(if bad { 0 } else { d }, a.as_ptr(), a.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), w.as_mut_ptr(), w.len(), det) };
                         (c, rb(&o))
-                    }, |bad| {
-                        let mut o = vec![0.0; d];
-                        hermitian_eigenvalues(if bad { 0 } else { d }, &zc(&v), &mut o, &mut vec![cz(); d * d])?;
-                        Ok(rb(&o))
-                    }, 1027, "out");
+                    }, |bad| { let mut o = vec![0.0; d]; hermitian_eigenvalues(if bad { 0 } else { d }, &zc(&v), &mut o, &mut vec![cz(); d * d])?; Ok(rb(&o)) }, 1027, "out");
                 }
-                #[test]
-                fn observe_entropy() {
-                    let (dims, v) = fo("von_neumann_entropy", false);
-                    let (d, a) = (dims[0], z(&v));
+                #[test] fn observe_entropy() {
+                    let (dims, v) = fo("von_neumann_entropy", false); let (d, a) = (dims[0], z(&v));
                     check(|bad, nul, det| {
                         let (mut o, mut w) = (7.0, vec![sz(); d * d + d]);
                         // SAFETY: live buffers with the stated lengths.
@@ -728,11 +651,8 @@ mod tests {
                 }
                 // Two states, a work buffer and a real result: trace distance, fidelity.
                 macro_rules! pair { ($name:ident, $row:literal, $c:ident, $core:ident, $w:expr) => {
-                    #[test]
-                    fn $name() {
-                        let (dims, v) = fo($row, true);
-                        let (d, k) = (dims[0], 2 * dims[0] * dims[0]);
-                        let (r, s, wn) = (z(&v[..k]), z(&v[k..2 * k]), $w(d));
+                    #[test] fn $name() {
+                        let (dims, v) = fo($row, true); let (d, k) = (dims[0], 2 * dims[0] * dims[0]); let (r, s, wn) = (z(&v[..k]), z(&v[k..2 * k]), $w(d));
                         check(|bad, nul, det| {
                             let (mut o, mut w) = (7.0, vec![sz(); wn]);
                             // SAFETY: live buffers with the stated lengths.
@@ -743,10 +663,8 @@ mod tests {
                 }; }
                 pair!(observe_trace_distance, "trace_distance", $td, trace_distance, |d: usize| d * d + d);
                 pair!(observe_fidelity, "state_fidelity", $sf, state_fidelity, |d: usize| 4 * d * d);
-                #[test]
-                fn observe_eigensystem() {
-                    let (dims, v) = fo("hermitian_eigensystem", false);
-                    let (d, a) = (dims[0], z(&v));
+                #[test] fn observe_eigensystem() {
+                    let (dims, v) = fo("hermitian_eigensystem", false); let (d, a) = (dims[0], z(&v));
                     check(|bad, nul, det| {
                         let (mut o, mut x, mut w) = (vec![7.0; d], vec![sz(); d * d], vec![sz(); d * d]);
                         // SAFETY: live buffers with the stated lengths.
