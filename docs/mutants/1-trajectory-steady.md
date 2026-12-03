@@ -57,3 +57,10 @@ The 55-location sweep also found `trajectory:202:24`, `>` to `<`, outside the hi
 39; `endpoint_and_channel_equalities` now samples below, at, and above the channel boundary.
 The signed-error, controller, and scaled-pivot supplementary sweeps caught 9, 2, and 2
 mutants respectively; the two counter mutations are detected by timeout, not an assertion.
+
+## Validation
+The final 55-mutation location sweep reports 51 caught, 2 timeouts, 1 equivalent survivor,
+and 1 unrelated unviable mutant; matching the original 39 identities gives 36 caught,
+2 counter timeouts and 1 equivalent. The unrestricted 337-mutation command was attempted
+but did not finish: temporary-space exhaustion and subsequent build timeouts prevented
+completion. No complete unrestricted sweep is claimed.
