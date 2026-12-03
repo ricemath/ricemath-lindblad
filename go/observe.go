@@ -10,10 +10,8 @@ func Expectation[T Float](d int, op, rho []Complex[T]) (Complex[T], error) {
 		return ComplexZero[T](), err
 	}
 	sum := ComplexZero[T]()
-	for i := 0; i < d; i++ {
-		for j := 0; j < d; j++ {
-			sum = sum.Add(op[i*d+j].Mul(rho[j*d+i]))
-		}
+	for k, z := range op {
+		sum = sum.Add(z.Mul(rho[(k%d)*d+k/d]))
 	}
 	return sum, nil
 }
@@ -38,10 +36,8 @@ func HermiticityDefect[T Float](d int, a []Complex[T]) (T, error) {
 		return 0, err
 	}
 	var defect T
-	for i := 0; i < d; i++ {
-		for j := 0; j < d; j++ {
-			defect = fmax(defect, a[i*d+j].Sub(a[j*d+i].Conj()).Abs())
-		}
+	for k, z := range a {
+		defect = fmax(defect, z.Sub(a[(k%d)*d+k/d].Conj()).Abs())
 	}
 	return defect, nil
 }
@@ -53,10 +49,8 @@ func PurityOf[T Float](d int, rho []Complex[T]) (T, error) {
 		return 0, err
 	}
 	sum := ComplexZero[T]()
-	for i := 0; i < d; i++ {
-		for j := 0; j < d; j++ {
-			sum = sum.Add(rho[i*d+j].Mul(rho[j*d+i]))
-		}
+	for k, z := range rho {
+		sum = sum.Add(z.Mul(rho[(k%d)*d+k/d]))
 	}
 	return sum.Re, nil
 }
@@ -70,12 +64,10 @@ func checkObservation[T Float](d int, name string, a []Complex[T], hermitian boo
 	}
 	return checkValues(name, a, d*d)
 }
-
 func noSpectrum() error { return &NoValueError{Reason: "spectral overflow or nonconvergence"} }
 
 // HermitianEigenvalues computes ascending eigenvalues of a in a's units using cyclic Jacobi.
 // InvalidInputError checks d, C7 Hermitian a, out (d), then work (d*d); NoValueError reports overflow or nonconvergence.
-// The C7 lower triangle is used and output and workspace tails are untouched.
 func HermitianEigenvalues[T Float](d int, a []Complex[T], out []T, work []Complex[T]) error {
 	return observationSpectrum(d, a, out, nil, work, "out")
 }
@@ -181,7 +173,6 @@ func observeRotate[T Float](d int, a, vectors []Complex[T], p, q int) {
 
 // VonNeumannEntropy computes -sum(v ln v) for positive eigenvalues, in nats for normalized rho.
 // InvalidInputError checks d, C7 Hermitian rho, then work (d*d+d); NoValueError reports spectral or result overflow.
-// Positivity and unit trace are unchecked; workspace tails are untouched.
 func VonNeumannEntropy[T Float](d int, rho, work []Complex[T]) (T, error) {
 	if err := checkObservation(d, "rho", rho, true); err != nil {
 		return 0, err
@@ -204,7 +195,6 @@ func VonNeumannEntropy[T Float](d int, rho, work []Complex[T]) (T, error) {
 
 // TraceDistance computes half the absolute eigenvalue sum of rho-sigma, dimensionless for density states.
 // InvalidInputError checks d, C7 Hermitian rho, sigma, then work (d*d+d); NoValueError reports overflow or nonconvergence.
-// Workspace tails are untouched; positivity and unit trace are unchecked.
 func TraceDistance[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 	if err := checkObservationStates(d, rho, sigma, work, 1); err != nil {
 		return 0, err
@@ -279,16 +269,20 @@ func StateFidelity[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 		}
 		r[index] = sum
 	}
-	for index := range temp {
-		i, j := index/d, index%d
-		sum := ComplexZero[T]()
-		for k := 0; k < d; k++ {
-			sum = sum.Add(r[i*d+k].Mul(hermAt(sigma, d, k, j)))
+	copyHermitian(d, sigma, a)
+	product(d, r, a, temp)
+	product(d, temp, r, a)
+	for i := 0; i < d; i++ {
+		for j := 0; j <= i; j++ {
+			sum := a[i*d+j]
+			if !sum.IsFinite() {
+				return 0, noSpectrum()
+			}
+			if i == j {
+				sum = ComplexReal(sum.Re)
+			}
+			a[i*d+j], a[j*d+i] = sum, sum.Conj()
 		}
-		temp[index] = sum
-	}
-	if err := fidelityProduct(d, temp, r, a); err != nil {
-		return 0, err
 	}
 	if err := observeJacobi(d, a, nil); err != nil {
 		return 0, err
@@ -299,25 +293,6 @@ func StateFidelity[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 	}
 	f := sum * sum
 	return finiteObservation(f)
-}
-
-func fidelityProduct[T Float](d int, temp, r, a []Complex[T]) error {
-	for i := 0; i < d; i++ {
-		for j := 0; j <= i; j++ {
-			sum := ComplexZero[T]()
-			for k := 0; k < d; k++ {
-				sum = sum.Add(temp[i*d+k].Mul(r[k*d+j]))
-			}
-			if !sum.IsFinite() {
-				return noSpectrum()
-			}
-			if i == j {
-				sum = ComplexReal(sum.Re)
-			}
-			a[i*d+j], a[j*d+i] = sum, sum.Conj()
-		}
-	}
-	return nil
 }
 
 func checkObservationStates[T Float](d int, rho, sigma, work []Complex[T], blocks int) error {
