@@ -524,7 +524,7 @@ mod tests {
         match f {
             0 => [&[2.0, 4.0][..], &H, &[0.7]].concat(),
             1 | 4 => [model(), if f == 1 { RHO.to_vec() } else { [&[4.0][..], &RHO, &[0.5, 1e-4]].concat() }].concat(),
-            2 | 3 => model(),
+            2 | 3 | 33 => model(),
             5 => [&[2.0][..], &PSI].concat(),
             6 => [model(), PSI.to_vec()].concat(),
             7 => [model(), vec![0.0], PSI.to_vec()].concat(),
@@ -536,7 +536,6 @@ mod tests {
             28 | 31 => [model(), vec![4.0], RHO.to_vec(), if f == 28 { vec![0.5] } else { vec![0.5, 8.0] }].concat(),
             29 | 30 => [model(), vec![4.0], H.to_vec(), vec![4.0], SIG.to_vec(), vec![4.0], RHO.to_vec(), if f == 29 { vec![0.5] } else { vec![0.5, 3.0] }].concat(),
             32 => [model(), vec![4.0], H.to_vec(), vec![0.7, 4.0], RHO.to_vec(), vec![0.5, 8.0]].concat(),
-            33 => model(),
             34 | 35 => [model(), vec![2.0], PSI.to_vec(), if f == 34 { vec![0.5] } else { vec![0.5, 0.1, 0.2, 0.3] }].concat(),
             36 | 38 => [if f == 36 { vec![0.3, 0.2, 0.7, 4.0] } else { vec![0.3, 0.4, 0.2, 0.7, 4.0] }, RHO.to_vec(), vec![0.5]].concat(),
             37 => vec![0.7, 0.4, 0.3, 0.2], 39 => RHO.to_vec(), 40 => vec![0.2, -0.1, 0.3],
@@ -646,12 +645,22 @@ mod tests {
     }
     #[test]
     fn remaining_modules_map_core_errors() {
-        for single in [false, true] {
-            for f in [17, 27, 31, 33, 34, 36] {
-                let mut a = args(f);
-                a[0] = if f == 36 { -1.0 } else { 0.0 };
-                let got = if single { code_of::<f32>(f, &a) } else { code_of::<f64>(f, &a) };
-                assert_eq!(got, (257, u64::from(if f == 36 { b'g' } else { b'd' })), "function {f}");
+        let mut propagation = args(27);
+        *propagation.last_mut().unwrap() = f64::NAN;
+        let mut integration = args(31);
+        *integration.last_mut().unwrap() = 0.0;
+        let mut relaxation = args(36);
+        relaxation[0] = -1.0;
+        let singular = [&[2.0, 4.0][..], &[0.0; 8], &[0.0, 0.0]].concat();
+        let invalid_psi = [model(), vec![0.0, 0.5]].concat();
+        for (f, a, code, field) in [(17, vec![0.0], 257, "d"), (27, propagation, 2049, "t"),
+            (31, integration, 2817, "steps"), (33, singular, 2, ""),
+            (34, invalid_psi, 2049, "psi"), (36, relaxation, 257, "gamma1")] {
+            STATE.with(|s| s.borrow_mut().args = a);
+            for single in [false, true] {
+                let status = if single { run::<f32>(f) } else { run::<f64>(f) };
+                assert_eq!(status, code, "function {f}");
+                STATE.with(|s| { let s = s.borrow(); assert_eq!(s.detail.code, code); assert_eq!(s.detail.field, fill::<32>(field)); assert!(s.result.is_empty()); });
             }
         }
     }
@@ -666,6 +675,7 @@ mod tests {
         }
         STATE.with(|s| s.borrow_mut().args = vec![]);
         assert_eq!((run::<f64>(99), rm_lindblad_wasm_result_len()), (100, 0));
+        assert_eq!((run::<f32>(99), rm_lindblad_wasm_result_len()), (100, 0));
     }
     #[test]
     fn a_wrong_call_gives_100_and_no_result() {
