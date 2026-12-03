@@ -1,0 +1,6 @@
+LINDBLAD-C-LIBRARY-2: C functions for generator, adaptive, jumps and observe
+
+Add 16 exports in f64 and f32 to capi/src/lib.rs, new macro kinds rin, rout and sout,
+the argument rules in the abi doc comment, and tests that compare the bits of the core.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
