@@ -227,4 +227,10 @@ fixture replay step.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
+destroy_f32: 1.4142135381698608
+purity: 0.625
+normalize: norm = 5, ket = (0.6, 0.8)
+expm: 0.36787944117144233
+relaxation: excited = 0.09196986029286058
+error: status = 257, code = invalid_input, input = d, reason = is outside its range
 ```
