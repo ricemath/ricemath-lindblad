@@ -2,6 +2,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_lindblad::operators;
+use ricemath_lindblad::{propagate, qubit, rk4, steady, trajectory};
 #[rustfmt::skip]
 use ricemath_lindblad::observe::{hermitian_eigensystem, hermitian_eigenvalues, state_fidelity, trace_distance, von_neumann_entropy};
 #[rustfmt::skip]
@@ -681,7 +682,7 @@ mod tests {
         rm_lindblad_spin_x_f32, rm_lindblad_spin_y_f32);
     macro_rules! suite {
         ($m:ident, $t:ty, $file:literal, $obs:literal, $fid:literal, $rhs:ident, $liou:ident, $heff:ident, $adapt:ident, $norm:ident, $jp:ident, $aj:ident,
-         $ex:ident, $tr:ident, $hd:ident, $pu:ident, $ev:ident, $vn:ident, $td:ident, $es:ident, $sf:ident) => {
+         $ex:ident, $tr:ident, $hd:ident, $pu:ident, $ev:ident, $vn:ident, $td:ident, $es:ident, $sf:ident, $p0:ident, $p1:ident, $p2:ident, $p3:ident, $p4:ident, $p5:ident, $p6:ident, $p7:ident, $p8:ident, $p9:ident, $p10:ident, $p11:ident, $p12:ident, $p13:ident) => {
             mod $m {
                 use super::*;
                 use std::vec::Vec;
@@ -696,7 +697,7 @@ mod tests {
                 fn nb(n: usize) -> u64 { if n == 7 { b(7.0) } else { u64::try_from(n).unwrap() } }
                 fn sz() -> Z { Z { re: 7.0, im: 7.0 } }
                 fn cz() -> Complex<F> { Complex::zero() }
-                fn fx(name: &str) -> (Vec<usize>, Vec<F>) { rows(include_str!($file), name, false).unwrap() }
+                fn fx(name: &str) -> (Vec<usize>, Vec<F>) { [include_str!($file), include_str!("../../tests/data/correlation.tsv"), include_str!("../../tests/data/qubit_thermal.tsv"), include_str!("../../tests/data/driven.tsv")].iter().find_map(|t| rows(t, name, false)).unwrap() }
                 fn fo(name: &str, pair: bool) -> (Vec<usize>, Vec<F>) { [include_str!($obs), include_str!($fid)].iter().find_map(|t| rows(t, name, pair)).unwrap() }
                 fn rows(text: &str, name: &str, pair: bool) -> Option<(Vec<usize>, Vec<F>)> {
                     let row = text.lines().find(|s| {
@@ -705,7 +706,7 @@ mod tests {
                             && (!pair || c.get(3).is_some_and(|d| d.split(';').nth(2).is_some_and(|n| n != "0")))
                     })?;
                     let c: Vec<&str> = row.split('\t').collect();
-                    Some((c[3].split(';').map(|s| s.parse().unwrap()).collect(), c[4].split(';').map(|s| s.parse().unwrap()).collect()))
+                    Some((c[3].split(';').filter(|s| *s != "-").map(|s| s.parse().unwrap()).collect(), c[4].split(';').map(|s| s.parse().unwrap()).collect()))
                 }
                 struct Md { d: usize, which: usize, h: Vec<Z>, j: Vec<Z>, r: Vec<F>, rest: Vec<F>, hc: Vec<Complex<F>>, jc: Vec<Complex<F>> }
                 impl Md {
@@ -716,6 +717,160 @@ mod tests {
                         Self { d, which: dims.get(4).copied().unwrap_or(0), h: z(&h), j: z(&j), r: v[k..k + m].to_vec(), rest: v[k + m..].to_vec(), hc: zc(&h), jc: zc(&j) }
                     }
                     fn model(&self, bad: bool) -> Result<Model<'_, F>, Error> { Model::new(if bad { 0 } else { self.d }, &self.hc, &self.jc, &self.r) }
+                }
+                // Given fixture input, when both interfaces run, then bits and failure details agree.
+                #[test] fn part4_propagator() {
+                    let m = Md::get("propagator"); let dd = m.d * m.d; let t = m.rest[0]; let (nn, wl) = (dd * dd, 4 * dd * dd + 2 * dd);
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]);
+                        let op = if nul { null_mut() } else { o.as_mut_ptr() };
+                        // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
+                        let c = unsafe { $p0(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), t, op, o.len(), w.as_mut_ptr(), w.len(), det) };
+                        (c, [zb(&o)].concat())
+                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); propagate::propagator(&m.model(bad)?, t, &mut o, &mut w)?; Ok([cb(&o)].concat()) }, 2307, "out");
+                }
+                // Given fixture input, when both interfaces run, then bits and failure details agree.
+                #[test] fn part4_evolve_exact() {
+                    let m = Md::get("evolve_exact"); let dd = m.d * m.d; let v = z(&m.rest[..2 * dd]); let t = m.rest[2 * dd]; let (nn, wl) = (dd, 4 * dd * dd + 2 * dd);
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]);
+                        let op = if nul { null_mut() } else { o.as_mut_ptr() };
+                        // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
+                        let c = unsafe { $p1(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), v.as_ptr(), v.len(), t, op, o.len(), w.as_mut_ptr(), w.len(), det) };
+                        (c, [zb(&o)].concat())
+                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); propagate::evolve_exact(&m.model(bad)?, &zc(&m.rest[..2 * dd]), t, &mut o, &mut w)?; Ok([cb(&o)].concat()) }, 2819, "out");
+                }
+                // Given fixture input, when both interfaces run, then bits and failure details agree.
+                #[test] fn part4_two_time_correlation() {
+                    let m = Md::get("two_time_correlation"); let dd = m.d * m.d; let a = z(&m.rest[..2 * dd]); let q = z(&m.rest[2 * dd..4 * dd]); let r = z(&m.rest[4 * dd..6 * dd]); let t = m.rest[6 * dd]; let (nn, wl) = (1, 4 * dd * dd + 2 * dd);
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]);
+                        let op = if nul { null_mut() } else { o.as_mut_ptr() };
+                        // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
+                        let c = unsafe { $p2(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), a.as_ptr(), a.len(), q.as_ptr(), q.len(), r.as_ptr(), r.len(), t, w.as_mut_ptr(), w.len(), op, det) };
+                        (c, [zb(&o)].concat())
+                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); o[0] = propagate::two_time_correlation(&m.model(bad)?, &zc(&m.rest[..2 * dd]), &zc(&m.rest[2 * dd..4 * dd]), &zc(&m.rest[4 * dd..6 * dd]), t, &mut w)?; Ok([cb(&o)].concat()) }, 4867, "out");
+                }
+                // Given fixture input, when both interfaces run, then bits and failure details agree.
+                #[test] fn part4_correlation_series() {
+                    let m = Md::get("correlation_series"); let dd = m.d * m.d; let a = z(&m.rest[..2 * dd]); let q = z(&m.rest[2 * dd..4 * dd]); let r = z(&m.rest[4 * dd..6 * dd]); let t = m.rest[6 * dd]; let (nn, wl) = (8, 4 * dd * dd + 2 * dd);
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]);
+                        let op = if nul { null_mut() } else { o.as_mut_ptr() };
+                        // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
+                        let c = unsafe { $p3(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), a.as_ptr(), a.len(), q.as_ptr(), q.len(), r.as_ptr(), r.len(), t, op, o.len(), w.as_mut_ptr(), w.len(), det) };
+                        (c, [zb(&o)].concat())
+                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); propagate::correlation_series(&m.model(bad)?, &zc(&m.rest[..2 * dd]), &zc(&m.rest[2 * dd..4 * dd]), &zc(&m.rest[4 * dd..6 * dd]), t, &mut o, &mut w)?; Ok([cb(&o)].concat()) }, 4355, "out");
+                }
+                // Given fixture input, when both interfaces run, then bits and failure details agree.
+                #[test] fn part4_qubit_relaxation() {
+                    let (_, a) = fx("qubit_relaxation"); let nn = 4; let wl = 0; let v = z(&a[3..11]);
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]);
+                        let op = if nul { null_mut() } else { o.as_mut_ptr() };
+                        // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
+                        let c = unsafe { $p4(if bad { -1.0 } else { a[0] }, a[1], a[2], v.as_ptr(), v.len(), a[11], op, o.len(), det) };
+                        (c, [zb(&o)].concat())
+                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); qubit::qubit_relaxation(if bad { -1.0 } else { a[0] }, a[1], a[2], &zc(&a[3..11]), a[11], &mut o)?; Ok([cb(&o)].concat()) }, 2051, "out");
+                }
+                // Given fixture input, when both interfaces run, then bits and failure details agree.
+                #[test] fn part4_driven_qubit_steady_state() {
+                    let (_, a) = fx("driven_qubit_steady_state"); let nn = 4; let wl = 0;
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]);
+                        let op = if nul { null_mut() } else { o.as_mut_ptr() };
+                        // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
+                        let c = unsafe { $p5(if bad { F::NAN } else { a[0] }, a[1], a[2], a[3], op, o.len(), det) };
+                        (c, [zb(&o)].concat())
+                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); qubit::driven_qubit_steady_state(if bad { F::NAN } else { a[0] }, a[1], a[2], a[3], &mut o)?; Ok([cb(&o)].concat()) }, 1283, "out");
+                }
+                // Given fixture input, when both interfaces run, then bits and failure details agree.
+                #[test] fn part4_qubit_thermal_relaxation() {
+                    let (_, a) = fx("qubit_thermal_relaxation"); let nn = 4; let wl = 0; let v = z(&a[4..12]);
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]);
+                        let op = if nul { null_mut() } else { o.as_mut_ptr() };
+                        // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
+                        let c = unsafe { $p6(if bad { -1.0 } else { a[0] }, a[1], a[2], a[3], v.as_ptr(), v.len(), a[12], op, o.len(), det) };
+                        (c, [zb(&o)].concat())
+                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); qubit::qubit_thermal_relaxation(if bad { -1.0 } else { a[0] }, a[1], a[2], a[3], &zc(&a[4..12]), a[12], &mut o)?; Ok([cb(&o)].concat()) }, 2307, "out");
+                }
+                // Given fixture input, when both interfaces run, then bits and failure details agree.
+                #[test] fn part4_bloch_vector() {
+                    let (_, a) = fx("bloch_vector"); let nn = 3; let wl = 0; let v = z(&a);
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![7.0; nn], vec![sz(); wl]);
+                        let op = if nul { null_mut() } else { o.as_mut_ptr() };
+                        // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
+                        let c = unsafe { $p7(v.as_ptr(), if bad { 0 } else { v.len() }, op, o.len(), det) };
+                        (c, [rb(&o)].concat())
+                    }, |bad| { let (mut o, mut w) = (vec![0.0; nn], vec![cz(); wl]); qubit::bloch_vector(if bad { &[] } else { &zc(&a) }, &mut o)?; Ok([rb(&o)].concat()) }, 771, "out");
+                }
+                // Given fixture input, when both interfaces run, then bits and failure details agree.
+                #[test] fn part4_bloch_state() {
+                    let (_, a) = fx("bloch_state"); let nn = 4; let wl = 0;
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]);
+                        let op = if nul { null_mut() } else { o.as_mut_ptr() };
+                        // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
+                        let c = unsafe { $p8(if bad { F::NAN } else { a[0] }, a[1], a[2], op, o.len(), det) };
+                        (c, [zb(&o)].concat())
+                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); qubit::bloch_state(if bad { F::NAN } else { a[0] }, a[1], a[2], &mut o)?; Ok([cb(&o)].concat()) }, 1027, "out");
+                }
+                // Given fixture input, when both interfaces run, then bits and failure details agree.
+                #[test] fn part4_evolve_rk4() {
+                    let m = Md::get("evolve_rk4"); let dd = m.d * m.d; let v = z(&m.rest[..2 * dd]); let t = m.rest[2 * dd]; let (nn, wl) = (dd, 5 * dd);
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]);
+                        let op = if nul { null_mut() } else { o.as_mut_ptr() };
+                        // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
+                        let c = unsafe { $p9(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), v.as_ptr(), v.len(), t, m.which, op, o.len(), w.as_mut_ptr(), w.len(), det) };
+                        (c, [zb(&o)].concat())
+                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); rk4::evolve_rk4(&m.model(bad)?, &zc(&m.rest[..2 * dd]), t, m.which, &mut o, &mut w)?; Ok([cb(&o)].concat()) }, 3075, "out");
+                }
+                // Given fixture input, when both interfaces run, then bits and failure details agree.
+                #[test] fn part4_evolve_rk4_driven() {
+                    let m = Md::get("evolve_rk4_driven"); let dd = m.d * m.d; let h1 = z(&m.rest[..2 * dd]); let omega = m.rest[2 * dd]; let v = z(&m.rest[2 * dd + 1..4 * dd + 1]); let t = m.rest[4 * dd + 1]; let (nn, wl) = (dd, 5 * dd);
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]);
+                        let op = if nul { null_mut() } else { o.as_mut_ptr() };
+                        // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
+                        let c = unsafe { $p10(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), h1.as_ptr(), h1.len(), omega, v.as_ptr(), v.len(), t, m.which, op, o.len(), w.as_mut_ptr(), w.len(), det) };
+                        (c, [zb(&o)].concat())
+                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); rk4::evolve_rk4_driven(&m.model(bad)?, &zc(&m.rest[..2 * dd]), omega, &zc(&m.rest[2 * dd + 1..4 * dd + 1]), t, m.which, &mut o, &mut w)?; Ok([cb(&o)].concat()) }, 3843, "out");
+                }
+                // Given fixture input, when both interfaces run, then bits and failure details agree.
+                #[test] fn part4_steady_state() {
+                    let m = Md::get("steady_state"); let dd = m.d * m.d; let (nn, wl) = (dd, dd * dd + dd);
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]);
+                        let op = if nul { null_mut() } else { o.as_mut_ptr() };
+                        // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
+                        let c = unsafe { $p11(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), op, o.len(), w.as_mut_ptr(), w.len(), det) };
+                        (c, [zb(&o)].concat())
+                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); steady::steady_state(&m.model(bad)?, &mut o, &mut w)?; Ok([cb(&o)].concat()) }, 2051, "out");
+                }
+                // Given fixture input, when both interfaces run, then bits and failure details agree.
+                #[test] fn part4_no_jump_evolve() {
+                    let m = Md::get("no_jump_evolve"); let dd = m.d * m.d; let v = z(&m.rest[..2 * m.d]); let t = m.rest[2 * m.d]; let (nn, wl) = (m.d, 5 * dd);
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]); let mut value: F = 7;
+                        let op = if nul { null_mut() } else { o.as_mut_ptr() };
+                        // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
+                        let c = unsafe { $p12(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), v.as_ptr(), v.len(), t, op, o.len(), w.as_mut_ptr(), w.len(), &raw mut value, det) };
+                        (c, [zb(&o), vec![b(value)]].concat())
+                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); let value = trajectory::no_jump_evolve(&m.model(bad)?, &zc(&m.rest[..2 * m.d]), t, &mut o, &mut w)?; Ok([cb(&o), vec![b(value)]].concat()) }, 2819, "out");
+                }
+                // Given fixture input, when both interfaces run, then bits and failure details agree.
+                #[test] fn part4_jump_trajectory() {
+                    let m = Md::get("jump_trajectory"); let dd = m.d * m.d; let v = z(&m.rest[..2 * m.d]); let t = m.rest[2 * m.d]; let u = &m.rest[2 * m.d + 1..]; let (nn, wl) = (m.d, 5 * dd);
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![sz(); nn], vec![sz(); wl]); let mut value: usize = 7;
+                        let op = if nul { null_mut() } else { o.as_mut_ptr() };
+                        // SAFETY: disjoint live buffers have the stated lengths; null out is checked.
+                        let c = unsafe { $p13(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), v.as_ptr(), v.len(), t, u.as_ptr(), u.len(), op, o.len(), w.as_mut_ptr(), w.len(), &raw mut value, det) };
+                        (c, [zb(&o), vec![nb(value)]].concat())
+                    }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); let value = trajectory::jump_trajectory(&m.model(bad)?, &zc(&m.rest[..2 * m.d]), t, u, &mut o, &mut w)?; Ok([cb(&o), vec![nb(value)]].concat()) }, 3331, "out");
                 }
                 #[test] fn generator_rhs() {
                     let m = Md::get("lindblad_rhs"); let (dd, rho) = (m.d * m.d, z(&m.rest));
@@ -866,11 +1021,13 @@ mod tests {
     suite!(c64, f64, "../../tests/fixtures/values.tsv", "../../tests/data/entropy.tsv", "../../tests/data/fidelity.tsv", rm_lindblad_lindblad_rhs, rm_lindblad_liouvillian, rm_lindblad_effective_hamiltonian,
         rm_lindblad_evolve_adaptive, rm_lindblad_normalize_ket, rm_lindblad_jump_probabilities, rm_lindblad_apply_jump, rm_lindblad_expectation,
         rm_lindblad_trace_of, rm_lindblad_hermiticity_defect, rm_lindblad_purity_of, rm_lindblad_hermitian_eigenvalues,
-        rm_lindblad_von_neumann_entropy, rm_lindblad_trace_distance, rm_lindblad_hermitian_eigensystem, rm_lindblad_state_fidelity);
+        rm_lindblad_von_neumann_entropy, rm_lindblad_trace_distance, rm_lindblad_hermitian_eigensystem, rm_lindblad_state_fidelity,
+        rm_lindblad_propagator, rm_lindblad_evolve_exact, rm_lindblad_two_time_correlation, rm_lindblad_correlation_series, rm_lindblad_qubit_relaxation, rm_lindblad_driven_qubit_steady_state, rm_lindblad_qubit_thermal_relaxation, rm_lindblad_bloch_vector, rm_lindblad_bloch_state, rm_lindblad_evolve_rk4, rm_lindblad_evolve_rk4_driven, rm_lindblad_steady_state, rm_lindblad_no_jump_evolve, rm_lindblad_jump_trajectory);
     suite!(c32, f32, "../../tests/fixtures/values_f32.tsv", "../../tests/data/entropy_f32.tsv", "../../tests/data/fidelity_f32.tsv", rm_lindblad_lindblad_rhs_f32, rm_lindblad_liouvillian_f32, rm_lindblad_effective_hamiltonian_f32,
         rm_lindblad_evolve_adaptive_f32, rm_lindblad_normalize_ket_f32, rm_lindblad_jump_probabilities_f32, rm_lindblad_apply_jump_f32, rm_lindblad_expectation_f32,
         rm_lindblad_trace_of_f32, rm_lindblad_hermiticity_defect_f32, rm_lindblad_purity_of_f32, rm_lindblad_hermitian_eigenvalues_f32,
-        rm_lindblad_von_neumann_entropy_f32, rm_lindblad_trace_distance_f32, rm_lindblad_hermitian_eigensystem_f32, rm_lindblad_state_fidelity_f32);
+        rm_lindblad_von_neumann_entropy_f32, rm_lindblad_trace_distance_f32, rm_lindblad_hermitian_eigensystem_f32, rm_lindblad_state_fidelity_f32,
+        rm_lindblad_propagator_f32, rm_lindblad_evolve_exact_f32, rm_lindblad_two_time_correlation_f32, rm_lindblad_correlation_series_f32, rm_lindblad_qubit_relaxation_f32, rm_lindblad_driven_qubit_steady_state_f32, rm_lindblad_qubit_thermal_relaxation_f32, rm_lindblad_bloch_vector_f32, rm_lindblad_bloch_state_f32, rm_lindblad_evolve_rk4_f32, rm_lindblad_evolve_rk4_driven_f32, rm_lindblad_steady_state_f32, rm_lindblad_no_jump_evolve_f32, rm_lindblad_jump_trajectory_f32);
     check_expm!(expm_f64, f64, rm_lindblad_complex_expm);
     check_expm!(expm_f32, f32, rm_lindblad_complex_expm_f32);
     #[test]
