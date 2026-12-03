@@ -132,7 +132,7 @@ macro_rules! null {
 macro_rules! names { ($p:ident) => { &[stringify!($p)] }; }
 macro_rules! export {
     ($doc:literal, $f:ident, $g:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
-        #[doc = concat!($doc, "\n\n# Safety\nNon-null pointers must be aligned, initialized and valid for their stated counts. Buffers and detail must be disjoint. Null detail is allowed. Large matrices require at least 16 MiB of stack.")]
+        #[doc = concat!($doc, "\n\n# Safety\nNon-null pointers must be aligned and valid for their stated counts; inputs must be initialized. Buffers and detail must be disjoint. Null detail is allowed. Large matrices require at least 16 MiB of stack.")]
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f($($p: abi!($kind, f64)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
@@ -142,7 +142,7 @@ macro_rules! export {
             // SAFETY: detail is null or satisfies the documented boundary contract.
             unsafe { finish(result, detail) }
         }
-        #[doc = concat!($doc, "\n\n# Safety\nNon-null pointers must be aligned, initialized and valid for their stated counts. Buffers and detail must be disjoint. Null detail is allowed. Large matrices require at least 16 MiB of stack.")]
+        #[doc = concat!($doc, "\n\n# Safety\nNon-null pointers must be aligned and valid for their stated counts; inputs must be initialized. Buffers and detail must be disjoint. Null detail is allowed. Large matrices require at least 16 MiB of stack.")]
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $g($($p: abi!($kind, f32)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
