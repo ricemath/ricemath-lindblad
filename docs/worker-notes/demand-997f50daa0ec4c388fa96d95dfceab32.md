@@ -8,3 +8,4 @@ The gate passed fixture integrity, specs, documentation, formatting, Rust/C lint
 Workspace tests and doctests passed, including the C replay target. The gate is now compiling and running the no_std host tests; the focused target remained below one second of test execution.
 The no_std host tests, validation report comparison, warning-free documentation build, and microcontroller build passed. The gate has advanced to Go checks and will then verify C symbols, headers, and smoke tests.
 First gate stopped at Go staticcheck because its default cache is on a read-only filesystem, after all Rust checks passed. Rerunning the unchanged gate with XDG_CACHE_HOME and GOCACHE under the permitted /tmp tree resolves the environment restriction without repository changes.
+The gate rerun again passed all Rust, fixture, lint, documentation, and microcontroller checks; Go is rebuilding its cache in /tmp before the remaining checks.
