@@ -1,8 +1,7 @@
 package lindblad
 
 // LindbladRHS writes -i[H,rho]+sum gamma(L rho L†-{L†L,rho}/2).
-// Output units are rho per time (hbar=1). InvalidInputError checks exactly
-// d*d finite rho entries, at least d*d out and 2*d*d work entries, in order.
+// Units: rho/time, hbar=1. InvalidInputError checks finite rho[d*d], out>=d*d, work>=2*d*d.
 func LindbladRHS[T Float](model *Model[T], rho, out, work []Complex[T]) error {
 	dd := model.d * model.d
 	if err := firstError(checkValues("rho", rho, dd), checkRoom("out", len(out), dd), checkRoom("work", len(work), 2*dd)); err != nil {
@@ -13,8 +12,7 @@ func LindbladRHS[T Float](model *Model[T], rho, out, work []Complex[T]) error {
 }
 
 // Liouvillian writes S with vec(L(rho))=S vec(rho), using row-major vec.
-// S has inverse time units. InvalidInputError checks out has at least d^4
-// entries, then work has at least d*d entries. Output tails are preserved.
+// Units: 1/time. InvalidInputError checks out>=d^4, then work>=d*d; tails survive.
 func Liouvillian[T Float](model *Model[T], out, work []Complex[T]) error {
 	d, n := model.d, model.d*model.d
 	if err := firstError(checkRoom("out", len(out), n*n), checkRoom("work", len(work), n)); err != nil {

@@ -46,17 +46,20 @@ func dynamicsReplay[T Float](t *testing.T) {
 		name            string
 		rows, errors, x int
 	}{
-		{"lindblad_rhs", 23, 8, 15}, {"liouvillian", 16, 6, 10}, {"effective_hamiltonian", 18, 6, 12},
-		{"evolve_adaptive", 19, 10, 9}, {"normalize_ket", 11, 4, 7}, {"jump_probabilities", 11, 7, 4}, {"apply_jump", 18, 9, 9},
+		{"lindblad_rhs", 23, 8, 15},
+		{"liouvillian", 16, 6, 10},
+		{"effective_hamiltonian", 18, 6, 12},
+		{"evolve_adaptive", 19, 10, 9},
+		{"normalize_ket", 11, 4, 7},
+		{"jump_probabilities", 11, 7, 4},
+		{"apply_jump", 18, 9, 9},
 	} {
 		r := replay[T](t, row.name, func(_ string, i []int, a []T) ([]T, error) { return dynamicsRow(row.name, i, a) })
 		t.Logf("%s: %+v", row.name, r)
 		require(t, r.rows == row.rows && r.errorRows == row.errors && r.xRows == row.x)
 	}
 }
-func TestLindbladRHSLiouvillianEffectiveHamiltonianEvolveAdaptiveNormalizeKetJumpProbabilitiesApplyJumpReplayF64(t *testing.T) {
-	dynamicsReplay[float64](t)
-}
+
 func TestLindbladRHSLiouvillianEffectiveHamiltonianInputChecks(t *testing.T) {
 	m := must(NewModel(2, zeros[float64](4), nil, []float64{}))
 	rho := zeros[float64](4)

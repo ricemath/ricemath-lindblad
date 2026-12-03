@@ -1,8 +1,7 @@
 package lindblad
 
 // NormalizeKet writes psi/|psi| and returns |psi|, for dimensionless amplitudes.
-// InvalidInputError checks d in [1,16], exactly d finite psi entries, then at
-// least d out entries. NoValueError reports a zero ket. Scaling avoids squared overflow.
+// InvalidInputError: d in [1,16], finite psi[d], out>=d; NoValueError: zero ket.
 func NormalizeKet[T Float](d int, psi, out []Complex[T]) (T, error) {
 	if err := firstError(checkRange("d", d, 1, maxDim), checkValues("psi", psi, d), checkRoom("out", len(out), d)); err != nil {
 		return 0, err
@@ -15,9 +14,8 @@ func NormalizeKet[T Float](d int, psi, out []Complex[T]) (T, error) {
 }
 
 // JumpProbabilities writes p_k=gamma_k |L_k psi|^2 and returns sum p_k.
-// For unit psi the rates have inverse time units. psi is not normalized.
-// InvalidInputError checks exactly d finite psi entries, then at least m out
-// entries. An empty model returns zero and leaves out untouched.
+// Units: 1/time for unit psi. InvalidInputError checks finite psi[d], out>=m.
+// psi is not normalized. An empty model returns zero and leaves out untouched.
 func JumpProbabilities[T Float](model *Model[T], psi []Complex[T], out []T) (T, error) {
 	d := model.d
 	if err := firstError(checkValues("psi", psi, d), checkRoom("out", len(out), model.JumpCount())); err != nil {
@@ -39,8 +37,7 @@ func JumpProbabilities[T Float](model *Model[T], psi []Complex[T], out []T) (T, 
 }
 
 // ApplyJump writes the dimensionless unit ket L_which psi/|L_which psi|.
-// InvalidInputError checks which in [0,m), exactly d finite psi entries, then
-// at least d out entries. NoValueError reports zero jump ket, independent of rate.
+// InvalidInputError: which in [0,m), finite psi[d], out>=d; NoValueError: zero jump ket.
 func ApplyJump[T Float](model *Model[T], which int, psi, out []Complex[T]) error {
 	if which < 0 || which >= model.JumpCount() {
 		return invalid("which", "is outside its range")
