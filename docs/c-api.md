@@ -129,7 +129,9 @@ signature order, including output pointers and lengths; the final `detail`
 is common and omitted here. The linked header gives their exact C types.
 Unless stated otherwise, `out` is complex storage; the result column identifies
 real outputs and additional scalar result pointers. `work` is caller scratch.
-The Rust column names the corresponding function in `ricemath_lindblad`.
+Output types shown are for `double`; `_f32` substitutes `float` and
+`RmLindbladComplex_f32`. The Rust column names the corresponding function in
+`ricemath_lindblad`.
 
 | C functions | Arguments (before `detail`) | Outputs | Rust function |
 |---|---|---|---|
@@ -138,12 +140,12 @@ The Rust column names the corresponding function in `ricemath_lindblad`.
 | `rm_lindblad_liouvillian`, `rm_lindblad_liouvillian_f32` | `d, h, h_len, jumps, jumps_len, rates, rates_len, out, out_len, work, work_len` | Write the Liouvillian of the model; out has d^4 entries. `RmLindbladComplex * out` | `liouvillian` |
 | `rm_lindblad_effective_hamiltonian`, `rm_lindblad_effective_hamiltonian_f32` | `d, h, h_len, jumps, jumps_len, rates, rates_len, out, out_len` | Write the effective non-Hermitian Hamiltonian of the model. `RmLindbladComplex * out` | `effective_hamiltonian` |
 | `rm_lindblad_evolve_adaptive`, `rm_lindblad_evolve_adaptive_f32` | `d, h, h_len, jumps, jumps_len, rates, rates_len, rho0, rho0_len, t, tol, out, out_len, work, work_len, steps` | Integrate rho0 to time t with step control; steps gets the accepted step count. `RmLindbladComplex * out`; `size_t * steps` | `evolve_adaptive` |
-| `rm_lindblad_normalize_ket`, `rm_lindblad_normalize_ket_f32` | `d, psi, psi_len, out, out_len, norm` | Write psi / |psi| and its norm. `RmLindbladComplex * out`; `double * norm` | `normalize_ket` |
+| `rm_lindblad_normalize_ket`, `rm_lindblad_normalize_ket_f32` | `d, psi, psi_len, out, out_len, norm` | Write psi / abs(psi) and its norm. `RmLindbladComplex * out`; `double * norm` | `normalize_ket` |
 | `rm_lindblad_jump_probabilities`, `rm_lindblad_jump_probabilities_f32` | `d, h, h_len, jumps, jumps_len, rates, rates_len, psi, psi_len, out, out_len, total` | Write the jump rates (one per operator) and their sum. `double * out`; `double * total` | `jump_probabilities` |
 | `rm_lindblad_apply_jump`, `rm_lindblad_apply_jump_f32` | `d, h, h_len, jumps, jumps_len, rates, rates_len, which, psi, psi_len, out, out_len` | Write the normalized state after jump `which`. `RmLindbladComplex * out` | `apply_jump` |
 | `rm_lindblad_expectation`, `rm_lindblad_expectation_f32` | `d, op, op_len, rho, rho_len, out` | Write Tr(op rho). `RmLindbladComplex * out` | `expectation` |
 | `rm_lindblad_trace_of`, `rm_lindblad_trace_of_f32` | `d, a, a_len, out` | Write the trace of a. `RmLindbladComplex * out` | `trace_of` |
-| `rm_lindblad_hermiticity_defect`, `rm_lindblad_hermiticity_defect_f32` | `d, a, a_len, out` | Write the largest entry of |a - a^H|. `double * out` | `hermiticity_defect` |
+| `rm_lindblad_hermiticity_defect`, `rm_lindblad_hermiticity_defect_f32` | `d, a, a_len, out` | Write the largest entry of abs(a - a^H). `double * out` | `hermiticity_defect` |
 | `rm_lindblad_purity_of`, `rm_lindblad_purity_of_f32` | `d, rho, rho_len, out` | Write the purity Re Tr(rho rho). `double * out` | `purity_of` |
 | `rm_lindblad_hermitian_eigenvalues`, `rm_lindblad_hermitian_eigenvalues_f32` | `d, a, a_len, out, out_len, work, work_len` | Write the d ascending eigenvalues of a Hermitian matrix. `double * out` | `hermitian_eigenvalues` |
 | `rm_lindblad_von_neumann_entropy`, `rm_lindblad_von_neumann_entropy_f32` | `d, rho, rho_len, work, work_len, out` | Write the von Neumann entropy of rho. `double * out` | `von_neumann_entropy` |
