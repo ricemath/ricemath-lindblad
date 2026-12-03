@@ -44,7 +44,7 @@ func PurityOf[T Float](d int, rho []Complex[T]) (T, error) {
 }
 
 func checkObservation[T Float](d int, name string, a []Complex[T], hermitian bool) error {
-	if err := checkRange("d", d, 1, maxDim); err != nil {
+	if err := check("d", "is outside its range", d >= 1 && d <= maxDim); err != nil {
 		return err
 	}
 	if hermitian {
