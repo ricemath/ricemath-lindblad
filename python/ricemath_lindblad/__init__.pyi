@@ -3,6 +3,7 @@ from collections.abc import MutableSequence, Sequence
 from typing import TypeAlias
 
 from . import _errors, _native
+from ._functions import Model as Model
 
 InvalidInputError = _errors.InvalidInputError
 Kind = _errors.Kind
@@ -12,7 +13,6 @@ NullPointerError = _errors.NullPointerError
 PanicError = _errors.PanicError
 UnknownError = _errors.UnknownError
 LibraryNotFoundError = _native.LibraryNotFoundError
-from ._functions import Model as Model
 
 C: TypeAlias = Sequence[complex]
 B: TypeAlias = MutableSequence[complex]
