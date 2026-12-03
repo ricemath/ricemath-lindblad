@@ -36,7 +36,7 @@ fn prefix(a: &mut &[f64], n: usize) -> Vec<f64> {
     head.to_vec()
 }
 #[rustfmt::skip]
-fn counted(out: &mut Vec<f64>, a: &[f64]) { out.push(num(a.len() / 2)); out.extend(a); }
+fn counted(out: &mut Vec<f64>, a: &[f64]) { out.push(num(a.len() / 2)); out.extend(a.iter().take(a.len() / 2 * 2)); }
 
 // Translate fixture closure arguments to the numbered ABI, retaining malformed input slices.
 #[rustfmt::skip]
@@ -50,16 +50,15 @@ fn pack(f: usize, i: &[usize], mut a: &[f64]) -> Vec<f64> {
     }
     match f {
         0 => { o.push(num(d)); let v = prefix(&mut a, 2 * d * d); counted(&mut o, &v); o.push(a.first().copied().unwrap_or(0.0)); }
-        1..=3 | 6 | 33 => o.extend(a),
         4 => { let n = a.len().saturating_sub(2); let v = prefix(&mut a, n); counted(&mut o, &v); o.extend(a); }
-        5 | 9..=13 | 15 | 17..=26 => { o.push(num(d)); o.extend(a); }
+        5 | 9..=11 | 17..=26 => { o.push(num(d)); o.extend(a); }
+        12 | 13 | 15 => { o.push(num(d)); o.extend(prefix(&mut a, 2 * integer(i, 1))); }
         7 => { o.push(num(integer(i, 4))); o.extend(a); }
         8 | 14 | 16 => {
             o.push(num(d)); let n = if f == 8 { d * d } else { integer(i, 1) };
             let v = prefix(&mut a, 2 * n); counted(&mut o, &v);
             if f == 8 { o.extend(a); } else { o.extend(prefix(&mut a, 2 * integer(i, 2))); }
         }
-        27 => o.extend(a),
         28 | 31 => { let v = prefix(&mut a, 2 * d * d); counted(&mut o, &v); o.extend(a); if f == 31 { o.push(num(integer(i, 4))); } }
         29 | 30 => { for _ in 0..3 { let v = prefix(&mut a, 2 * d * d); counted(&mut o, &v); } o.extend(a); if f == 30 { o.push(num(integer(i, 4).max(1))); } }
         32 => {
