@@ -315,7 +315,9 @@ mod mutant_tests {
     #[test]
     fn waiting_stops_on_tolerance_grid() {
         let z = Complex::<f64>::zero();
-        let model = Model::new(1, &[z], &[Complex::one()], &[1.0]).unwrap();
+        let h = [z];
+        let jumps = [Complex::one()];
+        let model = Model::new(1, &h, &jumps, &[1.0]).unwrap();
         let mut work = [z; 4];
         let mut phi = [z];
         generator(&model, &mut work);
