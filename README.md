@@ -128,6 +128,10 @@ Value bounds are per row: error <= `k * epsilon * scale`; report `worst_error` i
 RK4's route O checks the discrete RK4 method, so its bound excludes time-discretization error; adaptive bounds compare against exact evolution at the supplied tolerance.
 These fixture results do not establish a uniform physical accuracy guarantee; [PLAN.md](PLAN.md) and [spec/](spec/) record the methods and bounds.
 
+## C library
+
+The C library in `capi/` exports 85 functions and is not published. See [docs/c-api.md](docs/c-api.md) for build, link and call instructions.
+
 ## Check citations and licence
 
 The specifications record every citation below as `read: none`, with locator `missing`,
