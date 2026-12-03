@@ -4,13 +4,7 @@ package lindblad
 // InvalidInputError checks d in [1,16], exactly d finite psi entries, then at
 // least d out entries. NoValueError reports a zero ket. Scaling avoids squared overflow.
 func NormalizeKet[T Float](d int, psi, out []Complex[T]) (T, error) {
-	if err := checkRange("d", d, 1, maxDim); err != nil {
-		return 0, err
-	}
-	if err := checkValues("psi", psi, d); err != nil {
-		return 0, err
-	}
-	if err := checkRoom("out", len(out), d); err != nil {
+	if err := firstError(checkRange("d", d, 1, maxDim), checkValues("psi", psi, d), checkRoom("out", len(out), d)); err != nil {
 		return 0, err
 	}
 	norm, ok := normalizeInto(d, psi, out)
@@ -26,10 +20,7 @@ func NormalizeKet[T Float](d int, psi, out []Complex[T]) (T, error) {
 // entries. An empty model returns zero and leaves out untouched.
 func JumpProbabilities[T Float](model *Model[T], psi []Complex[T], out []T) (T, error) {
 	d := model.d
-	if err := checkValues("psi", psi, d); err != nil {
-		return 0, err
-	}
-	if err := checkRoom("out", len(out), model.JumpCount()); err != nil {
+	if err := firstError(checkValues("psi", psi, d), checkRoom("out", len(out), model.JumpCount())); err != nil {
 		return 0, err
 	}
 	var v [maxDim]Complex[T]
@@ -55,10 +46,7 @@ func ApplyJump[T Float](model *Model[T], which int, psi, out []Complex[T]) error
 		return invalid("which", "is outside its range")
 	}
 	d := model.d
-	if err := checkValues("psi", psi, d); err != nil {
-		return err
-	}
-	if err := checkRoom("out", len(out), d); err != nil {
+	if err := firstError(checkValues("psi", psi, d), checkRoom("out", len(out), d)); err != nil {
 		return err
 	}
 	var v [maxDim]Complex[T]
