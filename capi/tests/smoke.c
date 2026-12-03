@@ -57,7 +57,7 @@ static void layouts(void)
 #define PRECISION(S, T, Z) \
 static void operators##S(void) \
 { \
-    Z out[5] = {{0}}; \
+    Z out[5] = {{0, 0}}; \
     const Z zero = {0, 0}; \
     RmLindbladErrorDetail detail; \
     CHECK(sizeof(Z) == 2 * sizeof(T)); \
@@ -85,7 +85,7 @@ static void operators##S(void) \
 static void observe##S(void) \
 { \
     const Z rho[4] = {{1, 0}, {0, 0}, {0, 0}, {0, 0}}; \
-    Z out = {0, 0}, vectors[4] = {{0}}, work[16] = {{0}}; \
+    Z out = {0, 0}, vectors[4] = {{0, 0}}, work[16] = {{0, 0}}; \
     T value = 7, eigen[2] = {7, 7}; \
     RmLindbladErrorDetail detail; \
     OK(S, expectation, 2, rho, 4, rho, 4, &out, &detail); CHECK(out.re == 1 && out.im == 0); \
@@ -103,10 +103,10 @@ static void observe##S(void) \
 } \
 static void dynamics##S(void) \
 { \
-    const Z h[4] = {{0}}, jump[4] = {{0}, {1, 0}, {0}, {0}}; \
-    const Z rho[4] = {{1, 0}, {0}, {0}, {0}}, psi[2] = {{0}, {1, 0}}; \
+    const Z h[4] = {{0, 0}}, jump[4] = {{0, 0}, {1, 0}, {0, 0}, {0, 0}}; \
+    const Z rho[4] = {{1, 0}, {0, 0}, {0, 0}, {0, 0}}, psi[2] = {{0, 0}, {1, 0}}; \
     const T rates[1] = {1}, uniforms[2] = {0.5, 0.5}; \
-    Z out[16] = {{0}}, work[80] = {{0}}; \
+    Z out[16] = {{0, 0}}, work[80] = {{0, 0}}; \
     T value = 7, probabilities[1] = {7}; \
     size_t count = 7; \
     RmLindbladErrorDetail detail; \
@@ -118,7 +118,7 @@ static void dynamics##S(void) \
     CHECK(out[3].re == 1 && out[5].re == -0.5 && out[15].re == -1); \
     OK(S, effective_hamiltonian, 2, h, 4, jump, 4, rates, 1, out, 4, &detail); \
     CHECK(out[3].re == 0 && out[3].im == -0.5); \
-    OK(S, evolve_adaptive, 2, h, 4, jump, 4, rates, 1, rho, 4, 0, 0.001, out, 4, work, 80, &count, &detail); \
+    OK(S, evolve_adaptive, 2, h, 4, jump, 4, rates, 1, rho, 4, 0, (T)0.001, out, 4, work, 80, &count, &detail); \
     CHECK(out[0].re == 1 && count == 0); \
     OK(S, normalize_ket, 2, psi, 2, out, 2, &value, &detail); CHECK(value == 1 && out[1].re == 1); \
     OK(S, jump_probabilities, 2, h, 4, jump, 4, rates, 1, psi, 2, probabilities, 1, &value, &detail); \
@@ -142,7 +142,7 @@ static void dynamics##S(void) \
 } \
 static void errors##S(void) \
 { \
-    const Z h[4] = {{0}}, jump[4] = {{0}, {1, 0}, {0}, {0}}, rho[4] = {{1, 0}, {0}, {0}, {0}}; \
+    const Z h[4] = {{0, 0}}, jump[4] = {{0, 0}, {1, 0}, {0, 0}, {0, 0}}, rho[4] = {{1, 0}, {0, 0}, {0, 0}, {0, 0}}; \
     const T rates[1] = {1}, uniforms[1] = {0.5}; \
     Z out[16] = {{7, 9}}, work[80] = {{7, 9}}; \
     T value = 7; size_t count = 7; \
@@ -150,7 +150,7 @@ static void errors##S(void) \
     memset(&detail, 0x7f, sizeof detail); \
     error(CALL(complex_expm, S, 0, h, 4, 0, out, 4, work, 80, &detail), &detail, 257, "n", "is outside its range", "expm" #S); \
     BAD(S, lindblad_rhs, 0, h, 4, jump, 4, rates, 1, rho, 4, out, 4, work, 80, &detail); \
-    BAD(S, evolve_adaptive, 0, h, 4, jump, 4, rates, 1, rho, 4, 0, 0.001, out, 4, work, 80, &count, &detail); \
+    BAD(S, evolve_adaptive, 0, h, 4, jump, 4, rates, 1, rho, 4, 0, (T)0.001, out, 4, work, 80, &count, &detail); \
     BAD(S, normalize_ket, 0, rho, 2, out, 2, &value, &detail); \
     BAD(S, propagator, 0, h, 4, jump, 4, rates, 1, 0, out, 16, work, 80, &detail); \
     BAD(S, evolve_rk4, 0, h, 4, jump, 4, rates, 1, rho, 4, 0, 1, out, 4, work, 80, &detail); \
@@ -164,8 +164,8 @@ static void errors##S(void) \
 } \
 static void qubit##S(void) \
 { \
-    const Z rho[4] = {{1, 0}, {0}, {0}, {0}}; \
-    Z out[4] = {{0}}; T vector[3] = {7, 7, 7}; \
+    const Z rho[4] = {{1, 0}, {0, 0}, {0, 0}, {0, 0}}; \
+    Z out[4] = {{0, 0}}; T vector[3] = {7, 7, 7}; \
     RmLindbladErrorDetail detail; \
     OK(S, qubit_relaxation, 1, 0, 0, rho, 4, 0, out, 4, &detail); CHECK(out[0].re == 1); \
     OK(S, driven_qubit_steady_state, 0, 0, 1, 0, out, 4, &detail); CHECK(out[0].re == 1 && out[3].re == 0); \
