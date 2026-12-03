@@ -183,3 +183,28 @@ fn adaptive_controller_efficiency() {
     assert!(steps <= 40, "accepted steps: {steps}");
     assert!((out[3].re - libm::exp(-4.0)).abs() < 1e-8);
 }
+
+// Given a trace pivot of one, when the rate makes its scaled threshold exactly
+// one, then the solver rejects it; a rate half as large remains resolvable.
+#[test]
+fn steady_scaled_pivot_threshold() {
+    let z = Complex::<f64>::zero();
+    let h = [z; 4];
+    let lower = [z, Complex::one(), z, z];
+    let mut out = [z; 4];
+    let mut work = [z; 20];
+    for (power, rejected) in [(49, false), (50, true)] {
+        let rates = [libm::scalbn(1.0, power)];
+        let model = Model::new(2, &h, &lower, &rates).unwrap();
+        let result = steady_state(&model, &mut out, &mut work);
+        assert_eq!(result.is_err(), rejected);
+        if rejected {
+            assert_eq!(
+                result,
+                Err(Error::NoValue {
+                    reason: "the steady state is not unique"
+                })
+            );
+        }
+    }
+}
