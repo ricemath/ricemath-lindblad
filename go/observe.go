@@ -59,25 +59,6 @@ func HermitianEigenvalues[T Float](d int, a []Complex[T], out []T, work []Comple
 	return observationSpectrum(d, a, out, nil, work, "out")
 }
 
-func copyHermitian[T Float](d int, a, out []Complex[T]) {
-	for i := 0; i < d*d; i++ {
-		out[i] = hermAt(a, d, i/d, i%d)
-	}
-}
-
-func sortSpectrum[T Float](d int, values []T, vectors []Complex[T]) {
-	for i := 1; i < d; i++ {
-		for j := i; j > 0 && values[j] < values[j-1]; j-- {
-			values[j], values[j-1] = values[j-1], values[j]
-			if vectors != nil {
-				for k := 0; k < d; k++ {
-					vectors[k*d+j], vectors[k*d+j-1] = vectors[k*d+j-1], vectors[k*d+j]
-				}
-			}
-		}
-	}
-}
-
 func observeJacobi[T Float](d int, a, vectors []Complex[T]) error {
 	for i := range min(d*d, len(vectors)) {
 		vectors[i] = ComplexReal(choose(i/d == i%d, T(1), T(0)))
@@ -209,14 +190,25 @@ func observationSpectrum[T Float](d int, a []Complex[T], values []T, vectors, wo
 			return err
 		}
 	}
-	copyHermitian(d, a, work)
+	for i := range d * d {
+		work[i] = hermAt(a, d, i/d, i%d)
+	}
 	if err := observeJacobi(d, work, vectors); err != nil {
 		return err
 	}
 	for i := 0; i < d; i++ {
 		values[i] = work[i*d+i].Re
 	}
-	sortSpectrum(d, values, vectors)
+	for i := 1; i < d; i++ {
+		for j := i; j > 0 && values[j] < values[j-1]; j-- {
+			values[j], values[j-1] = values[j-1], values[j]
+			if vectors != nil {
+				for k := 0; k < d; k++ {
+					vectors[k*d+j], vectors[k*d+j-1] = vectors[k*d+j-1], vectors[k*d+j]
+				}
+			}
+		}
+	}
 	return nil
 }
 
@@ -239,7 +231,9 @@ func StateFidelity[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 		}
 		r[index] = sum
 	}
-	copyHermitian(d, sigma, a)
+	for i := range d * d {
+		a[i] = hermAt(sigma, d, i/d, i%d)
+	}
 	product(d, r, a, temp)
 	product(d, temp, r, a)
 	for i := 0; i < d; i++ {
