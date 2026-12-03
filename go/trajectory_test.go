@@ -2,6 +2,7 @@ package lindblad
 
 import (
 	"math"
+	"io/fs"
 	"os"
 	"regexp"
 	"slices"
@@ -136,11 +137,12 @@ func TestJumpTrajectoryFixturePrecisionAgrees(t *testing.T) {
 
 // publicRustFunctions returns the top-level pub fn names of one source file before #[cfg(test)].
 func publicRustFunctions(t *testing.T, file string) []string {
-	src, err := os.ReadFile("../src/" + file + ".rs")
+	src, err := fs.ReadFile(os.DirFS("../src"), file+".rs")
 	require(t, err == nil)
 	text, _, _ := strings.Cut(string(src), "#[cfg(test)]")
-	var names []string
-	for _, m := range regexp.MustCompile(`(?m)^pub fn (\w+)`).FindAllStringSubmatch(text, -1) {
+	found := regexp.MustCompile(`(?m)^pub fn (\w+)`).FindAllStringSubmatch(text, -1)
+	names := make([]string, 0, len(found))
+	for _, m := range found {
 		names = append(names, m[1])
 	}
 	return names
@@ -164,11 +166,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"evolve_rk4": EvolveRk4[float64], "evolve_rk4_driven": EvolveRk4Driven[float64], "steady_state": SteadyState[float64],
 		"no_jump_evolve": NoJumpEvolve[float64], "jump_trajectory": JumpTrajectory[float64],
 	}
-	var names []string
+	names := make([]string, 0, 41)
 	for _, f := range []string{"adaptive", "expm", "generator", "jumps", "observe", "operators", "propagate", "qubit", "rk4", "steady", "trajectory"} {
 		names = append(names, publicRustFunctions(t, f)...)
 	}
-	var keys []string
+	keys := make([]string, 0, len(ports))
 	for k := range ports {
 		keys = append(keys, k)
 	}
