@@ -9,46 +9,40 @@ import (
 
 func observeRow[T Float](name string, i []int, a []T) ([]T, error) {
 	d := i[0]
-	if name == "expectation" {
+	var z Complex[T]
+	var v T
+	var err error
+	switch name {
+	case "expectation":
 		op, rho := split(a, 2*d*d)
-		z, err := Expectation(d, cm(op), cm(rho))
-		return flat([]Complex[T]{z}), err
-	}
-	switch name {
+		z, err = Expectation(d, cm(op), cm(rho))
 	case "trace_of":
-		z, err := TraceOf(d, cm(a))
-		return flat([]Complex[T]{z}), err
+		z, err = TraceOf(d, cm(a))
 	case "hermiticity_defect":
-		z, err := HermiticityDefect(d, cm(a))
-		return []T{z}, err
+		v, err = HermiticityDefect(d, cm(a))
 	case "purity_of":
-		z, err := PurityOf(d, cm(a))
-		return []T{z}, err
-	}
-	rho, rest := split(a, 2*i[1])
-	sigma, _ := split(rest, 2*i[2])
-	wn := i[4]
-	if len(i) == 6 {
-		wn = i[5]
-	}
-	w, out := zeros[T](wn), make([]T, i[3])
-	switch name {
-	case "hermitian_eigenvalues":
-		err := HermitianEigenvalues(d, cm(rho), out, w)
-		return out[:min(d, len(out))], err
-	case "hermitian_eigensystem":
-		err := HermitianEigensystem(d, cm(rho), out, zeros[T](i[4]), w)
-		return out[:min(d, len(out))], err
-	case "von_neumann_entropy":
-		z, err := VonNeumannEntropy(d, cm(rho), w)
-		return []T{z}, err
-	case "trace_distance":
-		z, err := TraceDistance(d, cm(rho), cm(sigma), w)
-		return []T{z}, err
+		v, err = PurityOf(d, cm(a))
 	default:
-		z, err := StateFidelity(d, cm(rho), cm(sigma), w)
-		return []T{z}, err
+		rho, rest := split(a, 2*i[1])
+		sigma, _ := split(rest, 2*i[2])
+		w, out := zeros[T](i[len(i)-1]), make([]T, i[3])
+		switch name {
+		case "hermitian_eigenvalues":
+			err = HermitianEigenvalues(d, cm(rho), out, w)
+		case "hermitian_eigensystem":
+			err = HermitianEigensystem(d, cm(rho), out, zeros[T](i[4]), w)
+		case "von_neumann_entropy":
+			v, err = VonNeumannEntropy(d, cm(rho), w)
+		case "trace_distance":
+			v, err = TraceDistance(d, cm(rho), cm(sigma), w)
+		case "state_fidelity":
+			v, err = StateFidelity(d, cm(rho), cm(sigma), w)
+		}
+		if name == "hermitian_eigenvalues" || name == "hermitian_eigensystem" {
+			return out[:min(d, len(out))], err
+		}
 	}
+	return choose(name == "expectation" || name == "trace_of", []T{z.Re, z.Im}, []T{v}), err
 }
 
 func observeReplay[T Float](t *testing.T) {
@@ -106,26 +100,20 @@ func TestExpectationTraceOfHermiticityDefectPurityOfHermitianEigenvaluesHermitia
 func TestExpectationChecksInArgumentOrder(t *testing.T) {
 	good := []Complex[float64]{ComplexOne[float64]()}
 	for _, d := range []int{-1, 0, maxDim + 1, math.MaxInt} {
-		_, e := Expectation[float64](d, nil, nil)
-		checkModelError(t, e, "d")
-		_, e = TraceOf[float64](d, nil)
-		checkModelError(t, e, "d")
-		_, e = HermiticityDefect[float64](d, nil)
-		checkModelError(t, e, "d")
-		_, e = PurityOf[float64](d, nil)
-		checkModelError(t, e, "d")
+		for _, name := range []string{"expectation", "trace_of", "hermiticity_defect", "purity_of"} {
+			_, e := observeRow[float64](name, []int{d}, nil)
+			checkModelError(t, e, "d")
+		}
 	}
 	for _, bad := range [][]Complex[float64]{nil, {good[0], good[0]}, {NewComplex(math.NaN(), 0.)}, {NewComplex(0., math.Inf(1))}} {
 		_, e := Expectation(1, bad, bad)
 		checkModelError(t, e, "op")
 		_, e = Expectation(1, good, bad)
 		checkModelError(t, e, "rho")
-		_, e = TraceOf(1, bad)
-		checkModelError(t, e, "a")
-		_, e = HermiticityDefect(1, bad)
-		checkModelError(t, e, "a")
-		_, e = PurityOf(1, bad)
-		checkModelError(t, e, "rho")
+		for name, input := range map[string]string{"trace_of": "a", "hermiticity_defect": "a", "purity_of": "rho"} {
+			_, e = observeRow(name, []int{1}, flat(bad))
+			checkModelError(t, e, input)
+		}
 	}
 }
 
