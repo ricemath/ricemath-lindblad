@@ -21,7 +21,9 @@ to `target/wasm/`, checks declarations with `wasm/tests/check-types.mjs`, and co
 fixture results with Node through `wasm/tests/replay.mjs`. It prints `SKIPPED:` when Node
 or the `wasm32-unknown-unknown` target is absent.
 
-The native example `wasm/examples/fixture_results.rs` includes all fourteen fixture files.
+The native example `wasm/examples/fixture_results.rs` includes all fourteen fixture files
+and emits 1,109 rows: 381 per precision for values, 28 for correlation, 16 for driven,
+36 for entropy, 26 for fidelity, 40 for spin, and 27/28 for thermal qubit f64/f32.
 Each tab-separated `R` line contains precision, function number, unique file/row/function/case
 id, argument bits, result bits, status and detail field (`-` means empty). Float lists use
 semicolon-separated, sixteen-digit hexadecimal f64 bit patterns, including promoted f32
