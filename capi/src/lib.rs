@@ -7,7 +7,9 @@ use ricemath_lindblad::{Complex, Error, Float, MAX_SUPER, complex_expm};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
-    loop { core::hint::spin_loop(); }
+    loop {
+        core::hint::spin_loop();
+    }
 }
 
 /// Successful call.
@@ -69,28 +71,47 @@ pub struct RmLindbladErrorDetail {
 
 impl Default for RmLindbladErrorDetail {
     fn default() -> Self {
-        Self { code: 0, set: 0, expected: 0, found: 0, index: 0,
-            expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+        Self {
+            code: 0,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        }
     }
 }
 
 /// Stateless description of one failed call.
 #[derive(Debug)]
-pub struct Fault { code: i32, field: &'static str, reason: &'static str }
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
 
 impl Fault {
     /// Materialize the caller-owned detail, with absent numeric fields zeroed.
     #[must_use]
     pub fn detail(&self) -> RmLindbladErrorDetail {
-        RmLindbladErrorDetail { code: self.code, field: text(self.field), reason: text(self.reason),
-            ..RmLindbladErrorDetail::default() }
+        RmLindbladErrorDetail {
+            code: self.code,
+            field: text(self.field),
+            reason: text(self.reason),
+            ..RmLindbladErrorDetail::default()
+        }
     }
 }
 
 fn text<const N: usize>(s: &str) -> [c_char; N] {
     let mut result = [0; N];
     let mut end = s.len().min(N.saturating_sub(1));
-    while !s.is_char_boundary(end) { end -= 1; }
+    while !s.is_char_boundary(end) {
+        end -= 1;
+    }
     for (dst, b) in result.iter_mut().zip(s.bytes().take(end)) {
         *dst = c_char::from_ne_bytes([b]);
     }
@@ -99,38 +120,70 @@ fn text<const N: usize>(s: &str) -> [c_char; N] {
 
 /// Encode an error using the first parameter whose aliases include its core name.
 #[must_use]
-pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 { fault_of(e, params).code }
+pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
+    fault_of(e, params).code
+}
 
 /// Preserve the core field and reason while mapping its argument position.
 #[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
     match *e {
         Error::InvalidInput { name, reason } => Fault {
-            code: positioned(1, params.iter().position(|p| p.contains(&name))), field: name, reason },
-        Error::NoValue { reason } => Fault { code: 2, field: "", reason },
-        _ => Fault { code: 5, field: "", reason: "unknown core error" },
+            code: positioned(1, params.iter().position(|p| p.contains(&name))),
+            field: name,
+            reason,
+        },
+        Error::NoValue { reason } => Fault {
+            code: 2,
+            field: "",
+            reason,
+        },
+        _ => Fault {
+            code: 5,
+            field: "",
+            reason: "unknown core error",
+        },
     }
 }
 
 fn positioned(kind: i32, pos: Option<usize>) -> i32 {
-    pos.and_then(|p| i32::try_from(p).ok()).and_then(|p| p.checked_add(1))
-        .and_then(|p| p.checked_mul(256)).and_then(|p| p.checked_add(kind)).unwrap_or(kind)
+    pos.and_then(|p| i32::try_from(p).ok())
+        .and_then(|p| p.checked_add(1))
+        .and_then(|p| p.checked_mul(256))
+        .and_then(|p| p.checked_add(kind))
+        .unwrap_or(kind)
 }
 
-fn run(checks: &[(bool, &'static str)], call: impl FnOnce() -> Result<(), Fault>) -> Result<(), Fault> {
+fn run(
+    checks: &[(bool, &'static str)],
+    call: impl FnOnce() -> Result<(), Fault>,
+) -> Result<(), Fault> {
     if let Some((p, (_, name))) = checks.iter().enumerate().find(|(_, (bad, _))| *bad) {
-        return Err(Fault { code: positioned(3, Some(p)), field: name, reason: "the pointer is null" });
+        return Err(Fault {
+            code: positioned(3, Some(p)),
+            field: name,
+            reason: "the pointer is null",
+        });
     }
     #[cfg(feature = "std")]
-    { std::panic::catch_unwind(std::panic::AssertUnwindSafe(call)).unwrap_or(Err(Fault {
-        code: 4, field: "", reason: "the library had an internal error" })) }
+    {
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or(Err(Fault {
+            code: 4,
+            field: "",
+            reason: "the library had an internal error",
+        }))
+    }
     #[cfg(not(feature = "std"))]
-    { call() }
+    {
+        call()
+    }
 }
 
 unsafe fn put<T>(out: *mut T, value: T) {
     // SAFETY: the boundary contract provides a live, aligned writable output.
-    unsafe { out.write(value); }
+    unsafe {
+        out.write(value);
+    }
 }
 
 unsafe fn finish(result: Result<(), Fault>, detail: *mut RmLindbladErrorDetail) -> i32 {
@@ -138,7 +191,9 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmLindbladErrorDetail) 
     let code = d.code;
     if !detail.is_null() {
         // SAFETY: non-null detail is a separate aligned writable struct by the contract.
-        unsafe { put(detail, d); }
+        unsafe {
+            put(detail, d);
+        }
     }
     code
 }
@@ -147,10 +202,23 @@ macro_rules! abi {
     (size, $t:ty) => { usize }; (real, $t:ty) => { $t }; (input, $t:ty) => { *const RmLindbladComplex<$t> }; (output, $t:ty) => { *mut RmLindbladComplex<$t> };
 }
 macro_rules! null {
-    ($p:ident, size) => { false }; ($p:ident, real) => { false }; ($p:ident, input) => { $p.is_null() }; ($p:ident, output) => { $p.is_null() };
+    ($p:ident, size) => {
+        false
+    };
+    ($p:ident, real) => {
+        false
+    };
+    ($p:ident, input) => {
+        $p.is_null()
+    };
+    ($p:ident, output) => {
+        $p.is_null()
+    };
 }
 macro_rules! names {
-    ($p:ident) => { &[stringify!($p)] };
+    ($p:ident) => {
+        &[stringify!($p)]
+    };
 }
 macro_rules! export {
     ($doc:literal, $f:ident, $g:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
@@ -164,7 +232,6 @@ macro_rules! export {
         /// Non-null pointers must be aligned and valid for their stated element counts.
         /// All buffers and detail must be disjoint; inputs must be initialized.
         /// Null detail is allowed. Large matrices need up to 4 MiB of stack.
-        #[expect(clippy::too_many_arguments, reason = "C ABI includes explicit buffer lengths and optional detail")]
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f($($p: abi!($kind, $t)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
@@ -179,39 +246,63 @@ macro_rules! export {
 
 /// Return the low-byte error kind.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_lindblad_error_kind(code: i32) -> i32 { code & 255 }
+pub extern "C" fn rm_lindblad_error_kind(code: i32) -> i32 {
+    code & 255
+}
 /// Return a static null-terminated kind name.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_lindblad_error_kind_name(code: i32) -> *const c_char {
     match rm_lindblad_error_kind(code) {
-        0 => c"ok", 1 => c"invalid_input", 2 => c"no_value", 3 => c"null_pointer",
-        4 => c"panic", 5 => c"unknown_error", _ => c"unknown",
-    }.as_ptr()
+        0 => c"ok",
+        1 => c"invalid_input",
+        2 => c"no_value",
+        3 => c"null_pointer",
+        4 => c"panic",
+        5 => c"unknown_error",
+        _ => c"unknown",
+    }
+    .as_ptr()
 }
 static VERSION: [c_char; ricemath_lindblad::VERSION.len() + 1] = text_version();
 const fn text_version() -> [c_char; ricemath_lindblad::VERSION.len() + 1] {
     let mut v = [0; ricemath_lindblad::VERSION.len() + 1];
-    let (mut dst, mut src) = (v.as_mut_slice(), ricemath_lindblad::VERSION.as_bytes());
+    let (mut dst, mut src) = (&mut v[..], ricemath_lindblad::VERSION.as_bytes());
     while let (Some((d, dt)), Some((s, st))) = (dst.split_first_mut(), src.split_first()) {
-        *d = c_char::from_ne_bytes([*s]); dst = dt; src = st;
+        *d = c_char::from_ne_bytes([*s]);
+        dst = dt;
+        src = st;
     }
     v
 }
 /// Return the static null-terminated core version.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_lindblad_version() -> *const c_char { VERSION.as_ptr() }
+pub extern "C" fn rm_lindblad_version() -> *const c_char {
+    VERSION.as_ptr()
+}
 
-struct Expm<T> { n: usize, a: *const RmLindbladComplex<T>, t: T,
-    out: *mut RmLindbladComplex<T>, work: *mut RmLindbladComplex<T> }
+#[derive(Clone, Copy)]
+struct Expm<T> {
+    n: usize,
+    a: *const RmLindbladComplex<T>,
+    t: T,
+    out: *mut RmLindbladComplex<T>,
+    work: *mut RmLindbladComplex<T>,
+}
 
 // Distinct non-inlined capacities avoid a maximum-size stack frame for small inputs.
 #[inline(never)]
 unsafe fn expm_buffer<T: Float, const N: usize, const W: usize>(c: &Expm<T>) -> Result<(), Error> {
-    let (mut a, mut out, mut work) = ([Complex::zero(); N], [Complex::zero(); N], [Complex::zero(); W]);
+    let (mut a, mut out, mut work) = (
+        [Complex::zero(); N],
+        [Complex::zero(); N],
+        [Complex::zero(); W],
+    );
     let nn = c.n * c.n;
     for (i, z) in a.iter_mut().take(nn).enumerate() {
         // SAFETY: validated n and the boundary contract cover nn input entries.
-        let v = unsafe { c.a.add(i).read() };
+        let p = c.a.wrapping_add(i);
+        // SAFETY: p is within the validated input buffer.
+        let v = unsafe { p.read() };
         *z = Complex::new(v.re, v.im);
     }
     let input = a.get(..nn).unwrap_or(&[]);
@@ -220,38 +311,62 @@ unsafe fn expm_buffer<T: Float, const N: usize, const W: usize>(c: &Expm<T>) -> 
         // SAFETY: output has at least nn entries, and the core call succeeded.
         let p = unsafe { c.out.add(i) };
         // SAFETY: each output entry is written exactly once after success.
-        unsafe { put(p, RmLindbladComplex { re: z.re, im: z.im }); }
+        unsafe {
+            put(p, RmLindbladComplex { re: z.re, im: z.im });
+        }
     }
     for (i, z) in work.iter().take(2 * nn).enumerate() {
         // SAFETY: workspace has at least 2 nn entries by validation.
         let p = unsafe { c.work.add(i) };
         // SAFETY: each workspace entry is within the caller's disjoint buffer.
-        unsafe { put(p, RmLindbladComplex { re: z.re, im: z.im }); }
+        unsafe {
+            put(p, RmLindbladComplex { re: z.re, im: z.im });
+        }
     }
     Ok(())
 }
 
-unsafe fn expm<T: Float>(c: Expm<T>, a_len: usize, out_len: usize, work_len: usize) -> Result<(), Error> {
+unsafe fn expm<T: Float>(
+    c: Expm<T>,
+    a_len: usize,
+    out_len: usize,
+    work_len: usize,
+) -> Result<(), Error> {
     let invalid = |name, reason| Error::InvalidInput { name, reason };
-    if !(1..=MAX_SUPER).contains(&c.n) { return Err(invalid("n", "is outside its range")); }
+    if !(1..=MAX_SUPER).contains(&c.n) {
+        return Err(invalid("n", "is outside its range"));
+    }
     let nn = c.n * c.n;
-    if a_len != nn { return Err(invalid("a", "has the wrong length")); }
+    if a_len != nn {
+        return Err(invalid("a", "has the wrong length"));
+    }
     // SAFETY: a is non-null and valid for a_len entries by the boundary contract.
     let a = unsafe { core::slice::from_raw_parts(c.a, a_len) };
-    if a.iter().any(|z| !z.re.is_finite() || !z.im.is_finite()) { return Err(invalid("a", "each entry must be finite")); }
-    if !c.t.is_finite() { return Err(invalid("t", "must be finite")); }
-    if out_len < nn { return Err(invalid("out", "is too short")); }
-    if work_len < 2 * nn { return Err(invalid("work", "is too short")); }
-    // SAFETY: all dimensions and lengths are checked; the caller supplies valid buffers.
-    unsafe {
-        match nn {
-            1 => expm_buffer::<T, 1, 2>(&c), 2..=4 => expm_buffer::<T, 4, 8>(&c),
-            5..=16 => expm_buffer::<T, 16, 32>(&c), 17..=64 => expm_buffer::<T, 64, 128>(&c),
-            65..=256 => expm_buffer::<T, 256, 512>(&c), 257..=1024 => expm_buffer::<T, 1024, 2048>(&c),
-            1025..=4096 => expm_buffer::<T, 4096, 8192>(&c), 4097..=16384 => expm_buffer::<T, 16384, 32768>(&c),
-            _ => expm_buffer::<T, 65536, 131072>(&c),
-        }
+    if a.iter().any(|z| !z.re.is_finite() || !z.im.is_finite()) {
+        return Err(invalid("a", "each entry must be finite"));
     }
+    if !c.t.is_finite() {
+        return Err(invalid("t", "must be finite"));
+    }
+    if out_len < nn {
+        return Err(invalid("out", "is too short"));
+    }
+    if work_len < 2 * nn {
+        return Err(invalid("work", "is too short"));
+    }
+    let f = match nn {
+        1 => expm_buffer::<T, 1, 2>,
+        2..=4 => expm_buffer::<T, 4, 8>,
+        5..=16 => expm_buffer::<T, 16, 32>,
+        17..=64 => expm_buffer::<T, 64, 128>,
+        65..=256 => expm_buffer::<T, 256, 512>,
+        257..=1024 => expm_buffer::<T, 1024, 2048>,
+        1025..=4096 => expm_buffer::<T, 4096, 8192>,
+        4097..=16384 => expm_buffer::<T, 16384, 32768>,
+        _ => expm_buffer::<T, 65536, 131_072>,
+    };
+    // SAFETY: all dimensions and lengths are checked; the caller supplies valid buffers.
+    unsafe { f(&c) }
 }
 
 export!("Compute exp(t A); t has the inverse unit of A.", rm_lindblad_complex_expm, rm_lindblad_complex_expm_f32, (n: size, a: input, a_len: size, t: real, out: output, out_len: size, work: output, work_len: size), {
@@ -269,19 +384,52 @@ mod tests {
         ($test:ident, $t:ty, $call:ident) => {
             #[test]
             fn $test() {
-                let row = include_str!("../../tests/fixtures/values.tsv").lines()
-                    .find(|s| s.starts_with("complex_expm\t-\tgeneric\t1\t")).unwrap();
-                let args: std::vec::Vec<$t> = row.split('\t').nth(4).unwrap()
-                    .split(';').map(|s| s.parse().unwrap()).collect();
-                let a = RmLindbladComplex { re: args[0], im: args[1] };
+                let row = include_str!("../../tests/fixtures/values.tsv")
+                    .lines()
+                    .find(|s| s.starts_with("complex_expm\t-\tgeneric\t1\t"))
+                    .unwrap();
+                let args: std::vec::Vec<$t> = row
+                    .split('\t')
+                    .nth(4)
+                    .unwrap()
+                    .split(';')
+                    .map(|s| s.parse().unwrap())
+                    .collect();
+                let a = RmLindbladComplex {
+                    re: args[0],
+                    im: args[1],
+                };
                 let mut out = RmLindbladComplex { re: 7.0, im: 9.0 };
                 let mut work = [a; 2];
-                let mut detail = Fault { code: 9, field: "old", reason: "old" }.detail();
+                let mut detail = Fault {
+                    code: 9,
+                    field: "old",
+                    reason: "old",
+                }
+                .detail();
                 let mut expected = [Complex::zero(); 1];
-                complex_expm(1, &[Complex::new(a.re, a.im)], args[2], &mut expected,
-                    &mut [Complex::zero(); 2]).unwrap();
+                complex_expm(
+                    1,
+                    &[Complex::new(a.re, a.im)],
+                    args[2],
+                    &mut expected,
+                    &mut [Complex::zero(); 2],
+                )
+                .unwrap();
                 // SAFETY: all pointers refer to separate live buffers of the stated lengths.
-                let code = unsafe { $call(1, &a, 1, args[2], &mut out, 1, work.as_mut_ptr(), 2, &mut detail) };
+                let code = unsafe {
+                    $call(
+                        1,
+                        &a,
+                        1,
+                        args[2],
+                        &mut out,
+                        1,
+                        work.as_mut_ptr(),
+                        2,
+                        &mut detail,
+                    )
+                };
                 assert_eq!(code, 0);
                 assert_eq!(out.re.to_bits(), expected[0].re.to_bits());
                 assert_eq!(out.im.to_bits(), expected[0].im.to_bits());
@@ -289,20 +437,74 @@ mod tests {
                 assert_eq!(detail.field, [0; 32]);
                 let saved = out;
                 // SAFETY: valid disjoint buffers; invalid n is checked before conversion.
-                let code = unsafe { $call(0, &a, 1, args[2], &mut out, 1, work.as_mut_ptr(), 2, &mut detail) };
+                let code = unsafe {
+                    $call(
+                        0,
+                        &a,
+                        1,
+                        args[2],
+                        &mut out,
+                        1,
+                        work.as_mut_ptr(),
+                        2,
+                        &mut detail,
+                    )
+                };
                 assert_eq!(code, 257);
                 assert_eq!(detail.field, text("n"));
                 assert_eq!(detail.reason, text("is outside its range"));
                 assert_eq!(out.re.to_bits(), saved.re.to_bits());
                 // SAFETY: null out is detected before any dereference.
-                let code = unsafe { $call(0, &a, 1, args[2], null_mut(), 1, work.as_mut_ptr(), 2, &mut detail) };
+                let code = unsafe {
+                    $call(
+                        0,
+                        &a,
+                        1,
+                        args[2],
+                        null_mut(),
+                        1,
+                        work.as_mut_ptr(),
+                        2,
+                        &mut detail,
+                    )
+                };
                 assert_eq!(code, 3 + 256 * 5);
                 assert_eq!(detail.field, text("out"));
                 assert_eq!(detail.reason, text("the pointer is null"));
                 // SAFETY: null detail is expressly permitted and null out is checked.
-                assert_eq!(unsafe { $call(0, &a, 1, args[2], null_mut(), 1, work.as_mut_ptr(), 2, null_mut()) }, code);
+                assert_eq!(
+                    unsafe {
+                        $call(
+                            0,
+                            &a,
+                            1,
+                            args[2],
+                            null_mut(),
+                            1,
+                            work.as_mut_ptr(),
+                            2,
+                            null_mut(),
+                        )
+                    },
+                    code
+                );
                 // SAFETY: both null pointers are checked in parameter order.
-                assert_eq!(unsafe { $call(1, null(), 1, args[2], null_mut(), 1, work.as_mut_ptr(), 2, &mut detail) }, 515);
+                assert_eq!(
+                    unsafe {
+                        $call(
+                            1,
+                            null(),
+                            1,
+                            args[2],
+                            null_mut(),
+                            1,
+                            work.as_mut_ptr(),
+                            2,
+                            &mut detail,
+                        )
+                    },
+                    515
+                );
                 assert_eq!(detail.field, text("a"));
             }
         };
@@ -313,11 +515,20 @@ mod tests {
     #[test]
     fn layouts() {
         assert_eq!(size_of::<RmLindbladErrorDetail>(), 208);
-        assert_eq!([offset_of!(RmLindbladErrorDetail, code), offset_of!(RmLindbladErrorDetail, set),
-            offset_of!(RmLindbladErrorDetail, expected), offset_of!(RmLindbladErrorDetail, found),
-            offset_of!(RmLindbladErrorDetail, index), offset_of!(RmLindbladErrorDetail, expected_value),
-            offset_of!(RmLindbladErrorDetail, found_value), offset_of!(RmLindbladErrorDetail, field),
-            offset_of!(RmLindbladErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!(
+            [
+                offset_of!(RmLindbladErrorDetail, code),
+                offset_of!(RmLindbladErrorDetail, set),
+                offset_of!(RmLindbladErrorDetail, expected),
+                offset_of!(RmLindbladErrorDetail, found),
+                offset_of!(RmLindbladErrorDetail, index),
+                offset_of!(RmLindbladErrorDetail, expected_value),
+                offset_of!(RmLindbladErrorDetail, found_value),
+                offset_of!(RmLindbladErrorDetail, field),
+                offset_of!(RmLindbladErrorDetail, reason)
+            ],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]
+        );
         assert_eq!(size_of::<RmLindbladComplex<f64>>(), 16);
         assert_eq!(size_of::<RmLindbladComplex<f32>>(), 8);
         assert_eq!(offset_of!(RmLindbladComplex<f64>, im), 8);

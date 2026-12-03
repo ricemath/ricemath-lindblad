@@ -3,4 +3,3 @@
 # exception adds its line in the same change.
 examples/validation_report.rs 4
 src/float.rs 1
-capi/src/lib.rs 1
