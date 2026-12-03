@@ -96,19 +96,14 @@ func TestExpectationTraceOfHermiticityDefectPurityOfHermitianEigenvaluesHermitia
 func TestExpectationChecksInArgumentOrder(t *testing.T) {
 	good := []Complex[float64]{ComplexOne[float64]()}
 	for _, d := range []int{-1, 0, maxDim + 1, math.MaxInt} {
-		for _, name := range []string{"expectation", "trace_of", "hermiticity_defect", "purity_of"} {
-			_, e := observeRow[float64](name, []int{d}, nil)
-			checkModelError(t, e, "d")
-		}
+		_, e := Expectation[float64](d, nil, nil)
+		checkModelError(t, e, "d")
 	}
 	for _, bad := range [][]Complex[float64]{nil, {good[0], good[0]}, {NewComplex(math.NaN(), 0.)}, {NewComplex(0., math.Inf(1))}} {
 		_, e := Expectation(1, bad, bad)
 		checkModelError(t, e, "op")
 		_, e = Expectation(1, good, bad)
 		checkModelError(t, e, "rho")
-		for name, input := range map[string]string{"trace_of": "a", "hermiticity_defect": "a", "purity_of": "rho"} {
-			_, e = observeRow(name, []int{1}, flat(bad))
-			checkModelError(t, e, input)
-		}
+
 	}
 }

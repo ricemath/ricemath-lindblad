@@ -79,10 +79,8 @@ func sortSpectrum[T Float](d int, values []T, vectors []Complex[T]) {
 }
 
 func observeJacobi[T Float](d int, a, vectors []Complex[T]) error {
-	if vectors != nil {
-		for i := 0; i < d*d; i++ {
-			vectors[i] = ComplexReal(choose(i/d == i%d, T(1), T(0)))
-		}
+	for i := range min(d*d, len(vectors)) {
+		vectors[i] = ComplexReal(choose(i/d == i%d, T(1), T(0)))
 	}
 	scale := choose(is32[T](), T(0x1p-126), T(0x1p-1022))
 	for _, z := range a[:d*d] {
@@ -132,17 +130,13 @@ func observeRotate[T Float](d int, a, vectors []Complex[T], p, q int) {
 	app, aqq := a[p*d+p].Re, a[q*d+q].Re
 	delta := (aqq - app) * T(.5)
 	t := b / (abs(delta) + hypot(delta, b))
-	if delta < 0 {
-		t = -t
-	}
+	t = choose(delta < 0, -t, t)
 	c := 1 / hypot(T(1), t)
 	s := t * c
-	if vectors != nil {
-		for k := 0; k < d; k++ {
-			x, y := vectors[k*d+p], vectors[k*d+q]
-			vectors[k*d+p] = x.Scale(c).Sub(y.Mul(phase.Conj()).Scale(s))
-			vectors[k*d+q] = x.Mul(phase).Scale(s).Add(y.Scale(c))
-		}
+	for k := 0; vectors != nil && k < d; k++ {
+		x, y := vectors[k*d+p], vectors[k*d+q]
+		vectors[k*d+p] = x.Scale(c).Sub(y.Mul(phase.Conj()).Scale(s))
+		vectors[k*d+q] = x.Mul(phase).Scale(s).Add(y.Scale(c))
 	}
 	for k := 0; k < d; k++ {
 		if k == p || k == q {
@@ -267,8 +261,7 @@ func StateFidelity[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 	for i := 0; i < d; i++ {
 		sum += sqrt(fmax(a[i*d+i].Re, 0))
 	}
-	f := sum * sum
-	return finiteObservation(f)
+	return finiteObservation(T(sum * sum))
 }
 
 func checkObservationStates[T Float](d int, rho, sigma, work []Complex[T], blocks int) error {
