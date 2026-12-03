@@ -1,18 +1,17 @@
 //! Fixture rows replayed through the exported C functions, compared with the core bits and errors, and a thread test.
 #![cfg(test)]
-#![rustfmt::skip]
+#[rustfmt::skip]
+mod replay {
 use ricemath_lindblad::operators::{self, create, destroy, number_operator, thermal_state};
 use ricemath_lindblad::propagate::{evolve_exact, two_time_correlation};
 use ricemath_lindblad::{Complex, Error, Float, Model};
 use ricemath_lindblad::{effective_hamiltonian, expectation, lindblad_rhs, liouvillian, purity_of, trace_of};
 use ricemath_lindblad_capi::*;
-
 type Cx<T> = RmLindbladComplex<T>;
 type Det = RmLindbladErrorDetail;
 const VALUES: [&str; 2] = [include_str!("../../tests/fixtures/values.tsv"), include_str!("../../tests/fixtures/values_f32.tsv")];
 const CORRELATION: [&str; 2] = [include_str!("../../tests/data/correlation.tsv"), include_str!("../../tests/data/correlation_f32.tsv")];
 const SPIN: [&str; 2] = [include_str!("../../tests/data/spin.tsv"), include_str!("../../tests/data/spin_f32.tsv")];
-
 /// One fixture row: the integer and the float arguments.
 struct Row<T> {
     ints: Vec<usize>,
@@ -62,7 +61,6 @@ functions! {
     "spin_y" "d out out_len" core_spin_y c_op rm_lindblad_spin_y rm_lindblad_spin_y_f32;
     "thermal_state" "d nbar out out_len" core_thermal c_thermal rm_lindblad_thermal_state rm_lindblad_thermal_state_f32;
 }
-
 fn sent<T: Float>() -> T {
     T::from_f64(-1234.5)
 }
@@ -94,7 +92,6 @@ fn out_of<T: Float>(code: i32, det: &Det, values: &[T]) -> Out {
     let field = det.field.iter().take_while(|c| **c != 0).map(|c| char::from(c.to_ne_bytes()[0])).collect();
     Out { code, field, bits: values.iter().map(|v| v.to_f64().to_bits()).collect() }
 }
-
 /// The model parts of a row: `ints = [d, hn, jn, rn, ..]`, `args` = h, jumps, rates, rest.
 struct Parts<T> {
     d: usize,
@@ -120,7 +117,6 @@ fn evo_args<T: Float>(p: &Parts<T>) -> (Vec<Complex<T>>, T) {
 }
 type CorrArgs<T> = (Vec<Complex<T>>, Vec<Complex<T>>, Vec<Complex<T>>, T);
 fn corr_args<T: Float>(p: &Parts<T>) -> CorrArgs<T> {
-
     let n = 2 * p.d * p.d;
     let (a, rest) = cut(&p.rest, n);
     let (b, rest) = cut(rest, n);
@@ -130,7 +126,6 @@ fn corr_args<T: Float>(p: &Parts<T>) -> CorrArgs<T> {
 fn op_len<T>(row: &Row<T>) -> usize {
     row.ints.get(1).copied().unwrap_or(row.ints[0] * row.ints[0])
 }
-
 fn core_rhs<T: Float>(row: &Row<T>) -> Result<Vec<T>, Error> {
     let p = parts(row);
     let (m, n) = (model(&p)?, p.d * p.d);
@@ -194,7 +189,6 @@ fn core_thermal<T: Float>(row: &Row<T>) -> Result<Vec<T>, Error> {
     thermal_state(row.ints[0], row.args.first().copied().unwrap_or(T::ZERO), &mut out)?;
     Ok(flat(&out))
 }
-
 type RhsFn<T> = unsafe extern "C" fn(usize, *const Cx<T>, usize, *const Cx<T>, usize, *const T, usize, *const Cx<T>, usize, *mut Cx<T>, usize, *mut Cx<T>, usize, *mut Det) -> i32;
 fn c_rhs<T: Float>(f: RhsFn<T>, row: &Row<T>) -> Out {
     let p = parts(row);
@@ -302,7 +296,6 @@ fn rows<T: Float>(text: &str) -> Vec<(String, Row<T>)> {
         })
         .collect()
 }
-
 /// The difference between the core and the C result of one row, if any.
 fn check<T: Float>(e: &Entry<T>, row: &Row<T>) -> Option<String> {
     let c = (e.c)(row);
@@ -332,7 +325,6 @@ fn check<T: Float>(e: &Entry<T>, row: &Row<T>) -> Option<String> {
         Err(err) => fail(format!("core {err:?}, C code {}", c.code)),
     }
 }
-
 /// Replays all rows of the groups; returns the failures and prints the counts.
 fn replay<T: Float>(table: &[Entry<T>], texts: &[&str]) -> Vec<String> {
     let (mut failures, mut used, mut skipped) = (vec![], 0, 0);
@@ -353,7 +345,6 @@ fn replay<T: Float>(table: &[Entry<T>], texts: &[&str]) -> Vec<String> {
 fn finish(failures: &[String]) {
     assert!(failures.is_empty(), "{} failed rows:\n{}", failures.len(), failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
 }
-
 #[test]
 fn replay_f64() {
     finish(&replay(&table64(), &[VALUES[0], CORRELATION[0], SPIN[0]]));
@@ -401,4 +392,5 @@ fn threads_repeat_the_serial_run() {
             assert_eq!(h.join().unwrap(), 0);
         }
     });
+}
 }
