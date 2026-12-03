@@ -9,7 +9,7 @@ record of the C library `capi/` (see `docs/c-api.md`).
 | Part | Content | Status |
 | ---- | ------- | ------ |
 | 1 | Module, call exports, calls of 17 functions (numbers 0 to 16) | done |
-| 2 | Calls of the other 24 functions (numbers 17 to 40) | open |
+| 2 | Calls of the other 24 functions (numbers 17 to 40) | done |
 | 3 | JavaScript wrapper | open |
 | 4 | Gate step: types check and fixture replay | open |
 | 5 | This document in full, and the example | open |
@@ -40,8 +40,7 @@ use of earlier addresses of the result list.
 
 Status: 0 for success; the C code of a core error (low byte the kind, the rest the position of the
 argument in the C function, see `docs/c-api.md`); 100 (`RM_LINDBLAD_WASM_BAD_CALL`) for a wrong
-count, an unknown function number or a list of more than 16777216 values. A function number that a
-later part adds gives 100 until then.
+count, an unknown function number or a list of more than 16777216 values. All function numbers 0 to 40 are implemented.
 
 Record layout: the detail record is `RmLindbladErrorDetail` of the C library (`code` at 0, `set` at
 4, `expected` at 8, `found` at 16, `index` at 24, `expected_value` at 32, `found_value` at 40,
@@ -72,6 +71,31 @@ and `rates` each as a count and the values. The result list is the return value 
 | 14 | `trace_distance` | `d`, count, `rho`, `sigma` | value |
 | 15 | `hermitian_eigensystem` | `d`, `a` | d values, d² complex vectors (columns) |
 | 16 | `state_fidelity` | `d`, count, `rho`, `sigma` | value |
-| 17 to 40 | the other C functions in the order of the export lines of `capi/src/lib.rs` | part 2 | part 2 |
+| 17 | `destroy` | `d` | d² complex |
+| 18 | `create` | `d` | d² complex |
+| 19 | `number_operator` | `d` | d² complex |
+| 20 | `thermal_state` | `d`, `nbar` | d² complex |
+| 21 | `coherent_ket` | `d`, `alpha.re`, `alpha.im` | d complex |
+| 22 | `spin_z` | `d` | d² complex |
+| 23 | `spin_raise` | `d` | d² complex |
+| 24 | `spin_lower` | `d` | d² complex |
+| 25 | `spin_x` | `d` | d² complex |
+| 26 | `spin_y` | `d` | d² complex |
+| 27 | `propagator` | model, `t` | d⁴ complex |
+| 28 | `evolve_exact` | model, count, `rho0`, `t` | d² complex |
+| 29 | `two_time_correlation` | model, count, `a`, count, `b`, count, `rho`, `tau` | `re`, `im` |
+| 30 | `correlation_series` | model, count, `a`, count, `b`, count, `rho`, `dtau`, samples | samples complex |
+| 31 | `evolve_rk4` | model, count, `rho0`, `t`, `steps` | d² complex |
+| 32 | `evolve_rk4_driven` | model, count, `h1`, `omega`, count, `rho0`, `t`, `steps` | d² complex |
+| 33 | `steady_state` | model | d² complex |
+| 34 | `no_jump_evolve` | model, count, `psi`, `t` | survival probability, d complex |
+| 35 | `jump_trajectory` | model, count, `psi0`, `t`, `uniforms` | jump count, d complex |
+| 36 | `qubit_relaxation` | `gamma1`, `gamma_phi`, `omega`, count, `rho0`, `t` | 4 complex |
+| 37 | `driven_qubit_steady_state` | `omega_rabi`, `detuning`, `gamma1`, `gamma_phi` | 4 complex |
+| 38 | `qubit_thermal_relaxation` | `gamma1`, `nbar`, `gamma_phi`, `omega`, count, `rho0`, `t` | 4 complex |
+| 39 | `bloch_vector` | `rho` | 3 real values (x, y, z) |
+| 40 | `bloch_state` | `x`, `y`, `z` | 4 complex |
 
 Work buffers (`work`) and buffer lengths are not arguments; the module sizes them from `d`.
+For `correlation_series`, `samples` is an integer count from 0 to 16777216; the core rejects zero.
+The delays are 0, `dtau`, …, `(samples - 1) dtau`. The final `uniforms` list is real.
