@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/lindblad",
+  "private": true,
+  "type": "module",
+  "main": "./lindblad.js",
+  "types": "./lindblad.d.ts",
+  "exports": { ".": { "types": "./lindblad.d.ts", "import": "./lindblad.js" } },
+  "license": "MIT OR Apache-2.0"
+}
