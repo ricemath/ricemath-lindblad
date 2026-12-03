@@ -476,8 +476,9 @@ extern crate std;
 #[rustfmt::skip]
 fn staged<T: Float, const N: usize, const W: usize>(ol: usize, wl: usize,
     f: impl FnOnce(&mut [Complex<T>], &mut [Complex<T>]) -> Result<(), Error>) -> Result<(), Error> {
-    let (mut o, mut w) = (Buf::<T, N>::blank(ol), Buf::<T, W>::blank(wl));
-    f(o.m(), w.m())
+    let mut o = [Complex::zero(); N];
+    let mut w = [Complex::zero(); W];
+    f(o.get_mut(..ol.min(N)).unwrap_or(&mut []), w.get_mut(..wl.min(W)).unwrap_or(&mut []))
 }
 #[rustfmt::skip]
 macro_rules! stage {
