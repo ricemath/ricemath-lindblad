@@ -66,7 +66,7 @@ fn pack(f: usize, i: &[usize], mut a: &[f64]) -> Vec<f64> {
             o.extend(prefix(&mut a, 1)); let rho = prefix(&mut a, 2 * integer(i, 6)); counted(&mut o, &rho);
             o.extend(a); o.push(num(integer(i, 4)));
         }
-        34 | 35 => { let n = if f == 35 { 2 * d } else { a.len().saturating_sub(1) }; let v = prefix(&mut a, n); counted(&mut o, &v); o.extend(a); }
+        34 | 35 => { let n = if f == 35 { 2 * d } else { a.len().saturating_sub(1) }; let v = prefix(&mut a, n); counted(&mut o, &v); o.extend(prefix(&mut a, 1).first().copied().or(Some(0.0))); if f == 35 { o.extend(a); } }
         36 | 38 => { o.extend(prefix(&mut a, if f == 36 { 3 } else { 4 })); let rho = prefix(&mut a, if f == 36 { 8 } else { 2 * d }); counted(&mut o, &rho); o.extend(a); }
         _ => o.extend(a),
     }
