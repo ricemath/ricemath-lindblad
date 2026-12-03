@@ -18,12 +18,11 @@ Prints one line `check_lints: <path>: <fault>` per fault and exits 1, else print
 `lint standard v1: ok, <N> baseline exceptions`.
 """
 
+import asyncio
 import json
-import os
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 
@@ -231,6 +230,15 @@ def read_baseline(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
     return out
 
 
+async def run_captured(cmd: list[str], cwd: pathlib.Path) -> tuple[int, str, str]:
+    """Run a command in cwd; return its exit code, stdout and stderr as text."""
+    proc = await asyncio.create_subprocess_exec(
+        *cmd, cwd=cwd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+    out, err = await proc.communicate()
+    return (proc.returncode if proc.returncode is not None else -1,
+            out.decode("utf-8", "replace"), err.decode("utf-8", "replace"))
+
+
 def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | None:
     """Return the (file, code) pairs of ruff over tools/ and tests/, or None without ruff."""
     ruff = shutil.which("ruff")
@@ -240,17 +248,16 @@ def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | 
                if p.relative_to(root).parts[0] in {"tools", "tests"}]
     if not targets:
         return set()
-    done = subprocess.run(
-        ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
-         "tools", "tests"],
-        cwd=root, capture_output=True, text=True, check=False, env={**os.environ, "PATH": str(pathlib.Path(ruff).parent) + os.pathsep + os.environ.get("PATH", "")})
-    if done.returncode not in (0, 1):
-        faults.append(f"ruff: exited {done.returncode}: {done.stderr.strip()[:200]}")
+    cmd = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
+           *targets]
+    code, out, err = asyncio.run(run_captured(cmd, root))
+    if code not in (0, 1):
+        faults.append(f"ruff: exited {code}: {err.strip()[:200]}")
         return set()
     try:
-        found = json.loads(done.stdout)
+        found = json.loads(out)
     except ValueError:
-        faults.append(f"ruff: no JSON output: {done.stderr.strip()[:200]}")
+        faults.append(f"ruff: no JSON output: {err.strip()[:200]}")
         return set()
     return {(str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())), f["code"])
             for f in found}
