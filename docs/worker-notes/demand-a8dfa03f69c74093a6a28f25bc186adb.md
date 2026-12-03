@@ -13,3 +13,4 @@ Confirmed full positioned C error status and unknown-name rejection preserving m
 Additional Node checks passed for DataView input, actual memory growth inside args(), recovery after a malformed large call, and the no_value error. Workspace tests passed; no_std tests are running.
 Gate passed workspace/no_std tests, report comparison, rustdoc and the microcontroller build; Go checks are in progress. Documented tests also cover growth during args() and no_value.
 Gate stopped at staticcheck because its default cache directory is read-only; rerunning unchanged gate with XDG_CACHE_HOME pointing to a writable temporary cache.
+Retry again passed Rust checks and reached Go static analysis using the writable cache; wrapper source and documented Node checks are complete.
