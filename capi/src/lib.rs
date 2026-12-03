@@ -152,6 +152,9 @@ macro_rules! null {
 }
 #[rustfmt::skip]
 macro_rules! names { ($p:ident) => { &[stringify!($p)] }; }
+fn invoke(f: impl FnOnce() -> Result<(), Error>) -> Result<(), Error> {
+    f()
+}
 macro_rules! export {
     ($doc:literal, $f:ident, $g:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
         #[doc = concat!($doc, "\n\n# Safety\nNon-null pointers must be aligned and valid for their stated counts; inputs must be initialized. Buffers and detail must be disjoint. Null detail is allowed. Large matrices require at least 16 MiB of stack.")]
@@ -159,7 +162,7 @@ macro_rules! export {
         pub unsafe extern "C" fn $f($($p: abi!($kind, f64)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 let params: &[&[&str]] = &[$(names!($p)),*];
-                (|| -> Result<(), Error> { $body })().map_err(|e| fault_of(&e, params))
+                invoke(|| $body).map_err(|e| fault_of(&e, params))
             });
             // SAFETY: detail is null or satisfies the documented boundary contract.
             unsafe { finish(result, detail) }
@@ -169,7 +172,7 @@ macro_rules! export {
         pub unsafe extern "C" fn $g($($p: abi!($kind, f32)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 let params: &[&[&str]] = &[$(names!($p)),*];
-                (|| -> Result<(), Error> { $body })().map_err(|e| fault_of(&e, params))
+                invoke(|| $body).map_err(|e| fault_of(&e, params))
             });
             // SAFETY: detail is null or satisfies the documented boundary contract.
             unsafe { finish(result, detail) }
@@ -551,14 +554,14 @@ mod tests {
         core: impl Fn(bool) -> Result<Vec<u64>, Error>, pos: i32, name: &str) {
         let mut det = EMPTY;
         det.code = -1;
-        let (c, o, _) = call(false, false, &mut det);
+        let (c, o, _) = call(false, false, &raw mut det);
         assert_eq!((c, det.code, det.field, det.reason), (0, 0, [0; 32], [0; 128]));
         assert_eq!(o, core(false).unwrap());
         let Err(Error::InvalidInput { name: f, reason }) = core(true) else { panic!("no error") };
-        let (c, o, i) = call(true, false, &mut det);
+        let (c, o, i) = call(true, false, &raw mut det);
         assert_eq!((c, det.code, det.field, det.reason), (257, 257, text(f), text(reason)));
         assert_eq!(o, i);
-        let (c, ..) = call(false, true, &mut det);
+        let (c, ..) = call(false, true, &raw mut det);
         assert_eq!((c, det.code, det.field, det.reason), (pos, pos, text(name), text("the pointer is null")));
         assert_eq!(call(false, true, null_mut()).0, pos);
     }
