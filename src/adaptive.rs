@@ -235,3 +235,25 @@ fn trial_step<T: Float>(
     }
     norm
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::*;
+
+    // Given scalar exponential decay, when a trial is halved, then its error has order five.
+    #[test]
+    fn trial_error_and_solution_orders() {
+        let z = Complex::<f64>::zero();
+        let h = [z; 4];
+        let lower = [z, Complex::one(), z, z];
+        let model = Model::new(2, &h, &lower, &[1.0]).unwrap();
+        let y = [z, z, z, Complex::one()];
+        let mut work = [z; 48];
+        let e1 = trial_step(&model, &y, 1.0, &mut work);
+        // For y'=-y, the fifth-order stability polynomial at -1 is 221/600.
+        assert!((get(&work, 35).re - 221.0 / 600.0).abs() < 1e-14);
+        let e2 = trial_step(&model, &y, 0.5, &mut work);
+        assert!(e1 > 0.0001 && e1 < 0.002);
+        assert!(e1 / e2 > 32.0 && e1 / e2 < 45.0);
+    }
+}
