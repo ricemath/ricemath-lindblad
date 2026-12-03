@@ -3,6 +3,8 @@ package lindblad_test
 import (
 	"errors"
 	"fmt"
+
+	lindblad "github.com/ricemath/ricemath-lindblad-rust/go"
 )
 
 // ExampleComplexExpm uses the first successful complex_expm row of values.tsv.

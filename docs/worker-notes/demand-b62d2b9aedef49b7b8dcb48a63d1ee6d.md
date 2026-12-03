@@ -8,3 +8,4 @@ Document tests fail on the missing document, establishing the required red test.
 Generated example arguments and expected output from the first specified fixture rows; no fixture changed.
 Wrote the API mapping, use instructions, numerical caveats, and fixture-derived snippets.
 Focused race tests and lint checks are running; RHS uses its real exported Go name for vet compatibility.
+Corrected the explicit lindblad import alias and named every replayed fixture table; focused race compilation continues.
