@@ -2,8 +2,6 @@
 
 ## Status
 
-The Go port covers every public Rust function. It is not published.
-
 | Part | Content | Status |
 |---|---|---|
 | 1 | Module, float type set, errors, fixture reader | done |
@@ -27,11 +25,7 @@ require github.com/ricemath/ricemath-lindblad-rust/go v0.0.0
 replace github.com/ricemath/ricemath-lindblad-rust/go => ../ricemath-lindblad-rust/go
 ```
 
-Import it with:
-
-```go
-import lindblad "github.com/ricemath/ricemath-lindblad-rust/go"
-```
+Import `github.com/ricemath/ricemath-lindblad-rust/go` as `lindblad`.
 
 Allocate the output and workspace slices before calling a function. Check its error before using its result. `NewModel` borrows its input slices; keep those slices unchanged while using the model. See the comments in `go/*.go` for each function's checks and required workspace length.
 
@@ -39,12 +33,11 @@ Allocate the output and workspace slices before calling a function. Check its er
 
 `Float` is the type set `~float32 | ~float64`. Generic functions and `Complex[T]` and `Model[T]` support both `float32` and `float64`, including user-defined types with those underlying types. Use one type consistently for the model, matrices, rates, times, and tolerances.
 
-Matrices are row-major `[]Complex[T]`, with exactly `d*d` input entries; kets have `d` entries. Jump operators are consecutive `d*d` blocks. The dimension is between 1 and 16. `ComplexExpm` accepts sizes up to 256. The qubit basis is ground then excited; oscillator index n denotes Fock state
-|n>. Spin operators use ascending magnetic order.
+Matrices are row-major `[]Complex[T]`, with exactly `d*d` input entries; kets have `d` entries. Jump operators are consecutive `d*d` blocks. The dimension is between 1 and 16. `ComplexExpm` accepts sizes up to 256. The qubit basis is ground then excited; oscillator index n denotes Fock state |n>. Spin operators use ascending magnetic order.
 
 Units use `hbar = 1`. States, kets, jump operators, occupations, spin operators, and Bloch coordinates are dimensionless. Hamiltonians, angular frequencies, and rates share an inverse-time unit; times use its inverse. The package converts no units. Expectations have the operator's units, eigenvalues have the matrix's units, and correlations have the product of the operator units. Entropy is in nats. `JumpProbabilities` returns rates, not time-step probabilities.
 
-| Rust function | Go function |
+| Rust API | Go API |
 |---|---|
 | `evolve_adaptive` | `EvolveAdaptive` |
 | `complex_expm` | `ComplexExpm` |
@@ -87,18 +80,12 @@ Units use `hbar = 1`. States, kets, jump operators, occupations, spin operators,
 | `steady_state` | `SteadyState` |
 | `no_jump_evolve` | `NoJumpEvolve` |
 | `jump_trajectory` | `JumpTrajectory` |
-
-| Rust type or variant | Go name |
-|---|---|
 | `Float` | `Float` type set |
 | `Complex<T>` | `Complex[T]`, fields `Re`, `Im` |
 | `Model<'a, T>` | `Model[T]` |
 | `Error` | `error`, with the concrete pointer types below |
 | `Error::InvalidInput { name, reason }` | `*InvalidInputError`, fields `Name`, `Reason`; sentinel `ErrInvalidInput` |
 | `Error::NoValue { reason }` | `*NoValueError`, field `Reason`; sentinel `ErrNoValue` |
-
-| Rust constructor or method | Go name |
-|---|---|
 | `Complex::new`, `real`, `zero`, `one` | `NewComplex`, `ComplexReal`, `ComplexZero`, `ComplexOne` |
 | `Complex::conj`, `norm_sqr`, `abs` | `Complex.Conj`, `Complex.NormSqr`, `Complex.Abs` |
 | `Complex::scale`, `div_real`, `mul_neg_i` | `Complex.Scale`, `Complex.DivReal`, `Complex.MulNegI` |
@@ -162,8 +149,6 @@ The race detector needs a C compiler. Without one, the gate runs tests and bench
 
 These snippets are function bodies. Import `fmt` and `lindblad` as above; add `errors` for the error example. The complete runnable versions are in [`go/example_test.go`](../go/example_test.go).
 
-Compute a one-by-one complex matrix exponential:
-
 ```go
 a := []lindblad.Complex[float64]{{Re: 0.7113844752311707, Im: -0.48732098937034607}}
 out := make([]lindblad.Complex[float64], 1)
@@ -174,8 +159,6 @@ if err := lindblad.ComplexExpm(1, a, 1.0, out, work); err != nil {
 fmt.Printf("exp(t A): %.10g %.10g\n", out[0].Re, out[0].Im)
 ```
 
-Inspect an invalid dimension:
-
 ```go
 _, err := lindblad.NewModel[float64](0, nil, nil, nil)
 fmt.Printf("invalid input: %t\n", errors.Is(err, lindblad.ErrInvalidInput))
@@ -185,8 +168,6 @@ if errors.As(err, &detail) {
 }
 fmt.Printf("error: %v\n", err)
 ```
-
-The output of the two snippets, in order:
 
 <!-- expected output of go/example_test.go -->
 
