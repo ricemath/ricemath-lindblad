@@ -14,10 +14,12 @@ func propagateRow[T Float](name string, i []int, a []T) ([]T, error) {
 	n := i[0] * i[0]
 	if name == "propagator" {
 		out := zeros[T](n * n)
-		return flat(out), Propagator(&m, p.rest[0], out, zeros[T](3*n*n))
+		err = Propagator(&m, p.rest[0], out, zeros[T](3*n*n))
+		return flat(out), err
 	}
 	out := zeros[T](n)
-	return flat(out), EvolveExact(&m, cm(p.rest[:2*n]), p.rest[2*n], out, zeros[T](4*n*n))
+	err = EvolveExact(&m, cm(p.rest[:2*n]), p.rest[2*n], out, zeros[T](4*n*n))
+	return flat(out), err
 }
 
 func propagateReplay[T Float](t *testing.T) {
@@ -62,7 +64,9 @@ func evolve[T Float](m *Model[T], rho []Complex[T], tm T) []Complex[T] {
 	return out
 }
 
-func nearC[T Float](a, b Complex[T], k float64) bool { return near(a.Re, b.Re, k) && near(a.Im, b.Im, k) }
+func nearC[T Float](a, b Complex[T], k float64) bool {
+	return near(a.Re, b.Re, k) && near(a.Im, b.Im, k)
+}
 
 func routeP[T Float](t *testing.T) {
 	m := drivenModel(drivenH[T]())
