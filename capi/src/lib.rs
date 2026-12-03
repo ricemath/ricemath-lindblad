@@ -471,6 +471,111 @@ export!("Write J_y in ascending magnetic order.", rm_lindblad_spin_y, rm_lindbla
 });
 #[cfg(all(test, not(feature = "std")))]
 extern crate std;
+// Keep large propagation buffers out of the stack frames used for small models.
+#[inline(never)]
+#[rustfmt::skip]
+fn staged<T: Float, const N: usize, const W: usize>(ol: usize, wl: usize,
+    f: impl FnOnce(&mut [Complex<T>], &mut [Complex<T>]) -> Result<(), Error>) -> Result<(), Error> {
+    let (mut o, mut w) = (Buf::<T, N>::blank(ol), Buf::<T, W>::blank(wl));
+    f(o.m(), w.m())
+}
+#[rustfmt::skip]
+macro_rules! stage {
+    ($d:expr, $ol:expr, $wl:expr, $f:expr) => {
+        if $d <= 4 && $ol <= 256 { staged::<_, 256, 1056>($ol, $wl, $f) }
+        else { staged::<_, 65536, 262656>($ol, $wl, $f) }
+    };
+}
+export!("Call core propagator; scratch is caller-owned and outputs are written on success.", rm_lindblad_propagator, rm_lindblad_propagator_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, t: real, out: output, out_len: size, work: output, work_len: size), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        
+        stage!(m.dim(), out_len, work_len, |o, w| { propagate::propagator(m, t, o, w)?; st!(out, o, m.dim().pow(4)); Ok(()) })
+    })
+});
+export!("Call core evolve_exact; scratch is caller-owned and outputs are written on success.", rm_lindblad_evolve_exact, rm_lindblad_evolve_exact_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, rho0: input, rho0_len: size, t: real, out: output, out_len: size, work: output, work_len: size), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let r = ld!(rho0, rho0_len, 256);
+        stage!(m.dim(), out_len, work_len, |o, w| { propagate::evolve_exact(m, r.s(), t, o, w)?; st!(out, o, m.dim().pow(2)); Ok(()) })
+    })
+});
+export!("Call core two_time_correlation; scratch is caller-owned and outputs are written on success.", rm_lindblad_two_time_correlation, rm_lindblad_two_time_correlation_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, a: input, a_len: size, b: input, b_len: size, rho: input, rho_len: size, tau: real, work: output, work_len: size, out: output), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let (a, b, r) = (ld!(a, a_len, 256), ld!(b, b_len, 256), ld!(rho, rho_len, 256));
+        stage!(m.dim(), 1, work_len, |_, w| { let value = propagate::two_time_correlation(m, a.s(), b.s(), r.s(), tau, w)?; st!(out, &[value], 1); Ok(()) })
+    })
+});
+export!("Call core correlation_series; scratch is caller-owned and outputs are written on success. At most 65536 samples are supported.", rm_lindblad_correlation_series, rm_lindblad_correlation_series_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, a: input, a_len: size, b: input, b_len: size, rho: input, rho_len: size, dtau: real, out: output, out_len: size, work: output, work_len: size), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let (a, b, r) = (ld!(a, a_len, 256), ld!(b, b_len, 256), ld!(rho, rho_len, 256));
+        stage!(m.dim(), out_len, work_len, |o, w| { propagate::correlation_series(m, a.s(), b.s(), r.s(), dtau, o, w)?; if out_len > o.len() { return Err(Error::InvalidInput { name: "out", reason: "is too long" }); } st!(out, o, out_len); Ok(()) })
+    })
+});
+export!("Call core evolve_rk4; scratch is caller-owned and outputs are written on success.", rm_lindblad_evolve_rk4, rm_lindblad_evolve_rk4_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, rho0: input, rho0_len: size, t: real, steps: size, out: output, out_len: size, work: output, work_len: size), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let r = ld!(rho0, rho0_len, 256);
+        stage!(m.dim(), out_len, work_len, |o, w| { rk4::evolve_rk4(m, r.s(), t, steps, o, w)?; st!(out, o, m.dim().pow(2)); Ok(()) })
+    })
+});
+export!("Call core evolve_rk4_driven; scratch is caller-owned and outputs are written on success.", rm_lindblad_evolve_rk4_driven, rm_lindblad_evolve_rk4_driven_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, h1: input, h1_len: size, omega: real, rho0: input, rho0_len: size, t: real, steps: size, out: output, out_len: size, work: output, work_len: size), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let (drive, r) = (ld!(h1, h1_len, 256), ld!(rho0, rho0_len, 256));
+        stage!(m.dim(), out_len, work_len, |o, w| { rk4::evolve_rk4_driven(m, drive.s(), omega, r.s(), t, steps, o, w)?; st!(out, o, m.dim().pow(2)); Ok(()) })
+    })
+});
+export!("Call core steady_state; scratch is caller-owned and outputs are written on success.", rm_lindblad_steady_state, rm_lindblad_steady_state_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, out: output, out_len: size, work: output, work_len: size), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        
+        stage!(m.dim(), out_len, work_len, |o, w| { steady::steady_state(m, o, w)?; st!(out, o, m.dim().pow(2)); Ok(()) })
+    })
+});
+export!("Call core no_jump_evolve; scratch is caller-owned and outputs are written on success.", rm_lindblad_no_jump_evolve, rm_lindblad_no_jump_evolve_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, psi: input, psi_len: size, t: real, out: output, out_len: size, work: output, work_len: size, survival: rout), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let p = ld!(psi, psi_len, 16);
+        stage!(m.dim(), out_len, work_len, |o, w| { let value = trajectory::no_jump_evolve(m, p.s(), t, o, w)?; st!(out, o, m.dim()); pt!(survival, value); Ok(()) })
+    })
+});
+export!("Call core jump_trajectory; scratch is caller-owned and outputs are written on success.", rm_lindblad_jump_trajectory, rm_lindblad_jump_trajectory_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, psi0: input, psi0_len: size, t: real, uniforms: rin, uniforms_len: size, out: output, out_len: size, work: output, work_len: size, count: sout), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let p = ld!(psi0, psi0_len, 16);
+        // SAFETY: run checked uniforms and the caller supplies uniforms_len readable real values.
+        let u = unsafe { core::slice::from_raw_parts(uniforms, uniforms_len) };
+        stage!(m.dim(), out_len, work_len, |o, w| { let value = trajectory::jump_trajectory(m, p.s(), t, u, o, w)?; st!(out, o, m.dim()); pt!(count, value); Ok(()) })
+    })
+});
+export!("Call core qubit_relaxation; output tails are untouched.", rm_lindblad_qubit_relaxation, rm_lindblad_qubit_relaxation_f32,
+    (gamma1: real, gamma_phi: real, omega: real, rho0: input, rho0_len: size, t: real, out: output, out_len: size), {
+    let r = ld!(rho0, rho0_len, 4); let mut o = Buf::<_, 4>::blank(out_len);
+    qubit::qubit_relaxation(gamma1, gamma_phi, omega, r.s(), t, o.m())?; st!(out, o.s(), 4); Ok(())
+});
+export!("Call core driven_qubit_steady_state; output tails are untouched.", rm_lindblad_driven_qubit_steady_state, rm_lindblad_driven_qubit_steady_state_f32,
+    (omega_rabi: real, detuning: real, gamma1: real, gamma_phi: real, out: output, out_len: size), {
+     let mut o = Buf::<_, 4>::blank(out_len);
+    qubit::driven_qubit_steady_state(omega_rabi, detuning, gamma1, gamma_phi, o.m())?; st!(out, o.s(), 4); Ok(())
+});
+export!("Call core qubit_thermal_relaxation; output tails are untouched.", rm_lindblad_qubit_thermal_relaxation, rm_lindblad_qubit_thermal_relaxation_f32,
+    (gamma1: real, nbar: real, gamma_phi: real, omega: real, rho0: input, rho0_len: size, t: real, out: output, out_len: size), {
+    let r = ld!(rho0, rho0_len, 4); let mut o = Buf::<_, 4>::blank(out_len);
+    qubit::qubit_thermal_relaxation(gamma1, nbar, gamma_phi, omega, r.s(), t, o.m())?; st!(out, o.s(), 4); Ok(())
+});
+export!("Call core bloch_vector; output tails are untouched.", rm_lindblad_bloch_vector, rm_lindblad_bloch_vector_f32,
+    (rho: input, rho_len: size, out: rout, out_len: size), {
+    let r = ld!(rho, rho_len, 4); let mut o = zeros::<_, 3>();
+    qubit::bloch_vector(r.s(), o.get_mut(..out_len.min(3)).unwrap_or(&mut []))?; rst!(out, &o, 3); Ok(())
+});
+export!("Call core bloch_state; output tails are untouched.", rm_lindblad_bloch_state, rm_lindblad_bloch_state_f32,
+    (x: real, y: real, z: real, out: output, out_len: size), {
+     let mut o = Buf::<_, 4>::blank(out_len);
+    qubit::bloch_state(x, y, z, o.m())?; st!(out, o.s(), 4); Ok(())
+});
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
