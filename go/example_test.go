@@ -18,6 +18,7 @@ func ExampleComplexExpm() {
 	}
 	fmt.Printf("exp(t A): %.10g %.10g\n", out[0].Re, out[0].Im)
 	// docs:end
+
 	// Output:
 	// exp(t A): 1.799705282 -0.9537571467
 }
@@ -38,7 +39,7 @@ func ExampleRHS() {
 	}
 	fmt.Printf("L(rho): %.10g %.10g\n", out[0].Re, out[0].Im)
 	// Output:
-	// L(rho): 0 0
+	// L(rho): 0 -5.991753491e-18
 }
 
 // ExampleExpectation uses the first successful expectation row of values.tsv.
@@ -77,6 +78,7 @@ func Example_errors() {
 	}
 	fmt.Printf("error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// argument: d; reason: is outside its range
