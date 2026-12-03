@@ -104,7 +104,8 @@ fn adaptive_underflow_hits_attempt_limit() {
     let psi = [Complex::one()];
     let t = f64::from_bits(1);
     let result = evolve_adaptive(&model, &psi, t, 1e-6, &mut out, &mut work);
-    assert_eq!(result,
+    assert_eq!(
+        result,
         Err(Error::NoValue {
             reason: "the step limit was reached"
         })
