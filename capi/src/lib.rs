@@ -489,7 +489,6 @@ macro_rules! stage {
 export!("Call core propagator; scratch is caller-owned and outputs are written on success.", rm_lindblad_propagator, rm_lindblad_propagator_f32,
     (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, t: real, out: output, out_len: size, work: output, work_len: size), {
     with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
-
         stage!(m.dim(), out_len, work_len, |o, w| { propagate::propagator(m, t, o, w)?; st!(out, o, m.dim().pow(4)); Ok(()) })
     })
 });
@@ -531,7 +530,6 @@ export!("Call core evolve_rk4_driven; scratch is caller-owned and outputs are wr
 export!("Call core steady_state; scratch is caller-owned and outputs are written on success.", rm_lindblad_steady_state, rm_lindblad_steady_state_f32,
     (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, out: output, out_len: size, work: output, work_len: size), {
     with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
-
         stage!(m.dim(), out_len, work_len, |o, w| { steady::steady_state(m, o, w)?; st!(out, o, m.dim().pow(2)); Ok(()) })
     })
 });
@@ -558,7 +556,7 @@ export!("Call core qubit_relaxation; output tails are untouched.", rm_lindblad_q
 });
 export!("Call core driven_qubit_steady_state; output tails are untouched.", rm_lindblad_driven_qubit_steady_state, rm_lindblad_driven_qubit_steady_state_f32,
     (omega_rabi: real, detuning: real, gamma1: real, gamma_phi: real, out: output, out_len: size), {
-     let mut o = Buf::<_, 4>::blank(out_len);
+    let mut o = Buf::<_, 4>::blank(out_len);
     qubit::driven_qubit_steady_state(omega_rabi, detuning, gamma1, gamma_phi, o.m())?; st!(out, o.s(), 4); Ok(())
 });
 export!("Call core qubit_thermal_relaxation; output tails are untouched.", rm_lindblad_qubit_thermal_relaxation, rm_lindblad_qubit_thermal_relaxation_f32,
@@ -573,7 +571,7 @@ export!("Call core bloch_vector; output tails are untouched.", rm_lindblad_bloch
 });
 export!("Call core bloch_state; output tails are untouched.", rm_lindblad_bloch_state, rm_lindblad_bloch_state_f32,
     (x: real, y: real, z: real, out: output, out_len: size), {
-     let mut o = Buf::<_, 4>::blank(out_len);
+    let mut o = Buf::<_, 4>::blank(out_len);
     qubit::bloch_state(x, y, z, o.m())?; st!(out, o.s(), 4); Ok(())
 });
 #[cfg(test)]
@@ -999,7 +997,7 @@ mod tests {
                     let error = propagate::evolve_exact(&m.model(false).unwrap(), &zc(&m.rest[..2 * dd]), F::NAN, &mut co, &mut vec![cz(); 5 * dd * dd]).unwrap_err();
                     failure(|det| {
                         let (mut o, mut w) = (vec![sz(); dd], vec![sz(); 5 * dd * dd]);
-                        
+
                         // SAFETY: live disjoint buffers; all lengths fit their buffers.
                         let c = unsafe { $p1(m.d, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), v.as_ptr(), v.len(), F::NAN, o.as_mut_ptr(), o.len(), w.as_mut_ptr(), w.len(), det) };
                         (c, [zb(&o), zb(&w)].concat())
@@ -1010,7 +1008,7 @@ mod tests {
                     let error = rk4::evolve_rk4(&m.model(false).unwrap(), &zc(&m.rest[..2 * dd]), F::NAN, 1, &mut co, &mut vec![cz(); 5 * dd * dd]).unwrap_err();
                     failure(|det| {
                         let (mut o, mut w) = (vec![sz(); dd], vec![sz(); 5 * dd * dd]);
-                        
+
                         // SAFETY: live disjoint buffers; all lengths fit their buffers.
                         let c = unsafe { $p9(m.d, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), v.as_ptr(), v.len(), F::NAN, 1, o.as_mut_ptr(), o.len(), w.as_mut_ptr(), w.len(), det) };
                         (c, [zb(&o), zb(&w)].concat())
@@ -1021,7 +1019,7 @@ mod tests {
                     let error = steady::steady_state(&m.model(false).unwrap(), &mut co, &mut []).unwrap_err();
                     failure(|det| {
                         let (mut o, mut w) = (vec![sz(); dd], vec![sz(); 5 * dd * dd]);
-                        
+
                         // SAFETY: live disjoint buffers; all lengths fit their buffers.
                         let c = unsafe { $p11(m.d, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), o.as_mut_ptr(), o.len(), w.as_mut_ptr(), 0, det) };
                         (c, [zb(&o), zb(&w)].concat())
