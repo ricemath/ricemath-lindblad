@@ -163,7 +163,7 @@ for (const f of [m.f64, m.f32]) {
   assert.deepEqual([trace.re, trace.im], [...f.call('trace_of', [2, ...rho])]);
   assert.ok(Object.isFrozen(trace));
   assert.throws(() => f.destroy(0), e => e instanceof LindbladError &&
-    (e.status & 255) === STATUS.INVALID_INPUT && e.code === 'invalid_input' && e.input === 'd');
+    e.status === (256 | STATUS.INVALID_INPUT) && e.code === 'invalid_input' && e.input === 'd');
   assert.throws(() => f.call('absent', []), e => e instanceof LindbladError && e.status === 100);
 }
 const declarations = readFileSync('wasm/js/lindblad.d.ts', 'utf8');
@@ -203,6 +203,12 @@ for (const f of [m.f64, m.f32]) for (const match of body.matchAll(/^  (\w+)\(([^
     : [result[Object.keys(result).find(k => k !== 'out')], ...result.out];
   assert.deepEqual(flat, [...f.call(member.replace(/[A-Z]/g, c => '_' + c.toLowerCase()), raw)], member);
 }
+const resultPtr = m.exports.rm_lindblad_wasm_result_ptr();
+const resultLen = m.exports.rm_lindblad_wasm_result_len();
+const before = [...new Float64Array(m.exports.memory.buffer, resultPtr, resultLen)];
+assert.throws(() => m.f64.call('toString', []), e => e instanceof LindbladError && e.status === 100);
+assert.deepEqual([...new Float64Array(m.exports.memory.buffer, resultPtr, resultLen)], before);
+assert.throws(() => m.f64.destroy(2, 3), e => e instanceof LindbladError && e.status === 100);
 assert.throws(() => m.f64.call('destroy', []), e => e instanceof LindbladError && e.status === 100);
 assert.throws(() => m.f64.traceOf(2, [1]), e => e instanceof LindbladError && e.status === 100);
 console.log('all 41 members in both precisions: OK');

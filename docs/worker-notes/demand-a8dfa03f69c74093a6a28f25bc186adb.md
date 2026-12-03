@@ -8,3 +8,4 @@ Wrote wrapper, package metadata and declarations; checking strict JavaScript typ
 Strict JavaScript type checks passed and release wasm32 build succeeded; running the documented Node criteria and the complete gate.
 Documented Node checks passed (trace { re: 1, im: 0 }); extending validation to every named member and malformed calls while the gate runs.
 All f64 calls passed; f32 rejected the test tolerance 1e-6 as below its core minimum. Updated test input to 0.001 and added persistent all-member checks to the documentation.
+All 41 named members now agree with raw ABI calls in both precisions; documented checks also pass for errors, declaration parity, all source forms and memory growth.
