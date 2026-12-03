@@ -2,6 +2,8 @@
 
 Solve the Lindblad master equation for small dense open quantum systems in Rust, for engineers and scientists using Liouvillian propagation, Runge-Kutta 4, Dormand-Prince 5(4), or quantum jump trajectories, with `hbar = 1`.
 
+A pure Go port of every function is in `go/` (package `lindblad`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 **Status: release 0.1 ready; the owner publishes.**
 
 All planned function rows are merged, and the validation report and gate are current. The crate has
