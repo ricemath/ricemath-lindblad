@@ -14,3 +14,4 @@ Focused regression now passes. Strict Clippy caught one test import that needed 
 - 2026-12-03T06:20:45Z launcher: no commit for 60 s; 584 s elapsed. Files changed so far: docs/worker-notes/demand-30ef76c6ce2949b6bdab5fe49ce83cbf.md, tests/lint_standard.rs, tools/gate.sh, tools/lint/check_lints.py.
 - 2026-12-03T06:21:46Z launcher: no commit for 61 s; 645 s elapsed. Files changed so far: docs/worker-notes/demand-30ef76c6ce2949b6bdab5fe49ce83cbf.md, tests/lint_standard.rs, tools/gate.sh, tools/lint/check_lints.py.
 - 2026-12-03T06:22:50Z launcher: no commit for 61 s; 709 s elapsed. Files changed so far: docs/worker-notes/demand-30ef76c6ce2949b6bdab5fe49ce83cbf.md, tests/lint_standard.rs, tools/gate.sh, tools/lint/check_lints.py.
+- 2026-12-03T06:23:51Z launcher: no commit for 60 s; 770 s elapsed. Files changed so far: docs/worker-notes/demand-30ef76c6ce2949b6bdab5fe49ce83cbf.md, tests/lint_standard.rs, tools/gate.sh, tools/lint/check_lints.py.
