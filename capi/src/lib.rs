@@ -1,9 +1,7 @@
 //! Stateless C boundary for the Lindblad library.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_lindblad::{Complex, Error, Float, MAX_SUPER, complex_expm};
-
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -11,7 +9,6 @@ fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Successful call.
 pub const RM_LINDBLAD_OK: i32 = 0;
 /// Core `Error::InvalidInput`.
@@ -34,41 +31,29 @@ pub const RM_LINDBLAD_DETAIL_INDEX: u32 = 4;
 pub const RM_LINDBLAD_DETAIL_EXPECTED_VALUE: u32 = 8;
 /// Found real value is present.
 pub const RM_LINDBLAD_DETAIL_FOUND_VALUE: u32 = 16;
-
 /// C complex value; unlike the core type, its field order is an ABI guarantee.
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
+#[rustfmt::skip]
 pub struct RmLindbladComplex<T> {
-    /// Real part.
-    pub re: T,
-    /// Imaginary part.
-    pub im: T,
+    #[doc = "Real part."] pub re: T,
+    #[doc = "Imaginary part."] pub im: T,
 }
-
 /// Caller-owned details; `set` identifies numeric fields present in the core error.
 #[repr(C)]
 #[derive(Debug)]
+#[rustfmt::skip]
 pub struct RmLindbladErrorDetail {
-    /// Full return code.
-    pub code: i32,
-    /// Presence flags.
-    pub set: u32,
-    /// Expected count.
-    pub expected: u64,
-    /// Found count.
-    pub found: u64,
-    /// Entry index.
-    pub index: u64,
-    /// Expected real value.
-    pub expected_value: f64,
-    /// Found real value.
-    pub found_value: f64,
-    /// Null-terminated core field name (or C name for a null pointer).
-    pub field: [c_char; 32],
-    /// Null-terminated explanation.
-    pub reason: [c_char; 128],
+    #[doc = "Full return code."] pub code: i32,
+    #[doc = "Presence flags."] pub set: u32,
+    #[doc = "Expected count."] pub expected: u64,
+    #[doc = "Found count."] pub found: u64,
+    #[doc = "Entry index."] pub index: u64,
+    #[doc = "Expected real value."] pub expected_value: f64,
+    #[doc = "Found real value."] pub found_value: f64,
+    #[doc = "Core field, or C argument name for a null pointer."] pub field: [c_char; 32],
+    #[doc = "Null-terminated explanation."] pub reason: [c_char; 128],
 }
-
 #[rustfmt::skip]
 impl Default for RmLindbladErrorDetail {
     fn default() -> Self {
@@ -76,15 +61,10 @@ impl Default for RmLindbladErrorDetail {
             expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
     }
 }
-
 /// Stateless description of one failed call.
 #[derive(Debug)]
-pub struct Fault {
-    code: i32,
-    field: &'static str,
-    reason: &'static str,
-}
-
+#[rustfmt::skip]
+pub struct Fault { code: i32, field: &'static str, reason: &'static str }
 #[rustfmt::skip]
 impl Fault {
     /// Materialize the caller-owned detail, with absent numeric fields zeroed.
@@ -94,25 +74,19 @@ impl Fault {
             ..RmLindbladErrorDetail::default() }
     }
 }
-
+#[rustfmt::skip]
 fn text<const N: usize>(s: &str) -> [c_char; N] {
     let mut result = [0; N];
     let mut end = s.len().min(N.saturating_sub(1));
-    while !s.is_char_boundary(end) {
-        end -= 1;
-    }
-    for (dst, b) in result.iter_mut().zip(s.bytes().take(end)) {
-        *dst = c_char::from_ne_bytes([b]);
-    }
+    while !s.is_char_boundary(end) { end -= 1; }
+    for (dst, b) in result.iter_mut().zip(s.bytes().take(end)) { *dst = c_char::from_ne_bytes([b]); }
     result
 }
-
 /// Encode an error using the first parameter whose aliases include its core name.
 #[must_use]
 pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
     fault_of(e, params).code
 }
-
 /// Preserve the core field and reason while mapping its argument position.
 #[must_use]
 #[rustfmt::skip]
@@ -124,7 +98,6 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
         _ => Fault { code: 5, field: "", reason: "unknown core error" },
     }
 }
-
 fn positioned(kind: i32, pos: Option<usize>) -> i32 {
     pos.and_then(|p| i32::try_from(p).ok())
         .and_then(|p| p.checked_add(1))
@@ -132,7 +105,6 @@ fn positioned(kind: i32, pos: Option<usize>) -> i32 {
         .and_then(|p| p.checked_add(kind))
         .unwrap_or(kind)
 }
-
 #[rustfmt::skip]
 fn run(checks: &[(bool, &'static str)], call: impl FnOnce() -> Result<(), Fault>) -> Result<(), Fault> {
     if let Some((p, (_, name))) = checks.iter().enumerate().find(|(_, (bad, _))| *bad) {
@@ -144,14 +116,12 @@ fn run(checks: &[(bool, &'static str)], call: impl FnOnce() -> Result<(), Fault>
     #[cfg(not(feature = "std"))]
     { call() }
 }
-
 unsafe fn put<T>(out: *mut T, value: T) {
     // SAFETY: the boundary contract provides a live, aligned writable output.
     unsafe {
         out.write(value);
     }
 }
-
 unsafe fn finish(result: Result<(), Fault>, detail: *mut RmLindbladErrorDetail) -> i32 {
     let d = result.map_or_else(|e| e.detail(), |()| RmLindbladErrorDetail::default());
     let code = d.code;
@@ -163,7 +133,6 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmLindbladErrorDetail) 
     }
     code
 }
-
 macro_rules! abi {
     (size, $t:ty) => { usize }; (real, $t:ty) => { $t }; (input, $t:ty) => { *const RmLindbladComplex<$t> }; (output, $t:ty) => { *mut RmLindbladComplex<$t> };
 }
@@ -177,12 +146,7 @@ macro_rules! names {
 }
 macro_rules! export {
     ($doc:literal, $f:ident, $g:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
-        #[doc = $doc]
-        ///
-        /// # Safety
-        /// Non-null pointers must be aligned and valid for their stated element counts.
-        /// All buffers and detail must be disjoint; inputs must be initialized.
-        /// Null detail is allowed. Large matrices require at least 8 MiB of stack.
+        #[doc = concat!($doc, "\n\n# Safety\nNon-null pointers must be aligned, initialized and valid for their stated counts. Buffers and detail must be disjoint. Null detail is allowed. Large matrices require at least 8 MiB of stack.")]
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f($($p: abi!($kind, f64)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
@@ -192,12 +156,7 @@ macro_rules! export {
             // SAFETY: detail is null or satisfies the documented boundary contract.
             unsafe { finish(result, detail) }
         }
-        #[doc = $doc]
-        ///
-        /// # Safety
-        /// Non-null pointers must be aligned and valid for their stated element counts.
-        /// All buffers and detail must be disjoint; inputs must be initialized.
-        /// Null detail is allowed. Large matrices require at least 8 MiB of stack.
+        #[doc = concat!($doc, "\n\n# Safety\nNon-null pointers must be aligned, initialized and valid for their stated counts. Buffers and detail must be disjoint. Null detail is allowed. Large matrices require at least 8 MiB of stack.")]
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $g($($p: abi!($kind, f32)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
@@ -209,12 +168,10 @@ macro_rules! export {
         }
     };
 }
-
 /// Return the low-byte error kind.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub extern "C" fn rm_lindblad_error_kind(code: i32) -> i32 { code & 255 }
-
 /// Return a static null-terminated kind name.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
@@ -224,7 +181,6 @@ pub extern "C" fn rm_lindblad_error_kind_name(code: i32) -> *const c_char {
         4 => c"panic", 5 => c"unknown_error", _ => c"unknown",
     }.as_ptr()
 }
-
 static VERSION: [c_char; ricemath_lindblad::VERSION.len() + 1] = text_version();
 const fn text_version() -> [c_char; ricemath_lindblad::VERSION.len() + 1] {
     let mut v = [0; ricemath_lindblad::VERSION.len() + 1];
@@ -241,16 +197,10 @@ const fn text_version() -> [c_char; ricemath_lindblad::VERSION.len() + 1] {
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub extern "C" fn rm_lindblad_version() -> *const c_char { VERSION.as_ptr() }
-
 #[derive(Clone, Copy)]
-struct Expm<T> {
-    n: usize,
-    a: *const RmLindbladComplex<T>,
-    t: T,
-    out: *mut RmLindbladComplex<T>,
-    work: *mut RmLindbladComplex<T>,
-}
-
+#[rustfmt::skip]
+struct Expm<T> { n: usize, a: *const RmLindbladComplex<T>, t: T,
+    out: *mut RmLindbladComplex<T>, work: *mut RmLindbladComplex<T> }
 // Distinct non-inlined capacities avoid a maximum-size stack frame for small inputs.
 #[inline(never)]
 #[rustfmt::skip]
@@ -271,7 +221,6 @@ unsafe fn expm_buffer<T: Float, const N: usize, const W: usize>(c: &Expm<T>) -> 
     }
     Ok(())
 }
-
 #[rustfmt::skip]
 unsafe fn expm<T: Float>(c: Expm<T>, a_len: usize, out_len: usize, work_len: usize) -> Result<(), Error> {
     let invalid = |name, reason| Error::InvalidInput { name, reason };
@@ -294,12 +243,10 @@ unsafe fn expm<T: Float>(c: Expm<T>, a_len: usize, out_len: usize, work_len: usi
     // SAFETY: all dimensions and lengths are checked; the caller supplies valid buffers.
     unsafe { f(&c) }
 }
-
 export!("Compute exp(t A); t has the inverse unit of A.", rm_lindblad_complex_expm, rm_lindblad_complex_expm_f32, (n: size, a: input, a_len: size, t: real, out: output, out_len: size, work: output, work_len: size), {
     // SAFETY: run has checked null pointers; remaining obligations are the C contract.
     unsafe { expm(Expm { n, a, t, out, work }, a_len, out_len, work_len) }
 });
-
 #[cfg(all(test, not(feature = "std")))]
 extern crate std;
 #[cfg(test)]
@@ -308,7 +255,6 @@ mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use core::ptr::{null, null_mut};
-
     #[rustfmt::skip]
     macro_rules! check_expm {
         ($test:ident, $t:ty, $call:ident) => {
@@ -371,7 +317,6 @@ mod tests {
     }
     check_expm!(expm_f64, f64, rm_lindblad_complex_expm);
     check_expm!(expm_f32, f32, rm_lindblad_complex_expm_f32);
-
     #[test]
     fn layouts_and_metadata() {
         assert_eq!(size_of::<RmLindbladErrorDetail>(), 208);
@@ -409,7 +354,6 @@ mod tests {
         assert_eq!(text::<4>("aéé"), [97, c_char::from_ne_bytes([195]), c_char::from_ne_bytes([169]), 0]);
         assert_eq!(text::<3>("aé"), [97, 0, 0]);
     }
-
     #[cfg(feature = "std")]
     #[test]
     fn caught_panic() {
