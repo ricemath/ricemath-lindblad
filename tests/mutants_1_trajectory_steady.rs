@@ -141,12 +141,18 @@ fn rounded_channel_target_uses_positive_fallback() {
     let model = Model::new(1, &h, &jumps, &rates).unwrap();
     let mut out = [z];
     let mut work = [z; 5];
+    let q = no_jump_evolve(&model, &[Complex::one()], 1e38, &mut out, &mut work).unwrap();
+    assert!(q < f32::from_bits(1.0_f32.to_bits() - 1));
     assert_eq!(
         jump_trajectory(
             &model,
             &[Complex::one()],
             1e38,
-            &[0.99, f32::from_bits(1.0_f32.to_bits() - 1), 0.1],
+            &[
+                f32::from_bits(1.0_f32.to_bits() - 1),
+                f32::from_bits(1.0_f32.to_bits() - 1),
+                0.1,
+            ],
             &mut out,
             &mut work,
         ),
