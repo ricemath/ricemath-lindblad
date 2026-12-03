@@ -289,3 +289,35 @@ fn jump_weight<T: Float>(
     multiply(model.dim(), model.jump(k), x, v);
     (0..model.dim()).fold(T::ZERO, |s, i| s + get(v, i).norm_sqr()) * model.rate(k)
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::*;
+
+    // Given an exactly sampled midpoint survival, when bisected, then equality sets hi.
+    #[test]
+    fn waiting_midpoint_equality() {
+        let z = Complex::<f64>::zero();
+        let h = [z; 4];
+        let lower = [z, Complex::one(), z, z];
+        let model = Model::new(2, &h, &lower, &[1.0]).unwrap();
+        let psi = [z, Complex::one()];
+        let mut work = [z; 16];
+        let mut phi = [z; 2];
+        generator(&model, &mut work);
+        let r = evolve(2, &psi, 2.0, &mut phi, &mut work).unwrap();
+        let hi = waiting_time(2, &psi, 4.0, r, &mut phi, &mut work).unwrap();
+        assert_eq!(hi.to_bits(), 2.0_f64.to_bits());
+    }
+
+    // Given a zero-rate channel, when weighted, then its probability is exactly zero.
+    #[test]
+    fn zero_rate_weight() {
+        let z = Complex::<f64>::zero();
+        let h = [z; 4];
+        let lower = [z, Complex::one(), z, z];
+        let model = Model::new(2, &h, &lower, &[0.0]).unwrap();
+        let mut v = [z; 2];
+        assert!(jump_weight(&model, 0, &[z, Complex::one()], &mut v).abs() <= 0.0);
+    }
+}
