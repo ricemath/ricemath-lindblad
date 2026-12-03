@@ -653,6 +653,23 @@ mod tests {
         assert_eq!((c, det.code, det.field, det.reason), (pos, pos, text(name), text("the pointer is null")));
         assert!(o.iter().all(|x| *x == s));
         assert_eq!(call(false, true, null_mut()).0, pos);
+        let (c, o) = call(true, false, null_mut());
+        assert_eq!(c, 257);
+        assert!(o.iter().all(|x| *x == s));
+        assert_eq!(call(false, false, null_mut()).0, 0);
+    }
+    // A core failure may follow scratch/output writes; the C boundary must keep caller buffers intact.
+    fn failure(call: impl Fn(*mut RmLindbladErrorDetail) -> (i32, Vec<u64>), error: Error, code: i32) {
+        let mut detail = RmLindbladErrorDetail { code: -1, set: u32::MAX, expected: u64::MAX, ..EMPTY };
+        let expected = fault_of(&error, &[]).detail();
+        let (actual, values) = call(&raw mut detail);
+        assert_eq!((actual, detail.code, detail.field, detail.reason), (code, code, expected.field, expected.reason));
+        assert_eq!((detail.set, detail.expected, detail.found, detail.index), (0, 0, 0, 0));
+        assert_eq!((detail.expected_value.to_bits(), detail.found_value.to_bits()), (0, 0));
+        assert!(values.iter().all(|v| *v == 7.0f64.to_bits()));
+        let (actual, values) = call(null_mut());
+        assert_eq!(actual, code);
+        assert!(values.iter().all(|v| *v == 7.0f64.to_bits()));
     }
     macro_rules! operators_suite {
         ($m:ident, $t:ty, $file:literal, $spin:literal, $destroy:ident, $create:ident, $number:ident,
@@ -976,6 +993,50 @@ mod tests {
                         let c = unsafe { $p13(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), v.as_ptr(), v.len(), t, u.as_ptr(), u.len(), op, o.len(), w.as_mut_ptr(), w.len(), &raw mut value, det) };
                         (c, [zb(&o), vec![nb(value)]].concat())
                     }, |bad| { let (mut o, mut w) = (vec![cz(); nn], vec![cz(); wl]); let value = trajectory::jump_trajectory(&m.model(bad)?, &zc(&m.rest[..2 * m.d]), t, u, &mut o, &mut w)?; Ok([cb(&o), vec![nb(value)]].concat()) }, 3331, "out");
+                }
+                #[test] fn part4_propagate_failure() {
+                    let m = Md::get("evolve_exact"); let dd = m.d * m.d; let mut co = vec![cz(); dd]; let v = z(&m.rest[..2 * dd]);
+                    let error = propagate::evolve_exact(&m.model(false).unwrap(), &zc(&m.rest[..2 * dd]), F::NAN, &mut co, &mut vec![cz(); 5 * dd * dd]).unwrap_err();
+                    failure(|det| {
+                        let (mut o, mut w) = (vec![sz(); dd], vec![sz(); 5 * dd * dd]);
+                        
+                        // SAFETY: live disjoint buffers; all lengths fit their buffers.
+                        let c = unsafe { $p1(m.d, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), v.as_ptr(), v.len(), F::NAN, o.as_mut_ptr(), o.len(), w.as_mut_ptr(), w.len(), det) };
+                        (c, [zb(&o), zb(&w)].concat())
+                    }, error, 2817);
+                }
+                #[test] fn part4_rk4_failure() {
+                    let m = Md::get("evolve_rk4"); let dd = m.d * m.d; let mut co = vec![cz(); dd]; let v = z(&m.rest[..2 * dd]);
+                    let error = rk4::evolve_rk4(&m.model(false).unwrap(), &zc(&m.rest[..2 * dd]), F::NAN, 1, &mut co, &mut vec![cz(); 5 * dd * dd]).unwrap_err();
+                    failure(|det| {
+                        let (mut o, mut w) = (vec![sz(); dd], vec![sz(); 5 * dd * dd]);
+                        
+                        // SAFETY: live disjoint buffers; all lengths fit their buffers.
+                        let c = unsafe { $p9(m.d, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), v.as_ptr(), v.len(), F::NAN, 1, o.as_mut_ptr(), o.len(), w.as_mut_ptr(), w.len(), det) };
+                        (c, [zb(&o), zb(&w)].concat())
+                    }, error, 3329);
+                }
+                #[test] fn part4_steady_failure() {
+                    let m = Md::get("steady_state"); let dd = m.d * m.d; let mut co = vec![cz(); dd];
+                    let error = steady::steady_state(&m.model(false).unwrap(), &mut co, &mut []).unwrap_err();
+                    failure(|det| {
+                        let (mut o, mut w) = (vec![sz(); dd], vec![sz(); 5 * dd * dd]);
+                        
+                        // SAFETY: live disjoint buffers; all lengths fit their buffers.
+                        let c = unsafe { $p11(m.d, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), o.as_mut_ptr(), o.len(), w.as_mut_ptr(), 0, det) };
+                        (c, [zb(&o), zb(&w)].concat())
+                    }, error, 2561);
+                }
+                #[test] fn part4_trajectory_failure() {
+                    let m = Md::get("jump_trajectory"); let dd = m.d * m.d; let mut co = vec![cz(); dd]; let v = z(&m.rest[..2 * m.d]);
+                    let error = trajectory::jump_trajectory(&m.model(false).unwrap(), &zc(&m.rest[..2 * m.d]), 1.0, &[], &mut co, &mut vec![cz(); 5 * dd * dd]).unwrap_err();
+                    failure(|det| {
+                        let (mut o, mut w) = (vec![sz(); m.d], vec![sz(); 5 * dd * dd]);
+                        let mut count = 7usize;
+                        // SAFETY: live disjoint buffers; all lengths fit their buffers.
+                        let c = unsafe { $p13(m.d, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), v.as_ptr(), v.len(), 1.0, [].as_ptr(), 0, o.as_mut_ptr(), o.len(), w.as_mut_ptr(), w.len(), &raw mut count, det) };
+                        (c, [zb(&o), zb(&w), vec![nb(count)]].concat())
+                    }, error, 2);
                 }
                 #[test] fn generator_rhs() {
                     let m = Md::get("lindblad_rhs"); let (dd, rho) = (m.d * m.d, z(&m.rest));
