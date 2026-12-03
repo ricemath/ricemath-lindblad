@@ -46,12 +46,13 @@ fn endpoint_and_channel_equalities() {
     let mut out = [z; 2];
     let mut work = [z; 20];
     let q = no_jump_evolve(&model, &psi, 0.5, &mut out, &mut work).unwrap();
-    assert_eq!(
-        jump_trajectory(&model, &psi, 0.5, &[q, 0.5, 0.5], &mut out, &mut work),
-        Ok(1)
-    );
-    assert!(out[0].abs() <= 0.0);
-    assert!((out[1] - o).abs() <= 1e-15);
+    for (u, chosen) in [(0.25, 0), (0.5, 1), (0.75, 1)] {
+        let uniforms = [q, u, 0.5];
+        let result = jump_trajectory(&model, &psi, 0.5, &uniforms, &mut out, &mut work);
+        assert_eq!(result, Ok(1));
+        assert!((out[chosen] - o).abs() <= 1e-15);
+        assert!(out[1 - chosen].abs() <= 0.0);
+    }
 }
 
 // Given a stationary state, when the controller grows zero-error steps by five, then four
