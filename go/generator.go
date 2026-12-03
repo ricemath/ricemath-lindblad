@@ -1,0 +1,149 @@
+package lindblad
+
+// LindbladRHS writes -i[H,rho]+sum gamma(L rho L†-{L†L,rho}/2).
+// Output units are rho per time (hbar=1). InvalidInputError checks exactly
+// d*d finite rho entries, at least d*d out and 2*d*d work entries, in order.
+func LindbladRHS[T Float](model *Model[T], rho, out, work []Complex[T]) error {
+	dd := model.d * model.d
+	for _, err := range [...]error{checkValues("rho", rho, dd), checkRoom("out", len(out), dd), checkRoom("work", len(work), 2*dd)} {
+		if err != nil {
+			return err
+		}
+	}
+	rhsInto(model, rho, out, work)
+	return nil
+}
+
+// Liouvillian writes S with vec(L(rho))=S vec(rho), using row-major vec.
+// S has inverse time units. InvalidInputError checks out has at least d^4
+// entries, then work has at least d*d entries. Output tails are preserved.
+func Liouvillian[T Float](model *Model[T], out, work []Complex[T]) error {
+	d := model.d
+	n := d * d
+	if err := checkRoom("out", len(out), n*n); err != nil {
+		return err
+	}
+	if err := checkRoom("work", len(work), n); err != nil {
+		return err
+	}
+	for i := range d {
+		for j := range d {
+			for k := range d {
+				for l := range d {
+					v := ComplexZero[T]()
+					if j == l {
+						v = v.Add(hermAt(model.h, d, i, k))
+					}
+					if i == k {
+						v = v.Sub(hermAt(model.h, d, l, j))
+					}
+					out[(i*d+j)*n+k*d+l] = v.MulNegI()
+				}
+			}
+		}
+	}
+	for m, g := range model.rates {
+		lm := model.Jump(m)
+		for i := range d {
+			for j := range d {
+				work[i*d+j] = daggerProduct(lm, d, i, j)
+			}
+		}
+		liouvillianJump(d, lm, g, out, work)
+	}
+	return nil
+}
+
+func liouvillianJump[T Float](d int, lm []Complex[T], g T, out, work []Complex[T]) {
+	for i := range d {
+		for j := range d {
+			for k := range d {
+				for l := range d {
+					b := ComplexZero[T]()
+					if j == l {
+						b = b.Add(work[i*d+k])
+					}
+					if i == k {
+						b = b.Add(work[l*d+j])
+					}
+					a := lm[i*d+k].Mul(lm[j*d+l].Conj())
+					at := (i*d+j)*d*d + k*d + l
+					out[at] = out[at].Add(a.Sub(b.Scale(T(.5))).Scale(g))
+				}
+			}
+		}
+	}
+}
+
+// EffectiveHamiltonian writes H_eff=H-(i/2)sum gamma L†L, in inverse time units.
+// InvalidInputError names out when it has fewer than d*d entries.
+func EffectiveHamiltonian[T Float](model *Model[T], out []Complex[T]) error {
+	d := model.d
+	if err := checkRoom("out", len(out), d*d); err != nil {
+		return err
+	}
+	for i := range d {
+		for j := range d {
+			acc := ComplexZero[T]()
+			for m, g := range model.rates {
+				acc = acc.Add(daggerProduct(model.Jump(m), d, i, j).Scale(g))
+			}
+			out[i*d+j] = hermAt(model.h, d, i, j).Add(acc.Scale(T(.5)).MulNegI())
+		}
+	}
+	return nil
+}
+
+func daggerProduct[T Float](l []Complex[T], d, i, j int) Complex[T] {
+	s := ComplexZero[T]()
+	for k := range d {
+		s = s.Add(l[k*d+i].Conj().Mul(l[k*d+j]))
+	}
+	return s
+}
+
+func rhsInto[T Float](model *Model[T], rho, out, work []Complex[T]) {
+	d := model.d
+	dd := d * d
+	for i := range d {
+		for j := range d {
+			left, right := ComplexZero[T](), ComplexZero[T]()
+			for k := range d {
+				left = left.Add(hermAt(model.h, d, i, k).Mul(rho[k*d+j]))
+			}
+			for k := range d {
+				right = right.Add(rho[i*d+k].Mul(hermAt(model.h, d, k, j)))
+			}
+			out[i*d+j] = left.Sub(right).MulNegI()
+		}
+	}
+	p, n := work[:dd], work[dd:2*dd]
+	for m, g := range model.rates {
+		l := model.Jump(m)
+		product(d, l, rho, p)
+		for i := range d {
+			for j := range d {
+				n[i*d+j] = daggerProduct(l, d, i, j)
+			}
+		}
+		rhsJump(d, l, g, rho, out, p, n)
+	}
+}
+
+func rhsJump[T Float](d int, l []Complex[T], g T, rho, out, p, n []Complex[T]) {
+	for i := range d {
+		for j := range d {
+			a, b := ComplexZero[T](), ComplexZero[T]()
+			for k := range d {
+				a = a.Add(p[i*d+k].Mul(l[j*d+k].Conj()))
+			}
+			for k := range d {
+				b = b.Add(n[i*d+k].Mul(rho[k*d+j]))
+			}
+			for k := range d {
+				b = b.Add(rho[i*d+k].Mul(n[k*d+j]))
+			}
+			out[i*d+j] = out[i*d+j].Add(a.Sub(b.Scale(T(.5))).Scale(g))
+		}
+	}
+}
