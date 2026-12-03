@@ -556,7 +556,7 @@ mod tests {
                 type F = $t;
                 type Z = RmLindbladComplex<F>;
                 fn bits(v: &[Z]) -> Vec<u64> {
-                    v.iter().flat_map(|z| [u64::from(z.re.to_bits()), u64::from(z.im.to_bits())]).collect()
+                    v.iter().flat_map(|z| [f64::from(z.re).to_bits(), f64::from(z.im).to_bits()]).collect()
                 }
                 fn verify(d: usize, n: usize, pos: i32,
                     call: impl Fn(usize, *mut Z, usize, *mut RmLindbladErrorDetail) -> i32,
@@ -569,7 +569,7 @@ mod tests {
                     core(&mut expected).unwrap();
                     assert_eq!(call(d, out.as_mut_ptr(), n + 1, &raw mut detail), 0);
                     let want: Vec<u64> = expected.iter().flat_map(|z|
-                        [u64::from(z.re.to_bits()), u64::from(z.im.to_bits())]).collect();
+                        [f64::from(z.re).to_bits(), f64::from(z.im).to_bits()]).collect();
                     assert_eq!(bits(&out), want);
                     assert_eq!((detail.code, detail.set, detail.field, detail.reason), (0, 0, text(""), text("")));
                     assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
@@ -599,6 +599,7 @@ mod tests {
                 macro_rules! case {
                     ($name:ident, $c:ident, $source:expr, $ket:expr, $pos:expr, $mode:ident) => {
                         #[test] fn $name() {
+                            let mut checked = 0;
                             for row in $source.lines().filter(|s| s.starts_with(concat!(stringify!($name), "\t"))) {
                                 let cols: Vec<&str> = row.split('\t').collect();
                                 if cols.get(5) != Some(&"-") { continue; }
@@ -611,7 +612,9 @@ mod tests {
                                     unsafe { case!(@call $mode, $c, dim, args, out, len, detail) }
                                 };
                                 verify(d, n, $pos, call, |out| case!(@core $mode, $name, d, args, out));
+                                checked += 1;
                             }
+                            assert!(checked > 0);
                         }
                     };
                     (@call matrix, $c:ident, $d:ident, $a:ident, $o:ident, $n:ident, $e:ident) => { $c($d, $o, $n, $e) };
@@ -619,7 +622,7 @@ mod tests {
                     (@call coherent, $c:ident, $d:ident, $a:ident, $o:ident, $n:ident, $e:ident) => {
                         $c($d, Z { re: *$a.first().unwrap(), im: *$a.get(1).unwrap() }, $o, $n, $e)
                     };
-                    (@core matrix, $f:ident, $d:ident, $a:ident, $o:ident) => { operators::$f($d, $o) };
+                    (@core matrix, $f:ident, $d:ident, $a:ident, $o:ident) => { { assert!($a.is_empty()); operators::$f($d, $o) } };
                     (@core thermal, $f:ident, $d:ident, $a:ident, $o:ident) => { operators::$f($d, *$a.first().unwrap(), $o) };
                     (@core coherent, $f:ident, $d:ident, $a:ident, $o:ident) => {
                         operators::$f($d, Complex::new(*$a.first().unwrap(), *$a.get(1).unwrap()), $o)
