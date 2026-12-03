@@ -209,6 +209,19 @@ or `{count, out}` respectively. Buffer contents remain writable. The hand-writte
 C record's field names, presence bits and numeric values (`expected`, `found`, `index`
 are BigInt). Unknown names throw status 100 before any module call.
 
+### Wrapper checks
+
+This Node example also checks the value, error and declaration criteria. Run from the root;
+the assertions compare named results with the core module, without reference fixtures:
+
+```js
+// node --input-type=module <<'JS'
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { load, LindbladError, STATUS } from './wasm/js/lindblad.js';
+const bytes = readFileSync('target/wasm32-unknown-unknown/releas
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 4430 bytes)
+
 ## Example
 
 [example.mjs](../wasm/js/example.mjs) calls oscillator, observation, jump,
