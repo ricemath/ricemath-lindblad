@@ -21,3 +21,4 @@ The direct-array staging fix passed both large-buffer tests on a 16 MiB stack in
 Final gate passed strict clippy with the direct-array fix and is proceeding through workspace tests. No further implementation changes are planned.
 The final gate completed Rust workspace tests, host no_std checks, docs, and the microcontroller build; Go lint is now running with writable caches.
 Go staticcheck and golangci-lint passed with zero issues. The final gate is running Go race tests and one-pass benchmarks; all Rust/C checks passed.
+Go race tests and benchmarks passed. The remaining gate step cross-builds the Go package for the declared platform targets.
