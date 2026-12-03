@@ -1,0 +1,22 @@
+[package]
+name = "ricemath-lindblad-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Caller-owned C interface to ricemath-lindblad."
+
+[lib]
+name = "ricemath_lindblad_capi"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-lindblad = { path = "..", default-features = false }
+
+[features]
+default = ["std"]
+std = ["ricemath-lindblad/std"]
+
+[lints]
+workspace = true
