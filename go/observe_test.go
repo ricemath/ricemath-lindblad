@@ -171,7 +171,7 @@ func observeProperties[T Float](t *testing.T) {
 		require(t, math.Float64bits(float64(must(HermiticityDefect(2, rho)))) == 0)
 	}
 	require(t, near(must(HermiticityDefect(2, []Complex[T]{z, one, z, z})), T(1), 0))
-	for d := 1; d <= MaxDim; d++ {
+	for d := 1; d <= MaxDimension; d++ {
 		psi, rho, mixed, pure := zeros[T](d), zeros[T](d*d), zeros[T](d*d), zeros[T](d*d)
 		n := T(d)
 		for i := range psi {
@@ -219,7 +219,7 @@ func TestExpectationPurityOfTraceDistanceProperties(t *testing.T) {
 
 func TestExpectationChecksInArgumentOrder(t *testing.T) {
 	good := []Complex[float64]{ComplexOne[float64]()}
-	for _, d := range []int{-1, 0, MaxDim + 1, math.MaxInt} {
+	for _, d := range []int{-1, 0, MaxDimension + 1, math.MaxInt} {
 		_, e := Expectation[float64](d, nil, nil)
 		checkModelError(t, e, "d")
 		_, e = TraceOf[float64](d, nil)
