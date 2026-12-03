@@ -10,6 +10,7 @@ use ricemath_lindblad::{
     effective_hamiltonian, evolve_adaptive, expectation, hermiticity_defect, jump_probabilities,
     lindblad_rhs, liouvillian, normalize_ket, purity_of, trace_of,
 };
+use ricemath_lindblad::{operators, propagate, qubit, rk4, steady, trajectory};
 use ricemath_lindblad_capi::{self as capi, RmLindbladErrorDetail};
 
 /// Status of a call with a wrong count, an unknown function number or a list that is too long.
@@ -385,6 +386,16 @@ mod tests {
             7 => [model(), vec![0.0], PSI.to_vec()].concat(),
             8 => [&[2.0, 4.0][..], &H, &RHO].concat(),
             14 | 16 => [&[2.0, 4.0][..], &RHO, &SIG].concat(),
+            17..=19 | 22..=26 => vec![3.0],
+            20 => vec![3.0, 0.7], 21 => vec![3.0, 0.6, -0.2],
+            27 => [model(), vec![0.5]].concat(),
+            28 | 31 => [model(), vec![4.0], RHO.to_vec(), if f == 28 { vec![0.5] } else { vec![0.5, 8.0] }].concat(),
+            29 | 30 => [model(), vec![4.0], H.to_vec(), vec![4.0], SIG.to_vec(), vec![4.0], RHO.to_vec(), if f == 29 { vec![0.5] } else { vec![0.5, 3.0] }].concat(),
+            32 => [model(), vec![4.0], H.to_vec(), vec![0.7, 4.0], RHO.to_vec(), vec![0.5, 8.0]].concat(),
+            33 => model(),
+            34 | 35 => [model(), vec![2.0], PSI.to_vec(), if f == 34 { vec![0.5] } else { vec![0.5, 0.1, 0.2, 0.3] }].concat(),
+            36 | 38 => [if f == 36 { vec![0.3, 0.2, 0.7, 4.0] } else { vec![0.3, 0.4, 0.2, 0.7, 4.0] }, RHO.to_vec(), vec![0.5]].concat(),
+            37 => vec![0.7, 0.4, 0.3, 0.2], 39 => RHO.to_vec(), 40 => vec![0.2, -0.1, 0.3],
             _ => [&[2.0][..], &RHO].concat(),
         }
     }
@@ -395,7 +406,7 @@ mod tests {
         let (h, j, g) = (cv::<T>(&H), cv::<T>(&J), rv(&[0.3]));
         let (rho, sig, psi) = (cv::<T>(&RHO), cv::<T>(&SIG), cv::<T>(&PSI));
         let Ok(m) = Model::new(2, &h, &j, &g) else { return vec![] };
-        let (mut w, mut o, mut v, mut x) = (zc::<T>(64), zc::<T>(16), vec![T::ZERO; 4], vec![T::ZERO; 1]);
+        let (mut w, mut o, mut v, mut x) = (zc::<T>(72), zc::<T>(16), vec![T::ZERO; 4], vec![T::ZERO; 1]);
         let mut r = vec![];
         let ok = match f {
             0 => complex_expm(2, &h, T::from_f64(0.7), &mut o, &mut w).map(|()| put_c(&mut r, &o[..4])),
@@ -414,7 +425,31 @@ mod tests {
             13 => von_neumann_entropy(2, &rho, &mut w).map(|s| r.push(s.to_f64())),
             14 => trace_distance(2, &rho, &sig, &mut w).map(|s| r.push(s.to_f64())),
             15 => hermitian_eigensystem(2, &rho, &mut v[..2], &mut o[..4], &mut w).map(|()| { put_r(&mut r, &v[..2]); put_c(&mut r, &o[..4]) }),
-            _ => state_fidelity(2, &rho, &sig, &mut w).map(|s| r.push(s.to_f64())),
+            16 => state_fidelity(2, &rho, &sig, &mut w).map(|s| r.push(s.to_f64())),
+            17 => operators::destroy(3, &mut o[..9]).map(|()| put_c(&mut r, &o[..9])),
+            18 => operators::create(3, &mut o[..9]).map(|()| put_c(&mut r, &o[..9])),
+            19 => operators::number_operator(3, &mut o[..9]).map(|()| put_c(&mut r, &o[..9])),
+            20 => operators::thermal_state(3, T::from_f64(0.7), &mut o[..9]).map(|()| put_c(&mut r, &o[..9])),
+            21 => operators::coherent_ket(3, Complex::new(T::from_f64(0.6), T::from_f64(-0.2)), &mut o[..3]).map(|()| put_c(&mut r, &o[..3])),
+            22 => operators::spin_z(3, &mut o[..9]).map(|()| put_c(&mut r, &o[..9])),
+            23 => operators::spin_raise(3, &mut o[..9]).map(|()| put_c(&mut r, &o[..9])),
+            24 => operators::spin_lower(3, &mut o[..9]).map(|()| put_c(&mut r, &o[..9])),
+            25 => operators::spin_x(3, &mut o[..9]).map(|()| put_c(&mut r, &o[..9])),
+            26 => operators::spin_y(3, &mut o[..9]).map(|()| put_c(&mut r, &o[..9])),
+            27 => propagate::propagator(&m, T::from_f64(0.5), &mut o, &mut w).map(|()| put_c(&mut r, &o)),
+            28 => propagate::evolve_exact(&m, &rho, T::from_f64(0.5), &mut o, &mut w).map(|()| put_c(&mut r, &o[..4])),
+            29 => propagate::two_time_correlation(&m, &h, &sig, &rho, T::from_f64(0.5), &mut w).map(|z| put_c(&mut r, &[z])),
+            30 => propagate::correlation_series(&m, &h, &sig, &rho, T::from_f64(0.5), &mut o[..3], &mut w).map(|()| put_c(&mut r, &o[..3])),
+            31 => rk4::evolve_rk4(&m, &rho, T::from_f64(0.5), 8, &mut o, &mut w).map(|()| put_c(&mut r, &o[..4])),
+            32 => rk4::evolve_rk4_driven(&m, &h, T::from_f64(0.7), &rho, T::from_f64(0.5), 8, &mut o, &mut w).map(|()| put_c(&mut r, &o[..4])),
+            33 => steady::steady_state(&m, &mut o, &mut w).map(|()| put_c(&mut r, &o[..4])),
+            34 => trajectory::no_jump_evolve(&m, &psi, T::from_f64(0.5), &mut o, &mut w).map(|s| { r.push(s.to_f64()); put_c(&mut r, &o[..2]) }),
+            35 => trajectory::jump_trajectory(&m, &psi, T::from_f64(0.5), &rv(&[0.1, 0.2, 0.3]), &mut o, &mut w).map(|s| { r.push(num(s)); put_c(&mut r, &o[..2]) }),
+            36 => qubit::qubit_relaxation(T::from_f64(0.3), T::from_f64(0.2), T::from_f64(0.7), &rho, T::from_f64(0.5), &mut o).map(|()| put_c(&mut r, &o[..4])),
+            37 => qubit::driven_qubit_steady_state(T::from_f64(0.7), T::from_f64(0.4), T::from_f64(0.3), T::from_f64(0.2), &mut o).map(|()| put_c(&mut r, &o[..4])),
+            38 => qubit::qubit_thermal_relaxation(T::from_f64(0.3), T::from_f64(0.4), T::from_f64(0.2), T::from_f64(0.7), &rho, T::from_f64(0.5), &mut o).map(|()| put_c(&mut r, &o[..4])),
+            39 => qubit::bloch_vector(&rho, &mut v[..3]).map(|()| put_r(&mut r, &v[..3])),
+            _ => qubit::bloch_state(T::from_f64(0.2), T::from_f64(-0.1), T::from_f64(0.3), &mut o).map(|()| put_c(&mut r, &o[..4])),
         };
         assert!(ok.is_ok(), "core call {f}");
         r
@@ -422,7 +457,7 @@ mod tests {
     fn bits(v: &[f64]) -> Vec<u64> { v.iter().map(|x| x.to_bits()).collect() }
     #[test]
     fn every_function_gives_the_core_bits() {
-        for f in 0..17 {
+        for f in 0..41 {
             let (mut a, mut b) = (vec![], vec![]);
             assert!(call::<f64>(f, &args(f), &mut a).is_ok(), "f64 function {f}");
             assert!(call::<f32>(f, &args(f), &mut b).is_ok(), "f32 function {f}");
@@ -442,9 +477,9 @@ mod tests {
         assert_eq!((rm_lindblad_wasm_call_f32(9), rm_lindblad_wasm_result_len()), (0, 2));
         assert_eq!(rm_lindblad_wasm_args(0x0200_0000), 0);
     }
-    fn code_of(f: u32, a: &[f64]) -> (i32, u64) {
+    fn code_of<T: Float>(f: u32, a: &[f64]) -> (i32, u64) {
         let mut out = vec![1.0];
-        let e = call::<f64>(f, a, &mut out);
+        let e = call::<T>(f, a, &mut out);
         assert_eq!(out.len(), 0);
         match e { Err(Fault::Core(c)) => { let d = c.detail(); (d.code, u64::from(u8::try_from(d.field[0]).unwrap_or(0))) } _ => (-1, 0) }
     }
@@ -452,18 +487,41 @@ mod tests {
     fn core_errors_give_the_c_code_and_the_field() {
         let mut bad_model = model();
         bad_model[0] = 0.0; // d = 0: the first parameter
-        assert_eq!(code_of(1, &[bad_model, RHO.to_vec()].concat()), (257, u64::from(b'd')));
+        assert_eq!(code_of::<f64>(1, &[bad_model, RHO.to_vec()].concat()), (257, u64::from(b'd')));
         let mut e = args(0);
         e[0] = 3.0; // n = 3 with 4 entries: `a` has the wrong length
-        assert_eq!(code_of(0, &e), (513, u64::from(b'a')));
+        assert_eq!(code_of::<f64>(0, &e), (513, u64::from(b'a')));
         let mut f = args(9);
         f[0] = 17.0; // d out of range
-        assert_eq!(code_of(9, &f), (257, u64::from(b'd')));
-        assert_eq!(code_of(5, &[2.0, 0.0, 0.0, 0.0, 0.0]), (2, 0));
+        assert_eq!(code_of::<f64>(9, &f), (257, u64::from(b'd')));
+        assert_eq!(code_of::<f64>(5, &[2.0, 0.0, 0.0, 0.0, 0.0]), (2, 0));
         let mut g = args(11);
         g[0] = 3.0; // d = 3 with 4 entries
-        assert_eq!(code_of(11, &g).0 & 255, 1);
-        assert_eq!(code_of(14, &[2.0, 4.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]).0 & 255, 1);
+        assert_eq!(code_of::<f64>(11, &g).0 & 255, 1);
+        assert_eq!(code_of::<f64>(14, &[2.0, 4.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]).0 & 255, 1);
+    }
+    #[test]
+    fn remaining_modules_map_core_errors() {
+        for single in [false, true] {
+            for f in [17, 27, 31, 33, 34, 36] {
+                let mut a = args(f);
+                a[0] = if f == 36 { -1.0 } else { 0.0 };
+                let got = if single { code_of::<f32>(f, &a) } else { code_of::<f64>(f, &a) };
+                assert_eq!(got, (257, u64::from(if f == 36 { b'g' } else { b'd' })), "function {f}");
+            }
+        }
+    }
+    #[test]
+    fn remaining_wrong_counts_clear_run_results() {
+        for f in 17..41 {
+            let mut a = args(f);
+            if f == 35 { a = vec![]; } else { a.pop(); }
+            STATE.with(|s| { let mut s = s.borrow_mut(); s.args = a; s.result = vec![1.0]; });
+            assert_eq!((run::<f64>(f), rm_lindblad_wasm_result_len()), (100, 0), "function {f}");
+            assert_eq!((run::<f32>(f), rm_lindblad_wasm_result_len()), (100, 0), "function {f}");
+        }
+        STATE.with(|s| s.borrow_mut().args = vec![]);
+        assert_eq!((run::<f64>(99), rm_lindblad_wasm_result_len()), (100, 0));
     }
     #[test]
     fn a_wrong_call_gives_100_and_no_result() {
