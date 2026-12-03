@@ -178,6 +178,34 @@ assert.equal((await load(await WebAssembly.compile(bytes))).version, m.version);
 const saved = m.f64.destroy(2);
 m.exports.memory.grow(1);
 assert.deepEqual([...m.f64.destroy(2)], [...saved]);
+// Given each declared signature, compare its packed call and decoded result with the ABI.
+const model = { d: 2, h: [0,0,0,0,0,0,0,0], jumps: [0,0,1,0,0,0,0,0], rates: [1] };
+const rho = [1,0,0,0,0,0,0,0], psi = [0,0,1,0];
+const inputs = { model, d: 2, n: 2, a: rho, b: rho, op: rho, h1: model.h,
+  rho, rho0: rho, sigma: rho, psi, psi0: psi, uniforms: [0.5], alpha: { re: 0.2, im: 0.1 },
+  t: 0.1, tau: 0.1, dtau: 0.1, tol: 0.001, steps: 2, samples: 2, which: 0,
+  gamma1: 1, gamma_phi: 0.1, omega: 0.2, omega_rabi: 0.5, detuning: 0.1, nbar: 0.2, x: 0, y: 0, z: -1 };
+for (const f of [m.f64, m.f32]) for (const match of body.matchAll(/^  (\w+)\(([^)]*)\)/gm)) {
+  const [, member, signature] = match;
+  if (member === 'call') continue;
+  const parameters = signature.split(', ').map(p => p.split(':')[0]);
+  const args = parameters.map(p => inputs[p]), raw = [];
+  parameters.forEach((p, i) => {
+    const v = args[i];
+    if (p === 'model') raw.push(v.d, v.h.length/2, ...v.h, v.jumps.length/2, ...v.jumps, v.rates.length, ...v.rates);
+    else if (p === 'alpha') raw.push(v.re, v.im);
+    else if (Array.isArray(v)) { if (i + 1 < args.length) raw.push(v.length/2); raw.push(...v); }
+    else raw.push(v);
+  });
+  const result = f[member](...args);
+  const flat = typeof result === 'number' ? [result] : result instanceof Float64Array ? [...result]
+    : 're' in result ? [result.re, result.im] : 'values' in result ? [...result.values, ...result.vectors]
+    : [result[Object.keys(result).find(k => k !== 'out')], ...result.out];
+  assert.deepEqual(flat, [...f.call(member.replace(/[A-Z]/g, c => '_' + c.toLowerCase()), raw)], member);
+}
+assert.throws(() => m.f64.call('destroy', []), e => e instanceof LindbladError && e.status === 100);
+assert.throws(() => m.f64.traceOf(2, [1]), e => e instanceof LindbladError && e.status === 100);
+console.log('all 41 members in both precisions: OK');
 console.log('trace', m.f64.traceOf(2, m.f64.thermalState(2, 0)));
 console.log('wrapper values, errors, declarations, source forms and memory growth: OK');
 // JS
