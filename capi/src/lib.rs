@@ -302,43 +302,24 @@ unsafe fn rstore<T: Copy>(p: *mut T, b: &[T], count: usize) {
         unsafe { put(p.wrapping_add(i), *z); }
     }
 }
-macro_rules! ld {
-    ($p:ident, $l:ident, $n:literal) => {
-        // SAFETY: the pointer is non-null (checked by run) and valid for its length (C contract).
-        unsafe { load::<_, $n>($p, $l, stringify!($p)) }?
-    };
-}
-macro_rules! st {
-    ($p:ident, $b:expr, $c:expr) => {
-        // SAFETY: the pointer is non-null and valid for the written count (C contract).
-        unsafe { store($p, $b, $c) }
-    };
-}
-macro_rules! rst {
-    ($p:ident, $b:expr, $c:expr) => {
-        // SAFETY: the pointer is non-null and valid for the written count (C contract).
-        unsafe { rstore($p, $b, $c) }
-    };
-}
-macro_rules! pt {
-    ($p:ident, $v:expr) => {
-        // SAFETY: the result pointer is non-null and valid for one value (C contract).
-        unsafe { put($p, $v) }
-    };
-}
-macro_rules! mdl {
-    ($d:ident, $h:ident, $hl:ident, $j:ident, $jl:ident, $r:ident, $rl:ident) => {
-        Mdl {
-            d: $d,
-            h: $h,
-            hl: $hl,
-            j: $j,
-            jl: $jl,
-            r: $r,
-            rl: $rl,
-        }
-    };
-}
+#[rustfmt::skip]
+macro_rules! ld { ($p:ident, $l:ident, $n:literal) => {
+    // SAFETY: the pointer is non-null (checked by run) and valid for its length (C contract).
+    unsafe { load::<_, $n>($p, $l, stringify!($p)) }? }; }
+#[rustfmt::skip]
+macro_rules! st { ($p:ident, $b:expr, $c:expr) => {
+    // SAFETY: the pointer is non-null and valid for the written count (C contract).
+    unsafe { store($p, $b, $c) } }; }
+#[rustfmt::skip]
+macro_rules! rst { ($p:ident, $b:expr, $c:expr) => {
+    // SAFETY: the pointer is non-null and valid for the written count (C contract).
+    unsafe { rstore($p, $b, $c) } }; }
+#[rustfmt::skip]
+macro_rules! pt { ($p:ident, $v:expr) => {
+    // SAFETY: the result pointer is non-null and valid for one value (C contract).
+    unsafe { put($p, $v) } }; }
+#[rustfmt::skip]
+macro_rules! mdl { ($d:ident, $h:ident, $hl:ident, $j:ident, $jl:ident, $r:ident, $rl:ident) => { Mdl { d: $d, h: $h, hl: $hl, j: $j, jl: $jl, r: $r, rl: $rl } }; }
 #[derive(Clone, Copy)]
 #[rustfmt::skip]
 struct Mdl<T> { d: usize, h: *const RmLindbladComplex<T>, hl: usize, j: *const RmLindbladComplex<T>,
