@@ -20,7 +20,8 @@ func trajectoryRow[T Float](jump bool, i []int, a []T) ([]T, error) {
 	if jump {
 		ket, tail = split(p.rest, 2*d)
 	}
-	out, v := zeros[T](d), T(0)
+	out := zeros[T](d)
+	var v T
 	if jump {
 		var n int
 		n, err = JumpTrajectory(&m, cm(ket), get(tail, 0), get2(p.rest, 2*d+1), out, zeros[T](5*d*d))
