@@ -89,27 +89,20 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 		if !ok || fn.Name.Name != "TestEveryRustFunctionHasAGoFunction" {
 			continue
 		}
-		ast.Inspect(fn.Body, func(node ast.Node) bool {
-			assign, ok := node.(*ast.AssignStmt)
+		for node := range ast.Preorder(fn.Body) {
+			indexed, ok := node.(*ast.IndexExpr)
 			if !ok {
-				return true
+				continue
 			}
-			for _, rhs := range assign.Rhs {
-				indexed, ok := rhs.(*ast.IndexExpr)
-				if !ok {
-					continue
-				}
-				name, ok := indexed.X.(*ast.Ident)
-				if !ok {
-					continue
-				}
-				count++
-				if !strings.Contains(doc, "`"+name.Name+"`") {
-					t.Errorf("docs/go.md: missing Go function %s", name.Name)
-				}
+			name, ok := indexed.X.(*ast.Ident)
+			if !ok || !ast.IsExported(name.Name) {
+				continue
 			}
-			return true
-		})
+			count++
+			if !strings.Contains(doc, "`"+name.Name+"`") {
+				t.Errorf("docs/go.md: missing Go function %s", name.Name)
+			}
+		}
 	}
 	if count != 41 {
 		t.Errorf("coverage map yielded %d functions, want 41", count)
