@@ -12,40 +12,20 @@ class LibraryNotFoundError(OSError):
 
 
 Complex = type("Complex", (ct.Structure,), {"_fields_": [("re", ct.c_double), ("im", ct.c_double)]})
-C32 = type(
-    "C32",
-    (ct.Structure,),
-    {"_fields_": [("re", ct.c_float), ("im", ct.c_float)]},
-)
+C32 = type("C32", (ct.Structure,), {"_fields_": [("re", ct.c_float), ("im", ct.c_float)]})
+_DETAIL_NAMES = "code set expected found index expected_value found_value field reason"
+_DETAIL_TYPES = [
+    ct.c_int32,
+    ct.c_uint32,
+    *([ct.c_uint64] * 3),
+    *([ct.c_double] * 2),
+    ct.c_char * 32,
+    ct.c_char * 128,
+]
 Detail = type(
     "Detail",
     (ct.Structure,),
-    {
-        "_fields_": list(
-            zip(
-                [
-                    "code",
-                    "set",
-                    "expected",
-                    "found",
-                    "index",
-                    "expected_value",
-                    "found_value",
-                    "field",
-                    "reason",
-                ],
-                [
-                    ct.c_int32,
-                    ct.c_uint32,
-                    *([ct.c_uint64] * 3),
-                    *([ct.c_double] * 2),
-                    ct.c_char * 32,
-                    ct.c_char * 128,
-                ],
-                strict=True,
-            ),
-        ),
-    },
+    {"_fields_": list(zip(_DETAIL_NAMES.split(), _DETAIL_TYPES, strict=True))},
 )
 # Uppercase pointer kinds carry an adjacent size_t length; M expands the model.
 PROTOTYPES = (

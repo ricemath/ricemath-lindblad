@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_lindblad as rm
-from ricemath_lindblad import _native
+from ricemath_lindblad import _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -61,7 +61,7 @@ ROWS = [
     )
     .read_text()
     .splitlines()
-    if line.startswith("R\t") and int(line.split("\t")[2]) < len(_native.PROTOTYPES[:17])
+    if line.startswith("R\t") and line.split("\t")[3].split(":")[2] in _functions.FUNCTIONS
 ]
 
 
@@ -92,26 +92,21 @@ def test_rust_bits(row: list[str]) -> None:
                 int(data.pop(0))
                 if index in {0, 4, 8, 14, 16}
                 and key in {"a", "rho0", "op", "rho"}
-                and not (index in {8} and key == "rho")
+                and not (number == "8" and key == "rho")
                 else d
                 if key == "psi"
                 else d * d
             )
             bound[key], data = convert(data[: 2 * n]), data[2 * n :]
-    count = (
-        d**4
-        if number == "2"
-        else d
-        if index in {5, 7, 12}
-        else len(bound.get("rates", []))
-        if number == "6"
-        else d * d
-    )
+    count = {
+        "liouvillian": d**4,
+        "normalize_ket": d,
+        "apply_jump": d,
+        "hermitian_eigenvalues": d,
+        "jump_probabilities": len(bound.get("rates", [])),
+    }.get(row_spec.split()[0], d * d)
     bound.update(
-        out=[0j] * count,
-        work=[0j] * (12 * d * d),
-        values=[0.0] * d,
-        vectors=[0j] * (d * d),
+        out=[0j] * count, work=[0j] * (12 * d * d), values=[0.0] * d, vectors=[0j] * (d * d)
     )
     if index in {6, 12}:
         bound["out"] = [0.0] * count
@@ -123,13 +118,10 @@ def test_rust_bits(row: list[str]) -> None:
         require(bool(exc.reason))
         return
     require(int(status) == 0)
-    output = ([result] if result is not None else []) + (
-        bound["values"] + bound["vectors"]
-        if number == "15"
-        else bound["out"]
-        if index not in {8, 9, 10, 11, 13, 14, 16}
-        else []
-    )
+    output = bound["values"] + bound["vectors"] if number == "15" else bound["out"]
+    if "out" not in inspect.signature(function).parameters and number != "15":
+        output = []
+    output = ([result] if result is not None else []) + output
     flattened = [
         part
         for value in output
