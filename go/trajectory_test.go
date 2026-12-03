@@ -149,23 +149,22 @@ func publicRustFunctions(t *testing.T, file string) []string {
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	ports := map[string]any{
-		"evolve_adaptive": EvolveAdaptive[float64], "complex_expm": ComplexExpm[float64],
-		"lindblad_rhs": RHS[float64], "liouvillian": Liouvillian[float64], "effective_hamiltonian": EffectiveHamiltonian[float64],
-		"normalize_ket": NormalizeKet[float64], "jump_probabilities": JumpProbabilities[float64], "apply_jump": ApplyJump[float64],
-		"expectation": Expectation[float64], "trace_of": TraceOf[float64], "hermiticity_defect": HermiticityDefect[float64],
-		"purity_of": PurityOf[float64], "hermitian_eigenvalues": HermitianEigenvalues[float64], "von_neumann_entropy": VonNeumannEntropy[float64],
-		"trace_distance": TraceDistance[float64], "hermitian_eigensystem": HermitianEigensystem[float64], "state_fidelity": StateFidelity[float64],
-		"destroy": Destroy[float64], "create": Create[float64], "number_operator": NumberOperator[float64], "thermal_state": ThermalState[float64],
-		"coherent_ket": CoherentKet[float64], "spin_z": SpinZ[float64], "spin_raise": SpinRaise[float64], "spin_lower": SpinLower[float64],
-		"spin_x": SpinX[float64], "spin_y": SpinY[float64],
-		"propagator": Propagator[float64], "evolve_exact": EvolveExact[float64], "two_time_correlation": TwoTimeCorrelation[float64],
-		"correlation_series": CorrelationSeries[float64],
-		"qubit_relaxation":   QubitRelaxation[float64], "driven_qubit_steady_state": DrivenQubitSteadyState[float64],
-		"qubit_thermal_relaxation": QubitThermalRelaxation[float64], "bloch_vector": BlochVector[float64], "bloch_state": BlochState[float64],
-		"evolve_rk4": EvolveRk4[float64], "evolve_rk4_driven": EvolveRk4Driven[float64], "steady_state": SteadyState[float64],
-		"no_jump_evolve": NoJumpEvolve[float64], "jump_trajectory": JumpTrajectory[float64],
-	}
+	ports := map[string]any{}
+	ports["evolve_adaptive"], ports["complex_expm"] = EvolveAdaptive[float64], ComplexExpm[float64]
+	ports["lindblad_rhs"], ports["liouvillian"], ports["effective_hamiltonian"] = RHS[float64], Liouvillian[float64], EffectiveHamiltonian[float64]
+	ports["normalize_ket"], ports["jump_probabilities"], ports["apply_jump"] = NormalizeKet[float64], JumpProbabilities[float64], ApplyJump[float64]
+	ports["expectation"], ports["trace_of"], ports["hermiticity_defect"] = Expectation[float64], TraceOf[float64], HermiticityDefect[float64]
+	ports["purity_of"], ports["hermitian_eigenvalues"], ports["von_neumann_entropy"] = PurityOf[float64], HermitianEigenvalues[float64], VonNeumannEntropy[float64]
+	ports["trace_distance"], ports["hermitian_eigensystem"], ports["state_fidelity"] = TraceDistance[float64], HermitianEigensystem[float64], StateFidelity[float64]
+	ports["destroy"], ports["create"], ports["number_operator"], ports["thermal_state"] = Destroy[float64], Create[float64], NumberOperator[float64], ThermalState[float64]
+	ports["coherent_ket"], ports["spin_z"], ports["spin_raise"], ports["spin_lower"] = CoherentKet[float64], SpinZ[float64], SpinRaise[float64], SpinLower[float64]
+	ports["spin_x"], ports["spin_y"] = SpinX[float64], SpinY[float64]
+	ports["propagator"], ports["evolve_exact"] = Propagator[float64], EvolveExact[float64]
+	ports["two_time_correlation"], ports["correlation_series"] = TwoTimeCorrelation[float64], CorrelationSeries[float64]
+	ports["qubit_relaxation"], ports["driven_qubit_steady_state"] = QubitRelaxation[float64], DrivenQubitSteadyState[float64]
+	ports["qubit_thermal_relaxation"], ports["bloch_vector"], ports["bloch_state"] = QubitThermalRelaxation[float64], BlochVector[float64], BlochState[float64]
+	ports["evolve_rk4"], ports["evolve_rk4_driven"], ports["steady_state"] = EvolveRk4[float64], EvolveRk4Driven[float64], SteadyState[float64]
+	ports["no_jump_evolve"], ports["jump_trajectory"] = NoJumpEvolve[float64], JumpTrajectory[float64]
 	names := make([]string, 0, 41)
 	for _, f := range []string{"adaptive", "expm", "generator", "jumps", "observe", "operators", "propagate", "qubit", "rk4", "steady", "trajectory"} {
 		names = append(names, publicRustFunctions(t, f)...)
