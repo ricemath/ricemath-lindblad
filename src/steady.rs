@@ -260,6 +260,7 @@ mod mutant_tests {
         swap_rows(&mut a, &mut b, 3, 1, 2);
         eliminate_below(&mut a, &mut b, 3, 1);
         assert!((get(&a, 8) - r(2.0)).abs() <= 0.0);
+        assert!((get(&a, 7) - r(4.0)).abs() <= 0.0);
         assert!((get(&b, 2) - r(2.0)).abs() <= 0.0);
         assert!((get(&a, 2) - r(3.0)).abs() <= 0.0);
     }
