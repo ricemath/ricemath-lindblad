@@ -13,4 +13,4 @@ for _row in _functions.FUNCTIONS.values():
     for _suffix in ("", "_f32"):
         _function = _functions.factory(_row, _suffix)
         globals()[_function.__name__] = _function
-__all__ = sorted(name for name in globals() if not name.startswith("_"))
+__all__ = list(name for name in globals() if not name.startswith("_"))
