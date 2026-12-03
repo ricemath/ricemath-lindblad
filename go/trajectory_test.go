@@ -82,7 +82,7 @@ func trajectoryProperties[T Float](t *testing.T) {
 	h := []Complex[T]{ComplexOne[T](), z, z, ComplexReal(T(-1))}
 	closed := must(NewModel(2, h, nil, nil))
 	n, err := JumpTrajectory(&closed, []Complex[T]{ComplexReal(T(2)), z}, 1, []T{.5}, out, work)
-	require(t, err == nil && n == 0 && near(out[0].Re, cos(1), 16) && near(out[0].Im, -sin(1), 16) && abs(out[1].Re) <= epsilon[T]())
+	require(t, err == nil && n == 0 && near(out[0].Re, cos(T(1)), 16) && near(out[0].Im, -sin(T(1)), 16) && abs(out[1].Re) <= epsilon[T]())
 }
 
 func TestJumpTrajectoryDecayNormalizationClosedSystemAndErrors(t *testing.T) {
