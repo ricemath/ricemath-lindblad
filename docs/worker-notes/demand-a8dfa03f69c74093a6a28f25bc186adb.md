@@ -10,3 +10,4 @@ Documented Node checks passed (trace { re: 1, im: 0 }); extending validation to 
 All f64 calls passed; f32 rejected the test tolerance 1e-6 as below its core minimum. Updated test input to 0.001 and added persistent all-member checks to the documentation.
 All 41 named members now agree with raw ABI calls in both precisions; documented checks also pass for errors, declaration parity, all source forms and memory growth.
 Confirmed full positioned C error status and unknown-name rejection preserving module results; strict type checking passes. Gate passed lint steps and is compiling workspace tests.
+Additional Node checks passed for DataView input, actual memory growth inside args(), recovery after a malformed large call, and the no_value error. Workspace tests passed; no_std tests are running.
