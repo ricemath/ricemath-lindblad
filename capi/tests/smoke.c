@@ -33,8 +33,9 @@ static void success(int32_t code, const RmLindbladErrorDetail *detail, const cha
 }
 #define OK(S, name, ...) success(CALL(name, S, __VA_ARGS__), &detail, #name #S)
 
-static void error(int32_t code, const RmLindbladErrorDetail *detail,
-                  int32_t expected, const char *field, const char *reason, const char *name)
+/* The name differs from glibc error(): gcc -fanalyzer special-cases that name and crashes. */
+static void expect_error(int32_t code, const RmLindbladErrorDetail *detail,
+                         int32_t expected, const char *field, const char *reason, const char *name)
 {
     check(code == expected, name);
     check(detail->code == expected, name);
@@ -44,10 +45,9 @@ static void error(int32_t code, const RmLindbladErrorDetail *detail,
     check(detail->expected == 0 && detail->found == 0 && detail->index == 0, name);
     check(detail->expected_value == 0 && detail->found_value == 0, name);
 }
-#define BAD(S, name, ...) do { \
-        const int32_t bad_code = CALL(name, S, __VA_ARGS__); \
-        error(bad_code, &detail, 257, "d", "is outside its range", #name #S); \
-    } while (0)
+#define error expect_error
+#define BAD(S, name, ...) error(CALL(name, S, __VA_ARGS__), &detail, 257, \
+                             "d", "is outside its range", #name #S)
 #define OFFSET(field, value) CHECK(offsetof(RmLindbladErrorDetail, field) == (value))
 
 static void layouts(void)
