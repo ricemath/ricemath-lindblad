@@ -537,7 +537,7 @@ mod tests {
         assert_eq!(call(false, true, null_mut()).0, pos);
     }
     macro_rules! suite {
-        ($m:ident, $t:ty, $file:literal, $obs:literal, $rhs:ident, $liou:ident, $heff:ident, $adapt:ident, $norm:ident, $jp:ident, $aj:ident,
+        ($m:ident, $t:ty, $file:literal, $obs:literal, $fid:literal,$rhs:ident, $liou:ident, $heff:ident, $adapt:ident, $norm:ident, $jp:ident, $aj:ident,
          $ex:ident, $tr:ident, $hd:ident, $pu:ident, $ev:ident, $vn:ident, $td:ident, $es:ident, $sf:ident) => {
             mod $m {
                 use super::*;
@@ -563,9 +563,9 @@ mod tests {
                         let c: Vec<&str> = s.split('\t').collect();
                         c.first() == Some(&name) && c.get(2) != Some(&"error") && c.get(5).is_none_or(|e| *e == "-")
                             && (!pair || c.get(3).is_some_and(|d| d.split(';').nth(2).is_some_and(|n| n != "0")))
-                    }).unwrap();
+                    })?;
                     let c: Vec<&str> = row.split('\t').collect();
-                    (c[3].split(';').map(|s| s.parse().unwrap()).collect(), c[4].split(';').map(|s| s.parse().unwrap()).collect())
+                    Some((c[3].split(';').map(|s| s.parse().unwrap()).collect(), c[4].split(';').map(|s| s.parse().unwrap()).collect()))
                 }
                 struct Md { d: usize, which: usize, h: Vec<Z>, j: Vec<Z>, r: Vec<F>, rest: Vec<F>, hc: Vec<Complex<F>>, jc: Vec<Complex<F>> }
                 impl Md {
@@ -759,7 +759,7 @@ mod tests {
                 real1!(observe_purity, "purity_of", $pu, purity_of);
                 #[test]
                 fn observe_eigenvalues() {
-                    let (dims, v) = fx("hermitian_eigenvalues");
+                    let (dims, v) = fo("hermitian_eigenvalues", false);
                     let (d, a) = (dims[0], z(&v));
                     check(|bad, nul, det| {
                         let (mut o, mut w) = (vec![7.0; d], vec![sz(); d * d]);
@@ -775,7 +775,7 @@ mod tests {
                 }
                 #[test]
                 fn observe_entropy() {
-                    let (dims, v) = fx("von_neumann_entropy");
+                    let (dims, v) = fo("von_neumann_entropy", false);
                     let (d, a) = (dims[0], z(&v));
                     check(|bad, nul, det| {
                         let (mut o, mut w) = (7.0, vec![sz(); d * d + d]);
@@ -788,7 +788,7 @@ mod tests {
                 macro_rules! pair { ($name:ident, $row:literal, $c:ident, $core:ident, $w:expr) => {
                     #[test]
                     fn $name() {
-                        let (dims, v) = fx($row);
+                        let (dims, v) = fo($row, true);
                         let (d, k) = (dims[0], 2 * dims[0] * dims[0]);
                         let (r, s) = (z(&v[..k]), z(&v[k..2 * k]));
                         let wn = $w(d);
@@ -804,7 +804,7 @@ mod tests {
                 pair!(observe_fidelity, "state_fidelity", $sf, state_fidelity, |d: usize| 4 * d * d);
                 #[test]
                 fn observe_eigensystem() {
-                    let (dims, v) = fx("hermitian_eigensystem");
+                    let (dims, v) = fo("hermitian_eigensystem", false);
                     let (d, a) = (dims[0], z(&v));
                     check(|bad, nul, det| {
                         let (mut o, mut x, mut w) = (vec![7.0; d], vec![sz(); d * d], vec![sz(); d * d]);
@@ -826,11 +826,11 @@ mod tests {
             }
         };
     }
-    suite!(c64, f64, "../../tests/fixtures/values.tsv", "../../tests/data/entropy.tsv", rm_lindblad_lindblad_rhs, rm_lindblad_liouvillian, rm_lindblad_effective_hamiltonian,
+    suite!(c64, f64, "../../tests/fixtures/values.tsv", "../../tests/data/entropy.tsv", "../../tests/data/fidelity.tsv",rm_lindblad_lindblad_rhs, rm_lindblad_liouvillian, rm_lindblad_effective_hamiltonian,
         rm_lindblad_evolve_adaptive, rm_lindblad_normalize_ket, rm_lindblad_jump_probabilities, rm_lindblad_apply_jump, rm_lindblad_expectation,
         rm_lindblad_trace_of, rm_lindblad_hermiticity_defect, rm_lindblad_purity_of, rm_lindblad_hermitian_eigenvalues,
         rm_lindblad_von_neumann_entropy, rm_lindblad_trace_distance, rm_lindblad_hermitian_eigensystem, rm_lindblad_state_fidelity);
-    suite!(c32, f32, "../../tests/fixtures/values_f32.tsv", "../../tests/data/entropy_f32.tsv", rm_lindblad_lindblad_rhs_f32, rm_lindblad_liouvillian_f32, rm_lindblad_effective_hamiltonian_f32,
+    suite!(c32, f32, "../../tests/fixtures/values_f32.tsv", "../../tests/data/entropy_f32.tsv", "../../tests/data/fidelity_f32.tsv",rm_lindblad_lindblad_rhs_f32, rm_lindblad_liouvillian_f32, rm_lindblad_effective_hamiltonian_f32,
         rm_lindblad_evolve_adaptive_f32, rm_lindblad_normalize_ket_f32, rm_lindblad_jump_probabilities_f32, rm_lindblad_apply_jump_f32, rm_lindblad_expectation_f32,
         rm_lindblad_trace_of_f32, rm_lindblad_hermiticity_defect_f32, rm_lindblad_purity_of_f32, rm_lindblad_hermitian_eigenvalues_f32,
         rm_lindblad_von_neumann_entropy_f32, rm_lindblad_trace_distance_f32, rm_lindblad_hermitian_eigensystem_f32, rm_lindblad_state_fidelity_f32);
