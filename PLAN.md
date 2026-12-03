@@ -128,6 +128,7 @@ generator run.
 | EXACT-PROPAGATION | `propagate`: 2 functions | MATRIX-EXPONENTIAL | done |
 | QUANTUM-JUMP-TRAJECTORY | `trajectory`: 2 functions | MATRIX-EXPONENTIAL, QUANTUM-JUMP-PRIMITIVES | done |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| C-LIBRARY-1 to -8 | C library: 85 functions, generated header, replay and thread tests, `docs/c-api.md` and checked C99 example | release 0.1 | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so
