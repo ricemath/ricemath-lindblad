@@ -219,8 +219,74 @@ the assertions compare named results with the core module, without reference fix
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { load, LindbladError, STATUS } from './wasm/js/lindblad.js';
-const bytes = readFileSync('target/wasm32-unknown-unknown/releas
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 4430 bytes)
+const bytes = readFileSync('target/wasm32-unknown-unknown/release/ricemath_lindblad_wasm.wasm');
+const m = await load(bytes);
+assert.deepEqual(Object.keys(m).sort(), ['exports', 'f32', 'f64', 'functionNames', 'version']);
+for (const f of [m.f64, m.f32]) {
+  const rho = f.thermalState(2, 0);
+  const trace = f.traceOf(2, rho);
+  assert.deepEqual([...rho], [...f.call('thermal_state', [2, 0])]);
+  assert.deepEqual([trace.re, trace.im], [...f.call('trace_of', [2, ...rho])]);
+  assert.ok(Object.isFrozen(trace));
+  assert.throws(() => f.destroy(0), e => e instanceof LindbladError &&
+    e.status === (256 | STATUS.INVALID_INPUT) && e.code === 'invalid_input' && e.input === 'd');
+  assert.throws(() => f.call('absent', []), e => e instanceof LindbladError && e.status === 100);
+}
+const declarations = readFileSync('wasm/js/lindblad.d.ts', 'utf8');
+const body = declarations.split('export interface Functions {')[1].split('\n}')[0];
+const names = [...body.matchAll(/^  (\w+)\(/gm)].map(match => match[1]).sort();
+assert.deepEqual(names, Object.keys(m.f64).sort());
+const padded = new Uint8Array(bytes.length + 16);
+padded.set(bytes, 8);
+assert.equal((await load(padded.subarray(8, -8))).version, m.version);
+assert.equal((await load(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))).version, m.version);
+assert.equal((await load(await WebAssembly.compile(bytes))).version, m.version);
+const saved = m.f64.destroy(2);
+m.exports.memory.grow(1);
+assert.deepEqual([...m.f64.destroy(2)], [...saved]);
+// Given each declared signature, compare its packed call and decoded result with the ABI.
+const model = { d: 2, h: [0,0,0,0,0,0,0,0], jumps: [0,0,1,0,0,0,0,0], rates: [1] };
+const rho = [1,0,0,0,0,0,0,0], psi = [0,0,1,0];
+const inputs = { model, d: 2, n: 2, a: rho, b: rho, op: rho, h1: model.h,
+  rho, rho0: rho, sigma: rho, psi, psi0: psi, uniforms: [0.5], alpha: { re: 0.2, im: 0.1 },
+  t: 0.1, tau: 0.1, dtau: 0.1, tol: 0.001, steps: 2, samples: 2, which: 0,
+  gamma1: 1, gamma_phi: 0.1, omega: 0.2, omega_rabi: 0.5, detuning: 0.1, nbar: 0.2, x: 0, y: 0, z: -1 };
+for (const f of [m.f64, m.f32]) for (const match of body.matchAll(/^  (\w+)\(([^)]*)\)/gm)) {
+  const [, member, signature] = match;
+  if (member === 'call') continue;
+  const parameters = signature.split(', ').map(p => p.split(':')[0]);
+  const args = parameters.map(p => inputs[p]), raw = [];
+  parameters.forEach((p, i) => {
+    const v = args[i];
+    if (p === 'model') raw.push(v.d, v.h.length/2, ...v.h, v.jumps.length/2, ...v.jumps, v.rates.length, ...v.rates);
+    else if (p === 'alpha') raw.push(v.re, v.im);
+    else if (Array.isArray(v)) { if (i + 1 < args.length) raw.push(v.length/2); raw.push(...v); }
+    else raw.push(v);
+  });
+  const result = f[member](...args);
+  const flat = typeof result === 'number' ? [result] : result instanceof Float64Array ? [...result]
+    : 're' in result ? [result.re, result.im] : 'values' in result ? [...result.values, ...result.vectors]
+    : [result[Object.keys(result).find(k => k !== 'out')], ...result.out];
+  assert.deepEqual(flat, [...f.call(member.replace(/[A-Z]/g, c => '_' + c.toLowerCase()), raw)], member);
+}
+const resultPtr = m.exports.rm_lindblad_wasm_result_ptr();
+const resultLen = m.exports.rm_lindblad_wasm_result_len();
+const before = [...new Float64Array(m.exports.memory.buffer, resultPtr, resultLen)];
+assert.throws(() => m.f64.call('toString', []), e => e instanceof LindbladError && e.status === 100);
+assert.deepEqual([...new Float64Array(m.exports.memory.buffer, resultPtr, resultLen)], before);
+assert.throws(() => m.f64.destroy(2, 3), e => e instanceof LindbladError && e.status === 100);
+assert.throws(() => m.f64.call('destroy', []), e => e instanceof LindbladError && e.status === 100);
+assert.throws(() => m.f64.traceOf(2, [1]), e => e instanceof LindbladError && e.status === 100);
+const memorySize = m.exports.memory.buffer.byteLength;
+assert.throws(() => m.f64.call('destroy', new Float64Array(1048576)), e => e instanceof LindbladError && e.status === 100);
+assert.ok(m.exports.memory.buffer.byteLength > memorySize);
+assert.deepEqual([...m.f64.destroy(2)], [...saved]);
+assert.throws(() => m.f64.steadyState({ ...model, jumps: [], rates: [] }), e => e instanceof LindbladError && e.status === 2);
+console.log('all 41 members in both precisions: OK');
+console.log('trace', m.f64.traceOf(2, m.f64.thermalState(2, 0)));
+console.log('wrapper values, errors, declarations, source forms and memory growth: OK');
+// JS
+```
 
 ## Example
 
