@@ -19,6 +19,7 @@ Prints one line `check_lints: <path>: <fault>` per fault and exits 1, else print
 """
 
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -239,9 +240,10 @@ def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | 
                if p.relative_to(root).parts[0] in {"tools", "tests"}]
     if not targets:
         return set()
-    cmd = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
-           *targets]
-    done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+    done = subprocess.run(
+        ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
+         "tools", "tests"],
+        cwd=root, capture_output=True, text=True, check=False, env={**os.environ, "PATH": str(pathlib.Path(ruff).parent) + os.pathsep + os.environ.get("PATH", "")})
     if done.returncode not in (0, 1):
         faults.append(f"ruff: exited {done.returncode}: {done.stderr.strip()[:200]}")
         return set()
