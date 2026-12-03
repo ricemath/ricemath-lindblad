@@ -4,3 +4,4 @@ Check the current lint configuration and checker against the packet, then repair
 Preserve numerical behavior and Cargo.lock; validate with focused checks and tools/gate.sh.
 Initial checks pass: lint standard v1 and its self-test already exist; baseline total is 5. Found Ruff subprocess failures can be mistaken for clean output; adding regression coverage before correcting that validation.
 Added Rust integration coverage for the checker self-test and failed Ruff invocations. Started the project gate and focused test; existing strict configuration passes, and the new regression is expected to expose the subprocess gap.
+Confirmed the new regression fails on the original checker (Ruff exit 2 was accepted). Checker now rejects Ruff execution errors and empty output; JavaScript gate step now explicitly skips absent inputs. Running focused checks before the final full gate.
