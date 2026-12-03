@@ -2,7 +2,7 @@ package lindblad
 
 import "testing"
 
-// Rust-to-Go coverage: lindblad_rhs -> LindbladRHS; liouvillian -> Liouvillian;
+// Rust-to-Go coverage: lindblad_rhs -> RHS; liouvillian -> Liouvillian;
 // effective_hamiltonian -> EffectiveHamiltonian; evolve_adaptive -> EvolveAdaptive;
 // normalize_ket -> NormalizeKet; jump_probabilities -> JumpProbabilities; apply_jump -> ApplyJump.
 func dynamicsRow[T Float](name string, i []int, a []T) ([]T, error) {
@@ -20,7 +20,7 @@ func dynamicsRow[T Float](name string, i []int, a []T) ([]T, error) {
 	out, work := zeros[T](dd), zeros[T](12*dd)
 	switch name {
 	case "lindblad_rhs":
-		err = LindbladRHS(&m, cm(p.rest), out, work)
+		err = RHS(&m, cm(p.rest), out, work)
 	case "liouvillian":
 		out = zeros[T](dd * dd)
 		err = Liouvillian(&m, out, work)
@@ -52,16 +52,16 @@ func dynamicsReplay[T Float](t *testing.T) {
 	}
 }
 
-func TestLindbladRHSLiouvillianEffectiveHamiltonianInputChecks(t *testing.T) {
+func TestRHSLiouvillianEffectiveHamiltonianInputChecks(t *testing.T) {
 	m := must(NewModel(2, zeros[float64](4), nil, []float64{}))
 	rho := zeros[float64](4)
 	out, w := zeros[float64](4), zeros[float64](8)
-	checkModelError(t, LindbladRHS(&m, rho[:3], nil, nil), "rho")
+	checkModelError(t, RHS(&m, rho[:3], nil, nil), "rho")
 	rho[0].Re = num("nan")
-	checkModelError(t, LindbladRHS(&m, rho, nil, nil), "rho")
+	checkModelError(t, RHS(&m, rho, nil, nil), "rho")
 	rho = zeros[float64](4)
-	checkModelError(t, LindbladRHS(&m, rho, out[:3], nil), "out")
-	checkModelError(t, LindbladRHS(&m, rho, out, w[:7]), "work")
+	checkModelError(t, RHS(&m, rho, out[:3], nil), "out")
+	checkModelError(t, RHS(&m, rho, out, w[:7]), "work")
 	checkModelError(t, Liouvillian(&m, nil, nil), "out")
 	checkModelError(t, Liouvillian(&m, zeros[float64](16), w[:3]), "work")
 	checkModelError(t, EffectiveHamiltonian(&m, out[:3]), "out")
