@@ -203,3 +203,37 @@ pub fn steady_state<T: Float>(
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::*;
+
+    // Given a nonzero pivot column, when norms tie, then the earliest maximum wins.
+    #[test]
+    fn pivot_uses_column_and_first_maximum() {
+        let r = Complex::real;
+        let a = [r(20.0_f64), r(9.0), r(8.0), r(7.0), r(2.0), r(30.0),
+                 r(6.0), r(3.0), r(5.0)];
+        assert_eq!(pivot_row(&a, 3, 1), 2);
+        let a = [r(20.0), r(9.0), r(8.0), r(7.0), r(3.0), r(30.0),
+                 r(6.0), Complex::new(1.0, -2.0), r(5.0)];
+        assert_eq!(pivot_row(&a, 3, 1), 1);
+    }
+
+    // Given distinct rows, when swapped, then both the matrix and right side move.
+    #[test]
+    fn swap_and_eliminate_nonzero_column() {
+        let r = Complex::real;
+        let mut a = [r(1.0_f64), r(2.0), r(3.0), r(4.0), r(2.0), r(6.0),
+                     r(7.0), r(4.0), r(14.0)];
+        let mut b = [r(1.0), r(3.0), r(8.0)];
+        swap_rows(&mut a, &mut b, 3, 1, 2);
+        assert!((get(&a, 5) - r(14.0)).abs() <= 0.0);
+        assert!((get(&b, 1) - r(8.0)).abs() <= 0.0);
+        swap_rows(&mut a, &mut b, 3, 1, 2);
+        eliminate_below(&mut a, &mut b, 3, 1);
+        assert!((get(&a, 8) - r(2.0)).abs() <= 0.0);
+        assert!((get(&b, 2) - r(2.0)).abs() <= 0.0);
+        assert!((get(&a, 2) - r(3.0)).abs() <= 0.0);
+    }
+}
