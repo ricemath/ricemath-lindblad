@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `capi/`: unpublished C library with 85 functions, caller-owned error details, replay and thread tests, and a checked C99 example in [docs/c-api.md](docs/c-api.md).
+
 ## 0.1.0
 
 - Repository foundation: shared API, checked `Model`, offline gate, licences and lint standard v1.

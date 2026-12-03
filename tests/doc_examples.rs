@@ -90,6 +90,7 @@ fn readme_sections_and_metadata_obey_package_limits() {
             "## Find a function by quantity",
             "## Handle errors and prepare inputs",
             "## Assess accuracy and validation",
+            "## C library",
             "## Check citations and licence",
         ]
     );
