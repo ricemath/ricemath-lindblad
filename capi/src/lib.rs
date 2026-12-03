@@ -116,20 +116,18 @@ fn run(checks: &[(bool, &'static str)], call: impl FnOnce() -> Result<(), Fault>
     #[cfg(not(feature = "std"))]
     { call() }
 }
+#[rustfmt::skip]
 unsafe fn put<T>(out: *mut T, value: T) {
     // SAFETY: the boundary contract provides a live, aligned writable output.
-    unsafe {
-        out.write(value);
-    }
+    unsafe { out.write(value); }
 }
+#[rustfmt::skip]
 unsafe fn finish(result: Result<(), Fault>, detail: *mut RmLindbladErrorDetail) -> i32 {
     let d = result.map_or_else(|e| e.detail(), |()| RmLindbladErrorDetail::default());
     let code = d.code;
     if !detail.is_null() {
         // SAFETY: non-null detail is a separate aligned writable struct by the contract.
-        unsafe {
-            put(detail, d);
-        }
+        unsafe { put(detail, d); }
     }
     code
 }
@@ -182,14 +180,13 @@ pub extern "C" fn rm_lindblad_error_kind_name(code: i32) -> *const c_char {
     }.as_ptr()
 }
 static VERSION: [c_char; ricemath_lindblad::VERSION.len() + 1] = text_version();
+#[rustfmt::skip]
 const fn text_version() -> [c_char; ricemath_lindblad::VERSION.len() + 1] {
     let mut v = [0; ricemath_lindblad::VERSION.len() + 1];
     let mut dst: &mut [c_char] = &mut v;
     let mut src = ricemath_lindblad::VERSION.as_bytes();
     while let (Some((d, dt)), Some((s, st))) = (dst.split_first_mut(), src.split_first()) {
-        *d = c_char::from_ne_bytes([*s]);
-        dst = dt;
-        src = st;
+        *d = c_char::from_ne_bytes([*s]); dst = dt; src = st;
     }
     v
 }
@@ -234,11 +231,8 @@ unsafe fn expm<T: Float>(c: Expm<T>, a_len: usize, out_len: usize, work_len: usi
     if out_len < nn { return Err(invalid("out", "is too short")); }
     if work_len < 2 * nn { return Err(invalid("work", "is too short")); }
     let f = match nn {
-        1 => expm_buffer::<T, 1, 2>, 2..=4 => expm_buffer::<T, 4, 8>,
-        5..=16 => expm_buffer::<T, 16, 32>, 17..=64 => expm_buffer::<T, 64, 128>,
-        65..=256 => expm_buffer::<T, 256, 512>, 257..=1024 => expm_buffer::<T, 1024, 2048>,
-        1025..=4096 => expm_buffer::<T, 4096, 8192>, 4097..=16384 => expm_buffer::<T, 16384, 32768>,
-        _ => expm_buffer::<T, 65536, 131_072>,
+        1..=16 => expm_buffer::<T, 16, 32>, 17..=256 => expm_buffer::<T, 256, 512>,
+        257..=4096 => expm_buffer::<T, 4096, 8192>, _ => expm_buffer::<T, 65536, 131_072>,
     };
     // SAFETY: all dimensions and lengths are checked; the caller supplies valid buffers.
     unsafe { f(&c) }
@@ -309,6 +303,10 @@ mod tests {
                 // SAFETY: live disjoint buffers; overflow is a core error.
                 assert_eq!(unsafe { $call(1, &large, 1, <$t>::MAX, &mut out, 1, work.as_mut_ptr(), 2, &mut detail) }, 2);
                 assert_eq!(detail.reason, text("the norm of t A overflows"));
+                assert_eq!(out.re.to_bits(), saved.re.to_bits());
+                // SAFETY: separate live buffers; result overflow occurs after core output writes.
+                assert_eq!(unsafe { $call(1, &large, 1, 1.0, &mut out, 1, work.as_mut_ptr(), 2, &mut detail) }, 2);
+                assert_eq!(detail.reason, text("the exponential overflows"));
                 assert_eq!(out.re.to_bits(), saved.re.to_bits());
                 // SAFETY: live buffers and optional null detail.
                 assert_eq!(unsafe { $call(1, &a, 1, args[2], &mut out, 1, work.as_mut_ptr(), 2, null_mut()) }, 0);
