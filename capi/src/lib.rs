@@ -69,19 +69,11 @@ pub struct RmLindbladErrorDetail {
     pub reason: [c_char; 128],
 }
 
+#[rustfmt::skip]
 impl Default for RmLindbladErrorDetail {
     fn default() -> Self {
-        Self {
-            code: 0,
-            set: 0,
-            expected: 0,
-            found: 0,
-            index: 0,
-            expected_value: 0.0,
-            found_value: 0.0,
-            field: [0; 32],
-            reason: [0; 128],
-        }
+        Self { code: 0, set: 0, expected: 0, found: 0, index: 0,
+            expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
     }
 }
 
@@ -93,16 +85,13 @@ pub struct Fault {
     reason: &'static str,
 }
 
+#[rustfmt::skip]
 impl Fault {
     /// Materialize the caller-owned detail, with absent numeric fields zeroed.
     #[must_use]
     pub fn detail(&self) -> RmLindbladErrorDetail {
-        RmLindbladErrorDetail {
-            code: self.code,
-            field: text(self.field),
-            reason: text(self.reason),
-            ..RmLindbladErrorDetail::default()
-        }
+        RmLindbladErrorDetail { code: self.code, field: text(self.field), reason: text(self.reason),
+            ..RmLindbladErrorDetail::default() }
     }
 }
 
@@ -126,23 +115,13 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
 
 /// Preserve the core field and reason while mapping its argument position.
 #[must_use]
+#[rustfmt::skip]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
     match *e {
         Error::InvalidInput { name, reason } => Fault {
-            code: positioned(1, params.iter().position(|p| p.contains(&name))),
-            field: name,
-            reason,
-        },
-        Error::NoValue { reason } => Fault {
-            code: 2,
-            field: "",
-            reason,
-        },
-        _ => Fault {
-            code: 5,
-            field: "",
-            reason: "unknown core error",
-        },
+            code: positioned(1, params.iter().position(|p| p.contains(&name))), field: name, reason },
+        Error::NoValue { reason } => Fault { code: 2, field: "", reason },
+        _ => Fault { code: 5, field: "", reason: "unknown core error" },
     }
 }
 
@@ -154,29 +133,16 @@ fn positioned(kind: i32, pos: Option<usize>) -> i32 {
         .unwrap_or(kind)
 }
 
-fn run(
-    checks: &[(bool, &'static str)],
-    call: impl FnOnce() -> Result<(), Fault>,
-) -> Result<(), Fault> {
+#[rustfmt::skip]
+fn run(checks: &[(bool, &'static str)], call: impl FnOnce() -> Result<(), Fault>) -> Result<(), Fault> {
     if let Some((p, (_, name))) = checks.iter().enumerate().find(|(_, (bad, _))| *bad) {
-        return Err(Fault {
-            code: positioned(3, Some(p)),
-            field: name,
-            reason: "the pointer is null",
-        });
+        return Err(Fault { code: positioned(3, Some(p)), field: name, reason: "the pointer is null" });
     }
     #[cfg(feature = "std")]
-    {
-        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or(Err(Fault {
-            code: 4,
-            field: "",
-            reason: "the library had an internal error",
-        }))
-    }
+    { std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or(Err(Fault {
+        code: 4, field: "", reason: "the library had an internal error" })) }
     #[cfg(not(feature = "std"))]
-    {
-        call()
-    }
+    { call() }
 }
 
 unsafe fn put<T>(out: *mut T, value: T) {
@@ -246,23 +212,19 @@ macro_rules! export {
 
 /// Return the low-byte error kind.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_lindblad_error_kind(code: i32) -> i32 {
-    code & 255
-}
+#[rustfmt::skip]
+pub extern "C" fn rm_lindblad_error_kind(code: i32) -> i32 { code & 255 }
+
 /// Return a static null-terminated kind name.
 #[unsafe(no_mangle)]
+#[rustfmt::skip]
 pub extern "C" fn rm_lindblad_error_kind_name(code: i32) -> *const c_char {
     match rm_lindblad_error_kind(code) {
-        0 => c"ok",
-        1 => c"invalid_input",
-        2 => c"no_value",
-        3 => c"null_pointer",
-        4 => c"panic",
-        5 => c"unknown_error",
-        _ => c"unknown",
-    }
-    .as_ptr()
+        0 => c"ok", 1 => c"invalid_input", 2 => c"no_value", 3 => c"null_pointer",
+        4 => c"panic", 5 => c"unknown_error", _ => c"unknown",
+    }.as_ptr()
 }
+
 static VERSION: [c_char; ricemath_lindblad::VERSION.len() + 1] = text_version();
 const fn text_version() -> [c_char; ricemath_lindblad::VERSION.len() + 1] {
     let mut v = [0; ricemath_lindblad::VERSION.len() + 1];
@@ -277,9 +239,8 @@ const fn text_version() -> [c_char; ricemath_lindblad::VERSION.len() + 1] {
 }
 /// Return the static null-terminated core version.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_lindblad_version() -> *const c_char {
-    VERSION.as_ptr()
-}
+#[rustfmt::skip]
+pub extern "C" fn rm_lindblad_version() -> *const c_char { VERSION.as_ptr() }
 
 #[derive(Clone, Copy)]
 struct Expm<T> {
@@ -292,78 +253,42 @@ struct Expm<T> {
 
 // Distinct non-inlined capacities avoid a maximum-size stack frame for small inputs.
 #[inline(never)]
+#[rustfmt::skip]
 unsafe fn expm_buffer<T: Float, const N: usize, const W: usize>(c: &Expm<T>) -> Result<(), Error> {
-    let (mut a, mut out, mut work) = (
-        [Complex::zero(); N],
-        [Complex::zero(); N],
-        [Complex::zero(); W],
-    );
+    let (mut a, mut out, mut work) = ([Complex::zero(); N], [Complex::zero(); N], [Complex::zero(); W]);
     let nn = c.n * c.n;
     for (i, z) in a.iter_mut().take(nn).enumerate() {
-        // SAFETY: validated n and the boundary contract cover nn input entries.
-        let p = c.a.wrapping_add(i);
         // SAFETY: p is within the validated input buffer.
-        let v = unsafe { p.read() };
+        let v = unsafe { c.a.wrapping_add(i).read() };
         *z = Complex::new(v.re, v.im);
     }
-    let input = a.get(..nn).unwrap_or(&[]);
-    complex_expm(c.n, input, c.t, &mut out, &mut work)?;
-    for (i, z) in out.iter().take(nn).enumerate() {
-        // SAFETY: output has at least nn entries, and the core call succeeded.
-        let p = unsafe { c.out.add(i) };
-        // SAFETY: each output entry is written exactly once after success.
-        unsafe {
-            put(p, RmLindbladComplex { re: z.re, im: z.im });
-        }
-    }
-    for (i, z) in work.iter().take(2 * nn).enumerate() {
-        // SAFETY: workspace has at least 2 nn entries by validation.
-        let p = unsafe { c.work.add(i) };
-        // SAFETY: each workspace entry is within the caller's disjoint buffer.
-        unsafe {
-            put(p, RmLindbladComplex { re: z.re, im: z.im });
+    complex_expm(c.n, a.get(..nn).unwrap_or(&[]), c.t, &mut out, &mut work)?;
+    for (ptr, values, count) in [(c.out, out.as_slice(), nn), (c.work, work.as_slice(), 2 * nn)] {
+        for (i, z) in values.iter().take(count).enumerate() {
+            // SAFETY: every output entry is in its validated disjoint buffer, after success.
+            unsafe { put(ptr.wrapping_add(i), RmLindbladComplex { re: z.re, im: z.im }); }
         }
     }
     Ok(())
 }
 
-unsafe fn expm<T: Float>(
-    c: Expm<T>,
-    a_len: usize,
-    out_len: usize,
-    work_len: usize,
-) -> Result<(), Error> {
+#[rustfmt::skip]
+unsafe fn expm<T: Float>(c: Expm<T>, a_len: usize, out_len: usize, work_len: usize) -> Result<(), Error> {
     let invalid = |name, reason| Error::InvalidInput { name, reason };
-    if !(1..=MAX_SUPER).contains(&c.n) {
-        return Err(invalid("n", "is outside its range"));
-    }
+    if !(1..=MAX_SUPER).contains(&c.n) { return Err(invalid("n", "is outside its range")); }
     let nn = c.n * c.n;
-    if a_len != nn {
-        return Err(invalid("a", "has the wrong length"));
-    }
+    if a_len != nn { return Err(invalid("a", "has the wrong length")); }
     // SAFETY: a is non-null and valid for a_len entries by the boundary contract.
     let a = unsafe { core::slice::from_raw_parts(c.a, a_len) };
-    if a.iter().any(|z| !z.re.is_finite() || !z.im.is_finite()) {
-        return Err(invalid("a", "each entry must be finite"));
-    }
-    if !c.t.is_finite() {
-        return Err(invalid("t", "must be finite"));
-    }
-    if out_len < nn {
-        return Err(invalid("out", "is too short"));
-    }
-    if work_len < 2 * nn {
-        return Err(invalid("work", "is too short"));
-    }
+    if a.iter().any(|z| !z.re.is_finite() || !z.im.is_finite()) { return Err(invalid("a", "each entry must be finite")); }
+    if !c.t.is_finite() { return Err(invalid("t", "must be finite")); }
+    if out_len < nn { return Err(invalid("out", "is too short")); }
+    if work_len < 2 * nn { return Err(invalid("work", "is too short")); }
     let f = match nn {
-        1 => expm_buffer::<T, 1, 2>,
-        2..=4 => expm_buffer::<T, 4, 8>,
-        5..=16 => expm_buffer::<T, 16, 32>,
-        17..=64 => expm_buffer::<T, 64, 128>,
-        65..=256 => expm_buffer::<T, 256, 512>,
-        257..=1024 => expm_buffer::<T, 1024, 2048>,
-        1025..=4096 => expm_buffer::<T, 4096, 8192>,
-        4097..=16384 => expm_buffer::<T, 16384, 32768>,
+        1 => expm_buffer::<T, 1, 2>, 2..=4 => expm_buffer::<T, 4, 8>,
+        5..=16 => expm_buffer::<T, 16, 32>, 17..=64 => expm_buffer::<T, 64, 128>,
+        65..=256 => expm_buffer::<T, 256, 512>, 257..=1024 => expm_buffer::<T, 1024, 2048>,
+        1025..=4096 => expm_buffer::<T, 4096, 8192>, 4097..=16384 => expm_buffer::<T, 16384, 32768>,
         _ => expm_buffer::<T, 65536, 131_072>,
     };
     // SAFETY: all dimensions and lengths are checked; the caller supplies valid buffers.
@@ -378,6 +303,7 @@ export!("Compute exp(t A); t has the inverse unit of A.", rm_lindblad_complex_ex
 #[cfg(all(test, not(feature = "std")))]
 extern crate std;
 #[cfg(test)]
+#[rustfmt::skip]
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
@@ -402,6 +328,9 @@ mod tests {
                 // SAFETY: separate live buffers have the stated lengths.
                 let code = unsafe { $call(1, &a, 1, args[2], &mut out, 1, work.as_mut_ptr(), 2, &mut detail) };
                 assert_eq!(code, 0);
+                assert_eq!(detail.code, 0);
+                assert_eq!(detail.field, [0; 32]);
+                assert_eq!(detail.reason, [0; 128]);
                 assert_eq!(out.re.to_bits(), expected[0].re.to_bits());
                 assert_eq!(out.im.to_bits(), expected[0].im.to_bits());
                 let saved = out;
@@ -449,20 +378,8 @@ mod tests {
         macro_rules! offsets {
             ($($f:ident),*) => { [$(offset_of!(RmLindbladErrorDetail, $f)),*] };
         }
-        assert_eq!(
-            offsets!(
-                code,
-                set,
-                expected,
-                found,
-                index,
-                expected_value,
-                found_value,
-                field,
-                reason
-            ),
-            [0, 4, 8, 16, 24, 32, 40, 48, 80]
-        );
+        assert_eq!(offsets!(code, set, expected, found, index, expected_value, found_value, field, reason),
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]);
         assert_eq!(size_of::<RmLindbladComplex<f64>>(), 16);
         assert_eq!(size_of::<RmLindbladComplex<f32>>(), 8);
         assert_eq!(offset_of!(RmLindbladComplex<f64>, re), 0);
@@ -472,46 +389,24 @@ mod tests {
         // SAFETY: fixed functions return static null-terminated texts.
         let version = unsafe { core::ffi::CStr::from_ptr(rm_lindblad_version()) };
         assert_eq!(version.to_bytes(), ricemath_lindblad::VERSION.as_bytes());
-        for (code, name) in [
-            (0, c"ok"),
-            (257, c"invalid_input"),
-            (2, c"no_value"),
-            (515, c"null_pointer"),
-            (4, c"panic"),
-            (5, c"unknown_error"),
-            (255, c"unknown"),
-        ] {
+        for (code, name) in [(0, c"ok"), (257, c"invalid_input"), (2, c"no_value"),
+            (515, c"null_pointer"), (4, c"panic"), (5, c"unknown_error"), (255, c"unknown")] {
             assert_eq!(rm_lindblad_error_kind(code), code & 255);
             // SAFETY: kind names are static null-terminated texts.
             let actual = unsafe { core::ffi::CStr::from_ptr(rm_lindblad_error_kind_name(code)) };
             assert_eq!(actual, name);
         }
     }
-
     #[test]
     fn mapping_and_text() {
-        let e = Error::InvalidInput {
-            name: "core",
-            reason: "reason",
-        };
+        let e = Error::InvalidInput { name: "core", reason: "reason" };
         assert_eq!(error_code(&e, &[&[], &["alias", "core"]]), 513);
         assert_eq!(error_code(&e, &[]), 1);
         let d = fault_of(&e, &[]).detail();
         assert_eq!(d.set, 0);
         assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
-        assert_eq!(
-            (d.expected_value.to_bits(), d.found_value.to_bits()),
-            (0, 0)
-        );
-        assert_eq!(
-            text::<4>("aéé"),
-            [
-                97,
-                c_char::from_ne_bytes([195]),
-                c_char::from_ne_bytes([169]),
-                0
-            ]
-        );
+        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        assert_eq!(text::<4>("aéé"), [97, c_char::from_ne_bytes([195]), c_char::from_ne_bytes([169]), 0]);
         assert_eq!(text::<3>("aé"), [97, 0, 0]);
     }
 
