@@ -73,11 +73,11 @@ func TestNormalizeKetTinyAndHugeF32(t *testing.T) {
 		require(t, err == nil && isFinite(norm) && norm > 0)
 		require(t, near(out[0].NormSqr()+out[1].NormSqr(), float32(1), 8))
 		for i, z := range out {
-			require(t, z.IsFinite() && near(Times(z.Re, norm/scale), psi[i].Re/scale, 8))
+			require(t, z.IsFinite() && near(float32(z.Re*(norm/scale)), psi[i].Re/scale, 8))
 		}
 	}
 }
-func Times[T Float](a, b T) T { return a * b }
+
 func jumpProperties[T Float](t *testing.T) []T {
 	t.Helper()
 	j := cm(convert[T]([]float64{.25, .5, 1, -.25, -.5, .25, .75, 0, 0, 1, 0, 0, 0, 0, 0, -1}))
