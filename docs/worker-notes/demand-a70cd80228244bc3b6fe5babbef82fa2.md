@@ -12,3 +12,4 @@ The added failure tests cover invalid evolution times, insufficient steady-state
 Expanded focused suite passed: 95 tests in 0.16 seconds. The initial gate had compiled the earlier expected-position assertions; the final gate uses the corrected tests and is progressing through workspace checks.
 Workspace tests and docs passed in the final gate; no_std checks are running. Removed trailing whitespace found by diff inspection; formatting and diff checks pass.
 Added a largest-dimension propagator check for both precisions on the documented 16 MiB stack, comparing core bits and an untouched output tail; this verifies the otherwise unexercised large-buffer path.
+Final gate passed host no_std tests and documentation, then reached the microcontroller build. The maximum-dimension C tests compiled and are running; final verification remains in progress.
