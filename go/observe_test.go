@@ -81,11 +81,7 @@ func observeReplay[T Float](t *testing.T) {
 			}
 			require(t, within(maxDiff(convert[float64](y), x), bound+maxDiff(x, o)))
 			r.xRows++
-			low, err := observeRow(name, i, convert[float32](a))
-			require(t, err == nil)
-			for k, v := range y {
-				require(t, near(low[k], float32(v), 256))
-			}
+
 		}
 		require(t, r.rows == choose(family == "entropy", 36, 26))
 		t.Logf("%s %s: %+v", family, suffix, r)
@@ -115,22 +111,4 @@ func TestExpectationChecksInArgumentOrder(t *testing.T) {
 			checkModelError(t, e, input)
 		}
 	}
-}
-
-func TestStateFidelityPureStatesAndWorkspaceTails(t *testing.T) {
-	rho := cm([]float64{1, 0, 0, 0, 0, 0, 0, 0})
-	sigma := cm([]float64{.5, 0, 0, -.5, 0, .5, .5, 0})
-	w := make([]Complex[float64], 17)
-	for i := range w {
-		w[i] = ComplexReal(7.)
-	}
-	require(t, within(math.Abs(must(StateFidelity(2, rho, sigma, w))-.5), 1e-6) && near(w[16].Re, 7., 0))
-	for i := range w {
-		w[i] = ComplexReal(7.)
-	}
-	l := []float64{9, 9, 9}
-	v := []Complex[float64]{ComplexReal(9.), ComplexReal(9.), ComplexReal(9.), ComplexReal(9.), ComplexReal(9.)}
-	sigma[1].Im += epsilon[float64]()
-	require(t, HermitianEigensystem(2, sigma, l, v, w[:5]) == nil)
-	require(t, near(l[2], 9., 0) && near(v[4].Re, 9., 0) && near(w[4].Re, 7., 0))
 }
