@@ -2,6 +2,8 @@ package lindblad
 
 import "testing"
 
+func TestNormalizeKetJumpProbabilitiesApplyJumpReplayF64(t *testing.T) { dynamicsReplay[float64](t) }
+
 func TestNormalizeKetTinyAndHugeF32(t *testing.T) {
 	for _, e := range []int{-100, 100} {
 		scale := scalePow2(float32(1), e)

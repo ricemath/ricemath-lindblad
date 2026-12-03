@@ -1,10 +1,9 @@
 package lindblad
 
 // EvolveAdaptive approximates rho(t)=exp(S*t)rho0 with Dormand-Prince 5(4),
-// returning accepted steps. t uses inverse Hamiltonian/rate units; tol is unitless.
-// InvalidInputError checks rho0 (exactly d*d finite entries), t (finite, nonnegative),
-// tol (finite, in [64 eps,1/16]), out (at least d*d), then work (at least 12*d*d).
-// NoValueError reports 100000 attempted steps. Tails are preserved; work is scratch.
+// returning accepted steps; t uses inverse H/rate units, tol is unitless.
+// InvalidInputError checks finite rho0[d*d], nonnegative finite t, finite tol in
+// [64 eps,1/16], out>=d*d, work>=12*d*d. NoValueError: 100000 attempts. Tails survive.
 func EvolveAdaptive[T Float](model *Model[T], rho0 []Complex[T], t, tol T, out, work []Complex[T]) (int, error) {
 	dd := model.d * model.d
 	if err := firstError(checkValues("rho0", rho0, dd), checkNonneg("t", t)); err != nil {
