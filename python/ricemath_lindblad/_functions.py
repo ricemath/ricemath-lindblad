@@ -26,7 +26,7 @@ FUNCTIONS = {row.split()[0]: row for row in PROTOTYPES[:17]}
 def factory(row: str, suffix: str) -> Callable:
     """Build a callable with the Rust parameter names and buffer semantics."""
     name, *params = row.split()
-    names = [word.split(":")[0] for word in params]
+    names = [word.split(":")[0] for word in params if word[-1] not in "ovu"]
     if name == "hermitian_eigensystem":
         names = ["d", "a", "values", "vectors", "work"]
     signature = Signature([Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in names])
