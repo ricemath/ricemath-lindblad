@@ -1,6 +1,0 @@
-LINDBLAD-GO-6: Go port of operators, propagate and qubit (19 functions) with replays and test ports
-
-Adds go/operators.go, go/propagate.go, go/qubit.go and their tests. Not compiled
-or run in this session: no Go toolchain was available to the worker.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
