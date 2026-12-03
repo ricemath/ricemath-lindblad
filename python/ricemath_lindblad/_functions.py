@@ -10,7 +10,7 @@ from inspect import Parameter, Signature
 from ._errors import check
 from ._native import C32, LIB, PROTOTYPES, Complex, Detail, fields
 
-_fields = dict(d=int, h=Sequence[complex], jumps=Sequence[complex], rates=Sequence[float])
+_fields = {"d": int, "h": Sequence[complex], "jumps": Sequence[complex], "rates": Sequence[float]}
 Model = dataclass(type("Model", (), {"__annotations__": _fields}), frozen=True)
 Model.__doc__ = "Row-major Hamiltonian, consecutive jump matrices and their rates."
 
