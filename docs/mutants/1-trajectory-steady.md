@@ -68,4 +68,10 @@ completion. No complete unrestricted sweep is claimed.
 ## Continuation validation
 The merged tests pass independently: 26 library tests and 9 integration tests,
 with the integration suite completing in 1.43 seconds. A fresh unrestricted
-337-mutant sweep passed its unmutated baseline and is being checked below.
+337-mutant sweep passed its baseline and caught 12 mutants before it was stopped
+because rebuilding all test targets was too slow for the session.
+The completed historical-location sweep used `--lib` and
+`--test=mutants_1_trajectory_steady`: 73 tested, 69 caught, 2 timeouts,
+1 equivalent survivor, and 1 unviable mutation (`adaptive:122`, `/` to `%`).
+The sole survivor is `steady:74:21`, `+` to `*`, explained in the table above.
+Both timeouts are the attempt-counter mutations at `adaptive:154`.
