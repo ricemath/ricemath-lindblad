@@ -1,4 +1,4 @@
-Before: 39 uncaught mutants; killed: pending sweep; equivalent: pending sweep.
+Before: 39 uncaught mutants; killed: 38 (including 2 detected by timeout); equivalent: 1.
 
 The regression tests use exact matrix operations, exponential decay, controller scale invariance,
 and survival and channel equality boundaries. Production code is unchanged.
@@ -56,3 +56,8 @@ The focused sweep and supplementary checks verify these regressions.
 | trajectory 270:15,51 | `-` to `+` or `/`; `*` to `/` | `waiting_stops_on_tolerance_grid` and `waiting_midpoint_equality` check tolerance stopping and bracketing. |
 | trajectory 274:42 | `>` to `>=` | `waiting_midpoint_equality` checks exact midpoint survival equality. |
 | trajectory 290:69 | `*` to `+` | `zero_rate_weight` requires zero probability for a zero-rate channel. |
+
+The 55-location sweep also found `trajectory:202:24`, `>` to `<`, outside the historical
+39; `endpoint_and_channel_equalities` now samples below, at, and above the channel boundary.
+The signed-error, controller, and scaled-pivot supplementary sweeps caught 9, 2, and 2
+mutants respectively; the two counter mutations are detected by timeout, not an assertion.
