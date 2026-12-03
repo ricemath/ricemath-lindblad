@@ -11,8 +11,31 @@ record of the C library `capi/` (see `docs/c-api.md`).
 | 1 | Module, call exports, calls of 17 functions (numbers 0 to 16) | done |
 | 2 | Calls of the other 24 functions (numbers 17 to 40) | done |
 | 3 | JavaScript wrapper | done |
-| 4 | Gate step: types check and fixture replay | open |
+| 4 | Gate step: types check and fixture replay | done |
 | 5 | This document in full, and the example | open |
+
+## Tests and proof of equal bits
+
+Run `nice -n 10 tools/gate.sh`. Its WebAssembly step builds the module offline, copies it
+to `target/wasm/`, checks declarations with `wasm/tests/check-types.mjs`, and compares native
+fixture results with Node through `wasm/tests/replay.mjs`. It prints `SKIPPED:` when Node
+or the `wasm32-unknown-unknown` target is absent.
+
+The native example `wasm/examples/fixture_results.rs` includes all fourteen fixture files.
+Each tab-separated `R` line contains precision, function number, unique file/row/function/case
+id, argument bits, result bits, status and detail field (`-` means empty). Float lists use
+semicolon-separated, sixteen-digit hexadecimal f64 bit patterns, including promoted f32
+values and NaNs. The final `END <count>` checks completeness. A bad call, unexpected success,
+wrong error kind or wrong field fails the native example.
+
+The 36 caller-buffer error rows listed in the replay script are checked natively with their
+fixture buffer sizes. Every row also goes through the numbered ABI with internally sized
+buffers; those 36 calls check the resulting success bits. No ABI or fixture changes are needed.
+Node rejects imports, missing function coverage in either precision, duplicate row ids,
+count differences and any status, detail-field or bit difference. It prints at most twenty
+fixture differences. Three named wrapper members are compared with `call` in both precisions.
+The type check compares runtime value exports and `Functions` members with declarations,
+and requires a private package without dependencies.
 
 ## Module ABI
 
