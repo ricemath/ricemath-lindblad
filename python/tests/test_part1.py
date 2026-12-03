@@ -15,6 +15,8 @@ import ricemath_lindblad as rm
 from ricemath_lindblad import _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
+_COUNTED = "a:0 rho0:4 op:8 rho:14 rho:16"
+COUNTED = _COUNTED.split()
 
 
 def require(condition: object) -> None:
@@ -32,20 +34,13 @@ def test_package() -> None:
         if isinstance(node, ast.FunctionDef)
     }
     for name in rm.__all__:
-        value = getattr(rm, name)
-        if inspect.isfunction(value):
-            require(names[name] == list(inspect.signature(value).parameters))
-        else:
-            require(name in ast.unparse(tree))
+        if inspect.isfunction(getattr(rm, name)):
+            require(names[name] == list(inspect.signature(getattr(rm, name)).parameters))
+        require(name in ast.unparse(tree))
     require(f'version = "{rm.__version__}"' in (ROOT / "Cargo.toml").read_text())
     env = {**os.environ, "RICEMATH_LINDBLAD_LIB": str(ROOT / "target/absent-library")}
-    result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_lindblad"],
-        env=env,
-        capture_output=True,
-        check=False,
-        timeout=5,
-    )
+    options = {"env": env, "capture_output": True, "check": False, "timeout": 5}
+    result = subprocess.run([sys.executable, "-c", "import ricemath_lindblad"], **options)
     require(result.returncode and b"LibraryNotFoundError" in result.stderr)
     require(b"target/release" in result.stderr and b"absent-library" in result.stderr)
 
@@ -62,7 +57,7 @@ ROWS = [
 @pytest.mark.parametrize("row", ROWS, ids=lambda row: row[3])
 def test_rust_bits(row: list[str]) -> None:
     """Given replay inputs, when called, then bits or error code and field match Rust."""
-    _, precision, number, _, encoded, expected, status, field = row
+    _, precision, number, _, _, expected, status, field = row
     function, bound = arguments(row)
     try:
         result = function(**{k: bound[k] for k in inspect.signature(function).parameters})
@@ -112,13 +107,7 @@ def arguments(row: list[str]) -> tuple:
             bound[key] = data.pop(0)
         else:
             n = d if key == "psi" else d * d
-            if (key, number) in {
-                ("a", "0"),
-                ("rho0", "4"),
-                ("op", "8"),
-                ("rho", "14"),
-                ("rho", "16"),
-            }:
+            if f"{key}:{number}" in COUNTED:
                 n = int(data.pop(0))
             bound[key], data = convert(data[: 2 * n]), data[2 * n :]
     count = {
@@ -129,10 +118,7 @@ def arguments(row: list[str]) -> tuple:
         "jump_probabilities": len(bound.get("rates", [])),
     }.get(row_spec.split()[0], d * d)
     bound.update(
-        out=[0j] * count,
-        work=[0j] * (12 * d * d),
-        values=[0.0] * d,
-        vectors=[0j] * (d * d),
+        out=[0j] * count, work=[0j] * (12 * d * d), values=[0.0] * d, vectors=[0j] * (d * d)
     )
     if index in {6, 12}:
         bound["out"] = [0.0] * count
