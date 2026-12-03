@@ -41,21 +41,22 @@ therefore each retains the 100,000-trial bound, even if expensive trials exceed 
 | trial_step 223 | `/` to `%`; `/` to `*` | Finite stages; 100,000 trials each |
 | trial_step 224 | `/` to `*` | Finite stages; 100,000 trials |
 
-The separate historical MISSED mutation at `evolve_adaptive:154`, `attempts += 1` to
-`attempts *= 1`, removes the attempt bound: a positive subnormal duration makes the initial
-step zero, so tau never advances and attempts remains zero indefinitely. The regression
+The separate historical MISSED mutations at `evolve_adaptive:154`, `attempts += 1` to
+`attempts -= 1` or `attempts *= 1`, defeat the attempt bound: a positive subnormal duration makes the initial
+step zero, so tau never advances; multiplication keeps attempts zero indefinitely, while
+decrementing moves away from the limit and relies on eventual integer overflow. The regression
 `adaptive_underflow_hits_attempt_limit` exposes this as a timeout; production code is not changed.
 
 ## Historical survivor coverage
 
 Locations use the historical line and column numbers; production source is unchanged.
-The final counts and classifications below will be checked against the completed sweep.
+The focused sweep and supplementary checks verify these regressions.
 
 | Location | Mutation(s) | Regression or code fact |
 |---|---|---|
 | adaptive 122:19 | `/` to `*` | `adaptive_zero_error_schedule` checks four accepted steps. |
 | adaptive 137:22 | `*` to `/` | `adaptive_relative_scale` checks relative controller scaling. |
-| adaptive 149:64 | `/` to `%`; `/` to `*` | Controller exponent checks pending the sweep. |
+| adaptive 149:64 | `/` to `%`; `/` to `*` | `adaptive_controller_efficiency` bounds accepted steps and checks exponential decay. |
 | adaptive 154:18 | `+=` to `*=`; `+=` to `-=` | `adaptive_underflow_hits_attempt_limit` requires a finite error. |
 | adaptive 175:27 | `/` to `%`; `/` to `*` | `trial_error_and_solution_orders` checks exact polynomial and error order. |
 | adaptive 230:23 | `+` to `-` | `trial_error_and_solution_orders` checks the embedded error. |
