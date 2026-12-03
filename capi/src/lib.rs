@@ -201,39 +201,39 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmLindbladErrorDetail) 
 macro_rules! abi {
     (size, $t:ty) => { usize }; (real, $t:ty) => { $t }; (input, $t:ty) => { *const RmLindbladComplex<$t> }; (output, $t:ty) => { *mut RmLindbladComplex<$t> };
 }
+#[rustfmt::skip]
 macro_rules! null {
-    ($p:ident, size) => {
-        false
-    };
-    ($p:ident, real) => {
-        false
-    };
-    ($p:ident, input) => {
-        $p.is_null()
-    };
-    ($p:ident, output) => {
-        $p.is_null()
-    };
+    ($p:ident, size) => { false }; ($p:ident, real) => { false }; ($p:ident, input) => { $p.is_null() }; ($p:ident, output) => { $p.is_null() };
 }
+#[rustfmt::skip]
 macro_rules! names {
-    ($p:ident) => {
-        &[stringify!($p)]
-    };
+    ($p:ident) => { &[stringify!($p)] };
 }
 macro_rules! export {
     ($doc:literal, $f:ident, $g:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
-        export!(@one $doc, $f, f64, ($($p: $kind),*), $body);
-        export!(@one $doc, $g, f32, ($($p: $kind),*), $body);
-    };
-    (@one $doc:literal, $f:ident, $t:ty, ($($p:ident: $kind:ident),*), $body:expr) => {
         #[doc = $doc]
         ///
         /// # Safety
         /// Non-null pointers must be aligned and valid for their stated element counts.
         /// All buffers and detail must be disjoint; inputs must be initialized.
-        /// Null detail is allowed. Large matrices need up to 4 MiB of stack.
+        /// Null detail is allowed. Large matrices require at least 8 MiB of stack.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f($($p: abi!($kind, $t)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
+        pub unsafe extern "C" fn $f($($p: abi!($kind, f64)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
+            let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
+                let params: &[&[&str]] = &[$(names!($p)),*];
+                $body.map_err(|e| fault_of(&e, params))
+            });
+            // SAFETY: detail is null or satisfies the documented boundary contract.
+            unsafe { finish(result, detail) }
+        }
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for their stated element counts.
+        /// All buffers and detail must be disjoint; inputs must be initialized.
+        /// Null detail is allowed. Large matrices require at least 8 MiB of stack.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $g($($p: abi!($kind, f32)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 let params: &[&[&str]] = &[$(names!($p)),*];
                 $body.map_err(|e| fault_of(&e, params))
@@ -266,7 +266,8 @@ pub extern "C" fn rm_lindblad_error_kind_name(code: i32) -> *const c_char {
 static VERSION: [c_char; ricemath_lindblad::VERSION.len() + 1] = text_version();
 const fn text_version() -> [c_char; ricemath_lindblad::VERSION.len() + 1] {
     let mut v = [0; ricemath_lindblad::VERSION.len() + 1];
-    let (mut dst, mut src) = (&mut v[..], ricemath_lindblad::VERSION.as_bytes());
+    let mut dst: &mut [c_char] = &mut v;
+    let mut src = ricemath_lindblad::VERSION.as_bytes();
     while let (Some((d, dt)), Some((s, st))) = (dst.split_first_mut(), src.split_first()) {
         *d = c_char::from_ne_bytes([*s]);
         dst = dt;
