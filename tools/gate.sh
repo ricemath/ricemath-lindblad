@@ -138,4 +138,21 @@ if have cc; then
   cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_lindblad_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
 fi
 
+step "C library: example of docs/c-api.md, static and shared library, output as in the document"
+if have cc; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_lindblad_capi.a -ldl -lpthread -lm -o target/capi/example-static
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_lindblad_capi -Wl,-rpath,'$ORIGIN/../release' -o target/capi/example-shared
+  awk '
+    $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
+    marker && $0 == "```text" { block = 1; next }
+    block && $0 == "```" { exit }
+    block { print }
+  ' docs/c-api.md > target/capi/example-expected.txt
+  test -s target/capi/example-expected.txt
+  target/capi/example-static > target/capi/example-static.txt
+  target/capi/example-shared > target/capi/example-shared.txt
+  diff -u target/capi/example-expected.txt target/capi/example-static.txt
+  diff -u target/capi/example-expected.txt target/capi/example-shared.txt
+fi
+
 printf '\nGATE GREEN\n'
