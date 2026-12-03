@@ -5,3 +5,4 @@ The six deliverables already exist; the focused Rust test failed because its exp
 All 16 focused documentation tests now pass. The existing example is 18 lines and covers five modules plus error details; the WebAssembly release build is in progress before the output comparison.
 Ran the exact WebAssembly example gate step successfully. Temporarily changed documented purity from 0.625 to 0.626: diff exited nonzero as required; restored the document and confirmed the step passed again. This records the negative try for the launcher's commit message.
 The full gate has passed fixture/spec checks, formatting, Clippy and lint steps; workspace tests are building. No fixture, wrapper, core or plan changes were needed.
+Workspace Rust, C-boundary and WebAssembly tests and doctests passed. The gate is now compiling the no_std host tests; the deliberate example mismatch has already been verified and restored.
