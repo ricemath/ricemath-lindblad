@@ -5,3 +5,4 @@ Run the focused replay test and tools/gate.sh; record outcomes and timings here.
 Reproduced E0658 at the inner rustfmt::skip attribute; replaced it with a stable outer attribute on a test module and removed spare blank lines to stay below 400 lines. Focused tests and the full gate are running.
 Focused replay: all 4 tests passed in 0.68 seconds; f64 and f32 each checked 223 rows and skipped 226. The intentional wrong binding produced 5 failures naming create; thread comparisons passed. Gate formatting and Rust lint checks passed; C checks are running.
 The gate passed fixture integrity, specs, documentation, formatting, Rust/C lint, Python lint, and shell checks; it is now compiling the workspace tests. No C implementation, fixture, dependency, or lint baseline changed.
+Workspace tests and doctests passed, including the C replay target. The gate is now compiling and running the no_std host tests; the focused target remained below one second of test execution.
