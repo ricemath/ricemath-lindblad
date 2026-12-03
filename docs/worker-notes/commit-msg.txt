@@ -1,0 +1,6 @@
+python: fix ruff C408 in _functions.py
+
+Strict ruff check and format are clean; no noqa in python/.
+No named C function changed signature, error or behaviour.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
