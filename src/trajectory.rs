@@ -310,6 +310,20 @@ mod mutant_tests {
         assert_eq!(hi.to_bits(), 2.0_f64.to_bits());
     }
 
+    // Given a non-dyadic decay root, when stopped at the width bound, then the
+    // returned upper bracket remains on the final bisection grid.
+    #[test]
+    fn waiting_stops_on_tolerance_grid() {
+        let z = Complex::<f64>::zero();
+        let model = Model::new(1, &[z], &[Complex::one()], &[1.0]).unwrap();
+        let mut work = [z; 4];
+        let mut phi = [z];
+        generator(&model, &mut work);
+        let hi = waiting_time(1, &[Complex::one()], 4.0, 0.5, &mut phi, &mut work).unwrap();
+        assert!((hi - libm::log(2.0)).abs() < 8.0e-15);
+        assert_eq!(hi.to_bits() & 31, 0);
+    }
+
     // Given a zero-rate channel, when weighted, then its probability is exactly zero.
     #[test]
     fn zero_rate_weight() {
