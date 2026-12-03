@@ -45,3 +45,29 @@ The separate historical MISSED mutation at `evolve_adaptive:154`, `attempts += 1
 `attempts *= 1`, removes the attempt bound: a positive subnormal duration makes the initial
 step zero, so tau never advances and attempts remains zero indefinitely. The regression
 `adaptive_underflow_hits_attempt_limit` exposes this as a timeout; production code is not changed.
+
+## Historical survivor coverage
+
+Locations use the historical line and column numbers; production source is unchanged.
+The final counts and classifications below will be checked against the completed sweep.
+
+| Location | Mutation(s) | Regression or code fact |
+|---|---|---|
+| adaptive 122:19 | `/` to `*` | `adaptive_zero_error_schedule` checks four accepted steps. |
+| adaptive 137:22 | `*` to `/` | `adaptive_relative_scale` checks relative controller scaling. |
+| adaptive 149:64 | `/` to `%`; `/` to `*` | Controller exponent checks pending the sweep. |
+| adaptive 154:18 | `+=` to `*=`; `+=` to `-=` | `adaptive_underflow_hits_attempt_limit` requires a finite error. |
+| adaptive 175:27 | `/` to `%`; `/` to `*` | `trial_error_and_solution_orders` checks exact polynomial and error order. |
+| adaptive 230:23 | `+` to `-` | `trial_error_and_solution_orders` checks the embedded error. |
+| steady 73:39,43 | `*` to `+` or `/`; `+` to `*` or `-` | `pivot_uses_column_and_first_maximum` checks a nonzero column. |
+| steady 74:21 | `+` to `*` | Equivalent: the range starts at col instead of col+1, and the extra comparison of the initialized pivot against itself cannot satisfy strict `>`. |
+| steady 75:40; 77:14 | `+` to `*`; `>` to `==` or `>=` | `pivot_uses_column_and_first_maximum` checks both ordering and ties. |
+| steady 93:5,10 | body to `()`; `==` to `!=` | `swap_and_eliminate_nonzero_column` checks matrix and right-side row movement. |
+| steady 118:21 | `+` to `*` | `swap_and_eliminate_nonzero_column` checks that the lower column is left unchanged. |
+| steady 189:46 | `*` to `/` | `steady_small_resolvable_rate` resolves small nonzero pivots. |
+| trajectory 106:38,42; 173:38,42 | each `*` to `+` or `/` | `trajectory_scratch_boundaries` checks exact and one-short workspace lengths. |
+| trajectory 183:44; 202:24 | each `>` to `>=` | `endpoint_and_channel_equalities` checks survival and cumulative equality. |
+| trajectory 198:18 | `>` to `<`, `==`, or `>=` | `rounded_channel_target_uses_positive_fallback` requires the last positive channel despite target rounding and a trailing zero channel. |
+| trajectory 270:15,51 | `-` to `+` or `/`; `*` to `/` | `waiting_stops_on_tolerance_grid` and `waiting_midpoint_equality` check tolerance stopping and bracketing. |
+| trajectory 274:42 | `>` to `>=` | `waiting_midpoint_equality` checks exact midpoint survival equality. |
+| trajectory 290:69 | `*` to `+` | `zero_rate_weight` requires zero probability for a zero-rate channel. |
