@@ -168,12 +168,11 @@ func rk4Properties[T Float](t *testing.T) {
 		checkModelError(t, EvolveRk4(&m, rho, 1, steps, nil, nil), "steps")
 	}
 	for _, c := range []struct {
-		in         []Complex[T]
-		time       T
-		o, w       int
-		name       string
-		steps      int
-
+		in    []Complex[T]
+		time  T
+		o, w  int
+		name  string
+		steps int
 	}{
 		{rho[:8], T(math.NaN()), 0, 0, "rho0", 0},
 		{rho, T(math.Inf(1)), 0, 0, "t", 0},
