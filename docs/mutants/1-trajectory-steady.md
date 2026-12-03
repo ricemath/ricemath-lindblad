@@ -1,10 +1,8 @@
 Before: 39 uncaught mutants; killed: 38 (including 2 detected by timeout); equivalent: 1.
-
 The regression tests use exact matrix operations, exponential decay, controller scale invariance,
 and survival and channel equality boundaries. Production code is unchanged.
 
 ## Termination audit of the 42 historical timeouts
-
 Every entry below is in `src/adaptive.rs`. Each trial step contains only finite loops over the
 matrix entries, seven stages, and the fixed coefficient arrays. The enclosing `evolve_adaptive`
 loop checks `attempts == 100_000` before each trial and increments attempts unconditionally after
@@ -32,7 +30,6 @@ decrementing moves away from the limit and relies on eventual integer overflow. 
 `adaptive_underflow_hits_attempt_limit` exposes this as a timeout; production code is not changed.
 
 ## Historical survivor coverage
-
 Locations use the historical line and column numbers; production source is unchanged.
 The focused sweep and supplementary checks verify these regressions.
 
@@ -56,7 +53,6 @@ The focused sweep and supplementary checks verify these regressions.
 | trajectory 270:15,51 | `-` to `+` or `/`; `*` to `/` | `waiting_stops_on_tolerance_grid` and `waiting_midpoint_equality` check tolerance stopping and bracketing. |
 | trajectory 274:42 | `>` to `>=` | `waiting_midpoint_equality` checks exact midpoint survival equality. |
 | trajectory 290:69 | `*` to `+` | `zero_rate_weight` requires zero probability for a zero-rate channel. |
-
 The 55-location sweep also found `trajectory:202:24`, `>` to `<`, outside the historical
 39; `endpoint_and_channel_equalities` now samples below, at, and above the channel boundary.
 The signed-error, controller, and scaled-pivot supplementary sweeps caught 9, 2, and 2
