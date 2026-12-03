@@ -19,3 +19,4 @@ README diff against the dependency head shows exactly the requested two added li
 README numstat confirms two added lines and zero removed lines; Rust workspace tests and doctests passed.
 No further implementation changes are needed; waiting for no_std and remaining gate checks.
 Rust no_std host tests, the validation report comparison, and warning-free rustdoc passed; microcontroller build is running.
+Gate reached Go lint, then staticcheck failed because its default cache is read-only; rerunning with temporary writable caches.
