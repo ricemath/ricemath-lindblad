@@ -40,7 +40,9 @@ def test_package() -> None:
     require(f'version = "{rm.__version__}"' in (ROOT / "Cargo.toml").read_text())
     env = {**os.environ, "RICEMATH_LINDBLAD_LIB": str(ROOT / "target/absent-library")}
     options = {"env": env, "capture_output": True, "check": False, "timeout": 5}
-    result = subprocess.run([sys.executable, "-c", "import ricemath_lindblad"], **options)
+    result = subprocess.run(
+        [sys.executable, "-c", "import ricemath_lindblad"], check=False, **options
+    )
     require(result.returncode and b"LibraryNotFoundError" in result.stderr)
     require(b"target/release" in result.stderr and b"absent-library" in result.stderr)
 
@@ -118,7 +120,10 @@ def arguments(row: list[str]) -> tuple:
         "jump_probabilities": len(bound.get("rates", [])),
     }.get(row_spec.split()[0], d * d)
     bound.update(
-        out=[0j] * count, work=[0j] * (12 * d * d), values=[0.0] * d, vectors=[0j] * (d * d)
+        out=[0j] * count,
+        work=[0j] * (12 * d * d),
+        values=[0.0] * d,
+        vectors=[0j] * (d * d),
     )
     if index in {6, 12}:
         bound["out"] = [0.0] * count
