@@ -211,6 +211,11 @@ assert.deepEqual([...new Float64Array(m.exports.memory.buffer, resultPtr, result
 assert.throws(() => m.f64.destroy(2, 3), e => e instanceof LindbladError && e.status === 100);
 assert.throws(() => m.f64.call('destroy', []), e => e instanceof LindbladError && e.status === 100);
 assert.throws(() => m.f64.traceOf(2, [1]), e => e instanceof LindbladError && e.status === 100);
+const memorySize = m.exports.memory.buffer.byteLength;
+assert.throws(() => m.f64.call('destroy', new Float64Array(1048576)), e => e instanceof LindbladError && e.status === 100);
+assert.ok(m.exports.memory.buffer.byteLength > memorySize);
+assert.deepEqual([...m.f64.destroy(2)], [...saved]);
+assert.throws(() => m.f64.steadyState({ ...model, jumps: [], rates: [] }), e => e instanceof LindbladError && e.status === 2);
 console.log('all 41 members in both precisions: OK');
 console.log('trace', m.f64.traceOf(2, m.f64.thermalState(2, 0)));
 console.log('wrapper values, errors, declarations, source forms and memory growth: OK');
