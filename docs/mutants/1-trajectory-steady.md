@@ -58,9 +58,14 @@ The 55-location sweep also found `trajectory:202:24`, `>` to `<`, outside the hi
 The signed-error, controller, and scaled-pivot supplementary sweeps caught 9, 2, and 2
 mutants respectively; the two counter mutations are detected by timeout, not an assertion.
 
-## Validation
+## Previous validation
 The final 55-mutation location sweep reports 51 caught, 2 timeouts, 1 equivalent survivor,
 and 1 unrelated unviable mutant; matching the original 39 identities gives 36 caught,
 2 counter timeouts and 1 equivalent. The unrestricted 337-mutation command was attempted
 but did not finish: temporary-space exhaustion and subsequent build timeouts prevented
 completion. No complete unrestricted sweep is claimed.
+
+## Continuation validation
+The merged tests pass independently: 26 library tests and 9 integration tests,
+with the integration suite completing in 1.43 seconds. A fresh unrestricted
+337-mutant sweep passed its unmutated baseline and is being checked below.
