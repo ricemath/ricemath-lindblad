@@ -9,3 +9,4 @@ Strict workspace clippy passed without exceptions. Initial runtime checks found 
 All initial 87 C tests passed. Added core-module failure checks, including exhausted trajectory uniforms, to verify complete detail replacement and unchanged output/work buffers even after core computation starts.
 - 2026-12-03T10:06:53Z launcher: no commit for 60 s; 533 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-a70cd80228244bc3b6fe5babbef82fa2.md.
 The added failure tests cover invalid evolution times, insufficient steady-state scratch, and trajectory exhaustion; build jobs are serialized by Cargo while the workspace gate completes.
+Expanded focused suite passed: 95 tests in 0.16 seconds. The initial gate had compiled the earlier expected-position assertions; the final gate uses the corrected tests and is progressing through workspace checks.
