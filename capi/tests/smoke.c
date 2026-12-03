@@ -51,6 +51,8 @@ static void error(int32_t code, const RmLindbladErrorDetail *detail,
 static void layouts(void)
 {
     CHECK(sizeof(RmLindbladErrorDetail) == 208);
+    CHECK(sizeof(RmLindbladComplex) == 16);
+    CHECK(sizeof(RmLindbladComplex_f32) == 8);
     OFFSET(code, 0); OFFSET(set, 4); OFFSET(expected, 8); OFFSET(found, 16);
     OFFSET(index, 24); OFFSET(expected_value, 32); OFFSET(found_value, 40);
     OFFSET(field, 48); OFFSET(reason, 80);
@@ -72,11 +74,11 @@ static void operators##S(void) \
     OK(S, number_operator, 2, out, 5, &detail); CHECK(out[3].re == 1); \
     OK(S, thermal_state, 2, 0, out, 5, &detail); CHECK(out[0].re == 1 && out[3].re == 0); \
     OK(S, coherent_ket, 2, zero, out, 5, &detail); CHECK(out[0].re == 1 && out[1].re == 0); \
-    OK(S, spin_z, 2, out, 5, &detail); CHECK(out[0].re == -0.5 && out[3].re == 0.5); \
+    OK(S, spin_z, 2, out, 5, &detail); CHECK(out[0].re == (T)-0.5 && out[3].re == (T)0.5); \
     OK(S, spin_raise, 2, out, 5, &detail); CHECK(out[2].re == 1); \
     OK(S, spin_lower, 2, out, 5, &detail); CHECK(out[1].re == 1); \
-    OK(S, spin_x, 2, out, 5, &detail); CHECK(out[1].re == 0.5 && out[2].re == 0.5); \
-    OK(S, spin_y, 2, out, 5, &detail); CHECK(out[1].im == 0.5 && out[2].im == -0.5); \
+    OK(S, spin_x, 2, out, 5, &detail); CHECK(out[1].re == (T)0.5 && out[2].re == (T)0.5); \
+    OK(S, spin_y, 2, out, 5, &detail); CHECK(out[1].im == (T)0.5 && out[2].im == (T)-0.5); \
     CHECK(out[4].re == 7 && out[4].im == 9); \
     BAD(S, destroy, 0, out, 5, &detail); \
     out[0].re = 7; \
@@ -119,9 +121,9 @@ static void dynamics##S(void) \
     OK(S, lindblad_rhs, 2, h, 4, jump, 4, rates, 1, rho, 4, out, 4, work, 80, &detail); \
     CHECK(out[0].re == 0 && out[3].re == 0); \
     OK(S, liouvillian, 2, h, 4, jump, 4, rates, 1, out, 16, work, 80, &detail); \
-    CHECK(out[3].re == 1 && out[5].re == -0.5 && out[15].re == -1); \
+    CHECK(out[3].re == 1 && out[5].re == (T)-0.5 && out[15].re == -1); \
     OK(S, effective_hamiltonian, 2, h, 4, jump, 4, rates, 1, out, 4, &detail); \
-    CHECK(out[3].re == 0 && out[3].im == -0.5); \
+    CHECK(out[3].re == 0 && out[3].im == (T)-0.5); \
     OK(S, evolve_adaptive, 2, h, 4, jump, 4, rates, 1, rho, 4, 0, (T)0.001, out, 4, work, 80, &count, &detail); \
     CHECK(out[0].re == 1 && count == 0); \
     OK(S, normalize_ket, 2, psi, 2, out, 2, &value, &detail); CHECK(value == 1 && out[1].re == 1); \
