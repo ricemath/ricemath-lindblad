@@ -39,8 +39,13 @@ def test_package() -> None:
             require(name in ast.unparse(tree))
     require(f'version = "{rm.__version__}"' in (ROOT / "Cargo.toml").read_text())
     env = {**os.environ, "RICEMATH_LINDBLAD_LIB": str(ROOT / "target/absent-library")}
-    command = [sys.executable, "-c", "import ricemath_lindblad"]
-    result = subprocess.run(command, env=env, capture_output=True, check=False, timeout=5)
+    result = subprocess.run(
+        [sys.executable, "-c", "import ricemath_lindblad"],
+        env=env,
+        capture_output=True,
+        check=False,
+        timeout=5,
+    )
     require(result.returncode and b"LibraryNotFoundError" in result.stderr)
     require(b"target/release" in result.stderr and b"absent-library" in result.stderr)
 
@@ -58,6 +63,35 @@ ROWS = [
 def test_rust_bits(row: list[str]) -> None:
     """Given replay inputs, when called, then bits or error code and field match Rust."""
     _, precision, number, _, encoded, expected, status, field = row
+    function, bound = arguments(row)
+    try:
+        result = function(**{k: bound[k] for k in inspect.signature(function).parameters})
+    except rm.LindbladError as exc:
+        require((exc.status, exc.name or "-") == (int(status), field))
+        require(isinstance(exc, rm.InvalidInputError if exc.kind == 1 else rm.NoValueError))
+        require(exc.position == ((exc.status >> 8) - 1 if exc.status >> 8 else None))
+        require(bool(exc.reason))
+        return
+    require(int(status) == 0)
+    output = bound["values"] + bound["vectors"] if number == "15" else bound["out"]
+    if "out" not in inspect.signature(function).parameters and number != "15":
+        output = []
+    output = ([result] if result is not None else []) + output
+    flattened = [
+        part
+        for value in output
+        for part in ((value.real, value.imag) if isinstance(value, complex) else (value,))
+    ]
+    # f32 round trips through struct.pack before comparing the Rust f64 transport bits.
+    if precision == "f32":
+        flattened = [struct.unpack("<f", struct.pack("<f", v))[0] for v in flattened]
+    actual = [struct.pack("<d", v)[::-1].hex() for v in flattened]
+    require(";".join(actual) == expected)
+
+
+def arguments(row: list[str]) -> tuple:
+    """Translate native replay inputs into caller buffers and model arguments."""
+    _, precision, number, _, encoded, _, _, _ = row
     index = int(number)
     data = [struct.unpack("<d", bytes.fromhex(h)[::-1])[0] for h in encoded.split(";")]
     d = int(data.pop(0))
@@ -102,28 +136,7 @@ def test_rust_bits(row: list[str]) -> None:
     )
     if index in {6, 12}:
         bound["out"] = [0.0] * count
-    try:
-        result = function(**{k: bound[k] for k in inspect.signature(function).parameters})
-    except rm.LindbladError as exc:
-        require((exc.status, exc.name or "-") == (int(status), field))
-        require(exc.position == ((exc.status >> 8) - 1 if exc.status >> 8 else None))
-        require(bool(exc.reason))
-        return
-    require(int(status) == 0)
-    output = bound["values"] + bound["vectors"] if number == "15" else bound["out"]
-    if "out" not in inspect.signature(function).parameters and number != "15":
-        output = []
-    output = ([result] if result is not None else []) + output
-    flattened = [
-        part
-        for value in output
-        for part in ((value.real, value.imag) if isinstance(value, complex) else (value,))
-    ]
-    # f32 round trips through struct.pack before comparing the Rust f64 transport bits.
-    if precision == "f32":
-        flattened = [struct.unpack("<f", struct.pack("<f", v))[0] for v in flattened]
-    actual = [struct.pack("<d", v)[::-1].hex() for v in flattened]
-    require(";".join(actual) == expected)
+    return function, bound
 
 
 def convert(values: list[float]) -> list[complex]:
