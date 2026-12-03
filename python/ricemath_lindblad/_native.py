@@ -12,24 +12,39 @@ class LibraryNotFoundError(OSError):
 
 
 Complex = type("Complex", (ct.Structure,), {"_fields_": [("re", ct.c_double), ("im", ct.c_double)]})
-Complex32 = type(
-    "Complex32", (ct.Structure,), {"_fields_": [("re", ct.c_float), ("im", ct.c_float)]}
+C32 = type(
+    "C32",
+    (ct.Structure,),
+    {"_fields_": [("re", ct.c_float), ("im", ct.c_float)]},
 )
 Detail = type(
     "Detail",
     (ct.Structure,),
     {
-        "_fields_": [
-            ("code", ct.c_int32),
-            ("set", ct.c_uint32),
-            ("expected", ct.c_uint64),
-            ("found", ct.c_uint64),
-            ("index", ct.c_uint64),
-            ("expected_value", ct.c_double),
-            ("found_value", ct.c_double),
-            ("field", ct.c_char * 32),
-            ("reason", ct.c_char * 128),
-        ]
+        "_fields_": list(
+            zip(
+                [
+                    "code",
+                    "set",
+                    "expected",
+                    "found",
+                    "index",
+                    "expected_value",
+                    "found_value",
+                    "field",
+                    "reason",
+                ],
+                [
+                    ct.c_int32,
+                    ct.c_uint32,
+                    *([ct.c_uint64] * 3),
+                    *([ct.c_double] * 2),
+                    ct.c_char * 32,
+                    ct.c_char * 128,
+                ],
+                strict=True,
+            )
+        )
     },
 )
 # Uppercase pointer kinds carry an adjacent size_t length; M expands the model.
@@ -111,7 +126,7 @@ def load() -> ct.CDLL:
         message = f"RICEMATH_LINDBLAD_LIB={selected}; repository library={fallback}: {exc}"
         raise LibraryNotFoundError(message) from exc
     for row in PROTOTYPES:
-        for suffix, real, comp in [("", ct.c_double, Complex), ("_f32", ct.c_float, Complex32)]:
+        for suffix, real, comp in [("", ct.c_double, Complex), ("_f32", ct.c_float, C32)]:
             kinds = {
                 "s": ct.c_size_t,
                 "r": real,

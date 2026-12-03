@@ -2,29 +2,17 @@
 from collections.abc import MutableSequence, Sequence
 from typing import TypeAlias
 
-from ._errors import (
-    InvalidInputError as InvalidInputError,
-)
-from ._errors import (
-    Kind as Kind,
-)
-from ._errors import (
-    LindbladError as LindbladError,
-)
-from ._errors import (
-    NoValueError as NoValueError,
-)
-from ._errors import (
-    NullPointerError as NullPointerError,
-)
-from ._errors import (
-    PanicError as PanicError,
-)
-from ._errors import (
-    UnknownError as UnknownError,
-)
+from . import _errors, _native
+
+InvalidInputError = _errors.InvalidInputError
+Kind = _errors.Kind
+LindbladError = _errors.LindbladError
+NoValueError = _errors.NoValueError
+NullPointerError = _errors.NullPointerError
+PanicError = _errors.PanicError
+UnknownError = _errors.UnknownError
+LibraryNotFoundError = _native.LibraryNotFoundError
 from ._functions import Model as Model
-from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 C: TypeAlias = Sequence[complex]
 B: TypeAlias = MutableSequence[complex]
