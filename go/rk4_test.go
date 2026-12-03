@@ -203,7 +203,7 @@ func TestEvolveRk4FourthOrderConvergence(t *testing.T) {
 	z := ComplexZero[float64]()
 	m := drivenModel2(zeros[float64](4), 1)
 	rho, out, work := []Complex[float64]{z, z, z, ComplexOne[float64]()}, zeros[float64](4), zeros[float64](20)
-	var errs []float64
+	errs := make([]float64, 0, 2)
 	for _, steps := range []int{16, 32} {
 		require(t, EvolveRk4(&m, rho, 1, steps, out, work) == nil)
 		errs = append(errs, math.Abs(out[3].Re-math.Exp(-1)))
