@@ -186,4 +186,17 @@ if have node; then
   fi
 fi
 
+step "Python: ruff check and ruff format --check (python/)"
+if have ruff; then
+  ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
+fi
+step "Python: package tests under pytest (ctypes over the C library)"
+if python3 -c 'import pytest' 2>/dev/null; then
+  mkdir -p target/python
+  cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/python/fixture_results.tsv
+  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_LINDBLAD_LIB="$PWD/target/release/libricemath_lindblad_capi.so" RICEMATH_LINDBLAD_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+else
+  echo "SKIPPED: pytest is not installed"
+fi
+
 printf '\nGATE GREEN\n'
