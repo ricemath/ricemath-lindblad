@@ -24,7 +24,10 @@ func propagateReplay[T Float](t *testing.T) {
 	for _, c := range []struct {
 		name          string
 		rows, errs, x int
-	}{{"propagator", 13, 7, 6}, {"evolve_exact", 14, 8, 6}} {
+	}{
+		{"propagator", 13, 7, 6},
+		{"evolve_exact", 14, 8, 6},
+	} {
 		r := replay[T](t, c.name, func(_ string, i []int, a []T) ([]T, error) { return propagateRow(c.name, i, a) })
 		t.Logf("%s: %+v", c.name, r)
 		require(t, r.rows == c.rows && r.errorRows == c.errs && r.xRows == c.x)
