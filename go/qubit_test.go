@@ -8,11 +8,13 @@ import (
 func qubitReplay[T Float](t *testing.T) {
 	relax := replay[T](t, "qubit_relaxation", func(_ string, _ []int, a []T) ([]T, error) {
 		out := zeros[T](4)
-		return flat(out), QubitRelaxation(a[0], a[1], a[2], cm(a[3:11]), a[11], out)
+		err := QubitRelaxation(a[0], a[1], a[2], cm(a[3:11]), a[11], out)
+		return flat(out), err
 	})
 	steady := replay[T](t, "driven_qubit_steady_state", func(_ string, _ []int, a []T) ([]T, error) {
 		out := zeros[T](4)
-		return flat(out), DrivenQubitSteadyState(a[0], a[1], a[2], a[3], out)
+		err := DrivenQubitSteadyState(a[0], a[1], a[2], a[3], out)
+		return flat(out), err
 	})
 	t.Logf("qubit_relaxation: %+v; driven_qubit_steady_state: %+v", relax, steady)
 	require(t, relax.rows == 13 && relax.errorRows == 5 && relax.xRows == 8)
