@@ -25,7 +25,11 @@ static void success(int32_t code, const RmLindbladErrorDetail *detail, const cha
 {
     const RmLindbladErrorDetail empty = {0};
     check(code == RM_LINDBLAD_OK, name);
-    check(memcmp(detail, &empty, sizeof empty) == 0, name);
+    check(detail->code == 0 && detail->set == 0, name);
+    check(detail->expected == 0 && detail->found == 0 && detail->index == 0, name);
+    check(detail->expected_value == 0 && detail->found_value == 0, name);
+    check(memcmp(detail->field, empty.field, sizeof empty.field) == 0, name);
+    check(memcmp(detail->reason, empty.reason, sizeof empty.reason) == 0, name);
 }
 #define OK(S, name, ...) success(CALL(name, S, __VA_ARGS__), &detail, #name #S)
 
@@ -85,8 +89,8 @@ static void operators##S(void) \
 static void observe##S(void) \
 { \
     const Z rho[4] = {{1, 0}, {0, 0}, {0, 0}, {0, 0}}; \
-    Z out = {0, 0}, vectors[4] = {{0, 0}}, work[16] = {{0, 0}}; \
-    T value = 7, eigen[2] = {7, 7}; \
+    Z out = {0, 0}; Z vectors[4] = {{0, 0}}; Z work[16] = {{0, 0}}; \
+    T value = 7; T eigen[2] = {7, 7}; \
     RmLindbladErrorDetail detail; \
     OK(S, expectation, 2, rho, 4, rho, 4, &out, &detail); CHECK(out.re == 1 && out.im == 0); \
     OK(S, trace_of, 2, rho, 4, &out, &detail); CHECK(out.re == 1 && out.im == 0); \
@@ -103,11 +107,11 @@ static void observe##S(void) \
 } \
 static void dynamics##S(void) \
 { \
-    const Z h[4] = {{0, 0}}, jump[4] = {{0, 0}, {1, 0}, {0, 0}, {0, 0}}; \
-    const Z rho[4] = {{1, 0}, {0, 0}, {0, 0}, {0, 0}}, psi[2] = {{0, 0}, {1, 0}}; \
-    const T rates[1] = {1}, uniforms[2] = {0.5, 0.5}; \
-    Z out[16] = {{0, 0}}, work[80] = {{0, 0}}; \
-    T value = 7, probabilities[1] = {7}; \
+    const Z h[4] = {{0, 0}}; const Z jump[4] = {{0, 0}, {1, 0}, {0, 0}, {0, 0}}; \
+    const Z rho[4] = {{1, 0}, {0, 0}, {0, 0}, {0, 0}}; const Z psi[2] = {{0, 0}, {1, 0}}; \
+    const T rates[1] = {1}; const T uniforms[2] = {0.5, 0.5}; \
+    Z out[16] = {{0, 0}}; Z work[80] = {{0, 0}}; \
+    T value = 7; T probabilities[1] = {7}; \
     size_t count = 7; \
     RmLindbladErrorDetail detail; \
     OK(S, complex_expm, 2, h, 4, 1, out, 4, work, 80, &detail); \
@@ -142,9 +146,9 @@ static void dynamics##S(void) \
 } \
 static void errors##S(void) \
 { \
-    const Z h[4] = {{0, 0}}, jump[4] = {{0, 0}, {1, 0}, {0, 0}, {0, 0}}, rho[4] = {{1, 0}, {0, 0}, {0, 0}, {0, 0}}; \
-    const T rates[1] = {1}, uniforms[1] = {0.5}; \
-    Z out[16] = {{7, 9}}, work[80] = {{7, 9}}; \
+    const Z h[4] = {{0, 0}}; const Z jump[4] = {{0, 0}, {1, 0}, {0, 0}, {0, 0}}; const Z rho[4] = {{1, 0}, {0, 0}, {0, 0}, {0, 0}}; \
+    const T rates[1] = {1}; const T uniforms[1] = {0.5}; \
+    Z out[16] = {{7, 9}}; Z work[80] = {{7, 9}}; \
     T value = 7; size_t count = 7; \
     RmLindbladErrorDetail detail; \
     memset(&detail, 0x7f, sizeof detail); \
