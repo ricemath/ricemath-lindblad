@@ -1,0 +1,284 @@
+package lindblad
+
+// Expectation computes Tr(op rho) in row then column order, in op's units for a normalized state. InvalidInputError checks d, then exactly d*d finite op and rho entries; Hermiticity is unchecked.
+func Expectation[T Float](d int, op, rho []Complex[T]) (Complex[T], error) {
+	if err := checkObservation(d, "op", op, false); err != nil {
+		return ComplexZero[T](), err
+	}
+	if err := checkValues("rho", rho, d*d); err != nil {
+		return ComplexZero[T](), err
+	}
+	return observationProduct(d, op, rho), nil
+}
+
+// TraceOf computes sum_i a_ii in a's units, retaining imaginary diagonal parts. InvalidInputError checks d then exactly d*d finite a entries.
+func TraceOf[T Float](d int, a []Complex[T]) (Complex[T], error) {
+	if err := checkObservation(d, "a", a, false); err != nil {
+		return ComplexZero[T](), err
+	}
+	sum := ComplexZero[T]()
+	for i := 0; i < d; i++ {
+		sum = sum.Add(a[i*d+i])
+	}
+	return sum, nil
+}
+
+// HermiticityDefect computes max_ij |a_ij-conj(a_ji)| in a's units. InvalidInputError checks d then exactly d*d finite a entries.
+func HermiticityDefect[T Float](d int, a []Complex[T]) (T, error) {
+	if err := checkObservation(d, "a", a, false); err != nil {
+		return 0, err
+	}
+	var defect T
+	for k, z := range a {
+		defect = fmax(defect, z.Sub(a[(k%d)*d+k/d].Conj()).Abs())
+	}
+	return defect, nil
+}
+
+// PurityOf computes re Tr(rho rho), dimensionless for a dimensionless state. InvalidInputError checks d then exactly d*d finite rho entries; positivity and Hermiticity are unchecked.
+func PurityOf[T Float](d int, rho []Complex[T]) (T, error) {
+	if err := checkObservation(d, "rho", rho, false); err != nil {
+		return 0, err
+	}
+	return observationProduct(d, rho, rho).Re, nil
+}
+
+func checkObservation[T Float](d int, name string, a []Complex[T], hermitian bool) error {
+	if err := check("d", "is outside its range", d >= 1 && d <= maxDim); err != nil {
+		return err
+	}
+	if hermitian {
+		return checkHermitian(name, d, a)
+	}
+	return checkValues(name, a, d*d)
+}
+func noSpectrum() error { return &NoValueError{Reason: "spectral overflow or nonconvergence"} }
+
+// HermitianEigenvalues computes ascending eigenvalues of a in a's units using cyclic Jacobi. InvalidInputError checks d, C7 Hermitian a, out (d), then work (d*d); NoValueError reports overflow or nonconvergence.
+func HermitianEigenvalues[T Float](d int, a []Complex[T], out []T, work []Complex[T]) error {
+	return observationSpectrum(d, a, out, nil, work, "out")
+}
+
+func observeJacobi[T Float](d int, a, vectors []Complex[T]) error {
+	for i := range min(d*d, len(vectors)) {
+		vectors[i] = ComplexReal(choose(i/d == i%d, T(1), T(0)))
+	}
+	scale := choose(is32[T](), T(0x1p-126), T(0x1p-1022))
+	for _, z := range a[:d*d] {
+		scale = fmax(scale, z.MaxPart())
+	}
+	var norm T
+	for i := 0; i < d*d; i++ {
+		a[i] = a[i].DivReal(scale)
+		norm = hypot(norm, a[i].Abs())
+	}
+	for sweep := 0; sweep <= 64; sweep++ {
+		var off T
+		for i := 0; i < d*d; i++ {
+			if i/d != i%d {
+				off = hypot(off, a[i].Abs())
+			}
+		}
+		if off <= T(epsilon[T]()*norm) {
+			for i := 0; i < d; i++ {
+				v := a[i*d+i].Re * scale
+				if !isFinite(v) {
+					return noSpectrum()
+				}
+				a[i*d+i] = ComplexReal(v)
+			}
+			return nil
+		}
+		if sweep == 64 {
+			break
+		}
+		for p := 0; p < d; p++ {
+			for q := p + 1; q < d; q++ {
+				observeRotate(d, a, vectors, p, q)
+			}
+		}
+	}
+	return noSpectrum()
+}
+
+func observeRotate[T Float](d int, a, vectors []Complex[T], p, q int) {
+	apq := a[p*d+q]
+	b := apq.Abs()
+	if b <= 0 {
+		return
+	}
+	phase := apq.DivReal(b)
+	app, aqq := a[p*d+p].Re, a[q*d+q].Re
+	delta := (aqq - app) * T(.5)
+	t := b / (abs(delta) + hypot(delta, b))
+	t = choose(delta < 0, -t, t)
+	c := 1 / hypot(T(1), t)
+	s := t * c
+	for k := 0; vectors != nil && k < d; k++ {
+		x, y := vectors[k*d+p], vectors[k*d+q]
+		vectors[k*d+p] = x.Scale(c).Sub(y.Mul(phase.Conj()).Scale(s))
+		vectors[k*d+q] = x.Mul(phase).Scale(s).Add(y.Scale(c))
+	}
+	for k := 0; k < d; k++ {
+		if k == p || k == q {
+			continue
+		}
+		x, y := a[k*d+p], a[k*d+q]
+		u, v := x.Scale(c).Sub(y.Mul(phase.Conj()).Scale(s)), x.Mul(phase).Scale(s).Add(y.Scale(c))
+		a[k*d+p], a[p*d+k] = u, u.Conj()
+		a[k*d+q], a[q*d+k] = v, v.Conj()
+	}
+	a[p*d+p] = ComplexReal(app - T(t*b))
+	a[q*d+q] = ComplexReal(aqq + T(t*b))
+	a[p*d+q], a[q*d+p] = ComplexZero[T](), ComplexZero[T]()
+}
+
+// VonNeumannEntropy computes -sum(v ln v) for positive eigenvalues, in nats for normalized rho. InvalidInputError checks d, C7 Hermitian rho, then work (d*d+d); NoValueError reports spectral or result overflow.
+func VonNeumannEntropy[T Float](d int, rho, work []Complex[T]) (T, error) {
+	if err := checkObservation(d, "rho", rho, true); err != nil {
+		return 0, err
+	}
+	if err := checkRoom("work", len(work), d*d+d); err != nil {
+		return 0, err
+	}
+	var out [maxDim]T
+	if err := HermitianEigenvalues(d, rho, out[:], work); err != nil {
+		return 0, err
+	}
+	var sum T
+	for _, v := range out {
+		if v > 0 {
+			sum -= T(v * ln(v))
+		}
+	}
+	return finiteObservation(sum)
+}
+
+// TraceDistance computes half the absolute eigenvalue sum of rho-sigma, dimensionless for density states. InvalidInputError checks d, C7 Hermitian rho, sigma, then work (d*d+d); NoValueError reports overflow or nonconvergence.
+func TraceDistance[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
+	if err := checkObservationStates(d, rho, sigma, work, 1); err != nil {
+		return 0, err
+	}
+	for i := 0; i < d*d; i++ {
+		work[i] = hermAt(rho, d, i/d, i%d).Sub(hermAt(sigma, d, i/d, i%d))
+		if !work[i].IsFinite() {
+			return 0, noSpectrum()
+		}
+	}
+	if err := observeJacobi(d, work, nil); err != nil {
+		return 0, err
+	}
+	var sum T
+	for i := 0; i < d; i++ {
+		sum += T(abs(work[i*d+i].Re) * T(.5))
+	}
+	return finiteObservation(sum)
+}
+
+// HermitianEigensystem computes ascending eigenvalues in a's units and dimensionless orthonormal vector columns. InvalidInputError checks d, C7 Hermitian a, values (d), vectors (d*d), then work (d*d). NoValueError reports overflow or nonconvergence; C7 lower triangles are used and all tails are untouched.
+func HermitianEigensystem[T Float](d int, a []Complex[T], values []T, vectors, work []Complex[T]) error {
+	return observationSpectrum(d, a, values, vectors, work, "values")
+}
+
+func observationSpectrum[T Float](d int, a []Complex[T], values []T, vectors, work []Complex[T], name string) error {
+	if err := checkObservation(d, "a", a, true); err != nil {
+		return err
+	}
+	vectorSize := choose(name == "values", d*d, 0)
+	for _, err := range [...]error{checkRoom(name, len(values), d), checkRoom("vectors", len(vectors), vectorSize), checkRoom("work", len(work), d*d)} {
+		if err != nil {
+			return err
+		}
+	}
+	for i := range d * d {
+		work[i] = hermAt(a, d, i/d, i%d)
+	}
+	if err := observeJacobi(d, work, vectors); err != nil {
+		return err
+	}
+	for i := 0; i < d; i++ {
+		values[i] = work[i*d+i].Re
+	}
+	for i := 1; i < d; i++ {
+		for j := i; j > 0 && values[j] < values[j-1]; j-- {
+			values[j], values[j-1] = values[j-1], values[j]
+			if vectors != nil {
+				for k := 0; k < d; k++ {
+					vectors[k*d+j], vectors[k*d+j-1] = vectors[k*d+j-1], vectors[k*d+j]
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// StateFidelity computes (Tr sqrt(sqrt(rho) sigma sqrt(rho)))^2, dimensionless for density states. InvalidInputError checks d, C7 Hermitian rho, sigma, then work (4*d*d); NoValueError reports overflow or nonconvergence. Negative eigenvalues are clamped before roots; positivity and trace are unchecked. Workspace tails are untouched.
+func StateFidelity[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
+	if err := checkObservationStates(d, rho, sigma, work, 4); err != nil {
+		return 0, err
+	}
+	n := d * d
+	v, r, temp, a := work[:n], work[n:2*n], work[2*n:3*n], work[3*n:4*n]
+	var values [maxDim]T
+	if err := HermitianEigensystem(d, rho, values[:], v, a); err != nil {
+		return 0, err
+	}
+	for index := range r {
+		i, j := index/d, index%d
+		sum := ComplexZero[T]()
+		for k := 0; k < d; k++ {
+			sum = sum.Add(v[i*d+k].Mul(v[j*d+k].Conj()).Scale(sqrt(fmax(values[k], 0))))
+		}
+		r[index] = sum
+	}
+	for i := range d * d {
+		a[i] = hermAt(sigma, d, i/d, i%d)
+	}
+	product(d, r, a, temp)
+	product(d, temp, r, a)
+	for i := 0; i < d; i++ {
+		for j := 0; j <= i; j++ {
+			sum := a[i*d+j]
+			if !sum.IsFinite() {
+				return 0, noSpectrum()
+			}
+			if i == j {
+				sum = ComplexReal(sum.Re)
+			}
+			a[i*d+j], a[j*d+i] = sum, sum.Conj()
+		}
+	}
+	if err := observeJacobi(d, a, nil); err != nil {
+		return 0, err
+	}
+	var sum T
+	for i := 0; i < d; i++ {
+		sum += sqrt(fmax(a[i*d+i].Re, 0))
+	}
+	return finiteObservation(T(sum * sum))
+}
+
+func checkObservationStates[T Float](d int, rho, sigma, work []Complex[T], blocks int) error {
+	if err := checkObservation(d, "rho", rho, true); err != nil {
+		return err
+	}
+	if err := checkHermitian("sigma", d, sigma); err != nil {
+		return err
+	}
+	return checkRoom("work", len(work), choose(blocks == 1, d*d+d, blocks*d*d))
+}
+
+func finiteObservation[T Float](v T) (T, error) {
+	if !isFinite(v) {
+		return 0, noSpectrum()
+	}
+	return v, nil
+}
+
+func observationProduct[T Float](d int, a, b []Complex[T]) Complex[T] {
+	sum := ComplexZero[T]()
+	for k, z := range a {
+		sum = sum.Add(z.Mul(b[(k%d)*d+k/d]))
+	}
+	return sum
+}
