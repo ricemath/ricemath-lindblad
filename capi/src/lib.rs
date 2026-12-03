@@ -326,7 +326,8 @@ fn with_model<T: Float, R>(c: Mdl<T>, f: impl FnOnce(&Model<'_, T>) -> Result<R,
 fn liou<T: Float, const N: usize>(m: &Model<'_, T>, out: *mut RmLindbladComplex<T>, ol: usize, wl: usize) -> Result<(), Error> {
     let (mut o, mut w) = (Buf::<T, N>::blank(ol), Buf::<T, 256>::blank(wl));
     liouvillian(m, o.m(), w.m())?; st!(out, o.s(), m.dim().pow(4)); Ok(())
-}export!("Evaluate the Lindblad right-hand side for the model and state rho.", rm_lindblad_lindblad_rhs, rm_lindblad_lindblad_rhs_f32,
+}
+export!("Evaluate the Lindblad right-hand side for the model and state rho.", rm_lindblad_lindblad_rhs, rm_lindblad_lindblad_rhs_f32,
     (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, rho: input, rho_len: size, out: output, out_len: size, work: output, work_len: size), {
     with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
         let (r, mut o, mut w) = (ld!(rho, rho_len, 256), Buf::<_, 256>::blank(out_len), Buf::<_, 512>::blank(work_len));
@@ -649,7 +650,6 @@ mod tests {
                         (c, vec![b(o)])
                     }, |bad| Ok(vec![b(von_neumann_entropy(if bad { 0 } else { d }, &zc(&v), &mut vec![cz(); d * d + d])?)]), 1539, "out");
                 }
-                // Two states, a work buffer and a real result: trace distance, fidelity.
                 macro_rules! pair { ($name:ident, $row:literal, $c:ident, $core:ident, $w:expr) => {
                     #[test] fn $name() {
                         let (dims, v) = fo($row, true); let (d, k) = (dims[0], 2 * dims[0] * dims[0]); let (r, s, wn) = (z(&v[..k]), z(&v[k..2 * k]), $w(d));
