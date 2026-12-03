@@ -1,6 +1,7 @@
 //! Stateless C boundary for the Lindblad library.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
+use ricemath_lindblad::operators;
 #[rustfmt::skip]
 use ricemath_lindblad::observe::{hermitian_eigensystem, hermitian_eigenvalues, state_fidelity, trace_distance, von_neumann_entropy};
 #[rustfmt::skip]
@@ -125,14 +126,16 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmLindbladErrorDetail) 
     code
 }
 /// Argument rules of every C function. `f64` is `double`; the generic float type gives an f64 function and an `_f32` twin with `float`; integers keep their width (`u64` is `uint64_t`, `i64` `int64_t`, `usize` `size_t`, `u32` `uint32_t`); `bool` is `int32_t` 0 or 1; a slice is a pointer and a `size_t` length (an empty slice is a pointer that is not null with length 0); a result struct is a `#[repr(C)]` mirror with a `From` of the core struct; an `Option` result is the value and an `int32_t` flag; a `Vec` result is a caller buffer, its capacity and a written count; a callback is a C function pointer with a `void *ctx`; an enum without data is an `int32_t` code.
-/// Kinds here: `size`, `real`, `input`/`output` (complex), `rin`/`rout` (real pointer; a scalar result is a `rout` of one value) and `sout` (a `size_t` result).
+/// Kinds here: `size`, `real`, `complex` (by value), `input`/`output` (complex), `rin`/`rout` (real pointer; a scalar result is a `rout` of one value) and `sout` (a `size_t` result).
 #[rustfmt::skip]
 macro_rules! abi {
+    (complex, $t:ty) => { RmLindbladComplex<$t> };
     (size, $t:ty) => { usize }; (real, $t:ty) => { $t }; (input, $t:ty) => { *const RmLindbladComplex<$t> }; (output, $t:ty) => { *mut RmLindbladComplex<$t> };
     (rin, $t:ty) => { *const $t }; (rout, $t:ty) => { *mut $t }; (sout, $t:ty) => { *mut usize };
 }
 #[rustfmt::skip]
 macro_rules! null {
+    ($p:ident, complex) => { false };
     ($p:ident, size) => { false }; ($p:ident, real) => { false }; ($p:ident, input) => { $p.is_null() }; ($p:ident, output) => { $p.is_null() };
     ($p:ident, rin) => { $p.is_null() }; ($p:ident, rout) => { $p.is_null() }; ($p:ident, sout) => { $p.is_null() };
 }
@@ -415,6 +418,56 @@ export!("Write the fidelity of two states.", rm_lindblad_state_fidelity, rm_lind
     let (a, b, mut w) = (ld!(rho, rho_len, 256), ld!(sigma, sigma_len, 256), Buf::<_, 1024>::blank(work_len));
     pt!(out, state_fidelity(d, a.s(), b.s(), w.m())?); Ok(())
 });
+export!("Write the oscillator annihilation operator.", rm_lindblad_destroy, rm_lindblad_destroy_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::destroy(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write the oscillator creation operator.", rm_lindblad_create, rm_lindblad_create_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::create(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write the oscillator number operator.", rm_lindblad_number_operator, rm_lindblad_number_operator_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::number_operator(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write a normalized truncated thermal state.", rm_lindblad_thermal_state, rm_lindblad_thermal_state_f32,
+    (d: size, nbar: real, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::thermal_state(d, nbar, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write a normalized truncated coherent ket.", rm_lindblad_coherent_ket, rm_lindblad_coherent_ket_f32,
+    (d: size, alpha: complex, out: output, out_len: size), {
+    let mut o = Buf::<_, 16>::blank(out_len);
+    operators::coherent_ket(d, Complex::new(alpha.re, alpha.im), o.m())?; st!(out, o.s(), d); Ok(())
+});
+export!("Write J_z in ascending magnetic order.", rm_lindblad_spin_z, rm_lindblad_spin_z_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::spin_z(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write J_+ in ascending magnetic order.", rm_lindblad_spin_raise, rm_lindblad_spin_raise_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::spin_raise(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write J_- in ascending magnetic order.", rm_lindblad_spin_lower, rm_lindblad_spin_lower_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::spin_lower(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write J_x in ascending magnetic order.", rm_lindblad_spin_x, rm_lindblad_spin_x_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::spin_x(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write J_y in ascending magnetic order.", rm_lindblad_spin_y, rm_lindblad_spin_y_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::spin_y(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
 #[cfg(all(test, not(feature = "std")))]
 extern crate std;
 #[cfg(test)]
@@ -495,6 +548,104 @@ mod tests {
         assert!(o.iter().all(|x| *x == s));
         assert_eq!(call(false, true, null_mut()).0, pos);
     }
+    macro_rules! operators_suite {
+        ($m:ident, $t:ty, $file:literal, $spin:literal, $destroy:ident, $create:ident, $number:ident,
+         $thermal:ident, $coherent:ident, $z:ident, $raise:ident, $lower:ident, $x:ident, $y:ident) => {
+            mod $m {
+                use super::*;
+                type F = $t;
+                type Z = RmLindbladComplex<F>;
+                fn bits(v: &[Z]) -> Vec<u64> {
+                    v.iter().flat_map(|z| [u64::from(z.re.to_bits()), u64::from(z.im.to_bits())]).collect()
+                }
+                fn verify(d: usize, n: usize, pos: i32,
+                    call: impl Fn(usize, *mut Z, usize, *mut RmLindbladErrorDetail) -> i32,
+                    core: impl Fn(&mut [Complex<F>]) -> Result<(), Error>) {
+                    let sentinel = Z { re: 7.0, im: 9.0 };
+                    let mut out = vec![sentinel; n + 1];
+                    let saved = bits(&out);
+                    let mut detail = EMPTY;
+                    let mut expected = vec![Complex::new(7.0, 9.0); n + 1];
+                    core(&mut expected).unwrap();
+                    assert_eq!(call(d, out.as_mut_ptr(), n + 1, &raw mut detail), 0);
+                    let want: Vec<u64> = expected.iter().flat_map(|z|
+                        [u64::from(z.re.to_bits()), u64::from(z.im.to_bits())]).collect();
+                    assert_eq!(bits(&out), want);
+                    assert_eq!((detail.code, detail.set, detail.field, detail.reason), (0, 0, text(""), text("")));
+                    assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
+                    assert_eq!((detail.expected_value.to_bits(), detail.found_value.to_bits()), (0, 0));
+                    assert_eq!(call(d, out.as_mut_ptr(), n, null_mut()), 0);
+                    for (dim, len, code, field, reason) in [
+                        (0, n, 257, "d", "is outside its range"),
+                        (17, n, 257, "d", "is outside its range"),
+                        (usize::MAX, n, 257, "d", "is outside its range"),
+                        (d, 0, pos - 2, "out", "is too short"),
+                        (d, n - 1, pos - 2, "out", "is too short"),
+                    ] {
+                        out.fill(sentinel);
+                        assert_eq!(call(dim, out.as_mut_ptr(), len, &raw mut detail), code);
+                        assert_eq!((detail.code, detail.field, detail.reason), (code, text(field), text(reason)));
+                        assert_eq!(detail.set, 0);
+                        assert_eq!(bits(&out), saved);
+                        assert_eq!(call(dim, out.as_mut_ptr(), len, null_mut()), code);
+                        assert_eq!(bits(&out), saved);
+                    }
+                    assert_eq!(call(d, null_mut(), n, &raw mut detail), pos);
+                    assert_eq!((detail.code, detail.field, detail.reason),
+                        (pos, text("out"), text("the pointer is null")));
+                    assert_eq!(call(d, null_mut(), n, null_mut()), pos);
+                    assert_eq!(bits(&out), saved);
+                }
+                macro_rules! case {
+                    ($name:ident, $c:ident, $source:expr, $ket:expr, $pos:expr, $mode:ident) => {
+                        #[test] fn $name() {
+                            for row in $source.lines().filter(|s| s.starts_with(concat!(stringify!($name), "\t"))) {
+                                let cols: Vec<&str> = row.split('\t').collect();
+                                if cols.get(5) != Some(&"-") { continue; }
+                                let d: usize = cols.get(3).unwrap().split(';').next().unwrap().parse().unwrap();
+                                let args: Vec<F> = cols.get(4).unwrap().split(';').filter(|s| *s != "-")
+                                    .map(|s| s.parse().unwrap()).collect();
+                                let n = if $ket { d } else { d * d };
+                                let call = |dim, out, len, detail| {
+                                    // SAFETY: verify supplies disjoint live buffers or null out for rejection.
+                                    unsafe { case!(@call $mode, $c, dim, args, out, len, detail) }
+                                };
+                                verify(d, n, $pos, call, |out| case!(@core $mode, $name, d, args, out));
+                            }
+                        }
+                    };
+                    (@call matrix, $c:ident, $d:ident, $a:ident, $o:ident, $n:ident, $e:ident) => { $c($d, $o, $n, $e) };
+                    (@call thermal, $c:ident, $d:ident, $a:ident, $o:ident, $n:ident, $e:ident) => { $c($d, *$a.first().unwrap(), $o, $n, $e) };
+                    (@call coherent, $c:ident, $d:ident, $a:ident, $o:ident, $n:ident, $e:ident) => {
+                        $c($d, Z { re: *$a.first().unwrap(), im: *$a.get(1).unwrap() }, $o, $n, $e)
+                    };
+                    (@core matrix, $f:ident, $d:ident, $a:ident, $o:ident) => { operators::$f($d, $o) };
+                    (@core thermal, $f:ident, $d:ident, $a:ident, $o:ident) => { operators::$f($d, *$a.first().unwrap(), $o) };
+                    (@core coherent, $f:ident, $d:ident, $a:ident, $o:ident) => {
+                        operators::$f($d, Complex::new(*$a.first().unwrap(), *$a.get(1).unwrap()), $o)
+                    };
+                }
+                case!(destroy, $destroy, include_str!($file), false, 515, matrix);
+                case!(create, $create, include_str!($file), false, 515, matrix);
+                case!(number_operator, $number, include_str!($file), false, 515, matrix);
+                case!(thermal_state, $thermal, include_str!($file), false, 771, thermal);
+                case!(coherent_ket, $coherent, include_str!($file), true, 771, coherent);
+                case!(spin_z, $z, include_str!($spin), false, 515, matrix);
+                case!(spin_raise, $raise, include_str!($spin), false, 515, matrix);
+                case!(spin_lower, $lower, include_str!($spin), false, 515, matrix);
+                case!(spin_x, $x, include_str!($spin), false, 515, matrix);
+                case!(spin_y, $y, include_str!($spin), false, 515, matrix);
+            }
+        };
+    }
+    operators_suite!(operators64, f64, "../../tests/fixtures/values.tsv", "../../tests/data/spin.tsv",
+        rm_lindblad_destroy, rm_lindblad_create, rm_lindblad_number_operator, rm_lindblad_thermal_state,
+        rm_lindblad_coherent_ket, rm_lindblad_spin_z, rm_lindblad_spin_raise, rm_lindblad_spin_lower,
+        rm_lindblad_spin_x, rm_lindblad_spin_y);
+    operators_suite!(operators32, f32, "../../tests/fixtures/values_f32.tsv", "../../tests/data/spin_f32.tsv",
+        rm_lindblad_destroy_f32, rm_lindblad_create_f32, rm_lindblad_number_operator_f32, rm_lindblad_thermal_state_f32,
+        rm_lindblad_coherent_ket_f32, rm_lindblad_spin_z_f32, rm_lindblad_spin_raise_f32, rm_lindblad_spin_lower_f32,
+        rm_lindblad_spin_x_f32, rm_lindblad_spin_y_f32);
     macro_rules! suite {
         ($m:ident, $t:ty, $file:literal, $obs:literal, $fid:literal, $rhs:ident, $liou:ident, $heff:ident, $adapt:ident, $norm:ident, $jp:ident, $aj:ident,
          $ex:ident, $tr:ident, $hd:ident, $pu:ident, $ev:ident, $vn:ident, $td:ident, $es:ident, $sf:ident) => {
