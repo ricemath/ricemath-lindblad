@@ -76,8 +76,8 @@ def invoke(row: str, suffix: str, signature: Signature, args: tuple, kwargs: dic
     check(code, detail)
     for values, buffer, kind in copies:
         values[:] = [v if kind == "v" else complex(v.re, v.im) for v in buffer][: len(values)]
-    for key, kind in declaration:
-        if key not in bound and not key.endswith("_len"):
-            value = native[key]
-            return complex(value.re, value.im) if kind == "o" else value.value
-    return None
+    results = [
+        native[key] for key, _ in declaration if key not in bound and not key.endswith("_len")
+    ]
+    value = next(iter(results), None)
+    return complex(value.re, value.im) if isinstance(value, comp) else getattr(value, "value", None)
