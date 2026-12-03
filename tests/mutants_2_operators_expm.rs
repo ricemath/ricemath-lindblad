@@ -1,12 +1,16 @@
 //! Tests that kill mutants in operators, expm, error and propagate: buffer sizes and tolerances.
 
 use ricemath_lindblad::{
-    complex_expm, create, destroy, evolve_exact, number_operator, thermal_state, Complex, Error,
-    Model,
+    Complex, Error, Model, complex_expm, create, destroy, evolve_exact, number_operator,
+    thermal_state,
 };
 
 fn junk() -> Complex<f64> {
     Complex::new(7.0_f64, -3.0)
+}
+
+fn num(k: usize) -> f64 {
+    f64::from(u32::try_from(k).unwrap())
 }
 
 fn bits(z: Complex<f64>) -> (u64, u64) {
@@ -30,9 +34,9 @@ fn operators_clear_the_whole_block() {
     for i in 0..d {
         for j in 0..d {
             let k = i * d + j;
-            let want_a = if j == i + 1 { (i as f64 + 1.0).sqrt() } else { 0.0 };
-            let want_c = if i == j + 1 { (j as f64 + 1.0).sqrt() } else { 0.0 };
-            let want_n = if i == j { i as f64 } else { 0.0 };
+            let want_a = if j == i + 1 { num(i + 1).sqrt() } else { 0.0 };
+            let want_c = if i == j + 1 { num(j + 1).sqrt() } else { 0.0 };
+            let want_n = if i == j { num(i) } else { 0.0 };
             assert_eq!(bits(a[k]), (want_a.to_bits(), 0.0_f64.to_bits()));
             assert_eq!(bits(c[k]), (want_c.to_bits(), 0.0_f64.to_bits()));
             assert_eq!(bits(n[k]), (want_n.to_bits(), 0.0_f64.to_bits()));
@@ -111,5 +115,8 @@ fn evolve_exact_refuses_short_work() {
         Err(Error::InvalidInput { name: "work", .. })
     ));
     let mut work = [Complex::<f64>::zero(); 64];
-    assert_eq!(evolve_exact(&model, &rho, 1.0_f64, &mut out, &mut work), Ok(()));
+    assert_eq!(
+        evolve_exact(&model, &rho, 1.0_f64, &mut out, &mut work),
+        Ok(())
+    );
 }
