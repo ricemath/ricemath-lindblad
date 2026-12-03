@@ -44,8 +44,10 @@ static void error(int32_t code, const RmLindbladErrorDetail *detail,
     check(detail->expected == 0 && detail->found == 0 && detail->index == 0, name);
     check(detail->expected_value == 0 && detail->found_value == 0, name);
 }
-#define BAD(S, name, ...) error(CALL(name, S, __VA_ARGS__), &detail, 257, \
-                             "d", "is outside its range", #name #S)
+#define BAD(S, name, ...) do { \
+        const int32_t bad_code = CALL(name, S, __VA_ARGS__); \
+        error(bad_code, &detail, 257, "d", "is outside its range", #name #S); \
+    } while (0)
 #define OFFSET(field, value) CHECK(offsetof(RmLindbladErrorDetail, field) == (value))
 
 static void layouts(void)
@@ -65,7 +67,7 @@ static void operators##S(void) \
 { \
     Z out[5] = {{0, 0}}; \
     const Z zero = {0, 0}; \
-    RmLindbladErrorDetail detail; \
+    RmLindbladErrorDetail detail = {0}; \
     CHECK(sizeof(Z) == 2 * sizeof(T)); \
     CHECK(offsetof(Z, re) == 0); CHECK(offsetof(Z, im) == sizeof(T)); \
     out[4].re = 7; out[4].im = 9; \
