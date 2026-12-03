@@ -1,5 +1,0 @@
-Fix gcc -fanalyzer crash in C smoke test
-
-The helper named error() matched a glibc function the analyzer special-cases, which caused an internal compiler error. Renamed to expect_error.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
