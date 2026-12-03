@@ -212,17 +212,7 @@ mod mutant_tests {
     #[test]
     fn pivot_uses_column_and_first_maximum() {
         let r = Complex::real;
-        let a = [
-            r(20.0_f64),
-            r(9.0),
-            r(8.0),
-            r(7.0),
-            r(2.0),
-            r(30.0),
-            r(6.0),
-            r(3.0),
-            r(5.0),
-        ];
+        let a = [20.0_f64, 9.0, 8.0, 7.0, 2.0, 30.0, 6.0, 3.0, 5.0].map(r);
         assert_eq!(pivot_row(&a, 3, 1), 2);
         let a = [
             r(20.0),
@@ -242,17 +232,7 @@ mod mutant_tests {
     #[test]
     fn swap_and_eliminate_nonzero_column() {
         let r = Complex::real;
-        let mut a = [
-            r(1.0_f64),
-            r(2.0),
-            r(3.0),
-            r(4.0),
-            r(2.0),
-            r(6.0),
-            r(7.0),
-            r(4.0),
-            r(14.0),
-        ];
+        let mut a = [1.0_f64, 2.0, 3.0, 4.0, 2.0, 6.0, 7.0, 4.0, 14.0].map(r);
         let mut b = [r(1.0), r(3.0), r(8.0)];
         swap_rows(&mut a, &mut b, 3, 1, 2);
         assert!((get(&a, 5) - r(14.0)).abs() <= 0.0);
