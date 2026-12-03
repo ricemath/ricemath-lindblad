@@ -133,6 +133,11 @@ These fixture results do not establish a uniform physical accuracy guarantee; [P
 The unpublished C library in `capi/` exposes 85 functions: 41 numerical operations in both `double` and `float`, plus three helpers.
 See [docs/c-api.md](docs/c-api.md) for building, linking, error details and a gate-checked C99 example.
 
+## JavaScript and WebAssembly
+
+The unpublished WebAssembly module in `wasm/` exposes all 41 numerical operations in `f64` and `f32` through a JavaScript wrapper for Node and browsers.
+See [docs/wasm.md](docs/wasm.md) for building, calling the wrapper, errors and a gate-checked Node example.
+
 ## Check citations and licence
 
 The specifications record every citation below as `read: none`, with locator `missing`,
