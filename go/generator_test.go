@@ -120,7 +120,7 @@ func TestEffectiveHamiltonianPartsAndClosedSystem(t *testing.T) {
 	closed := must(NewModel(3, m.h, nil, []float64{}))
 	require(t, EffectiveHamiltonian(&closed, out) == nil)
 	for i, z := range m.h {
-		sameComplex(t, out[i], z)
+		require(t, out[i].Sub(z).Abs() <= 0)
 	}
 }
 
