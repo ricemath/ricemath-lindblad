@@ -30,9 +30,7 @@ fn trajectory_scratch_boundaries() {
         Err(Error::InvalidInput { name: "work", .. })
     ));
 }
-
-// Given an endpoint survival equality and equal channel weights, when sampled, then a jump
-// occurs and the channel after the cumulative equality is selected.
+// Given an endpoint survival equality and equal channel weights, when sampled, then a jump occurs and the channel after the cumulative equality is selected.
 #[test]
 fn endpoint_and_channel_equalities() {
     let z = Complex::<f64>::zero();
@@ -52,9 +50,7 @@ fn endpoint_and_channel_equalities() {
         assert!(out[1 - chosen].abs() <= 0.0);
     }
 }
-
-// Given a stationary state, when the controller grows zero-error steps by five, then four
-// accepted steps cover any positive normal duration from its initial 1/64 step.
+// Given a stationary state, when the controller grows zero-error steps by five, then four accepted steps cover any positive normal duration from its initial 1/64 step.
 #[test]
 fn adaptive_zero_error_schedule() {
     let z = Complex::<f64>::zero();
@@ -71,9 +67,7 @@ fn adaptive_zero_error_schedule() {
         assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
     }
 }
-
-// Given states above the unit scale, when amplitudes double, then relative step control
-// and linear evolution agree, with at most forty accepted steps for smooth decay.
+// Given states above the unit scale, when amplitudes double, then relative step control and linear evolution agree, with at most forty accepted steps for smooth decay.
 #[test]
 fn adaptive_relative_scale() {
     let z = Complex::<f64>::zero();
@@ -91,9 +85,7 @@ fn adaptive_relative_scale() {
     }
     assert_eq!(counts[1], counts[2]);
 }
-
-// Given a positive subnormal duration whose initial step underflows, when no progress is
-// possible, then the finite attempt budget returns its documented error.
+// Given a positive subnormal duration whose initial step underflows, when no progress is possible, then the finite attempt budget returns its documented error.
 #[test]
 fn adaptive_underflow_hits_attempt_limit() {
     let z = Complex::<f64>::zero();
@@ -111,9 +103,7 @@ fn adaptive_underflow_hits_attempt_limit() {
         })
     );
 }
-
-// Given subnormal channel weights, when the target rounds up to the total, then the
-// fallback selects the last positive channel and skips a trailing zero channel.
+// Given subnormal channel weights, when the target rounds up to the total, then the fallback selects the last positive channel and skips a trailing zero channel.
 #[test]
 fn rounded_channel_target_uses_positive_fallback() {
     let z = Complex::<f32>::zero();
@@ -132,9 +122,7 @@ fn rounded_channel_target_uses_positive_fallback() {
     assert_eq!(result, Ok(1));
     assert_eq!(out[0].re.to_bits(), 1.0_f32.to_bits());
 }
-
-// Given a trace pivot of one, when the rate makes its scaled threshold exactly
-// one, then the solver rejects it; a rate half as large remains resolvable.
+// Given a trace pivot of one, when the rate makes its scaled threshold exactly one, then the solver rejects it; a rate half as large remains resolvable.
 #[test]
 fn steady_scaled_pivot_threshold() {
     let z = Complex::<f64>::zero();
