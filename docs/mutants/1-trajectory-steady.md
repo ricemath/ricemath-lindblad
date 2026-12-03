@@ -75,6 +75,8 @@ The completed historical-location sweep used `--lib` and
 1 equivalent survivor, and 1 unviable mutation (`adaptive:122`, `/` to `%`).
 The sole survivor is `steady:74:21`, `+` to `*`, explained in the table above.
 Both timeouts are the attempt-counter mutations at `adaptive:154`.
+For the original 39 identities this leaves 36 assertion failures, 2 counter
+timeouts, and the single equivalent pivot-range mutation; none is unaccounted for.
 The gate passed Rust tests in both feature modes, lint checks, documentation,
 the microcontroller build, and Go staticcheck. Go race compilation then failed
 because `/tmp` was full. A retry with temporary directories under `target/`
