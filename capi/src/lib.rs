@@ -628,6 +628,36 @@ mod tests {
                         operators::$f($d, Complex::new(*$a.first().unwrap(), *$a.get(1).unwrap()), $o)
                     };
                 }
+                #[test] fn invalid_state_arguments() {
+                    let sentinel = Z { re: 7.0, im: 9.0 };
+                    let mut out = [sentinel; 16];
+                    let saved = bits(&out);
+                    let mut detail = EMPTY;
+                    for (nbar, reason) in [(-1.0, "must not be negative"),
+                        (F::NAN, "must be finite"), (F::INFINITY, "must be finite")] {
+                        // SAFETY: output and detail are live disjoint buffers.
+                        assert_eq!(unsafe { $thermal(4, nbar, out.as_mut_ptr(), out.len(), &raw mut detail) }, 513);
+                        assert_eq!((detail.code, detail.field, detail.reason), (513, text("nbar"), text(reason)));
+                        assert_eq!(bits(&out), saved);
+                        // SAFETY: the same live output with optional null detail.
+                        assert_eq!(unsafe { $thermal(4, nbar, out.as_mut_ptr(), out.len(), null_mut()) }, 513);
+                        assert_eq!(bits(&out), saved);
+                    }
+                    for alpha in [Z { re: F::NAN, im: 0.0 }, Z { re: 65.0, im: 0.0 },
+                        Z { re: 0.0, im: F::INFINITY }] {
+                        let mut core_out = [Complex::zero(); 4];
+                        let Err(Error::InvalidInput { name, reason }) =
+                            operators::coherent_ket(4, Complex::new(alpha.re, alpha.im), &mut core_out)
+                            else { panic!("expected invalid alpha") };
+                        // SAFETY: output and detail are live disjoint buffers.
+                        assert_eq!(unsafe { $coherent(4, alpha, out.as_mut_ptr(), out.len(), &raw mut detail) }, 513);
+                        assert_eq!((detail.code, detail.field, detail.reason), (513, text(name), text(reason)));
+                        assert_eq!(bits(&out), saved);
+                        // SAFETY: the same live output with optional null detail.
+                        assert_eq!(unsafe { $coherent(4, alpha, out.as_mut_ptr(), out.len(), null_mut()) }, 513);
+                        assert_eq!(bits(&out), saved);
+                    }
+                }
                 case!(destroy, $destroy, include_str!($file), false, 515, matrix);
                 case!(create, $create, include_str!($file), false, 515, matrix);
                 case!(number_operator, $number, include_str!($file), false, 515, matrix);
