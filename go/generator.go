@@ -1,8 +1,8 @@
 package lindblad
 
-// LindbladRHS writes -i[H,rho]+sum gamma(L rho L†-{L†L,rho}/2).
+// RHS writes -i[H,rho]+sum gamma(L rho L†-{L†L,rho}/2).
 // Units: rho/time, hbar=1. InvalidInputError checks finite rho[d*d], out>=d*d, work>=2*d*d.
-func LindbladRHS[T Float](model *Model[T], rho, out, work []Complex[T]) error {
+func RHS[T Float](model *Model[T], rho, out, work []Complex[T]) error {
 	dd := model.d * model.d
 	if err := firstError(checkValues("rho", rho, dd), checkRoom("out", len(out), dd), checkRoom("work", len(work), 2*dd)); err != nil {
 		return err
