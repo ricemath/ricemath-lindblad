@@ -23,3 +23,6 @@ Gate reached Go lint, then staticcheck failed because its default cache is read-
 Writable cache rerun is progressing through the unchanged Rust checks; final scope is 460 added lines across the four task files.
 Writable caches resolved the environment failure; staticcheck and golangci-lint passed with zero issues.
 Full Go race suite passed in 4.301 seconds; the five architecture builds are the remaining active gate step.
+All five Go cross builds and big-endian vet passed; the gate is building the C release library.
+Finished: tools/gate.sh exited 0 with GATE GREEN using writable temporary caches; focused race tests and output mutation validation passed.
+The RHS example is named ExampleRHS to match the exported Go API and pass go vet; all four task files are complete.
