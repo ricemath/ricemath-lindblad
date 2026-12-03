@@ -244,3 +244,27 @@ func TestSpinZSpinRaiseSpinLowerSpinXSpinYReplayCommutatorsCasimirAndConventions
 	t.Run("f64", spinReplay[float64])
 	t.Run("f32", spinReplay[float32])
 }
+
+func TestDestroyRangeValidationBounds(t *testing.T) {
+	// Exercise the shared range validator used by the operator dimension checks.
+	for _, c := range []struct {
+		value, lo, hi int
+		valid         bool
+	}{
+		{0, 1, maxDim, false},
+		{1, 1, maxDim, true},
+		{maxDim, 1, maxDim, true},
+		{maxDim + 1, 1, maxDim, false},
+		{-1, 0, maxDim - 1, false},
+		{0, 0, maxDim - 1, true},
+		{maxDim - 1, 0, maxDim - 1, true},
+		{maxDim, 0, maxDim - 1, false},
+	} {
+		err := checkRange("d", c.value, c.lo, c.hi)
+		if c.valid {
+			require(t, err == nil)
+		} else {
+			checkModelError(t, err, "d")
+		}
+	}
+}
