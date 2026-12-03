@@ -257,11 +257,8 @@ mod tests {
                 // SAFETY: separate live buffers have the stated lengths.
                 let code = unsafe { $call(1, &a, 1, args[2], &mut out, 1, work.as_mut_ptr(), 2, &mut detail) };
                 assert_eq!(code, 0);
-                assert_eq!(detail.code, 0);
-                assert_eq!(detail.field, [0; 32]);
-                assert_eq!(detail.reason, [0; 128]);
-                assert_eq!(out.re.to_bits(), expected[0].re.to_bits());
-                assert_eq!(out.im.to_bits(), expected[0].im.to_bits());
+                assert_eq!((detail.code, detail.field, detail.reason), (0, [0; 32], [0; 128]));
+                assert_eq!((out.re.to_bits(), out.im.to_bits()), (expected[0].re.to_bits(), expected[0].im.to_bits()));
                 let saved = out;
                 for (n, al, t, ol, wl, code, field, reason) in [
                     (0, 1, args[2], 1, 2, 257, "n", "is outside its range"),
@@ -273,30 +270,25 @@ mod tests {
                     // SAFETY: valid buffers, including when a declared length is shorter.
                     assert_eq!(unsafe { $call(n, &a, al, t, &mut out, ol, work.as_mut_ptr(), wl, &mut detail) }, code);
                     assert_eq!(detail.code, code);
-                    assert_eq!(detail.field, text(field));
-                    assert_eq!(detail.reason, text(reason));
-                    assert_eq!(out.re.to_bits(), saved.re.to_bits());
-                    assert_eq!(out.im.to_bits(), saved.im.to_bits());
+                    assert_eq!((detail.field, detail.reason), (text(field), text(reason)));
+                    assert_eq!((out.re.to_bits(), out.im.to_bits()), (saved.re.to_bits(), saved.im.to_bits()));
                 }
                 // SAFETY: null out is detected before all other checks.
                 let code = unsafe { $call(0, &a, 1, args[2], null_mut(), 1, work.as_mut_ptr(), 2, &mut detail) };
                 assert_eq!(code, 1283);
-                assert_eq!(detail.field, text("out"));
-                assert_eq!(detail.reason, text("the pointer is null"));
+                assert_eq!((detail.field, detail.reason), (text("out"), text("the pointer is null")));
                 // SAFETY: null detail is allowed, and null out is checked.
                 assert_eq!(unsafe { $call(0, &a, 1, args[2], null_mut(), 1, work.as_mut_ptr(), 2, null_mut()) }, code);
                 // SAFETY: both null pointers are checked in parameter order.
                 assert_eq!(unsafe { $call(1, null(), 1, args[2], null_mut(), 1, work.as_mut_ptr(), 2, &mut detail) }, 515);
                 assert_eq!(detail.field, text("a"));
                 let large = RmLindbladComplex { re: <$t>::MAX, im: 0.0 };
-                // SAFETY: live disjoint buffers; overflow is a core error.
-                assert_eq!(unsafe { $call(1, &large, 1, <$t>::MAX, &mut out, 1, work.as_mut_ptr(), 2, &mut detail) }, 2);
-                assert_eq!(detail.reason, text("the norm of t A overflows"));
-                assert_eq!(out.re.to_bits(), saved.re.to_bits());
-                // SAFETY: separate live buffers; result overflow occurs after core output writes.
-                assert_eq!(unsafe { $call(1, &large, 1, 1.0, &mut out, 1, work.as_mut_ptr(), 2, &mut detail) }, 2);
-                assert_eq!(detail.reason, text("the exponential overflows"));
-                assert_eq!(out.re.to_bits(), saved.re.to_bits());
+                for (t, reason) in [(<$t>::MAX, "the norm of t A overflows"), (1.0, "the exponential overflows")] {
+                    // SAFETY: live disjoint buffers; core may write staged outputs before failing.
+                    assert_eq!(unsafe { $call(1, &large, 1, t, &mut out, 1, work.as_mut_ptr(), 2, &mut detail) }, 2);
+                    assert_eq!(detail.reason, text(reason));
+                    assert_eq!((out.re.to_bits(), out.im.to_bits()), (saved.re.to_bits(), saved.im.to_bits()));
+                }
                 // SAFETY: live buffers and optional null detail.
                 assert_eq!(unsafe { $call(1, &a, 1, args[2], &mut out, 1, work.as_mut_ptr(), 2, null_mut()) }, 0);
             }
