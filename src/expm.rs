@@ -250,3 +250,34 @@ fn entries_finite<T: Float>(nn: usize, p: &[Complex<T>]) -> bool {
     }
     true
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{halve_until_half, set_identity};
+    use crate::complex::Complex;
+    use crate::matrix::get;
+
+    #[test]
+    fn halving_count_at_the_limit() {
+        assert_eq!(halve_until_half(0.0_f64), 0);
+        assert_eq!(halve_until_half(0.5_f64), 0);
+        assert_eq!(halve_until_half(0.500_000_1_f64), 1);
+        assert_eq!(halve_until_half(1.0_f64), 1);
+        assert_eq!(halve_until_half(2.0_f64), 2);
+    }
+
+    #[test]
+    fn identity_overwrites_every_entry() {
+        let junk = Complex::new(7.0_f64, -3.0);
+        let mut p = [junk; 9];
+        set_identity(3, &mut p);
+        for i in 0..3 {
+            for j in 0..3 {
+                let z = get(&p, i * 3 + j);
+                let want = if i == j { 1.0_f64 } else { 0.0 };
+                assert_eq!(z.re.to_bits(), want.to_bits());
+                assert_eq!(z.im.to_bits(), 0.0_f64.to_bits());
+            }
+        }
+    }
+}

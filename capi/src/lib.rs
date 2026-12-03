@@ -1,7 +1,11 @@
 //! Stateless C boundary for the Lindblad library.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_lindblad::{Complex, Error, Float, MAX_SUPER, complex_expm};
+use ricemath_lindblad::operators;
+#[rustfmt::skip]
+use ricemath_lindblad::observe::{hermitian_eigensystem, hermitian_eigenvalues, state_fidelity, trace_distance, von_neumann_entropy};
+#[rustfmt::skip]
+use ricemath_lindblad::{Complex, Error, Float, MAX_SUPER, Model, apply_jump, complex_expm, effective_hamiltonian, evolve_adaptive, expectation, hermiticity_defect, jump_probabilities, lindblad_rhs, liouvillian, normalize_ket, purity_of, trace_of};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 #[rustfmt::skip]
@@ -121,15 +125,25 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmLindbladErrorDetail) 
     }
     code
 }
+/// Argument rules of every C function. `f64` is `double`; the generic float type gives an f64 function and an `_f32` twin with `float`; integers keep their width (`u64` is `uint64_t`, `i64` `int64_t`, `usize` `size_t`, `u32` `uint32_t`); `bool` is `int32_t` 0 or 1; a slice is a pointer and a `size_t` length (an empty slice is a pointer that is not null with length 0); a result struct is a `#[repr(C)]` mirror with a `From` of the core struct; an `Option` result is the value and an `int32_t` flag; a `Vec` result is a caller buffer, its capacity and a written count; a callback is a C function pointer with a `void *ctx`; an enum without data is an `int32_t` code.
+/// Kinds here: `size`, `real`, `complex` (by value), `input`/`output` (complex), `rin`/`rout` (real pointer; a scalar result is a `rout` of one value) and `sout` (a `size_t` result).
+#[rustfmt::skip]
 macro_rules! abi {
+    (complex, $t:ty) => { RmLindbladComplex<$t> };
     (size, $t:ty) => { usize }; (real, $t:ty) => { $t }; (input, $t:ty) => { *const RmLindbladComplex<$t> }; (output, $t:ty) => { *mut RmLindbladComplex<$t> };
+    (rin, $t:ty) => { *const $t }; (rout, $t:ty) => { *mut $t }; (sout, $t:ty) => { *mut usize };
 }
 #[rustfmt::skip]
 macro_rules! null {
+    ($p:ident, complex) => { false };
     ($p:ident, size) => { false }; ($p:ident, real) => { false }; ($p:ident, input) => { $p.is_null() }; ($p:ident, output) => { $p.is_null() };
+    ($p:ident, rin) => { $p.is_null() }; ($p:ident, rout) => { $p.is_null() }; ($p:ident, sout) => { $p.is_null() };
 }
 #[rustfmt::skip]
 macro_rules! names { ($p:ident) => { &[stringify!($p)] }; }
+fn invoke(f: impl FnOnce() -> Result<(), Error>) -> Result<(), Error> {
+    f()
+}
 macro_rules! export {
     ($doc:literal, $f:ident, $g:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
         #[doc = concat!($doc, "\n\n# Safety\nNon-null pointers must be aligned and valid for their stated counts; inputs must be initialized. Buffers and detail must be disjoint. Null detail is allowed. Large matrices require at least 16 MiB of stack.")]
@@ -137,7 +151,7 @@ macro_rules! export {
         pub unsafe extern "C" fn $f($($p: abi!($kind, f64)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 let params: &[&[&str]] = &[$(names!($p)),*];
-                $body.map_err(|e| fault_of(&e, params))
+                invoke(|| $body).map_err(|e| fault_of(&e, params))
             });
             // SAFETY: detail is null or satisfies the documented boundary contract.
             unsafe { finish(result, detail) }
@@ -147,7 +161,7 @@ macro_rules! export {
         pub unsafe extern "C" fn $g($($p: abi!($kind, f32)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 let params: &[&[&str]] = &[$(names!($p)),*];
-                $body.map_err(|e| fault_of(&e, params))
+                invoke(|| $body).map_err(|e| fault_of(&e, params))
             });
             // SAFETY: detail is null or satisfies the documented boundary contract.
             unsafe { finish(result, detail) }
@@ -231,6 +245,229 @@ export!("Compute exp(t A); t has the inverse unit of A.", rm_lindblad_complex_ex
     // SAFETY: run has checked null pointers; remaining obligations are the C contract.
     unsafe { expm(Expm { n, a, t, out, work }, a_len, out_len, work_len) }
 });
+// Core complex numbers have no fixed layout, so each call copies through bounded stack buffers.
+#[rustfmt::skip]
+struct Buf<T, const N: usize> { v: [Complex<T>; N], n: usize }
+#[rustfmt::skip]
+impl<T: Float, const N: usize> Buf<T, N> {
+    fn blank(len: usize) -> Self { Self { v: [Complex::zero(); N], n: len.min(N) } }
+    fn s(&self) -> &[Complex<T>] { self.v.get(..self.n).unwrap_or(&[]) }
+    fn m(&mut self) -> &mut [Complex<T>] { self.v.get_mut(..self.n).unwrap_or(&mut []) }
+}
+#[rustfmt::skip]
+fn zeros<T: Float, const N: usize>() -> [T; N] { [T::ZERO; N] }
+#[rustfmt::skip]
+unsafe fn load<T: Float, const N: usize>(p: *const RmLindbladComplex<T>, len: usize, name: &'static str) -> Result<Buf<T, N>, Error> {
+    if len > N { return Err(Error::InvalidInput { name, reason: "is too long" }); }
+    let mut b = Buf::<T, N>::blank(len);
+    for (i, z) in b.v.iter_mut().take(len).enumerate() {
+        // SAFETY: the boundary contract gives len readable entries at p.
+        let v = unsafe { p.wrapping_add(i).read() };
+        *z = Complex::new(v.re, v.im);
+    }
+    Ok(b)
+}
+#[rustfmt::skip]
+unsafe fn store<T: Float>(p: *mut RmLindbladComplex<T>, b: &[Complex<T>], count: usize) {
+    for (i, z) in b.iter().take(count).enumerate() {
+        // SAFETY: after success, each of the first count entries is in the caller buffer.
+        unsafe { put(p.wrapping_add(i), RmLindbladComplex { re: z.re, im: z.im }); }
+    }
+}
+#[rustfmt::skip]
+unsafe fn rload<T: Float, const N: usize>(p: *const T, len: usize, name: &'static str) -> Result<[T; N], Error> {
+    if len > N { return Err(Error::InvalidInput { name, reason: "is too long" }); }
+    let mut b = zeros::<T, N>();
+    for (i, z) in b.iter_mut().take(len).enumerate() {
+        // SAFETY: the boundary contract gives len readable entries at p.
+        *z = unsafe { p.wrapping_add(i).read() };
+    }
+    Ok(b)
+}
+#[rustfmt::skip]
+unsafe fn rstore<T: Copy>(p: *mut T, b: &[T], count: usize) {
+    for (i, z) in b.iter().take(count).enumerate() {
+        // SAFETY: after success, each of the first count entries is in the caller buffer.
+        unsafe { put(p.wrapping_add(i), *z); }
+    }
+}
+#[rustfmt::skip]
+macro_rules! ld { ($p:ident, $l:ident, $n:literal) => {
+    // SAFETY: the pointer is non-null (checked by run) and valid for its length (C contract).
+    unsafe { load::<_, $n>($p, $l, stringify!($p)) }? }; }
+#[rustfmt::skip]
+macro_rules! st { ($p:ident, $b:expr, $c:expr) => {
+    // SAFETY: the pointer is non-null and valid for the written count (C contract).
+    unsafe { store($p, $b, $c) } }; }
+#[rustfmt::skip]
+macro_rules! rst { ($p:ident, $b:expr, $c:expr) => {
+    // SAFETY: the pointer is non-null and valid for the written count (C contract).
+    unsafe { rstore($p, $b, $c) } }; }
+#[rustfmt::skip]
+macro_rules! pt { ($p:ident, $v:expr) => {
+    // SAFETY: the result pointer is non-null and valid for one value (C contract).
+    unsafe { put($p, $v) } }; }
+#[rustfmt::skip]
+macro_rules! mdl { ($d:ident, $h:ident, $hl:ident, $j:ident, $jl:ident, $r:ident, $rl:ident) => { Mdl { d: $d, h: $h, hl: $hl, j: $j, jl: $jl, r: $r, rl: $rl } }; }
+#[derive(Clone, Copy)]
+#[rustfmt::skip]
+struct Mdl<T> { d: usize, h: *const RmLindbladComplex<T>, hl: usize, j: *const RmLindbladComplex<T>,
+    jl: usize, r: *const T, rl: usize }
+// A model holds at most 256 Hamiltonian entries and 4096 jump entries or rates.
+#[rustfmt::skip]
+fn with_model<T: Float, R>(c: Mdl<T>, f: impl FnOnce(&Model<'_, T>) -> Result<R, Error>) -> Result<R, Error> {
+    // SAFETY: run has checked null pointers; each length is the C contract.
+    let h = unsafe { load::<T, 256>(c.h, c.hl, "h") }?;
+    // SAFETY: as above.
+    let j = unsafe { load::<T, 4096>(c.j, c.jl, "jumps") }?;
+    // SAFETY: as above.
+    let r = unsafe { rload::<T, 4096>(c.r, c.rl, "rates") }?;
+    f(&Model::new(c.d, h.s(), j.s(), r.get(..c.rl).unwrap_or(&[]))?)
+}
+#[inline(never)]
+#[rustfmt::skip]
+fn liou<T: Float, const N: usize>(m: &Model<'_, T>, out: *mut RmLindbladComplex<T>, ol: usize, wl: usize) -> Result<(), Error> {
+    let (mut o, mut w) = (Buf::<T, N>::blank(ol), Buf::<T, 256>::blank(wl));
+    liouvillian(m, o.m(), w.m())?; st!(out, o.s(), m.dim().pow(4)); Ok(())
+}
+export!("Evaluate the Lindblad right-hand side for the model and state rho.", rm_lindblad_lindblad_rhs, rm_lindblad_lindblad_rhs_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, rho: input, rho_len: size, out: output, out_len: size, work: output, work_len: size), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let (r, mut o, mut w) = (ld!(rho, rho_len, 256), Buf::<_, 256>::blank(out_len), Buf::<_, 512>::blank(work_len));
+        lindblad_rhs(m, r.s(), o.m(), w.m())?; st!(out, o.s(), m.dim() * m.dim()); Ok(())
+    })
+});
+export!("Write the Liouvillian of the model; out has d^4 entries.", rm_lindblad_liouvillian, rm_lindblad_liouvillian_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, out: output, out_len: size, work: output, work_len: size), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        if m.dim() <= 4 { liou::<_, 256>(m, out, out_len, work_len) } else { liou::<_, 65536>(m, out, out_len, work_len) }
+    })
+});
+export!("Write the effective non-Hermitian Hamiltonian of the model.", rm_lindblad_effective_hamiltonian, rm_lindblad_effective_hamiltonian_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, out: output, out_len: size), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let mut o = Buf::<_, 256>::blank(out_len);
+        effective_hamiltonian(m, o.m())?; st!(out, o.s(), m.dim() * m.dim()); Ok(())
+    })
+});
+export!("Integrate rho0 to time t with step control; steps gets the accepted step count.", rm_lindblad_evolve_adaptive, rm_lindblad_evolve_adaptive_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, rho0: input, rho0_len: size, t: real, tol: real, out: output, out_len: size, work: output, work_len: size, steps: sout), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let (r, mut o, mut w) = (ld!(rho0, rho0_len, 256), Buf::<_, 256>::blank(out_len), Buf::<_, 3072>::blank(work_len));
+        let n = evolve_adaptive(m, r.s(), t, tol, o.m(), w.m())?;
+        st!(out, o.s(), m.dim() * m.dim()); pt!(steps, n); Ok(())
+    })
+});
+export!("Write psi / |psi| and its norm.", rm_lindblad_normalize_ket, rm_lindblad_normalize_ket_f32,
+    (d: size, psi: input, psi_len: size, out: output, out_len: size, norm: rout), {
+    let (p, mut o) = (ld!(psi, psi_len, 16), Buf::<_, 16>::blank(out_len));
+    let n = normalize_ket(d, p.s(), o.m())?; st!(out, o.s(), d); pt!(norm, n); Ok(())
+});
+export!("Write the jump rates (one per operator) and their sum.", rm_lindblad_jump_probabilities, rm_lindblad_jump_probabilities_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, psi: input, psi_len: size, out: rout, out_len: size, total: rout), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let (p, mut o) = (ld!(psi, psi_len, 16), zeros::<_, 4096>());
+        let s = jump_probabilities(m, p.s(), o.get_mut(..out_len.min(4096)).unwrap_or(&mut []))?;
+        rst!(out, &o, m.jump_count()); pt!(total, s); Ok(())
+    })
+});
+export!("Write the normalized state after jump `which`.", rm_lindblad_apply_jump, rm_lindblad_apply_jump_f32,
+    (d: size, h: input, h_len: size, jumps: input, jumps_len: size, rates: rin, rates_len: size, which: size, psi: input, psi_len: size, out: output, out_len: size), {
+    with_model(mdl!(d, h, h_len, jumps, jumps_len, rates, rates_len), |m| {
+        let (p, mut o) = (ld!(psi, psi_len, 16), Buf::<_, 16>::blank(out_len));
+        apply_jump(m, which, p.s(), o.m())?; st!(out, o.s(), m.dim()); Ok(())
+    })
+});
+export!("Write Tr(op rho).", rm_lindblad_expectation, rm_lindblad_expectation_f32,
+    (d: size, op: input, op_len: size, rho: input, rho_len: size, out: output), {
+    let (a, r) = (ld!(op, op_len, 256), ld!(rho, rho_len, 256));
+    st!(out, &[expectation(d, a.s(), r.s())?], 1); Ok(())
+});
+export!("Write the trace of a.", rm_lindblad_trace_of, rm_lindblad_trace_of_f32, (d: size, a: input, a_len: size, out: output), {
+    let m = ld!(a, a_len, 256); st!(out, &[trace_of(d, m.s())?], 1); Ok(())
+});
+export!("Write the largest entry of |a - a^H|.", rm_lindblad_hermiticity_defect, rm_lindblad_hermiticity_defect_f32, (d: size, a: input, a_len: size, out: rout), {
+    let m = ld!(a, a_len, 256); pt!(out, hermiticity_defect(d, m.s())?); Ok(())
+});
+export!("Write the purity Re Tr(rho rho).", rm_lindblad_purity_of, rm_lindblad_purity_of_f32, (d: size, rho: input, rho_len: size, out: rout), {
+    let m = ld!(rho, rho_len, 256); pt!(out, purity_of(d, m.s())?); Ok(())
+});
+export!("Write the d ascending eigenvalues of a Hermitian matrix.", rm_lindblad_hermitian_eigenvalues, rm_lindblad_hermitian_eigenvalues_f32,
+    (d: size, a: input, a_len: size, out: rout, out_len: size, work: output, work_len: size), {
+    let (m, mut v, mut w) = (ld!(a, a_len, 256), zeros::<_, 16>(), Buf::<_, 1024>::blank(work_len));
+    hermitian_eigenvalues(d, m.s(), v.get_mut(..out_len.min(16)).unwrap_or(&mut []), w.m())?; rst!(out, &v, d); Ok(())
+});
+export!("Write the von Neumann entropy of rho.", rm_lindblad_von_neumann_entropy, rm_lindblad_von_neumann_entropy_f32,
+    (d: size, rho: input, rho_len: size, work: output, work_len: size, out: rout), {
+    let (m, mut w) = (ld!(rho, rho_len, 256), Buf::<_, 1024>::blank(work_len));
+    pt!(out, von_neumann_entropy(d, m.s(), w.m())?); Ok(())
+});
+export!("Write the trace distance of two states.", rm_lindblad_trace_distance, rm_lindblad_trace_distance_f32,
+    (d: size, rho: input, rho_len: size, sigma: input, sigma_len: size, work: output, work_len: size, out: rout), {
+    let (a, b, mut w) = (ld!(rho, rho_len, 256), ld!(sigma, sigma_len, 256), Buf::<_, 1024>::blank(work_len));
+    pt!(out, trace_distance(d, a.s(), b.s(), w.m())?); Ok(())
+});
+export!("Write the eigenvalues and eigenvectors (columns) of a Hermitian matrix.", rm_lindblad_hermitian_eigensystem, rm_lindblad_hermitian_eigensystem_f32,
+    (d: size, a: input, a_len: size, work: output, work_len: size, values: rout, values_len: size, vectors: output, vectors_len: size), {
+    let (m, mut v, mut x, mut w) = (ld!(a, a_len, 256), zeros::<_, 16>(), Buf::<_, 256>::blank(vectors_len), Buf::<_, 1024>::blank(work_len));
+    hermitian_eigensystem(d, m.s(), v.get_mut(..values_len.min(16)).unwrap_or(&mut []), x.m(), w.m())?;
+    rst!(values, &v, d); st!(vectors, x.s(), d * d); Ok(())
+});
+export!("Write the fidelity of two states.", rm_lindblad_state_fidelity, rm_lindblad_state_fidelity_f32,
+    (d: size, rho: input, rho_len: size, sigma: input, sigma_len: size, work: output, work_len: size, out: rout), {
+    let (a, b, mut w) = (ld!(rho, rho_len, 256), ld!(sigma, sigma_len, 256), Buf::<_, 1024>::blank(work_len));
+    pt!(out, state_fidelity(d, a.s(), b.s(), w.m())?); Ok(())
+});
+export!("Write the oscillator annihilation operator.", rm_lindblad_destroy, rm_lindblad_destroy_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::destroy(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write the oscillator creation operator.", rm_lindblad_create, rm_lindblad_create_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::create(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write the oscillator number operator.", rm_lindblad_number_operator, rm_lindblad_number_operator_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::number_operator(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write a normalized truncated thermal state.", rm_lindblad_thermal_state, rm_lindblad_thermal_state_f32,
+    (d: size, nbar: real, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::thermal_state(d, nbar, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write a normalized truncated coherent ket.", rm_lindblad_coherent_ket, rm_lindblad_coherent_ket_f32,
+    (d: size, alpha: complex, out: output, out_len: size), {
+    let mut o = Buf::<_, 16>::blank(out_len);
+    operators::coherent_ket(d, Complex::new(alpha.re, alpha.im), o.m())?; st!(out, o.s(), d); Ok(())
+});
+export!("Write J_z in ascending magnetic order.", rm_lindblad_spin_z, rm_lindblad_spin_z_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::spin_z(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write J_+ in ascending magnetic order.", rm_lindblad_spin_raise, rm_lindblad_spin_raise_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::spin_raise(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write J_- in ascending magnetic order.", rm_lindblad_spin_lower, rm_lindblad_spin_lower_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::spin_lower(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write J_x in ascending magnetic order.", rm_lindblad_spin_x, rm_lindblad_spin_x_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::spin_x(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
+export!("Write J_y in ascending magnetic order.", rm_lindblad_spin_y, rm_lindblad_spin_y_f32,
+    (d: size, out: output, out_len: size), {
+    let mut o = Buf::<_, 256>::blank(out_len);
+    operators::spin_y(d, o.m())?; st!(out, o.s(), d * d); Ok(())
+});
 #[cfg(all(test, not(feature = "std")))]
 extern crate std;
 #[cfg(test)]
@@ -294,6 +531,346 @@ mod tests {
             }
         };
     }
+    // Success has the bits of the core; an error and a null out give the code and leave every sentinel (7.0) alone.
+    fn check(call: impl Fn(bool, bool, *mut RmLindbladErrorDetail) -> (i32, Vec<u64>),
+        core: impl Fn(bool) -> Result<Vec<u64>, Error>, pos: i32, name: &str) {
+        let (mut det, s) = (EMPTY, 7.0f64.to_bits());
+        det.code = -1;
+        let (c, o) = call(false, false, &raw mut det);
+        assert_eq!((c, det.code, det.field, det.reason), (0, 0, [0; 32], [0; 128]));
+        assert_eq!(o, core(false).unwrap());
+        let Err(Error::InvalidInput { name: f, reason }) = core(true) else { panic!("no error") };
+        let (c, o) = call(true, false, &raw mut det);
+        assert_eq!((c, det.code, det.field, det.reason), (257, 257, text(f), text(reason)));
+        assert!(o.iter().all(|x| *x == s));
+        let (c, o) = call(false, true, &raw mut det);
+        assert_eq!((c, det.code, det.field, det.reason), (pos, pos, text(name), text("the pointer is null")));
+        assert!(o.iter().all(|x| *x == s));
+        assert_eq!(call(false, true, null_mut()).0, pos);
+    }
+    macro_rules! operators_suite {
+        ($m:ident, $t:ty, $file:literal, $spin:literal, $destroy:ident, $create:ident, $number:ident,
+         $thermal:ident, $coherent:ident, $z:ident, $raise:ident, $lower:ident, $x:ident, $y:ident) => {
+            mod $m {
+                use super::*;
+                type F = $t;
+                type Z = RmLindbladComplex<F>;
+                fn bits(v: &[Z]) -> Vec<u64> {
+                    v.iter().flat_map(|z| [f64::from(z.re).to_bits(), f64::from(z.im).to_bits()]).collect()
+                }
+                fn verify(d: usize, n: usize, pos: i32,
+                    call: impl Fn(usize, *mut Z, usize, *mut RmLindbladErrorDetail) -> i32,
+                    core: impl Fn(&mut [Complex<F>]) -> Result<(), Error>) {
+                    let sentinel = Z { re: 7.0, im: 9.0 };
+                    let mut out = vec![sentinel; n + 1];
+                    let saved = bits(&out);
+                    let mut detail = EMPTY;
+                    let mut expected = vec![Complex::new(7.0, 9.0); n + 1];
+                    core(&mut expected).unwrap();
+                    assert_eq!(call(d, out.as_mut_ptr(), n + 1, &raw mut detail), 0);
+                    let want: Vec<u64> = expected.iter().flat_map(|z|
+                        [f64::from(z.re).to_bits(), f64::from(z.im).to_bits()]).collect();
+                    assert_eq!(bits(&out), want);
+                    assert_eq!((detail.code, detail.set, detail.field, detail.reason), (0, 0, text(""), text("")));
+                    assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
+                    assert_eq!((detail.expected_value.to_bits(), detail.found_value.to_bits()), (0, 0));
+                    assert_eq!(call(d, out.as_mut_ptr(), n, null_mut()), 0);
+                    for (dim, len, code, field, reason) in [
+                        (0, n, 257, "d", "is outside its range"),
+                        (17, n, 257, "d", "is outside its range"),
+                        (usize::MAX, n, 257, "d", "is outside its range"),
+                        (d, 0, pos - 2, "out", "is too short"),
+                        (d, n - 1, pos - 2, "out", "is too short"),
+                    ] {
+                        out.fill(sentinel);
+                        assert_eq!(call(dim, out.as_mut_ptr(), len, &raw mut detail), code);
+                        assert_eq!((detail.code, detail.field, detail.reason), (code, text(field), text(reason)));
+                        assert_eq!(detail.set, 0);
+                        assert_eq!(bits(&out), saved);
+                        assert_eq!(call(dim, out.as_mut_ptr(), len, null_mut()), code);
+                        assert_eq!(bits(&out), saved);
+                    }
+                    assert_eq!(call(d, null_mut(), n, &raw mut detail), pos);
+                    assert_eq!((detail.code, detail.field, detail.reason),
+                        (pos, text("out"), text("the pointer is null")));
+                    assert_eq!(call(d, null_mut(), n, null_mut()), pos);
+                    assert_eq!(bits(&out), saved);
+                }
+                macro_rules! case {
+                    ($name:ident, $c:ident, $source:expr, $ket:expr, $pos:expr, $mode:ident) => {
+                        #[test] fn $name() {
+                            let mut checked = 0;
+                            for row in $source.lines().filter(|s| s.starts_with(concat!(stringify!($name), "\t"))) {
+                                let cols: Vec<&str> = row.split('\t').collect();
+                                if cols.get(5) != Some(&"-") { continue; }
+                                let d: usize = cols.get(3).unwrap().split(';').next().unwrap().parse().unwrap();
+                                let args: Vec<F> = cols.get(4).unwrap().split(';').filter(|s| *s != "-")
+                                    .map(|s| s.parse().unwrap()).collect();
+                                let n = if $ket { d } else { d * d };
+                                let call = |dim, out, len, detail| {
+                                    // SAFETY: verify supplies disjoint live buffers or null out for rejection.
+                                    unsafe { case!(@call $mode, $c, dim, args, out, len, detail) }
+                                };
+                                verify(d, n, $pos, call, |out| case!(@core $mode, $name, d, args, out));
+                                checked += 1;
+                            }
+                            assert!(checked > 0);
+                        }
+                    };
+                    (@call matrix, $c:ident, $d:ident, $a:ident, $o:ident, $n:ident, $e:ident) => { $c($d, $o, $n, $e) };
+                    (@call thermal, $c:ident, $d:ident, $a:ident, $o:ident, $n:ident, $e:ident) => { $c($d, *$a.first().unwrap(), $o, $n, $e) };
+                    (@call coherent, $c:ident, $d:ident, $a:ident, $o:ident, $n:ident, $e:ident) => {
+                        $c($d, Z { re: *$a.first().unwrap(), im: *$a.get(1).unwrap() }, $o, $n, $e)
+                    };
+                    (@core matrix, $f:ident, $d:ident, $a:ident, $o:ident) => { { assert!($a.is_empty()); operators::$f($d, $o) } };
+                    (@core thermal, $f:ident, $d:ident, $a:ident, $o:ident) => { operators::$f($d, *$a.first().unwrap(), $o) };
+                    (@core coherent, $f:ident, $d:ident, $a:ident, $o:ident) => {
+                        operators::$f($d, Complex::new(*$a.first().unwrap(), *$a.get(1).unwrap()), $o)
+                    };
+                }
+                #[test] fn invalid_state_arguments() {
+                    let sentinel = Z { re: 7.0, im: 9.0 };
+                    let mut out = [sentinel; 16];
+                    let saved = bits(&out);
+                    let mut detail = EMPTY;
+                    for (nbar, reason) in [(-1.0, "must not be negative"),
+                        (F::NAN, "must be finite"), (F::INFINITY, "must be finite")] {
+                        // SAFETY: output and detail are live disjoint buffers.
+                        assert_eq!(unsafe { $thermal(4, nbar, out.as_mut_ptr(), out.len(), &raw mut detail) }, 513);
+                        assert_eq!((detail.code, detail.field, detail.reason), (513, text("nbar"), text(reason)));
+                        assert_eq!(bits(&out), saved);
+                        // SAFETY: the same live output with optional null detail.
+                        assert_eq!(unsafe { $thermal(4, nbar, out.as_mut_ptr(), out.len(), null_mut()) }, 513);
+                        assert_eq!(bits(&out), saved);
+                    }
+                    for alpha in [Z { re: F::NAN, im: 0.0 }, Z { re: 65.0, im: 0.0 },
+                        Z { re: 0.0, im: F::INFINITY }] {
+                        let mut core_out = [Complex::zero(); 4];
+                        let Err(Error::InvalidInput { name, reason }) =
+                            operators::coherent_ket(4, Complex::new(alpha.re, alpha.im), &mut core_out)
+                            else { panic!("expected invalid alpha") };
+                        // SAFETY: output and detail are live disjoint buffers.
+                        assert_eq!(unsafe { $coherent(4, alpha, out.as_mut_ptr(), out.len(), &raw mut detail) }, 513);
+                        assert_eq!((detail.code, detail.field, detail.reason), (513, text(name), text(reason)));
+                        assert_eq!(bits(&out), saved);
+                        // SAFETY: the same live output with optional null detail.
+                        assert_eq!(unsafe { $coherent(4, alpha, out.as_mut_ptr(), out.len(), null_mut()) }, 513);
+                        assert_eq!(bits(&out), saved);
+                    }
+                }
+                case!(destroy, $destroy, include_str!($file), false, 515, matrix);
+                case!(create, $create, include_str!($file), false, 515, matrix);
+                case!(number_operator, $number, include_str!($file), false, 515, matrix);
+                case!(thermal_state, $thermal, include_str!($file), false, 771, thermal);
+                case!(coherent_ket, $coherent, include_str!($file), true, 771, coherent);
+                case!(spin_z, $z, include_str!($spin), false, 515, matrix);
+                case!(spin_raise, $raise, include_str!($spin), false, 515, matrix);
+                case!(spin_lower, $lower, include_str!($spin), false, 515, matrix);
+                case!(spin_x, $x, include_str!($spin), false, 515, matrix);
+                case!(spin_y, $y, include_str!($spin), false, 515, matrix);
+            }
+        };
+    }
+    operators_suite!(operators64, f64, "../../tests/fixtures/values.tsv", "../../tests/data/spin.tsv",
+        rm_lindblad_destroy, rm_lindblad_create, rm_lindblad_number_operator, rm_lindblad_thermal_state,
+        rm_lindblad_coherent_ket, rm_lindblad_spin_z, rm_lindblad_spin_raise, rm_lindblad_spin_lower,
+        rm_lindblad_spin_x, rm_lindblad_spin_y);
+    operators_suite!(operators32, f32, "../../tests/fixtures/values_f32.tsv", "../../tests/data/spin_f32.tsv",
+        rm_lindblad_destroy_f32, rm_lindblad_create_f32, rm_lindblad_number_operator_f32, rm_lindblad_thermal_state_f32,
+        rm_lindblad_coherent_ket_f32, rm_lindblad_spin_z_f32, rm_lindblad_spin_raise_f32, rm_lindblad_spin_lower_f32,
+        rm_lindblad_spin_x_f32, rm_lindblad_spin_y_f32);
+    macro_rules! suite {
+        ($m:ident, $t:ty, $file:literal, $obs:literal, $fid:literal, $rhs:ident, $liou:ident, $heff:ident, $adapt:ident, $norm:ident, $jp:ident, $aj:ident,
+         $ex:ident, $tr:ident, $hd:ident, $pu:ident, $ev:ident, $vn:ident, $td:ident, $es:ident, $sf:ident) => {
+            mod $m {
+                use super::*;
+                use std::vec::Vec;
+                type F = $t;
+                type Z = RmLindbladComplex<F>;
+                fn z(f: &[F]) -> Vec<Z> { f.chunks(2).map(|c| Z { re: c[0], im: c[1] }).collect() }
+                fn zc(f: &[F]) -> Vec<Complex<F>> { f.chunks(2).map(|c| Complex::new(c[0], c[1])).collect() }
+                fn b(x: F) -> u64 { f64::from(x).to_bits() }
+                fn zb(v: &[Z]) -> Vec<u64> { v.iter().flat_map(|z| [b(z.re), b(z.im)]).collect() }
+                fn cb(v: &[Complex<F>]) -> Vec<u64> { v.iter().flat_map(|z| [b(z.re), b(z.im)]).collect() }
+                fn rb(v: &[F]) -> Vec<u64> { v.iter().map(|x| b(*x)).collect() }
+                fn nb(n: usize) -> u64 { if n == 7 { b(7.0) } else { u64::try_from(n).unwrap() } }
+                fn sz() -> Z { Z { re: 7.0, im: 7.0 } }
+                fn cz() -> Complex<F> { Complex::zero() }
+                fn fx(name: &str) -> (Vec<usize>, Vec<F>) { rows(include_str!($file), name, false).unwrap() }
+                fn fo(name: &str, pair: bool) -> (Vec<usize>, Vec<F>) { [include_str!($obs), include_str!($fid)].iter().find_map(|t| rows(t, name, pair)).unwrap() }
+                fn rows(text: &str, name: &str, pair: bool) -> Option<(Vec<usize>, Vec<F>)> {
+                    let row = text.lines().find(|s| {
+                        let c: Vec<&str> = s.split('\t').collect();
+                        c.first() == Some(&name) && c.get(2) != Some(&"error") && c.get(5).is_none_or(|e| *e == "-")
+                            && (!pair || c.get(3).is_some_and(|d| d.split(';').nth(2).is_some_and(|n| n != "0")))
+                    })?;
+                    let c: Vec<&str> = row.split('\t').collect();
+                    Some((c[3].split(';').map(|s| s.parse().unwrap()).collect(), c[4].split(';').map(|s| s.parse().unwrap()).collect()))
+                }
+                struct Md { d: usize, which: usize, h: Vec<Z>, j: Vec<Z>, r: Vec<F>, rest: Vec<F>, hc: Vec<Complex<F>>, jc: Vec<Complex<F>> }
+                impl Md {
+                    fn get(name: &str) -> Self {
+                        let (dims, v) = fx(name);
+                        let (d, m) = (dims[0], dims[3]);
+                        let (k, h, j) = (2 * d * d * (m + 1), v[..2 * d * d].to_vec(), v[2 * d * d..2 * d * d * (m + 1)].to_vec());
+                        Self { d, which: dims.get(4).copied().unwrap_or(0), h: z(&h), j: z(&j), r: v[k..k + m].to_vec(), rest: v[k + m..].to_vec(), hc: zc(&h), jc: zc(&j) }
+                    }
+                    fn model(&self, bad: bool) -> Result<Model<'_, F>, Error> { Model::new(if bad { 0 } else { self.d }, &self.hc, &self.jc, &self.r) }
+                }
+                #[test] fn generator_rhs() {
+                    let m = Md::get("lindblad_rhs"); let (dd, rho) = (m.d * m.d, z(&m.rest));
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![sz(); dd], vec![sz(); 2 * dd]);
+                        // SAFETY: live disjoint buffers with the stated lengths; null out is allowed to fail.
+                        let c = unsafe { $rhs(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), rho.as_ptr(), rho.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), w.as_mut_ptr(), w.len(), det) };
+                        (c, zb(&o))
+                    }, |bad| { let mut o = vec![cz(); dd]; lindblad_rhs(&m.model(bad)?, &zc(&m.rest), &mut o, &mut vec![cz(); 2 * dd])?; Ok(cb(&o)) }, 2563, "out");
+                }
+                #[test] fn generator_liouvillian() {
+                    let m = Md::get("liouvillian"); let dd = m.d * m.d;
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![sz(); dd * dd], vec![sz(); dd]);
+                        // SAFETY: live disjoint buffers with the stated lengths.
+                        let c = unsafe { $liou(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), w.as_mut_ptr(), w.len(), det) };
+                        (c, zb(&o))
+                    }, |bad| { let mut o = vec![cz(); dd * dd]; liouvillian(&m.model(bad)?, &mut o, &mut vec![cz(); dd])?; Ok(cb(&o)) }, 2051, "out");
+                }
+                #[test] fn generator_effective_hamiltonian() {
+                    let m = Md::get("effective_hamiltonian"); let dd = m.d * m.d;
+                    check(|bad, nul, det| {
+                        let mut o = vec![sz(); dd];
+                        // SAFETY: live buffers with the stated lengths.
+                        let c = unsafe { $heff(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), det) };
+                        (c, zb(&o))
+                    }, |bad| { let mut o = vec![cz(); dd]; effective_hamiltonian(&m.model(bad)?, &mut o)?; Ok(cb(&o)) }, 2051, "out");
+                }
+                #[test] fn adaptive_evolve() {
+                    let m = Md::get("evolve_adaptive"); let (dd, k) = (m.d * m.d, m.rest.len());
+                    let (rho, t, tol) = (z(&m.rest[..2 * dd]), m.rest[k - 2], m.rest[k - 1]);
+                    check(|bad, nul, det| {
+                        let (mut o, mut w, mut n) = (vec![sz(); dd], vec![sz(); 12 * dd], 7usize);
+                        // SAFETY: live disjoint buffers with the stated lengths.
+                        let c = unsafe { $adapt(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), rho.as_ptr(), rho.len(), t, tol, if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), w.as_mut_ptr(), w.len(), &mut n, det) };
+                        (c, [zb(&o), vec![nb(n)]].concat())
+                    }, |bad| {
+                        let mut o = vec![cz(); dd];
+                        let n = evolve_adaptive(&m.model(bad)?, &zc(&m.rest[..2 * dd]), t, tol, &mut o, &mut vec![cz(); 12 * dd])?;
+                        Ok([cb(&o), vec![nb(n)]].concat())
+                    }, 3075, "out");
+                }
+                #[test] fn jumps_normalize() {
+                    let (dims, v) = fx("normalize_ket"); let (d, p) = (dims[0], z(&v));
+                    check(|bad, nul, det| {
+                        let (mut o, mut n) = (vec![sz(); d], 7.0);
+                        // SAFETY: live buffers with the stated lengths.
+                        let c = unsafe { $norm(if bad { 0 } else { d }, p.as_ptr(), p.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), &mut n, det) };
+                        (c, [zb(&o), vec![b(n)]].concat())
+                    }, |bad| { let mut o = vec![cz(); d]; let n = normalize_ket(if bad { 0 } else { d }, &zc(&v), &mut o)?; Ok([cb(&o), vec![b(n)]].concat()) }, 1027, "out");
+                }
+                #[test] fn jumps_probabilities() {
+                    let m = Md::get("jump_probabilities"); let p = z(&m.rest);
+                    check(|bad, nul, det| {
+                        let (mut o, mut s) = (vec![7.0; m.r.len()], 7.0);
+                        // SAFETY: live buffers with the stated lengths.
+                        let c = unsafe { $jp(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), p.as_ptr(), p.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), &mut s, det) };
+                        (c, [rb(&o), vec![b(s)]].concat())
+                    }, |bad| { let mut o = vec![0.0; m.r.len()]; let s = jump_probabilities(&m.model(bad)?, &zc(&m.rest), &mut o)?; Ok([rb(&o), vec![b(s)]].concat()) }, 2563, "out");
+                }
+                #[test] fn jumps_apply() {
+                    let m = Md::get("apply_jump"); let p = z(&m.rest);
+                    check(|bad, nul, det| {
+                        let mut o = vec![sz(); m.d];
+                        // SAFETY: live buffers with the stated lengths.
+                        let c = unsafe { $aj(if bad { 0 } else { m.d }, m.h.as_ptr(), m.h.len(), m.j.as_ptr(), m.j.len(), m.r.as_ptr(), m.r.len(), m.which, p.as_ptr(), p.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), det) };
+                        (c, zb(&o))
+                    }, |bad| { let mut o = vec![cz(); m.d]; apply_jump(&m.model(bad)?, m.which, &zc(&m.rest), &mut o)?; Ok(cb(&o)) }, 2819, "out");
+                }
+                #[test] fn observe_expectation() {
+                    let (dims, v) = fx("expectation"); let (d, k) = (dims[0], 2 * dims[0] * dims[0]); let (op, rho) = (z(&v[..k]), z(&v[k..]));
+                    check(|bad, nul, det| {
+                        let mut o = [sz()];
+                        // SAFETY: live buffers with the stated lengths.
+                        let c = unsafe { $ex(if bad { 0 } else { d }, op.as_ptr(), op.len(), rho.as_ptr(), rho.len(), if nul { null_mut() } else { o.as_mut_ptr() }, det) };
+                        (c, zb(&o))
+                    }, |bad| Ok(cb(&[expectation(if bad { 0 } else { d }, &zc(&v[..k]), &zc(&v[k..]))?])), 1539, "out");
+                }
+                #[test] fn observe_trace() {
+                    let (dims, v) = fx("trace_of"); let (d, a) = (dims[0], z(&v));
+                    check(|bad, nul, det| {
+                        let mut o = [sz()];
+                        // SAFETY: live buffers with the stated lengths.
+                        let c = unsafe { $tr(if bad { 0 } else { d }, a.as_ptr(), a.len(), if nul { null_mut() } else { o.as_mut_ptr() }, det) };
+                        (c, zb(&o))
+                    }, |bad| Ok(cb(&[trace_of(if bad { 0 } else { d }, &zc(&v))?])), 1027, "out");
+                }
+                macro_rules! real1 { ($name:ident, $row:literal, $c:ident, $core:ident) => {
+                    #[test] fn $name() {
+                        let (dims, v) = fx($row); let (d, a) = (dims[0], z(&v));
+                        check(|bad, nul, det| {
+                            let mut o = 7.0;
+                            // SAFETY: live buffers with the stated lengths.
+                            let c = unsafe { $c(if bad { 0 } else { d }, a.as_ptr(), a.len(), if nul { null_mut() } else { &mut o }, det) };
+                            (c, vec![b(o)])
+                        }, |bad| Ok(vec![b($core(if bad { 0 } else { d }, &zc(&v))?)]), 1027, "out");
+                    }
+                }; }
+                real1!(observe_defect, "hermiticity_defect", $hd, hermiticity_defect);
+                real1!(observe_purity, "purity_of", $pu, purity_of);
+                #[test] fn observe_eigenvalues() {
+                    let (dims, v) = fo("hermitian_eigenvalues", false); let (d, a) = (dims[0], z(&v));
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (vec![7.0; d], vec![sz(); d * d]);
+                        // SAFETY: live buffers with the stated lengths.
+                        let c = unsafe { $ev(if bad { 0 } else { d }, a.as_ptr(), a.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), w.as_mut_ptr(), w.len(), det) };
+                        (c, rb(&o))
+                    }, |bad| { let mut o = vec![0.0; d]; hermitian_eigenvalues(if bad { 0 } else { d }, &zc(&v), &mut o, &mut vec![cz(); d * d])?; Ok(rb(&o)) }, 1027, "out");
+                }
+                #[test] fn observe_entropy() {
+                    let (dims, v) = fo("von_neumann_entropy", false); let (d, a) = (dims[0], z(&v));
+                    check(|bad, nul, det| {
+                        let (mut o, mut w) = (7.0, vec![sz(); d * d + d]);
+                        // SAFETY: live buffers with the stated lengths.
+                        let c = unsafe { $vn(if bad { 0 } else { d }, a.as_ptr(), a.len(), w.as_mut_ptr(), w.len(), if nul { null_mut() } else { &mut o }, det) };
+                        (c, vec![b(o)])
+                    }, |bad| Ok(vec![b(von_neumann_entropy(if bad { 0 } else { d }, &zc(&v), &mut vec![cz(); d * d + d])?)]), 1539, "out");
+                }
+                macro_rules! pair { ($name:ident, $row:literal, $c:ident, $core:ident, $w:expr) => {
+                    #[test] fn $name() {
+                        let (dims, v) = fo($row, true); let (d, k) = (dims[0], 2 * dims[0] * dims[0]); let (r, s, wn) = (z(&v[..k]), z(&v[k..2 * k]), $w(d));
+                        check(|bad, nul, det| {
+                            let (mut o, mut w) = (7.0, vec![sz(); wn]);
+                            // SAFETY: live buffers with the stated lengths.
+                            let c = unsafe { $c(if bad { 0 } else { d }, r.as_ptr(), r.len(), s.as_ptr(), s.len(), w.as_mut_ptr(), w.len(), if nul { null_mut() } else { &mut o }, det) };
+                            (c, vec![b(o)])
+                        }, |bad| Ok(vec![b($core(if bad { 0 } else { d }, &zc(&v[..k]), &zc(&v[k..2 * k]), &mut vec![cz(); wn])?)]), 2051, "out");
+                    }
+                }; }
+                pair!(observe_trace_distance, "trace_distance", $td, trace_distance, |d: usize| d * d + d);
+                pair!(observe_fidelity, "state_fidelity", $sf, state_fidelity, |d: usize| 4 * d * d);
+                #[test] fn observe_eigensystem() {
+                    let (dims, v) = fo("hermitian_eigensystem", false); let (d, a) = (dims[0], z(&v));
+                    check(|bad, nul, det| {
+                        let (mut o, mut x, mut w) = (vec![7.0; d], vec![sz(); d * d], vec![sz(); d * d]);
+                        // SAFETY: live buffers with the stated lengths.
+                        let c = unsafe { $es(if bad { 0 } else { d }, a.as_ptr(), a.len(), w.as_mut_ptr(), w.len(), if nul { null_mut() } else { o.as_mut_ptr() }, o.len(), x.as_mut_ptr(), x.len(), det) };
+                        (c, [rb(&o), zb(&x)].concat())
+                    }, |bad| {
+                        let (mut o, mut x) = (vec![0.0; d], vec![cz(); d * d]);
+                        hermitian_eigensystem(if bad { 0 } else { d }, &zc(&v), &mut o, &mut x, &mut vec![cz(); d * d])?;
+                        Ok([rb(&o), cb(&x)].concat())
+                    }, 1539, "values");
+                }
+            }
+        };
+    }
+    suite!(c64, f64, "../../tests/fixtures/values.tsv", "../../tests/data/entropy.tsv", "../../tests/data/fidelity.tsv", rm_lindblad_lindblad_rhs, rm_lindblad_liouvillian, rm_lindblad_effective_hamiltonian,
+        rm_lindblad_evolve_adaptive, rm_lindblad_normalize_ket, rm_lindblad_jump_probabilities, rm_lindblad_apply_jump, rm_lindblad_expectation,
+        rm_lindblad_trace_of, rm_lindblad_hermiticity_defect, rm_lindblad_purity_of, rm_lindblad_hermitian_eigenvalues,
+        rm_lindblad_von_neumann_entropy, rm_lindblad_trace_distance, rm_lindblad_hermitian_eigensystem, rm_lindblad_state_fidelity);
+    suite!(c32, f32, "../../tests/fixtures/values_f32.tsv", "../../tests/data/entropy_f32.tsv", "../../tests/data/fidelity_f32.tsv", rm_lindblad_lindblad_rhs_f32, rm_lindblad_liouvillian_f32, rm_lindblad_effective_hamiltonian_f32,
+        rm_lindblad_evolve_adaptive_f32, rm_lindblad_normalize_ket_f32, rm_lindblad_jump_probabilities_f32, rm_lindblad_apply_jump_f32, rm_lindblad_expectation_f32,
+        rm_lindblad_trace_of_f32, rm_lindblad_hermiticity_defect_f32, rm_lindblad_purity_of_f32, rm_lindblad_hermitian_eigenvalues_f32,
+        rm_lindblad_von_neumann_entropy_f32, rm_lindblad_trace_distance_f32, rm_lindblad_hermitian_eigensystem_f32, rm_lindblad_state_fidelity_f32);
     check_expm!(expm_f64, f64, rm_lindblad_complex_expm);
     check_expm!(expm_f32, f32, rm_lindblad_complex_expm_f32);
     #[test]
