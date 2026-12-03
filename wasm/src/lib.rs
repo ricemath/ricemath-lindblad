@@ -660,7 +660,7 @@ mod tests {
             for single in [false, true] {
                 let status = if single { run::<f32>(f) } else { run::<f64>(f) };
                 assert_eq!(status, code, "function {f}");
-                STATE.with(|s| { let s = s.borrow(); assert_eq!(s.detail.code, code); assert_eq!(s.detail.field, fill::<32>(field)); assert!(s.result.is_empty()); });
+                STATE.with(|s| { let s = s.borrow(); assert_eq!(s.detail.code, code); assert_eq!(s.detail.field, fill::<32>(field)); assert_eq!(s.result.len(), 0); });
             }
         }
     }
