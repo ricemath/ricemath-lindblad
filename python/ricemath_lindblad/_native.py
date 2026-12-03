@@ -43,8 +43,8 @@ Detail = type(
                     ct.c_char * 128,
                 ],
                 strict=True,
-            )
-        )
+            ),
+        ),
     },
 )
 # Uppercase pointer kinds carry an adjacent size_t length; M expands the model.

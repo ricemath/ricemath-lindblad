@@ -57,11 +57,11 @@ ROWS = [
         os.environ.get(
             "RICEMATH_LINDBLAD_RESULTS",
             ROOT / "target/python/fixture_results.tsv",
-        )
+        ),
     )
     .read_text()
     .splitlines()
-    if line.startswith("R\t") and int(line.split("\t")[2]) < 17
+    if line.startswith("R\t") and int(line.split("\t")[2]) < len(_native.PROTOTYPES[:17])
 ]
 
 
@@ -78,7 +78,7 @@ def test_rust_bits(row: list[str]) -> None:
         bound[key], data = data[:n], data[n:]
     if "h" in bound:
         bound["model"] = rm.Model(d, *(convert(bound[k]) for k in ("h", "jumps")), bound["rates"])
-    if index == 7:
+    if row[3].split(":")[2] == "apply_jump":
         bound["which"] = int(data.pop(0))
     row_spec = _native.PROTOTYPES[index]
     function = getattr(rm, row_spec.split()[0] + ("_f32" if precision == "f32" else ""))
@@ -90,7 +90,9 @@ def test_rust_bits(row: list[str]) -> None:
         else:
             n = (
                 int(data.pop(0))
-                if index in {0, 4, 8, 14, 16} and key in {"a", "rho0", "op", "rho"}
+                if index in {0, 4, 8, 14, 16}
+                and key in {"a", "rho0", "op", "rho"}
+                and not (index == 8 and key == "rho")
                 else d
                 if key == "psi"
                 else d * d
@@ -98,15 +100,18 @@ def test_rust_bits(row: list[str]) -> None:
             bound[key], data = convert(data[: 2 * n]), data[2 * n :]
     count = (
         d**4
-        if index == 2
+        if number == "2"
         else d
         if index in {5, 7, 12}
         else len(bound.get("rates", []))
-        if index == 6
+        if number == "6"
         else d * d
     )
     bound.update(
-        out=[0j] * count, work=[0j] * (12 * d * d), values=[0.0] * d, vectors=[0j] * (d * d)
+        out=[0j] * count,
+        work=[0j] * (12 * d * d),
+        values=[0.0] * d,
+        vectors=[0j] * (d * d),
     )
     if index in {6, 12}:
         bound["out"] = [0.0] * count
@@ -120,7 +125,7 @@ def test_rust_bits(row: list[str]) -> None:
     require(int(status) == 0)
     output = ([result] if result is not None else []) + (
         bound["values"] + bound["vectors"]
-        if index == 15
+        if number == "15"
         else bound["out"]
         if index not in {8, 9, 10, 11, 13, 14, 16}
         else []
@@ -133,7 +138,8 @@ def test_rust_bits(row: list[str]) -> None:
     # f32 round trips through struct.pack before comparing the Rust f64 transport bits.
     actual = [
         struct.pack(
-            "<d", struct.unpack("<f", struct.pack("<f", v))[0] if precision == "f32" else v
+            "<d",
+            struct.unpack("<f", struct.pack("<f", v))[0] if precision == "f32" else v,
         )[::-1].hex()
         for v in flattened
     ]

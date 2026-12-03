@@ -9,9 +9,8 @@ _types = (
 )
 globals().update((name, getattr(_errors, name)) for name in _types.split())
 Model, LibraryNotFoundError = _functions.Model, _native.LibraryNotFoundError
-__all__ = ["Model", "LibraryNotFoundError", *_types.split()]
 for _row in _functions.FUNCTIONS.values():
     for _suffix in ("", "_f32"):
         _function = _functions.factory(_row, _suffix)
         globals()[_function.__name__] = _function
-        __all__ += [str(_function.__name__)]
+__all__ = sorted(name for name in globals() if not name.startswith("_"))
