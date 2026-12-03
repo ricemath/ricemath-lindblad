@@ -4,3 +4,4 @@ Verify values, errors and declaration parity with Node, then run the repository 
 Keep the task plan and protected core files unchanged.
 - 2026-12-03T14:51:24Z launcher: no commit for 61 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-a8dfa03f69c74093a6a28f25bc186adb.md.
 Confirmed 41 existing ABI functions and recorded the expected missing-wrapper failure; implementing one metadata table for packing and named members.
+Wrote wrapper, package metadata and declarations; checking strict JavaScript types and building wasm32 before value/error checks.
