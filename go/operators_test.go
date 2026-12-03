@@ -183,7 +183,7 @@ func TestCoherentKetThermalStateChecksAndTails(t *testing.T) {
 	checkModelError(t, ThermalState(2, -1., nil), "nbar")
 	checkModelError(t, ThermalState(2, 1., nil), "out")
 	checkModelError(t, CoherentKet(0, NewComplex(math.NaN(), 0), nil), "d")
-	for _, alpha := range []Complex[float64]{NewComplex(math.NaN(), 0), NewComplex(0, math.Inf(1)), NewComplex(64, 1)} {
+	for _, alpha := range []Complex[float64]{NewComplex(math.NaN(), 0), NewComplex(0, math.Inf(1)), NewComplex(64.0, 1.0)} {
 		checkModelError(t, CoherentKet(2, alpha, nil), "alpha")
 	}
 	checkModelError(t, CoherentKet(2, ComplexZero[float64](), nil), "out")
