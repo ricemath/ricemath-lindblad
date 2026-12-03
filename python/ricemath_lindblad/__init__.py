@@ -31,4 +31,4 @@ for _row in _functions.FUNCTIONS.values():
     for _suffix in ("", "_f32"):
         _function = _functions.factory(_row, _suffix)
         globals()[_function.__name__] = _function
-        __all__ += [_function.__name__]
+        __all__ += [str(_function.__name__)]
