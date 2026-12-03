@@ -1,7 +1,10 @@
 //! Stateless C boundary for the Lindblad library.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_lindblad::{Complex, Error, Float, MAX_SUPER, complex_expm};
+use ricemath_lindblad::observe::{hermitian_eigensystem, hermitian_eigenvalues, state_fidelity, trace_distance, von_neumann_entropy};
+use ricemath_lindblad::{Complex, Error, Float, MAX_SUPER, Model, apply_jump, complex_expm, effective_hamiltonian};
+use ricemath_lindblad::{evolve_adaptive, expectation, hermiticity_defect, jump_probabilities, lindblad_rhs};
+use ricemath_lindblad::{liouvillian, normalize_ket, purity_of, trace_of};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 #[rustfmt::skip]
@@ -149,7 +152,7 @@ macro_rules! export {
         pub unsafe extern "C" fn $f($($p: abi!($kind, f64)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 let params: &[&[&str]] = &[$(names!($p)),*];
-                $body.map_err(|e| fault_of(&e, params))
+                (|| -> Result<(), Error> { $body })().map_err(|e| fault_of(&e, params))
             });
             // SAFETY: detail is null or satisfies the documented boundary contract.
             unsafe { finish(result, detail) }
@@ -159,7 +162,7 @@ macro_rules! export {
         pub unsafe extern "C" fn $g($($p: abi!($kind, f32)),*, detail: *mut RmLindbladErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 let params: &[&[&str]] = &[$(names!($p)),*];
-                $body.map_err(|e| fault_of(&e, params))
+                (|| -> Result<(), Error> { $body })().map_err(|e| fault_of(&e, params))
             });
             // SAFETY: detail is null or satisfies the documented boundary contract.
             unsafe { finish(result, detail) }
