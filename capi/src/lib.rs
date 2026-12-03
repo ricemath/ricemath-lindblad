@@ -121,12 +121,24 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmLindbladErrorDetail) 
     }
     code
 }
+/// Argument rules of every C function. `f64` is `double`; the generic float type gives an f64
+/// function and an `_f32` twin with `float`; integers keep their width (`u64` is `uint64_t`, `i64`
+/// `int64_t`, `usize` `size_t`, `u32` `uint32_t`); `bool` is `int32_t` 0 or 1; a slice is a pointer
+/// and a `size_t` length (an empty slice is a pointer that is not null with length 0); a result
+/// struct is a `#[repr(C)]` mirror with a `From` of the core struct; an `Option` result is the
+/// value and an `int32_t` flag; a `Vec` result is a caller buffer, its capacity and a written
+/// count; a callback is a C function pointer with a `void *ctx`; an enum without data is an
+/// `int32_t` code. Kinds here: `size`, `real`, `input`/`output` (complex), `rin`/`rout` (real
+/// pointer; a scalar result is a `rout` of one value) and `sout` (a `size_t` result).
+#[rustfmt::skip]
 macro_rules! abi {
     (size, $t:ty) => { usize }; (real, $t:ty) => { $t }; (input, $t:ty) => { *const RmLindbladComplex<$t> }; (output, $t:ty) => { *mut RmLindbladComplex<$t> };
+    (rin, $t:ty) => { *const $t }; (rout, $t:ty) => { *mut $t }; (sout, $t:ty) => { *mut usize };
 }
 #[rustfmt::skip]
 macro_rules! null {
     ($p:ident, size) => { false }; ($p:ident, real) => { false }; ($p:ident, input) => { $p.is_null() }; ($p:ident, output) => { $p.is_null() };
+    ($p:ident, rin) => { $p.is_null() }; ($p:ident, rout) => { $p.is_null() }; ($p:ident, sout) => { $p.is_null() };
 }
 #[rustfmt::skip]
 macro_rules! names { ($p:ident) => { &[stringify!($p)] }; }
