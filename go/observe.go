@@ -3,7 +3,7 @@ package lindblad
 // Expectation computes Tr(op rho) in row then column order, in op's units for a normalized state.
 // InvalidInputError checks d, then exactly d*d finite op and rho entries; Hermiticity is unchecked.
 func Expectation[T Float](d int, op, rho []Complex[T]) (Complex[T], error) {
-	if err := checkRange("d", d, 1, maxDim); err != nil {
+	if err := checkObservationDimension(d); err != nil {
 		return ComplexZero[T](), err
 	}
 	if err := checkValues("op", op, d*d); err != nil {
@@ -24,7 +24,7 @@ func Expectation[T Float](d int, op, rho []Complex[T]) (Complex[T], error) {
 // TraceOf computes sum_i a_ii in a's units, retaining imaginary diagonal parts.
 // InvalidInputError checks d then exactly d*d finite a entries.
 func TraceOf[T Float](d int, a []Complex[T]) (Complex[T], error) {
-	if err := checkRange("d", d, 1, maxDim); err != nil {
+	if err := checkObservationDimension(d); err != nil {
 		return ComplexZero[T](), err
 	}
 	if err := checkValues("a", a, d*d); err != nil {
@@ -40,7 +40,7 @@ func TraceOf[T Float](d int, a []Complex[T]) (Complex[T], error) {
 // HermiticityDefect computes max_ij |a_ij-conj(a_ji)| in a's units.
 // InvalidInputError checks d then exactly d*d finite a entries.
 func HermiticityDefect[T Float](d int, a []Complex[T]) (T, error) {
-	if err := checkRange("d", d, 1, maxDim); err != nil {
+	if err := checkObservationDimension(d); err != nil {
 		return 0, err
 	}
 	if err := checkValues("a", a, d*d); err != nil {
@@ -58,7 +58,7 @@ func HermiticityDefect[T Float](d int, a []Complex[T]) (T, error) {
 // PurityOf computes re Tr(rho rho), dimensionless for a dimensionless state.
 // InvalidInputError checks d then exactly d*d finite rho entries; positivity and Hermiticity are unchecked.
 func PurityOf[T Float](d int, rho []Complex[T]) (T, error) {
-	if err := checkRange("d", d, 1, maxDim); err != nil {
+	if err := checkObservationDimension(d); err != nil {
 		return 0, err
 	}
 	if err := checkValues("rho", rho, d*d); err != nil {
@@ -73,13 +73,17 @@ func PurityOf[T Float](d int, rho []Complex[T]) (T, error) {
 	return sum.Re, nil
 }
 
+func checkObservationDimension(d int) error {
+	return check("d", "is outside its range", d >= 1 && d <= maxDim)
+}
+
 func noSpectrum() error { return &NoValueError{Reason: "spectral overflow or nonconvergence"} }
 
 // HermitianEigenvalues computes ascending eigenvalues of a in a's units using cyclic Jacobi.
 // InvalidInputError checks d, C7 Hermitian a, out (d), then work (d*d); NoValueError reports overflow or nonconvergence.
 // The C7 lower triangle is used and output and workspace tails are untouched.
 func HermitianEigenvalues[T Float](d int, a []Complex[T], out []T, work []Complex[T]) error {
-	if err := checkRange("d", d, 1, maxDim); err != nil {
+	if err := checkObservationDimension(d); err != nil {
 		return err
 	}
 	if err := checkHermitian("a", d, a); err != nil {
@@ -205,7 +209,7 @@ func observeRotate[T Float](d int, a, vectors []Complex[T], p, q int) {
 // InvalidInputError checks d, C7 Hermitian rho, then work (d*d+d); NoValueError reports spectral or result overflow.
 // Positivity and unit trace are unchecked; workspace tails are untouched.
 func VonNeumannEntropy[T Float](d int, rho, work []Complex[T]) (T, error) {
-	if err := checkRange("d", d, 1, maxDim); err != nil {
+	if err := checkObservationDimension(d); err != nil {
 		return 0, err
 	}
 	if err := checkHermitian("rho", d, rho); err != nil {
@@ -234,7 +238,7 @@ func VonNeumannEntropy[T Float](d int, rho, work []Complex[T]) (T, error) {
 // InvalidInputError checks d, C7 Hermitian rho, sigma, then work (d*d+d); NoValueError reports overflow or nonconvergence.
 // Workspace tails are untouched; positivity and unit trace are unchecked.
 func TraceDistance[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
-	if err := checkRange("d", d, 1, maxDim); err != nil {
+	if err := checkObservationDimension(d); err != nil {
 		return 0, err
 	}
 	if err := checkHermitian("rho", d, rho); err != nil {
@@ -269,7 +273,7 @@ func TraceDistance[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
 // InvalidInputError checks d, C7 Hermitian a, values (d), vectors (d*d), then work (d*d).
 // NoValueError reports overflow or nonconvergence; C7 lower triangles are used and all tails are untouched.
 func HermitianEigensystem[T Float](d int, a []Complex[T], values []T, vectors, work []Complex[T]) error {
-	if err := checkRange("d", d, 1, maxDim); err != nil {
+	if err := checkObservationDimension(d); err != nil {
 		return err
 	}
 	if err := checkHermitian("a", d, a); err != nil {
@@ -299,7 +303,7 @@ func HermitianEigensystem[T Float](d int, a []Complex[T], values []T, vectors, w
 // InvalidInputError checks d, C7 Hermitian rho, sigma, then work (4*d*d); NoValueError reports overflow or nonconvergence.
 // Negative eigenvalues are clamped before roots; positivity and trace are unchecked. Workspace tails are untouched.
 func StateFidelity[T Float](d int, rho, sigma, work []Complex[T]) (T, error) {
-	if err := checkRange("d", d, 1, maxDim); err != nil {
+	if err := checkObservationDimension(d); err != nil {
 		return 0, err
 	}
 	if err := checkHermitian("rho", d, rho); err != nil {

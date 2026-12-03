@@ -104,7 +104,8 @@ func spectralProperties[T Float](t *testing.T, name string, i []int, a, y []T, b
 	t.Helper()
 	d := i[0]
 	rho := cm(a[:2*i[1]])
-	if name == "hermitian_eigenvalues" || name == "hermitian_eigensystem" {
+	switch name {
+	case "hermitian_eigenvalues", "hermitian_eigensystem":
 		var sum, trace T
 		for k, v := range y {
 			sum += v
@@ -119,7 +120,7 @@ func spectralProperties[T Float](t *testing.T, name string, i []int, a, y []T, b
 			require(t, HermitianEigensystem(d, rho, values, vectors, zeros[T](d*d)) == nil)
 			observeVectors(t, d, rho, values, vectors)
 		}
-	} else if name == "state_fidelity" {
+	case "state_fidelity":
 		sigma := cm(a[2*i[1] : 2*(i[1]+i[2])])
 		w := zeros[T](4 * d * d)
 		require(t, near(y[0], must(StateFidelity(d, sigma, rho, w)), 256))
@@ -171,29 +172,8 @@ func observeProperties[T Float](t *testing.T) {
 		require(t, math.Float64bits(float64(must(HermiticityDefect(2, rho)))) == 0)
 	}
 	require(t, near(must(HermiticityDefect(2, []Complex[T]{z, one, z, z})), T(1), 0))
-	for d := 1; d <= maxDim; d++ {
-		psi, rho, mixed, pure := zeros[T](d), zeros[T](d*d), zeros[T](d*d), zeros[T](d*d)
-		n := T(d)
-		for i := range psi {
-			psi[i] = NewComplex(cos(T(i)), sin(T(i))).DivReal(sqrt(n))
-		}
-		for k := range rho {
-			rho[k] = psi[k/d].Mul(psi[k%d].Conj())
-		}
-		for i := 0; i < d; i++ {
-			mixed[i*d+i] = ComplexReal(1 / n)
-		}
-		pure[0] = one
-		require(t, near(must(PurityOf(d, rho)), T(1), 8*float64(d)) && near(must(PurityOf(d, mixed)), 1/n, 4))
-		w := zeros[T](d*d + d)
-		ab := must(TraceDistance(d, pure, mixed, w))
-		got := []T{must(VonNeumannEntropy(d, pure, w)), must(VonNeumannEntropy(d, mixed, w)), must(TraceDistance(d, pure, pure, w)), must(TraceDistance(d, mixed, pure, w))}
-		want := []T{0, ln(n), 0, ab}
-		for k, v := range got {
-			require(t, near(v, want[k], 32))
-		}
-		require(t, ab >= 0 && ab <= 1)
-	}
+	observeStateLimits[T](t)
+
 	a := []Complex[T]{c(.3, .2), c(-.7, .1), c(.5, -.4), c(.8, .6)}
 	b := []Complex[T]{c(.1, -.6), c(.9, .2), c(-.3, .8), c(.4, -.1)}
 	alpha, beta := c(.7, -.2), c(-.4, .3)
@@ -211,6 +191,33 @@ func observeProperties[T Float](t *testing.T) {
 	require(t, near(e.Re, T(0), 0) && near(e.Im, T(1), 0))
 	require(t, near(must(PurityOf(2, rho)), T(11), 0))
 	require(t, near(must(HermiticityDefect(2, rho)), T(2), 0))
+}
+
+func observeStateLimits[T Float](t *testing.T) {
+	t.Helper()
+	for d := 1; d <= maxDim; d++ {
+		psi, rho, mixed, pure := zeros[T](d), zeros[T](d*d), zeros[T](d*d), zeros[T](d*d)
+		n := T(d)
+		for i := range psi {
+			psi[i] = NewComplex(cos(T(i)), sin(T(i))).DivReal(sqrt(n))
+		}
+		for k := range rho {
+			rho[k] = psi[k/d].Mul(psi[k%d].Conj())
+		}
+		for i := 0; i < d; i++ {
+			mixed[i*d+i] = ComplexReal(1 / n)
+		}
+		pure[0] = ComplexOne[T]()
+		require(t, near(must(PurityOf(d, rho)), T(1), 8*float64(d)) && near(must(PurityOf(d, mixed)), 1/n, 4))
+		w := zeros[T](d*d + d)
+		ab := must(TraceDistance(d, pure, mixed, w))
+		got := []T{must(VonNeumannEntropy(d, pure, w)), must(VonNeumannEntropy(d, mixed, w)), must(TraceDistance(d, pure, pure, w)), must(TraceDistance(d, mixed, pure, w))}
+		want := []T{0, ln(n), 0, ab}
+		for k, v := range got {
+			require(t, near(v, want[k], 32))
+		}
+		require(t, ab >= 0 && ab <= 1)
+	}
 }
 
 func TestExpectationPurityOfTraceDistanceProperties(t *testing.T) {
@@ -271,7 +278,8 @@ func observeOverflow[T Float](t *testing.T) {
 	}
 	a := []Complex[T]{ComplexReal(maxValue), ComplexReal(maxValue), ComplexReal(maxValue), ComplexReal(maxValue)}
 	w := zeros[T](16)
-	errs := []error{HermitianEigensystem(2, a, make([]T, 2), zeros[T](4), w)}
+	errs := make([]error, 0, 3)
+	errs = append(errs, HermitianEigensystem(2, a, make([]T, 2), zeros[T](4), w))
 	_, e := StateFidelity(2, a, a, w)
 	errs = append(errs, e)
 	_, e = StateFidelity(1, a[:1], a[:1], w)
