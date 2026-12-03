@@ -40,7 +40,7 @@ The focused sweep and supplementary checks verify these regressions.
 |---|---|---|
 | adaptive 122:19 | `/` to `*` | `adaptive_zero_error_schedule` checks four accepted steps. |
 | adaptive 137:22 | `*` to `/` | `adaptive_relative_scale` checks relative controller scaling. |
-| adaptive 149:64 | `/` to `%`; `/` to `*` | `adaptive_controller_efficiency` bounds accepted steps and checks exponential decay. |
+| adaptive 149:64 | `/` to `%`; `/` to `*` | `adaptive_relative_scale` bounds accepted steps and checks exponential decay. |
 | adaptive 154:18 | `+=` to `*=`; `+=` to `-=` | `adaptive_underflow_hits_attempt_limit` requires a finite error. |
 | adaptive 175:27 | `/` to `%`; `/` to `*` | `trial_error_and_solution_orders` checks exact polynomial and error order. |
 | adaptive 230:23 | `+` to `-` | `trial_error_and_solution_orders` checks the embedded error. |

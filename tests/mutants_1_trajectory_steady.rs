@@ -75,22 +75,23 @@ fn adaptive_zero_error_schedule() {
 }
 
 // Given states above the unit scale, when amplitudes double, then relative step control
-// and linear evolution agree, including the accepted-step count.
+// and linear evolution agree, with at most forty accepted steps for smooth decay.
 #[test]
 fn adaptive_relative_scale() {
     let z = Complex::<f64>::zero();
     let h = [z; 4];
     let lower = [z, Complex::one(), z, z];
     let model = Model::new(2, &h, &lower, &[1.0]).unwrap();
-    let mut counts = [0; 2];
-    for (slot, scale) in counts.iter_mut().zip([32.0, 64.0]) {
+    let mut counts = [0; 3];
+    for (slot, scale) in counts.iter_mut().zip([1.0, 32.0, 64.0]) {
         let rho = [z, z, z, Complex::real(scale)];
         let mut out = [z; 4];
         let mut work = [z; 48];
         *slot = evolve_adaptive(&model, &rho, 4.0, 1e-8, &mut out, &mut work).unwrap();
         assert!((out[3].re / scale - libm::exp(-4.0)).abs() < 1e-8);
+        assert!(*slot <= 40, "accepted steps: {slot}");
     }
-    assert_eq!(counts[0], counts[1]);
+    assert_eq!(counts[1], counts[2]);
 }
 
 // Given a positive subnormal duration whose initial step underflows, when no progress is
@@ -132,22 +133,6 @@ fn rounded_channel_target_uses_positive_fallback() {
     let result = jump_trajectory(&model, &psi, 1e38, &uniforms, &mut out, &mut work);
     assert_eq!(result, Ok(1));
     assert_eq!(out[0].re.to_bits(), 1.0_f32.to_bits());
-}
-
-// Given smooth exponential decay, when tolerance is 1e-8, then fifth-order step
-// control reaches the accurate solution within forty accepted steps.
-#[test]
-fn adaptive_controller_efficiency() {
-    let z = Complex::<f64>::zero();
-    let h = [z; 4];
-    let lower = [z, Complex::one(), z, z];
-    let model = Model::new(2, &h, &lower, &[1.0]).unwrap();
-    let mut out = [z; 4];
-    let mut work = [z; 48];
-    let rho = [z, z, z, Complex::one()];
-    let steps = evolve_adaptive(&model, &rho, 4.0, 1e-8, &mut out, &mut work).unwrap();
-    assert!(steps <= 40, "accepted steps: {steps}");
-    assert!((out[3].re - libm::exp(-4.0)).abs() < 1e-8);
 }
 
 // Given a trace pivot of one, when the rate makes its scaled threshold exactly
