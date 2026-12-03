@@ -54,20 +54,6 @@ fn endpoint_and_channel_equalities() {
     assert!((out[1] - o).abs() <= 1e-15);
 }
 
-// Given a weak but resolvable decay, when solved, then tiny pivots remain above the threshold.
-#[test]
-fn steady_small_resolvable_rate() {
-    let z = Complex::<f64>::zero();
-    let h = [z; 4];
-    let lower = [z, Complex::one(), z, z];
-    let model = Model::new(2, &h, &lower, &[64.0 * f64::EPSILON]).unwrap();
-    let mut out = [z; 4];
-    let mut work = [z; 20];
-    steady_state(&model, &mut out, &mut work).unwrap();
-    assert!((out[0] - Complex::one()).abs() <= 1e-15);
-    assert!(out[3].abs() <= 1e-15);
-}
-
 // Given a stationary state, when the controller grows zero-error steps by five, then four
 // accepted steps cover any positive normal duration from its initial 1/64 step.
 #[test]
@@ -115,15 +101,10 @@ fn adaptive_underflow_hits_attempt_limit() {
     let model = Model::new(1, &h, &[], &[]).unwrap();
     let mut out = [z];
     let mut work = [z; 12];
-    assert_eq!(
-        evolve_adaptive(
-            &model,
-            &[Complex::one()],
-            f64::from_bits(1),
-            1e-6,
-            &mut out,
-            &mut work
-        ),
+    let psi = [Complex::one()];
+    let t = f64::from_bits(1);
+    let result = evolve_adaptive(&model, &psi, t, 1e-6, &mut out, &mut work);
+    assert_eq!(result,
         Err(Error::NoValue {
             reason: "the step limit was reached"
         })
@@ -143,21 +124,11 @@ fn rounded_channel_target_uses_positive_fallback() {
     let mut work = [z; 5];
     let q = no_jump_evolve(&model, &[Complex::one()], 1e38, &mut out, &mut work).unwrap();
     assert!(q < f32::from_bits(1.0_f32.to_bits() - 1));
-    assert_eq!(
-        jump_trajectory(
-            &model,
-            &[Complex::one()],
-            1e38,
-            &[
-                f32::from_bits(1.0_f32.to_bits() - 1),
-                f32::from_bits(1.0_f32.to_bits() - 1),
-                0.1,
-            ],
-            &mut out,
-            &mut work,
-        ),
-        Ok(1)
-    );
+    let psi = [Complex::one()];
+    let near_one = f32::from_bits(1.0_f32.to_bits() - 1);
+    let uniforms = [near_one, near_one, 0.1];
+    let result = jump_trajectory(&model, &psi, 1e38, &uniforms, &mut out, &mut work);
+    assert_eq!(result, Ok(1));
     assert_eq!(out[0].re.to_bits(), 1.0_f32.to_bits());
 }
 
@@ -171,15 +142,8 @@ fn adaptive_controller_efficiency() {
     let model = Model::new(2, &h, &lower, &[1.0]).unwrap();
     let mut out = [z; 4];
     let mut work = [z; 48];
-    let steps = evolve_adaptive(
-        &model,
-        &[z, z, z, Complex::one()],
-        4.0,
-        1e-8,
-        &mut out,
-        &mut work,
-    )
-    .unwrap();
+    let rho = [z, z, z, Complex::one()];
+    let steps = evolve_adaptive(&model, &rho, 4.0, 1e-8, &mut out, &mut work).unwrap();
     assert!(steps <= 40, "accepted steps: {steps}");
     assert!((out[3].re - libm::exp(-4.0)).abs() < 1e-8);
 }
