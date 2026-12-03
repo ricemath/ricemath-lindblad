@@ -20,3 +20,5 @@ README numstat confirms two added lines and zero removed lines; Rust workspace t
 No further implementation changes are needed; waiting for no_std and remaining gate checks.
 Rust no_std host tests, the validation report comparison, and warning-free rustdoc passed; microcontroller build is running.
 Gate reached Go lint, then staticcheck failed because its default cache is read-only; rerunning with temporary writable caches.
+Writable cache rerun is progressing through the unchanged Rust checks; final scope is 460 added lines across the four task files.
+Writable caches resolved the environment failure; staticcheck and golangci-lint passed with zero issues.
