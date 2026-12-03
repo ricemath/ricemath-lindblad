@@ -128,8 +128,15 @@ func TestEvolveExactChecksPrecedeWritesAndNameFirstBadArgument(t *testing.T) {
 		o, w       int
 		name       string
 		isPropagat bool
-	}{{3, nan, 0, 0, "rho0", false}, {4, nan, 0, 0, "t", false}, {4, 0, 3, 0, "out", false}, {4, 0, 4, 63, "work", false},
-		{4, nan, 0, 0, "t", true}, {4, 0, 15, 0, "out", true}, {4, 0, 16, 47, "work", true}} {
+	}{
+		{3, nan, 0, 0, "rho0", false},
+		{4, nan, 0, 0, "t", false},
+		{4, 0, 3, 0, "out", false},
+		{4, 0, 4, 63, "work", false},
+		{4, nan, 0, 0, "t", true},
+		{4, 0, 15, 0, "out", true},
+		{4, 0, 16, 47, "work", true},
+	} {
 		if c.isPropagat {
 			checkModelError(t, Propagator(&m, c.t, out[:c.o], work[:c.w]), c.name)
 		} else {
