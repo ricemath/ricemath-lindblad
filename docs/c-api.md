@@ -196,4 +196,10 @@ changed number in this block, the same step must fail. Without `cc`, it reports
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+destroy_f32: a[1,2] = 1.41421
+purity: 0.625
+normalize: norm = 5, ket = (0.6, 0.8)
+expm: 0.367879441171442
+relaxation: excited = 0.0919698602928606
+error: code = 257, kind = 1 (invalid_input), position = 0, field = d, reason = is outside its range
 ```
