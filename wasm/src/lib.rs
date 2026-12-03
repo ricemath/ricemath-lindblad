@@ -82,8 +82,16 @@ impl<'a> Reader<'a> {
     fn size(&mut self) -> Res<usize> {
         let v = self.take()?;
         if v.is_finite() && v >= 0.0 && v.trunc().to_bits() == v.to_bits() && v <= 16_777_216.0 {
-            #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "v is a checked integer from 0 to 2^24")]
-            return Ok(v as usize);
+            // v is an integer from 0 to 2^24: read its binary digits, no cast.
+            let (mut rest, mut n) = (v, 0_usize);
+            for bit in (0..25_u32).rev() {
+                let step = f64::from(1_u32 << bit);
+                if rest >= step {
+                    rest -= step;
+                    n += 1_usize << bit;
+                }
+            }
+            return Ok(n);
         }
         bad("a count or index is not an integer from 0 to 16777216")
     }
@@ -300,8 +308,8 @@ fn run<T: Float>(function: u32) -> i32 {
 }
 #[rustfmt::skip]
 fn addr<P>(p: *const P) -> u32 {
-    #[expect(clippy::cast_possible_truncation, reason = "a WebAssembly address has 32 bits")]
-    return p as usize as u32;
+    // A WebAssembly address has 32 bits; on a wider native target the high bits are not an address.
+    u32::try_from(p.addr() & 0xFFFF_FFFF).unwrap_or(0)
 }
 /// Set the argument list to `count` zeros and return its address (0 if `count` is above 16777216).
 #[unsafe(no_mangle)]
