@@ -1,8 +1,15 @@
 //! WebAssembly module with a plain C ABI: numbered calls with f64 lists (see `docs/wasm.md`).
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
-use ricemath_lindblad::observe::{hermitian_eigensystem, hermitian_eigenvalues, state_fidelity, trace_distance, von_neumann_entropy};
-use ricemath_lindblad::{Complex, Error, Float, MAX_DIM, MAX_SUPER, Model, apply_jump, complex_expm, effective_hamiltonian, evolve_adaptive, expectation, hermiticity_defect, jump_probabilities, lindblad_rhs, liouvillian, normalize_ket, purity_of, trace_of};
+use ricemath_lindblad::observe::{
+    hermitian_eigensystem, hermitian_eigenvalues, state_fidelity, trace_distance,
+    von_neumann_entropy,
+};
+use ricemath_lindblad::{
+    Complex, Error, Float, MAX_DIM, MAX_SUPER, Model, apply_jump, complex_expm,
+    effective_hamiltonian, evolve_adaptive, expectation, hermiticity_defect, jump_probabilities,
+    lindblad_rhs, liouvillian, normalize_ket, purity_of, trace_of,
+};
 use ricemath_lindblad_capi::{self as capi, RmLindbladErrorDetail};
 
 /// Status of a call with a wrong count, an unknown function number or a list that is too long.
@@ -34,7 +41,15 @@ type Res<V = ()> = Result<V, Fault>;
 #[rustfmt::skip]
 fn bad<V>(why: &'static str) -> Res<V> { Err(Fault::BadCall(why)) }
 // Parameter names of the C functions: the position of a name gives the position in the C code.
-const MODEL: &[&str] = &["d", "h", "h_len", "jumps", "jumps_len", "rates", "rates_len"];
+const MODEL: &[&str] = &[
+    "d",
+    "h",
+    "h_len",
+    "jumps",
+    "jumps_len",
+    "rates",
+    "rates_len",
+];
 #[rustfmt::skip]
 fn cx<V>(r: Result<V, Error>, names: &[&[&str]]) -> Res<V> {
     r.map_err(|e| {
@@ -44,8 +59,15 @@ fn cx<V>(r: Result<V, Error>, names: &[&[&str]]) -> Res<V> {
     })
 }
 
-struct Reader<'a> { rest: &'a [f64] }
-struct ModelData<T> { d: usize, h: Vec<Complex<T>>, j: Vec<Complex<T>>, r: Vec<T> }
+struct Reader<'a> {
+    rest: &'a [f64],
+}
+struct ModelData<T> {
+    d: usize,
+    h: Vec<Complex<T>>,
+    j: Vec<Complex<T>>,
+    r: Vec<T>,
+}
 #[rustfmt::skip]
 impl<T: Float> ModelData<T> {
     fn build(&self) -> Result<Model<'_, T>, Error> { Model::new(self.d, &self.h, &self.j, &self.r) }
@@ -244,7 +266,11 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     res
 }
 
-struct State { args: Vec<f64>, result: Vec<f64>, detail: RmLindbladErrorDetail }
+struct State {
+    args: Vec<f64>,
+    result: Vec<f64>,
+    detail: RmLindbladErrorDetail,
+}
 #[rustfmt::skip]
 const BLANK: RmLindbladErrorDetail = RmLindbladErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
     expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] };
@@ -287,20 +313,28 @@ pub extern "C" fn rm_lindblad_wasm_args(count: u32) -> u32 {
 }
 /// Run function `function` on the argument list with f64; return the status.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_lindblad_wasm_call(function: u32) -> i32 { run::<f64>(function) }
+pub extern "C" fn rm_lindblad_wasm_call(function: u32) -> i32 {
+    run::<f64>(function)
+}
 /// Run function `function` with each float argument rounded to f32; return the status.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_lindblad_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) }
+pub extern "C" fn rm_lindblad_wasm_call_f32(function: u32) -> i32 {
+    run::<f32>(function)
+}
 /// Address of the result list.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_lindblad_wasm_result_ptr() -> u32 { STATE.with(|s| addr(s.borrow().result.as_ptr())) }
+pub extern "C" fn rm_lindblad_wasm_result_ptr() -> u32 {
+    STATE.with(|s| addr(s.borrow().result.as_ptr()))
+}
 /// Number of f64 values of the result list.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub extern "C" fn rm_lindblad_wasm_result_len() -> u32 { STATE.with(|s| u32::try_from(s.borrow().result.len()).unwrap_or(u32::MAX)) }
 /// Address of the detail record of the last call (the layout of the C library).
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_lindblad_wasm_error_ptr() -> u32 { STATE.with(|s| addr(&raw const s.borrow().detail)) }
+pub extern "C" fn rm_lindblad_wasm_error_ptr() -> u32 {
+    STATE.with(|s| addr(&raw const s.borrow().detail))
+}
 /// Number of function numbers.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
@@ -319,7 +353,9 @@ pub extern "C" fn rm_lindblad_wasm_status_name(status: i32) -> u32 {
 }
 /// Address of the null-terminated version text.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_lindblad_wasm_version() -> u32 { addr(capi::rm_lindblad_version()) }
+pub extern "C" fn rm_lindblad_wasm_version() -> u32 {
+    addr(capi::rm_lindblad_version())
+}
 
 #[cfg(test)]
 #[rustfmt::skip]
@@ -384,7 +420,7 @@ mod tests {
             assert!(call::<f32>(f, &args(f), &mut b).is_ok(), "f32 function {f}");
             assert_eq!(bits(&a), bits(&direct::<f64>(f)), "f64 function {f}");
             assert_eq!(bits(&b), bits(&direct::<f32>(f)), "f32 function {f}");
-            assert!(!a.is_empty());
+            assert_ne!(a.len(), 0);
         }
     }
     #[test]
@@ -401,8 +437,8 @@ mod tests {
     fn code_of(f: u32, a: &[f64]) -> (i32, u64) {
         let mut out = vec![1.0];
         let e = call::<f64>(f, a, &mut out);
-        assert!(out.is_empty());
-        match e { Err(Fault::Core(c)) => { let d = c.detail(); (d.code, u64::from(d.field[0] as u8)) } _ => (-1, 0) }
+        assert_eq!(out.len(), 0);
+        match e { Err(Fault::Core(c)) => { let d = c.detail(); (d.code, u64::from(u8::try_from(d.field[0]).unwrap_or(0))) } _ => (-1, 0) }
     }
     #[test]
     fn core_errors_give_the_c_code_and_the_field() {
@@ -426,7 +462,7 @@ mod tests {
         for (f, a) in [(0, vec![]), (9, [args(9), vec![1.0]].concat()), (9, vec![2.0, 1.0]), (17, vec![]), (99, vec![1.0]), (9, vec![f64::NAN]), (9, vec![-1.0]), (9, vec![1.5])] {
             let mut out = vec![1.0];
             assert!(matches!(call::<f64>(f, &a, &mut out), Err(Fault::BadCall(_))), "function {f}");
-            assert!(out.is_empty());
+            assert_eq!(out.len(), 0);
         }
         let long = vec![0.0; MAX_VALUES + 1];
         assert!(matches!(call::<f64>(9, &long, &mut vec![]), Err(Fault::BadCall(_))));
@@ -439,9 +475,12 @@ mod tests {
         let capi_src = include_str!("../../capi/src/lib.rs");
         let lines = capi_src.lines().filter(|l| l.starts_with("export!(")).count();
         assert_eq!(FUNCTION_NAMES.len(), lines); // every core function has a C export line
-        for (i, n) in FUNCTION_NAMES.iter().enumerate() {
+        let mut at = 0;
+        for n in FUNCTION_NAMES {
             let want = format!("rm_lindblad_{}, ", n.to_string_lossy());
-            assert!(capi_src.lines().filter(|l| l.starts_with("export!(")).nth(i).is_some_and(|l| l.contains(&want) || !l.contains("rm_lindblad_")), "{want}");
+            let found = capi_src.get(at..).and_then(|s| s.find(&want));
+            assert!(found.is_some(), "{want} is missing or out of order");
+            at += found.unwrap_or(0) + want.len();
         }
     }
 }
