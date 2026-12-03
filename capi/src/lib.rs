@@ -537,7 +537,7 @@ mod tests {
         assert_eq!(call(false, true, null_mut()).0, pos);
     }
     macro_rules! suite {
-        ($m:ident, $t:ty, $file:literal, $rhs:ident, $liou:ident, $heff:ident, $adapt:ident, $norm:ident, $jp:ident, $aj:ident,
+        ($m:ident, $t:ty, $file:literal, $obs:literal, $rhs:ident, $liou:ident, $heff:ident, $adapt:ident, $norm:ident, $jp:ident, $aj:ident,
          $ex:ident, $tr:ident, $hd:ident, $pu:ident, $ev:ident, $vn:ident, $td:ident, $es:ident, $sf:ident) => {
             mod $m {
                 use super::*;
@@ -553,10 +553,16 @@ mod tests {
                 fn sz() -> Z { Z { re: 7.0, im: 7.0 } }
                 fn cz() -> Complex<F> { Complex::zero() }
                 // The first row of the function that is not an error row gives the input.
-                fn fx(name: &str) -> (Vec<usize>, Vec<F>) {
-                    let row = include_str!($file).lines().find(|s| {
+                fn fx(name: &str) -> (Vec<usize>, Vec<F>) { rows(include_str!($file), name, false).unwrap() }
+                // The spectral and fidelity functions have their rows in the two observable files.
+                fn fo(name: &str, pair: bool) -> (Vec<usize>, Vec<F>) {
+                    [include_str!($obs), include_str!($fid)].iter().find_map(|t| rows(t, name, pair)).unwrap()
+                }
+                fn rows(text: &str, name: &str, pair: bool) -> Option<(Vec<usize>, Vec<F>)> {
+                    let row = text.lines().find(|s| {
                         let c: Vec<&str> = s.split('\t').collect();
-                        c.first() == Some(&name) && c.get(2) != Some(&"error")
+                        c.first() == Some(&name) && c.get(2) != Some(&"error") && c.get(5).is_none_or(|e| *e == "-")
+                            && (!pair || c.get(3).is_some_and(|d| d.split(';').nth(2).is_some_and(|n| n != "0")))
                     }).unwrap();
                     let c: Vec<&str> = row.split('\t').collect();
                     (c[3].split(';').map(|s| s.parse().unwrap()).collect(), c[4].split(';').map(|s| s.parse().unwrap()).collect())
@@ -820,11 +826,11 @@ mod tests {
             }
         };
     }
-    suite!(c64, f64, "../../tests/fixtures/values.tsv", rm_lindblad_lindblad_rhs, rm_lindblad_liouvillian, rm_lindblad_effective_hamiltonian,
+    suite!(c64, f64, "../../tests/fixtures/values.tsv", "../../tests/data/entropy.tsv", rm_lindblad_lindblad_rhs, rm_lindblad_liouvillian, rm_lindblad_effective_hamiltonian,
         rm_lindblad_evolve_adaptive, rm_lindblad_normalize_ket, rm_lindblad_jump_probabilities, rm_lindblad_apply_jump, rm_lindblad_expectation,
         rm_lindblad_trace_of, rm_lindblad_hermiticity_defect, rm_lindblad_purity_of, rm_lindblad_hermitian_eigenvalues,
         rm_lindblad_von_neumann_entropy, rm_lindblad_trace_distance, rm_lindblad_hermitian_eigensystem, rm_lindblad_state_fidelity);
-    suite!(c32, f32, "../../tests/fixtures/values_f32.tsv", rm_lindblad_lindblad_rhs_f32, rm_lindblad_liouvillian_f32, rm_lindblad_effective_hamiltonian_f32,
+    suite!(c32, f32, "../../tests/fixtures/values_f32.tsv", "../../tests/data/entropy_f32.tsv", rm_lindblad_lindblad_rhs_f32, rm_lindblad_liouvillian_f32, rm_lindblad_effective_hamiltonian_f32,
         rm_lindblad_evolve_adaptive_f32, rm_lindblad_normalize_ket_f32, rm_lindblad_jump_probabilities_f32, rm_lindblad_apply_jump_f32, rm_lindblad_expectation_f32,
         rm_lindblad_trace_of_f32, rm_lindblad_hermiticity_defect_f32, rm_lindblad_purity_of_f32, rm_lindblad_hermitian_eigenvalues_f32,
         rm_lindblad_von_neumann_entropy_f32, rm_lindblad_trace_distance_f32, rm_lindblad_hermitian_eigensystem_f32, rm_lindblad_state_fidelity_f32);
