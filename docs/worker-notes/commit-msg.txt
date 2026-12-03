@@ -1,0 +1,6 @@
+LINDBLAD-C-LIBRARY-2: cut capi/src/lib.rs to the 400-line budget
+
+Compact macros, merge imports, denser tests, and share the sentinel check.
+Gate is green.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
