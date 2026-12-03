@@ -9,3 +9,4 @@ Workspace Rust, C-boundary and WebAssembly tests and doctests passed. The gate i
 The no_std tests, validation report comparison, rustdoc and microcontroller build passed. The gate has reached the Go checks before the final C and Node comparisons.
 The first full gate stopped at staticcheck because its default cache is on a read-only filesystem. Rerunning the same gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no source workaround or lint change.
 With workspace-local caches, staticcheck and golangci-lint passed (0 issues). The gate is running Go race tests and benchmarks, then cross builds and the final language examples.
+Go race tests and benchmark invocation passed; cross builds are running. The only persistent source edit remains the single expected README heading, and the negative comparison try is recorded above.
