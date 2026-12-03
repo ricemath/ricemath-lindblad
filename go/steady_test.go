@@ -31,9 +31,9 @@ func realC[T Float](x float64) Complex[T] { return ComplexReal(T(x)) }
 
 // drivenQubit is H = 0.5 sigma_z + 0.25 sigma_x with decay 0.75 and dephasing 0.125.
 func drivenQubit[T Float]() (h, jumps []Complex[T], rates []T) {
-	h = []Complex[T]{real_[T](-.5), real_[T](.25), real_[T](.25), real_[T](.5)}
+	h = []Complex[T]{realC[T](-.5), realC[T](.25), realC[T](.25), realC[T](.5)}
 	jumps = zeros[T](8)
-	jumps[1], jumps[4], jumps[7] = ComplexOne[T](), real_[T](-1), ComplexOne[T]()
+	jumps[1], jumps[4], jumps[7] = ComplexOne[T](), realC[T](-1), ComplexOne[T]()
 	return h, jumps, []T{.75, .125}
 }
 
@@ -82,7 +82,7 @@ func steadyThermal[T Float](t *testing.T) {
 	nbar := T(.5)
 	number, lower, raise := zeros[T](d*d), zeros[T](d*d), zeros[T](d*d)
 	for l := range d {
-		number[l*d+l] = real_[T](float64(l))
+		number[l*d+l] = realC[T](float64(l))
 	}
 	for l := 1; l < d; l++ {
 		lower[(l-1)*d+l] = ComplexReal(sqrt(T(l)))
@@ -101,8 +101,8 @@ func steadyThermal[T Float](t *testing.T) {
 
 func steadyErrors[T Float](t *testing.T) {
 	z := ComplexZero[T]()
-	closed := must(NewModel(2, []Complex[T]{real_[T](-.5), z, z, real_[T](.5)}, nil, nil))
-	sz := []Complex[T]{real_[T](-1), z, z, ComplexOne[T]()}
+	closed := must(NewModel(2, []Complex[T]{realC[T](-.5), z, z, realC[T](.5)}, nil, nil))
+	sz := []Complex[T]{realC[T](-1), z, z, ComplexOne[T]()}
 	dephase := must(NewModel(2, zeros[T](4), sz, []T{1}))
 	for _, m := range []Model[T]{closed, dephase} {
 		err := SteadyState(&m, zeros[T](4), zeros[T](20))
