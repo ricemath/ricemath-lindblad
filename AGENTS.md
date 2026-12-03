@@ -51,7 +51,7 @@
 4. A row adds at most 800 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
    `#[allow]` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in `src/`. Indexing is denied
    in `src/` (`clippy::indexing_slicing`): use `crate::matrix::{get, set, herm_at}` (generic over the
-   entry type) and `split_at_mut` or `get_mut(..n)` for sub-slices.
+   entry type) and `split_at_mut` or `get_mut(..n)` for sub-slices. Exception: the crate `capi/` (the C library) uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment; the core crate keeps `#![forbid(unsafe_code)]`.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in
    the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
 6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the
@@ -111,3 +111,12 @@
 | `tools/lint/` | Lint standard v1: configuration, `check_lints.py`, the baselines |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+The last argument is caller-owned detail; null is allowed. Fixed functions omit it.
+`Fault` holds one failure; `finish` writes detail once and returns its code.
+Write outputs only after success, then write the whole detail (zero on success).
+Use the core field name, or the C argument name for a null pointer.
+Numeric fields and presence bits come only from fields of the core error variant.
+No stored state, thread-local error or allocation is used.
