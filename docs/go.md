@@ -33,7 +33,7 @@ replace github.com/ricemath/ricemath-lindblad-rust/go => ../ricemath-lindblad-ru
 Import it with:
 
 ```go
-import "github.com/ricemath/ricemath-lindblad-rust/go"
+import lindblad "github.com/ricemath/ricemath-lindblad-rust/go"
 ```
 
 Allocate the output and workspace slices before calling a function. Check its
@@ -176,7 +176,8 @@ rounds the product, so no architecture fuses it with the addition into an FMA
 
 Run the project gate from the repository root with `tools/gate.sh`.
 Go replays the shared `tests/fixtures/values.tsv` and `values_f32.tsv`, plus
-the spin, qubit thermal, spectral, correlation, and driven evolution tables.
+`tests/data/spin.tsv`, `qubit_thermal.tsv`, `entropy.tsv`, `fidelity.tsv`,
+and `driven.tsv`, each with its `_f32.tsv` counterpart.
 Fixture headers define the routes and bounds; fixture values come from the
 oracle generators, never hand edits.
 
