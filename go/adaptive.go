@@ -48,8 +48,10 @@ func EvolveAdaptive[T Float](model *Model[T], rho0 []Complex[T], t, tol T, out, 
 			}
 			accepted++
 		}
-		fac := T(5)
-		if !(r <= 0) {
+		var fac T
+		if r <= 0 {
+			fac = T(5)
+		} else {
 			fac = fmin(T(5), fmax(T(1.0/5), T(T(9.0/10)*powf(r, T(-1.0/5)))))
 		}
 		h *= fac
