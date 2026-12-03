@@ -10,3 +10,5 @@ The no_std tests, validation report comparison, rustdoc and microcontroller buil
 The first full gate stopped at staticcheck because its default cache is on a read-only filesystem. Rerunning the same gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no source workaround or lint change.
 With workspace-local caches, staticcheck and golangci-lint passed (0 issues). The gate is running Go race tests and benchmarks, then cross builds and the final language examples.
 Go race tests and benchmark invocation passed; cross builds are running. The only persistent source edit remains the single expected README heading, and the negative comparison try is recorded above.
+Cross builds remain in progress without errors; waiting for the configured gate to finish before handing in.
+Completed: full tools/gate.sh exited 0 and ended GATE GREEN with workspace-local caches. Node replay matched all 1,109 fixture rows by bits, the documented example matched exactly, and the deliberate changed-number failure was restored. Final handoff includes only the authorized heading correction and these required notes; commits are handled by the launcher.
