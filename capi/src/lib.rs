@@ -483,10 +483,8 @@ mod tests {
         ] {
             assert_eq!(rm_lindblad_error_kind(code), code & 255);
             // SAFETY: kind names are static null-terminated texts.
-            assert_eq!(
-                unsafe { core::ffi::CStr::from_ptr(rm_lindblad_error_kind_name(code)) },
-                name
-            );
+            let actual = unsafe { core::ffi::CStr::from_ptr(rm_lindblad_error_kind_name(code)) };
+            assert_eq!(actual, name);
         }
     }
 
