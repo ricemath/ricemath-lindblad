@@ -171,7 +171,7 @@ func observeProperties[T Float](t *testing.T) {
 		require(t, math.Float64bits(float64(must(HermiticityDefect(2, rho)))) == 0)
 	}
 	require(t, near(must(HermiticityDefect(2, []Complex[T]{z, one, z, z})), T(1), 0))
-	for d := 1; d <= MaxDimension; d++ {
+	for d := 1; d <= maxDim; d++ {
 		psi, rho, mixed, pure := zeros[T](d), zeros[T](d*d), zeros[T](d*d), zeros[T](d*d)
 		n := T(d)
 		for i := range psi {
@@ -210,6 +210,7 @@ func observeProperties[T Float](t *testing.T) {
 	e := must(Expectation(2, identity, rho))
 	require(t, near(e.Re, T(0), 0) && near(e.Im, T(1), 0))
 	require(t, near(must(PurityOf(2, rho)), T(11), 0))
+	require(t, near(must(HermiticityDefect(2, rho)), T(2), 0))
 }
 
 func TestExpectationPurityOfTraceDistanceProperties(t *testing.T) {
@@ -219,7 +220,7 @@ func TestExpectationPurityOfTraceDistanceProperties(t *testing.T) {
 
 func TestExpectationChecksInArgumentOrder(t *testing.T) {
 	good := []Complex[float64]{ComplexOne[float64]()}
-	for _, d := range []int{-1, 0, MaxDimension + 1, math.MaxInt} {
+	for _, d := range []int{-1, 0, maxDim + 1, math.MaxInt} {
 		_, e := Expectation[float64](d, nil, nil)
 		checkModelError(t, e, "d")
 		_, e = TraceOf[float64](d, nil)
@@ -264,7 +265,7 @@ func TestStateFidelityPureStatesAndWorkspaceTails(t *testing.T) {
 
 func observeOverflow[T Float](t *testing.T) {
 	t.Helper()
-	maxValue := T(math.MaxFloat64)
+	maxValue := T(num("1.7976931348623157e308"))
 	if is32[T]() {
 		maxValue = T(math.MaxFloat32)
 	}
@@ -284,4 +285,17 @@ func observeOverflow[T Float](t *testing.T) {
 func TestHermitianEigensystemStateFidelityOverflow(t *testing.T) {
 	t.Run("f64", observeOverflow[float64])
 	t.Run("f32", observeOverflow[float32])
+}
+
+func TestExpectationTraceOfPurityOfF32AgreesWithF64(t *testing.T) {
+	a := cm([]float64{.3, .2, -.7, .1, .5, -.4, .8, .6})
+	b := cm([]float64{.1, -.6, .9, .2, -.3, .8, .4, -.1})
+	a32, b32 := cm(convert[float32](flat(a))), cm(convert[float32](flat(b)))
+	e, e32 := must(Expectation(2, a, b)), must(Expectation(2, a32, b32))
+	tr, tr32 := must(TraceOf(2, b)), must(TraceOf(2, b32))
+	hi := []float64{e.Re, e.Im, tr.Re, tr.Im, must(HermiticityDefect(2, b)), must(PurityOf(2, b))}
+	lo := []float32{e32.Re, e32.Im, tr32.Re, tr32.Im, must(HermiticityDefect(2, b32)), must(PurityOf(2, b32))}
+	for i, v := range lo {
+		require(t, near(v, float32(hi[i]), 64))
+	}
 }
