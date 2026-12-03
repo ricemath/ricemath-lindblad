@@ -146,4 +146,3 @@ func TestStateFidelityPureStatesAndWorkspaceTails(t *testing.T) {
 	require(t, HermitianEigensystem(2, sigma, l, v, w[:5]) == nil)
 	require(t, near(l[2], 9., 0) && near(v[4].Re, 9., 0) && near(w[4].Re, 7., 0))
 }
-
