@@ -42,7 +42,6 @@ macro_rules! functions {
         }
     };
 }
-const M: &str = "d h h_len jumps jumps_len rates rates_len";
 functions! {
     "lindblad_rhs" "d h h_len jumps jumps_len rates rates_len rho rho_len out out_len work work_len" core_rhs c_rhs rm_lindblad_lindblad_rhs rm_lindblad_lindblad_rhs_f32;
     "liouvillian" "d h h_len jumps jumps_len rates rates_len out out_len work work_len" core_liou c_liou rm_lindblad_liouvillian rm_lindblad_liouvillian_f32;
@@ -194,17 +193,13 @@ fn core_thermal<T: Float>(row: &Row<T>) -> Result<Vec<T>, Error> {
     Ok(flat(&out))
 }
 
-/// The pointer, length and model arguments of a C call.
-macro_rules! margs {
-    ($p:ident, $h:ident, $j:ident) => { $p.d, $h.as_ptr(), $h.len(), $j.as_ptr(), $j.len(), $p.r.as_ptr(), $p.r.len() };
-}
 type RhsFn<T> = unsafe extern "C" fn(usize, *const Cx<T>, usize, *const Cx<T>, usize, *const T, usize, *const Cx<T>, usize, *mut Cx<T>, usize, *mut Cx<T>, usize, *mut Det) -> i32;
 fn c_rhs<T: Float>(f: RhsFn<T>, row: &Row<T>) -> Out {
     let p = parts(row);
     let (h, j, rho, n) = (cx(&p.h), cx(&p.j), cx(&cm(&p.rest)), p.d * p.d);
     let (mut out, mut work, mut det) = (cbuf::<T>(n), cbuf::<T>(2 * n), blank());
     // SAFETY: every pointer is live and valid for its length; the buffers are disjoint.
-    let code = unsafe { f(margs!(p, h, j), rho.as_ptr(), rho.len(), out.as_mut_ptr(), n, work.as_mut_ptr(), 2 * n, &raw mut det) };
+    let code = unsafe { f(p.d, h.as_ptr(), h.len(), j.as_ptr(), j.len(), p.r.as_ptr(), p.r.len(),rho.as_ptr(), rho.len(), out.as_mut_ptr(), n, work.as_mut_ptr(), 2 * n, &raw mut det) };
     out_of(code, &det, &cflat(&out))
 }
 type LiouFn<T> = unsafe extern "C" fn(usize, *const Cx<T>, usize, *const Cx<T>, usize, *const T, usize, *mut Cx<T>, usize, *mut Cx<T>, usize, *mut Det) -> i32;
@@ -213,7 +208,7 @@ fn c_liou<T: Float>(f: LiouFn<T>, row: &Row<T>) -> Out {
     let (h, j, n) = (cx(&p.h), cx(&p.j), p.d * p.d);
     let (mut out, mut work, mut det) = (cbuf::<T>(n * n), cbuf::<T>(n), blank());
     // SAFETY: every pointer is live and valid for its length; the buffers are disjoint.
-    let code = unsafe { f(margs!(p, h, j), out.as_mut_ptr(), n * n, work.as_mut_ptr(), n, &raw mut det) };
+    let code = unsafe { f(p.d, h.as_ptr(), h.len(), j.as_ptr(), j.len(), p.r.as_ptr(), p.r.len(),out.as_mut_ptr(), n * n, work.as_mut_ptr(), n, &raw mut det) };
     out_of(code, &det, &cflat(&out))
 }
 type EffFn<T> = unsafe extern "C" fn(usize, *const Cx<T>, usize, *const Cx<T>, usize, *const T, usize, *mut Cx<T>, usize, *mut Det) -> i32;
@@ -222,7 +217,7 @@ fn c_eff<T: Float>(f: EffFn<T>, row: &Row<T>) -> Out {
     let (h, j, n) = (cx(&p.h), cx(&p.j), p.d * p.d);
     let (mut out, mut det) = (cbuf::<T>(n), blank());
     // SAFETY: every pointer is live and valid for its length; the buffers are disjoint.
-    let code = unsafe { f(margs!(p, h, j), out.as_mut_ptr(), n, &raw mut det) };
+    let code = unsafe { f(p.d, h.as_ptr(), h.len(), j.as_ptr(), j.len(), p.r.as_ptr(), p.r.len(),out.as_mut_ptr(), n, &raw mut det) };
     out_of(code, &det, &cflat(&out))
 }
 type EvoFn<T> = unsafe extern "C" fn(usize, *const Cx<T>, usize, *const Cx<T>, usize, *const T, usize, *const Cx<T>, usize, T, *mut Cx<T>, usize, *mut Cx<T>, usize, *mut Det) -> i32;
@@ -233,7 +228,7 @@ fn c_evolve<T: Float>(f: EvoFn<T>, row: &Row<T>) -> Out {
     let rho = cx(&rho);
     let (mut out, mut work, mut det) = (cbuf::<T>(n), cbuf::<T>(4 * n * n), blank());
     // SAFETY: every pointer is live and valid for its length; the buffers are disjoint.
-    let code = unsafe { f(margs!(p, h, j), rho.as_ptr(), rho.len(), t, out.as_mut_ptr(), n, work.as_mut_ptr(), 4 * n * n, &raw mut det) };
+    let code = unsafe { f(p.d, h.as_ptr(), h.len(), j.as_ptr(), j.len(), p.r.as_ptr(), p.r.len(),rho.as_ptr(), rho.len(), t, out.as_mut_ptr(), n, work.as_mut_ptr(), 4 * n * n, &raw mut det) };
     out_of(code, &det, &cflat(&out))
 }
 type CorrFn<T> = unsafe extern "C" fn(usize, *const Cx<T>, usize, *const Cx<T>, usize, *const T, usize, *const Cx<T>, usize, *const Cx<T>, usize, *const Cx<T>, usize, T, *mut Cx<T>, usize, *mut Cx<T>, *mut Det) -> i32;
@@ -244,7 +239,7 @@ fn c_corr<T: Float>(f: CorrFn<T>, row: &Row<T>) -> Out {
     let (a, b, rho) = (cx(&a), cx(&b), cx(&rho));
     let (mut out, mut work, mut det) = (cbuf::<T>(1), cbuf::<T>(row.ints[5]), blank());
     // SAFETY: every pointer is live and valid for its length; the buffers are disjoint.
-    let code = unsafe { f(margs!(p, h, j), a.as_ptr(), a.len(), b.as_ptr(), b.len(), rho.as_ptr(), rho.len(), tau, work.as_mut_ptr(), work.len(), out.as_mut_ptr(), &raw mut det) };
+    let code = unsafe { f(p.d, h.as_ptr(), h.len(), j.as_ptr(), j.len(), p.r.as_ptr(), p.r.len(),a.as_ptr(), a.len(), b.as_ptr(), b.len(), rho.as_ptr(), rho.len(), tau, work.as_mut_ptr(), work.len(), out.as_mut_ptr(), &raw mut det) };
     out_of(code, &det, &cflat(&out))
 }
 type TraceFn<T> = unsafe extern "C" fn(usize, *const Cx<T>, usize, *mut Cx<T>, *mut Det) -> i32;
@@ -294,7 +289,9 @@ fn rows<T: Float>(text: &str) -> Vec<(String, Row<T>)> {
     let cols: Vec<&str> = lines.next().unwrap().split('\t').collect();
     let at = |n: &str| cols.iter().position(|c| *c == n).unwrap();
     let (f, i, a) = (at("function"), at("ints"), at("args"));
-    let list = |s: &str| -> Vec<&str> { if s == "-" { vec![] } else { s.split(';').collect() } };
+    fn list(s: &str) -> Vec<&str> {
+        if s == "-" { vec![] } else { s.split(';').collect() }
+    }
     lines
         .map(|l| {
             let v: Vec<&str> = l.split('\t').collect();
