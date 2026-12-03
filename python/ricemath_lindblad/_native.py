@@ -1,3 +1,4 @@
+# Copyright 2026 Kevin J. Rice
 """C ABI declarations and deterministic shared-library loading."""
 
 import ctypes as ct
@@ -11,12 +12,26 @@ class LibraryNotFoundError(OSError):
 
 
 Complex = type("Complex", (ct.Structure,), {"_fields_": [("re", ct.c_double), ("im", ct.c_double)]})
-Complex32 = type("Complex32", (ct.Structure,), {"_fields_": [("re", ct.c_float), ("im", ct.c_float)]})
-Detail = type("Detail", (ct.Structure,), {"_fields_": [
-    ("code", ct.c_int32), ("set", ct.c_uint32), ("expected", ct.c_uint64),
-    ("found", ct.c_uint64), ("index", ct.c_uint64), ("expected_value", ct.c_double),
-    ("found_value", ct.c_double), ("field", ct.c_char * 32), ("reason", ct.c_char * 128),
-]})
+Complex32 = type(
+    "Complex32", (ct.Structure,), {"_fields_": [("re", ct.c_float), ("im", ct.c_float)]}
+)
+Detail = type(
+    "Detail",
+    (ct.Structure,),
+    {
+        "_fields_": [
+            ("code", ct.c_int32),
+            ("set", ct.c_uint32),
+            ("expected", ct.c_uint64),
+            ("found", ct.c_uint64),
+            ("index", ct.c_uint64),
+            ("expected_value", ct.c_double),
+            ("found_value", ct.c_double),
+            ("field", ct.c_char * 32),
+            ("reason", ct.c_char * 128),
+        ]
+    },
+)
 # Uppercase pointer kinds carry an adjacent size_t length; M expands the model.
 PROTOTYPES = (
     "complex_expm n:s a:I t:r out:O work:O",
@@ -61,23 +76,34 @@ PROTOTYPES = (
     "bloch_vector rho:I out:V",
     "bloch_state x:r y:r z:r out:O",
 )
-FIXED = {"error_kind": ([ct.c_int32], ct.c_int32),
-         "error_kind_name": ([ct.c_int32], ct.c_char_p), "version": ([], ct.c_char_p)}
+FIXED = {
+    "error_kind": ([ct.c_int32], ct.c_int32),
+    "error_kind_name": ([ct.c_int32], ct.c_char_p),
+    "version": ([], ct.c_char_p),
+}
 
 
 def fields(row: str) -> list[tuple[str, str]]:
     """Expand compact declarations into the exact C parameter order."""
     expanded = row.replace("model:M", "d:s h:I jumps:I rates:V").split()[1:]
-    return [(name, kind) for word in expanded for name, kind in [word.split(":")]
-            for name, kind in ([(name, kind.lower()), (name + "_len", "s")]
-                               if kind.isupper() else [(name, kind)])]
+    return [
+        (name, kind)
+        for word in expanded
+        for name, kind in [word.split(":")]
+        for name, kind in (
+            [(name, kind.lower()), (name + "_len", "s")] if kind.isupper() else [(name, kind)]
+        )
+    ]
 
 
 def load() -> ct.CDLL:
     """Load an explicit path, or the platform library under target/release."""
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
-    fallback = Path(__file__).resolve().parents[2] / "target/release" / (
-        "libricemath_lindblad_capi" + suffix)
+    fallback = (
+        Path(__file__).resolve().parents[2]
+        / "target/release"
+        / ("libricemath_lindblad_capi" + suffix)
+    )
     selected = os.environ.get("RICEMATH_LINDBLAD_LIB", str(fallback))
     try:
         lib = ct.CDLL(selected)
@@ -86,8 +112,15 @@ def load() -> ct.CDLL:
         raise LibraryNotFoundError(message) from exc
     for row in PROTOTYPES:
         for suffix, real, comp in [("", ct.c_double, Complex), ("_f32", ct.c_float, Complex32)]:
-            kinds = {"s": ct.c_size_t, "r": real, "z": comp, "i": ct.POINTER(comp),
-                     "o": ct.POINTER(comp), "v": ct.POINTER(real), "u": ct.POINTER(ct.c_size_t)}
+            kinds = {
+                "s": ct.c_size_t,
+                "r": real,
+                "z": comp,
+                "i": ct.POINTER(comp),
+                "o": ct.POINTER(comp),
+                "v": ct.POINTER(real),
+                "u": ct.POINTER(ct.c_size_t),
+            }
             function = getattr(lib, "rm_lindblad_" + row.split()[0] + suffix)
             function.argtypes = [kinds[kind] for _, kind in fields(row)] + [ct.POINTER(Detail)]
             function.restype = ct.c_int32
