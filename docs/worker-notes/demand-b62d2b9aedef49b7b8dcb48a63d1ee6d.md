@@ -13,3 +13,5 @@ All requested document sections are present; the Go additions total 199 lines.
 Waiting for first race build and linters before mutation validation and the complete gate.
 Focused tests exposed a tiny RHS rounding residual; its printed expectation now records the actual 10-significant-digit result.
 Separated docs:end and Output comment groups so Go discovers all five executable examples; lint reports zero issues.
+All five examples and both document tests pass under the race detector.
+Mutation test changed the exponential output: the document check failed at docs/go.md:251; the document was restored.
