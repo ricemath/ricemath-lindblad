@@ -1,6 +1,6 @@
-Mutants not caught before this row: 18 lines (20 single mutations); killed by this row: 9 mutations (checked by hand-applied changes, cargo-mutants was not run); listed as equivalent: 11 mutations.
+Mutants not caught before this row: 18; killed by this row: 10 (checked by hand-applied changes, cargo-mutants was not run); listed as equivalent: 8.
 
-## Killed (9)
+## Killed (10)
 
 | Location | Mutation | Test |
 |---|---|---|
@@ -11,7 +11,7 @@ Mutants not caught before this row: 18 lines (20 single mutations); killed by th
 | src/propagate.rs 190 `correlation_series` (4 mutations) | `*` to `/`, `+` to `-` | `correlation_series_work_boundary` |
 | src/qubit.rs 243 `qubit_thermal_relaxation` | `||` to `&&` at col 73 | `thermal_relaxation_rejects_overflowing_coherence_alone` |
 
-## Equivalent (11)
+## Equivalent (8)
 
 | Location | Mutation | Reason |
 |---|---|---|
