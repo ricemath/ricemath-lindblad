@@ -60,7 +60,7 @@ def invoke(row: str, suffix: str, signature: Signature, *args: object, **kwargs:
             entries = [v if kind == "v" else comp(complex(v).real, complex(v).imag) for v in values]
             buffer = (element * max(1, len(entries)))(*entries)
             native[key] = buffer
-            if kind != "i" and key not in {"h", "jumps", "rates"}:
+            if kind != "i" and key not in {"h", "jumps", "rates", "uniforms"}:
                 copies.append((values, buffer, kind))
         else:
             native[key] = (ct.c_size_t if kind == "u" else real if kind == "v" else comp)()
