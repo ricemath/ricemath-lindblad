@@ -59,3 +59,6 @@ workspace and no_std tests, lint checks, cross builds, C smoke checks and
 WebAssembly replay of 1109 fixture rows with equal bits. Gate caches use
 writable `XDG_CACHE_HOME`, `GOCACHE` and `GOLANGCI_LINT_CACHE` paths under
 `target/check-cache`.
+
+The final gate rerun, started after the second mutation sweep, also exited 0
+with final line `GATE GREEN`.
