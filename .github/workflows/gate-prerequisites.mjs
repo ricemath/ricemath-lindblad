@@ -11,7 +11,7 @@ const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const tools = [
   'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
-  'gofumpt', 'goimports', 'golangci-lint', 'nm', 'node', 'ruff', 'rustup',
+  'gofumpt', 'goimports', 'golangci-lint', 'nm', 'node', 'python3', 'ruff', 'rustup',
   'staticcheck', 'tsc',
 ];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
@@ -31,6 +31,8 @@ const guardedSteps = [
   'C library: example of docs/c-api.md, static and shared library, output as in the document',
   'WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build',
   'WebAssembly: example of docs/wasm.md, output as in the document',
+  'Python: ruff check and ruff format --check (python/)',
+  'Python: package tests under pytest (ctypes over the C library)',
 ];
 
 function writeExecutable(directory, name, body) {
@@ -39,7 +41,7 @@ function writeExecutable(directory, name, body) {
   chmodSync(path, 0o755);
 }
 
-function runGate({ missingTool, missingTarget, rustupFailure = false }) {
+function runGate({ missingTool, missingTarget, rustupFailure = false, missingPytest = false }) {
   const root = mkdtempSync(join(tmpdir(), 'lindblad-gate-'));
   try {
     const bin = join(root, 'bin');
@@ -59,6 +61,8 @@ function runGate({ missingTool, missingTarget, rustupFailure = false }) {
         body = rustupFailure ? 'exit 9' : `printf '%s\\n' ${listed.join(' ')}`;
       } else if (tool === 'cargo') {
         body = 'echo "unexpected cargo invocation" >&2; exit 73';
+      } else if (tool === 'python3' && missingPytest) {
+        body = 'exit 1';
       }
       writeExecutable(bin, tool, body);
     }
@@ -97,6 +101,10 @@ for (const target of targets) {
     );
   });
 }
+
+test('missing pytest fails before a build', () => {
+  assertEarlyFailure(runGate({ missingPytest: true }), 'required Python module pytest is not installed');
+});
 
 test('Rust target discovery failure is diagnosed', () => {
   assertEarlyFailure(runGate({ rustupFailure: true }), 'cannot list installed Rust targets');
@@ -288,6 +296,8 @@ test('a filled doi in CITATION.cff fails the release step', () => {
 // Given the release workflow, when inspected, then it provisions and runs the complete gate.
 test('release workflow installs pinned tools and runs the prerequisite tests and gate', () => {
   const workflow = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
+  const setup = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8');
+  assert.ok(setup.includes('ruff==0.17.6 pytest==9.0.2'));
   for (const line of [
     'name: gate',
     'on: [push, pull_request]',
