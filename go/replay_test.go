@@ -60,9 +60,16 @@ func flat[T Float](z []Complex[T]) []T {
 }
 
 // split and splitTail cut n to the available length.
-func split[T any](a []T, n int) ([]T, []T)     { n = min(n, len(a)); return a[:n], a[n:] }
-func splitTail[T any](a []T, n int) ([]T, []T) { return split(a, len(a)-min(n, len(a))) }
-func zeros[T Float](n int) []Complex[T]        { return make([]Complex[T], n) }
+func split[T any](a []T, n int) (head, tail []T) {
+	n = min(n, len(a))
+	return a[:n], a[n:]
+}
+
+func splitTail[T any](a []T, n int) (head, tail []T) {
+	return split(a, len(a)-min(n, len(a)))
+}
+
+func zeros[T Float](n int) []Complex[T] { return make([]Complex[T], n) }
 
 type replayParts[T Float] struct {
 	d           int
