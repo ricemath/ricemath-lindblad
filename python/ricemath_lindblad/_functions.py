@@ -57,7 +57,12 @@ def invoke(row: str, suffix: str, signature: Signature, *args: object, **kwargs:
     return complex(value.re, value.im) if isinstance(value, comp) else getattr(value, "value", None)
 
 
-def marshal(declaration: list[tuple[str, str]], bound: dict, comp: type, real: type) -> tuple:
+def marshal(
+    declaration: list[tuple[str, str]],
+    bound: dict,
+    comp: type[ct.Structure],
+    real: type[ct.c_float] | type[ct.c_double],
+) -> tuple:
     """Build native arguments and record caller buffers to copy after success."""
     native, copies = {}, []
     for key, kind in declaration:
