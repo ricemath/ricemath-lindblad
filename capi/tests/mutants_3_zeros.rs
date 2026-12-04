@@ -94,10 +94,8 @@ macro_rules! zero_jump_staging {
 fn check_kind(code: i32, kind: i32, name: &CStr) {
     assert_eq!(capi::rm_lindblad_error_kind(code), kind);
     // SAFETY: the helper returns a static nul-terminated string for every code.
-    assert_eq!(
-        unsafe { CStr::from_ptr(capi::rm_lindblad_error_kind_name(code)) },
-        name
-    );
+    let actual = unsafe { CStr::from_ptr(capi::rm_lindblad_error_kind_name(code)) };
+    assert_eq!(actual, name);
 }
 
 fn check_detail(detail: &capi::RmLindbladErrorDetail, code: i32) {
