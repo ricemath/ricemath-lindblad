@@ -8,6 +8,8 @@ import inspect
 import os
 import struct
 from collections import Counter
+from itertools import starmap
+from operator import itemgetter
 from pathlib import Path
 from typing import cast
 
@@ -55,7 +57,7 @@ def test_coverage_and_stubs() -> None:
         n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
     for name in NAMES:
-        for precision, suffix in [("f64", ""), ("f32", "_f32")]:
+        for precision, suffix in (("f64", ""), ("f32", "_f32")):
             require(coverage[precision, name] >= MIN_VALID)
             actual = list(inspect.signature(getattr(rm, name + suffix)).parameters)
             require(stubs[name + suffix] == actual)
@@ -72,7 +74,7 @@ def arguments(row: list[str]) -> tuple:
 
     def vector(count: int) -> list[complex]:
         values, data[:] = data[: 2 * count], data[2 * count :]
-        return [complex(r, i) for r, i in zip(values[::2], values[1::2], strict=True)]
+        return list(starmap(complex, zip(values[::2], values[1::2], strict=True)))
 
     bound = {}
     d = int(scalar()) if index in range(36) else 2
@@ -94,7 +96,7 @@ def arguments(row: list[str]) -> tuple:
         elif key in {"rho0", "psi", "psi0", "h1", "a", "b", "rho"}:
             bound[key] = vector(len(data) // 2 if number == "39" else int(scalar()))
         elif key == "uniforms":
-            bound[key], data[:] = data[:], []
+            bound[key], data[:] = data.copy(), []
         else:
             bound[key] = int(scalar()) if key == "steps" else scalar()
     small = max(1, min(d, 16))
@@ -106,7 +108,7 @@ def arguments(row: list[str]) -> tuple:
     return function, bound, expected
 
 
-@pytest.mark.parametrize("row", ROWS, ids=lambda row: row[3])
+@pytest.mark.parametrize("row", ROWS, ids=itemgetter(3))
 def test_rust_bits(row: list[str]) -> None:
     """Given native replay inputs, when called, then result bits and error fields match Rust."""
     function, bound, expected = arguments(row)
