@@ -45,8 +45,8 @@ func JumpTrajectory[T Float](model *Model[T], psi0 []Complex[T], t T, uniforms [
 		if err != nil {
 			return 0, err
 		}
-		if err = trajNormalize(d, phi, out); err != nil {
-			return 0, err
+		if normErr := trajNormalize(d, phi, out); normErr != nil {
+			return 0, normErr
 		}
 		tau += hi
 		if uniforms, err = applyChosenJump(model, out, rest); err != nil {
