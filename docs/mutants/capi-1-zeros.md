@@ -51,3 +51,9 @@ non-advancing `text` cursor timed out at the automatically selected 20-second
 test limit. Cargo-mutants exits 3 for this result. The three C caller tests
 pass in 0.05 seconds total; the expanded zero and UTF-8 truncation unit tests
 each pass in 0.00 seconds.
+
+`tools/gate.sh` exits 0 with final line `GATE GREEN`, including workspace
+tests, no_std tests, C checks and WebAssembly replay. The successful run sets
+`XDG_CACHE_HOME`, `GOCACHE` and `GOLANGCI_LINT_CACHE` to writable directories
+under `target/check-cache`; the first attempt stopped because staticcheck's
+default cache was read-only.
