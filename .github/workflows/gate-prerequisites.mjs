@@ -236,3 +236,51 @@ test('an unpinned yaml file is outside the yml pin check', () => {
     assert.equal(result.status, 0, output);
   });
 });
+
+function releaseProgram() {
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+  assert.ok(start >= 0);
+  const end = source.indexOf('\nstep "', start + 1);
+  assert.ok(end > start);
+  return [
+    'step() { printf "\\n== %s\\n" "$*"; }',
+    source.slice(start, end),
+  ].join('\n');
+}
+
+function runRelease(edit) {
+  const root = mkdtempSync(join(tmpdir(), 'lindblad-release-'));
+  try {
+    for (const name of ['CITATION.cff', '.zenodo.json']) {
+      writeFileSync(join(root, name), edit(name, readFileSync(join(repo, name), 'utf8')));
+    }
+    return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', releaseProgram()], {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 10000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test('the real release files pass the release step', () => {
+  const result = runRelease((name, text) => text);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+});
+
+test('a filled doi in .zenodo.json fails the release step', () => {
+  const result = runRelease((name, text) =>
+    name === '.zenodo.json' ? text.replace('"doi": ""', '"doi": "10.1/x"') : text);
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+});
+
+test('a filled doi in CITATION.cff fails the release step', () => {
+  const result = runRelease((name, text) =>
+    name === 'CITATION.cff' ? `${text}doi: "10.1/x"\n` : text);
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+});

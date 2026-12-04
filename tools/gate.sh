@@ -54,6 +54,54 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PYEOF'
+import json
+import re
+import sys
+
+errors = []
+with open(".zenodo.json", encoding="utf-8") as handle:
+    zenodo = json.load(handle)
+with open("CITATION.cff", encoding="utf-8") as handle:
+    cff = handle.read()
+
+
+def cff_value(key):
+    match = re.search(r"^" + re.escape(key) + r":[ \t]*(.*?)[ \t]*$", cff, re.M)
+    return None if match is None else match.group(1)
+
+
+def cff_blank(key):
+    return cff_value(key) in (None, '""')
+
+
+title = cff_value("title")
+if title is None or title.strip('"') == "":
+    errors.append("CITATION.cff has no title")
+if cff_value("cff-version") != "1.2.0":
+    errors.append("CITATION.cff cff-version is not 1.2.0")
+if cff_value("license") != '"MIT OR Apache-2.0"':
+    errors.append("CITATION.cff license is not MIT OR Apache-2.0")
+if re.search(r"^[ \t-]*orcid:[ \t]*(?!\"\"[ \t]*$)\S", cff, re.M):
+    errors.append("CITATION.cff orcid is not blank")
+for key in ("doi", "date-released"):
+    if not cff_blank(key):
+        errors.append("CITATION.cff " + key + " is not blank")
+if zenodo.get("title") != (title or "").strip('"'):
+    errors.append(".zenodo.json title differs from CITATION.cff")
+if zenodo.get("license") != "MIT OR Apache-2.0":
+    errors.append(".zenodo.json license is not MIT OR Apache-2.0")
+for key in ("doi", "publication_date"):
+    if zenodo.get(key) != "":
+        errors.append(".zenodo.json " + key + " is not empty")
+for creator in zenodo.get("creators", []):
+    if creator.get("orcid", "") != "":
+        errors.append(".zenodo.json creator orcid is not empty")
+if errors:
+    sys.exit("gate: ERROR: " + "; ".join(errors))
+PYEOF
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
