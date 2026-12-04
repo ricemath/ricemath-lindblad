@@ -581,6 +581,40 @@ mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use core::ptr::{null, null_mut};
+
+    #[test]
+    fn zeros_match_default_by_bits_for_every_float_type() {
+        // Given either sealed Float implementation, initialization preserves positive zero bits.
+        for value in zeros::<f32, 3>() {
+            assert_eq!(value.to_bits(), <f32 as Float>::ZERO.to_bits());
+            assert_eq!(value.to_bits(), f32::default().to_bits());
+        }
+        for value in zeros::<f64, 3>() {
+            assert_eq!(value.to_bits(), <f64 as Float>::ZERO.to_bits());
+            assert_eq!(value.to_bits(), f64::default().to_bits());
+        }
+        assert!(zeros::<f32, 0>().is_empty());
+        assert!(zeros::<f64, 0>().is_empty());
+    }
+
+    #[test]
+    fn text_truncates_at_utf8_boundaries_and_keeps_the_final_nul() {
+        // Given a private copier, exact capacities cover empty, ASCII and split UTF-8 input.
+        fn bytes<const N: usize>(s: &str) -> [u8; N] {
+            text::<N>(s).map(|c| c.to_ne_bytes()[0])
+        }
+        assert_eq!(bytes::<0>("abc"), []);
+        assert_eq!(bytes::<1>("abc"), [0]);
+        assert_eq!(bytes::<4>("abcd"), *b"abc\0");
+        assert_eq!(bytes::<4>("abc"), *b"abc\0");
+        assert_eq!(bytes::<4>(""), [0; 4]);
+        assert_eq!(bytes::<2>("é"), [0; 2]);
+        assert_eq!(bytes::<3>("é"), [0xc3, 0xa9, 0]);
+        assert_eq!(bytes::<4>("a€"), *b"a\0\0\0");
+        assert_eq!(bytes::<5>("a€"), [b'a', 0xe2, 0x82, 0xac, 0]);
+        assert_eq!(bytes::<5>("a😀"), *b"a\0\0\0\0");
+        assert_eq!(bytes::<6>("a😀"), [b'a', 0xf0, 0x9f, 0x98, 0x80, 0]);
+    }
     macro_rules! check_expm {
         ($test:ident, $t:ty, $call:ident) => {
             #[test]

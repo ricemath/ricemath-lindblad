@@ -1,0 +1,24 @@
+Previously missed: 1; killed by this row: 0; equivalent: 1.
+
+| Location | Mutation | Reason |
+|---|---|---|
+| `capi/src/lib.rs:259`, `zeros` | Replace the body with `[Default::default(); N]` | `Float` is sealed to `f32` and `f64`, whose defaults and `Float::ZERO` are bit-identical positive zeros, so every element and every array length has identical results. |
+
+The unit test `tests::zeros_match_default_by_bits_for_every_float_type` checks
+both permitted types by bits and includes empty arrays; the equivalent mutant
+must continue to pass it.
+
+## Timeout analysis
+
+| Location | Mutation | Loop limit |
+|---|---|---|
+| `capi/src/lib.rs:79`, `text` | Replace `end -= 1` with `end /= 1` | There is no iteration limit, and division by one leaves a non-boundary cursor unchanged, so a truncation inside a UTF-8 character loops forever. |
+
+For example, `text::<4>("a€")` starts at byte 3, inside the three-byte character;
+the original decrement reaches byte 1 in two iterations, whereas the mutation
+never advances. The original loop terminates after at most the initial `end`
+decrements because byte zero is always a UTF-8 boundary. Production code is
+unchanged. The private unit test
+`tests::text_truncates_at_utf8_boundaries_and_keeps_the_final_nul` covers zero
+and one-byte capacities, exact ASCII and UTF-8 fits, and truncation inside two-,
+three- and four-byte characters, including the terminating nul and zero tail.
