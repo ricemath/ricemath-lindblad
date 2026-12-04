@@ -8,14 +8,11 @@ from functools import partial
 from inspect import Parameter, Signature
 
 from ._errors import check
-from ._native import C32, LIB, PROTOTYPES, Complex, Detail, fields
+from ._native import C32, LIB, Complex, Detail, fields
 
 _fields = {"d": int, "h": Sequence[complex], "jumps": Sequence[complex], "rates": Sequence[float]}
 Model = dataclass(type("Model", (), {"__annotations__": _fields}), frozen=True)
 Model.__doc__ = "Row-major Hamiltonian, consecutive jump matrices and their rates."
-
-
-FUNCTIONS = {row.split()[0]: row for row in PROTOTYPES[:17]}
 
 
 def factory(row: str, suffix: str) -> Callable:
@@ -41,6 +38,24 @@ def invoke(row: str, suffix: str, signature: Signature, *args: object, **kwargs:
     if "model" in bound:
         model = bound.pop("model")
         bound.update((key, getattr(model, key)) for key in ("d", "h", "jumps", "rates"))
+    native, copies = marshal(declaration, bound, comp, real)
+    detail = Detail()
+    code = getattr(LIB, "rm_lindblad_" + name + suffix)(
+        *(native[key] for key, _ in declaration),
+        ct.byref(detail),
+    )
+    check(code, detail)
+    for values, buffer, kind in copies:
+        values[:] = [v if kind == "v" else complex(v.re, v.im) for v in buffer][: len(values)]
+    results = [
+        native[key] for key, _ in declaration if key not in bound and not key.endswith("_len")
+    ]
+    value = next(iter(results), None)
+    return complex(value.re, value.im) if isinstance(value, comp) else getattr(value, "value", None)
+
+
+def marshal(declaration: list[tuple[str, str]], bound: dict, comp: type, real: type) -> tuple:
+    """Build native arguments and record caller buffers to copy after success."""
     native, copies = {}, []
     for key, kind in declaration:
         if key.endswith("_len"):
@@ -64,16 +79,4 @@ def invoke(row: str, suffix: str, signature: Signature, *args: object, **kwargs:
                 copies.append((values, buffer, kind))
         else:
             native[key] = (ct.c_size_t if kind == "u" else real if kind == "v" else comp)()
-    detail = Detail()
-    code = getattr(LIB, "rm_lindblad_" + name + suffix)(
-        *(native[key] for key, _ in declaration),
-        ct.byref(detail),
-    )
-    check(code, detail)
-    for values, buffer, kind in copies:
-        values[:] = [v if kind == "v" else complex(v.re, v.im) for v in buffer][: len(values)]
-    results = [
-        native[key] for key, _ in declaration if key not in bound and not key.endswith("_len")
-    ]
-    value = next(iter(results), None)
-    return complex(value.re, value.im) if isinstance(value, comp) else getattr(value, "value", None)
+    return native, copies

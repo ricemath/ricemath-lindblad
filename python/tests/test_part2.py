@@ -167,7 +167,8 @@ def test_c_error_detail(name: str, invalid: dict, suffix: str) -> None:
     kwargs = {
         k: model if k == "model" else bound[k] for k in inspect.signature(function).parameters
     }
-    comp, real = (_native.C32, ct.c_float) if suffix else (_native.Complex, ct.c_double)
+    comp: type[ct.Structure] = _native.C32 if suffix else _native.Complex
+    real = ct.c_float if suffix else ct.c_double
     row = next(r for r in _native.PROTOTYPES if r.split()[0] == name)
     native = []
     for key, kind in _native.fields(row):
