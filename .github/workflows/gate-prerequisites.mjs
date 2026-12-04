@@ -1,0 +1,313 @@
+// A missing tool or Rust target fails the gate before any build.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+
+const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
+const repo = fileURLToPath(new URL('../..', import.meta.url));
+const tools = [
+  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
+  'gofumpt', 'goimports', 'golangci-lint', 'nm', 'node', 'ruff', 'rustup',
+  'staticcheck', 'tsc',
+];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+const guardedSteps = [
+  'C lint v1',
+  'JavaScript lint v1',
+  'Python lint v1',
+  'no_std build for a microcontroller target (thumbv7em-none-eabihf)',
+  'Go: build, vet, standard library only (go/)',
+  'Go: gofumpt -l and goimports -l print nothing',
+  'Go: staticcheck and golangci-lint',
+  'Go: tests with the race detector, benchmarks once',
+  'Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x',
+  'C library: header names equal the exported symbols',
+  'C library: header is valid C99 and C++11',
+  'C library: C99 smoke test',
+  'C library: example of docs/c-api.md, static and shared library, output as in the document',
+  'WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build',
+  'WebAssembly: example of docs/wasm.md, output as in the document',
+];
+
+function writeExecutable(directory, name, body) {
+  const path = join(directory, name);
+  writeFileSync(path, `#!/bin/bash\n${body}\n`);
+  chmodSync(path, 0o755);
+}
+
+function runGate({ missingTool, missingTarget, rustupFailure = false }) {
+  const root = mkdtempSync(join(tmpdir(), 'lindblad-gate-'));
+  try {
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    // The gate resolves its own directory before the tool check. The stub path has no system dirname.
+    writeExecutable(bin, 'dirname', [
+      'case "$1" in',
+      '  */*) printf \'%s\\n\' "${1%/*}" ;;',
+      '  *) printf \'%s\\n\' . ;;',
+      'esac',
+    ].join('\n'));
+    for (const tool of tools) {
+      if (tool === missingTool) continue;
+      let body = 'exit 0';
+      if (tool === 'rustup') {
+        const listed = targets.filter((name) => name !== missingTarget);
+        body = rustupFailure ? 'exit 9' : `printf '%s\\n' ${listed.join(' ')}`;
+      } else if (tool === 'cargo') {
+        body = 'echo "unexpected cargo invocation" >&2; exit 73';
+      }
+      writeExecutable(bin, tool, body);
+    }
+    return spawnSync('/bin/bash', [gate], {
+      env: { HOME: root, PATH: bin },
+      encoding: 'utf8',
+      timeout: 5000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function assertEarlyFailure(result, message) {
+  assert.ifError(result.error);
+  assert.equal(result.signal, null);
+  const output = `${result.stdout}${result.stderr}`;
+  assert.equal(result.status, 1, output);
+  assert.equal(output.includes(message), true, output);
+  assert.equal(output.includes('SKIPPED'), false, output);
+  assert.equal(output.includes('GATE GREEN'), false, output);
+  assert.equal(output.includes('unexpected cargo invocation'), false, output);
+}
+
+for (const tool of tools) {
+  test(`missing tool ${tool} fails before a build`, () => {
+    assertEarlyFailure(runGate({ missingTool: tool }), `required tool ${tool} is not installed`);
+  });
+}
+
+for (const target of targets) {
+  test(`missing Rust target ${target} fails before a build`, () => {
+    assertEarlyFailure(
+      runGate({ missingTarget: target }),
+      `required Rust target ${target} is not installed`,
+    );
+  });
+}
+
+test('Rust target discovery failure is diagnosed', () => {
+  assertEarlyFailure(runGate({ rustupFailure: true }), 'cannot list installed Rust targets');
+});
+
+function stepBody(source, title) {
+  const marker = `step "${title}"`;
+  const start = source.indexOf(marker);
+  assert.ok(start >= 0, marker);
+  const next = source.indexOf('\nstep "', start + marker.length);
+  return source.slice(start, next === -1 ? source.length : next);
+}
+
+test('named steps do not skip a missing tool or Rust target', () => {
+  const source = readFileSync(gate, 'utf8');
+  assert.equal(source.includes('have_go'), false, source);
+  assert.equal(source.includes('have()'), false, source);
+  const skipped = source.split('\n').filter((line) => line.includes('SKIPPED'));
+  assert.deepEqual(skipped, [
+    'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
+    'if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"',
+  ]);
+  for (const title of guardedSteps) {
+    const body = stepBody(source, title);
+    assert.equal(body.includes('have '), false, title);
+    assert.equal(body.includes('rustup target list'), false, title);
+    assert.equal(/SKIPPED:(?! no C files| no JavaScript files)/.test(body), false, `${title}\n${body}`);
+  }
+  const race = stepBody(source, 'Go: tests with the race detector, benchmarks once');
+  assert.equal(race.includes('CGO_ENABLED=0'), false, race);
+  assert.equal(race.includes('CGO_ENABLED=1'), true, race);
+});
+
+function pinProgram() {
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('step "workflow actions are pinned by full commit hash"');
+  assert.ok(start >= 0);
+  const end = source.indexOf('\nstep "', start + 1);
+  assert.ok(end > start);
+  return [
+    'step() { printf "\\n== %s\\n" "$*"; }',
+    'fail() { printf "gate: ERROR: %s\\n" "$*" >&2; exit 1; }',
+    source.slice(start, end),
+  ].join('\n');
+}
+
+function runPin(directory) {
+  return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', pinProgram()], {
+    cwd: directory,
+    encoding: 'utf8',
+    timeout: 5000,
+  });
+}
+
+function withWorkflow(files, check) {
+  const root = mkdtempSync(join(tmpdir(), 'lindblad-pin-'));
+  try {
+    const folder = join(root, '.github', 'workflows');
+    mkdirSync(folder, { recursive: true });
+    for (const [name, text] of Object.entries(files)) {
+      writeFileSync(join(folder, name), text);
+    }
+    check(runPin(root));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+const hash = 'a'.repeat(40);
+
+test('a folder with no workflow passes the pin step', () => {
+  withWorkflow({}, (result) => {
+    assert.ifError(result.error);
+    const output = `${result.stdout}${result.stderr}`;
+    assert.equal(result.status, 0, output);
+  });
+});
+
+test('this repository workflow passes the pin step', () => {
+  const result = runPin(repo);
+  assert.ifError(result.error);
+  const output = `${result.stdout}${result.stderr}`;
+  assert.equal(result.status, 0, output);
+});
+
+test('an unpinned uses line fails the pin step', () => {
+  withWorkflow({ 'ci.yml': '      - uses: actions/checkout@v4\n' }, (result) => {
+    assert.ifError(result.error);
+    const output = `${result.stdout}${result.stderr}`;
+    assert.equal(result.status, 1, output);
+    assert.equal(output.includes('@v4'), true, output);
+    assert.equal(output.includes('GATE GREEN'), false, output);
+    assert.equal(output.includes('SKIPPED'), false, output);
+  });
+});
+
+test('a pinned uses line passes the pin step', () => {
+  const text = [
+    `      - uses: actions/checkout@${hash} # v4`,
+    `      - uses: actions/setup-go/tool@${hash} # v5.0.2`,
+    '      # uses: actions/checkout@v4',
+    '',
+  ].join('\n');
+  withWorkflow({ 'ci.yml': text }, (result) => {
+    assert.ifError(result.error);
+    const output = `${result.stdout}${result.stderr}`;
+    assert.equal(result.status, 0, output);
+  });
+});
+
+test('a full hash without a tag fails the pin step', () => {
+  withWorkflow({ 'ci.yml': `      - uses: actions/checkout@${hash}\n` }, (result) => {
+    assert.ifError(result.error);
+    const output = `${result.stdout}${result.stderr}`;
+    assert.equal(result.status, 1, output);
+  });
+});
+
+test('one unpinned line fails when another line is pinned', () => {
+  const text = [
+    `      - uses: actions/checkout@${hash} # v4`,
+    '      - uses: actions/setup-node@v4',
+    '',
+  ].join('\n');
+  withWorkflow({ 'ci.yml': text }, (result) => {
+    assert.ifError(result.error);
+    const output = `${result.stdout}${result.stderr}`;
+    assert.equal(result.status, 1, output);
+    assert.equal(output.includes('@v4'), true, output);
+  });
+});
+
+test('an unpinned yaml file is outside the yml pin check', () => {
+  withWorkflow({ 'ci.yaml': '      - uses: actions/checkout@v4\n' }, (result) => {
+    assert.ifError(result.error);
+    const output = `${result.stdout}${result.stderr}`;
+    assert.equal(result.status, 0, output);
+  });
+});
+
+function releaseProgram() {
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+  assert.ok(start >= 0);
+  const end = source.indexOf('\nstep "', start + 1);
+  assert.ok(end > start);
+  return [
+    'step() { printf "\\n== %s\\n" "$*"; }',
+    source.slice(start, end),
+  ].join('\n');
+}
+
+function runRelease(edit) {
+  const root = mkdtempSync(join(tmpdir(), 'lindblad-release-'));
+  try {
+    for (const name of ['CITATION.cff', '.zenodo.json']) {
+      writeFileSync(join(root, name), edit(name, readFileSync(join(repo, name), 'utf8')));
+    }
+    return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', releaseProgram()], {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 10000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test('the real release files pass the release step', () => {
+  const result = runRelease((name, text) => text);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+});
+
+test('a filled doi in .zenodo.json fails the release step', () => {
+  const result = runRelease((name, text) =>
+    name === '.zenodo.json' ? text.replace('"doi": ""', '"doi": "10.1/x"') : text);
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+});
+
+test('a filled doi in CITATION.cff fails the release step', () => {
+  const result = runRelease((name, text) =>
+    name === 'CITATION.cff' ? `${text}doi: "10.1/x"\n` : text);
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+});
+
+// Given the release workflow, when inspected, then it provisions and runs the complete gate.
+test('release workflow installs pinned tools and runs the prerequisite tests and gate', () => {
+  const workflow = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
+  for (const line of [
+    'name: gate',
+    'on: [push, pull_request]',
+    'permissions:',
+    '  contents: read',
+    '  gate:',
+    '    runs-on: ubuntu-24.04',
+    '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2',
+    '          rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
+    '          rustup default 1.100.1',
+    '      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0',
+    '          node-version: 22',
+    '      - uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2',
+    "          go-version: '1.26.11'",
+    '          cache: false',
+    '      - run: bash .github/workflows/gate-setup.sh',
+    '      - run: node --test .github/workflows/gate-prerequisites.mjs',
+    '      - run: nice -n 10 tools/gate.sh',
+  ]) {
+    assert.ok(workflow.split('\n').includes(line), line);
+  }
+  assert.equal(workflow.includes('dtolnay/rust-toolchain'), false);
+});
