@@ -5,8 +5,12 @@ Previously missed: 1; killed by this row: 0; equivalent: 1.
 | `capi/src/lib.rs:259`, `zeros` | Replace the body with `[Default::default(); N]` | `Float` is sealed to `f32` and `f64`, whose defaults and `Float::ZERO` are bit-identical positive zeros, so every element and every array length has identical results. |
 
 The unit test `tests::zeros_match_default_by_bits_for_every_float_type` checks
-both permitted types by bits and includes empty arrays; the equivalent mutant
-must continue to pass it.
+both permitted types by bits at lengths 0, 1, 3, 16 and 4096, including the
+Bloch, eigenvalue and jump-probability staging capacities. It explicitly checks
+positive-zero bits as well as `Float::ZERO` and the default value; the equivalent
+mutant must continue to pass it. The sealed implementations are in
+`src/float.rs`, and their `ZERO` constant is defined by its float implementation
+macro as `0.0`.
 
 ## Timeout analysis
 
