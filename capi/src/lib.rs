@@ -593,8 +593,8 @@ mod tests {
             assert_eq!(value.to_bits(), <f64 as Float>::ZERO.to_bits());
             assert_eq!(value.to_bits(), f64::default().to_bits());
         }
-        assert!(zeros::<f32, 0>().is_empty());
-        assert!(zeros::<f64, 0>().is_empty());
+        assert_eq!(zeros::<f32, 0>().len(), 0);
+        assert_eq!(zeros::<f64, 0>().len(), 0);
     }
 
     #[test]
