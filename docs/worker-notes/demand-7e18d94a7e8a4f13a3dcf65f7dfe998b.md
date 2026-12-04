@@ -7,6 +7,7 @@ Checked lindblad.js alone (the sibling .d.ts hides it from `tsc -p`). TS2345 is 
 Next: JSDoc cast of the view buffer to ArrayBuffer, and `@param {...unknown}` on that rest, then recheck.
 Isolated check of lindblad.js is clean (0 diagnostics). node --check passed. Project tsc and check_lints passed. Next: tools/gate.sh.
 Gate reached Go staticcheck and stopped: permission denied writing /home/kevin/.cache/staticcheck. Rust, C and JS steps before that passed. Next: rerun the gate with a writable XDG_CACHE_HOME.
+Second gate, with XDG_CACHE_HOME=/tmp/lindblad-xdg-cache, ended GATE GREEN. Wasm replay: 1109 fixture rows with equal bits. Baseline untouched (lindblad.js has no expect line). Public .d.ts unchanged. No arithmetic edit.
 - 2026-12-04T17:50:02Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-7e18d94a7e8a4f13a3dcf65f7dfe998b.md.
 - 2026-12-04T17:51:03Z launcher: no commit for 61 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-7e18d94a7e8a4f13a3dcf65f7dfe998b.md.
 - 2026-12-04T17:52:04Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-7e18d94a7e8a4f13a3dcf65f7dfe998b.md.
