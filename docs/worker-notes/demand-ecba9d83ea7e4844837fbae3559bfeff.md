@@ -7,3 +7,5 @@ All 1171 Python tests passed. Fixed the four Refurb suggestions; Pyright and Ruf
 The full project gate is running with its configured offline, two-job limits.
 Gate passed Rust, C, fixture, documentation, and no_std checks; Go staticcheck could not write its default cache outside the workspace.
 Retrying the gate with XDG_CACHE_HOME in /tmp; no project or lint configuration changes.
+The extracted marshalling helper now uses ctypes element types; targeted test typing and Refurb pass.
+Broader Pyright checking reports only the existing partial callable metadata annotations in factory.
