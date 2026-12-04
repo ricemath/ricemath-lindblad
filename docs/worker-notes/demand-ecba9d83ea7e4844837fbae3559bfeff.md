@@ -5,3 +5,5 @@ Reproduced both typing errors. Extracted marshalling; retained FUNCTIONS because
 Pyright and Ruff now pass; running all Python tests and Refurb before the project gate.
 All 1171 Python tests passed. Fixed the four Refurb suggestions; Pyright and Ruff remain clean.
 The full project gate is running with its configured offline, two-job limits.
+Gate passed Rust, C, fixture, documentation, and no_std checks; Go staticcheck could not write its default cache outside the workspace.
+Retrying the gate with XDG_CACHE_HOME in /tmp; no project or lint configuration changes.
