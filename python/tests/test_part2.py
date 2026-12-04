@@ -27,7 +27,9 @@ def test_exports(name: str, suffix: str) -> None:
 # Hex bit patterns come from one run of the Rust core through fixture_results.
 # The gate generates this transport; no oracle values are copied or typed here.
 ROOT = Path(__file__).resolve().parents[2]
-RESULTS = Path(os.environ.get("RICEMATH_LINDBLAD_RESULTS", ROOT / "target/python/fixture_results.tsv"))
+RESULTS = Path(
+    os.environ.get("RICEMATH_LINDBLAD_RESULTS", ROOT / "target/python/fixture_results.tsv")
+)
 ROWS = [
     line.split("\t")
     for line in RESULTS.read_text().splitlines()
@@ -45,7 +47,9 @@ def test_coverage_and_stubs() -> None:
     for name in NAMES:
         for precision, suffix in [("f64", ""), ("f32", "_f32")]:
             assert coverage[precision, name] >= 2
-            assert stubs[name + suffix] == list(inspect.signature(getattr(rm, name + suffix)).parameters)
+            assert stubs[name + suffix] == list(
+                inspect.signature(getattr(rm, name + suffix)).parameters
+            )
 
 
 def arguments(row: list[str]) -> tuple:
@@ -70,7 +74,9 @@ def arguments(row: list[str]) -> tuple:
         count = int(scalar())
         rates, data[:] = data[:count], data[count:]
         bound["model"] = rm.Model(d, h, jumps, rates)
-    function = getattr(rm, _native.PROTOTYPES[index].split()[0] + ("_f32" if precision == "f32" else ""))
+    function = getattr(
+        rm, _native.PROTOTYPES[index].split()[0] + ("_f32" if precision == "f32" else "")
+    )
     for key in inspect.signature(function).parameters:
         if key in bound or key in {"out", "work"}:
             continue
@@ -83,7 +89,15 @@ def arguments(row: list[str]) -> tuple:
         else:
             bound[key] = int(scalar()) if key == "steps" else scalar()
     small = max(1, min(d, 16))
-    count = small if index in {21, 34, 35} else small**4 if index == 27 else 3 if index == 39 else small**2
+    count = (
+        small
+        if index in {21, 34, 35}
+        else small**4
+        if index == 27
+        else 3
+        if index == 39
+        else small**2
+    )
     if index == 30:
         count = int(scalar())
     bound.update(out=[0] * count, work=[0] * (4 * small**4 + 2 * small**2))
@@ -114,3 +128,71 @@ def test_rust_bits(row: list[str]) -> None:
     if row[1] == "f32":
         flattened = [struct.unpack("<f", struct.pack("<f", v))[0] for v in flattened]
     assert ";".join(struct.pack("<d", v)[::-1].hex() for v in flattened) == expected
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize(
+    ("name", "invalid"),
+    [
+        ("destroy", {"d": 0}),
+        ("propagator", {"t": -1}),
+        ("qubit_relaxation", {"gamma1": -1}),
+        ("evolve_rk4", {"steps": 0}),
+        ("steady_state", {"out": []}),
+        ("no_jump_evolve", {"t": -1}),
+    ],
+)
+def test_c_error_detail(name: str, invalid: dict, suffix: str) -> None:
+    """Given an invalid call per module, when raised, then every field equals direct C detail."""
+    bound = {
+        "d": 2,
+        "h": [0, 0, 0, 1],
+        "jumps": [0, 1, 0, 0],
+        "rates": [1],
+        "t": 1,
+        "steps": 4,
+        "gamma1": 1,
+        "gamma_phi": 0,
+        "omega": 1,
+        "rho0": [0.5, 0.25j, -0.25j, 0.5],
+        "psi": [0, 1],
+        "out": [7j] * 16,
+        "work": [9j] * 72,
+    }
+    bound.update(invalid)
+    model = rm.Model(*(bound[k] for k in ("d", "h", "jumps", "rates")))
+    function = getattr(rm, name + suffix)
+    kwargs = {
+        k: model if k == "model" else bound[k] for k in inspect.signature(function).parameters
+    }
+    comp, real = (_native.C32, ct.c_float) if suffix else (_native.Complex, ct.c_double)
+    row = next(r for r in _native.PROTOTYPES if r.split()[0] == name)
+    native = []
+    for key, kind in _native.fields(row):
+        if key.endswith("_len"):
+            native.append(len(bound[key[:-4]]))
+        elif kind in {"s", "r"}:
+            native.append(bound[key])
+        else:
+            values = bound[key]
+            element = real if kind == "v" else comp
+            entries = [v if kind == "v" else comp(complex(v).real, complex(v).imag) for v in values]
+            native.append((element * max(1, len(entries)))(*entries))
+    detail = _native.Detail()
+    status = getattr(_native.LIB, "rm_lindblad_" + name + suffix)(*native, ct.byref(detail))
+    assert status != 0
+    before = {k: list(v) for k, v in kwargs.items() if isinstance(v, list)}
+    with pytest.raises(rm.InvalidInputError) as caught:
+        function(**kwargs)
+    error = caught.value
+    assert (error.status, error.name, error.reason, error.position) == (
+        status,
+        detail.field.decode(),
+        detail.reason.decode(),
+        (status >> 8) - 1,
+    )
+    for bit, field in enumerate(["expected", "found", "index", "expected_value", "found_value"]):
+        assert hasattr(error, field) == bool(detail.set & (1 << bit))
+        if detail.set & (1 << bit):
+            assert getattr(error, field) == getattr(detail, field)
+    assert all(kwargs[k] == v for k, v in before.items())
