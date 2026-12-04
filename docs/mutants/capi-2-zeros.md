@@ -37,3 +37,15 @@ with the core error and all output sentinels remain intact.
 The earlier `capi/tests/mutants_1_zeros.rs` already checks every documented
 kind name and unknown kinds with several upper position bits; those tests and
 the existing private zero and text checks remain unchanged.
+
+## Validation
+
+The initial full cargo-mutants 27.1.0 run tested 54 mutants: 35 caught,
+17 unviable, one missed (`zeros`, the equivalent replacement above) and one
+timeout (`text`, the non-advancing cursor above). It exited 3 for those two
+reported outcomes. The run used `CARGO_NET_OFFLINE=true`, package
+`ricemath-lindblad-capi`, file `capi/src/lib.rs`, `--no-shuffle` and output
+`target/mutants-capi-2`, with `-j 2` to obey the repository CPU limit.
+
+Both new tests pass in 0.00 seconds total, and the focused Clippy check passes
+without lint exceptions.
