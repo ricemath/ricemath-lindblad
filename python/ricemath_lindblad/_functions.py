@@ -15,7 +15,7 @@ Model = dataclass(type("Model", (), {"__annotations__": _fields}), frozen=True)
 Model.__doc__ = "Row-major Hamiltonian, consecutive jump matrices and their rates."
 
 
-FUNCTIONS = {row.split()[0]: row for row in PROTOTYPES[:17]}
+FUNCTIONS = {row.split()[0]: row for row in PROTOTYPES}
 
 
 def factory(row: str, suffix: str) -> Callable:
@@ -51,6 +51,9 @@ def invoke(row: str, suffix: str, signature: Signature, *args: object, **kwargs:
                 message = f"{key} must be a nonnegative integer"
                 raise ValueError(message)
             native[key] = value
+        elif kind == "z":
+            value = complex(bound[key])
+            native[key] = comp(value.real, value.imag)
         elif key in bound:
             values = bound[key]
             element = real if kind == "v" else comp

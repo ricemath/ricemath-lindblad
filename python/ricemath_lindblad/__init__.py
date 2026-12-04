@@ -1,5 +1,5 @@
 # Copyright 2026 Kevin J. Rice
-"""Standard-library ctypes bindings for ricemath-lindblad."""
+"""Standard-library ctypes bindings for all 41 ricemath-lindblad functions."""
 
 from . import _errors, _functions, _native
 
