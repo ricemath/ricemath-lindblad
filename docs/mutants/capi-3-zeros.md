@@ -36,3 +36,16 @@ then the return code is 2563, kind is 3, name is `null_pointer`, detail names
 These are C boundary regression checks, not claims to kill the equivalent
 zero-initialization mutant. Existing tests in `capi/tests/mutants_1_zeros.rs`
 cover every documented error kind and kind name.
+
+## Validation
+
+The initial cargo-mutants 27.1.0 sweep tested 54 mutants in six minutes:
+35 caught, 17 unviable, one missed (the equivalent `zeros` replacement) and
+one timeout (the non-advancing `text` cursor). It exited 3 for these expected
+outcomes. The run used offline mode, package `ricemath-lindblad-capi`, file
+`capi/src/lib.rs`, `--no-shuffle`, output `target/mutants-capi-3` and `-j 2`
+to obey the repository CPU limit. The timeout was automatically set to
+20 seconds. Thus every reported missed mutant has an entry above.
+
+Both new tests pass in 0.00 seconds total, and their focused Clippy check
+passes without exceptions.
