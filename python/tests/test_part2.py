@@ -9,10 +9,11 @@ import os
 import struct
 from collections import Counter
 from pathlib import Path
+from typing import cast
 
 import pytest
 import ricemath_lindblad as rm
-from ricemath_lindblad import _native
+from ricemath_lindblad import _functions, _native
 
 MIN_VALID = 2
 NAMES = [row.split()[0] for row in _native.PROTOTYPES[17:]]
@@ -29,7 +30,8 @@ def require(condition: object) -> None:
 def test_exports(name: str, suffix: str) -> None:
     """Given each part 2 name, when imported, then both precisions are public."""
     require(callable(getattr(rm, name + suffix)))
-    require(name + suffix in rm.__all__)
+    require(name + suffix in vars(rm)["__all__"])
+    require(name not in _functions.FUNCTIONS)
 
 
 # Hex bit patterns come from one run of the Rust core through fixture_results.
@@ -167,7 +169,7 @@ def test_c_error_detail(name: str, invalid: dict, suffix: str) -> None:
     kwargs = {
         k: model if k == "model" else bound[k] for k in inspect.signature(function).parameters
     }
-    comp: type[ct.Structure] = _native.C32 if suffix else _native.Complex
+    comp = cast("type[ct.Structure]", _native.C32 if suffix else _native.Complex)
     real = ct.c_float if suffix else ct.c_double
     row = next(r for r in _native.PROTOTYPES if r.split()[0] == name)
     native = []
