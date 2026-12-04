@@ -17,6 +17,7 @@ from ricemath_lindblad import _functions, _native
 ROOT = Path(__file__).resolve().parents[2]
 _COUNTED = "a:0 rho0:4 op:8 rho:14 rho:16"
 COUNTED = _COUNTED.split()
+LIMIT = 1024
 
 
 def require(condition: object) -> None:
@@ -114,8 +115,11 @@ def arguments(row: list[str]) -> tuple:
             if f"{key}:{number}" in COUNTED:
                 n = int(data.pop(0))
             bound[key], data = convert(data[: 2 * n]), data[2 * n :]
-    bound.update(out=[0] * (d**4 + len(bound.get("rates", []))), work=[0] * (12 * d * d))
-    bound.update(values=[0] * d, vectors=[0] * (d * d))
+    # No buffer length comes from an unchecked fixture value: an error row may hold a large n.
+    side = d * d if row_spec.split()[0] == "liouvillian" else d
+    side, small = (side if side <= LIMIT else 1), min(d, LIMIT)
+    bound.update(out=[0] * (side * side + len(bound.get("rates", []))), work=[0] * (12 * small**2))
+    bound.update(values=[0] * small, vectors=[0] * small**2)
     return function, bound
 
 
