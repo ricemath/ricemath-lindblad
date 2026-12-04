@@ -116,7 +116,12 @@ def steady_state_f32(model: Model, out: B, work: B) -> None: ...
 def no_jump_evolve(model: Model, psi: C, t: float, out: B, work: B) -> float: ...
 def no_jump_evolve_f32(model: Model, psi: C, t: float, out: B, work: B) -> float: ...
 def jump_trajectory(
-    model: Model, psi0: C, t: float, uniforms: Sequence[float], out: B, work: B,
+    model: Model,
+    psi0: C,
+    t: float,
+    uniforms: Sequence[float],
+    out: B,
+    work: B,
 ) -> int: ...
 def jump_trajectory_f32(
     model: Model,
