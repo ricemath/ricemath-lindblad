@@ -109,7 +109,7 @@ function pack(names, args) {
 export async function load(source) {
   const instantiated = await WebAssembly.instantiate(source instanceof WebAssembly.Module
     ? source : await WebAssembly.compile(source instanceof ArrayBuffer ? source
-      : new Uint8Array(source.buffer, source.byteOffset, source.byteLength)));
+      : new Uint8Array(/** @type {ArrayBuffer} */ (source.buffer), source.byteOffset, source.byteLength)));
   const exports = instantiated.exports;
   const memory = /** @type {WebAssembly.Memory} */ (exports['memory']);
   /** @param {string} name @param {...number} args @returns {number} */
@@ -151,19 +151,21 @@ export async function load(source) {
       const length = invoke('result_len');
       return new Float64Array(memory.buffer, resultPtr, length).slice();
     };
-    const named = members.map(([member, name, names, shape]) => [member, (...args) => {
-      const out = call(name, pack(names, args));
-      if (shape === 'scalar') return out[0];
-      if (shape === 'complex') return Object.freeze({ re: out[0], im: out[1] });
-      if (shape === 'eigen') {
-        const d = /** @type {number} */ (args[0]);
-        return Object.freeze({ values: out.slice(0, d), vectors: out.slice(d) });
-      }
-      if (['steps', 'norm', 'total', 'survival', 'count'].includes(shape)) {
-        return Object.freeze({ [shape]: out[0], out: out.slice(1) });
-      }
-      return out;
-    }]);
+    const named = members.map(([member, name, names, shape]) => [member,
+      /** @param {...unknown} args */
+      (...args) => {
+        const out = call(name, pack(names, args));
+        if (shape === 'scalar') return out[0];
+        if (shape === 'complex') return Object.freeze({ re: out[0], im: out[1] });
+        if (shape === 'eigen') {
+          const d = /** @type {number} */ (args[0]);
+          return Object.freeze({ values: out.slice(0, d), vectors: out.slice(d) });
+        }
+        if (['steps', 'norm', 'total', 'survival', 'count'].includes(shape)) {
+          return Object.freeze({ [shape]: out[0], out: out.slice(1) });
+        }
+        return out;
+      }]);
     return /** @type {Functions} */ (Object.freeze(Object.fromEntries([['call', call], ...named])));
   };
   return Object.freeze({ version, exports, functionNames, f64: precision(false), f32: precision(true) });
