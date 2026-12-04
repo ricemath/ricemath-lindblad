@@ -38,24 +38,9 @@ macro_rules! eigenvalue_staging {
                         )
                     };
                     assert_eq!(code, 0);
-                    assert_eq!(capi::rm_lindblad_error_kind(code), 0);
-                    // SAFETY: the kind helper returns a static nul-terminated string.
-                    assert_eq!(
-                        unsafe { CStr::from_ptr(capi::rm_lindblad_error_kind_name(code)) },
-                        c"ok"
-                    );
+                    assert_kind(code, 0, c"ok");
                     // SAFETY: the completed call initializes every field of detail.
-                    let detail = unsafe { detail.assume_init() };
-                    assert_eq!((detail.code, detail.set), (0, 0));
-                    assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
-                    assert_eq!(
-                        (
-                            detail.expected_value.to_bits(),
-                            detail.found_value.to_bits()
-                        ),
-                        (0, 0)
-                    );
-                    assert_eq!((detail.field, detail.reason), ([0; 32], [0; 128]));
+                    check_detail(&unsafe { detail.assume_init() }, code, "", "");
                     for (actual, expected) in output.into_iter().zip(expected) {
                         assert_eq!(actual.to_bits(), expected.to_bits());
                     }
@@ -83,31 +68,9 @@ macro_rules! eigenvalue_staging {
                     )
                 };
                 assert_eq!(code, 1025);
-                assert_eq!(capi::rm_lindblad_error_kind(code), 1);
-                // SAFETY: the kind helper returns a static nul-terminated string.
-                assert_eq!(
-                    unsafe { CStr::from_ptr(capi::rm_lindblad_error_kind_name(code)) },
-                    c"invalid_input"
-                );
+                assert_kind(code, 1, c"invalid_input");
                 // SAFETY: the completed call initializes every field of detail.
-                let detail = unsafe { detail.assume_init() };
-                assert_eq!((detail.code, detail.set), (code, 0));
-                assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
-                assert_eq!(
-                    (
-                        detail.expected_value.to_bits(),
-                        detail.found_value.to_bits()
-                    ),
-                    (0, 0)
-                );
-                assert_eq!(
-                    detail.field.map(|c| c.to_ne_bytes()[0]).as_slice(),
-                    padded::<32>(name)
-                );
-                assert_eq!(
-                    detail.reason.map(|c| c.to_ne_bytes()[0]).as_slice(),
-                    padded::<128>(reason)
-                );
+                check_detail(&unsafe { detail.assume_init() }, code, name, reason);
                 assert!(
                     output
                         .into_iter()
@@ -116,6 +79,30 @@ macro_rules! eigenvalue_staging {
             }
         }
     };
+}
+
+fn assert_kind(code: i32, kind: i32, name: &CStr) {
+    assert_eq!(capi::rm_lindblad_error_kind(code), kind);
+    // SAFETY: the kind helper returns a static nul-terminated string.
+    let actual = unsafe { CStr::from_ptr(capi::rm_lindblad_error_kind_name(code)) };
+    assert_eq!(actual, name);
+}
+
+fn check_detail(detail: &capi::RmLindbladErrorDetail, code: i32, name: &str, reason: &str) {
+    assert_eq!((detail.code, detail.set), (code, 0));
+    assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
+    assert_eq!(
+        (
+            detail.expected_value.to_bits(),
+            detail.found_value.to_bits()
+        ),
+        (0, 0)
+    );
+    assert_eq!(detail.field.map(|c| c.to_ne_bytes()[0]), padded::<32>(name));
+    assert_eq!(
+        detail.reason.map(|c| c.to_ne_bytes()[0]),
+        padded::<128>(reason)
+    );
 }
 
 fn padded<const N: usize>(text: &str) -> [u8; N] {
