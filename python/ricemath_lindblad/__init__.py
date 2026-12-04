@@ -9,7 +9,7 @@ _types = (
 )
 globals().update((name, getattr(_errors, name)) for name in _types.split())
 Model, LibraryNotFoundError = _functions.Model, _native.LibraryNotFoundError
-for _row in _functions.FUNCTIONS.values():
+for _row in _native.PROTOTYPES:
     for _suffix in ("", "_f32"):
         _function = _functions.factory(_row, _suffix)
         globals()[_function.__name__] = _function

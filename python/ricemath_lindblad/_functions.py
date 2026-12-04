@@ -15,7 +15,7 @@ Model = dataclass(type("Model", (), {"__annotations__": _fields}), frozen=True)
 Model.__doc__ = "Row-major Hamiltonian, consecutive jump matrices and their rates."
 
 
-FUNCTIONS = {row.split()[0]: row for row in PROTOTYPES}
+FUNCTIONS = {row.split()[0]: row for row in PROTOTYPES[:17]}
 
 
 def factory(row: str, suffix: str) -> Callable:
