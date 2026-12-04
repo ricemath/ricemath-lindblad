@@ -48,7 +48,13 @@ macro_rules! check_real_staging {
                 let mut detail = core::mem::MaybeUninit::<capi::RmLindbladErrorDetail>::uninit();
                 // SAFETY: input, output and detail are disjoint live buffers with the stated capacities.
                 let code = unsafe {
-                    capi::$call(input.as_ptr(), 4, output.as_mut_ptr(), len, detail.as_mut_ptr())
+                    capi::$call(
+                        input.as_ptr(),
+                        4,
+                        output.as_mut_ptr(),
+                        len,
+                        detail.as_mut_ptr(),
+                    )
                 };
                 assert_eq!(code, 0);
                 // SAFETY: a completed call writes the entire non-null detail.
@@ -70,14 +76,23 @@ macro_rules! check_real_staging {
             assert!(ricemath_lindblad::qubit::bloch_vector(&rho, &mut [0.0 as $t; 2]).is_err());
             // SAFETY: every pointer is live and disjoint; the declared output length is within its capacity.
             let code = unsafe {
-                capi::$call(input.as_ptr(), 4, output.as_mut_ptr(), 2, detail.as_mut_ptr())
+                capi::$call(
+                    input.as_ptr(),
+                    4,
+                    output.as_mut_ptr(),
+                    2,
+                    detail.as_mut_ptr(),
+                )
             };
             assert_eq!(code, 769);
             assert_eq!(capi::rm_lindblad_error_kind(code), 1);
             // SAFETY: a completed call writes the entire non-null detail.
             let detail = unsafe { detail.assume_init() };
             assert_eq!((detail.code, detail.set), (769, 0));
-            assert_eq!(detail.field.map(|c| c.to_ne_bytes()[0]).get(..4), Some(b"out\0".as_slice()));
+            assert_eq!(
+                detail.field.map(|c| c.to_ne_bytes()[0]).get(..4),
+                Some(b"out\0".as_slice())
+            );
             for value in output {
                 assert_eq!(value.to_bits(), (7.0 as $t).to_bits());
             }
@@ -86,4 +101,8 @@ macro_rules! check_real_staging {
 }
 
 check_real_staging!(real_staging_matches_core_f64, f64, rm_lindblad_bloch_vector);
-check_real_staging!(real_staging_matches_core_f32, f32, rm_lindblad_bloch_vector_f32);
+check_real_staging!(
+    real_staging_matches_core_f32,
+    f32,
+    rm_lindblad_bloch_vector_f32
+);
