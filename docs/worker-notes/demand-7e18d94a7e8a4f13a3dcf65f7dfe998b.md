@@ -4,3 +4,4 @@ Clear two tsc findings in `wasm/js/lindblad.js` (TS2345, TS7019) with behaviour 
 Plan: read the JS wrapper and `tools/lint/tsconfig.lint.json`, run tsc, add JSDoc types only where the checker complains, then re-run tsc and the gate.
 No arithmetic reorder, no public signature change, no fixture edit.
 - 2026-12-04T17:50:02Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-7e18d94a7e8a4f13a3dcf65f7dfe998b.md.
+- 2026-12-04T17:51:03Z launcher: no commit for 61 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-7e18d94a7e8a4f13a3dcf65f7dfe998b.md.
