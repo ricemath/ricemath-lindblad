@@ -22,3 +22,13 @@ unchanged. The private unit test
 `tests::text_truncates_at_utf8_boundaries_and_keeps_the_final_nul` covers zero
 and one-byte capacities, exact ASCII and UTF-8 fits, and truncation inside two-,
 three- and four-byte characters, including the terminating nul and zero tail.
+
+## C caller regression checks
+
+`capi/tests/mutants_1_zeros.rs` compares the three real Bloch outputs with
+`qubit::bloch_vector` by bits for both precisions, at exact and extended output
+lengths, and checks untouched tails and fully cleared success details. A short
+output checks the packed return code, kind, detail field and preserved output.
+The exported kind helpers are checked for every documented kind and an unknown
+kind, with and without upper position bits. These checks do not distinguish
+the equivalent `zeros` replacement.
