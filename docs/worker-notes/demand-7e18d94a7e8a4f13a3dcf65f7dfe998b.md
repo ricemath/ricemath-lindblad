@@ -3,6 +3,8 @@
 Clear two tsc findings in `wasm/js/lindblad.js` (TS2345, TS7019) with behaviour unchanged.
 Plan: read the JS wrapper and `tools/lint/tsconfig.lint.json`, run tsc, add JSDoc types only where the checker complains, then re-run tsc and the gate.
 No arithmetic reorder, no public signature change, no fixture edit.
+Checked lindblad.js alone (the sibling .d.ts hides it from `tsc -p`). TS2345 is Uint8Array<ArrayBufferLike> passed to compile; TS7019 is the untyped rest on the member wrapper.
+Next: JSDoc cast of the view buffer to ArrayBuffer, and `@param {...unknown}` on that rest, then recheck.
 - 2026-12-04T17:50:02Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-7e18d94a7e8a4f13a3dcf65f7dfe998b.md.
 - 2026-12-04T17:51:03Z launcher: no commit for 61 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-7e18d94a7e8a4f13a3dcf65f7dfe998b.md.
 - 2026-12-04T17:52:04Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-7e18d94a7e8a4f13a3dcf65f7dfe998b.md.

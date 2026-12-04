@@ -109,7 +109,7 @@ function pack(names, args) {
 export async function load(source) {
   const instantiated = await WebAssembly.instantiate(source instanceof WebAssembly.Module
     ? source : await WebAssembly.compile(source instanceof ArrayBuffer ? source
-      : new Uint8Array(source.buffer, source.byteOffset, source.byteLength)));
+      : new Uint8Array(/** @type {ArrayBuffer} */ (source.buffer), source.byteOffset, source.byteLength)));
   const exports = instantiated.exports;
   const memory = /** @type {WebAssembly.Memory} */ (exports['memory']);
   /** @param {string} name @param {...number} args @returns {number} */
@@ -151,7 +151,9 @@ export async function load(source) {
       const length = invoke('result_len');
       return new Float64Array(memory.buffer, resultPtr, length).slice();
     };
-    const named = members.map(([member, name, names, shape]) => [member, (...args) => {
+    const named = members.map(([member, name, names, shape]) => [member,
+      /** @param {...unknown} args */
+      (...args) => {
       const out = call(name, pack(names, args));
       if (shape === 'scalar') return out[0];
       if (shape === 'complex') return Object.freeze({ re: out[0], im: out[1] });
