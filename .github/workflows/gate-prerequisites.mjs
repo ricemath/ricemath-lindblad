@@ -175,7 +175,7 @@ test('a folder with no workflow passes the pin step', () => {
   });
 });
 
-test('this repository has no workflow file to pin', () => {
+test('this repository workflow passes the pin step', () => {
   const result = runPin(repo);
   assert.ifError(result.error);
   const output = `${result.stdout}${result.stderr}`;
@@ -235,4 +235,79 @@ test('an unpinned yaml file is outside the yml pin check', () => {
     const output = `${result.stdout}${result.stderr}`;
     assert.equal(result.status, 0, output);
   });
+});
+
+function releaseProgram() {
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+  assert.ok(start >= 0);
+  const end = source.indexOf('\nstep "', start + 1);
+  assert.ok(end > start);
+  return [
+    'step() { printf "\\n== %s\\n" "$*"; }',
+    source.slice(start, end),
+  ].join('\n');
+}
+
+function runRelease(edit) {
+  const root = mkdtempSync(join(tmpdir(), 'lindblad-release-'));
+  try {
+    for (const name of ['CITATION.cff', '.zenodo.json']) {
+      writeFileSync(join(root, name), edit(name, readFileSync(join(repo, name), 'utf8')));
+    }
+    return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', releaseProgram()], {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 10000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test('the real release files pass the release step', () => {
+  const result = runRelease((name, text) => text);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+});
+
+test('a filled doi in .zenodo.json fails the release step', () => {
+  const result = runRelease((name, text) =>
+    name === '.zenodo.json' ? text.replace('"doi": ""', '"doi": "10.1/x"') : text);
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+});
+
+test('a filled doi in CITATION.cff fails the release step', () => {
+  const result = runRelease((name, text) =>
+    name === 'CITATION.cff' ? `${text}doi: "10.1/x"\n` : text);
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+});
+
+// Given the release workflow, when inspected, then it provisions and runs the complete gate.
+test('release workflow installs pinned tools and runs the prerequisite tests and gate', () => {
+  const workflow = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
+  for (const line of [
+    'name: gate',
+    'on: [push, pull_request]',
+    'permissions:',
+    '  contents: read',
+    '  gate:',
+    '    runs-on: ubuntu-24.04',
+    '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2',
+    '          rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
+    '          rustup default 1.100.1',
+    '      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0',
+    '          node-version: 22',
+    '      - uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2',
+    "          go-version: '1.26.11'",
+    '          cache: false',
+    '      - run: bash .github/workflows/gate-setup.sh',
+    '      - run: node --test .github/workflows/gate-prerequisites.mjs',
+    '      - run: nice -n 10 tools/gate.sh',
+  ]) {
+    assert.ok(workflow.split('\n').includes(line), line);
+  }
+  assert.equal(workflow.includes('dtolnay/rust-toolchain'), false);
 });
