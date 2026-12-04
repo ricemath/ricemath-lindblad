@@ -49,3 +49,8 @@ reported outcomes. The run used `CARGO_NET_OFFLINE=true`, package
 
 Both new tests pass in 0.00 seconds total, and the focused Clippy check passes
 without lint exceptions.
+
+The final full mutation run against the new tests reproduced the same counts
+and exited 3: 35 caught, 17 unviable, the equivalent `zeros` survivor and the
+`text` timeout. The timeout was capped at the automatically selected 20-second
+test limit. Thus every reported missed mutant is listed above.
