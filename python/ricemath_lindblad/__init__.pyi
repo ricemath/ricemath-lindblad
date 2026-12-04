@@ -81,15 +81,35 @@ def two_time_correlation(model: Model, a: C, b: C, rho: C, tau: float, work: B) 
 def two_time_correlation_f32(model: Model, a: C, b: C, rho: C, tau: float, work: B) -> complex: ...
 def correlation_series(model: Model, a: C, b: C, rho: C, dtau: float, out: B, work: B) -> None: ...
 def correlation_series_f32(
-    model: Model, a: C, b: C, rho: C, dtau: float, out: B, work: B
+    model: Model,
+    a: C,
+    b: C,
+    rho: C,
+    dtau: float,
+    out: B,
+    work: B,
 ) -> None: ...
 def evolve_rk4(model: Model, rho0: C, t: float, steps: int, out: B, work: B) -> None: ...
 def evolve_rk4_f32(model: Model, rho0: C, t: float, steps: int, out: B, work: B) -> None: ...
 def evolve_rk4_driven(
-    model: Model, h1: C, omega: float, rho0: C, t: float, steps: int, out: B, work: B
+    model: Model,
+    h1: C,
+    omega: float,
+    rho0: C,
+    t: float,
+    steps: int,
+    out: B,
+    work: B,
 ) -> None: ...
 def evolve_rk4_driven_f32(
-    model: Model, h1: C, omega: float, rho0: C, t: float, steps: int, out: B, work: B
+    model: Model,
+    h1: C,
+    omega: float,
+    rho0: C,
+    t: float,
+    steps: int,
+    out: B,
+    work: B,
 ) -> None: ...
 def steady_state(model: Model, out: B, work: B) -> None: ...
 def steady_state_f32(model: Model, out: B, work: B) -> None: ...
@@ -98,22 +118,52 @@ def no_jump_evolve_f32(model: Model, psi: C, t: float, out: B, work: B) -> float
 def jump_trajectory(model: Model, psi0: C, t: float, uniforms: R, out: B, work: B) -> int: ...
 def jump_trajectory_f32(model: Model, psi0: C, t: float, uniforms: R, out: B, work: B) -> int: ...
 def qubit_relaxation(
-    gamma1: float, gamma_phi: float, omega: float, rho0: C, t: float, out: B
+    gamma1: float,
+    gamma_phi: float,
+    omega: float,
+    rho0: C,
+    t: float,
+    out: B,
 ) -> None: ...
 def qubit_relaxation_f32(
-    gamma1: float, gamma_phi: float, omega: float, rho0: C, t: float, out: B
+    gamma1: float,
+    gamma_phi: float,
+    omega: float,
+    rho0: C,
+    t: float,
+    out: B,
 ) -> None: ...
 def driven_qubit_steady_state(
-    omega_rabi: float, detuning: float, gamma1: float, gamma_phi: float, out: B
+    omega_rabi: float,
+    detuning: float,
+    gamma1: float,
+    gamma_phi: float,
+    out: B,
 ) -> None: ...
 def driven_qubit_steady_state_f32(
-    omega_rabi: float, detuning: float, gamma1: float, gamma_phi: float, out: B
+    omega_rabi: float,
+    detuning: float,
+    gamma1: float,
+    gamma_phi: float,
+    out: B,
 ) -> None: ...
 def qubit_thermal_relaxation(
-    gamma1: float, nbar: float, gamma_phi: float, omega: float, rho0: C, t: float, out: B
+    gamma1: float,
+    nbar: float,
+    gamma_phi: float,
+    omega: float,
+    rho0: C,
+    t: float,
+    out: B,
 ) -> None: ...
 def qubit_thermal_relaxation_f32(
-    gamma1: float, nbar: float, gamma_phi: float, omega: float, rho0: C, t: float, out: B
+    gamma1: float,
+    nbar: float,
+    gamma_phi: float,
+    omega: float,
+    rho0: C,
+    t: float,
+    out: B,
 ) -> None: ...
 def bloch_vector(rho: C, out: R) -> None: ...
 def bloch_vector_f32(rho: C, out: R) -> None: ...

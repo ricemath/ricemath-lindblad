@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Given part 2 calls, verify public exports, Rust bits and per-call C errors."""
 
@@ -13,27 +14,34 @@ import pytest
 import ricemath_lindblad as rm
 from ricemath_lindblad import _native
 
+MIN_VALID = 2
 NAMES = [row.split()[0] for row in _native.PROTOTYPES[17:]]
+
+
+def require(condition: object) -> None:
+    """Fail when a binding contract is not met, even under optimized Python."""
+    if not condition:
+        pytest.fail("binding contract mismatch")
 
 
 @pytest.mark.parametrize("name", NAMES)
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_exports(name: str, suffix: str) -> None:
     """Given each part 2 name, when imported, then both precisions are public."""
-    assert callable(getattr(rm, name + suffix))
-    assert name + suffix in rm.__all__
+    require(callable(getattr(rm, name + suffix)))
+    require(name + suffix in rm.__all__)
 
 
 # Hex bit patterns come from one run of the Rust core through fixture_results.
 # The gate generates this transport; no oracle values are copied or typed here.
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = Path(
-    os.environ.get("RICEMATH_LINDBLAD_RESULTS", ROOT / "target/python/fixture_results.tsv")
+    os.environ.get("RICEMATH_LINDBLAD_RESULTS", ROOT / "target/python/fixture_results.tsv"),
 )
 ROWS = [
     line.split("\t")
     for line in RESULTS.read_text().splitlines()
-    if line.startswith("R\t") and int(line.split("\t")[2]) >= 17
+    if line.startswith("R\t") and int(line.split("\t")[2]) in range(17, 41)
 ]
 
 
@@ -46,9 +54,12 @@ def test_coverage_and_stubs() -> None:
     }
     for name in NAMES:
         for precision, suffix in [("f64", ""), ("f32", "_f32")]:
-            assert coverage[precision, name] >= 2
-            assert stubs[name + suffix] == list(
-                inspect.signature(getattr(rm, name + suffix)).parameters
+            require(coverage[precision, name] >= MIN_VALID)
+            require(
+                stubs[name + suffix]
+                == list(
+                    inspect.signature(getattr(rm, name + suffix)).parameters,
+                )
             )
 
 
@@ -66,16 +77,17 @@ def arguments(row: list[str]) -> tuple:
         return [complex(r, i) for r, i in zip(values[::2], values[1::2], strict=True)]
 
     bound = {}
-    d = int(scalar()) if index < 36 else 2
-    if index < 27:
+    d = int(scalar()) if index in range(36) else 2
+    if index in range(27):
         bound["d"] = d
-    if 27 <= index <= 35:
+    if index in range(27, 36):
         h, jumps = vector(int(scalar())), vector(int(scalar()))
         count = int(scalar())
         rates, data[:] = data[:count], data[count:]
         bound["model"] = rm.Model(d, h, jumps, rates)
     function = getattr(
-        rm, _native.PROTOTYPES[index].split()[0] + ("_f32" if precision == "f32" else "")
+        rm,
+        _native.PROTOTYPES[index].split()[0] + ("_f32" if precision == "f32" else ""),
     )
     for key in inspect.signature(function).parameters:
         if key in bound or key in {"out", "work"}:
@@ -83,25 +95,17 @@ def arguments(row: list[str]) -> tuple:
         if key == "alpha":
             bound[key] = complex(scalar(), scalar())
         elif key in {"rho0", "psi", "psi0", "h1", "a", "b", "rho"}:
-            bound[key] = vector(len(data) // 2 if index == 39 else int(scalar()))
+            bound[key] = vector(len(data) // 2 if number == "39" else int(scalar()))
         elif key == "uniforms":
             bound[key], data[:] = data[:], []
         else:
             bound[key] = int(scalar()) if key == "steps" else scalar()
     small = max(1, min(d, 16))
-    count = (
-        small
-        if index in {21, 34, 35}
-        else small**4
-        if index == 27
-        else 3
-        if index == 39
-        else small**2
-    )
-    if index == 30:
+    count = {21: small, 34: small, 35: small, 27: small**4, 39: 3}.get(index, small**2)
+    if number == "30":
         count = int(scalar())
     bound.update(out=[0] * count, work=[0] * (4 * small**4 + 2 * small**2))
-    assert not data
+    require(not data)
     return function, bound, expected
 
 
@@ -114,10 +118,10 @@ def test_rust_bits(row: list[str]) -> None:
         with pytest.raises(rm.LindbladError) as caught:
             function(**kwargs)
         error = caught.value
-        assert (error.status, error.name or "-") == (int(row[6]), row[7])
-        assert isinstance(error, rm.InvalidInputError if error.kind == 1 else rm.NoValueError)
-        assert error.position == ((error.status >> 8) - 1 if error.status >> 8 else None)
-        assert error.reason
+        require((error.status, error.name or "-") == (int(row[6]), row[7]))
+        require(isinstance(error, rm.InvalidInputError if error.kind == 1 else rm.NoValueError))
+        require(error.position == ((error.status >> 8) - 1 if error.status >> 8 else None))
+        require(error.reason)
         return
     result = function(**kwargs)
     output = ([result] if result is not None else []) + (bound["out"] if "out" in kwargs else [])
@@ -127,7 +131,7 @@ def test_rust_bits(row: list[str]) -> None:
     # f32 values round trip with struct.pack("<f", v) before the f64 hex transport comparison.
     if row[1] == "f32":
         flattened = [struct.unpack("<f", struct.pack("<f", v))[0] for v in flattened]
-    assert ";".join(struct.pack("<d", v)[::-1].hex() for v in flattened) == expected
+    require(";".join(struct.pack("<d", v)[::-1].hex() for v in flattened) == expected)
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -180,19 +184,22 @@ def test_c_error_detail(name: str, invalid: dict, suffix: str) -> None:
             native.append((element * max(1, len(entries)))(*entries))
     detail = _native.Detail()
     status = getattr(_native.LIB, "rm_lindblad_" + name + suffix)(*native, ct.byref(detail))
-    assert status != 0
+    require(status != 0)
     before = {k: list(v) for k, v in kwargs.items() if isinstance(v, list)}
     with pytest.raises(rm.InvalidInputError) as caught:
         function(**kwargs)
     error = caught.value
-    assert (error.status, error.name, error.reason, error.position) == (
-        status,
-        detail.field.decode(),
-        detail.reason.decode(),
-        (status >> 8) - 1,
+    require(
+        (error.status, error.name, error.reason, error.position)
+        == (
+            status,
+            detail.field.decode(),
+            detail.reason.decode(),
+            (status >> 8) - 1,
+        )
     )
     for bit, field in enumerate(["expected", "found", "index", "expected_value", "found_value"]):
-        assert hasattr(error, field) == bool(detail.set & (1 << bit))
+        require(hasattr(error, field) == bool(detail.set & (1 << bit)))
         if detail.set & (1 << bit):
-            assert getattr(error, field) == getattr(detail, field)
-    assert all(kwargs[k] == v for k, v in before.items())
+            require(getattr(error, field) == getattr(detail, field))
+    require(all(kwargs[k] == v for k, v in before.items()))
