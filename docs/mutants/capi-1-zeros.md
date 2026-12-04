@@ -44,3 +44,10 @@ The initial full run with cargo-mutants 27.1.0 tested 54 mutants: 35 caught,
 analyzed above). The run used `CARGO_NET_OFFLINE=true`, package
 `ricemath-lindblad-capi`, file `capi/src/lib.rs`, `--no-shuffle`, and output
 `target/mutants-capi-1`; `-j 2` obeys the repository CPU limit.
+
+Revalidation with cargo-mutants 27.1.0 reproduces the same 54-mutant result:
+35 caught, 17 unviable, the equivalent `zeros` replacement missed, and the
+non-advancing `text` cursor timed out at the automatically selected 20-second
+test limit. Cargo-mutants exits 3 for this result. The three C caller tests
+pass in 0.05 seconds total; the expanded zero and UTF-8 truncation unit tests
+each pass in 0.00 seconds.
