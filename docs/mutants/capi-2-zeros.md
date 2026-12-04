@@ -54,3 +54,8 @@ The final full mutation run against the new tests reproduced the same counts
 and exited 3: 35 caught, 17 unviable, the equivalent `zeros` survivor and the
 `text` timeout. The timeout was capped at the automatically selected 20-second
 test limit. Thus every reported missed mutant is listed above.
+
+`tools/gate.sh` exited 0 with final line `GATE GREEN`, including workspace and
+no_std tests, lint checks, cross builds, C smoke checks and WebAssembly replay.
+The invocation used writable `XDG_CACHE_HOME`, `GOCACHE` and
+`GOLANGCI_LINT_CACHE` directories under `target/check-cache`.
