@@ -108,7 +108,10 @@ def arguments(row: list[str]) -> tuple:
 def test_rust_bits(row: list[str]) -> None:
     """Given native replay inputs, when called, then result bits and error fields match Rust."""
     function, bound, expected = arguments(row)
-    kwargs = {k: bound[k] for k in inspect.signature(function).parameters}
+    kwargs = {
+        k: tuple(bound[k]) if isinstance(bound[k], list) and k not in {"out", "work"} else bound[k]
+        for k in inspect.signature(function).parameters
+    }
     if row[6] != "0":
         with pytest.raises(rm.LindbladError) as caught:
             function(**kwargs)
@@ -172,6 +175,8 @@ def test_c_error_detail(name: str, invalid: dict, suffix: str) -> None:
             native.append(len(bound[key[:-4]]))
         elif kind in {"s", "r"}:
             native.append(bound[key])
+        elif key not in bound:
+            native.append(real())
         else:
             values = bound[key]
             element = real if kind == "v" else comp
