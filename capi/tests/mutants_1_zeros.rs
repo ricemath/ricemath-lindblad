@@ -1,8 +1,4 @@
 //! C caller checks for real staging buffers initialized by the private zeros helper.
-#[cfg(test)]
-#[path = "../../tests/common/mod.rs"]
-mod common;
-
 use core::ffi::CStr;
 use ricemath_lindblad::Complex;
 use ricemath_lindblad_capi as capi;
@@ -34,17 +30,18 @@ macro_rules! check_real_staging {
         #[test]
         fn $test() {
             // Given a valid state, when an exact or longer output is supplied, then C preserves core bits and tails.
-            let rho = [
-                Complex::real(0.5 as $t),
-                Complex::new(0.25 as $t, -0.125 as $t),
-                Complex::new(0.25 as $t, 0.125 as $t),
-                Complex::real(0.5 as $t),
+            let rho: [Complex<$t>; 4] = [
+                Complex::real(0.5),
+                Complex::new(0.25, -0.125),
+                Complex::new(0.25, 0.125),
+                Complex::real(0.5),
             ];
             let input = rho.map(|z| capi::RmLindbladComplex { re: z.re, im: z.im });
-            let mut expected = [7.0 as $t; 3];
+            let sentinel: $t = 7.0;
+            let mut expected = [sentinel; 3];
             ricemath_lindblad::qubit::bloch_vector(&rho, &mut expected).unwrap();
             for len in [3, 4] {
-                let mut output = [7.0 as $t; 4];
+                let mut output = [sentinel; 4];
                 let mut detail = core::mem::MaybeUninit::<capi::RmLindbladErrorDetail>::uninit();
                 // SAFETY: input, output and detail are disjoint live buffers with the stated capacities.
                 let code = unsafe {
@@ -68,12 +65,12 @@ macro_rules! check_real_staging {
                 for (actual, expected) in output.iter().zip(expected) {
                     assert_eq!(actual.to_bits(), expected.to_bits());
                 }
-                assert_eq!(output.last().unwrap().to_bits(), (7.0 as $t).to_bits());
+                assert_eq!(output.last().unwrap().to_bits(), sentinel.to_bits());
             }
             // Given a short output, when validation fails, then the C code identifies out and preserves all output bits.
-            let mut output = [7.0 as $t; 3];
+            let mut output = [sentinel; 3];
             let mut detail = core::mem::MaybeUninit::<capi::RmLindbladErrorDetail>::uninit();
-            assert!(ricemath_lindblad::qubit::bloch_vector(&rho, &mut [0.0 as $t; 2]).is_err());
+            assert!(ricemath_lindblad::qubit::bloch_vector(&rho, &mut [0.0; 2]).is_err());
             // SAFETY: every pointer is live and disjoint; the declared output length is within its capacity.
             let code = unsafe {
                 capi::$call(
@@ -90,11 +87,14 @@ macro_rules! check_real_staging {
             let detail = unsafe { detail.assume_init() };
             assert_eq!((detail.code, detail.set), (769, 0));
             assert_eq!(
-                detail.field.map(|c| c.to_ne_bytes()[0]).get(..4),
+                detail
+                    .field
+                    .map(|c| u8::from_ne_bytes(c.to_ne_bytes()))
+                    .get(..4),
                 Some(b"out\0".as_slice())
             );
             for value in output {
-                assert_eq!(value.to_bits(), (7.0 as $t).to_bits());
+                assert_eq!(value.to_bits(), sentinel.to_bits());
             }
         }
     };
