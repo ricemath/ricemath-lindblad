@@ -3,12 +3,56 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+# Every tool folder the gate adds, once, before any build.
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+require_target() {
+  local installed line found
+  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
+  found=0
+  while IFS= read -r line; do
+    if [ "$line" = "$1" ]; then
+      found=1
+      break
+    fi
+  done <<< "$installed"
+  [ "$found" -eq 1 ] || fail "required Rust target $1 is not installed (rustup target add $1)"
+}
+
+# A missing tool or Rust target fails here, before any build.
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node ruff rustup staticcheck tsc; do
+  require_tool "$tool"
+done
+for target in thumbv7em-none-eabihf wasm32-unknown-unknown; do
+  require_target "$target"
+done
+cargo fmt --version >/dev/null || fail "required Rust component rustfmt is not installed"
+cargo clippy --version >/dev/null || fail "required Rust component clippy is not installed"
+
+step "gate prerequisite regression tests"
+node --test .github/workflows/gate-prerequisites.mjs
+
+step "workflow actions are pinned by full commit hash"
+pin_re='^(-[[:space:]]+)?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*@[0-9a-fA-F]{40}[[:space:]]+#[[:space:]]*[^[:space:]]+[[:space:]]*$'
+shopt -s nullglob
+for workflow in .github/workflows/*.yml; do
+  while IFS= read -r line || [ -n "$line" ]; do
+    trimmed=${line#"${line%%[![:space:]]*}"}
+    case "$trimmed" in
+      ''|\#*) continue ;;
+    esac
+    if [[ "$trimmed" =~ ^(-[[:space:]]+)?uses: ]]; then
+      [[ "$trimmed" =~ $pin_re ]] || fail "workflow action is not pinned by full commit hash: $line"
+    fi
+  done < "$workflow"
+done
+shopt -u nullglob
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -25,31 +69,30 @@ cargo fmt --all --check
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
-have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
-elif have gcc; then
+else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
   for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES; fi
+  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
+  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
-elif have node; then
+else
   for f in $JS_FILES; do node --check "$f"; done
 fi
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
+if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
-if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
+ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
@@ -66,53 +109,28 @@ step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
-if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
-  cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
-else
-  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
-fi
+cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
-export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
-have_go() {
-  command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installed; $1"; return 1; }
-}
 step "Go: build, vet, standard library only (go/)"
-if have_go "build, vet, standard library only (go/)"; then
-  test ! -e go/go.sum
-  ! grep -q '^require' go/go.mod || exit 1
-  (cd go && go build ./... && go vet ./...)
-fi
+test ! -e go/go.sum
+! grep -q '^require' go/go.mod || exit 1
+(cd go && go build ./... && go vet ./...)
 step "Go: gofumpt -l and goimports -l print nothing"
-if have_go "gofumpt -l and goimports -l print nothing"; then
-  for tool in gofumpt goimports; do
-    if have "$tool"; then
-      out=$("$tool" -l go)
-      if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-    fi
-  done
-fi
+for tool in gofumpt goimports; do
+  out=$("$tool" -l go)
+  if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
+done
 step "Go: staticcheck and golangci-lint"
-if have_go "staticcheck and golangci-lint"; then
-  if have staticcheck; then (cd go && staticcheck ./...); fi
-  if have golangci-lint; then (cd go && golangci-lint run ./...); fi
-fi
+(cd go && staticcheck ./...)
+(cd go && golangci-lint run ./...)
 step "Go: tests with the race detector, benchmarks once"
-if have_go "tests with the race detector, benchmarks once"; then
-  if command -v cc >/dev/null 2>&1; then
-    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
-  else
-    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
-  fi
-fi
+(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
-if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"; then
-  for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
-    (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
-  done
-  (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
-fi
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+  (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
+done
+(cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -120,70 +138,48 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-lindblad-capi
 mkdir -p target/capi
 step "C library: header names equal the exported symbols"
-if have nm; then
-  nm -D --defined-only target/release/libricemath_lindblad_capi.so | awk '$3 ~ /^rm_lindblad_/ { print $3 }' | sort > target/capi/exported.txt
-  sed -n 's/.* \(rm_lindblad_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_lindblad.h | sort > target/capi/declared.txt
-  diff -u target/capi/declared.txt target/capi/exported.txt
-fi
+nm -D --defined-only target/release/libricemath_lindblad_capi.so | awk '$3 ~ /^rm_lindblad_/ { print $3 }' | sort > target/capi/exported.txt
+sed -n 's/.* \(rm_lindblad_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_lindblad.h | sort > target/capi/declared.txt
+diff -u target/capi/declared.txt target/capi/exported.txt
 step "C library: header is valid C99 and C++11"
-if have cc; then
-  printf '#include "ricemath_lindblad.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -x c -fsyntax-only -
-fi
-if have c++; then
-  printf '#include "ricemath_lindblad.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -fsyntax-only -
-fi
+printf '#include "ricemath_lindblad.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -x c -fsyntax-only -
+printf '#include "ricemath_lindblad.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -fsyntax-only -
 
 step "C library: C99 smoke test"
-if have cc; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_lindblad_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_lindblad_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
-if have cc; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_lindblad_capi.a -ldl -lpthread -lm -o target/capi/example-static
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_lindblad_capi -Wl,-rpath,'$ORIGIN/../release' -o target/capi/example-shared
-  awk '
-    $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
-    marker && $0 == "```text" { block = 1; next }
-    block && $0 == "```" { exit }
-    block { print }
-  ' docs/c-api.md > target/capi/example-expected.txt
-  test -s target/capi/example-expected.txt
-  target/capi/example-static > target/capi/example-static.txt
-  target/capi/example-shared > target/capi/example-shared.txt
-  diff -u target/capi/example-expected.txt target/capi/example-static.txt
-  diff -u target/capi/example-expected.txt target/capi/example-shared.txt
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_lindblad_capi.a -ldl -lpthread -lm -o target/capi/example-static
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_lindblad_capi -Wl,-rpath,'$ORIGIN/../release' -o target/capi/example-shared
+awk '
+  $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/c-api.md > target/capi/example-expected.txt
+test -s target/capi/example-expected.txt
+target/capi/example-static > target/capi/example-static.txt
+target/capi/example-shared > target/capi/example-shared.txt
+diff -u target/capi/example-expected.txt target/capi/example-static.txt
+diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-if have node; then
-  if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-    cargo build --offline --locked $J --release -p ricemath-lindblad-wasm --target wasm32-unknown-unknown
-    mkdir -p target/wasm
-    cp target/wasm32-unknown-unknown/release/ricemath_lindblad_wasm.wasm target/wasm/
-    node wasm/tests/check-types.mjs
-    cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/wasm/fixture_results.tsv
-    node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
-  else
-    echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
-  fi
-fi
+cargo build --offline --locked $J --release -p ricemath-lindblad-wasm --target wasm32-unknown-unknown
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_lindblad_wasm.wasm target/wasm/
+node wasm/tests/check-types.mjs
+cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
-if have node; then
-  if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-    node wasm/js/example.mjs target/wasm/ricemath_lindblad_wasm.wasm > target/wasm/example.txt
-    awk '
-      $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
-      marker && $0 == "```text" { block = 1; next }
-      block && $0 == "```" { exit }
-      block { print }
-    ' docs/wasm.md > target/wasm/example-expected.txt
-    test -s target/wasm/example-expected.txt
-    diff -u target/wasm/example-expected.txt target/wasm/example.txt
-  else
-    echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
-  fi
-fi
+node wasm/js/example.mjs target/wasm/ricemath_lindblad_wasm.wasm > target/wasm/example.txt
+awk '
+  $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/wasm.md > target/wasm/example-expected.txt
+test -s target/wasm/example-expected.txt
+diff -u target/wasm/example-expected.txt target/wasm/example.txt
 
 printf '\nGATE GREEN\n'
