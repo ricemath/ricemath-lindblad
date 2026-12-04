@@ -7,7 +7,9 @@ func NoJumpEvolve[T Float](model *Model[T], psi []Complex[T], t T, out, work []C
 	if err := firstError(checkValues("psi", psi, d), checkNonneg("t", t), checkRoom("out", len(out), d), checkRoom("work", len(work), 4*d*d)); err != nil {
 		return 0, err
 	}
-	trajGenerator(model, work)
+	if err := trajGenerator(model, work); err != nil {
+		return 0, err
+	}
 	return trajEvolve(d, psi, t, out, work)
 }
 
@@ -19,7 +21,9 @@ func JumpTrajectory[T Float](model *Model[T], psi0 []Complex[T], t T, uniforms [
 		return 0, err
 	}
 	core, phi := work[:4*d*d], work[4*d*d:]
-	trajGenerator(model, core)
+	if err := trajGenerator(model, core); err != nil {
+		return 0, err
+	}
 	if err := trajNormalize(d, psi0, out); err != nil {
 		return 0, err
 	}
@@ -41,8 +45,8 @@ func JumpTrajectory[T Float](model *Model[T], psi0 []Complex[T], t T, uniforms [
 		if err != nil {
 			return 0, err
 		}
-		if err := trajNormalize(d, phi, out); err != nil {
-			return 0, err
+		if normErr := trajNormalize(d, phi, out); normErr != nil {
+			return 0, normErr
 		}
 		tau += hi
 		if uniforms, err = applyChosenJump(model, out, rest); err != nil {
@@ -96,19 +100,22 @@ func checkUniforms[T Float](uniforms []T) error {
 	return nil
 }
 
-func nextUniform[T Float](uniforms []T) (T, []T, error) {
+func nextUniform[T Float](uniforms []T) (sample T, rest []T, err error) {
 	if len(uniforms) == 0 {
 		return 0, nil, &NoValueError{Reason: "uniforms exhausted"}
 	}
 	return uniforms[0], uniforms[1:], nil
 }
 
-func trajGenerator[T Float](model *Model[T], work []Complex[T]) {
+func trajGenerator[T Float](model *Model[T], work []Complex[T]) error {
 	g := work[:model.d*model.d]
-	_ = EffectiveHamiltonian(model, g)
+	if err := EffectiveHamiltonian(model, g); err != nil {
+		return err
+	}
 	for i, z := range g {
 		g[i] = z.MulNegI()
 	}
+	return nil
 }
 
 func trajEvolve[T Float](d int, x []Complex[T], t T, phi, work []Complex[T]) (T, error) {
