@@ -3,3 +3,4 @@ Read project rules and inspect the current package and C exports before editing.
 Add table-driven bit checks for both precisions and C-detail error coverage.
 Run focused Python checks and the declared project gate; leave git writes to the launcher.
 The index has no Python/Rust entries; read package and C exports directly. Initial test cannot collect until the C library is built; building it before proving missing exports.
+All 48 exports failed before implementation. Added exports, stubs and complex scalar marshalling; 654 focused checks passed in 8.16 seconds against Rust hex replay. Adding exact C error-detail comparisons before lint and gate.
