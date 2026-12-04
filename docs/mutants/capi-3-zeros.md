@@ -49,3 +49,13 @@ to obey the repository CPU limit. The timeout was automatically set to
 
 Both new tests pass in 0.00 seconds total, and their focused Clippy check
 passes without exceptions.
+
+The final sweep against the new tests reproduced those counts in seven
+minutes and exited 3: the only missed mutant is the equivalent replacement
+listed above, and the only timeout is the documented text mutation.
+
+The first `tools/gate.sh` run exited 0 with final line `GATE GREEN`, including
+workspace and no_std tests, lint checks, cross builds, C smoke checks and
+WebAssembly replay of 1109 fixture rows with equal bits. Gate caches use
+writable `XDG_CACHE_HOME`, `GOCACHE` and `GOLANGCI_LINT_CACHE` paths under
+`target/check-cache`.
