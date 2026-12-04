@@ -55,12 +55,8 @@ def test_coverage_and_stubs() -> None:
     for name in NAMES:
         for precision, suffix in [("f64", ""), ("f32", "_f32")]:
             require(coverage[precision, name] >= MIN_VALID)
-            require(
-                stubs[name + suffix]
-                == list(
-                    inspect.signature(getattr(rm, name + suffix)).parameters,
-                )
-            )
+            actual = list(inspect.signature(getattr(rm, name + suffix)).parameters)
+            require(stubs[name + suffix] == actual)
 
 
 def arguments(row: list[str]) -> tuple:
@@ -78,8 +74,7 @@ def arguments(row: list[str]) -> tuple:
 
     bound = {}
     d = int(scalar()) if index in range(36) else 2
-    if index in range(27):
-        bound["d"] = d
+    bound["d"] = d
     if index in range(27, 36):
         h, jumps = vector(int(scalar())), vector(int(scalar()))
         count = int(scalar())
@@ -139,7 +134,7 @@ def test_rust_bits(row: list[str]) -> None:
     ("name", "invalid"),
     [
         ("destroy", {"d": 0}),
-        ("propagator", {"t": -1}),
+        ("propagator", {"t": float("nan")}),
         ("qubit_relaxation", {"gamma1": -1}),
         ("evolve_rk4", {"steps": 0}),
         ("steady_state", {"out": []}),
@@ -189,15 +184,9 @@ def test_c_error_detail(name: str, invalid: dict, suffix: str) -> None:
     with pytest.raises(rm.InvalidInputError) as caught:
         function(**kwargs)
     error = caught.value
-    require(
-        (error.status, error.name, error.reason, error.position)
-        == (
-            status,
-            detail.field.decode(),
-            detail.reason.decode(),
-            (status >> 8) - 1,
-        )
-    )
+    actual = (error.status, error.name, error.reason, error.position)
+    expected = (status, detail.field.decode(), detail.reason.decode(), (status >> 8) - 1)
+    require(actual == expected)
     for bit, field in enumerate(["expected", "found", "index", "expected_value", "found_value"]):
         require(hasattr(error, field) == bool(detail.set & (1 << bit)))
         if detail.set & (1 << bit):
