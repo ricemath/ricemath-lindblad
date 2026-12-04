@@ -584,17 +584,27 @@ mod tests {
 
     #[test]
     fn zeros_match_default_by_bits_for_every_float_type() {
-        // Given either sealed Float implementation, initialization preserves positive zero bits.
-        for value in zeros::<f32, 3>() {
-            assert_eq!(value.to_bits(), <f32 as Float>::ZERO.to_bits());
-            assert_eq!(value.to_bits(), f32::default().to_bits());
+        // Given either sealed Float type, when staging arrays are made, then every entry is positive zero.
+        fn check<const N: usize>() {
+            let single = zeros::<f32, N>();
+            let double = zeros::<f64, N>();
+            assert_eq!((single.len(), double.len()), (N, N));
+            for value in single {
+                assert_eq!(value.to_bits(), 0.0_f32.to_bits());
+                assert_eq!(value.to_bits(), <f32 as Float>::ZERO.to_bits());
+                assert_eq!(value.to_bits(), f32::default().to_bits());
+            }
+            for value in double {
+                assert_eq!(value.to_bits(), 0.0_f64.to_bits());
+                assert_eq!(value.to_bits(), <f64 as Float>::ZERO.to_bits());
+                assert_eq!(value.to_bits(), f64::default().to_bits());
+            }
         }
-        for value in zeros::<f64, 3>() {
-            assert_eq!(value.to_bits(), <f64 as Float>::ZERO.to_bits());
-            assert_eq!(value.to_bits(), f64::default().to_bits());
-        }
-        assert_eq!(zeros::<f32, 0>().len(), 0);
-        assert_eq!(zeros::<f64, 0>().len(), 0);
+        check::<0>();
+        check::<1>();
+        check::<3>();
+        check::<16>();
+        check::<4096>();
     }
 
     #[test]
