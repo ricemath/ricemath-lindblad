@@ -32,3 +32,11 @@ output checks the packed return code, kind, detail field and preserved output.
 The exported kind helpers are checked for every documented kind and an unknown
 kind, with and without upper position bits. These checks do not distinguish
 the equivalent `zeros` replacement.
+
+## Mutation validation
+
+The initial full run with cargo-mutants 27.1.0 tested 54 mutants: 35 caught,
+17 unviable, one missed (`zeros`, listed above), and one timeout (`text`,
+analyzed above). The run used `CARGO_NET_OFFLINE=true`, package
+`ricemath-lindblad-capi`, file `capi/src/lib.rs`, `--no-shuffle`, and output
+`target/mutants-capi-1`; `-j 2` obeys the repository CPU limit.
