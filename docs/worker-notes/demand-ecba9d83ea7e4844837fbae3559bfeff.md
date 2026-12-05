@@ -2,3 +2,7 @@ Review the reported Python marshalling complexity and preserve the existing bind
 Refactor only the authorized Python files, with existing tests as regression coverage.
 Run focused Python lint and tests, then the declared project gate; record any tooling limits.
 - 2026-12-05T00:02:03Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ecba9d83ea7e4844837fbae3559bfeff.md, python/ricemath_lindblad/__init__.py, python/ricemath_lindblad/__init__.pyi, python/ricemath_lindblad/_functions.py, python/tests/test_part2.py.
+Baseline refurb runs successfully in text mode; its four findings are outside the authorized files.
+Split native argument conversion from copy-back selection to reduce marshal complexity without changing declared ABI behavior.
+Baseline Python suite passed: 1171 tests in 16.31 seconds. Refactored Python Ruff checks and scoped refurb checks pass.
+The post-change Python suite and the full declared gate are running; no gate or lint configuration changed.
