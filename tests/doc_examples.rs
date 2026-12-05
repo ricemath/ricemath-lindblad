@@ -92,6 +92,7 @@ fn readme_sections_and_metadata_obey_package_limits() {
             "## Assess accuracy and validation",
             "## C library",
             "## JavaScript and WebAssembly",
+            "## Python",
             "## Check citations and licence",
         ]
     );
