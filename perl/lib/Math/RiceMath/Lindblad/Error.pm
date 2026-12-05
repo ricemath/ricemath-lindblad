@@ -8,13 +8,13 @@ my @kinds = qw(Ok InvalidInput NoValue NullPointer Panic UnknownError);
 my @names = qw(ok invalid_input no_value null_pointer panic unknown_error);
 
 for my $kind ( @kinds, 'LibraryNotFound' ) {
-    no strict 'refs';    ## no critic (ProhibitNoStrict) -- Install the closed set of exception subclasses.
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the closed set of exception subclasses.
     @{ __PACKAGE__ . "::${kind}::ISA" } = (__PACKAGE__);
 }
 for my $field (
     qw(status kind kind_name field reason position expected found index expected_value found_value))
 {
-    no strict 'refs';    ## no critic (ProhibitNoStrict) -- Generate read-only accessors for C detail fields.
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Generate read-only accessors for C detail fields.
     *{$field} = sub { return $_[0]->{$field} };
 }
 
