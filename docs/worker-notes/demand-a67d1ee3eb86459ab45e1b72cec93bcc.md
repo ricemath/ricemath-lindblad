@@ -3,3 +3,4 @@ The review reports a gate failure from Go temporary build disk quota, so I will 
 I will preserve the task plan and restrict implementation changes to the named Perl files if a defect is found.
 The retained implementation contains both replay files and MANIFEST entries; the gate is running, with ample filesystem and temporary space available. I am checking the focused replay alongside the full gate without changing source.
 The first focused invocation correctly failed because this fresh checkout had no generated results file. I generated it with the existing offline Rust fixture example and restarted replay; the full gate has reached cargo test.
+The explicit unset-variable invocation exits 255 and names RICEMATH_LINDBLAD_RESULTS as required. The full gate passed the standard Rust tests and is checking no_std; the focused replay is still running.
