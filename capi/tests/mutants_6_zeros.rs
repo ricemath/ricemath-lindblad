@@ -16,6 +16,7 @@ macro_rules! empty_jump_rates {
             let expected_total = jump_probabilities(&model, &psi, &mut []).unwrap();
             let input = h.map(|z| capi::RmLindbladComplex { re: z.re, im: z.im });
             let ket = psi.map(|z| capi::RmLindbladComplex { re: z.re, im: z.im });
+            let jumps = input;
             let rates = [sentinel];
             for len in [0, 1] {
                 jump_probabilities(&model, &psi, &mut expected[..len]).unwrap();
@@ -34,7 +35,7 @@ macro_rules! empty_jump_rates {
                             1,
                             input.as_ptr(),
                             input.len(),
-                            input.as_ptr(),
+                            jumps.as_ptr(),
                             0,
                             rates.as_ptr(),
                             0,
@@ -54,12 +55,15 @@ macro_rules! empty_jump_rates {
                     assert_eq!(code, wanted_code);
                     assert_eq!(capi::rm_lindblad_error_kind(code), kind);
                     // SAFETY: the exported name is a static nul-terminated string.
-                    let actual_name = unsafe {
-                        CStr::from_ptr(capi::rm_lindblad_error_kind_name(code))
-                    };
+                    let actual_name =
+                        unsafe { CStr::from_ptr(capi::rm_lindblad_error_kind_name(code)) };
                     assert_eq!(actual_name, name);
                     assert_eq!(output.map(<$t>::to_bits), expected.map(<$t>::to_bits));
-                    let wanted_total = if null_output { sentinel } else { expected_total };
+                    let wanted_total = if null_output {
+                        sentinel
+                    } else {
+                        expected_total
+                    };
                     assert_eq!(total.to_bits(), wanted_total.to_bits());
                     // SAFETY: every completed call initializes all fields of the non-null detail.
                     let detail = unsafe { detail.assume_init() };
@@ -82,4 +86,8 @@ macro_rules! empty_jump_rates {
 }
 
 empty_jump_rates!(empty_jump_staging_f64, f64, rm_lindblad_jump_probabilities);
-empty_jump_rates!(empty_jump_staging_f32, f32, rm_lindblad_jump_probabilities_f32);
+empty_jump_rates!(
+    empty_jump_staging_f32,
+    f32,
+    rm_lindblad_jump_probabilities_f32
+);
