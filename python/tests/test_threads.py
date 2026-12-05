@@ -16,7 +16,7 @@ def snapshot(row: Row) -> tuple:
     """Call with fresh buffers and retain result bits or the precise failure identity."""
     function, args, kwargs = arguments(row)
     if "work" in kwargs:
-        d = args[0].d if isinstance(args[0], rm.Model) else args[0]
+        d = vars(args[0])["d"] if isinstance(args[0], rm.Model) else args[0]
         n = d * d
         # Marshal only the documented scratch prefix, not the replay helper's
         # general workspace: converting unused entries dominates thread timing.
