@@ -89,8 +89,12 @@ sub read_rows {
     close $handle;
     chomp @lines;
     my $end = pop @lines;
-    croak 'missing END count' if !defined $end || $end !~ /\AEND ([0-9]+)\z/xms;
-    my $count = 0 + $1;
+    my $count;
+
+    if ( defined $end && $end =~ /\AEND[ ]([0-9]+)\z/xms ) {
+        $count = 0 + $1;
+    }
+    else { croak 'missing END count'; }
     my @rows;
 
     for my $line (@lines) {
@@ -151,7 +155,9 @@ sub arguments {
     my $d    = $layout =~ /\A[mi]/xms ? $data->[0] : 2;
     my @args = map { value( $data, $_ ) } split //xms, $layout;
     croak "unused arguments: $row->{case}" if @{$data};
-    my $count = pop @args                  if $row->{name} eq 'correlation_series';
+    my $count;
+    $count = pop @args if $row->{name} eq 'correlation_series';
+
     for my $position ( split /,/xms, $integers ) {
         next if $position eq '-';
         $args[$position] = int $args[$position];
@@ -162,9 +168,9 @@ sub arguments {
     my $size  = $n;
     $size = $n * $n if $row->{name} =~ /\A(?:liouvillian|propagator)\z/xms;
     $size = 3       if $row->{name} eq 'bloch_vector';
-    $size = $ket
-        if $row->{name}
-        =~ /\A(?:normalize_ket|apply_jump|coherent_ket|no_jump_evolve|jump_trajectory|hermitian_eigenvalues)\z/xms;
+    my %ket_output = map { $_ => 1 }
+        qw(normalize_ket apply_jump coherent_ket no_jump_evolve jump_trajectory hermitian_eigenvalues);
+    $size = $ket                 if $ket_output{ $row->{name} };
     $size = @{ $args[0]{rates} } if $row->{name} eq 'jump_probabilities';
     my %buffers = (
         out     => [ (0) x ( $count // $size ) ],
@@ -195,7 +201,7 @@ sub compare_call {
     }
     else {
         my $error = $@;
-        die $error if !blessed($error) || !$error->isa('Math::RiceMath::Lindblad::Error');
+        croak $error if !blessed($error) || !$error->isa('Math::RiceMath::Lindblad::Error');
         $status = $error->status;
         $field  = $error->field || '-';
     }
