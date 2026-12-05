@@ -5,3 +5,4 @@ The launcher owns commits; I will leave reviewable changes on disk.
 The first focused run reproduced the stale 34-export assertion (actual 82); native build artifacts were absent. Updated only that authorized assertion and will build the reference inputs before replay.
 Built the native C library and generated Rust reference results; all 445 Perl assertions pass, including part 3 bit replay, errors, POD coverage and output preservation. Starting the complete declared gate.
 The full gate has passed fixture/spec checks, formatting, Rust clippy, lint baselines and language lint steps so far; Rust tests are compiling. No further source change is indicated by focused replay.
+Gate Rust test suites have passed so far in default and no_std modes; the gate is continuing through platform and binding checks. The only functional edit remains the authorized distribution export-count assertion.
