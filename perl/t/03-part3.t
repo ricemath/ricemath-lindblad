@@ -68,8 +68,10 @@ sub arguments {
 # The gate runs Rust directly; no reference value is entered by hand. f32 uses pack 'f'.
 sub replay {
     open my $rows, '<', $ENV{RICEMATH_LINDBLAD_RESULTS} // 'target/perl/fixture_results.tsv';
+    my @lines = <$rows>;
+    close $rows;
     my %coverage;
-    while ( my $line = <$rows> ) {
+    for my $line (@lines) {
         chomp $line;
         my ( $tag, $precision, $id, $case, $input, $expected, $status ) = split /\t/xms, $line;
         next if $tag ne 'R' || $id < 17;
@@ -88,7 +90,6 @@ sub replay {
         is( $bits, $expected, "$case $precision Rust bits" );
         $coverage{$key}++;
     }
-    close $rows;
     my @coverage = map { ( $coverage{"f64:$_"} // 0, $coverage{"f32:$_"} // 0 ) } 17 .. 40;
     is( \@coverage, [ (2) x 48 ], 'each function and precision has two valid inputs' );
     return;
