@@ -36,3 +36,25 @@ exported function, then code 257, kind 1 and name `invalid_input` identify
 the rho argument, the output stays untouched, the field and reason match
 the core error with full nul padding, and absent numeric fields and presence
 bits are zero. These checks do not claim to kill the equivalent mutation.
+
+## Validation
+
+The focused tests passed: two tests, 0.00 seconds total. All workspace tests
+passed with `cargo test --offline --locked --workspace -j 2`.
+
+Both offline cargo-mutants 27.1.0 sweeps tested 54 mutants: 35 caught,
+17 unviable, one missed (the equivalent `zeros` replacement above), and one
+timeout (the non-advancing `text` cursor above). The sweeps exited 3 and took
+six and five minutes, respectively, using the automatic 20-second test timeout.
+Both used package `ricemath-lindblad-capi`, file `capi/src/lib.rs`,
+`--no-shuffle`, `-j 4`, and output `target/mutants-capi-9`, with
+`CARGO_BUILD_JOBS=2` and nice level 10.
+
+The declared `tools/gate.sh` exited 0 with its last line `GATE GREEN`,
+including workspace Clippy, no_std tests, cross builds, 855 C smoke checks,
+1109 WebAssembly fixture rows, 1180 Python tests and 445 Perl checks.
+Tool caches were directed to `target/check-cache` for the gate.
+
+Only this report, the new C API test file and the required worker notes were
+added. No production source, existing test, fixture or dependency was changed.
+No fault in the original implementation was found.
