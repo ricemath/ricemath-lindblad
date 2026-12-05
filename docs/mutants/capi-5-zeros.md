@@ -27,3 +27,21 @@ is unchanged; the unbounded mutant is reported rather than repaired.
 `capi/tests/mutants_5_zeros.rs` checks the real staging buffer used by the
 exported Bloch-vector functions in both precisions. These regression checks
 do not claim to kill the equivalent initialization mutant.
+
+Given states constructed by core `bloch_state` at z = -1, 0 and 1, when
+`bloch_zero_staging_f32` or `bloch_zero_staging_f64` calls the corresponding
+C function with three or four output entries, then every output bit matches
+core `bloch_vector`, the unused tail retains its sentinel and all detail
+fields are zero. Given lengths zero through two, when the call fails, then
+code 769, kind 1 and name `invalid_input` agree, detail field and reason match
+the core error, absent numeric fields are zero and outputs remain untouched.
+
+Given every documented kind and an unknown kind, when
+`every_kind_preserves_its_exact_name_with_position_bits` calls both exported
+helpers with different upper bits, then each exact low byte and nul-terminated
+name agrees with the C contract.
+
+## Validation
+
+The three new tests pass in 0.00 seconds total. Their focused Clippy check
+passes with warnings denied and no lint exceptions.
