@@ -84,10 +84,7 @@ class Row:
     status: int
     field: str
 
-    @property
-    def name(self) -> str:
-        """Return the function name embedded in the case identifier."""
-        return self.case.split(":")[2]
+    name: str
 
 
 def decode_bits(encoded: str) -> list[float]:
@@ -107,7 +104,9 @@ def decode_line(line: str) -> Row:
     require(len(case.split(":")) == CASE_PARTS, case)
     decode_bits(arguments)
     decode_bits(expected)
-    return Row(precision, int(number), case, arguments, expected, int(status), field)
+    return Row(
+        precision, int(number), case, arguments, expected, int(status), field, case.split(":")[2]
+    )
 
 
 def read_rows() -> tuple[list[Row], int]:
