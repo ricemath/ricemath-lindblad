@@ -1,5 +1,4 @@
 package Math::RiceMath::Lindblad::FFI;
-
 use 5.020;
 use strict;
 use warnings;
@@ -9,7 +8,6 @@ use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use File::Basename        qw(dirname);
 use File::Spec;
 use Math::RiceMath::Lindblad::Error;
-
 {
 
     package Math::RiceMath::Lindblad::FFI::Complex;    ## no critic (Modules::ProhibitMultiplePackages) -- Distinct C record layout.
@@ -27,15 +25,8 @@ use Math::RiceMath::Lindblad::Error;
     package Math::RiceMath::Lindblad::FFI::Detail;       ## no critic (Modules::ProhibitMultiplePackages) -- Distinct C record layout.
     use FFI::Platypus::Record;
     record_layout_1(
-        sint32        => 'code',
-        uint32        => 'set',
-        uint64        => 'expected',
-        uint64        => 'found',
-        uint64        => 'index',
-        double        => 'expected_value',
-        double        => 'found_value',
-        'string(32)'  => 'field',
-        'string(128)' => 'reason'
+        qw{sint32 code uint32 set uint64 expected uint64 found uint64 index
+            double expected_value double found_value string(32) field string(128) reason}
     );
 }
 
