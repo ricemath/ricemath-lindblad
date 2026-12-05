@@ -11,3 +11,5 @@ The gate stopped at Go staticcheck because its default cache is read-only. I wil
 The rerun reached Go lint again after passing Rust tests, documentation and the microcontroller build. Writable cache redirection is in effect; awaiting the remaining binding checks.
 Go lint and race tests passed; cross-platform Go builds are running. The unchanged gate continues successfully with temporary caches.
 Still awaiting the cross-platform Go build stage; no failure or additional source change has appeared.
+C smoke passed 855 checks and WebAssembly replay matched native bits for 1109 rows. Python test progress reached its final rows; awaiting the final gate stages. Diff checks show only the authorized Perl assertion and this mandatory work record changed since the launcher merge.
+COMPLETE: the unchanged full gate exited 0 with final line GATE GREEN using writable temporary caches. Perl syntax, POD, perlcritic, perltidy and all 445 assertions passed; the stale export-count assertion now expects all 82 exports. No further work remains.
