@@ -239,4 +239,64 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_LINDBLAD_LIB="$PWD/target/release/libricemath_lindblad_capi.so" RICEMATH_LINDBLAD_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+step "Perl: perl -c and podchecker (perl/)"
+mapfile -d '' perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
+for f in "${perl_files[@]}"; do
+  perl -Iperl/lib -c "$f"
+  if [[ "$f" = *.pm ]]; then
+    if ! pod_output=$(podchecker -warnings -warnings "$f" 2>&1); then
+      printf '%s\n' "$pod_output"
+      fail "podchecker failed for $f"
+    fi
+    if grep -Eq '^\*\*\* (ERROR|WARNING)' <<< "$pod_output"; then
+      printf '%s\n' "$pod_output"
+      fail "podchecker reported a diagnostic for $f"
+    fi
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Check exception reasons even when perlcritic is unavailable.
+perl -e '
+  my $bad = 0;
+  while (<>) {
+    if (/##\s*no\s+critic\b/ &&
+        !/## no critic \([A-Za-z][A-Za-z0-9_]*(?:::[A-Za-z][A-Za-z0-9_]*)+\) -- \S[^\r\n]*$/) {
+      print STDERR "$ARGV:$.: lint exception needs a named policy and a reason\n";
+      $bad = 1;
+    }
+    close ARGV if eof;
+  }
+  exit $bad;
+' "${perl_files[@]}"
+if command -v perlcritic >/dev/null 2>&1; then
+  perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
+else
+  echo "SKIPPED: Perl: perlcritic is not installed"
+fi
+
+step "Perl: perltidy -st shows no change"
+if command -v perltidy >/dev/null 2>&1; then
+  for f in "${perl_files[@]}"; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+else
+  echo "SKIPPED: Perl: perltidy is not installed"
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: Perl: FFI::Platypus 2.00 is not installed"
+elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: Perl: Test2::V0 is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-lindblad-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_LINDBLAD_LIB="$PWD/target/release/libricemath_lindblad_capi.so" RICEMATH_LINDBLAD_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'

@@ -126,6 +126,10 @@ test('named steps do not skip a missing tool or Rust target', () => {
   assert.deepEqual(skipped, [
     'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
     'if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"',
+    '  echo "SKIPPED: Perl: perlcritic is not installed"',
+    '  echo "SKIPPED: Perl: perltidy is not installed"',
+    '  echo "SKIPPED: Perl: FFI::Platypus 2.00 is not installed"',
+    '  echo "SKIPPED: Perl: Test2::V0 is not installed"',
   ]);
   for (const title of guardedSteps) {
     const body = stepBody(source, title);
