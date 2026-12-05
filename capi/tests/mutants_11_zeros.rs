@@ -1,6 +1,7 @@
 //! C caller checks for zero-initialized eigenvalue staging at output boundaries.
 use core::ffi::CStr;
-use ricemath_lindblad::{Complex, Error, hermitian_eigenvalues};
+use ricemath_lindblad::observe::hermitian_eigenvalues;
+use ricemath_lindblad::{Complex, Error};
 use ricemath_lindblad_capi as capi;
 
 macro_rules! eigenvalue_staging {
