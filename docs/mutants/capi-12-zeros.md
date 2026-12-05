@@ -35,3 +35,16 @@ Given every defined kind and an unknown kind with upper position bits,
 when `positioned_codes_keep_exact_kind_names` calls the exported helpers,
 then exact kinds and nul-terminated names match the C API contract.
 These checks do not claim to kill the equivalent mutation.
+
+## Validation
+
+The three new tests passed in 0.00 seconds total. The offline locked workspace
+test run passed. Both cargo-mutants 27.1.0 sweeps tested 54 mutants and
+reported 35 caught, 17 unviable, one missed (the equivalent `zeros`
+replacement above) and one timeout (the non-advancing `text` cursor above).
+Both sweeps exited 3, as expected for these reported cases; the first took
+six minutes and the repeat took five minutes. Both used package
+`ricemath-lindblad-capi`, file `capi/src/lib.rs`, `--no-shuffle`, output
+`target/mutants-capi-12`, offline mode and nice level 10. Worker count was
+reduced to `-j 2` with `CARGO_BUILD_JOBS=2` to respect the repository CPU limit.
+No production source, existing test, fixture or dependency was changed.
