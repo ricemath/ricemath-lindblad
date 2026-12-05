@@ -28,3 +28,7 @@ repository CPU limit. The initial sweep tested 54 mutants: 35 caught,
 17 unviable, the one equivalent `zeros` survivor and the one `text` timeout.
 The final sweep against the new tests returned the same counts and locations:
 54 tested, 35 caught, 17 unviable, one equivalent survivor and one timeout.
+The two new tests passed in 0.00 seconds total; workspace and no_std tests
+passed in the project gate. The final `tools/gate.sh` run exited zero with
+`GATE GREEN`, using writable `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE`
+directories under `target/`.
