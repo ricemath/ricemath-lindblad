@@ -38,4 +38,22 @@ checks do not claim to kill the equivalent initializer replacement.
 
 ## Validation
 
-Validation results will be recorded after the required checks finish.
+Both new tests passed in 0.00 seconds total. Workspace tests and workspace
+Clippy with warnings denied passed without new lint exceptions.
+
+Both offline cargo-mutants 27.1.0 sweeps tested all 54 mutants: 35 caught,
+17 unviable, one missed (the equivalent `zeros` replacement above) and one
+timeout (the non-advancing `text` cursor above). Each exited 3 and took three
+minutes; the automatic test timeout was 20 seconds. Both used package
+`ricemath-lindblad-capi`, file `capi/src/lib.rs`, `--no-shuffle`, `-j 4` and
+output `target/mutants-capi-7`; the repeat also set `CARGO_BUILD_JOBS=2`.
+
+The declared `tools/gate.sh` passed with exit 0 and last line `GATE GREEN`,
+including no_std tests, lint checks, cross builds, 855 C smoke checks,
+1109 WebAssembly fixture rows, 1180 Python tests and 445 Perl checks.
+Commands ran at nice level 10; writable tool caches were kept under
+`target/check-cache` using `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE`.
+
+Only this report, the new C API test and the required worker notes were
+written. Production source, existing tests, dependencies and fixtures were
+not changed.
