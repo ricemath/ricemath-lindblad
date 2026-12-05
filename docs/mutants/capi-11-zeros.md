@@ -36,3 +36,15 @@ or `null_pointer`) identify the output argument; output stays untouched,
 field and reason have full nul padding, and absent numeric fields and
 presence bits are zero. The short-output field and reason come from the
 core error. These tests do not claim to kill the equivalent mutation.
+
+## Validation
+
+The two new tests passed in 0.00 seconds total. All workspace tests passed
+with `cargo test --offline --locked --workspace -j 2`.
+
+Both offline cargo-mutants 27.1.0 sweeps tested 54 mutants: 35 caught,
+17 unviable, one missed (the equivalent `zeros` replacement above), and one
+timeout (the non-advancing `text` cursor above). Both exited 3 and took four
+minutes, using the automatic 20-second test timeout. Both used package
+`ricemath-lindblad-capi`, file `capi/src/lib.rs`, `--no-shuffle`, `-j 4`,
+output `target/mutants-capi-11`, `CARGO_BUILD_JOBS=2` and nice level 10.
