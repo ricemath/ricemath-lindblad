@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Concurrent native calls preserve serial result bits and error identities."""
 
@@ -7,6 +8,9 @@ from time import monotonic
 
 import ricemath_lindblad as rm
 from test_replay import FUNCTIONS, Row, arguments, read_rows, require
+
+
+TIME_LIMIT = 20
 
 
 def snapshot(row: Row) -> tuple:
@@ -42,4 +46,4 @@ def test_threads_equal_serial_bits() -> None:
     with ThreadPoolExecutor(max_workers=8) as pool:
         concurrent = list(pool.map(snapshot, rows * 4))
     require(concurrent == serial * 4, "concurrent results differ from serial bits or errors")
-    require(monotonic() - start < 20, "thread replay exceeds 20 seconds")
+    require(monotonic() - start < TIME_LIMIT, "thread replay exceeds 20 seconds")

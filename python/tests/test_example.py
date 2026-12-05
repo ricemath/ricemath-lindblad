@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """The runnable Python example and its documented public API stay current."""
 
@@ -29,13 +30,11 @@ def test_example_matches_python_and_c_documents() -> None:
     expected = expected_output(page, "python/examples/example.py")
     c_page = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
     require(expected == expected_output(c_page, "capi/examples/example.c"), "C example differs")
-    completed = subprocess.run(  # The repository example is the fixed executable input.
+    options = {"cwd": ROOT, "capture_output": True, "text": True, "timeout": 10}
+    completed = subprocess.run(
         [sys.executable, str(ROOT / "python/examples/example.py")],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
         check=True,
-        timeout=10,
+        **options,
     )
     require(completed.stdout == expected, completed.stdout)
     require(not completed.stderr, completed.stderr)
