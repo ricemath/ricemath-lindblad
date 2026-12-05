@@ -58,3 +58,9 @@ The final sweep, including the new tests, tested all 54 mutants in four
 minutes and reproduced the same counts, exiting 3. Its only `MISSED` line
 is the equivalent `zeros` replacement listed above; its only `TIMEOUT`
 line is the documented `text` mutation.
+
+The first full `tools/gate.sh` run exited 0 with final line `GATE GREEN`.
+It included workspace and no_std tests, lint checks, cross builds, 855 C
+smoke checks, WebAssembly replay of 1109 fixture rows with equal bits,
+1177 Python tests and 11 Perl checks. Gate caches use writable paths under
+`target/check-cache`.
