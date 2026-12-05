@@ -41,26 +41,7 @@ def invoke(row: str, suffix: str, signature: Signature, *args: object, **kwargs:
     if "model" in bound:
         model = bound.pop("model")
         bound.update((key, getattr(model, key)) for key in ("d", "h", "jumps", "rates"))
-    native, copies = {}, []
-    for key, kind in declaration:
-        if key.endswith("_len"):
-            native[key] = len(bound[key[:-4]])
-        elif kind in "s r":
-            value = bound[key]
-            if kind == "s" and (not isinstance(value, int) or value < 0):
-                message = f"{key} must be a nonnegative integer"
-                raise ValueError(message)
-            native[key] = value
-        elif key in bound:
-            values = bound[key]
-            element = real if kind == "v" else comp
-            entries = [v if kind == "v" else comp(complex(v).real, complex(v).imag) for v in values]
-            buffer = (element * max(1, len(entries)))(*entries)
-            native[key] = buffer
-            if kind != "i" and key not in {"h", "jumps", "rates"}:
-                copies.append((values, buffer, kind))
-        else:
-            native[key] = (ct.c_size_t if kind == "u" else real if kind == "v" else comp)()
+    native, copies = marshal(declaration, bound, comp, real)
     detail = Detail()
     code = getattr(LIB, "rm_lindblad_" + name + suffix)(
         *(native[key] for key, _ in declaration),
@@ -74,3 +55,44 @@ def invoke(row: str, suffix: str, signature: Signature, *args: object, **kwargs:
     ]
     value = next(iter(results), None)
     return complex(value.re, value.im) if isinstance(value, comp) else getattr(value, "value", None)
+
+
+def marshal(
+    declaration: list[tuple[str, str]],
+    bound: dict,
+    comp: type[ct.Structure],
+    real: type[ct.c_float] | type[ct.c_double],
+) -> tuple:
+    """Build native arguments and record caller buffers to copy after success."""
+    native, copies = {}, []
+    for key, kind in declaration:
+        native[key] = marshal_argument(key, kind, bound, comp, real)
+        if key in bound and kind in {"o", "v"} and key not in {"h", "jumps", "rates", "uniforms"}:
+            copies.append((bound[key], native[key], kind))
+    return native, copies
+
+
+def marshal_argument(
+    key: str,
+    kind: str,
+    bound: dict,
+    comp: type[ct.Structure],
+    real: type[ct.c_float] | type[ct.c_double],
+) -> object:
+    """Convert one declared argument to its native scalar or owned buffer."""
+    if key.endswith("_len"):
+        return len(bound[key[:-4]])
+    if kind in {"s", "r"}:
+        value = bound[key]
+        if kind == "s" and (not isinstance(value, int) or value < 0):
+            message = f"{key} must be a nonnegative integer"
+            raise ValueError(message)
+        return value
+    if kind == "z":
+        value = complex(bound[key])
+        return comp(value.real, value.imag)
+    if key not in bound:
+        return (ct.c_size_t if kind == "u" else real if kind == "v" else comp)()
+    element = real if kind == "v" else comp
+    entries = [v if kind == "v" else comp(complex(v).real, complex(v).imag) for v in bound[key]]
+    return (element * max(1, len(entries)))(*entries)
