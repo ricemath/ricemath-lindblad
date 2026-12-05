@@ -99,13 +99,11 @@ fn check_detail(detail: &capi::RmLindbladErrorDetail, code: i32, field: &str, re
         0 => c"ok",
         2561 => c"invalid_input",
         1539 => c"null_pointer",
-        _ => panic!("unexpected code"),
+        _ => c"unknown",
     };
     // SAFETY: the exported helper returns a static nul-terminated name.
-    assert_eq!(
-        unsafe { CStr::from_ptr(capi::rm_lindblad_error_kind_name(code)) },
-        name
-    );
+    let actual = unsafe { CStr::from_ptr(capi::rm_lindblad_error_kind_name(code)) };
+    assert_eq!(actual, name);
 }
 
 fn padded<const N: usize>(text: &str) -> [u8; N] {
