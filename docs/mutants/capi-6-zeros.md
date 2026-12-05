@@ -1,0 +1,39 @@
+Previously missed: 1; killed by this row: 0; equivalent: 1.
+
+| Location | Mutation | Reason |
+|---|---|---|
+| `capi/src/lib.rs:259`, `zeros` | Replace `[T::ZERO; N]` with `[Default::default(); N]` | `Float` is sealed to `f32` and `f64` in `src/float.rs`, and both types have identical positive-zero bits for `Float::ZERO` and `Default::default()`, so every array entry agrees at every length. |
+
+The existing private test `tests::zeros_match_default_by_bits_for_every_float_type`
+checks both types at lengths 0, 1, 3, 16 and 4096. No caller can distinguish the
+listed replacement. No test is claimed to kill this equivalent mutant.
+
+## Timeout analysis
+
+| Location | Mutation | Loop limit |
+|---|---|---|
+| `capi/src/lib.rs:79`, `text` | Replace `end -= 1` with `end /= 1` | No iteration limit exists, and division by one leaves a cursor inside a UTF-8 character unchanged, so this mutation can loop forever. |
+
+For example, `text::<4>("a€")` starts at byte 3, inside the euro sign.
+The original loop decrements twice to byte 1; in general it terminates after
+at most the initial cursor value because byte zero is always a boundary.
+The mutated cursor never advances. Existing private test
+`tests::text_truncates_at_utf8_boundaries_and_keeps_the_final_nul` covers this
+case, empty buffers, exact capacities and final nul bytes. Production code
+is unchanged. The mutation demonstrates no fault in the original loop.
+
+## C caller regression checks
+
+Given a one-dimensional model with no jumps and a normalized ket, when
+`empty_jump_staging_f32` or `empty_jump_staging_f64` in
+`capi/tests/mutants_6_zeros.rs` calls the exported jump-probability function
+with output length zero or one, then total bits match core `jump_probabilities`,
+the output tail stays untouched and every error-detail field is cleared.
+
+Given the same model and a null output pointer, when either test calls the
+exported function at either length, then code 2563, kind 3 and name
+`null_pointer` identify `out`, every absent numeric detail is zero, field and
+reason arrays have their complete nul padding, and total remains untouched.
+
+These checks exercise the `zeros` staging caller and the zero-length boundary;
+they do not distinguish equivalent positive-zero initializers.
