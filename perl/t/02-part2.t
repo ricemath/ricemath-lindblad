@@ -108,12 +108,30 @@ for my $id ( 0, 2, 4, 5, 9 ) {
     my $call      = Math::RiceMath::Lindblad->can( $names[$id] );
     my $error     = dies { $call->( @bad{@signature} ) };
     isa_ok( $error, ['Math::RiceMath::Lindblad::Error::InvalidInput'] );
-    is( $error->status,   257,                    'full C status' );
-    is( $error->kind,     1,                      'C kind' );
-    is( $error->position, 0,                      'C argument position' );
-    is( $error->field,    $id ? 'd' : 'n',        'C field' );
-    is( $error->reason,   'is outside its range', 'C reason' );
-    ok( !exists $error->{expected}, 'absent numeric detail stays absent' );
+    is( [ map { $error->$_() } qw(status kind kind_name position field reason expected) ],
+        [ 257, 1, 'invalid_input', 0, $id ? 'd' : 'n', 'is outside its range', undef ],
+        'C detail'
+    );
+
+}
+
+# Given every C kind and presence flag, when thrown, then class and numbers survive.
+my @classes = qw(InvalidInput NoValue NullPointer Panic UnknownError);
+for my $kind ( 1 .. 5 ) {
+    my $detail = Math::RiceMath::Lindblad::FFI::Detail->new(
+        set            => 31,
+        expected       => 2,
+        found          => 3,
+        index          => 4,
+        expected_value => 0.5,
+        found_value    => 0.25
+    );
+    my $error = dies { Math::RiceMath::Lindblad::Error->throw( $kind, $detail ) };
+    isa_ok( $error, [ 'Math::RiceMath::Lindblad::Error::' . $classes[ $kind - 1 ] ] );
+    is( [ map { $error->$_() } qw(expected found index expected_value found_value position) ],
+        [ 2, 3, 4, 0.5, 0.25, undef ],
+        'presence fields and absent position'
+    );
 }
 done_testing;
 1;

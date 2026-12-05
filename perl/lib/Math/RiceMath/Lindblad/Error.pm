@@ -26,8 +26,8 @@ sub throw {
         kind      => $kind,
         kind_name => $names[$kind] // 'unknown',
         position  => ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef,
-        field     => $detail->field,
-        reason    => $detail->reason
+        field     => unpack( 'Z*', $detail->field ),
+        reason    => unpack( 'Z*', $detail->reason )
     );
     my $bit = 1;
     for my $field (qw(expected found index expected_value found_value)) {
