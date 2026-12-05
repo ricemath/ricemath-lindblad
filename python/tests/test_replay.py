@@ -6,12 +6,14 @@ import inspect
 import os
 import re
 import struct
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import cast
 
 import pytest
 import ricemath_lindblad as rm
+from test_part1 import convert
 
 # Layout: i integer, r real, z complex, c counted complex slice, v remaining
 # complex slice, u remaining real slice, m counted model. Integer positions refer
@@ -111,19 +113,19 @@ def decode_line(line: str) -> Row:
 def read_rows() -> tuple[list[Row], int]:
     """Require the gate-generated stream and return its rows and declared count."""
     selected = os.environ.get("RICEMATH_LINDBLAD_RESULTS")
-    require(selected, "RICEMATH_LINDBLAD_RESULTS must name the native fixture_results.tsv")
+    if not selected:
+        pytest.fail("RICEMATH_LINDBLAD_RESULTS must name the native fixture_results.tsv")
     lines = Path(selected).read_text(encoding="utf-8").splitlines()
     require(lines and re.fullmatch(r"END \d+", lines[-1]), "missing END count")
     return [decode_line(line) for line in lines[:-1]], int(lines[-1].split()[1])
 
 
+@dataclass
 class Reader:
     """Consume the numbered ABI layout while keeping counters as Python integers."""
 
-    def __init__(self, encoded: str) -> None:
-        """Start an independent cursor for one call."""
-        self.data = decode_bits(encoded)
-        self.position = 0
+    data: list[float]
+    position: int = 0
 
     def take(self, count: int) -> list[float]:
         """Consume exactly count transport values."""
@@ -133,51 +135,42 @@ class Reader:
         self.position = end
         return values
 
-    def size(self) -> int:
-        """Read an integer counter without rounding malformed transport values."""
-        value = self.take(1)[0]
-        require(value.is_integer() and 0 <= value <= MAX_COUNT, value)
-        return int(value)
-
-    def vector(self, count: int) -> list[complex]:
-        """Read interleaved real and imaginary components."""
-        values = self.take(2 * count)
-        return [complex(r, i) for r, i in zip(values[::2], values[1::2], strict=True)]
-
-    def model(self) -> rm.Model:
-        """Decode model blocks independently of the Python marshalling table."""
-        d = self.size()
-        h = self.vector(self.size())
-        jumps = self.vector(self.size())
-        return rm.Model(d, h, jumps, self.take(self.size()))
-
-    def value(self, kind: str) -> object:
-        """Decode one layout token."""
+    def value(self, kind: str) -> int | float | complex | list[float] | list[complex] | rm.Model:
+        """Decode one layout token, including recursively counted model blocks."""
         if kind == "i":
-            return self.size()
+            value = self.take(1)[0]
+            require(value.is_integer() and 0 <= value <= MAX_COUNT, value)
+            return int(value)
         if kind == "r":
             return self.take(1)[0]
-        if kind == "c":
-            return self.vector(self.size())
-        if kind == "v":
-            return self.vector((len(self.data) - self.position) // 2)
+        if kind == "m":
+            d = cast("int", self.value("i"))
+            h = cast("list[complex]", self.value("c"))
+            jumps = cast("list[complex]", self.value("c"))
+            count = cast("int", self.value("i"))
+            return rm.Model(d, h, jumps, self.take(count))
         if kind == "u":
             return self.take(len(self.data) - self.position)
-        return {"m": self.model, "z": lambda: self.vector(1)[0]}[kind]()
+        if kind == "c":
+            count = cast("int", self.value("i"))
+        else:
+            count = 1 if kind == "z" else (len(self.data) - self.position) // 2
+        values = convert(self.take(2 * count))
+        return values[0] if kind == "z" else values
 
 
 def arguments(row: Row) -> tuple[Callable, list, dict]:
     """Build a fresh call and caller-owned buffers for one row on each invocation."""
     function, layout, integers = FUNCTIONS[row.name]
-    reader = Reader(row.arguments)
+    reader = Reader(decode_bits(row.arguments))
     args = [reader.value(kind) for kind in layout]
     require(reader.position == len(reader.data), row.case)
     # correlation_series carries its output length after the public inputs.
-    count = args.pop() if row.name == "correlation_series" else None
+    count = cast("int", args.pop()) if row.name == "correlation_series" else None
     require(all(isinstance(args[position], int) for position in integers), row.case)
     if row.precision == "f32":
         function = getattr(rm, row.name + "_f32")
-    d = args[0].d if layout.startswith("m") else args[0] if layout.startswith("i") else 2
+    d = int(reader.data[0]) if layout.startswith(("m", "i")) else 2
     limit = 256 if row.name == "complex_expm" else 16
     n = d * d if 1 <= d <= limit else 0
     sizes = {"liouvillian": n * n, "propagator": n * n, "bloch_vector": 3}
@@ -192,7 +185,7 @@ def arguments(row: Row) -> tuple[Callable, list, dict]:
     }:
         size = min(n, d)
     if row.name == "jump_probabilities":
-        size = len(args[0].rates)
+        size = len(vars(args[0])["rates"])
     buffers = {
         "out": [0] * (size if count is None else count),
         "work": [0] * (4 * n * n + 12 * n + 4 * min(d, limit)),
@@ -202,16 +195,6 @@ def arguments(row: Row) -> tuple[Callable, list, dict]:
     # The public signature supplies buffer order; input layout remains independent.
     kwargs = {key: buffers[key] for key in inspect.signature(function).parameters if key in buffers}
     return function, args, kwargs
-
-
-def result_bits(values: Sequence[complex | float]) -> str:
-    """Encode all result components as f64 transport words, preserving signed zero."""
-    parts = [
-        part
-        for value in values
-        for part in ((value.real, value.imag) if isinstance(value, complex) else (value,))
-    ]
-    return ";".join(struct.pack(">d", part).hex() for part in parts) or "-"
 
 
 def compare_call(row: Row) -> str | None:
@@ -229,7 +212,12 @@ def compare_call(row: Row) -> str | None:
             if row.name == "hermitian_eigensystem"
             else kwargs.get("out", [])
         )
-        actual = result_bits(output)
+        parts = [
+            part
+            for value in output
+            for part in ((value.real, value.imag) if isinstance(value, complex) else (value,))
+        ]
+        actual = ";".join(struct.pack(">d", part).hex() for part in parts) or "-"
     if (status, field, actual) != (row.status, row.field, row.expected):
         return (
             f"{row.case}: status {status}/{row.status}, field {field}/{row.field}, "
