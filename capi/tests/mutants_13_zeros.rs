@@ -1,8 +1,4 @@
 //! C caller checks for zero-initialized real staging and empty jump lists.
-#[cfg(test)]
-#[path = "../../tests/common/mod.rs"]
-mod common;
-
 use core::ffi::CStr;
 use ricemath_lindblad::{Complex, Error, Model, jump_probabilities};
 use ricemath_lindblad_capi as capi;
