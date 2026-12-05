@@ -13,3 +13,4 @@ Workspace tests passed in the gate, including C and WebAssembly packages; no_std
 Final sweep reproduced the UTF-8 text timeout at line 79. No production change is needed or allowed; the report identifies the non-advancing mutated cursor.
 - 2026-12-05T03:53:35Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: capi/tests/mutants_6_zeros.rs, docs/mutants/capi-6-zeros.md, docs/worker-notes/demand-a4be19c705fd48b283d05cee61d7da74.md.
 Gate passed workspace/no_std tests, rustdoc, validation report and microcontroller build; Go checks are running. Final mutation sweep still running after its expected text timeout.
+Final sweep completed with the same 54-mutant counts (35 caught, 17 unviable, one equivalent survivor, one timeout). Gate hit read-only Staticcheck cache; rerunning unchanged gate with caches under target/check-cache.
