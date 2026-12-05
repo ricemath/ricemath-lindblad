@@ -52,13 +52,9 @@ sub arguments {
         $args{$name}
             = $name =~ /\A(?:a|op|rho|rho0|sigma|psi)\z/xms ? $vector->($count) : shift @data;
     }
-    my $count
-        = $id == 2             ? $d**4
-        : $id == 5 || $id == 7 ? $d
-        : $id == 6             ? @{ $args{model}{rates} }
-        : $id == 12            ? $d
-        :                        $d * $d;
-    $args{out}     = [ (0) x $count ];
+    my @sizes = ( $d * $d ) x 17;
+    @sizes[ 2, 5, 6, 7, 12 ] = ( $d**4, $d, scalar @{ $args{model}{rates} // [] }, $d, $d );
+    $args{out}     = [ (0) x $sizes[$id] ];
     $args{values}  = [ (0) x $d ];
     $args{vectors} = [ (0) x ( $d * $d ) ];
     $args{work}    = [ (0) x ( 4 * $d**4 + 4 * $d * $d ) ];
@@ -112,21 +108,15 @@ for my $id ( 0, 2, 4, 5, 9 ) {
         [ 257, 1, 'invalid_input', 0, $id ? 'd' : 'n', 'is outside its range', undef ],
         'C detail'
     );
-
 }
 
 # Given every C kind and presence flag, when thrown, then class and numbers survive.
 my @classes = qw(InvalidInput NoValue NullPointer Panic UnknownError);
 for my $kind ( 1 .. 5 ) {
-    my $detail = Math::RiceMath::Lindblad::FFI::Detail->new(
-        set            => 31,
-        expected       => 2,
-        found          => 3,
-        index          => 4,
-        expected_value => 0.5,
-        found_value    => 0.25
-    );
-    my $error = dies { Math::RiceMath::Lindblad::Error->throw( $kind, $detail ) };
+    my %numbers;
+    @numbers{qw(set expected found index expected_value found_value)} = ( 31, 2, 3, 4, 0.5, 0.25 );
+    my $detail = Math::RiceMath::Lindblad::FFI::Detail->new(%numbers);
+    my $error  = dies { Math::RiceMath::Lindblad::Error->throw( $kind, $detail ) };
     isa_ok( $error, [ 'Math::RiceMath::Lindblad::Error::' . $classes[ $kind - 1 ] ] );
     is( [ map { $error->$_() } qw(expected found index expected_value found_value position) ],
         [ 2, 3, 4, 0.5, 0.25, undef ],
