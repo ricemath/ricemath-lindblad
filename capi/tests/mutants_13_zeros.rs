@@ -81,8 +81,9 @@ macro_rules! jump_staging {
                 )
             };
             assert_eq!(code, 1539);
-            assert_eq!(output[0].to_bits(), (-7.0 as $t).to_bits());
-            assert_eq!(total.to_bits(), (-7.0 as $t).to_bits());
+            let sentinel: $t = -7.0;
+            assert_eq!(output[0].to_bits(), sentinel.to_bits());
+            assert_eq!(total.to_bits(), sentinel.to_bits());
             // SAFETY: the null-pointer error also initializes the entire detail.
             let detail = unsafe { detail.assume_init() };
             check_detail(&detail, 1539, "rates", "the pointer is null");
