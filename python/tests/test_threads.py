@@ -15,9 +15,32 @@ TIME_LIMIT = 20
 def snapshot(row: Row) -> tuple:
     """Call with fresh buffers and retain result bits or the precise failure identity."""
     function, args, kwargs = arguments(row)
-    if row.name == "complex_expm":
-        # The exponential needs two matrices, not the helper's general workspace.
-        kwargs["work"] = kwargs["work"][: 2 * len(kwargs["out"])]
+    if "work" in kwargs:
+        d = args[0].d if isinstance(args[0], rm.Model) else args[0]
+        n = d * d
+        # Marshal only the documented scratch prefix, not the replay helper's
+        # general workspace: converting unused entries dominates thread timing.
+        sizes = {
+            "complex_expm": 2 * n,
+            "lindblad_rhs": 2 * n,
+            "liouvillian": n,
+            "evolve_adaptive": 12 * n,
+            "hermitian_eigenvalues": n,
+            "von_neumann_entropy": n + d,
+            "trace_distance": n + d,
+            "hermitian_eigensystem": n,
+            "state_fidelity": 4 * n,
+            "propagator": 3 * n * n,
+            "evolve_exact": 4 * n * n,
+            "two_time_correlation": 4 * n * n + 2 * n,
+            "correlation_series": 4 * n * n + 2 * n,
+            "evolve_rk4": 5 * n,
+            "evolve_rk4_driven": 5 * n,
+            "steady_state": n * n + n,
+            "no_jump_evolve": 4 * n,
+            "jump_trajectory": 5 * n,
+        }
+        kwargs["work"] = kwargs["work"][: sizes[row.name]]
     try:
         result = function(*args, **kwargs)
     except rm.LindbladError as error:
