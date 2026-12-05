@@ -76,7 +76,7 @@ sub invoke {
             my $class = __PACKAGE__ . ( $suffix ? '::Complex32' : '::Complex' );
             my $value = $bound{$key};
             my %parts = ref $value ? %{$value} : ( re => $value, im => 0 );
-            push @types, "record($class)";
+            push @types,  "record($class)";
             push @native, $class->new(%parts);
             next;
         }
