@@ -54,7 +54,7 @@ sub binding {
     my @public = grep { !/:[ovu]\z/xms } @params;
     @public = qw(d:s a:I values:V vectors:O work:O) if $name eq 'hermitian_eigensystem';
     my @keys = map { ( split /:/xms )[0] } @public;
-    $row =~ s/model:M/d:s h:I jumps:I rates:V/gxms;
+    $row =~ s/model:M/d:s h:I jumps:I rates:R/gxms;
     my ( undef, @fields ) = split /\s+/xms, $row;
     @fields = map { [ split /:/xms ] } @fields;
     return sub { return invoke( $name . $suffix, \@keys, \@fields, $suffix, @_ ) };
@@ -77,14 +77,14 @@ sub invoke {
             push @native, $bound{$key};
             next;
         }
-        my $real   = $kind =~ /[Vvu]/xms;
+        my $real   = $kind =~ /[RVvu]/xms;
         my $values = $bound{$key} // [0];
         my @flat   = flatten( $values, $real );
         @flat = ( 0, 0 ) if !@flat;
         $buffers{$key} = $kind eq 'u' ? pack( 'J', 0 ) : pack( $format, @flat );
         push @types, 'opaque';
         push @native, ( scalar_to_buffer( $buffers{$key} ) )[0];
-        if ( $kind =~ /[IOV]/xms ) { push @types, 'size_t'; push @native, scalar @{$values}; }
+        if ( $kind =~ /[IORV]/xms ) { push @types, 'size_t'; push @native, scalar @{$values}; }
         $copies{$key} = [ $values, $real ] if exists $bound{$key} && $kind =~ /[OV]/xms;
     }
     my $detail = Math::RiceMath::Lindblad::FFI::Detail->new;
@@ -127,8 +127,7 @@ Math::RiceMath::Lindblad::FFI - Internal native records and call marshalling
 
 =head1 DESCRIPTION
 
-Complex, Complex32 and Detail match the C header layouts. library loads the
-configured shared object or the repository release build. binding creates a call
-with separate buffers and detail storage; outputs are copied only on success.
+Complex, Complex32 and Detail match the C layouts. Calls use separate native
+buffers and detail records; caller outputs are copied only on success.
 
 =cut
