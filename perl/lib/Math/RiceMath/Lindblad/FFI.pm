@@ -10,21 +10,21 @@ use File::Basename        qw(dirname);
 use File::Spec;
 use Math::RiceMath::Lindblad::Error;
 
-{    ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
+{
 
-    package Math::RiceMath::Lindblad::FFI::Complex;
+    package Math::RiceMath::Lindblad::FFI::Complex;    ## no critic (Modules::ProhibitMultiplePackages) -- Distinct C record layout.
     use FFI::Platypus::Record;
     record_layout_1( double => 're', double => 'im' );
 }
-{    ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
+{
 
-    package Math::RiceMath::Lindblad::FFI::Complex32;
+    package Math::RiceMath::Lindblad::FFI::Complex32;    ## no critic (Modules::ProhibitMultiplePackages) -- Distinct C record layout.
     use FFI::Platypus::Record;
     record_layout_1( float => 're', float => 'im' );
 }
-{    ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
+{
 
-    package Math::RiceMath::Lindblad::FFI::Detail;
+    package Math::RiceMath::Lindblad::FFI::Detail;       ## no critic (Modules::ProhibitMultiplePackages) -- Distinct C record layout.
     use FFI::Platypus::Record;
     record_layout_1(
         sint32        => 'code',
@@ -56,7 +56,7 @@ sub library {
     }
     my $loaded = FFI::Platypus->new( api => 2 );
     $loaded->lib($selected);
-    $loaded->type( 'record(Math::RiceMath::Lindblad::FFI::Detail)' => 'detail' );
+    $loaded->type( 'record(Math::RiceMath::Lindblad::FFI::Detail)*' => 'detail' );
     $ffi = $loaded;
     return $ffi;
 }

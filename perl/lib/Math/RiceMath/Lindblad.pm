@@ -66,73 +66,39 @@ The _f32 twin of every function uses single precision.
 
 =over
 
-=item complex_expm / complex_expm_f32
+=item complex_expm / complex_expm_f32: C<complex_expm(n, a, t, out, work)>. Write exp(t A).
 
-C<complex_expm(n, a, t, out, work)>. Write exp(t A).
+=item lindblad_rhs / lindblad_rhs_f32: C<lindblad_rhs(model, rho, out, work)>. Write the Lindblad right side.
 
-=item lindblad_rhs / lindblad_rhs_f32
+=item liouvillian / liouvillian_f32: C<liouvillian(model, out, work)>. Write the Liouvillian.
 
-C<lindblad_rhs(model, rho, out, work)>. Write the Lindblad right side.
+=item effective_hamiltonian / effective_hamiltonian_f32: C<effective_hamiltonian(model, out)>. Write the effective Hamiltonian.
 
-=item liouvillian / liouvillian_f32
+=item evolve_adaptive / evolve_adaptive_f32: C<evolve_adaptive(model, rho0, t, tol, out, work)>. Write the evolved state; return the accepted step count.
 
-C<liouvillian(model, out, work)>. Write the Liouvillian.
+=item normalize_ket / normalize_ket_f32: C<normalize_ket(d, psi, out)>. Write the normalized ket; return its original norm.
 
-=item effective_hamiltonian / effective_hamiltonian_f32
+=item jump_probabilities / jump_probabilities_f32: C<jump_probabilities(model, psi, out)>. Write jump rates; return their total.
 
-C<effective_hamiltonian(model, out)>. Write the effective Hamiltonian.
+=item apply_jump / apply_jump_f32: C<apply_jump(model, which, psi, out)>. Write the state after the selected jump.
 
-=item evolve_adaptive / evolve_adaptive_f32
+=item expectation / expectation_f32: C<expectation(d, op, rho)>. Return Tr(op rho).
 
-C<evolve_adaptive(model, rho0, t, tol, out, work)>. Write the evolved state; return the accepted step count.
+=item trace_of / trace_of_f32: C<trace_of(d, a)>. Return the complex trace.
 
-=item normalize_ket / normalize_ket_f32
+=item hermiticity_defect / hermiticity_defect_f32: C<hermiticity_defect(d, a)>. Return the Hermiticity defect.
 
-C<normalize_ket(d, psi, out)>. Write the normalized ket; return its original norm.
+=item purity_of / purity_of_f32: C<purity_of(d, rho)>. Return the purity.
 
-=item jump_probabilities / jump_probabilities_f32
+=item hermitian_eigenvalues / hermitian_eigenvalues_f32: C<hermitian_eigenvalues(d, a, out, work)>. Write ascending eigenvalues.
 
-C<jump_probabilities(model, psi, out)>. Write jump rates; return their total.
+=item von_neumann_entropy / von_neumann_entropy_f32: C<von_neumann_entropy(d, rho, work)>. Return the entropy.
 
-=item apply_jump / apply_jump_f32
+=item trace_distance / trace_distance_f32: C<trace_distance(d, rho, sigma, work)>. Return trace distance.
 
-C<apply_jump(model, which, psi, out)>. Write the state after the selected jump.
+=item hermitian_eigensystem / hermitian_eigensystem_f32: C<hermitian_eigensystem(d, a, values, vectors, work)>. Write eigenvalues and eigenvector columns.
 
-=item expectation / expectation_f32
-
-C<expectation(d, op, rho)>. Return Tr(op rho).
-
-=item trace_of / trace_of_f32
-
-C<trace_of(d, a)>. Return the complex trace.
-
-=item hermiticity_defect / hermiticity_defect_f32
-
-C<hermiticity_defect(d, a)>. Return the Hermiticity defect.
-
-=item purity_of / purity_of_f32
-
-C<purity_of(d, rho)>. Return the purity.
-
-=item hermitian_eigenvalues / hermitian_eigenvalues_f32
-
-C<hermitian_eigenvalues(d, a, out, work)>. Write ascending eigenvalues.
-
-=item von_neumann_entropy / von_neumann_entropy_f32
-
-C<von_neumann_entropy(d, rho, work)>. Return the entropy.
-
-=item trace_distance / trace_distance_f32
-
-C<trace_distance(d, rho, sigma, work)>. Return trace distance.
-
-=item hermitian_eigensystem / hermitian_eigensystem_f32
-
-C<hermitian_eigensystem(d, a, values, vectors, work)>. Write eigenvalues and eigenvector columns.
-
-=item state_fidelity / state_fidelity_f32
-
-C<state_fidelity(d, rho, sigma, work)>. Return state fidelity.
+=item state_fidelity / state_fidelity_f32: C<state_fidelity(d, rho, sigma, work)>. Return state fidelity.
 
 =back
 
