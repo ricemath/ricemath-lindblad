@@ -48,3 +48,8 @@ six minutes and the repeat took five minutes. Both used package
 `target/mutants-capi-12`, offline mode and nice level 10. Worker count was
 reduced to `-j 2` with `CARGO_BUILD_JOBS=2` to respect the repository CPU limit.
 No production source, existing test, fixture or dependency was changed.
+
+The final `tools/gate.sh` run, started after the repeat sweep, exited 0 and
+ended with `GATE GREEN`. It included workspace lint and tests, no_std checks,
+cross builds, 855 C smoke checks, 1109 WebAssembly fixture rows, 1180 Python
+tests and 445 Perl checks. Tool caches were directed under `target/check-cache`.
