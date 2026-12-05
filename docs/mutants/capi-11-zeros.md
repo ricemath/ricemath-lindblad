@@ -48,3 +48,11 @@ timeout (the non-advancing `text` cursor above). Both exited 3 and took four
 minutes, using the automatic 20-second test timeout. Both used package
 `ricemath-lindblad-capi`, file `capi/src/lib.rs`, `--no-shuffle`, `-j 4`,
 output `target/mutants-capi-11`, `CARGO_BUILD_JOBS=2` and nice level 10.
+
+The final `tools/gate.sh` run, started after the repeat sweep, exited 0 and
+ended with `GATE GREEN`. It included workspace Clippy, no_std checks, cross
+builds, 855 C smoke checks, 1109 WebAssembly fixture rows, 1180 Python tests
+and 445 Perl checks. Tool caches were directed under `target/check-cache`.
+
+Only this report, the new C API test file and the required worker notes were
+added. No production source, existing test, fixture or dependency was changed.
