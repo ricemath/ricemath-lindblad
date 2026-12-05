@@ -54,9 +54,9 @@ macro_rules! empty_jump_rates {
                     };
                     assert_eq!(code, wanted_code);
                     assert_eq!(capi::rm_lindblad_error_kind(code), kind);
+                    let name_pointer = capi::rm_lindblad_error_kind_name(code);
                     // SAFETY: the exported name is a static nul-terminated string.
-                    let actual_name =
-                        unsafe { CStr::from_ptr(capi::rm_lindblad_error_kind_name(code)) };
+                    let actual_name = unsafe { CStr::from_ptr(name_pointer) };
                     assert_eq!(actual_name, name);
                     assert_eq!(output.map(<$t>::to_bits), expected.map(<$t>::to_bits));
                     let wanted_total = if null_output {
