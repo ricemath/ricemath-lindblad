@@ -43,4 +43,10 @@ one timeout (the text loop above), each exiting 3.
 Sweeps use offline mode, nice level 10, `CARGO_BUILD_JOBS=2`, package
 `ricemath-lindblad-capi`, file `capi/src/lib.rs`, `--no-shuffle` and output
 `target/mutants-capi-14`. The worker count is reduced to `-j 2` to respect
-the repository CPU limit. The final gate is in progress.
+the repository CPU limit.
+
+Both full gate runs exited 0 and ended with `GATE GREEN`; the final run
+started after the repeat mutation sweep. They included workspace tests,
+no_std checks, cross builds, C smoke tests, WebAssembly replay, 1180 Python
+tests and 445 Perl checks. No production source, existing test, fixture or
+dependency was changed.

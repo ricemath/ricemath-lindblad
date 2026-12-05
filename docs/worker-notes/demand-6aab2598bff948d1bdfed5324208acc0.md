@@ -25,3 +25,4 @@ First sweep completed: 35 caught, 17 unviable, one equivalent zeros survivor, on
 Repeat sweep completed with the same 54-mutant totals: 35 caught, 17 unviable, one equivalent and one timeout. Started the final gate after that sweep, as requested; the report now records both results.
 Both mutation sweeps are complete with the documented equivalent survivor and timeout; final full-gate validation is still active. No source changes are planned.
 Both mutation sweeps are complete with the documented equivalent survivor and timeout; final full-gate validation is still active. No source changes are planned.
+Completed: both sweeps reproduced only the equivalent zeros survivor and the unbounded text timeout; both full gates exited 0 with GATE GREEN. Final report records results; two new C regression tests pass in 0.00 seconds, and production source is unchanged.
