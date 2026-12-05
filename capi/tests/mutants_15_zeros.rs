@@ -1,6 +1,6 @@
 //! C caller checks for real eigenvalue staging at output capacity boundaries.
 use core::ffi::CStr;
-use ricemath_lindblad::{Complex, Error, hermitian_eigenvalues};
+use ricemath_lindblad::{Complex, Error, observe::hermitian_eigenvalues};
 use ricemath_lindblad_capi as capi;
 
 macro_rules! eigenvalue_staging {
@@ -99,5 +99,13 @@ fn check_detail(detail: &capi::RmLindbladErrorDetail, code: i32, field: &str, re
     assert_eq!(actual.to_bytes_with_nul(), name.to_bytes_with_nul());
 }
 
-eigenvalue_staging!(zero_eigenvalue_staging_f64, f64, rm_lindblad_hermitian_eigenvalues);
-eigenvalue_staging!(zero_eigenvalue_staging_f32, f32, rm_lindblad_hermitian_eigenvalues_f32);
+eigenvalue_staging!(
+    zero_eigenvalue_staging_f64,
+    f64,
+    rm_lindblad_hermitian_eigenvalues
+);
+eigenvalue_staging!(
+    zero_eigenvalue_staging_f32,
+    f32,
+    rm_lindblad_hermitian_eigenvalues_f32
+);
