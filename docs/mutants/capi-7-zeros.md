@@ -57,3 +57,6 @@ Commands ran at nice level 10; writable tool caches were kept under
 Only this report, the new C API test and the required worker notes were
 written. Production source, existing tests, dependencies and fixtures were
 not changed.
+
+The final gate repeated after the second mutation sweep also exited 0 with
+last line `GATE GREEN`.
