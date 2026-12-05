@@ -30,7 +30,7 @@ for my $row (@table) {
     for my $suffix ( q{}, '_f32' ) {
         my ($name) = split /\s+/xms, $row;
         $name .= $suffix;
-        no strict 'refs';    ## no critic (ProhibitNoStrict) -- Install only the declared public function table.
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install only the declared public function table.
         *{$name} = Math::RiceMath::Lindblad::FFI::binding( $row, $suffix );
         push @EXPORT_OK, $name;
     }
