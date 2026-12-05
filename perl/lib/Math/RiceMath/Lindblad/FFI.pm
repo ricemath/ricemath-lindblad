@@ -72,6 +72,14 @@ sub invoke {
     my ( @native, @types, %buffers, %copies );
     for my $field ( @{$fields} ) {
         my ( $key, $kind ) = @{$field};
+        if ( $kind eq 'c' ) {
+            my $class = __PACKAGE__ . ( $suffix ? '::Complex32' : '::Complex' );
+            my $value = $bound{$key};
+            my %parts = ref $value ? %{$value} : ( re => $value, im => 0 );
+            push @types, "record($class)";
+            push @native, $class->new(%parts);
+            next;
+        }
         if ( $kind eq 's' || $kind eq 'r' ) {
             push @types,  $kind eq 's' ? 'size_t' : $suffix ? 'float' : 'double';
             push @native, $bound{$key};
