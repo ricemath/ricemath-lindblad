@@ -24,7 +24,7 @@ macro_rules! jump_staging {
                     let (wanted_code, kind, name, field, reason, total) = match result {
                         Ok(total) => (0, 0, c"ok", "", "", total),
                         Err(Error::InvalidInput { name, reason }) => {
-                            (2563, 1, c"invalid_input", name, reason, -7.0)
+                            (2561, 1, c"invalid_input", name, reason, -7.0)
                         }
                         Err(error) => panic!("unexpected core error: {error}"),
                     };
