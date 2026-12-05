@@ -75,4 +75,8 @@ fn padded<const N: usize>(s: &str) -> [u8; N] {
 }
 
 transverse_staging!(transverse_bloch_staging_f64, f64, rm_lindblad_bloch_vector);
-transverse_staging!(transverse_bloch_staging_f32, f32, rm_lindblad_bloch_vector_f32);
+transverse_staging!(
+    transverse_bloch_staging_f32,
+    f32,
+    rm_lindblad_bloch_vector_f32
+);
