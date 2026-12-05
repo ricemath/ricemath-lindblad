@@ -35,4 +35,21 @@ and presence bits. These boundary checks do not kill the equivalent mutant.
 
 ## Validation
 
-Validation is in progress.
+Both new tests passed in 0.00 seconds total. All workspace tests passed with
+`cargo test --offline --locked --workspace -j 2`.
+
+Both offline cargo-mutants 27.1.0 sweeps tested 54 mutants: 35 caught,
+17 unviable, one missed (the equivalent `zeros` replacement above), and one
+timeout (the non-advancing `text` cursor above). They exited 3 and took six
+and five minutes, respectively, with the automatic 20-second test timeout.
+Both used package `ricemath-lindblad-capi`, file `capi/src/lib.rs`,
+`--no-shuffle`, `-j 4`, and output `target/mutants-capi-10`, with
+`CARGO_NET_OFFLINE=true`, `CARGO_BUILD_JOBS=2` and nice level 10.
+
+The declared `tools/gate.sh` exited 0 and ended with `GATE GREEN`, including
+workspace Clippy, no_std checks, cross builds, 855 C smoke checks,
+1109 WebAssembly fixture rows, 1180 Python tests and 445 Perl checks.
+Tool caches were directed under `target/check-cache`.
+
+Only this report, the new C API test file and the required worker notes were
+added. No production source, existing test, fixture or dependency was changed.
