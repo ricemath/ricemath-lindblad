@@ -37,3 +37,16 @@ reason arrays have their complete nul padding, and total remains untouched.
 
 These checks exercise the `zeros` staging caller and the zero-length boundary;
 they do not distinguish equivalent positive-zero initializers.
+
+## Validation
+
+The two new tests pass in 0.00 seconds total. Workspace Clippy passes with
+warnings denied and no new lint exceptions. Workspace and no_std tests pass.
+
+Both cargo-mutants 27.1.0 sweeps tested all 54 mutants: 35 caught, 17 unviable,
+one missed and one timeout (exit 3). The only `MISSED` line is the equivalent
+`zeros` replacement above; the only `TIMEOUT` line is the `text` mutation
+above. Each sweep took three minutes with a 20-second automatic test timeout.
+Both used offline mode, package `ricemath-lindblad-capi`, file `capi/src/lib.rs`,
+`--no-shuffle`, `-j 4` and output `target/mutants-capi-6`; the final sweep also
+set `CARGO_BUILD_JOBS=2`. Commands ran at nice level 10.
