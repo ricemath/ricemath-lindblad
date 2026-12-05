@@ -134,11 +134,11 @@ for my $suffix ( q{}, '_f32' ) {
     is( $long[-1], { re => 7, im => 0 }, 'unused output tail unchanged' );
 
     my $coherent = Math::RiceMath::Lindblad->can( 'coherent_ket' . $suffix );
-    my ( @scalar, @record ) = ();
-    @scalar = @record = (0) x 3;
+    my ( @scalar, @explicit ) = ();
+    @scalar = @explicit = (0) x 3;
     $coherent->( 3, 0.5,                    \@scalar );
-    $coherent->( 3, { re => 0.5, im => 0 }, \@record );
-    is( \@scalar, \@record, 'real complex argument matches explicit record' );
+    $coherent->( 3, { re => 0.5, im => 0 }, \@explicit );
+    is( \@scalar, \@explicit, 'real complex argument matches explicit record' );
 
     my $model  = { d => 2, h => [ (0) x 4 ], jumps => [], rates => [] };
     my @out    = (7) x 4;
