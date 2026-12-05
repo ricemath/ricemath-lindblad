@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Replay every native fixture row through the public Python bindings with equal bits."""
 
@@ -15,6 +16,9 @@ import ricemath_lindblad as rm
 # Layout: i integer, r real, z complex, c counted complex slice, v remaining
 # complex slice, u remaining real slice, m counted model. Integer positions refer
 # to public positional arguments, after each model has been decoded as one value.
+CASE_PARTS = 4
+MAX_COUNT = 16_777_216
+
 FUNCTIONS = {
     "complex_expm": (rm.complex_expm, "icr", (0,)),
     "lindblad_rhs": (rm.lindblad_rhs, "mv", ()),
@@ -98,7 +102,7 @@ def decode_line(line: str) -> Row:
     tag, precision, number, case, arguments, expected, status, field = line.split("\t")
     require(tag == "R" and precision in {"f32", "f64"}, line)
     require(number.isdecimal() and status.isdecimal(), line)
-    require(len(case.split(":")) == 4, case)
+    require(len(case.split(":")) == CASE_PARTS, case)
     decode_bits(arguments)
     decode_bits(expected)
     return Row(precision, int(number), case, arguments, expected, int(status), field)
@@ -124,7 +128,7 @@ class Reader:
     def take(self, count: int) -> list[float]:
         """Consume exactly count transport values."""
         end = self.position + count
-        require(0 <= count and end <= len(self.data), "truncated arguments")
+        require(count >= 0 and end <= len(self.data), "truncated arguments")
         values = self.data[self.position : end]
         self.position = end
         return values
@@ -132,7 +136,7 @@ class Reader:
     def size(self) -> int:
         """Read an integer counter without rounding malformed transport values."""
         value = self.take(1)[0]
-        require(value.is_integer() and 0 <= value <= 16_777_216, value)
+        require(value.is_integer() and 0 <= value <= MAX_COUNT, value)
         return int(value)
 
     def vector(self, count: int) -> list[complex]:
@@ -240,7 +244,8 @@ def test_fixture_rows_replay() -> None:
     require(len(rows) == count and count > 0, "END count")
     differences = [difference for row in rows if (difference := compare_call(row)) is not None]
     require(
-        not differences, f"{len(differences)} fixture differences:\n" + "\n".join(differences[:10])
+        not differences,
+        f"{len(differences)} fixture differences:\n" + "\n".join(differences[:10]),
     )
 
 
