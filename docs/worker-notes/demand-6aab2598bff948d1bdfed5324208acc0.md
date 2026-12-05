@@ -11,3 +11,4 @@ The first mutation sweep remains active; focused tests already pass, and full ga
 The first mutation sweep remains active; focused tests already pass, and full gate validation is running independently.
 The first mutation sweep remains active; focused tests already pass, and full gate validation is running independently.
 The first mutation sweep remains active; focused tests already pass, and full gate validation is running independently.
+First sweep completed: 35 caught, 17 unviable, one equivalent zeros survivor, one text timeout. Repeat sweep is being checked; workspace tests passed in the concurrent gate.
