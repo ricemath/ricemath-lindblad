@@ -10,3 +10,5 @@ Post-change Python suite passed: 1171 tests in 17.16 seconds. Ruff check, format
 Complexipy is not installed in this environment; the refactor removes nested conversion branches from marshal. Full gate remains in progress.
 Full gate reached Go staticcheck, then failed because its default cache is read-only. Retrying with cache directories under /tmp; source and gate stay unchanged.
 Gate retry passed Rust tests, lint checks, validation report, and no_std builds; continuing through language binding checks with writable caches.
+Finished: full tools/gate.sh exited 0 and ended GATE GREEN with writable temporary caches; final Python step passed 1171 tests in 16.02 seconds.
+Only marshalling refactoring and this required work record changed. Scoped refurb is clean; exact Complexipy scoring remains unavailable because the tool is not installed.
