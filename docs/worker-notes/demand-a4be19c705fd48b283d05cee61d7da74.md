@@ -15,3 +15,5 @@ Final sweep reproduced the UTF-8 text timeout at line 79. No production change i
 Gate passed workspace/no_std tests, rustdoc, validation report and microcontroller build; Go checks are running. Final mutation sweep still running after its expected text timeout.
 Final sweep completed with the same 54-mutant counts (35 caught, 17 unviable, one equivalent survivor, one timeout). Gate hit read-only Staticcheck cache; rerunning unchanged gate with caches under target/check-cache.
 Gate rerun uses writable XDG and golangci-lint caches; no code or gate configuration was changed for the cache failure. Waiting for the remaining checks.
+Writable cache resolved the gate blocker. Go lint and race tests passed; cross builds and C/WebAssembly/Python/Perl checks continue.
+Finished: final gate exited 0 with last line GATE GREEN; included 855 C checks, 1109 WebAssembly rows, 1180 Python tests and 445 Perl checks. Both mutation sweeps and scope review complete; only new test/report and required worker notes changed, with no production changes.

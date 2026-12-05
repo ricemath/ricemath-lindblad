@@ -50,3 +50,13 @@ above. Each sweep took three minutes with a 20-second automatic test timeout.
 Both used offline mode, package `ricemath-lindblad-capi`, file `capi/src/lib.rs`,
 `--no-shuffle`, `-j 4` and output `target/mutants-capi-6`; the final sweep also
 set `CARGO_BUILD_JOBS=2`. Commands ran at nice level 10.
+
+The final `tools/gate.sh` run exited 0 with last line `GATE GREEN` after
+both mutation sweeps. It included workspace and no_std tests, all lint
+checks, cross builds, 855 C smoke checks, 1109 WebAssembly fixture rows,
+1180 Python tests and 445 Perl checks. `XDG_CACHE_HOME` and
+`GOLANGCI_LINT_CACHE` pointed under `target/check-cache` because the default
+Staticcheck cache was read-only. No gate or production source was changed.
+
+The base comparison contains only the new C test, this report and the
+required worker notes; `capi/src/lib.rs` has no changes.
