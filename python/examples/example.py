@@ -25,5 +25,5 @@ try:
 except rm.InvalidInputError as error:
     sys.stdout.write(
         f"error: code = {error.status}, kind = {int(error.kind)} ({error.kind_name}), "
-        f"position = {error.position}, field = {error.name}, reason = {error.reason}\n"
+        f"position = {error.position}, field = {error.name}, reason = {error.reason}\n",
     )

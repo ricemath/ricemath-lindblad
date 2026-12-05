@@ -30,10 +30,9 @@ def test_example_matches_python_and_c_documents() -> None:
     expected = expected_output(page, "python/examples/example.py")
     c_page = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
     require(expected == expected_output(c_page, "capi/examples/example.c"), "C example differs")
-    options = {"cwd": ROOT, "capture_output": True, "text": True, "timeout": 10}
+    options = {"cwd": ROOT, "capture_output": True, "text": True, "timeout": 10, "check": True}
     completed = subprocess.run(
         [sys.executable, str(ROOT / "python/examples/example.py")],
-        check=True,
         **options,
     )
     require(completed.stdout == expected, completed.stdout)
@@ -49,7 +48,10 @@ def test_document_sections_and_api_cover_all_exports() -> None:
         headings,
     )
     api = page.split("## API\n", 1)[1].split("\n## Threads", 1)[0]
-    names = set(re.findall(r"`(\w+)`", "\n".join(
-        line.split("|")[1] for line in api.splitlines() if line.startswith("| `")
-    )))
+    names = set(
+        re.findall(
+            r"`(\w+)`",
+            "\n".join(line.split("|")[1] for line in api.splitlines() if line.startswith("| `")),
+        ),
+    )
     require(names == set(rm.__all__), f"API exports differ: {names ^ set(rm.__all__)}")
