@@ -51,9 +51,10 @@ macro_rules! jump_staging {
                     };
                     assert_eq!(code, wanted_code);
                     assert_eq!(capi::rm_lindblad_error_kind(code), kind);
-                    // SAFETY: the helper returns a static nul-terminated string.
-                    let actual_name =
-                        unsafe { CStr::from_ptr(capi::rm_lindblad_error_kind_name(code)) };
+                    let actual_name = unsafe {
+                        // SAFETY: the helper returns a static nul-terminated string.
+                        CStr::from_ptr(capi::rm_lindblad_error_kind_name(code))
+                    };
                     assert_eq!(actual_name, name);
                     // SAFETY: a completed call initializes the entire non-null detail.
                     let detail = unsafe { detail.assume_init() };
