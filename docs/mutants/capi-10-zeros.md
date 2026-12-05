@@ -29,7 +29,7 @@ Given zero or one jump and output capacities zero, one and two, when
 `capi/tests/mutants_10_zeros.rs` call the exported jump-probability functions,
 then output and total bits match the core result, unused output tails stay
 untouched, and error detail fields match the core error with full nul padding.
-The tests check code 0, kind 0 and name `ok` on success, and code 2563,
+The tests check code 0, kind 0 and name `ok` on success, and code 2561,
 kind 1 and name `invalid_input` on a short output, with zero numeric fields
 and presence bits. These boundary checks do not kill the equivalent mutant.
 
