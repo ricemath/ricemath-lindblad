@@ -52,9 +52,10 @@ macro_rules! eigenvalue_staging {
                     };
                     assert_eq!(code, wanted_code);
                     assert_eq!(capi::rm_lindblad_error_kind(code), kind);
-                    // SAFETY: the helper returns a static nul-terminated string.
-                    let actual_name =
-                        unsafe { CStr::from_ptr(capi::rm_lindblad_error_kind_name(code)) };
+                    let actual_name = unsafe {
+                        // SAFETY: the helper returns a static nul-terminated string.
+                        CStr::from_ptr(capi::rm_lindblad_error_kind_name(code))
+                    };
                     assert_eq!(actual_name, name);
                     let wanted_output = if null_output { [-7.0; 2] } else { expected };
                     assert_eq!(output.map(<$t>::to_bits), wanted_output.map(<$t>::to_bits));
