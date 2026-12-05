@@ -9,3 +9,4 @@ Gate Rust test suites have passed so far in default and no_std modes; the gate i
 The gate stopped at Go staticcheck because its default cache is read-only. I will rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE redirected to writable temporary storage.
 - 2026-12-05T02:28:26Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: capi/tests/mutants_5_zeros.rs, docs/mutants/capi-5-zeros.md, docs/worker-notes/demand-5d0d1afb4ba249beb4291e42b890b8f7.md, perl/t/00-dist.t.
 The rerun reached Go lint again after passing Rust tests, documentation and the microcontroller build. Writable cache redirection is in effect; awaiting the remaining binding checks.
+Go lint and race tests passed; cross-platform Go builds are running. The unchanged gate continues successfully with temporary caches.
