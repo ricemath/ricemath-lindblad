@@ -1,5 +1,4 @@
 package main;
-
 use 5.020;
 use strict;
 use warnings;
@@ -14,6 +13,10 @@ my @names = qw(complex_expm lindblad_rhs liouvillian effective_hamiltonian evolv
 open my $pod, '<', 'perl/lib/Math/RiceMath/Lindblad.pm';
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
+$text = (
+    split /
+__END__/xms, $text
+)[1];
 for my $name (@names) {
     for my $suffix ( q{}, '_f32' ) {
         ok( Math::RiceMath::Lindblad->can( $name . $suffix ), "$name$suffix exists" );
@@ -68,11 +71,11 @@ sub arguments {
             = $name =~ /\A(?:a|op|rho|rho0|sigma|psi)\z/xms ? $vector->($count) : shift @data;
     }
     my $count
-        = $id == 2  ? $d**4
-        : $id == 5  ? $d
-        : $id == 6  ? @{ $args{model}{rates} }
-        : $id == 12 ? $d
-        :             $d * $d;
+        = $id == 2             ? $d**4
+        : $id == 5 || $id == 7 ? $d
+        : $id == 6             ? @{ $args{model}{rates} }
+        : $id == 12            ? $d
+        :                        $d * $d;
     $args{out}     = [ (0) x $count ];
     $args{values}  = [ (0) x $d ];
     $args{vectors} = [ (0) x ( $d * $d ) ];

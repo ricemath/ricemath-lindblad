@@ -1,13 +1,10 @@
 package Math::RiceMath::Lindblad;
-
 use 5.020;
 use strict;
 use warnings;
-
 our $VERSION = '0.1.0';
 use Exporter 'import';
 use Math::RiceMath::Lindblad::FFI;
-
 our @EXPORT_OK;
 my @table = (
     'complex_expm n:s a:I t:r out:O work:O',
@@ -38,9 +35,7 @@ for my $row (@table) {
         push @EXPORT_OK, $name;
     }
 }
-
 1;
-
 __END__
 
 =head1 NAME

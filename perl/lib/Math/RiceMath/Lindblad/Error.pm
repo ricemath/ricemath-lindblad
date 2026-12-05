@@ -1,13 +1,12 @@
 package Math::RiceMath::Lindblad::Error;
-
 use 5.020;
 use strict;
 use warnings;
 use Carp qw(croak);
 use overload q{""} => sub { return $_[0]->{message} }, fallback => 1;
-
 my @kinds = qw(Ok InvalidInput NoValue NullPointer Panic UnknownError);
 my @names = qw(ok invalid_input no_value null_pointer panic unknown_error);
+
 for my $kind ( @kinds, 'LibraryNotFound' ) {
     no strict 'refs';    ## no critic (ProhibitNoStrict) -- Install the closed set of exception subclasses.
     @{ __PACKAGE__ . "::${kind}::ISA" } = (__PACKAGE__);
