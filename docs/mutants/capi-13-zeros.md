@@ -44,9 +44,15 @@ equivalent replacement.
 ## Validation
 
 The three new tests passed in 0.01 seconds total; focused clippy and the
-offline locked workspace test run passed. The first cargo-mutants 27.1.0
-sweep tested 54 mutants in eight minutes: 35 caught, 17 unviable, one missed
+offline locked workspace test run passed. Both cargo-mutants 27.1.0 sweeps
+tested 54 mutants in eight minutes each: 35 caught, 17 unviable, one missed
 (the equivalent `zeros` replacement above) and one timeout (the `text` loop
-above). It exited 3, as expected for these reported cases. The repeat sweep
-and project gate are in progress. Sweeps use two workers instead of four
-to obey the repository CPU limit, with offline mode and nice level 10.
+above). Both exited 3, as expected for these reported cases.
+
+Sweeps used package `ricemath-lindblad-capi`, file `capi/src/lib.rs`,
+`--no-shuffle`, output `target/mutants-capi-13`, offline mode and nice level 10.
+Worker count was reduced to `-j 2` to obey the repository CPU limit; the
+repeat also explicitly set `CARGO_BUILD_JOBS=2`. No production source,
+existing test, fixture or dependency was changed.
+
+The project gate is finishing; its final result will be recorded here.
