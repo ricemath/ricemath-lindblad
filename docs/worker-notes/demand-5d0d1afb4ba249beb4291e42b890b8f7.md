@@ -2,3 +2,5 @@ I will inspect the plan and the merged Perl part 3 implementation.
 I will keep changes within the authorized Perl files, plus this required work record.
 I will run focused Perl tests, resolve remaining binding or test failures, and run tools/gate.sh.
 The launcher owns commits; I will leave reviewable changes on disk.
+The first focused run reproduced the stale 34-export assertion (actual 82); native build artifacts were absent. Updated only that authorized assertion and will build the reference inputs before replay.
+Built the native C library and generated Rust reference results; all 445 Perl assertions pass, including part 3 bit replay, errors, POD coverage and output preservation. Starting the complete declared gate.
