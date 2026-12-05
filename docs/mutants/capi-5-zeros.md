@@ -53,3 +53,8 @@ these expected outcomes. The command used offline mode, package
 `ricemath-lindblad-capi`, file `capi/src/lib.rs`, `--no-shuffle`, `-j 4` and
 output `target/mutants-capi-5`, with build jobs limited to two and nice level
 10. The tool selected a 20-second per-mutant test timeout.
+
+The final sweep, including the new tests, tested all 54 mutants in four
+minutes and reproduced the same counts, exiting 3. Its only `MISSED` line
+is the equivalent `zeros` replacement listed above; its only `TIMEOUT`
+line is the documented `text` mutation.
