@@ -45,7 +45,7 @@ my $cargo = read_text( File::Spec->catfile( $dist, '..', 'Cargo.toml' ) );
 my ($version) = $cargo =~ /^version\s*=\s*"([^"]+)"/xms;
 ok( defined $version, 'Cargo.toml has a version' );
 is( $Math::RiceMath::Lindblad::VERSION,    $version, 'module and crate versions match' );
-is( \@Math::RiceMath::Lindblad::EXPORT_OK, [],       'initial export list is empty' );
+is( scalar @Math::RiceMath::Lindblad::EXPORT_OK, 34, 'part 2 exports both precisions' );
 
 done_testing;
 

@@ -4,3 +4,6 @@ Makefile.PL
 MANIFEST
 lib/Math/RiceMath/Lindblad.pm
 t/00-dist.t
+lib/Math/RiceMath/Lindblad/FFI.pm
+lib/Math/RiceMath/Lindblad/Error.pm
+t/02-part2.t
