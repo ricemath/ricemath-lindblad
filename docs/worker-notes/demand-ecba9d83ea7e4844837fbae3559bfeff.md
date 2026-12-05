@@ -6,3 +6,6 @@ Baseline refurb runs successfully in text mode; its four findings are outside th
 Split native argument conversion from copy-back selection to reduce marshal complexity without changing declared ABI behavior.
 Baseline Python suite passed: 1171 tests in 16.31 seconds. Refactored Python Ruff checks and scoped refurb checks pass.
 The post-change Python suite and the full declared gate are running; no gate or lint configuration changed.
+Post-change Python suite passed: 1171 tests in 17.16 seconds. Ruff check, format check, scoped refurb, and diff whitespace checks pass.
+Complexipy is not installed in this environment; the refactor removes nested conversion branches from marshal. Full gate remains in progress.
+Full gate reached Go staticcheck, then failed because its default cache is read-only. Retrying with cache directories under /tmp; source and gate stay unchanged.
