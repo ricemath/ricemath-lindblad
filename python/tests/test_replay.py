@@ -7,7 +7,7 @@ import os
 import re
 import struct
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pytest
@@ -263,3 +263,24 @@ def test_every_function_covered() -> None:
             {row.name for row in rows if row.precision == precision} == set(FUNCTIONS),
             "replay contract mismatch",
         )
+
+
+def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given no results variable, when rows load, then failure names the variable."""
+    monkeypatch.delenv("RICEMATH_LINDBLAD_RESULTS", raising=False)
+    with pytest.raises(pytest.fail.Exception, match="RICEMATH_LINDBLAD_RESULTS"):
+        read_rows()
+
+
+@pytest.mark.parametrize("field", ["expected", "status", "field"])
+def test_comparison_detects_difference(field: str) -> None:
+    """Given a changed expectation, when compared, then the helper reports the row."""
+    rows, _ = read_rows()
+    row = next(row for row in rows if row.name == "destroy" and row.status == 0)
+    changed = {
+        "expected": f"{int(row.expected[:16], 16) ^ 1:016x}" + row.expected[16:],
+        "status": row.status + 1,
+        "field": "unexpected_field",
+    }
+    difference = compare_call(replace(row, **{field: changed[field]}))
+    require(difference is not None and row.case in difference, field)
