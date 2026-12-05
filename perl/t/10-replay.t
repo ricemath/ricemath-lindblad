@@ -32,7 +32,7 @@ for my $row ( @{$rows} ) {
 is( scalar keys %seen, $count, 'case identifiers are unique' );
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $coverage{$precision} // {} } ],
-        [ sort Replay::names() ],
+        [ sort( Replay::names() ) ],
         "$precision covers every function"
     );
 }
