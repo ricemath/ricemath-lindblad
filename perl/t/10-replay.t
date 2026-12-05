@@ -10,8 +10,11 @@ use Replay;
 # Given no results variable, when loading rows, then the error names the variable.
 {
     local $ENV{RICEMATH_LINDBLAD_RESULTS} = undef;
-    like( dies { Replay::read_rows() }, qr/RICEMATH_LINDBLAD_RESULTS/xms,
-        'missing results variable fails clearly' );
+    like(
+        dies { Replay::read_rows() },
+        qr/RICEMATH_LINDBLAD_RESULTS/xms,
+        'missing results variable fails clearly'
+    );
 }
 my ( $rows, $count ) = Replay::read_rows();
 
@@ -29,7 +32,9 @@ for my $row ( @{$rows} ) {
 is( scalar keys %seen, $count, 'case identifiers are unique' );
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $coverage{$precision} // {} } ],
-        [ sort Replay::names() ], "$precision covers every function" );
+        [ sort Replay::names() ],
+        "$precision covers every function"
+    );
 }
 
 # Given every R line, when called publicly, then status, detail field and bits agree.
@@ -42,8 +47,7 @@ my ($valid) = grep { $_->{name} eq 'destroy' && !$_->{status} } @{$rows};
 for my $field (qw(expected status field)) {
     my %changed = %{$valid};
     $changed{$field} = $field eq 'status' ? 1 : 'changed';
-    like( Replay::compare_call(\%changed), qr/\Q$valid->{case}\E/xms,
-        "detects changed $field" );
+    like( Replay::compare_call( \%changed ), qr/\Q$valid->{case}\E/xms, "detects changed $field" );
 }
 done_testing;
 1;
