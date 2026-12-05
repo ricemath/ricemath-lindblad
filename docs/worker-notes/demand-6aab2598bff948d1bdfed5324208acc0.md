@@ -1,3 +1,4 @@
 I will inspect the repository rules and the zeros/text helpers for the two listed mutations.
 I will add tests only where the permitted file set allows, and document equivalent mutations with code evidence.
 I will verify the mutation behavior with focused tests, then run the declared gate.
+Confirmed zeros is equivalent for the sealed f32/f64 types; existing private tests already cover its bits and UTF-8 truncation. The first sweep is running with two workers to respect the CPU rule; I will add C Bloch staging boundary coverage and document the unbounded text mutant.
