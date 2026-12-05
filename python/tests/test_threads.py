@@ -15,6 +15,9 @@ TIME_LIMIT = 20
 def snapshot(row: Row) -> tuple:
     """Call with fresh buffers and retain result bits or the precise failure identity."""
     function, args, kwargs = arguments(row)
+    if row.name == "complex_expm":
+        # The exponential needs two matrices, not the helper's general workspace.
+        kwargs["work"] = kwargs["work"][: 2 * len(kwargs["out"])]
     try:
         result = function(*args, **kwargs)
     except rm.LindbladError as error:
