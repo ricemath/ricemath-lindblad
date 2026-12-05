@@ -6,6 +6,26 @@ use Test2::V0;
 use Math::RiceMath::Lindblad;
 use autodie qw(open close);
 
+my @signatures = qw(
+    n,a,t,out,work
+    model,rho,out,work
+    model,out,work
+    model,out
+    model,rho0,t,tol,out,work
+    d,psi,out
+    model,psi,out
+    model,which,psi,out
+    d,op,rho
+    d,a
+    d,a
+    d,rho
+    d,a,out,work
+    d,rho,work
+    d,rho,sigma,work
+    d,a,values,vectors,work
+    d,rho,sigma,work
+);
+
 # Given the part 2 API, when loaded, then both precisions exist and have POD.
 my @names = qw(complex_expm lindblad_rhs liouvillian effective_hamiltonian evolve_adaptive
     normalize_ket jump_probabilities apply_jump expectation trace_of hermiticity_defect purity_of
@@ -41,26 +61,7 @@ sub arguments {
         my @rates = splice @data, 0, shift @data;
         $args{model} = { d => $d, h => $h, jumps => $jumps, rates => \@rates };
     }
-    my @signature = split /\s+/xms,
-        (
-        'n a t out work',
-        'model rho out work',
-        'model out work',
-        'model out',
-        'model rho0 t tol out work',
-        'd psi out',
-        'model psi out',
-        'model which psi out',
-        'd op rho',
-        'd a',
-        'd a',
-        'd rho',
-        'd a out work',
-        'd rho work',
-        'd rho sigma work',
-        'd a values vectors work',
-        'd rho sigma work'
-        )[$id];
+    my @signature = split /,/xms, $signatures[$id];
     for my $name (@signature) {
         next if exists $args{$name} || $name =~ /\A(?:out|work|values|vectors)\z/xms;
         my $count   = $d * $d;
@@ -119,21 +120,22 @@ sub replay {
 replay();
 
 # Given an invalid dimension per module, when called, then C fields survive the exception.
-for my $call (
-    sub { Math::RiceMath::Lindblad::complex_expm( 0, [], 0, [], [] ) },
-    sub {
-        Math::RiceMath::Lindblad::liouvillian( { d => 0, h => [], jumps => [], rates => [] },
-            [], [] );
-    },
-    sub {
-        Math::RiceMath::Lindblad::evolve_adaptive( { d => 0, h => [], jumps => [], rates => [] },
-            [], 0, 1, [], [] );
-    },
-    sub { Math::RiceMath::Lindblad::normalize_ket( 0, [], [] ) },
-    sub { Math::RiceMath::Lindblad::trace_of( 0, [] ) }
-    )
-{
-    my $error = dies { $call->() };
+my %bad = (
+    model => { d => 0, h => [], jumps => [], rates => [] },
+    d     => 0,
+    n     => 0,
+    t     => 0,
+    tol   => 1,
+    out   => [],
+    work  => [],
+    rho0  => [],
+    psi   => [],
+    a     => []
+);
+for my $id ( 0, 2, 4, 5, 9 ) {
+    my @signature = split /,/xms, $signatures[$id];
+    my $call      = Math::RiceMath::Lindblad->can( $names[$id] );
+    my $error     = dies { $call->( @bad{@signature} ) };
     isa_ok( $error, ['Math::RiceMath::Lindblad::Error::InvalidInput'] );
     is( $error->status,   257, 'full C status' );
     is( $error->kind,     1,   'C kind' );

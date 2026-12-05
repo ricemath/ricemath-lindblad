@@ -33,13 +33,9 @@ use Math::RiceMath::Lindblad::Error;
 sub library {
     state $ffi;
     return $ffi if $ffi;
-    my $root = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
-    my $path = File::Spec->rel2abs(
-        File::Spec->catfile(
-            $root,     'target',
-            'release', 'libricemath_lindblad_capi' . ( $^O eq 'darwin' ? '.dylib' : '.so' )
-        )
-    );
+    my $root     = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
+    my $ext      = $^O eq 'darwin' ? 'dylib' : 'so';
+    my $path     = File::Spec->rel2abs("$root/target/release/libricemath_lindblad_capi.$ext");
     my $selected = $ENV{RICEMATH_LINDBLAD_LIB} // $path;
     if ( !-f $selected ) {
         croak bless { message => "RICEMATH_LINDBLAD_LIB=$selected; repository library=$path" },
@@ -59,8 +55,8 @@ sub binding {
     @public = qw(d:s a:I values:V vectors:O work:O) if $name eq 'hermitian_eigensystem';
     my @keys = map { ( split /:/xms )[0] } @public;
     $row =~ s/model:M/d:s h:I jumps:I rates:V/gxms;
-    my @fields = map { [ split /:/xms ] }
-        ( split /\s+/xms, $row )[ 1 .. scalar( split /\s+/xms, $row ) - 1 ];
+    my ( undef, @fields ) = split /\s+/xms, $row;
+    @fields = map { [ split /:/xms ] } @fields;
     return sub { return invoke( $name . $suffix, \@keys, \@fields, $suffix, @_ ) };
 }
 
@@ -86,17 +82,14 @@ sub invoke {
         my @flat   = flatten( $values, $real );
         @flat = ( 0, 0 ) if !@flat;
         $buffers{$key} = $kind eq 'u' ? pack( 'J', 0 ) : pack( $format, @flat );
-        push @types,  'opaque';
-        push @native, scalar_to_buffer( $buffers{$key} );
-        pop @native;    # scalar_to_buffer returns pointer and byte length in list context.
+        push @types, 'opaque';
+        push @native, ( scalar_to_buffer( $buffers{$key} ) )[0];
         if ( $kind =~ /[IOV]/xms ) { push @types, 'size_t'; push @native, scalar @{$values}; }
         $copies{$key} = [ $values, $real ] if exists $bound{$key} && $kind =~ /[OV]/xms;
     }
     my $detail = Math::RiceMath::Lindblad::FFI::Detail->new;
-    my $status
-        = library()
-        ->function( 'rm_lindblad_' . $name, [ @types, 'detail' ], 'sint32' )
-        ->call( @native, $detail );
+    my $fn     = library()->function( 'rm_lindblad_' . $name, [ @types, 'detail' ], 'sint32' );
+    my $status = $fn->call( @native, $detail );
     Math::RiceMath::Lindblad::Error->throw( $status, $detail ) if $status;
     for my $key ( keys %copies ) {
         my $v = $copies{$key}[0];
