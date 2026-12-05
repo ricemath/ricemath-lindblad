@@ -10,3 +10,4 @@ Full gate stopped at existing Go staticcheck because its default cache is read-o
 Full gate rerun continues with writable tool caches; distribution and scope checks remain clean (six Perl files, 197 added lines including notes and the authorized four-line prerequisite allowance).
 Writable caches resolved Go lint: staticcheck and golangci-lint pass with zero issues. Full gate is running Go race tests before cross builds and binding checks.
 Go race tests and benchmark pass. Gate continues through cross builds; no further implementation changes or scope expansion needed.
+COMPLETE: full tools/gate.sh exits 0 with last line GATE GREEN using writable caches under target/cache. Perl syntax, POD, severity-3 critic, tidy and all 11 dist assertions pass; nine isolated skip/diagnostic/exception checks pass. Final scope and whitespace checks are clean; launcher handles commits.
