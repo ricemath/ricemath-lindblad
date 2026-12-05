@@ -210,3 +210,17 @@ sub compare_call {
         . "bits $actual/$row->{expected}";
 }
 1;
+__END__
+
+=head1 NAME
+
+Replay - Native fixture transport replay helpers for Perl binding tests
+
+=head1 DESCRIPTION
+
+Reads the R records and END count from RICEMATH_LINDBLAD_RESULTS. Decodes
+little-endian floating-point words, builds caller-owned buffers and invokes
+public Math::RiceMath::Lindblad functions in both precisions. Comparisons
+report differences in result bits, status codes and error field names.
+
+=cut
