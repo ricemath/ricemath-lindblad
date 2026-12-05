@@ -8,3 +8,4 @@ Added two C caller tests for empty jump models, exact/extended output lengths, n
 Focused tests pass: two tests in 0.00 seconds. Fixed formatting and made empty input buffers disjoint; focused Clippy and the full gate are running. Initial mutation sweep reproduced the text timeout.
 Clippy caught a safety comment separated from its unsafe block by rustfmt inside a macro. Shortened the expression so the comment stays adjacent; rerunning the gate.
 Initial sweep finished: 54 mutants, 35 caught, 17 unviable, one equivalent zeros survivor, and one text timeout (exit 3). Gate now passes Clippy and lint standard; starting the final mutation sweep.
+Final sweep running with two build jobs per worker. Scope review confirms only the new C test, mutation report and required worker notes changed; production source is untouched.
