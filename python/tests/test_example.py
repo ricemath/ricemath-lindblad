@@ -31,7 +31,7 @@ def test_example_matches_python_and_c_documents() -> None:
     c_page = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
     require(expected == expected_output(c_page, "capi/examples/example.c"), "C example differs")
     completed = subprocess.run(
-        args=[sys.executable, str(ROOT / "python/examples/example.py")],
+        args=[sys.executable, "python/examples/example.py"],
         cwd=ROOT,
         capture_output=True,
         text=True,
