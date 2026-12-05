@@ -68,19 +68,10 @@ macro_rules! zero_eigensystem {
                         (0, 0, c"ok", "", "")
                     };
                     assert_eq!(code, wanted_code);
-                    assert_eq!(capi::rm_lindblad_error_kind(code), kind);
-                    // SAFETY: the exported helper returns a static nul-terminated string.
-                    let actual_name =
-                        unsafe { CStr::from_ptr(capi::rm_lindblad_error_kind_name(code)) };
-                    assert_eq!(actual_name, kind_name);
+                    check_kind(code, kind, kind_name);
                     // SAFETY: the completed call initializes every field of non-null detail.
                     let detail = unsafe { detail.assume_init() };
-                    assert_eq!((detail.code, detail.set), (wanted_code, 0));
-                    assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
-                    assert_eq!(detail.expected_value.to_bits(), 0);
-                    assert_eq!(detail.found_value.to_bits(), 0);
-                    assert_eq!(detail.field.map(|c| c.to_ne_bytes()[0]), padded(field));
-                    assert_eq!(detail.reason.map(|c| c.to_ne_bytes()[0]), padded(reason));
+                    check_detail(&detail, wanted_code, field, reason);
                     for (actual, expected) in values.into_iter().zip(expected_values) {
                         let wanted = if len == 0 { sentinel } else { expected };
                         assert_eq!(actual.to_bits(), wanted.to_bits());
@@ -98,6 +89,23 @@ macro_rules! zero_eigensystem {
             }
         }
     };
+}
+
+fn check_kind(code: i32, kind: i32, name: &CStr) {
+    assert_eq!(capi::rm_lindblad_error_kind(code), kind);
+    let pointer = capi::rm_lindblad_error_kind_name(code);
+    // SAFETY: the exported helper returns a static nul-terminated string.
+    let actual = unsafe { CStr::from_ptr(pointer) };
+    assert_eq!(actual, name);
+}
+
+fn check_detail(detail: &capi::RmLindbladErrorDetail, code: i32, field: &str, reason: &str) {
+    assert_eq!((detail.code, detail.set), (code, 0));
+    assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
+    assert_eq!(detail.expected_value.to_bits(), 0);
+    assert_eq!(detail.found_value.to_bits(), 0);
+    assert_eq!(detail.field.map(|c| c.to_ne_bytes()[0]), padded(field));
+    assert_eq!(detail.reason.map(|c| c.to_ne_bytes()[0]), padded(reason));
 }
 
 fn padded<const N: usize>(s: &str) -> [u8; N] {
