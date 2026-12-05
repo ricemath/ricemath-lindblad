@@ -55,4 +55,8 @@ Worker count was reduced to `-j 2` to obey the repository CPU limit; the
 repeat also explicitly set `CARGO_BUILD_JOBS=2`. No production source,
 existing test, fixture or dependency was changed.
 
-The project gate is finishing; its final result will be recorded here.
+Both full `tools/gate.sh` runs exited 0 and ended with `GATE GREEN`; the
+final run started after the repeat mutation sweep completed. They included
+workspace lint and tests, no_std checks, cross builds, 855 C smoke checks,
+1109 WebAssembly fixture rows, 1180 Python tests and 445 Perl checks.
+Tool caches were directed under `target/check-cache`.
