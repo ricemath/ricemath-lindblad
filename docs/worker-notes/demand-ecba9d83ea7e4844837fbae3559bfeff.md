@@ -9,3 +9,4 @@ The post-change Python suite and the full declared gate are running; no gate or 
 Post-change Python suite passed: 1171 tests in 17.16 seconds. Ruff check, format check, scoped refurb, and diff whitespace checks pass.
 Complexipy is not installed in this environment; the refactor removes nested conversion branches from marshal. Full gate remains in progress.
 Full gate reached Go staticcheck, then failed because its default cache is read-only. Retrying with cache directories under /tmp; source and gate stay unchanged.
+Gate retry passed Rust tests, lint checks, validation report, and no_std builds; continuing through language binding checks with writable caches.
