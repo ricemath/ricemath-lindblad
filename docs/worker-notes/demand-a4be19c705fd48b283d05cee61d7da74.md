@@ -9,3 +9,5 @@ Focused tests pass: two tests in 0.00 seconds. Fixed formatting and made empty i
 Clippy caught a safety comment separated from its unsafe block by rustfmt inside a macro. Shortened the expression so the comment stays adjacent; rerunning the gate.
 Initial sweep finished: 54 mutants, 35 caught, 17 unviable, one equivalent zeros survivor, and one text timeout (exit 3). Gate now passes Clippy and lint standard; starting the final mutation sweep.
 Final sweep running with two build jobs per worker. Scope review confirms only the new C test, mutation report and required worker notes changed; production source is untouched.
+Workspace tests passed in the gate, including C and WebAssembly packages; no_std checks are next. Final mutation sweep baseline passed with new tests; waiting for its exception summary.
+Final sweep reproduced the UTF-8 text timeout at line 79. No production change is needed or allowed; the report identifies the non-advancing mutated cursor.
