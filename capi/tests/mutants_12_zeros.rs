@@ -100,4 +100,8 @@ fn positioned_codes_keep_exact_kind_names() {
 }
 
 bloch_staging!(bloch_staging_boundaries_f64, f64, rm_lindblad_bloch_vector);
-bloch_staging!(bloch_staging_boundaries_f32, f32, rm_lindblad_bloch_vector_f32);
+bloch_staging!(
+    bloch_staging_boundaries_f32,
+    f32,
+    rm_lindblad_bloch_vector_f32
+);
