@@ -36,11 +36,11 @@ These checks do not claim to kill the equivalent replacement.
 ## Validation
 
 The focused offline, locked C integration test run passed both tests in
-0.00 seconds total. The first cargo-mutants 27.1.0 sweep tested 54 mutants:
+0.00 seconds total. Both cargo-mutants 27.1.0 sweeps tested 54 mutants each:
 35 caught, 17 unviable, one missed (the equivalent replacement above) and
-one timeout (the text loop above), exiting 3.
+one timeout (the text loop above), each exiting 3.
 
 Sweeps use offline mode, nice level 10, `CARGO_BUILD_JOBS=2`, package
 `ricemath-lindblad-capi`, file `capi/src/lib.rs`, `--no-shuffle` and output
 `target/mutants-capi-14`. The worker count is reduced to `-j 2` to respect
-the repository CPU limit. The repeat sweep and final gate are in progress.
+the repository CPU limit. The final gate is in progress.
