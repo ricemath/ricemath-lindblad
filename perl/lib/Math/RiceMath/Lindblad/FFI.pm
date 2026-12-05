@@ -72,9 +72,10 @@ sub invoke {
     my ( @native, @types, %buffers, %copies );
     for my $field ( @{$fields} ) {
         my ( $key, $kind ) = @{$field};
-        if ( $kind eq 's' || $kind eq 'r' ) {
-            push @types,  $kind eq 's' ? 'size_t' : $suffix ? 'float' : 'double';
-            push @native, $bound{$key};
+        if ( $kind =~ /\A[src]\z/xms ) {
+            my ( $type, $value ) = native_scalar( $kind, $suffix, $bound{$key} );
+            push @types,  $type;
+            push @native, $value;
             next;
         }
         my $real   = $kind =~ /[RVvu]/xms;
@@ -102,6 +103,16 @@ sub invoke {
         return decode( $buffers{$key}, $format, $kind eq 'v' )->[0];
     }
     return;
+}
+
+sub native_scalar {
+    my ( $kind, $suffix, $value ) = @_;
+    if ( $kind eq 'c' ) {
+        my $class = __PACKAGE__ . ( $suffix ? '::Complex32' : '::Complex' );
+        my %parts = ref $value ? %{$value} : ( re => $value, im => 0 );
+        return ( "record($class)", $class->new(%parts) );
+    }
+    return ( $kind eq 's' ? 'size_t' : $suffix ? 'float' : 'double', $value );
 }
 
 sub flatten {

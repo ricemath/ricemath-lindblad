@@ -24,6 +24,30 @@ my @table = (
     'trace_distance d:s rho:I sigma:I work:O out:v',
     'hermitian_eigensystem d:s a:I work:O values:V vectors:O',
     'state_fidelity d:s rho:I sigma:I work:O out:v',
+    'destroy d:s out:O',
+    'create d:s out:O',
+    'number_operator d:s out:O',
+    'thermal_state d:s nbar:r out:O',
+    'coherent_ket d:s alpha:c out:O',
+    'spin_z d:s out:O',
+    'spin_raise d:s out:O',
+    'spin_lower d:s out:O',
+    'spin_x d:s out:O',
+    'spin_y d:s out:O',
+    'propagator model:M t:r out:O work:O',
+    'evolve_exact model:M rho0:I t:r out:O work:O',
+    'two_time_correlation model:M a:I b:I rho:I tau:r work:O out:o',
+    'correlation_series model:M a:I b:I rho:I dtau:r out:O work:O',
+    'evolve_rk4 model:M rho0:I t:r steps:s out:O work:O',
+    'evolve_rk4_driven model:M h1:I omega:r rho0:I t:r steps:s out:O work:O',
+    'steady_state model:M out:O work:O',
+    'no_jump_evolve model:M psi:I t:r out:O work:O survival:v',
+    'jump_trajectory model:M psi0:I t:r uniforms:R out:O work:O count:u',
+    'qubit_relaxation gamma1:r gamma_phi:r omega:r rho0:I t:r out:O',
+    'driven_qubit_steady_state omega_rabi:r detuning:r gamma1:r gamma_phi:r out:O',
+    'qubit_thermal_relaxation gamma1:r nbar:r gamma_phi:r omega:r rho0:I t:r out:O',
+    'bloch_vector rho:I out:V',
+    'bloch_state x:r y:r z:r out:O',
 );
 
 for my $row (@table) {
@@ -94,6 +118,54 @@ The _f32 twin of every function uses single precision.
 =item hermitian_eigensystem / hermitian_eigensystem_f32: C<hermitian_eigensystem(d, a, values, vectors, work)>. Write eigenvalues and eigenvector columns.
 
 =item state_fidelity / state_fidelity_f32: C<state_fidelity(d, rho, sigma, work)>. Return state fidelity.
+
+=item destroy / destroy_f32: C<destroy(d, out)>. Write the oscillator annihilation operator.
+
+=item create / create_f32: C<create(d, out)>. Write the oscillator creation operator.
+
+=item number_operator / number_operator_f32: C<number_operator(d, out)>. Write the oscillator number operator.
+
+=item thermal_state / thermal_state_f32: C<thermal_state(d, nbar, out)>. Write a normalized truncated thermal state.
+
+=item coherent_ket / coherent_ket_f32: C<coherent_ket(d, alpha, out)>. Write a normalized truncated coherent ket; alpha is a complex number or re/im hash.
+
+=item spin_z / spin_z_f32: C<spin_z(d, out)>. Write J_z in ascending magnetic order.
+
+=item spin_raise / spin_raise_f32: C<spin_raise(d, out)>. Write J_+ in ascending magnetic order.
+
+=item spin_lower / spin_lower_f32: C<spin_lower(d, out)>. Write J_- in ascending magnetic order.
+
+=item spin_x / spin_x_f32: C<spin_x(d, out)>. Write J_x in ascending magnetic order.
+
+=item spin_y / spin_y_f32: C<spin_y(d, out)>. Write J_y in ascending magnetic order.
+
+=item propagator / propagator_f32: C<propagator(model, t, out, work)>. Write the exact propagator.
+
+=item evolve_exact / evolve_exact_f32: C<evolve_exact(model, rho0, t, out, work)>. Write the exactly evolved state.
+
+=item two_time_correlation / two_time_correlation_f32: C<two_time_correlation(model, a, b, rho, tau, work)>. Return the complex two-time correlation.
+
+=item correlation_series / correlation_series_f32: C<correlation_series(model, a, b, rho, dtau, out, work)>. Write equally spaced correlation samples; out length sets the sample count.
+
+=item evolve_rk4 / evolve_rk4_f32: C<evolve_rk4(model, rho0, t, steps, out, work)>. Write the state after fixed-step RK4 evolution.
+
+=item evolve_rk4_driven / evolve_rk4_driven_f32: C<evolve_rk4_driven(model, h1, omega, rho0, t, steps, out, work)>. Write the state after driven fixed-step RK4 evolution.
+
+=item steady_state / steady_state_f32: C<steady_state(model, out, work)>. Write the unique steady state.
+
+=item no_jump_evolve / no_jump_evolve_f32: C<no_jump_evolve(model, psi, t, out, work)>. Write the unnormalized ket; return its survival probability.
+
+=item jump_trajectory / jump_trajectory_f32: C<jump_trajectory(model, psi0, t, uniforms, out, work)>. Write the normalized trajectory ket; return the jump count.
+
+=item qubit_relaxation / qubit_relaxation_f32: C<qubit_relaxation(gamma1, gamma_phi, omega, rho0, t, out)>. Write the relaxed qubit state.
+
+=item driven_qubit_steady_state / driven_qubit_steady_state_f32: C<driven_qubit_steady_state(omega_rabi, detuning, gamma1, gamma_phi, out)>. Write the driven qubit steady state.
+
+=item qubit_thermal_relaxation / qubit_thermal_relaxation_f32: C<qubit_thermal_relaxation(gamma1, nbar, gamma_phi, omega, rho0, t, out)>. Write the thermally relaxed qubit state.
+
+=item bloch_vector / bloch_vector_f32: C<bloch_vector(rho, out)>. Write the three real Bloch coordinates.
+
+=item bloch_state / bloch_state_f32: C<bloch_state(x, y, z, out)>. Write the qubit density matrix.
 
 =back
 
