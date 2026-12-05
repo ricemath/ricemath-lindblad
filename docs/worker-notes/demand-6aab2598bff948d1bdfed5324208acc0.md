@@ -23,3 +23,4 @@ First sweep completed: 35 caught, 17 unviable, one equivalent zeros survivor, on
 First sweep completed: 35 caught, 17 unviable, one equivalent zeros survivor, one text timeout. Repeat sweep is being checked; workspace tests passed in the concurrent gate.
 First sweep completed: 35 caught, 17 unviable, one equivalent zeros survivor, one text timeout. Repeat sweep is being checked; workspace tests passed in the concurrent gate.
 Repeat sweep completed with the same 54-mutant totals: 35 caught, 17 unviable, one equivalent and one timeout. Started the final gate after that sweep, as requested; the report now records both results.
+Both mutation sweeps are complete with the documented equivalent survivor and timeout; final full-gate validation is still active. No source changes are planned.
