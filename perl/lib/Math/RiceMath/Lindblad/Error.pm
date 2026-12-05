@@ -20,14 +20,14 @@ for my $field (
 
 sub throw {
     my ( $class, $status, $detail ) = @_;
-    my $kind  = $status & 255;
-    my %error = (
-        status    => $status,
-        kind      => $kind,
-        kind_name => $names[$kind] // 'unknown',
-        position  => ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef,
-        field     => unpack( 'Z*', $detail->field ),
-        reason    => unpack( 'Z*', $detail->reason )
+    my $kind = $status & 255;
+    my %error;
+    @error{qw(status kind kind_name position field reason)} = (
+        $status, $kind,
+        $names[$kind] // 'unknown',
+        ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef,
+        unpack( 'Z*', $detail->field ),
+        unpack( 'Z*', $detail->reason )
     );
     my $bit = 1;
     for my $field (qw(expected found index expected_value found_value)) {
