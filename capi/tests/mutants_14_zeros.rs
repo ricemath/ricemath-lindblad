@@ -82,10 +82,11 @@ fn check_detail(detail: &capi::RmLindbladErrorDetail, code: i32, field: &str, re
     assert_eq!(detail.found_value.to_bits(), 0);
     assert_eq!(detail.field.map(|c| c.to_ne_bytes()[0]), padded(field));
     assert_eq!(detail.reason.map(|c| c.to_ne_bytes()[0]), padded(reason));
-    let (kind, name) = match code {
-        0 => (0, c"ok"),
-        257 | 769 => (1, c"invalid_input"),
-        _ => panic!("unexpected code {code}"),
+    assert!(matches!(code, 0 | 257 | 769));
+    let (kind, name) = if code == 0 {
+        (0, c"ok")
+    } else {
+        (1, c"invalid_input")
     };
     assert_eq!(capi::rm_lindblad_error_kind(code), kind);
     // SAFETY: the exported kind-name helper returns a static nul-terminated string.
