@@ -34,14 +34,14 @@ for my $name (@Math::RiceMath::Lindblad::EXPORT_OK) {
 
 sub arguments {
     my ( $id, $input ) = @_;
-    my @data = map { unpack 'd>', pack 'H*', $_ } split /;/xms, $input;
-    my $d = $id <= 35 ? shift @data : 2;
+    my @data   = map { unpack 'd>', pack 'H*', $_ } split /;/xms, $input;
+    my $d      = $id <= 35 ? shift @data : 2;
     my $vector = sub {
         return [ map { +{ re => shift @data, im => shift @data } } 1 .. $_[0] ];
     };
     my %args = ( d => $d );
     if ( $id >= 27 && $id <= 35 ) {
-        my $h = $vector->( shift @data );
+        my $h     = $vector->( shift @data );
         my $jumps = $vector->( shift @data );
         my @rates = splice @data, 0, shift @data;
         $args{model} = { d => $d, h => $h, jumps => $jumps, rates => \@rates };
@@ -49,7 +49,7 @@ sub arguments {
     my @signature = split /:/xms, $signatures[ $id - 17 ];
     for my $name (@signature) {
         next if exists $args{$name} || $name =~ /\A(?:out|work)\z/xms;
-        if ( $name eq 'alpha' ) { $args{$name} = $vector->(1)->[0]; }
+        if    ( $name eq 'alpha' )    { $args{$name} = $vector->(1)->[0]; }
         elsif ( $name eq 'uniforms' ) { $args{$name} = [ splice @data ]; }
         elsif ( $name =~ /\A(?:a|b|rho|rho0|h1|psi|psi0)\z/xms ) {
             $args{$name} = $vector->( $id == 39 ? @data / 2 : shift @data );
@@ -57,9 +57,9 @@ sub arguments {
         else { $args{$name} = shift @data; }
     }
     my $size = $id == 21 || $id == 34 || $id == 35 ? $d : $id == 27 ? $d**4 : $d * $d;
-    $size = shift @data if $id == 30;
-    $size = 3 if $id == 39;
-    $args{out} = [ (0) x $size ];
+    $size       = shift @data if $id == 30;
+    $size       = 3           if $id == 39;
+    $args{out}  = [ (0) x $size ];
     $args{work} = [ (0) x ( 4 * $d**4 + 16 * $d * $d ) ];
     return ( \%args, \@signature );
 }
@@ -104,13 +104,19 @@ for my $id ( 17, 27, 31, 33, 34, 36 ) {
         my $fn = Math::RiceMath::Lindblad->can( $names[ $id - 17 ] . $suffix );
         next if !$fn;
         my @signature = split /:/xms, $signatures[ $id - 17 ];
-        my $error = dies { $fn->( @bad{@signature} ) };
+        my $error     = dies { $fn->( @bad{@signature} ) };
         isa_ok( $error, ['Math::RiceMath::Lindblad::Error::InvalidInput'] );
-        is( [ map { $error->$_() } qw(status kind kind_name position field reason
-                    expected found index expected_value found_value) ],
-            [ 257, 1, 'invalid_input', 0, $id == 36 ? 'gamma1' : 'd',
-                $id == 36 ? 'must be nonnegative' : 'is outside its range', (undef) x 5 ],
-            'C detail fields and absent numeric values' );
+        is( [   map { $error->$_() }
+                    qw(status kind kind_name position field reason
+                    expected found index expected_value found_value)
+            ],
+            [   257, 1, 'invalid_input', 0,
+                $id == 36 ? 'gamma1'               : 'd',
+                $id == 36 ? 'must not be negative' : 'is outside its range',
+                (undef) x 5
+            ],
+            'C detail fields and absent numeric values'
+        );
     }
 }
 done_testing;
