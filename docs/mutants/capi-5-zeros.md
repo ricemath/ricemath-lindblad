@@ -64,3 +64,6 @@ It included workspace and no_std tests, lint checks, cross builds, 855 C
 smoke checks, WebAssembly replay of 1109 fixture rows with equal bits,
 1177 Python tests and 11 Perl checks. Gate caches use writable paths under
 `target/check-cache`.
+
+The final gate rerun, started after the final mutation sweep, also exited 0
+with final line `GATE GREEN`.
