@@ -32,8 +32,7 @@ sub arguments {
     my @data   = map { unpack 'd>', pack 'H*', $_ } split /;/xms, $input;
     my $d      = shift @data;
     my $vector = sub {
-        my ($n) = @_;
-        return [ map { +{ re => shift @data, im => shift @data } } 1 .. $n ];
+        return [ map { +{ re => shift @data, im => shift @data } } 1 .. $_[0] ];
     };
     my %args = ( d => $d, n => $d );
     if ( grep { $_ == $id } ( 1, 2, 3, 4, 6, 7 ) ) {
@@ -86,12 +85,8 @@ sub replay {
         is( $bits, $expected, "$case Rust bits" );
         $coverage{$key}++;
     }
-    for my $id ( 0 .. 16 ) {
-        for my $precision (qw(f64 f32)) {
-            is( $coverage{"$precision:$id"}, 2, "$names[$id] $precision two valid cases" );
-        }
-    }
-
+    my @coverage = map { ( $coverage{"f64:$_"}, $coverage{"f32:$_"} ) } 0 .. 16;
+    is( \@coverage, [ (2) x 34 ], 'every function and precision has two valid inputs' );
     return;
 }
 replay();
@@ -118,7 +113,7 @@ for my $kind ( 1 .. 5 ) {
     my $detail = Math::RiceMath::Lindblad::FFI::Detail->new(%numbers);
     my $error  = dies { Math::RiceMath::Lindblad::Error->throw( $kind, $detail ) };
     isa_ok( $error, [ 'Math::RiceMath::Lindblad::Error::' . $classes[ $kind - 1 ] ] );
-    is( [ map { $error->$_() } qw(expected found index expected_value found_value position) ],
+    is( [ @{$error}{qw(expected found index expected_value found_value position)} ],
         [ 2, 3, 4, 0.5, 0.25, undef ],
         'presence fields and absent position'
     );
