@@ -3,3 +3,4 @@ Preserve existing gate steps and add only the authorized prerequisite allowance.
 Validate the distribution, lint behavior, dependency skips, and full project gate.
 00-dist.t fails on the missing base manifest; the six distribution files now exist. Running focused tests and strict Perl linters before appending gate steps.
 Distribution passes 11 assertions; perlcritic and formatting are clean. All 34 gate prerequisite regressions pass after the four-line Perl skip allowance. Full gate started.
+Focused Perl gate passes syntax, POD, critic and tidy, then skips prove with the missing FFI::Platypus name. Full gate continues.
