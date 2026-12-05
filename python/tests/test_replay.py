@@ -1,6 +1,7 @@
 # Copyright 2026 Kevin J. Rice
 """Replay every native fixture row through the public Python bindings with equal bits."""
 
+import inspect
 import os
 import re
 import struct
@@ -8,6 +9,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+import pytest
 import ricemath_lindblad as rm
 
 # Layout: i integer, r real, z complex, c counted complex slice, v remaining
@@ -58,6 +60,12 @@ FUNCTIONS = {
 }
 
 
+def require(condition: object, message: object) -> None:
+    """Fail with context even when Python assertions are optimized away."""
+    if not condition:
+        pytest.fail(str(message))
+
+
 @dataclass(frozen=True)
 class Row:
     """One immutable native transport record, safe to share between replay workers."""
@@ -81,16 +89,16 @@ def decode_bits(encoded: str) -> list[float]:
     if encoded == "-":
         return []
     words = encoded.split(";")
-    assert all(re.fullmatch("[0-9a-f]{16}", word) for word in words), encoded
+    require(all(re.fullmatch("[0-9a-f]{16}", word) for word in words), encoded)
     return [struct.unpack(">d", bytes.fromhex(word))[0] for word in words]
 
 
 def decode_line(line: str) -> Row:
     """Validate and decode an R line without loading a file or calling the package."""
     tag, precision, number, case, arguments, expected, status, field = line.split("\t")
-    assert tag == "R" and precision in {"f32", "f64"}, line
-    assert number.isdecimal() and status.isdecimal(), line
-    assert len(case.split(":")) == 4, case
+    require(tag == "R" and precision in {"f32", "f64"}, line)
+    require(number.isdecimal() and status.isdecimal(), line)
+    require(len(case.split(":")) == 4, case)
     decode_bits(arguments)
     decode_bits(expected)
     return Row(precision, int(number), case, arguments, expected, int(status), field)
@@ -99,9 +107,9 @@ def decode_line(line: str) -> Row:
 def read_rows() -> tuple[list[Row], int]:
     """Require the gate-generated stream and return its rows and declared count."""
     selected = os.environ.get("RICEMATH_LINDBLAD_RESULTS")
-    assert selected, "RICEMATH_LINDBLAD_RESULTS must name the native fixture_results.tsv"
+    require(selected, "RICEMATH_LINDBLAD_RESULTS must name the native fixture_results.tsv")
     lines = Path(selected).read_text(encoding="utf-8").splitlines()
-    assert lines and re.fullmatch(r"END \d+", lines[-1]), "missing END count"
+    require(lines and re.fullmatch(r"END \d+", lines[-1]), "missing END count")
     return [decode_line(line) for line in lines[:-1]], int(lines[-1].split()[1])
 
 
@@ -109,13 +117,14 @@ class Reader:
     """Consume the numbered ABI layout while keeping counters as Python integers."""
 
     def __init__(self, encoded: str) -> None:
+        """Start an independent cursor for one call."""
         self.data = decode_bits(encoded)
         self.position = 0
 
     def take(self, count: int) -> list[float]:
         """Consume exactly count transport values."""
         end = self.position + count
-        assert 0 <= count and end <= len(self.data), "truncated arguments"
+        require(0 <= count and end <= len(self.data), "truncated arguments")
         values = self.data[self.position : end]
         self.position = end
         return values
@@ -123,7 +132,7 @@ class Reader:
     def size(self) -> int:
         """Read an integer counter without rounding malformed transport values."""
         value = self.take(1)[0]
-        assert value.is_integer() and 0 <= value <= 16_777_216, value
+        require(value.is_integer() and 0 <= value <= 16_777_216, value)
         return int(value)
 
     def vector(self, count: int) -> list[complex]:
@@ -144,16 +153,13 @@ class Reader:
             return self.size()
         if kind == "r":
             return self.take(1)[0]
-        if kind == "z":
-            return self.vector(1)[0]
         if kind == "c":
             return self.vector(self.size())
         if kind == "v":
             return self.vector((len(self.data) - self.position) // 2)
         if kind == "u":
             return self.take(len(self.data) - self.position)
-        assert kind == "m", kind
-        return self.model()
+        return {"m": self.model, "z": lambda: self.vector(1)[0]}[kind]()
 
 
 def arguments(row: Row) -> tuple[Callable, list, dict]:
@@ -161,10 +167,10 @@ def arguments(row: Row) -> tuple[Callable, list, dict]:
     function, layout, integers = FUNCTIONS[row.name]
     reader = Reader(row.arguments)
     args = [reader.value(kind) for kind in layout]
-    assert reader.position == len(reader.data), row.case
+    require(reader.position == len(reader.data), row.case)
     # correlation_series carries its output length after the public inputs.
     count = args.pop() if row.name == "correlation_series" else None
-    assert all(isinstance(args[position], int) for position in integers), row.case
+    require(all(isinstance(args[position], int) for position in integers), row.case)
     if row.precision == "f32":
         function = getattr(rm, row.name + "_f32")
     d = args[0].d if layout.startswith("m") else args[0] if layout.startswith("i") else 2
@@ -190,8 +196,6 @@ def arguments(row: Row) -> tuple[Callable, list, dict]:
         "vectors": [0] * n,
     }
     # The public signature supplies buffer order; input layout remains independent.
-    import inspect
-
     kwargs = {key: buffers[key] for key in inspect.signature(function).parameters if key in buffers}
     return function, args, kwargs
 
@@ -233,21 +237,24 @@ def compare_call(row: Row) -> str | None:
 def test_fixture_rows_replay() -> None:
     """Given native rows, when replayed, then every status, detail field and bit agrees."""
     rows, count = read_rows()
-    assert len(rows) == count and count > 0, "END count"
+    require(len(rows) == count and count > 0, "END count")
     differences = [difference for row in rows if (difference := compare_call(row)) is not None]
-    assert not differences, f"{len(differences)} fixture differences:\n" + "\n".join(
-        differences[:10]
+    require(
+        not differences, f"{len(differences)} fixture differences:\n" + "\n".join(differences[:10])
     )
 
 
 def test_every_function_covered() -> None:
     """Given the stream, when counted, then every function has a table entry in both precisions."""
     rows, count = read_rows()
-    assert len(rows) == count and count > 0, "END count"
-    assert len({row.case for row in rows}) == count, "duplicate case"
+    require(len(rows) == count and count > 0, "END count")
+    require(len({row.case for row in rows}) == count, "duplicate case")
     names = tuple(FUNCTIONS)
     for row in rows:
-        assert row.name in FUNCTIONS, row.case
-        assert 0 <= row.number < len(names) and names[row.number] == row.name, row.case
+        require(row.name in FUNCTIONS, row.case)
+        require(0 <= row.number < len(names) and names[row.number] == row.name, row.case)
     for precision in ("f32", "f64"):
-        assert {row.name for row in rows if row.precision == precision} == set(FUNCTIONS)
+        require(
+            {row.name for row in rows if row.precision == precision} == set(FUNCTIONS),
+            "replay contract mismatch",
+        )
