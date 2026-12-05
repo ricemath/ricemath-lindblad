@@ -20,3 +20,9 @@ with `end /= 1`. The original loop terminates because each iteration reduces
 which is not a boundary, and loops forever. The existing unit test
 `tests::text_truncates_at_utf8_boundaries_and_keeps_the_final_nul` reaches this
 case. The production code is unchanged.
+
+Validation uses cargo-mutants 27.1.0 with `CARGO_NET_OFFLINE=true`, package
+`ricemath-lindblad-capi`, file `capi/src/lib.rs`, `--no-shuffle` and output
+`target/mutants-capi-15`. Runs use `nice -n 10` and `-j 2` to obey the
+repository CPU limit. The initial sweep tested 54 mutants: 35 caught,
+17 unviable, the one equivalent `zeros` survivor and the one `text` timeout.
