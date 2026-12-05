@@ -45,3 +45,11 @@ name agrees with the C contract.
 
 The three new tests pass in 0.00 seconds total. Their focused Clippy check
 passes with warnings denied and no lint exceptions.
+
+The initial cargo-mutants 27.1.0 run tested 54 mutants in three minutes:
+35 caught, 17 unviable, one missed (the equivalent `zeros` replacement above)
+and one timeout (the non-advancing `text` cursor above). It exited 3 for
+these expected outcomes. The command used offline mode, package
+`ricemath-lindblad-capi`, file `capi/src/lib.rs`, `--no-shuffle`, `-j 4` and
+output `target/mutants-capi-5`, with build jobs limited to two and nice level
+10. The tool selected a 20-second per-mutant test timeout.
