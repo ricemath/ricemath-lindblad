@@ -4,7 +4,7 @@ use 5.020;
 use strict;
 use warnings;
 
-our $VERSION   = '0.1.0';
+our $VERSION = '0.1.0';
 use Exporter 'import';
 use Math::RiceMath::Lindblad::FFI;
 
@@ -28,12 +28,13 @@ my @table = (
     'hermitian_eigensystem d:s a:I work:O values:V vectors:O',
     'state_fidelity d:s rho:I sigma:I work:O out:v',
 );
+
 for my $row (@table) {
     for my $suffix ( q{}, '_f32' ) {
-        my ($name) = split / /xms, $row;
+        my ($name) = split /\s+/xms, $row;
         $name .= $suffix;
-        no strict 'refs'; ## no critic (ProhibitNoStrict) -- Install only the declared public function table.
-        *{$name} = Math::RiceMath::Lindblad::FFI::bind( $row, $suffix );
+        no strict 'refs';    ## no critic (ProhibitNoStrict) -- Install only the declared public function table.
+        *{$name} = Math::RiceMath::Lindblad::FFI::binding( $row, $suffix );
         push @EXPORT_OK, $name;
     }
 }
@@ -63,107 +64,77 @@ The _f32 twin of every function uses single precision.
 
 =head1 FUNCTIONS
 
-=head2 complex_expm / complex_expm_f32
+=over
 
-    complex_expm(n, a, t, out, work)
+=item complex_expm / complex_expm_f32
 
-Write exp(t A).
+C<complex_expm(n, a, t, out, work)>. Write exp(t A).
 
-=head2 lindblad_rhs / lindblad_rhs_f32
+=item lindblad_rhs / lindblad_rhs_f32
 
-    lindblad_rhs(model, rho, out, work)
+C<lindblad_rhs(model, rho, out, work)>. Write the Lindblad right side.
 
-Write the Lindblad right side.
+=item liouvillian / liouvillian_f32
 
-=head2 liouvillian / liouvillian_f32
+C<liouvillian(model, out, work)>. Write the Liouvillian.
 
-    liouvillian(model, out, work)
+=item effective_hamiltonian / effective_hamiltonian_f32
 
-Write the Liouvillian.
+C<effective_hamiltonian(model, out)>. Write the effective Hamiltonian.
 
-=head2 effective_hamiltonian / effective_hamiltonian_f32
+=item evolve_adaptive / evolve_adaptive_f32
 
-    effective_hamiltonian(model, out)
+C<evolve_adaptive(model, rho0, t, tol, out, work)>. Write the evolved state; return the accepted step count.
 
-Write the effective Hamiltonian.
+=item normalize_ket / normalize_ket_f32
 
-=head2 evolve_adaptive / evolve_adaptive_f32
+C<normalize_ket(d, psi, out)>. Write the normalized ket; return its original norm.
 
-    evolve_adaptive(model, rho0, t, tol, out, work)
+=item jump_probabilities / jump_probabilities_f32
 
-Write the evolved state; return the accepted step count.
+C<jump_probabilities(model, psi, out)>. Write jump rates; return their total.
 
-=head2 normalize_ket / normalize_ket_f32
+=item apply_jump / apply_jump_f32
 
-    normalize_ket(d, psi, out)
+C<apply_jump(model, which, psi, out)>. Write the state after the selected jump.
 
-Write the normalized ket; return its original norm.
+=item expectation / expectation_f32
 
-=head2 jump_probabilities / jump_probabilities_f32
+C<expectation(d, op, rho)>. Return Tr(op rho).
 
-    jump_probabilities(model, psi, out)
+=item trace_of / trace_of_f32
 
-Write jump rates; return their total.
+C<trace_of(d, a)>. Return the complex trace.
 
-=head2 apply_jump / apply_jump_f32
+=item hermiticity_defect / hermiticity_defect_f32
 
-    apply_jump(model, which, psi, out)
+C<hermiticity_defect(d, a)>. Return the Hermiticity defect.
 
-Write the state after the selected jump.
+=item purity_of / purity_of_f32
 
-=head2 expectation / expectation_f32
+C<purity_of(d, rho)>. Return the purity.
 
-    expectation(d, op, rho)
+=item hermitian_eigenvalues / hermitian_eigenvalues_f32
 
-Return Tr(op rho).
+C<hermitian_eigenvalues(d, a, out, work)>. Write ascending eigenvalues.
 
-=head2 trace_of / trace_of_f32
+=item von_neumann_entropy / von_neumann_entropy_f32
 
-    trace_of(d, a)
+C<von_neumann_entropy(d, rho, work)>. Return the entropy.
 
-Return the complex trace.
+=item trace_distance / trace_distance_f32
 
-=head2 hermiticity_defect / hermiticity_defect_f32
+C<trace_distance(d, rho, sigma, work)>. Return trace distance.
 
-    hermiticity_defect(d, a)
+=item hermitian_eigensystem / hermitian_eigensystem_f32
 
-Return the Hermiticity defect.
+C<hermitian_eigensystem(d, a, values, vectors, work)>. Write eigenvalues and eigenvector columns.
 
-=head2 purity_of / purity_of_f32
+=item state_fidelity / state_fidelity_f32
 
-    purity_of(d, rho)
+C<state_fidelity(d, rho, sigma, work)>. Return state fidelity.
 
-Return the purity.
-
-=head2 hermitian_eigenvalues / hermitian_eigenvalues_f32
-
-    hermitian_eigenvalues(d, a, out, work)
-
-Write ascending eigenvalues.
-
-=head2 von_neumann_entropy / von_neumann_entropy_f32
-
-    von_neumann_entropy(d, rho, work)
-
-Return the entropy.
-
-=head2 trace_distance / trace_distance_f32
-
-    trace_distance(d, rho, sigma, work)
-
-Return trace distance.
-
-=head2 hermitian_eigensystem / hermitian_eigensystem_f32
-
-    hermitian_eigensystem(d, a, values, vectors, work)
-
-Write eigenvalues and eigenvector columns.
-
-=head2 state_fidelity / state_fidelity_f32
-
-    state_fidelity(d, rho, sigma, work)
-
-Return state fidelity.
+=back
 
 =head1 ERRORS
 
