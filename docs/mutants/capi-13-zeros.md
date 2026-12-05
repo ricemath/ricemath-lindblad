@@ -43,6 +43,10 @@ equivalent replacement.
 
 ## Validation
 
-Validation is in progress; results will be recorded after both mutation sweeps
-and the project gate complete. Sweeps use two workers instead of four to obey
-the repository CPU limit, with offline mode and nice level 10.
+The three new tests passed in 0.01 seconds total; focused clippy and the
+offline locked workspace test run passed. The first cargo-mutants 27.1.0
+sweep tested 54 mutants in eight minutes: 35 caught, 17 unviable, one missed
+(the equivalent `zeros` replacement above) and one timeout (the `text` loop
+above). It exited 3, as expected for these reported cases. The repeat sweep
+and project gate are in progress. Sweeps use two workers instead of four
+to obey the repository CPU limit, with offline mode and nice level 10.
