@@ -30,10 +30,13 @@ def test_example_matches_python_and_c_documents() -> None:
     expected = expected_output(page, "python/examples/example.py")
     c_page = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
     require(expected == expected_output(c_page, "capi/examples/example.c"), "C example differs")
-    options = {"cwd": ROOT, "capture_output": True, "text": True, "timeout": 10, "check": True}
     completed = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
-        **options,
+        args=[sys.executable, str(ROOT / "python/examples/example.py")],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=True,
     )
     require(completed.stdout == expected, completed.stdout)
     require(not completed.stderr, completed.stderr)
