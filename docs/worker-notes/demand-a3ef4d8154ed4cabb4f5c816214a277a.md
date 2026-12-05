@@ -6,3 +6,4 @@ Distribution passes 11 assertions; perlcritic and formatting are clean. All 34 g
 Focused Perl gate passes syntax, POD, critic and tidy, then skips prove with the missing FFI::Platypus name. Full gate continues.
 Correction: configured PERL5LIB finds FFI::Platypus, so focused Perl gate ran prove successfully. Nine isolated behavior checks pass: missing dependencies/linters, Error.pm, POD warning/error/exit status, and lint exception policy/reason enforcement.
 All requested implementation is written; isolated edge checks pass. Full gate has passed Rust lint and host tests and continues through platform builds and language bindings.
+Full gate stopped at existing Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/cache; no source change needed.
