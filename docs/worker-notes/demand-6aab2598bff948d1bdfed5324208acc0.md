@@ -4,3 +4,5 @@ I will verify the mutation behavior with focused tests, then run the declared ga
 Confirmed zeros is equivalent for the sealed f32/f64 types; existing private tests already cover its bits and UTF-8 truncation. The first sweep is running with two workers to respect the CPU rule; I will add C Bloch staging boundary coverage and document the unbounded text mutant.
 Added two precision variants checking state lengths, NaN positions, output capacities, exact error codes, output bits and complete replacement of dirty details; focused tests are compiling. The report records one equivalent mutant and the unbounded division-by-one text loop.
 Focused tests passed in 0.00 seconds. The gate rejected a panic fallback in a helper; replaced it with an assertion and a total choice, then restarted the gate. Mutation sweep remains active.
+The first sweep reproduced TIMEOUT at text line 79 for division by one. The test helper lint is corrected and the gate is running again; production source remains unchanged.
+No further code changes are needed after the helper correction; waiting for full mutation and gate results before updating the validation report.
