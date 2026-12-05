@@ -26,3 +26,5 @@ Validation uses cargo-mutants 27.1.0 with `CARGO_NET_OFFLINE=true`, package
 `target/mutants-capi-15`. Runs use `nice -n 10` and `-j 2` to obey the
 repository CPU limit. The initial sweep tested 54 mutants: 35 caught,
 17 unviable, the one equivalent `zeros` survivor and the one `text` timeout.
+The final sweep against the new tests returned the same counts and locations:
+54 tested, 35 caught, 17 unviable, one equivalent survivor and one timeout.
