@@ -120,5 +120,43 @@ for my $id ( 17, 27, 31, 33, 34, 36 ) {
         );
     }
 }
+
+# Given caller buffers, when a call fails, then outputs stay untouched; tails survive success.
+for my $suffix ( q{}, '_f32' ) {
+    my $destroy = Math::RiceMath::Lindblad->can( 'destroy' . $suffix );
+    my @short   = (7);
+    my $error   = dies { $destroy->( 2, \@short ) };
+    isa_ok( $error, ['Math::RiceMath::Lindblad::Error::InvalidInput'] );
+    is( $error->field, 'out', 'short buffer identifies out' );
+    is( \@short,       [7],   'failed output unchanged' );
+    my @long = (7) x 5;
+    $destroy->( 2, \@long );
+    is( $long[-1], { re => 7, im => 0 }, 'unused output tail unchanged' );
+
+    my $coherent = Math::RiceMath::Lindblad->can( 'coherent_ket' . $suffix );
+    my ( @scalar, @record ) = ();
+    @scalar = @record = (0) x 3;
+    $coherent->( 3, 0.5,                    \@scalar );
+    $coherent->( 3, { re => 0.5, im => 0 }, \@record );
+    is( \@scalar, \@record, 'real complex argument matches explicit record' );
+
+    my $model  = { d => 2, h => [ (0) x 4 ], jumps => [], rates => [] };
+    my @out    = (7) x 4;
+    my @work   = (0) x 96;
+    my $steady = Math::RiceMath::Lindblad->can( 'steady_state' . $suffix );
+    $error = dies { $steady->( $model, \@out, \@work ) };
+    isa_ok( $error, ['Math::RiceMath::Lindblad::Error::NoValue'] );
+    is( [ map { $error->$_() } qw(status kind position field reason) ],
+        [ 2, 2, undef, q{}, 'the steady state is not unique' ],
+        'singular steady detail'
+    );
+    is( \@out, [ (7) x 4 ], 'NoValue preserves output' );
+
+    my $trajectory = Math::RiceMath::Lindblad->can( 'jump_trajectory' . $suffix );
+    $error = dies { $trajectory->( $model, [ 1, 0 ], 1, [], \@out, \@work ) };
+    isa_ok( $error, ['Math::RiceMath::Lindblad::Error::NoValue'] );
+    is( $error->reason, 'uniforms exhausted', 'empty real buffer reaches core' );
+    is( \@out,          [ (7) x 4 ],          'exhausted trajectory preserves output' );
+}
 done_testing;
 1;
