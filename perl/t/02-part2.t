@@ -6,25 +6,8 @@ use Test2::V0;
 use Math::RiceMath::Lindblad;
 use autodie qw(open close);
 
-my @signatures = qw(
-    n,a,t,out,work
-    model,rho,out,work
-    model,out,work
-    model,out
-    model,rho0,t,tol,out,work
-    d,psi,out
-    model,psi,out
-    model,which,psi,out
-    d,op,rho
-    d,a
-    d,a
-    d,rho
-    d,a,out,work
-    d,rho,work
-    d,rho,sigma,work
-    d,a,values,vectors,work
-    d,rho,sigma,work
-);
+my @signatures
+    = qw(n:a:t:out:work model:rho:out:work model:out:work model:out model:rho0:t:tol:out:work d:psi:out model:psi:out model:which:psi:out d:op:rho d:a d:a d:rho d:a:out:work d:rho:work d:rho:sigma:work d:a:values:vectors:work d:rho:sigma:work);
 
 # Given the part 2 API, when loaded, then both precisions exist and have POD.
 my @names = qw(complex_expm lindblad_rhs liouvillian effective_hamiltonian evolve_adaptive
@@ -33,10 +16,8 @@ my @names = qw(complex_expm lindblad_rhs liouvillian effective_hamiltonian evolv
 open my $pod, '<', 'perl/lib/Math/RiceMath/Lindblad.pm';
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
-$text = (
-    split /
-__END__/xms, $text
-)[1];
+$text = substr $text, index $text, '=head1';
+
 for my $name (@names) {
     for my $suffix ( q{}, '_f32' ) {
         ok( Math::RiceMath::Lindblad->can( $name . $suffix ), "$name$suffix exists" );
@@ -61,7 +42,7 @@ sub arguments {
         my @rates = splice @data, 0, shift @data;
         $args{model} = { d => $d, h => $h, jumps => $jumps, rates => \@rates };
     }
-    my @signature = split /,/xms, $signatures[$id];
+    my @signature = split /:/xms, $signatures[$id];
     for my $name (@signature) {
         next if exists $args{$name} || $name =~ /\A(?:out|work|values|vectors)\z/xms;
         my $count   = $d * $d;
@@ -120,28 +101,19 @@ sub replay {
 replay();
 
 # Given an invalid dimension per module, when called, then C fields survive the exception.
-my %bad = (
-    model => { d => 0, h => [], jumps => [], rates => [] },
-    d     => 0,
-    n     => 0,
-    t     => 0,
-    tol   => 1,
-    out   => [],
-    work  => [],
-    rho0  => [],
-    psi   => [],
-    a     => []
-);
+my %bad = map { $_ => [] } qw(out work rho0 psi a);
+@bad{qw(d n t tol model)} = ( 0, 0, 0, 1, { d => 0, h => [], jumps => [], rates => [] } );
 for my $id ( 0, 2, 4, 5, 9 ) {
-    my @signature = split /,/xms, $signatures[$id];
+    my @signature = split /:/xms, $signatures[$id];
     my $call      = Math::RiceMath::Lindblad->can( $names[$id] );
     my $error     = dies { $call->( @bad{@signature} ) };
     isa_ok( $error, ['Math::RiceMath::Lindblad::Error::InvalidInput'] );
-    is( $error->status,   257, 'full C status' );
-    is( $error->kind,     1,   'C kind' );
-    is( $error->position, 0,   'C argument position' );
-    ok( $error->field && $error->reason, 'field and reason present' );
-    ok( !exists $error->{expected},      'absent numeric detail stays absent' );
+    is( $error->status,   257,                    'full C status' );
+    is( $error->kind,     1,                      'C kind' );
+    is( $error->position, 0,                      'C argument position' );
+    is( $error->field,    $id ? 'd' : 'n',        'C field' );
+    is( $error->reason,   'is outside its range', 'C reason' );
+    ok( !exists $error->{expected}, 'absent numeric detail stays absent' );
 }
 done_testing;
 1;

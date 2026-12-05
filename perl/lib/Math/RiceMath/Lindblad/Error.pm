@@ -46,11 +46,9 @@ Math::RiceMath::Lindblad::Error - Exceptions carrying C error detail
 
 =head1 DESCRIPTION
 
-Read-only accessors expose status, kind, kind_name, field, reason and position.
-Numeric fields expected, found, index, expected_value and found_value are stored
-only when the corresponding C presence bit is set. Position is zero-based or
-undef. throw converts a status and detail record into InvalidInput, NoValue,
-NullPointer, Panic or UnknownError. LibraryNotFound identifies loading failures.
-Exceptions stringify to their message.
+Accessors expose C status, kind, kind_name, field, reason and zero-based position
+(undef if absent). Numeric fields exist only when their presence bits are set.
+throw raises InvalidInput, NoValue, NullPointer, Panic or UnknownError;
+LibraryNotFound identifies loading failures. Exceptions stringify to a message.
 
 =cut
