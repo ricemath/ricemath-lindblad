@@ -9,3 +9,4 @@ All requested implementation is written; isolated edge checks pass. Full gate ha
 Full gate stopped at existing Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/cache; no source change needed.
 Full gate rerun continues with writable tool caches; distribution and scope checks remain clean (six Perl files, 197 added lines including notes and the authorized four-line prerequisite allowance).
 Writable caches resolved Go lint: staticcheck and golangci-lint pass with zero issues. Full gate is running Go race tests before cross builds and binding checks.
+Go race tests and benchmark pass. Gate continues through cross builds; no further implementation changes or scope expansion needed.
