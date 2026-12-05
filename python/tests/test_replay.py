@@ -1,0 +1,253 @@
+# Copyright 2026 Kevin J. Rice
+"""Replay every native fixture row through the public Python bindings with equal bits."""
+
+import os
+import re
+import struct
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+import ricemath_lindblad as rm
+
+# Layout: i integer, r real, z complex, c counted complex slice, v remaining
+# complex slice, u remaining real slice, m counted model. Integer positions refer
+# to public positional arguments, after each model has been decoded as one value.
+FUNCTIONS = {
+    "complex_expm": (rm.complex_expm, "icr", (0,)),
+    "lindblad_rhs": (rm.lindblad_rhs, "mv", ()),
+    "liouvillian": (rm.liouvillian, "m", ()),
+    "effective_hamiltonian": (rm.effective_hamiltonian, "m", ()),
+    "evolve_adaptive": (rm.evolve_adaptive, "mcrr", ()),
+    "normalize_ket": (rm.normalize_ket, "iv", (0,)),
+    "jump_probabilities": (rm.jump_probabilities, "mv", ()),
+    "apply_jump": (rm.apply_jump, "miv", (1,)),
+    "expectation": (rm.expectation, "icv", (0,)),
+    "trace_of": (rm.trace_of, "iv", (0,)),
+    "hermiticity_defect": (rm.hermiticity_defect, "iv", (0,)),
+    "purity_of": (rm.purity_of, "iv", (0,)),
+    "hermitian_eigenvalues": (rm.hermitian_eigenvalues, "iv", (0,)),
+    "von_neumann_entropy": (rm.von_neumann_entropy, "iv", (0,)),
+    "trace_distance": (rm.trace_distance, "icv", (0,)),
+    "hermitian_eigensystem": (rm.hermitian_eigensystem, "iv", (0,)),
+    "state_fidelity": (rm.state_fidelity, "icv", (0,)),
+    "destroy": (rm.destroy, "i", (0,)),
+    "create": (rm.create, "i", (0,)),
+    "number_operator": (rm.number_operator, "i", (0,)),
+    "thermal_state": (rm.thermal_state, "ir", (0,)),
+    "coherent_ket": (rm.coherent_ket, "iz", (0,)),
+    "spin_z": (rm.spin_z, "i", (0,)),
+    "spin_raise": (rm.spin_raise, "i", (0,)),
+    "spin_lower": (rm.spin_lower, "i", (0,)),
+    "spin_x": (rm.spin_x, "i", (0,)),
+    "spin_y": (rm.spin_y, "i", (0,)),
+    "propagator": (rm.propagator, "mr", ()),
+    "evolve_exact": (rm.evolve_exact, "mcr", ()),
+    "two_time_correlation": (rm.two_time_correlation, "mcccr", ()),
+    "correlation_series": (rm.correlation_series, "mcccri", ()),
+    "evolve_rk4": (rm.evolve_rk4, "mcri", (3,)),
+    "evolve_rk4_driven": (rm.evolve_rk4_driven, "mcrcri", (5,)),
+    "steady_state": (rm.steady_state, "m", ()),
+    "no_jump_evolve": (rm.no_jump_evolve, "mcr", ()),
+    "jump_trajectory": (rm.jump_trajectory, "mcru", ()),
+    "qubit_relaxation": (rm.qubit_relaxation, "rrrcr", ()),
+    "driven_qubit_steady_state": (rm.driven_qubit_steady_state, "rrrr", ()),
+    "qubit_thermal_relaxation": (rm.qubit_thermal_relaxation, "rrrrcr", ()),
+    "bloch_vector": (rm.bloch_vector, "v", ()),
+    "bloch_state": (rm.bloch_state, "rrr", ()),
+}
+
+
+@dataclass(frozen=True)
+class Row:
+    """One immutable native transport record, safe to share between replay workers."""
+
+    precision: str
+    number: int
+    case: str
+    arguments: str
+    expected: str
+    status: int
+    field: str
+
+    @property
+    def name(self) -> str:
+        """Return the function name embedded in the case identifier."""
+        return self.case.split(":")[2]
+
+
+def decode_bits(encoded: str) -> list[float]:
+    """Decode f64 transport words, including signed zero and nonfinite values."""
+    if encoded == "-":
+        return []
+    words = encoded.split(";")
+    assert all(re.fullmatch("[0-9a-f]{16}", word) for word in words), encoded
+    return [struct.unpack(">d", bytes.fromhex(word))[0] for word in words]
+
+
+def decode_line(line: str) -> Row:
+    """Validate and decode an R line without loading a file or calling the package."""
+    tag, precision, number, case, arguments, expected, status, field = line.split("\t")
+    assert tag == "R" and precision in {"f32", "f64"}, line
+    assert number.isdecimal() and status.isdecimal(), line
+    assert len(case.split(":")) == 4, case
+    decode_bits(arguments)
+    decode_bits(expected)
+    return Row(precision, int(number), case, arguments, expected, int(status), field)
+
+
+def read_rows() -> tuple[list[Row], int]:
+    """Require the gate-generated stream and return its rows and declared count."""
+    selected = os.environ.get("RICEMATH_LINDBLAD_RESULTS")
+    assert selected, "RICEMATH_LINDBLAD_RESULTS must name the native fixture_results.tsv"
+    lines = Path(selected).read_text(encoding="utf-8").splitlines()
+    assert lines and re.fullmatch(r"END \d+", lines[-1]), "missing END count"
+    return [decode_line(line) for line in lines[:-1]], int(lines[-1].split()[1])
+
+
+class Reader:
+    """Consume the numbered ABI layout while keeping counters as Python integers."""
+
+    def __init__(self, encoded: str) -> None:
+        self.data = decode_bits(encoded)
+        self.position = 0
+
+    def take(self, count: int) -> list[float]:
+        """Consume exactly count transport values."""
+        end = self.position + count
+        assert 0 <= count and end <= len(self.data), "truncated arguments"
+        values = self.data[self.position : end]
+        self.position = end
+        return values
+
+    def size(self) -> int:
+        """Read an integer counter without rounding malformed transport values."""
+        value = self.take(1)[0]
+        assert value.is_integer() and 0 <= value <= 16_777_216, value
+        return int(value)
+
+    def vector(self, count: int) -> list[complex]:
+        """Read interleaved real and imaginary components."""
+        values = self.take(2 * count)
+        return [complex(r, i) for r, i in zip(values[::2], values[1::2], strict=True)]
+
+    def model(self) -> rm.Model:
+        """Decode model blocks independently of the Python marshalling table."""
+        d = self.size()
+        h = self.vector(self.size())
+        jumps = self.vector(self.size())
+        return rm.Model(d, h, jumps, self.take(self.size()))
+
+    def value(self, kind: str) -> object:
+        """Decode one layout token."""
+        if kind == "i":
+            return self.size()
+        if kind == "r":
+            return self.take(1)[0]
+        if kind == "z":
+            return self.vector(1)[0]
+        if kind == "c":
+            return self.vector(self.size())
+        if kind == "v":
+            return self.vector((len(self.data) - self.position) // 2)
+        if kind == "u":
+            return self.take(len(self.data) - self.position)
+        assert kind == "m", kind
+        return self.model()
+
+
+def arguments(row: Row) -> tuple[Callable, list, dict]:
+    """Build a fresh call and caller-owned buffers for one row on each invocation."""
+    function, layout, integers = FUNCTIONS[row.name]
+    reader = Reader(row.arguments)
+    args = [reader.value(kind) for kind in layout]
+    assert reader.position == len(reader.data), row.case
+    # correlation_series carries its output length after the public inputs.
+    count = args.pop() if row.name == "correlation_series" else None
+    assert all(isinstance(args[position], int) for position in integers), row.case
+    if row.precision == "f32":
+        function = getattr(rm, row.name + "_f32")
+    d = args[0].d if layout.startswith("m") else args[0] if layout.startswith("i") else 2
+    limit = 256 if row.name == "complex_expm" else 16
+    n = d * d if 1 <= d <= limit else 0
+    sizes = {"liouvillian": n * n, "propagator": n * n, "bloch_vector": 3}
+    size = sizes.get(row.name, n)
+    if row.name in {
+        "normalize_ket",
+        "apply_jump",
+        "coherent_ket",
+        "no_jump_evolve",
+        "jump_trajectory",
+        "hermitian_eigenvalues",
+    }:
+        size = min(n, d)
+    if row.name == "jump_probabilities":
+        size = len(args[0].rates)
+    buffers = {
+        "out": [0] * (size if count is None else count),
+        "work": [0] * (4 * n * n + 12 * n + 4 * min(d, limit)),
+        "values": [0] * min(n, d),
+        "vectors": [0] * n,
+    }
+    # The public signature supplies buffer order; input layout remains independent.
+    import inspect
+
+    kwargs = {key: buffers[key] for key in inspect.signature(function).parameters if key in buffers}
+    return function, args, kwargs
+
+
+def result_bits(values: Sequence[complex | float]) -> str:
+    """Encode all result components as f64 transport words, preserving signed zero."""
+    parts = [
+        part
+        for value in values
+        for part in ((value.real, value.imag) if isinstance(value, complex) else (value,))
+    ]
+    return ";".join(struct.pack(">d", part).hex() for part in parts) or "-"
+
+
+def compare_call(row: Row) -> str | None:
+    """Replay one row; return its difference, or None when status, field and bits agree."""
+    function, args, kwargs = arguments(row)
+    status, field, actual = 0, "-", "-"
+    try:
+        result = function(*args, **kwargs)
+    except rm.LindbladError as error:
+        status, field = error.status, error.name or "-"
+    else:
+        output = [] if result is None else [result]
+        output += (
+            kwargs["values"] + kwargs["vectors"]
+            if row.name == "hermitian_eigensystem"
+            else kwargs.get("out", [])
+        )
+        actual = result_bits(output)
+    if (status, field, actual) != (row.status, row.field, row.expected):
+        return (
+            f"{row.case}: status {status}/{row.status}, field {field}/{row.field}, "
+            f"bits {actual}/{row.expected}"
+        )
+    return None
+
+
+def test_fixture_rows_replay() -> None:
+    """Given native rows, when replayed, then every status, detail field and bit agrees."""
+    rows, count = read_rows()
+    assert len(rows) == count and count > 0, "END count"
+    differences = [difference for row in rows if (difference := compare_call(row)) is not None]
+    assert not differences, f"{len(differences)} fixture differences:\n" + "\n".join(
+        differences[:10]
+    )
+
+
+def test_every_function_covered() -> None:
+    """Given the stream, when counted, then every function has a table entry in both precisions."""
+    rows, count = read_rows()
+    assert len(rows) == count and count > 0, "END count"
+    assert len({row.case for row in rows}) == count, "duplicate case"
+    names = tuple(FUNCTIONS)
+    for row in rows:
+        assert row.name in FUNCTIONS, row.case
+        assert 0 <= row.number < len(names) and names[row.number] == row.name, row.case
+    for precision in ("f32", "f64"):
+        assert {row.name for row in rows if row.precision == precision} == set(FUNCTIONS)
