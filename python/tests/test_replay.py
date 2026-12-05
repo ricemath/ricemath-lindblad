@@ -105,7 +105,14 @@ def decode_line(line: str) -> Row:
     decode_bits(arguments)
     decode_bits(expected)
     return Row(
-        precision, int(number), case, arguments, expected, int(status), field, case.split(":")[2]
+        precision,
+        int(number),
+        case,
+        arguments,
+        expected,
+        int(status),
+        field,
+        case.split(":")[2],
     )
 
 
