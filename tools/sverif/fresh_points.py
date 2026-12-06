@@ -7,6 +7,7 @@ code (route X) is used where it can be imported; otherwise the column is `-`.
 Covered: functions with a closed form or a short oracle. The rest is SKIPPED in the report.
 """
 import argparse
+import importlib
 import random
 import sys
 import types
@@ -19,13 +20,13 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 SCIPY_NOTE = "present"
 try:
-    import scipy.linalg  # noqa: F401
-    import scipy.optimize  # noqa: F401
+    importlib.import_module("scipy.linalg")
+    importlib.import_module("scipy.optimize")
 except ImportError:
     SCIPY_NOTE = "SKIPPED: scipy not installed"
     for name in ("scipy", "scipy.linalg", "scipy.optimize"):
         sys.modules[name] = types.ModuleType(name)
-import formulas as F  # noqa: E402
+F = importlib.import_module("formulas")
 
 DATE = "2026-12-06"
 
@@ -100,10 +101,9 @@ def upstream(fn, ints, args, src):
     """Return the route X value of a row, or `-`."""
     if src is None or fn != "complex_expm":
         return "-"
-    try:
-        import scipy.linalg as sl
-    except ImportError:
+    if SCIPY_NOTE != "present":
         return "-"
+    sl = importlib.import_module("scipy.linalg")
     n = ints[0]
     z = np.array([complex(args[2 * i], args[2 * i + 1]) for i in range(n * n)]).reshape(n, n)
     r = sl.expm(z * args[2 * n * n]).reshape(-1)
@@ -114,17 +114,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     opt = ap.parse_args()
-    mp.mp.dps = 60
+    mp.workdps(60).__enter__()
     seen = fixture_keys()
-    out = [f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mp.__version__} "
-           f"upstream {'scipy' if opt.upstream_src and SCIPY_NOTE == 'present' else 'none'}"]
+    up = "scipy" if opt.upstream_src and SCIPY_NOTE == "present" else "none"
+    out = [f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mp.__version__} upstream {up}"]
     out.append("function\tints\targs\toracle\tupstream")
     for fn, ints, args, o in points():
         key = (fn, ";".join(map(str, ints)) or "-", tuple(float(np.float32(v)) for v in args))
         assert key not in seen, f"input of {fn} is in the fixtures"
         ints_f = ";".join(map(str, ints)) or "-"
         out.append("\t".join([fn, ints_f, ";".join(repr(float(v)) for v in args),
-                              ";".join(mp.nstr(v, 17, min_fixed=-30, max_fixed=30) for v in o),
+                              ";".join(str(mp.nstr(v, 17, min_fixed=-30, max_fixed=30)) for v in o),
                               upstream(fn, ints, args, opt.upstream_src)]))
     path = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     path.parent.mkdir(parents=True, exist_ok=True)
