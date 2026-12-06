@@ -34,7 +34,7 @@ enum {
 enum { xlerrNull = 0, xlerrDiv0 = 7, xlerrValue = 15, xlerrRef = 23, xlerrName = 29, xlerrNum = 36, xlerrNA = 42 };
 enum { xlretSuccess = 0, xlretFailed = 32 };
 /* Special function numbers carry the bit xlSpecial. */
-enum { xlSpecial = 0x4000, xlfRegister = 149, xlFree = 0 | xlSpecial, xlCoerce = 2 | xlSpecial, xlGetName = 9 | xlSpecial };
+enum { xlSpecial = 0x4000, xlfRegister = 149, xlFree = xlSpecial, xlCoerce = 2 | xlSpecial, xlGetName = 9 | xlSpecial };
 
 /* Excel12v: the callback that the Excel executable exports as MdCallBack12. */
 typedef int (*Excel12Proc)(int xlfn, int count, XLOPER12 **opers, XLOPER12 *result);

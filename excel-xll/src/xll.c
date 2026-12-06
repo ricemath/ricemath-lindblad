@@ -238,7 +238,7 @@ static void counted(XLOPER12 *x, XCHAR *buf, const char *s) {
   x->xltype = xltypeStr;
   x->val.str = buf;
 }
-static void add_row(XLOPER12 *module, const char *proc, const char *types, const char *name, const char *args, const char *help) {
+static void add_row(const XLOPER12 *module, const char *proc, const char *types, const char *name, const char *args, const char *help) {
   XLOPER12 v[10] = {{{0}, 0}};
   XCHAR buf[8][256];
   XLOPER12 *p[10];
@@ -257,7 +257,7 @@ static void add_row(XLOPER12 *module, const char *proc, const char *types, const
 
 XLL_EXPORT int __stdcall xlAutoOpen(void);
 XLL_EXPORT int __stdcall xlAutoClose(void);
-XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(XLOPER12 *action);
+XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(const XLOPER12 *action);
 XLL_EXPORT int __stdcall xlAutoOpen(void) {
   XLOPER12 module = {{0}, 0};
   if (excel12(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
@@ -268,7 +268,7 @@ XLL_EXPORT int __stdcall xlAutoOpen(void) {
   return 1;
 }
 XLL_EXPORT int __stdcall xlAutoClose(void) { return 1; }
-XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(XLOPER12 *action) {
+XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(const XLOPER12 *action) {
   static XCHAR title[] = {17, 'r', 'i', 'c', 'e', 'm', 'a', 't', 'h', ' ', 'l', 'i', 'n', 'd', 'b', 'l', 'a', 'd'};
   static XLOPER12 info;
   if ((action->xltype & xltypeMask) == xltypeNum && action->val.num == 1.0) {
