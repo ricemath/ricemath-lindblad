@@ -1,0 +1,24 @@
+# Draft spec, not checked by tools/check_specs.py (it checks spec/ only).
+name: expectation_series
+module: observe
+status: proposed
+row: PROPOSED-EXPECTATION-SERIES
+functions: [expectation_series]
+signatures: |
+  pub fn expectation_series<T: Float>(d: usize, states: &[Complex<T>], count: usize, a: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>
+summary: "tr(A rho_k) for a list of states (the output of a grid evolution)"
+fixture: "to be made by tools/oracle (rule: never type a value); file name decided by the row"
+formula: "out_k = tr(A rho_k)"
+range_note: "d in 1..=MAX_DIM; count >= 1; states and a finite with the lengths stated; out length count"
+citations:
+  - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (as published)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath trace of the product at 60 digits"
+    test: tests/observe.rs
+  - route: P
+    what: "element k equals expectation on state k; A = identity gives the traces"
+    test: tests/observe.rs
+types: [f32, f64]
