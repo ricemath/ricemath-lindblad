@@ -49,16 +49,6 @@ await test("Given a manifest, when validated, then wrong namespace, missing reso
     assert.equal(run(dir, "check-manifest").status, 1);
   }
 });
-await test("Given metadata, when runtime map is read, then every one of the 41 ids has exactly one implementation", (): void => {
-  const metadata = JSON.parse(
-    readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
-  ) as { functions: { id: string }[] };
-  const source = readFileSync(new URL("excel/src/register.ts", root), "utf8");
-  const ids = Array.from(source.matchAll(/^  ([A-Z_0-9]+): f\.\w+,/gm), (m) => m[1]);
-  assert.equal(metadata.functions.length, 41);
-  assert.deepEqual(ids.sort(), metadata.functions.map((f) => f.id).sort());
-});
-
 await test("Given Office readiness, when wasm loads, then runtime associates every implementation", async (): Promise<void> => {
   let ready: (() => Promise<void>) | undefined;
   const registered = new Map<string, unknown>();
@@ -73,15 +63,24 @@ await test("Given Office readiness, when wasm loads, then runtime associates eve
       associate: (id: string, fn: unknown): void => {
         registered.set(id, fn);
       },
-      Error,
+      Error: class extends Error {
+        constructor(code: string, message: string) {
+          super(`${code}: ${message}`);
+        }
+      },
       ErrorCode: { invalidNumber: "#NUM!", notAvailable: "#N/A", invalidValue: "#VALUE!" },
     },
-    fetch: (): Promise<Response> => Promise.resolve(new Response(bytes)),
+    fetch: (): Promise<Response> => Promise.resolve(new Response(Uint8Array.from(bytes))),
   });
   const { associations } = await import("../src/register.ts");
   assert.ok(ready);
   await ready();
   assert.deepEqual(Object.fromEntries(registered), associations);
+  const metadata = JSON.parse(
+    readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
+  ) as { functions: { id: string }[] };
+  assert.equal(metadata.functions.length, 41);
+  assert.deepEqual([...registered.keys()].sort(), metadata.functions.map((f) => f.id).sort());
   assert.throws((): unknown => associations.DESTROY(0), /d/);
 });
 await test("Given build tools and wasm, when built, then all deployment artifacts exist", (): void => {
