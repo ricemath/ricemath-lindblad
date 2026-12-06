@@ -11,3 +11,4 @@ Expanded focused tests exposed an undersized test scratch buffer for adaptive ev
 Strict C checks now pass (GCC, clang-tidy and cppcheck); miss_hit style/lint/metrics pass. Full project gate started; focused test assertions are being checked against the actual C error wording.
 The zero-ket error uses an empty field and reason "zero ket"; fixed the test to verify that actual ABI contract. No C error data or core code changed. Native fixture replay now runs as part of focused validation.
 Native replay found only signed-zero imaginary normalization by Octave; comparisons normalize zero signs and require exact bits for all nonzero components. Fixed three strict Python lint findings in the generator without exceptions.
+Focused test_shapes and all Octave binding tests pass in about one second. Generator drift, empty skipped list and scope checks pass; full gate rerun is in progress after strict lint fixes.
