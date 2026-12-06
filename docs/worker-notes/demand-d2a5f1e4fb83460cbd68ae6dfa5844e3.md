@@ -9,3 +9,4 @@ Focused prove completed: 4 files, 457 tests, PASS in 46.49 seconds. Replay check
 All 52 core doctests passed, including both trajectory examples named by the retained linker failure. The full workspace tests passed; no_std host tests are next. Replay implementation totals 279 lines and git diff --check is clean.
 The gate passed no_std host tests, validation report comparison, documentation, and microcontroller build. It has reached the Go checks; the earlier linker failure did not recur.
 Gate attempt stopped at staticcheck: its default cache under /home/kevin/.cache is read-only. This is an environment failure. Rerunning the unchanged gate with XDG_CACHE_HOME and TMPDIR directed to writable target subdirectories; no source or gate edits.
+The second gate attempt is running with writable cache and temporary directories. The retained Perl source remains unchanged; its full positive and missing-variable checks already produced the required outcomes.
