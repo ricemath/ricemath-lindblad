@@ -215,6 +215,10 @@ static XLOPER12 *do_eff(EffFn f, double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r
 }
 
 /* One function per row of udf_list.h (one helper per shape). */
+XLL_EXPORT XLOPER12 *xll_complex_expm(double n, XLOPER12 *a, double t);
+XLL_EXPORT XLOPER12 *xll_lindblad_rhs(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r, XLOPER12 *rho);
+XLL_EXPORT XLOPER12 *xll_liouvillian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r);
+XLL_EXPORT XLOPER12 *xll_effective_hamiltonian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r);
 XLL_EXPORT XLOPER12 *xll_complex_expm(double n, XLOPER12 *a, double t) {
   return do_expm(rm_lindblad_complex_expm, n, a, t);
 }
