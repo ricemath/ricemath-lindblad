@@ -27,18 +27,23 @@ function test_pkg()
     assert(strcmp(ricemath.lindblad.version(), '0.1.0'));
     evalc('pkg(''unload'', ''ricemath-lindblad'')');
     evalc('pkg(''uninstall'', ''ricemath-lindblad'')');
-    assert(isequal(before, dir_listing(root)));
+    after = dir_listing(root);
+    assert(~isempty(before) && strcmp(before, after));
 end
 
 function names = dir_listing(root)
-    [status, names] = system(['cd "', root, '" && git status --porcelain --ignored -- matlab']);
+    [status, names] = system(['cd "', root, '" && find matlab -type f -printf "%p %s %T@\n" | sort']);
     assert(status == 0);
 end
 
 function restore(out_dir, prefix, list_file, old_path, old_prefix, old_arch, old_list)
     path(old_path);
-    pkg('prefix', old_prefix, old_arch);
-    pkg('local_list', old_list);
+    try
+        pkg('prefix', old_prefix, old_arch);
+        pkg('local_list', old_list);
+    catch
+        % The default package folders of this host may not exist; keep the session as is.
+    end
     for target = {out_dir, prefix}
         if exist(target{1}, 'dir') == 7
             confirm_recursive_rmdir(false, 'local');
