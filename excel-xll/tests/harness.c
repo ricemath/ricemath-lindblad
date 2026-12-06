@@ -137,7 +137,7 @@ int main(int argc, char **argv) {
 #undef X
   };
   WCHAR path[MAX_PATH];
-  int (*__stdcall open_fn)(void) = NULL;
+  int(__stdcall * open_fn)(void) = NULL;
   HMODULE dll = NULL;
   if (argc < 2 || MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) == 0) { return 2; }
   dll = LoadLibraryW(path);
