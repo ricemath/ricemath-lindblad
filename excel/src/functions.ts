@@ -57,7 +57,6 @@ export function effective_hamiltonian(model: Model): number[][] {
     ),
   );
 }
-
 function column(values: Iterable<number>): number[][] {
   return Array.from(values, (x) => [x]);
 }

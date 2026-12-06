@@ -6,7 +6,6 @@ import type { Model } from "../../wasm/js/lindblad.js";
 import { setEngine } from "../src/engine.ts";
 import * as f from "../src/functions.ts";
 import { bits, decode, fixtures, results } from "./lib/fixtures.ts";
-
 class Args {
   private values: number[];
   constructor(values: number[]) {
@@ -114,7 +113,6 @@ await test("Given native results, when bound Excel functions run, then bits and 
     `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; ${String(unbound)} unbound rows`,
   );
 });
-
 await test("Given invalid integer arguments, when functions run, then Excel receives NUM", (): void => {
   for (const value of [NaN, Infinity, -Infinity, 1.5, 0, 17]) {
     assert.throws((): unknown => f.destroy(value), /#NUM!.*d/);
