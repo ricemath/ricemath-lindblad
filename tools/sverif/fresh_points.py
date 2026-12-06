@@ -69,7 +69,7 @@ def points() -> list[tuple[str, list[int], list[float], list[mp.mpf]]]:
     jordan = [f32(v) for v in (2.0, 0.5, 1.0, 0.0, 0.0, 0.0, 2.0, 0.5)]
     for n, mm, t in ((2, jordan, 1.0), (2, cplx(rng, 4), -0.75), (3, cplx(rng, 9), 0.0),
                      (3, cplx(rng, 9), 1.25), (4, cplx(rng, 16, 2.0), 1.0)):
-        a = mm + [f32(t)]
+        a = [*mm, f32(t)]
         rows.append(("complex_expm", [n], a, F.o_expm("-", [n], a)))
     return rows
 
