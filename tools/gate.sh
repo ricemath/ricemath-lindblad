@@ -423,25 +423,18 @@ xll_ready() { # prints the skip reason when the compiler or the Rust target is m
 }
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
 XLL_LIB="target/$XLL_TARGET/release/libricemath_lindblad_capi.a"
-
 step "XLL: capi static library (windows-gnu)"
-if xll_ready; then
-  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-lindblad-capi
-fi
-
+if xll_ready; then cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-lindblad-capi; fi
 step "XLL: cross build with -Werror"
+# shellcheck disable=SC2086
 if xll_ready; then
   mkdir -p target/xll
   XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-lindblad-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | head -n 1)
   [ -n "$XLL_NATIVE" ] || XLL_NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"
-  # shellcheck disable=SC2086
   $XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_lindblad.xll
-  # shellcheck disable=SC2086
   $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
 fi
-
 step "XLL: clang-tidy and cppcheck"
-XLL_INC=$("$XLL_CC" -print-file-name=include 2>/dev/null | sed 's|/lib/gcc/.*||')
 XLL_MINGW_INC=$(dirname "$(find /usr -path '*mingw*' -name windows.h 2>/dev/null | head -n 1)" 2>/dev/null || true)
 if xll_ready && command -v clang-tidy >/dev/null 2>&1 && [ -n "$XLL_MINGW_INC" ]; then
   clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- \
@@ -451,7 +444,6 @@ if command -v cppcheck >/dev/null 2>&1; then
   cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet \
     -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 else echo "SKIPPED: XLL: cppcheck is not installed"; fi
-
 step "XLL: UDF harness under wine"
 if ! xll_ready; then :
 elif ! command -v wine >/dev/null 2>&1; then echo "SKIPPED: XLL: wine is not installed"
