@@ -1,0 +1,24 @@
+# Draft spec, not checked by tools/check_specs.py (it checks spec/ only).
+name: steady_state_from_liouvillian
+module: steady
+status: proposed
+row: PROPOSED-STEADY-STATE-FROM-LIOUVILLIAN
+functions: [steady_state_from_liouvillian]
+signatures: |
+  pub fn steady_state_from_liouvillian<T: Float>(d: usize, s: &[Complex<T>], out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
+summary: "Steady state of a given Liouvillian matrix (inputs users have: the matrix, not the model)"
+fixture: "to be made by tools/oracle (rule: never type a value); file name decided by the row"
+formula: "S vec(rho) = 0 with trace(rho) = 1, direct elimination with partial pivoting as steady_state"
+range_note: "d in 1..=MAX_DIM; s has d^2 x d^2 finite entries; NoValue when the null space is not one-dimensional"
+citations:
+  - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (as published)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the null vector of the mpmath matrix by exact solve at 60 digits, and X by scipy.linalg.null_space"
+    test: tests/steady.rs
+  - route: P
+    what: "agrees with steady_state on liouvillian(model); S rho = 0 within tolerance; the trace is 1"
+    test: tests/steady.rs
+types: [f32, f64]
