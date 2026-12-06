@@ -1,5 +1,4 @@
-/* One line per UDF: X(C function, Excel id, type text, shape, argument names, help).
-   The Excel name is LINDBLAD.<id>. Shapes: EXPM, RHS, LIOU, EFF. */
+/* X(C function, Excel id, type text, shape, argument names, help); name LINDBLAD.<id>. */
 X(complex_expm, "COMPLEX_EXPM", "QBQB$", EXPM, "n,a,t",
   "Matrix exponential exp(t A). n: dimension 1..256; a: n*n complex entries (re, im, row by row); t: inverse unit of a.")
 X(lindblad_rhs, "LINDBLAD_RHS", "QBQQQQ$", RHS, "d,h,jumps,rates,rho",
