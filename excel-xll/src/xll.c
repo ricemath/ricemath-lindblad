@@ -142,8 +142,10 @@ static XLOPER12 *run(int shape, double d, double t, XLOPER12 *const s[4]) {
   Args g = {{NULL}, {0}, {NULL}, {0}};
   size_t dim = 0;
   int rc = whole(d, shape == SH_EXPM ? 256.0 : 16.0, &dim) ? 0 : xlerrNum;
+  XLOPER12 *res = NULL;
   if (rc == 0) { rc = load_args(&ar, s, &g); }
-  XLOPER12 *res = rc != 0 ? fail(rc) : compute(&ar, shape, dim, t, &g);
+  if (rc == 0) { res = compute(&ar, shape, dim, t, &g); }
+  else { res = fail(rc); }
   afree(&ar);
   return res;
 }
