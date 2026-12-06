@@ -4,6 +4,7 @@ import importlib
 import sys
 import types
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -33,7 +34,7 @@ def cplx(rng: np.random.Generator, n: int, scale: float = 1.0) -> list[float]:
     return [f32(rng.uniform(-scale, scale)) for _ in range(2 * n)]
 
 
-def points() -> list[tuple[str, list[int], list[float], list[mp.mpf]]]:
+def points() -> list[tuple[str, list[int], list[float], list[Any]]]:
     """Return (function, ints, args, oracle) rows."""
     rng = np.random.default_rng(20261206)
     rows = []
