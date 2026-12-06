@@ -1,0 +1,8 @@
+XLL-1: split run() and drop the arena so clang-tidy is clean
+
+run() had cognitive complexity 34 and a clang-analyzer leak report from the
+arena pointer array. Split into load_arg, load_args, call_c, compute and
+release; each block is now owned by a named field and freed directly.
+XLL steps take 22 seconds (kept wine prefix). GATE GREEN.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
