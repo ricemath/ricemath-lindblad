@@ -45,7 +45,9 @@ def adapter(name: str, params: list[tuple[str, str]], single: bool) -> str:
                 call.append("&" + field)
                 re_part = field + ".re" if "Complex" in base else field
                 im_part = field + ".im" if "Complex" in base else "0.0"
-                outputs.append(f"scalar_output((double){re_part}, (double){im_part}, "
+                re_part = f"(double){re_part}" if single or base == "size_t" else re_part
+                im_part = f"(double){im_part}" if single and "Complex" in base else im_part
+                outputs.append(f"scalar_output({re_part}, {im_part}, "
                                f"{int(single and base != 'size_t')}, {int('Complex' in base)})")
         else:
             if ctype == "size_t":
@@ -53,7 +55,8 @@ def adapter(name: str, params: list[tuple[str, str]], single: bool) -> str:
             elif "Complex" in ctype:
                 expression = f"complex_arg{suffix}(args[{index}])"
             else:
-                expression = f"({ctype})real_arg(args[{index}])"
+                cast = "(float)" if single else ""
+                expression = f"{cast}real_arg(args[{index}])"
             lines.append(f"    {ctype} {field} = {expression};")
             call.append(field)
             index += 1

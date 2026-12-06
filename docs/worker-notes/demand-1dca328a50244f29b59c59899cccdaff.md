@@ -5,3 +5,5 @@ Regenerate wrappers and run focused checks followed by tools/gate.sh.
 Confirmed numerical wrappers are absent; added test_shapes.m first and observed its missing-destroy failure. C signatures contain no callback pointers; driven evolution uses explicit h1 and omega.
 Generated typed adapters for all 41 numerical operations and both precisions. Gateway copies buffers, infers lengths, converts matrix order and reports C detail; next build and lint the implementation.
 Added scalar singleton broadcasting and updated helper inventory test to require no skipped functions. Focused build and Octave tests are running; lint checks begin now.
+Clang-tidy found redundant generated casts; removed them at generator source. Cppcheck required const buffer access and explicit copy writes; corrected without lint suppressions.
+Initial generated wrappers and Octave tests pass; strict GCC is clean. Expanded test_shapes.m with native Rust bit replay in both precisions across three modules plus buffer, error, trajectory, driven and broadcast cases.

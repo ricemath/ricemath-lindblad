@@ -5,7 +5,7 @@ static void call_complex_expm(int nlhs, mxArray **plhs, int nrhs, const mxArray 
     RmLindbladErrorDetail detail = {0};
     size_t n = size_arg(args[0]);
     Buffer a = read_buffer(args[1], COMPLEX64);
-    double t = (double)real_arg(args[2]);
+    double t = real_arg(args[2]);
     Buffer out = read_buffer(args[3], COMPLEX64);
     Buffer work = read_buffer(args[4], COMPLEX64);
     const int32_t code = rm_lindblad_complex_expm(n, (RmLindbladComplex *)a.data, a.count, t, (RmLindbladComplex *)out.data, out.count, (RmLindbladComplex *)work.data, work.count, &detail);
@@ -170,15 +170,15 @@ static void call_evolve_adaptive(int nlhs, mxArray **plhs, int nrhs, const mxArr
     Buffer jumps = read_buffer(args[2], COMPLEX64);
     Buffer rates = read_buffer(args[3], REAL64);
     Buffer rho0 = read_buffer(args[4], COMPLEX64);
-    double t = (double)real_arg(args[5]);
-    double tol = (double)real_arg(args[6]);
+    double t = real_arg(args[5]);
+    double tol = real_arg(args[6]);
     Buffer out = read_buffer(args[7], COMPLEX64);
     Buffer work = read_buffer(args[8], COMPLEX64);
     size_t steps = {0};
     const int32_t code = rm_lindblad_evolve_adaptive(d, (RmLindbladComplex *)h.data, h.count, (RmLindbladComplex *)jumps.data, jumps.count, (double *)rates.data, rates.count, (RmLindbladComplex *)rho0.data, rho0.count, t, tol, (RmLindbladComplex *)out.data, out.count, (RmLindbladComplex *)work.data, work.count, &steps, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)steps, (double)0.0, 0, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output((double)steps, 0.0, 0, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -205,7 +205,7 @@ static void call_evolve_adaptive_f32(int nlhs, mxArray **plhs, int nrhs, const m
     const int32_t code = rm_lindblad_evolve_adaptive_f32(d, (RmLindbladComplex_f32 *)h.data, h.count, (RmLindbladComplex_f32 *)jumps.data, jumps.count, (float *)rates.data, rates.count, (RmLindbladComplex_f32 *)rho0.data, rho0.count, t, tol, (RmLindbladComplex_f32 *)out.data, out.count, (RmLindbladComplex_f32 *)work.data, work.count, &steps, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)steps, (double)0.0, 0, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output((double)steps, 0.0, 0, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -226,7 +226,7 @@ static void call_normalize_ket(int nlhs, mxArray **plhs, int nrhs, const mxArray
     const int32_t code = rm_lindblad_normalize_ket(d, (RmLindbladComplex *)psi.data, psi.count, (RmLindbladComplex *)out.data, out.count, &norm, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)norm, (double)0.0, 0, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output(norm, 0.0, 0, 0); }
     }
     mxFree(psi.data);
     mxFree(out.data);
@@ -243,7 +243,7 @@ static void call_normalize_ket_f32(int nlhs, mxArray **plhs, int nrhs, const mxA
     const int32_t code = rm_lindblad_normalize_ket_f32(d, (RmLindbladComplex_f32 *)psi.data, psi.count, (RmLindbladComplex_f32 *)out.data, out.count, &norm, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)norm, (double)0.0, 1, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output((double)norm, 0.0, 1, 0); }
     }
     mxFree(psi.data);
     mxFree(out.data);
@@ -263,7 +263,7 @@ static void call_jump_probabilities(int nlhs, mxArray **plhs, int nrhs, const mx
     const int32_t code = rm_lindblad_jump_probabilities(d, (RmLindbladComplex *)h.data, h.count, (RmLindbladComplex *)jumps.data, jumps.count, (double *)rates.data, rates.count, (RmLindbladComplex *)psi.data, psi.count, (double *)out.data, out.count, &total, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)total, (double)0.0, 0, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output(total, 0.0, 0, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -286,7 +286,7 @@ static void call_jump_probabilities_f32(int nlhs, mxArray **plhs, int nrhs, cons
     const int32_t code = rm_lindblad_jump_probabilities_f32(d, (RmLindbladComplex_f32 *)h.data, h.count, (RmLindbladComplex_f32 *)jumps.data, jumps.count, (float *)rates.data, rates.count, (RmLindbladComplex_f32 *)psi.data, psi.count, (float *)out.data, out.count, &total, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)total, (double)0.0, 1, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output((double)total, 0.0, 1, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -349,7 +349,7 @@ static void call_expectation(int nlhs, mxArray **plhs, int nrhs, const mxArray *
     RmLindbladComplex out = {0};
     const int32_t code = rm_lindblad_expectation(d, (RmLindbladComplex *)op.data, op.count, (RmLindbladComplex *)rho.data, rho.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out.re, (double)out.im, 0, 1); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out.re, out.im, 0, 1); }
     }
     mxFree(op.data);
     mxFree(rho.data);
@@ -380,7 +380,7 @@ static void call_trace_of(int nlhs, mxArray **plhs, int nrhs, const mxArray **ar
     RmLindbladComplex out = {0};
     const int32_t code = rm_lindblad_trace_of(d, (RmLindbladComplex *)a.data, a.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out.re, (double)out.im, 0, 1); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out.re, out.im, 0, 1); }
     }
     mxFree(a.data);
     check_error(code, &detail);
@@ -408,7 +408,7 @@ static void call_hermiticity_defect(int nlhs, mxArray **plhs, int nrhs, const mx
     double out = {0};
     const int32_t code = rm_lindblad_hermiticity_defect(d, (RmLindbladComplex *)a.data, a.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 0, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out, 0.0, 0, 0); }
     }
     mxFree(a.data);
     check_error(code, &detail);
@@ -422,7 +422,7 @@ static void call_hermiticity_defect_f32(int nlhs, mxArray **plhs, int nrhs, cons
     float out = {0};
     const int32_t code = rm_lindblad_hermiticity_defect_f32(d, (RmLindbladComplex_f32 *)a.data, a.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 1, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output((double)out, 0.0, 1, 0); }
     }
     mxFree(a.data);
     check_error(code, &detail);
@@ -436,7 +436,7 @@ static void call_purity_of(int nlhs, mxArray **plhs, int nrhs, const mxArray **a
     double out = {0};
     const int32_t code = rm_lindblad_purity_of(d, (RmLindbladComplex *)rho.data, rho.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 0, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out, 0.0, 0, 0); }
     }
     mxFree(rho.data);
     check_error(code, &detail);
@@ -450,7 +450,7 @@ static void call_purity_of_f32(int nlhs, mxArray **plhs, int nrhs, const mxArray
     float out = {0};
     const int32_t code = rm_lindblad_purity_of_f32(d, (RmLindbladComplex_f32 *)rho.data, rho.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 1, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output((double)out, 0.0, 1, 0); }
     }
     mxFree(rho.data);
     check_error(code, &detail);
@@ -499,7 +499,7 @@ static void call_von_neumann_entropy(int nlhs, mxArray **plhs, int nrhs, const m
     double out = {0};
     const int32_t code = rm_lindblad_von_neumann_entropy(d, (RmLindbladComplex *)rho.data, rho.count, (RmLindbladComplex *)work.data, work.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 0, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out, 0.0, 0, 0); }
     }
     mxFree(rho.data);
     mxFree(work.data);
@@ -515,7 +515,7 @@ static void call_von_neumann_entropy_f32(int nlhs, mxArray **plhs, int nrhs, con
     float out = {0};
     const int32_t code = rm_lindblad_von_neumann_entropy_f32(d, (RmLindbladComplex_f32 *)rho.data, rho.count, (RmLindbladComplex_f32 *)work.data, work.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 1, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output((double)out, 0.0, 1, 0); }
     }
     mxFree(rho.data);
     mxFree(work.data);
@@ -532,7 +532,7 @@ static void call_trace_distance(int nlhs, mxArray **plhs, int nrhs, const mxArra
     double out = {0};
     const int32_t code = rm_lindblad_trace_distance(d, (RmLindbladComplex *)rho.data, rho.count, (RmLindbladComplex *)sigma.data, sigma.count, (RmLindbladComplex *)work.data, work.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 0, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out, 0.0, 0, 0); }
     }
     mxFree(rho.data);
     mxFree(sigma.data);
@@ -550,7 +550,7 @@ static void call_trace_distance_f32(int nlhs, mxArray **plhs, int nrhs, const mx
     float out = {0};
     const int32_t code = rm_lindblad_trace_distance_f32(d, (RmLindbladComplex_f32 *)rho.data, rho.count, (RmLindbladComplex_f32 *)sigma.data, sigma.count, (RmLindbladComplex_f32 *)work.data, work.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 1, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output((double)out, 0.0, 1, 0); }
     }
     mxFree(rho.data);
     mxFree(sigma.data);
@@ -608,7 +608,7 @@ static void call_state_fidelity(int nlhs, mxArray **plhs, int nrhs, const mxArra
     double out = {0};
     const int32_t code = rm_lindblad_state_fidelity(d, (RmLindbladComplex *)rho.data, rho.count, (RmLindbladComplex *)sigma.data, sigma.count, (RmLindbladComplex *)work.data, work.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 0, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out, 0.0, 0, 0); }
     }
     mxFree(rho.data);
     mxFree(sigma.data);
@@ -626,7 +626,7 @@ static void call_state_fidelity_f32(int nlhs, mxArray **plhs, int nrhs, const mx
     float out = {0};
     const int32_t code = rm_lindblad_state_fidelity_f32(d, (RmLindbladComplex_f32 *)rho.data, rho.count, (RmLindbladComplex_f32 *)sigma.data, sigma.count, (RmLindbladComplex_f32 *)work.data, work.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 1, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output((double)out, 0.0, 1, 0); }
     }
     mxFree(rho.data);
     mxFree(sigma.data);
@@ -716,7 +716,7 @@ static void call_thermal_state(int nlhs, mxArray **plhs, int nrhs, const mxArray
     check_count(nlhs, nrhs, 1, 3);
     RmLindbladErrorDetail detail = {0};
     size_t d = size_arg(args[0]);
-    double nbar = (double)real_arg(args[1]);
+    double nbar = real_arg(args[1]);
     Buffer out = read_buffer(args[2], COMPLEX64);
     const int32_t code = rm_lindblad_thermal_state(d, nbar, (RmLindbladComplex *)out.data, out.count, &detail);
     if (code == 0) {
@@ -905,7 +905,7 @@ static void call_propagator(int nlhs, mxArray **plhs, int nrhs, const mxArray **
     Buffer h = read_buffer(args[1], COMPLEX64);
     Buffer jumps = read_buffer(args[2], COMPLEX64);
     Buffer rates = read_buffer(args[3], REAL64);
-    double t = (double)real_arg(args[4]);
+    double t = real_arg(args[4]);
     Buffer out = read_buffer(args[5], COMPLEX64);
     Buffer work = read_buffer(args[6], COMPLEX64);
     const int32_t code = rm_lindblad_propagator(d, (RmLindbladComplex *)h.data, h.count, (RmLindbladComplex *)jumps.data, jumps.count, (double *)rates.data, rates.count, t, (RmLindbladComplex *)out.data, out.count, (RmLindbladComplex *)work.data, work.count, &detail);
@@ -950,7 +950,7 @@ static void call_evolve_exact(int nlhs, mxArray **plhs, int nrhs, const mxArray 
     Buffer jumps = read_buffer(args[2], COMPLEX64);
     Buffer rates = read_buffer(args[3], REAL64);
     Buffer rho0 = read_buffer(args[4], COMPLEX64);
-    double t = (double)real_arg(args[5]);
+    double t = real_arg(args[5]);
     Buffer out = read_buffer(args[6], COMPLEX64);
     Buffer work = read_buffer(args[7], COMPLEX64);
     const int32_t code = rm_lindblad_evolve_exact(d, (RmLindbladComplex *)h.data, h.count, (RmLindbladComplex *)jumps.data, jumps.count, (double *)rates.data, rates.count, (RmLindbladComplex *)rho0.data, rho0.count, t, (RmLindbladComplex *)out.data, out.count, (RmLindbladComplex *)work.data, work.count, &detail);
@@ -1000,12 +1000,12 @@ static void call_two_time_correlation(int nlhs, mxArray **plhs, int nrhs, const 
     Buffer a = read_buffer(args[4], COMPLEX64);
     Buffer b = read_buffer(args[5], COMPLEX64);
     Buffer rho = read_buffer(args[6], COMPLEX64);
-    double tau = (double)real_arg(args[7]);
+    double tau = real_arg(args[7]);
     Buffer work = read_buffer(args[8], COMPLEX64);
     RmLindbladComplex out = {0};
     const int32_t code = rm_lindblad_two_time_correlation(d, (RmLindbladComplex *)h.data, h.count, (RmLindbladComplex *)jumps.data, jumps.count, (double *)rates.data, rates.count, (RmLindbladComplex *)a.data, a.count, (RmLindbladComplex *)b.data, b.count, (RmLindbladComplex *)rho.data, rho.count, tau, (RmLindbladComplex *)work.data, work.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out.re, (double)out.im, 0, 1); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out.re, out.im, 0, 1); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -1054,7 +1054,7 @@ static void call_correlation_series(int nlhs, mxArray **plhs, int nrhs, const mx
     Buffer a = read_buffer(args[4], COMPLEX64);
     Buffer b = read_buffer(args[5], COMPLEX64);
     Buffer rho = read_buffer(args[6], COMPLEX64);
-    double dtau = (double)real_arg(args[7]);
+    double dtau = real_arg(args[7]);
     Buffer out = read_buffer(args[8], COMPLEX64);
     Buffer work = read_buffer(args[9], COMPLEX64);
     const int32_t code = rm_lindblad_correlation_series(d, (RmLindbladComplex *)h.data, h.count, (RmLindbladComplex *)jumps.data, jumps.count, (double *)rates.data, rates.count, (RmLindbladComplex *)a.data, a.count, (RmLindbladComplex *)b.data, b.count, (RmLindbladComplex *)rho.data, rho.count, dtau, (RmLindbladComplex *)out.data, out.count, (RmLindbladComplex *)work.data, work.count, &detail);
@@ -1108,7 +1108,7 @@ static void call_evolve_rk4(int nlhs, mxArray **plhs, int nrhs, const mxArray **
     Buffer jumps = read_buffer(args[2], COMPLEX64);
     Buffer rates = read_buffer(args[3], REAL64);
     Buffer rho0 = read_buffer(args[4], COMPLEX64);
-    double t = (double)real_arg(args[5]);
+    double t = real_arg(args[5]);
     size_t steps = size_arg(args[6]);
     Buffer out = read_buffer(args[7], COMPLEX64);
     Buffer work = read_buffer(args[8], COMPLEX64);
@@ -1158,9 +1158,9 @@ static void call_evolve_rk4_driven(int nlhs, mxArray **plhs, int nrhs, const mxA
     Buffer jumps = read_buffer(args[2], COMPLEX64);
     Buffer rates = read_buffer(args[3], REAL64);
     Buffer h1 = read_buffer(args[4], COMPLEX64);
-    double omega = (double)real_arg(args[5]);
+    double omega = real_arg(args[5]);
     Buffer rho0 = read_buffer(args[6], COMPLEX64);
-    double t = (double)real_arg(args[7]);
+    double t = real_arg(args[7]);
     size_t steps = size_arg(args[8]);
     Buffer out = read_buffer(args[9], COMPLEX64);
     Buffer work = read_buffer(args[10], COMPLEX64);
@@ -1256,14 +1256,14 @@ static void call_no_jump_evolve(int nlhs, mxArray **plhs, int nrhs, const mxArra
     Buffer jumps = read_buffer(args[2], COMPLEX64);
     Buffer rates = read_buffer(args[3], REAL64);
     Buffer psi = read_buffer(args[4], COMPLEX64);
-    double t = (double)real_arg(args[5]);
+    double t = real_arg(args[5]);
     Buffer out = read_buffer(args[6], COMPLEX64);
     Buffer work = read_buffer(args[7], COMPLEX64);
     double survival = {0};
     const int32_t code = rm_lindblad_no_jump_evolve(d, (RmLindbladComplex *)h.data, h.count, (RmLindbladComplex *)jumps.data, jumps.count, (double *)rates.data, rates.count, (RmLindbladComplex *)psi.data, psi.count, t, (RmLindbladComplex *)out.data, out.count, (RmLindbladComplex *)work.data, work.count, &survival, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)survival, (double)0.0, 0, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output(survival, 0.0, 0, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -1289,7 +1289,7 @@ static void call_no_jump_evolve_f32(int nlhs, mxArray **plhs, int nrhs, const mx
     const int32_t code = rm_lindblad_no_jump_evolve_f32(d, (RmLindbladComplex_f32 *)h.data, h.count, (RmLindbladComplex_f32 *)jumps.data, jumps.count, (float *)rates.data, rates.count, (RmLindbladComplex_f32 *)psi.data, psi.count, t, (RmLindbladComplex_f32 *)out.data, out.count, (RmLindbladComplex_f32 *)work.data, work.count, &survival, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)survival, (double)0.0, 1, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output((double)survival, 0.0, 1, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -1308,7 +1308,7 @@ static void call_jump_trajectory(int nlhs, mxArray **plhs, int nrhs, const mxArr
     Buffer jumps = read_buffer(args[2], COMPLEX64);
     Buffer rates = read_buffer(args[3], REAL64);
     Buffer psi0 = read_buffer(args[4], COMPLEX64);
-    double t = (double)real_arg(args[5]);
+    double t = real_arg(args[5]);
     Buffer uniforms = read_buffer(args[6], REAL64);
     Buffer out = read_buffer(args[7], COMPLEX64);
     Buffer work = read_buffer(args[8], COMPLEX64);
@@ -1316,7 +1316,7 @@ static void call_jump_trajectory(int nlhs, mxArray **plhs, int nrhs, const mxArr
     const int32_t code = rm_lindblad_jump_trajectory(d, (RmLindbladComplex *)h.data, h.count, (RmLindbladComplex *)jumps.data, jumps.count, (double *)rates.data, rates.count, (RmLindbladComplex *)psi0.data, psi0.count, t, (double *)uniforms.data, uniforms.count, (RmLindbladComplex *)out.data, out.count, (RmLindbladComplex *)work.data, work.count, &count, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)count, (double)0.0, 0, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output((double)count, 0.0, 0, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -1344,7 +1344,7 @@ static void call_jump_trajectory_f32(int nlhs, mxArray **plhs, int nrhs, const m
     const int32_t code = rm_lindblad_jump_trajectory_f32(d, (RmLindbladComplex_f32 *)h.data, h.count, (RmLindbladComplex_f32 *)jumps.data, jumps.count, (float *)rates.data, rates.count, (RmLindbladComplex_f32 *)psi0.data, psi0.count, t, (float *)uniforms.data, uniforms.count, (RmLindbladComplex_f32 *)out.data, out.count, (RmLindbladComplex_f32 *)work.data, work.count, &count, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)count, (double)0.0, 0, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output((double)count, 0.0, 0, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -1359,11 +1359,11 @@ static void call_qubit_relaxation(int nlhs, mxArray **plhs, int nrhs, const mxAr
 {
     check_count(nlhs, nrhs, 1, 6);
     RmLindbladErrorDetail detail = {0};
-    double gamma1 = (double)real_arg(args[0]);
-    double gamma_phi = (double)real_arg(args[1]);
-    double omega = (double)real_arg(args[2]);
+    double gamma1 = real_arg(args[0]);
+    double gamma_phi = real_arg(args[1]);
+    double omega = real_arg(args[2]);
     Buffer rho0 = read_buffer(args[3], COMPLEX64);
-    double t = (double)real_arg(args[4]);
+    double t = real_arg(args[4]);
     Buffer out = read_buffer(args[5], COMPLEX64);
     const int32_t code = rm_lindblad_qubit_relaxation(gamma1, gamma_phi, omega, (RmLindbladComplex *)rho0.data, rho0.count, t, (RmLindbladComplex *)out.data, out.count, &detail);
     if (code == 0) {
@@ -1395,10 +1395,10 @@ static void call_driven_qubit_steady_state(int nlhs, mxArray **plhs, int nrhs, c
 {
     check_count(nlhs, nrhs, 1, 5);
     RmLindbladErrorDetail detail = {0};
-    double omega_rabi = (double)real_arg(args[0]);
-    double detuning = (double)real_arg(args[1]);
-    double gamma1 = (double)real_arg(args[2]);
-    double gamma_phi = (double)real_arg(args[3]);
+    double omega_rabi = real_arg(args[0]);
+    double detuning = real_arg(args[1]);
+    double gamma1 = real_arg(args[2]);
+    double gamma_phi = real_arg(args[3]);
     Buffer out = read_buffer(args[4], COMPLEX64);
     const int32_t code = rm_lindblad_driven_qubit_steady_state(omega_rabi, detuning, gamma1, gamma_phi, (RmLindbladComplex *)out.data, out.count, &detail);
     if (code == 0) {
@@ -1427,12 +1427,12 @@ static void call_qubit_thermal_relaxation(int nlhs, mxArray **plhs, int nrhs, co
 {
     check_count(nlhs, nrhs, 1, 7);
     RmLindbladErrorDetail detail = {0};
-    double gamma1 = (double)real_arg(args[0]);
-    double nbar = (double)real_arg(args[1]);
-    double gamma_phi = (double)real_arg(args[2]);
-    double omega = (double)real_arg(args[3]);
+    double gamma1 = real_arg(args[0]);
+    double nbar = real_arg(args[1]);
+    double gamma_phi = real_arg(args[2]);
+    double omega = real_arg(args[3]);
     Buffer rho0 = read_buffer(args[4], COMPLEX64);
-    double t = (double)real_arg(args[5]);
+    double t = real_arg(args[5]);
     Buffer out = read_buffer(args[6], COMPLEX64);
     const int32_t code = rm_lindblad_qubit_thermal_relaxation(gamma1, nbar, gamma_phi, omega, (RmLindbladComplex *)rho0.data, rho0.count, t, (RmLindbladComplex *)out.data, out.count, &detail);
     if (code == 0) {
@@ -1493,9 +1493,9 @@ static void call_bloch_state(int nlhs, mxArray **plhs, int nrhs, const mxArray *
 {
     check_count(nlhs, nrhs, 1, 4);
     RmLindbladErrorDetail detail = {0};
-    double x = (double)real_arg(args[0]);
-    double y = (double)real_arg(args[1]);
-    double z = (double)real_arg(args[2]);
+    double x = real_arg(args[0]);
+    double y = real_arg(args[1]);
+    double z = real_arg(args[2]);
     Buffer out = read_buffer(args[3], COMPLEX64);
     const int32_t code = rm_lindblad_bloch_state(x, y, z, (RmLindbladComplex *)out.data, out.count, &detail);
     if (code == 0) {

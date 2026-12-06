@@ -70,7 +70,7 @@ static RmLindbladComplex_f32 complex_arg_f32(const mxArray *arg)
 
 static size_t matrix_index(const mxArray *arg, size_t index)
 {
-    const size_t rows = (size_t)mxGetM(arg);
+    const size_t rows = mxGetM(arg);
     const mwSize *dims = mxGetDimensions(arg);
     const size_t cols = (size_t)dims[1];
     if (rows == 0 || cols == 0) { return index; }
@@ -106,7 +106,7 @@ static Buffer read_buffer(const mxArray *arg, EntryKind kind)
     }
     const size_t widths[] = {sizeof(double), sizeof(RmLindbladComplex),
                              sizeof(float), sizeof(RmLindbladComplex_f32)};
-    const size_t count = (size_t)mxGetNumberOfElements(arg);
+    const size_t count = mxGetNumberOfElements(arg);
     Buffer buffer = {mxCalloc(count == 0 ? 1 : count, widths[kind]), count, arg, kind};
     for (size_t index = 0; index < count; ++index) {
         const size_t source = matrix_index(arg, index);
@@ -115,11 +115,15 @@ static Buffer read_buffer(const mxArray *arg, EntryKind kind)
     return buffer;
 }
 
-static void write_part(mxArray *arg, size_t index, double value, int imaginary)
+static void write_part(const mxArray *arg, size_t index, double value, int imaginary)
 {
     void *data = imaginary != 0 ? mxGetImagData(arg) : mxGetData(arg);
-    if (mxIsSingle(arg)) { ((float *)data)[index] = (float)value; }
-    else { ((double *)data)[index] = value; }
+    if (mxIsSingle(arg)) {
+        const float entry = (float)value;
+        memcpy((float *)data + index, &entry, sizeof(entry));
+    } else {
+        memcpy((double *)data + index, &value, sizeof(value));
+    }
 }
 
 static mxArray *write_buffer(const Buffer *buffer)
