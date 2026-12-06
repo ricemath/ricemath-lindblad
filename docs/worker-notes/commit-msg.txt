@@ -1,0 +1,5 @@
+LINDBLAD-XLL-1: cut the row to the 400-line budget
+
+Remove blank lines and fold short statements in excel-xll/ and the XLL steps of tools/gate.sh. No behaviour change. XLL steps took 41 seconds (kept wine prefix). Scope: the 4 UDFs complex_expm, lindblad_rhs, liouvillian, effective_hamiltonian are unchanged.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
