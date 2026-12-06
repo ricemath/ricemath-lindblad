@@ -118,6 +118,8 @@ function detail = parse_fault(fault)
 end
 
 function [args, shape] = preserve_complex(name, args)
+    % Keep a nonzero unused tail across the MEX boundary: Octave otherwise
+    % converts all-zero imaginary arrays to real and discards negative zeros.
     shape = [];
     names = {'steady_state', 'driven_qubit_steady_state', ...
              'qubit_thermal_relaxation', 'qubit_relaxation', 'bloch_state'};
