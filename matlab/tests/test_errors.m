@@ -27,6 +27,10 @@ function test_errors()
     assert(isempty(fault) && isequal(size(value), [2, 2]));
     [value, norm_value, fault] = ricemath.lindblad.normalize_ket(2, [3; 4i], zeros(2, 1));
     assert(isempty(fault) && abs(norm_value - 5) < eps && numel(value) == 2);
+    [value, fault] = ricemath.lindblad.bloch_state([0, NaN], 0, 0, zeros(2));
+    assert(isempty(value) && strcmp(fault.field, 'x'));
+    [value, fault] = ricemath.lindblad.bloch_state([0, 0.5], 0, 0, zeros(2));
+    assert(isempty(fault) && isequal(size(value), [2, 2, 1, 2]));
 end
 
 %!test
