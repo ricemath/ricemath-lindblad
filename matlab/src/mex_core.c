@@ -1,6 +1,7 @@
 /* MATLAB gateway. Copyright (c) 2026 Kevin J. Rice */
 #include <math.h>
 #include <stdint.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include "mex.h"
@@ -26,12 +27,33 @@ static void check_numeric(const mxArray *arg)
     }
 }
 
+static double read_part(const void *data, size_t index, int single)
+{
+    if (data == NULL) { return 0.0; }
+    if (single != 0) { return (double)((const float *)data)[index]; }
+    return ((const double *)data)[index];
+}
+
 static double part_at(const mxArray *arg, size_t index, int imaginary)
 {
-    const void *data = imaginary != 0 ? mxGetImagData(arg) : mxGetData(arg);
-    if (data == NULL) { return 0.0; }
-    if (mxIsSingle(arg)) { return (double)((const float *)data)[index]; }
-    return ((const double *)data)[index];
+    return read_part(imaginary != 0 ? mxGetImagData(arg) : mxGetData(arg), index,
+                     mxIsSingle(arg));
+}
+
+static void write_part(void *data, size_t index, double value, int single)
+{
+    if (single != 0) { ((float *)data)[index] = (float)value; }
+    else { ((double *)data)[index] = value; }
+}
+
+static void *buffer_part(const Buffer *buffer, size_t index, int imaginary)
+{
+    const size_t widths[] = {sizeof(double), sizeof(RmLindbladComplex),
+                            sizeof(float), sizeof(RmLindbladComplex_f32)};
+    const size_t offsets[] = {0, offsetof(RmLindbladComplex, im),
+                             0, offsetof(RmLindbladComplex_f32, im)};
+    return (unsigned char *)buffer->data + index * widths[buffer->kind] +
+           (imaginary != 0 ? offsets[buffer->kind] : 0);
 }
 
 static double real_arg(const mxArray *arg)
@@ -80,8 +102,6 @@ static size_t matrix_index(const mxArray *arg, size_t index)
     return page * page_size + (offset % cols) * rows + offset / cols;
 }
 
-#include "buffer_entries.h"
-
 static Buffer read_buffer(const mxArray *arg, EntryKind kind)
 {
     check_numeric(arg);
@@ -94,20 +114,12 @@ static Buffer read_buffer(const mxArray *arg, EntryKind kind)
     Buffer buffer = {mxCalloc(count == 0 ? 1 : count, widths[kind]), count, arg, kind};
     for (size_t index = 0; index < count; ++index) {
         const size_t source = matrix_index(arg, index);
-        store_entry(&buffer, index, part_at(arg, source, 0), part_at(arg, source, 1));
+        write_part(buffer_part(&buffer, index, 0), 0, part_at(arg, source, 0), kind >= REAL32);
+        if (kind == COMPLEX64 || kind == COMPLEX32) {
+            write_part(buffer_part(&buffer, index, 1), 0, part_at(arg, source, 1), kind >= REAL32);
+        }
     }
     return buffer;
-}
-
-static void write_part(const mxArray *arg, size_t index, double value, int imaginary)
-{
-    void *data = imaginary != 0 ? mxGetImagData(arg) : mxGetData(arg);
-    if (mxIsSingle(arg)) {
-        const float entry = (float)value;
-        memcpy((float *)data + index, &entry, sizeof(entry));
-    } else {
-        memcpy((double *)data + index, &value, sizeof(value));
-    }
 }
 
 static mxArray *write_buffer(const Buffer *buffer)
@@ -118,12 +130,13 @@ static mxArray *write_buffer(const Buffer *buffer)
         mxGetDimensions(buffer->shape), single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS,
         complex != 0 ? mxCOMPLEX : mxREAL);
     for (size_t index = 0; index < buffer->count; ++index) {
-        double re = 0.0;
-        double im = 0.0;
-        load_entry(buffer, index, &re, &im);
         const size_t target = matrix_index(buffer->shape, index);
-        write_part(result, target, re, 0);
-        if (complex != 0) { write_part(result, target, im, 1); }
+        write_part(mxGetData(result), target,
+                   read_part(buffer_part(buffer, index, 0), 0, single), single);
+        if (complex != 0) {
+            write_part(mxGetImagData(result), target,
+                       read_part(buffer_part(buffer, index, 1), 0, single), single);
+        }
     }
     return result;
 }
@@ -132,8 +145,8 @@ static mxArray *scalar_output(double re, double im, int single, int complex)
 {
     mxArray *result = mxCreateNumericMatrix(1, 1,
         single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS, complex != 0 ? mxCOMPLEX : mxREAL);
-    write_part(result, 0, re, 0);
-    if (complex != 0) { write_part(result, 0, im, 1); }
+    write_part(mxGetData(result), 0, re, single);
+    if (complex != 0) { write_part(mxGetImagData(result), 0, im, single); }
     return result;
 }
 
