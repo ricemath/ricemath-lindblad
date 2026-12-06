@@ -35,21 +35,21 @@ function test_buffers()
     rho = [0.75, 0.125i; -0.125i, 0.25];
     work = complex(9 * ones(20, 1));
     result = ricemath.lindblad.evolve_rk4_driven(2, h, [], [], h, ...
-                                              1, rho, 0.5, 4, zeros(2), work);
+                                                 1, rho, 0.5, 4, zeros(2), work);
     assert(max(abs(result(:) - rho(:))) < eps);
     assert(isequal(work, complex(9 * ones(20, 1))));
     [result, count] = ricemath.lindblad.jump_trajectory(2, h, [], [], ...
-                                                     [0; 1], 0.5, 0.25, ...
-                                                     zeros(2, 1), zeros(24, 1));
+                                                        [0; 1], 0.5, 0.25, ...
+                                                        zeros(2, 1), zeros(24, 1));
     assert(isequal(result, [0; 1]));
     assert(count == 0);
     [result, steps] = ricemath.lindblad.evolve_adaptive(2, h, [], [], rho, ...
-                                                     0, 1e-6, zeros(2), zeros(28, 1));
+                                                        0, 1e-6, zeros(2), zeros(48, 1));
     assert(isequal(result, rho));
     assert(steps == 0);
     [values, vectors] = ricemath.lindblad.hermitian_eigensystem(2, diag([1, 2]), ...
-                                                             zeros(8, 1), ...
-                                                             zeros(2, 1), zeros(2));
+                                                                zeros(8, 1), ...
+                                                                zeros(2, 1), zeros(2));
     assert(max(abs(values - [1; 2])) < eps);
     assert(max(abs(vectors(:) - reshape(eye(2), [], 1))) < eps);
 end
@@ -94,12 +94,12 @@ function test_broadcast()
     for row = 1:2
         for col = 1:2
             scalar = ricemath.lindblad.bloch_state((col - 1) * 0.5, ...
-                                                  (row - 1) * 0.5, 0, zeros(2));
+                                                   (row - 1) * 0.5, 0, zeros(2));
             assert(isequal(result(:, :, row, col), scalar));
         end
     end
     expect_error(@() ricemath.lindblad.bloch_state(zeros(2, 2), zeros(3, 1), ...
-                                                  0, zeros(2)), ...
+                                                   0, zeros(2)), ...
                  'invalid_input', 'shapes');
     expect_error(@() ricemath.lindblad.thermal_state(2, [], zeros(2)), ...
                  'invalid_input', 'Empty');
@@ -156,7 +156,7 @@ function [result, module] = reference_call(operation, args)
     elseif operation == 37
         out = zeros(2, 'like', args);
         value = ricemath.lindblad.driven_qubit_steady_state(args(1), args(2), ...
-                                                         args(3), args(4), out);
+                                                            args(3), args(4), out);
         result = interleaved(value);
         module = 3;
     else
