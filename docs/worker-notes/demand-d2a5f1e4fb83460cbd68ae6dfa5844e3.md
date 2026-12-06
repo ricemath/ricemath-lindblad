@@ -1,0 +1,5 @@
+I will inspect the retained Perl fixture replay and the repository gate configuration.
+I will preserve the task plan and restrict implementation edits to the named Perl files.
+I will run focused replay tests and the declared gate, investigating current failures without changing unrelated code.
+I will record replay counts, timings, and any environment limits here.
+The retained replay implementation covers all 41 functions in both precisions and checks END, unique cases, missing-variable errors, and changed expectations. The full gate is running; its 73 prerequisite regressions passed.
