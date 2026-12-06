@@ -13,3 +13,4 @@ The second gate attempt is running with writable cache and temporary directories
 The cached rerun has passed the Rust and no_std test sections again and is progressing through documentation toward Go lint using the writable cache override.
 Go staticcheck and golangci-lint passed with zero issues using the writable cache. The gate continued into race tests and cross builds; no concurrent-lint or disk-quota failure has recurred.
 Go race tests are still running with a newly populated writable cache. No new diagnostic or failure has appeared; continuing the unchanged gate.
+Go race tests passed (5.216 seconds). Waiting for the remaining gate checks; all task-specific replay checks have already passed without implementation edits.
