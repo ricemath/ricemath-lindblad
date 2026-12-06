@@ -6,3 +6,4 @@ Generator refactor passes Python lints; shared entry-layout generation replaces 
 Consolidating C conversion through shared numeric-component readers and writers; offsets use offsetof so complex layout does not assume padding.
 Focused Octave replay and Python lints rerun after reducing duplicate tests; first gate stopped on Python annotation/line-length lint, now corrected.
 Removed redundant fixed-function dispatch tables and shared scalar validation and entry-width metadata; maintaining the same public helpers and error behavior.
+Full gate reached Go static analysis but default cache is read-only; rerun with writable temporary cache. Simplified replay to share matrix-to-bit encoding across three modules.
