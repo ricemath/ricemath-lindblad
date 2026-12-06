@@ -235,13 +235,7 @@ fn replay<T: Float, F: Fn(&[usize], &[T]) -> Result<Vec<T>, Error>>(
         t.col("ints")?,
         t.col("args")?,
     );
-    let (ce, co, cs, ck, cx) = (
-        t.col("error")?,
-        t.col("o")?,
-        t.col("scale")?,
-        t.col("k")?,
-        t.col("x")?,
-    );
+    let (ce, ck) = (t.col("error")?, t.col("k")?);
     let mut report = Report::default();
     let mut failures = Vec::new();
     let mut k = 0.0_f64;
@@ -275,33 +269,9 @@ fn replay<T: Float, F: Fn(&[usize], &[T]) -> Result<Vec<T>, Error>>(
             continue;
         }
         k = k.max(num(field(row, ck)?)?);
-        let o = numbers::<f64>(field(row, co)?)?;
-        let y: Vec<f64> = match got {
-            Ok(y) => y.iter().map(|v| v.to_f64()).collect(),
-            Err(err) => {
-                failures.push(format!("{at}: expected a value, got the error {err:?}"));
-                continue;
-            }
-        };
-        let unit = T::EPSILON.to_f64() * num(field(row, cs)?)?;
-        let bound = num(field(row, ck)?)? * unit;
-        let err = max_diff(&y, &o);
-        report.worst = report.worst.max(err / unit);
-        if !(err <= bound) {
-            failures.push(format!(
-                "{at}: route O: error {err:e}, bound {bound:e} ({} values, oracle {})",
-                y.len(),
-                o.len()
-            ));
-        }
-        if field(row, cx)? != "-" {
-            let x = numbers::<f64>(field(row, cx)?)?;
-            report.x_rows += 1;
-            if !(max_diff(&y, &x) <= bound + max_diff(&x, &o)) {
-                failures.push(format!("{at}: route X: error {:e}", max_diff(&y, &x)));
-            }
-        }
+        check_values::<T>(row, &t, got, &at, &mut report, &mut failures)?;
     }
+
     if report.rows == 0 {
         return Err(io::Error::other(format!(
             "{}: no rows of {function}",
@@ -318,6 +288,50 @@ fn replay<T: Float, F: Fn(&[usize], &[T]) -> Result<Vec<T>, Error>>(
     }
     writeln!(io::stderr(), "{} {function}: {report:?}", t.name)?;
     Ok((report, k))
+}
+
+/// The bound comparison also rejects NaNs.
+fn within(error: f64, bound: f64) -> bool {
+    error <= bound
+}
+
+/// Checks route O and route X without changing their arithmetic order.
+fn check_values<T: Float>(
+    row: &[String],
+    t: &Table,
+    got: Result<Vec<T>, Error>,
+    at: &str,
+    report: &mut Report,
+    failures: &mut Vec<String>,
+) -> io::Result<()> {
+    let (co, cs, ck, cx) = (t.col("o")?, t.col("scale")?, t.col("k")?, t.col("x")?);
+    let o = numbers::<f64>(field(row, co)?)?;
+    let y: Vec<f64> = match got {
+        Ok(y) => y.iter().map(|v| v.to_f64()).collect(),
+        Err(err) => {
+            failures.push(format!("{at}: expected a value, got the error {err:?}"));
+            return Ok(());
+        }
+    };
+    let unit = T::EPSILON.to_f64() * num(field(row, cs)?)?;
+    let bound = num(field(row, ck)?)? * unit;
+    let err = max_diff(&y, &o);
+    report.worst = report.worst.max(err / unit);
+    if !within(err, bound) {
+        failures.push(format!(
+            "{at}: route O: error {err:e}, bound {bound:e} ({} values, oracle {})",
+            y.len(),
+            o.len()
+        ));
+    }
+    if field(row, cx)? != "-" {
+        let x = numbers::<f64>(field(row, cx)?)?;
+        report.x_rows += 1;
+        if !within(max_diff(&y, &x), bound + max_diff(&x, &o)) {
+            failures.push(format!("{at}: route X: error {:e}", max_diff(&y, &x)));
+        }
+    }
+    Ok(())
 }
 
 /// The functions without a model argument.
