@@ -6,3 +6,4 @@ Focused ESLint, Prettier, and TypeScript checks passed; the full gate is progres
 The gate passed lint checks and reached cargo test; no additional code changes were needed.
 Rust tests passed and the gate reached documentation checks; waiting for the wasm build and Excel replay steps.
 The first gate stopped at staticcheck because its default cache was read-only; rerunning with XDG_CACHE_HOME under /tmp and running the focused Node tests against the completed wasm build.
+The direct Node run lacked wasm artifacts because the earlier gate stopped before that stage; explicitly building the wasm and native replay outputs before retrying Node tests.
