@@ -1,10 +1,6 @@
 """Fresh oracle points for SVERIF-2: inputs that are not in tests/fixtures/.
 
-Imports the oracle of tools/oracle/formulas.py (not changed) and writes
-tests/sverif/generated/fresh_points.tsv. Columns: function, ints, args, oracle (17
-significant digits), upstream value or `-`. With `--upstream-src PATH` the upstream
-code (route X) is used where it can be imported; otherwise the column is `-`.
-Covered: functions with a closed form or a short oracle. The rest is SKIPPED in the report.
+Uses the repository oracle; uncovered functions and missing routes are SKIPPED in the report.
 """
 import argparse
 import importlib
@@ -45,27 +41,22 @@ def points() -> list[tuple[str, list[int], list[float], list[mp.mpf]]]:
     rng = np.random.default_rng(20261206)
     rows = []
     rho = [f32(0.31), 0.0, f32(0.07), f32(-0.11), f32(0.07), f32(0.11), f32(0.69), 0.0]
-    # qubit_relaxation: g1, gphi, omega, rho(8), t. Ends: t tiny, g1 = 0, large t; plain.
     for g1, gp, om, t in ((0.37, 0.21, 1.3, 0.9), (0.0, 0.45, -2.1, 1.7), (0.6, 0.0, 0.7, 1e-6),
                           (1.1, 0.3, 4.2, 35.0), (0.0, 0.0, 0.0, 3.0)):
         a = [f32(g1), f32(gp), f32(om), *rho, f32(t)]
         rows.append(("qubit_relaxation", [], a, F.o_relax("-", [], a)))
-    # driven_qubit_steady_state: omega_rabi, detuning, g1, gphi. Ends: zero drive, big drive.
     for om, de, g1, gp in ((0.83, -0.41, 0.52, 0.17), (0.0, 0.9, 0.3, 0.1),
                            (25.0, 1.5, 0.2, 0.0), (0.4, 0.0, 1.9, 0.6)):
         a = [f32(om), f32(de), f32(g1), f32(gp)]
         rows.append(("driven_qubit_steady_state", [], a, F.o_driven("-", [], a)))
-    # thermal_state: nbar. Ends: d = 1 and 16, nbar tiny, nbar large, regime nbar ~ 1.
     for d, nb in ((1, 0.7), (3, 1e-5), (7, 0.93), (16, 2.5), (16, 3000.0), (5, 0.0)):
         rows.append(("thermal_state", [d], [f32(nb)], F.o_thermal("-", [d], [f32(nb)])))
-    # observe: general complex matrices.
     for d in (1, 2, 3, 4):
         m, r = cplx(rng, d * d), cplx(rng, d * d)
         rows.append(("expectation", [d], m + r, F.o_expect("-", [d], m + r)))
         rows.append(("trace_of", [d], m, F.o_trace("-", [d], m)))
         rows.append(("hermiticity_defect", [d], m, F.o_hdefect("-", [d], m)))
         rows.append(("purity_of", [d], m, F.o_purity("-", [d], m)))
-    # complex_expm: n, matrix, t. Ends: t = 0, negative t, Jordan block, norm near 4.
     jordan = [f32(v) for v in (2.0, 0.5, 1.0, 0.0, 0.0, 0.0, 2.0, 0.5)]
     for n, mm, t in ((2, jordan, 1.0), (2, cplx(rng, 4), -0.75), (3, cplx(rng, 9), 0.0),
                      (3, cplx(rng, 9), 1.25), (4, cplx(rng, 16, 2.0), 1.0)):

@@ -67,7 +67,6 @@ fn call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
 }
 
 fn replay_fresh<T: Float>() -> usize {
-    let mut failures = Vec::new();
     let all = rows();
     for r in &all {
         let ints = if r[1] == "-" {
@@ -77,24 +76,22 @@ fn replay_fresh<T: Float>() -> usize {
         };
         let a = common::args::<T>(&r[2]);
         let o = common::nums(&r[3]);
-        let y: Vec<f64> = match call::<T>(&r[0], &ints, &a) {
-            Ok(y) => y.iter().map(|v| v.to_f64()).collect(),
-            Err(e) => {
-                failures.push(format!("{} {}: error {e:?}", r[0], r[2]));
-                continue;
-            }
-        };
+        let y: Vec<f64> = call::<T>(&r[0], &ints, &a)
+            .unwrap_or_else(|e| panic!("{} {}: {e:?}", r[0], r[2]))
+            .iter()
+            .map(|v| v.to_f64())
+            .collect();
         let scale = o.iter().fold(1.0_f64, |m, v| m.max(v.abs()));
         let err = y
             .iter()
             .zip(&o)
             .fold(0.0_f64, |m, (p, q)| m.max((p - q).abs()));
-        if y.len() != o.len() || !common::within(err, K * common::eps::<T>() * scale) {
-            failures.push(format!(
-                "{} ints {}: error {err:e}, scale {scale:e}",
-                r[0], r[1]
-            ));
-        }
+        assert_eq!(y.len(), o.len(), "{} output length", r[0]);
+        assert!(
+            common::within(err, K * common::eps::<T>() * scale),
+            "{} error {err:e}",
+            r[0]
+        );
         if r[4] != "-" {
             let x = common::nums(&r[4]);
             let ex = y
@@ -108,7 +105,6 @@ fn replay_fresh<T: Float>() -> usize {
             );
         }
     }
-    assert!(failures.is_empty(), "{failures:#?}");
     all.len()
 }
 
