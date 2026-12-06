@@ -19,66 +19,61 @@ def parameters(args: str) -> list[tuple[str, str]]:
     ]
 
 
+def argument(ctype: str, field: str, index: int, *, buffer: bool, single: bool):
+    """Return the declaration, C argument and optional MATLAB output."""
+    suffix = "_f32" if single else ""
+    ctype = ctype.replace("RmLindbladComplex", "RmLindbladComplex" + suffix)
+    ctype = ctype.replace("double", "float" if single else "double")
+    base = ctype.replace("const ", "").replace("*", "").strip()
+    complex_value = "Complex" in base
+    if buffer:
+        kind = ("COMPLEX" if complex_value else "REAL") + ("32" if single else "64")
+        output = f"write_buffer(&{field})" if "const" not in ctype and field != "work" else ""
+        return f"Buffer {field} = read_buffer(args[{index}], {kind});", f"({base} *){field}.data", output
+    if "*" in ctype:
+        re_part, im_part = (field + ".re", field + ".im") if complex_value else (field, "0.0")
+        output = f"scalar_output((double){re_part}, (double){im_part}, "
+        output += f"{int(single and base != 'size_t')}, {int(complex_value)})"
+        return f"{base} {field} = {{0}};", "&" + field, output
+    reader = "size_arg" if base == "size_t" else "complex_arg" + suffix if complex_value else "real_arg"
+    cast = "(float)" if single and base == "float" else ""
+    return f"{ctype} {field} = {cast}{reader}(args[{index}]);", field, ""
+
+
 def adapter(name: str, params: list[tuple[str, str]], *, single: bool) -> str:
     """Generate a typed call, deriving lengths and keeping buffers disjoint."""
     suffix = "_f32" if single else ""
-    real = "float" if single else "double"
-    comp = "RmLindbladComplex" + suffix
     lines, call, outputs, buffers = [], [], [], []
     index = 0
-    for declared_type, field in params:
-        ctype = declared_type.replace("RmLindbladComplex", comp).replace("double", real)
+    fields = {field for _, field in params}
+    for ctype, field in params:
         if field == "detail":
             call.append("&detail")
-        elif field.endswith("_len"):
+            continue
+        if field.endswith("_len"):
             call.append(field.removesuffix("_len") + ".count")
-        elif "*" in ctype:
-            base = ctype.replace("const ", "").replace("*", "").strip()
-            is_buffer = any(n == field + "_len" for _, n in params)
-            if is_buffer:
-                kind = ("COMPLEX" if "Complex" in base else "REAL") + ("32" if single else "64")
-                lines.append(f"    Buffer {field} = read_buffer(args[{index}], {kind});")
-                index += 1
-                buffers.append(field)
-                call.append(f"({base} *){field}.data")
-                if "const" not in ctype and field != "work":
-                    outputs.append(f"write_buffer(&{field})")
-            else:
-                lines.append(f"    {base} {field} = {{0}};")
-                call.append("&" + field)
-                re_part = field + ".re" if "Complex" in base else field
-                im_part = field + ".im" if "Complex" in base else "0.0"
-                re_part = f"(double){re_part}" if single or base == "size_t" else re_part
-                im_part = f"(double){im_part}" if single and "Complex" in base else im_part
-                outputs.append(
-                    f"scalar_output({re_part}, {im_part}, "
-                    f"{int(single and base != 'size_t')}, {int('Complex' in base)})"
-                )
-        else:
-            if ctype == "size_t":
-                expression = f"size_arg(args[{index}])"
-            elif "Complex" in ctype:
-                expression = f"complex_arg{suffix}(args[{index}])"
-            else:
-                cast = "(float)" if single else ""
-                expression = f"{cast}real_arg(args[{index}])"
-            lines.append(f"    {ctype} {field} = {expression};")
-            call.append(field)
-            index += 1
+            continue
+        buffer = field + "_len" in fields
+        declaration, expression, output = argument(ctype, field, index, buffer=buffer, single=single)
+        lines.append("    " + declaration)
+        call.append(expression)
+        index += int(buffer or "*" not in ctype)
+        if buffer:
+            buffers.append(field)
+        if output:
+            outputs.append(output)
     head = (
         f"static void call_{name}{suffix}(int nlhs, mxArray **plhs, int nrhs, "
         "const mxArray **args)\n{\n"
         f"    check_count(nlhs, nrhs, {len(outputs)}, {index});\n"
         "    RmLindbladErrorDetail detail = {0};\n"
     )
-    lines.append(f"    const int32_t code = rm_lindblad_{name}{suffix}({', '.join(call)});")
-    lines.append("    if (code == 0) {")
-    for pos, output in enumerate(outputs):
-        lines.append(f"        if (nlhs > {pos}) {{ plhs[{pos}] = {output}; }}")
+    lines.extend((f"    const int32_t code = rm_lindblad_{name}{suffix}({', '.join(call)});",
+                  "    if (code == 0) {"))
+    lines.extend(f"        if (nlhs > {pos}) {{ plhs[{pos}] = {out}; }}" for pos, out in enumerate(outputs))
     lines.append("    }")
     lines.extend(f"    mxFree({field}.data);" for field in buffers)
-    lines.append("    check_error(code, &detail);")
-    return head + "\n".join(lines) + "\n}\n"
+    return head + "\n".join([*lines, "    check_error(code, &detail);", "}", ""])
 
 
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
