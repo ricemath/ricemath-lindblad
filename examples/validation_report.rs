@@ -529,6 +529,28 @@ fn main() -> ExitCode {
 
 #[cfg(test)]
 mod tests {
+    /// Checks every unrounded replay statistic against the unchanged test helper.
+    fn compare_replays<T: super::Float>() {
+        for name in super::FUNCTIONS {
+            let expected = super::common::replay::<T, _>(name, |_, i, a| super::call(name, i, a));
+            let (actual, _) = super::replay::<T, _>(name, |i, a| super::call(name, i, a)).unwrap();
+            assert_eq!(actual.rows, expected.rows);
+            assert_eq!(actual.error_rows, expected.error_rows);
+            assert_eq!(actual.x_rows, expected.x_rows);
+            assert_eq!(actual.worst.to_bits(), expected.worst.to_bits());
+        }
+    }
+
+    #[test]
+    fn replay_statistics_are_bit_identical_f32() {
+        compare_replays::<f32>();
+    }
+
+    #[test]
+    fn replay_statistics_are_bit_identical_f64() {
+        compare_replays::<f64>();
+    }
+
     #[test]
     fn report_matches_committed_json() {
         assert_eq!(
@@ -543,6 +565,10 @@ mod tests {
         assert!(super::Table::parse("bad", "function\terror\ntrace_of\n").is_err());
         let table = super::Table::parse("bad", "function\ntrace_of\n").unwrap();
         assert!(table.col("error").is_err());
+        assert!(super::field(&[], 0).is_err());
+        assert!(super::numbers::<usize>("invalid").is_err());
+        assert!(super::num("invalid").is_err());
+        assert!(super::parts::<f64>(&[2], &[]).is_err());
     }
 
     #[test]
@@ -551,5 +577,33 @@ mod tests {
         assert!(super::replay::<f32, _>("trace_of", |_, _| Ok(vec![f32::NAN])).is_err());
         assert!(super::replay::<f64, _>("trace_of", |_, _| Ok(Vec::new())).is_err());
         assert!(super::replay::<f64, _>("missing_function", |_, _| Ok(Vec::new())).is_err());
+    }
+
+    #[test]
+    fn value_checks_reject_nan_and_wrong_length() {
+        let table = super::Table::read::<f64>().unwrap();
+        let function = table.col("function").unwrap();
+        let error = table.col("error").unwrap();
+        let row = table
+            .rows
+            .iter()
+            .find(|row| {
+                super::field(row, function).unwrap() == "trace_of"
+                    && super::field(row, error).unwrap() == "-"
+            })
+            .unwrap();
+        for value in [vec![f64::NAN], Vec::new()] {
+            let mut failures = Vec::new();
+            super::check_values(
+                row,
+                &table,
+                Ok(value),
+                "trace",
+                &mut super::Report::default(),
+                &mut failures,
+            )
+            .unwrap();
+            assert!(failures.iter().any(|failure| failure.contains("route O")));
+        }
     }
 }
