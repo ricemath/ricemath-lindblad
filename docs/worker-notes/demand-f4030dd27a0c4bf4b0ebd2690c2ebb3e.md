@@ -20,3 +20,4 @@ Workspace temporary directories resolved the disk blocker. The unchanged gate pa
 Go race-detector tests and benchmarks passed. Cross-platform Go builds are running; full-gate completion remains the only pending check.
 Cross-platform Go builds remain active with no reported failure. No implementation changes are pending; waiting for the full gate.
 Go cross builds, C header/export/smoke/example checks, and WebAssembly types/replay/example checks passed. Python lint passed and Python binding tests are running, followed by Perl checks.
+Python binding tests have passed the 97% progress mark without reported failures. Waiting for their completion and the final Perl gate steps.
