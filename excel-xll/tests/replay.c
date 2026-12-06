@@ -1,4 +1,16 @@
-/* Replay of the fixture results (R lines) through the UDFs of the loaded XLL; included by harness.c. */
+/* Replay of fixture results (R lines) through the UDFs of the loaded XLL. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <windows.h>
+#include "xll_abi.h"
+static int failures;
+static void check(int ok, const char *what) { if (!ok) { (void)printf("FAIL: %s\n", what); failures++; } }
+static uint64_t bits(double x) { uint64_t u = 0; memcpy(&u, &x, sizeof u); return u; }
+int xll_replay(HMODULE dll, const char *path);
+#define X(f, id, types, shape, args, help)
+#include "udf_list.h"
+#undef X
 typedef struct { double n; XLOPER12 *q; } Arg;
 typedef struct { const char *name, *shape; XLOPER12 *(*call)(FARPROC, const Arg *); size_t good; } Udf;
 #define T_B(i) double
@@ -123,8 +135,10 @@ static void check_coverage(void) {
   }
 }
 /* Every R line of the results file; returns the number of failures. */
-static int replay(HMODULE dll, const char *path) {
-  char *text = read_results(path);
+int xll_replay(HMODULE dll, const char *path) {
+  char *text = NULL;
+  failures = 0;
+  text = read_results(path);
   size_t lines = 0;
   size_t same_n = 0;
   size_t skipped = 0;
@@ -147,5 +161,5 @@ static int replay(HMODULE dll, const char *path) {
   check_coverage();
   (void)printf("replay: %u lines, %u equal, %u differ, %u skipped (f32 or not registered)\n", (unsigned)lines, (unsigned)same_n, (unsigned)diff, (unsigned)skipped);
   free(text);
-  return diff == 0 ? 0 : 1;
+  return failures + (diff == 0 ? 0 : 1);
 }

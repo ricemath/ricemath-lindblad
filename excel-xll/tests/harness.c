@@ -106,7 +106,7 @@ static void test_udfs(HMODULE dll) {
   expect(eff(2.0, &x[0], &x[1], &x[2]), out, 4, "effective bits");
   expect(eff(0.0, &x[0], &x[1], &x[2]), NULL, 0, "effective d=0");
 }
-#include <../tests/replay.c>
+int xll_replay(HMODULE dll, const char *path);
 /* Every export of the C header (not the version and error name helpers) must have a UDF row; a missing one is named. */
 static void check_exports(const char *path) {
   FILE *f = fopen(path, "rb");
@@ -141,7 +141,7 @@ int main(int argc, char **argv) {
   check(open_fn() == 1 && row_count == ROWS, "xlAutoOpen result and row count");
   test_udfs(dll);
   check_exports("capi/include/ricemath_lindblad.h");
-  failures += replay(dll, argc > 2 ? argv[2] : "missing-results-file");
+  failures += xll_replay(dll, argc > 2 ? argv[2] : "missing-results-file");
   (void)printf("harness: %d failure(s), %u rows\n", failures, (unsigned)row_count);
   return failures == 0 ? 0 : 1;
 }
