@@ -2,4 +2,3 @@
 # cppcheck-suppress, //nolint markers). tools/lint/check_lints.py checks it. It only shrinks; a new
 # exception adds its line in the same change.
 examples/validation_report.rs 4
-src/float.rs 1
