@@ -21,3 +21,4 @@ All six Go cross builds passed, as did the generated C header, exported-symbol c
 WebAssembly replay passed all 1,109 fixture rows with equal bits. Python lint and formatting passed; package tests are running before the gate's Perl lint and prove checks.
 Python package tests continue without a failure. No code edits were needed to address the retained review findings; the gate now proceeds with writable runtime caches.
 All 1,180 existing Python tests passed. The full gate has reached Perl syntax/POD checks, followed by perlcritic, perltidy, and prove.
+Perl syntax, POD, perlcritic, and perltidy all passed. The gate's prove run passed the first three test files and is replaying every fixture through the retained helper.
