@@ -139,6 +139,8 @@ int main(int argc, char **argv) {
   if (open_fn == NULL) { return 1; }
   check(open_fn() == 1 && row_count == ROWS, "xlAutoOpen result and row count");
   test_udfs(dll);
+  check_exports("capi/include/ricemath_lindblad.h");
+  failures += replay(dll, argc > 2 ? argv[2] : "missing-results-file");
   (void)printf("harness: %d failure(s), %u rows\n", failures, (unsigned)row_count);
   return failures == 0 ? 0 : 1;
 }
