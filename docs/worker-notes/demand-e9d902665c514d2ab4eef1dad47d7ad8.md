@@ -9,3 +9,4 @@ Full gate fails its existing prerequisite contract: it forbids new SKIPPED lines
 Gate contract conflict confirmed at .github/workflows/gate-prerequisites.mjs: skipped lines are an exact allowlist. Completing focused validation before asking for the required scope decision.
 Integer and kind-based error mapping corrected; focused Node tests, strict compilation, lint, and isolated Excel gate validation completed.
 Full project gate remains blocked solely at its prerequisite contract; no protected test or existing gate step was changed.
+Final: six Excel files, AGENTS item, and appended gate steps implemented; four Node tests pass (~0.33 s), tsc/eslint/prettier pass; isolated Excel section 22 s, missing-tool and malformed-comment checks pass with no Excel changes. Full gate fails 1/69 prerequisite tests on protected skip allowlist; NEEDS_OWNER.json records scope/criterion decision. No git writes or publish performed.
