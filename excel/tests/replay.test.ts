@@ -105,10 +105,7 @@ await test("Given native results, when bound Excel functions run, then bits and 
     }
     replayed++;
   }
-  assert.equal(
-    seen.size,
-    [...files.values()].reduce((n, table): number => n + table.length, 0),
-  );
+  assert.equal(seen.size, [...files.values()].flat().length);
   assert.equal(files.size, 14);
   assert.equal(Object.keys(bound).length, Object.keys(f).length);
   assert.deepEqual(decode("-"), []);
