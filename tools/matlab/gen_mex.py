@@ -45,11 +45,11 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         )
     # Separate typed tables avoid casting incompatible C function pointers.
     tables = []
-    for ctype, label, names in [
+    for ctype, label, names in (
         ("const char *(*call)(void)", "versions", ["version"]),
         ("int32_t (*call)(int32_t)", "kinds", ["error_kind"]),
         ("const char *(*call)(int32_t)", "kind_names", ["error_kind_name"]),
-    ]:
+    ):
         rows = [entry for entry in entries if any(f'"{name}"' in entry for name in names)]
         tables.append(
             f"static const struct {{ const char *name; {ctype}; }} {label}[] = {{\n"
