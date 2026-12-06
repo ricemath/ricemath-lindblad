@@ -3,3 +3,4 @@ Will reduce adapter complexity and generated-source bloat while preserving slice
 Will run focused generator/MATLAB checks and the declared project gate, recording unavailable tools.
 Existing implementation covers all wrappers; reducing repeated conversion/generation code and replay dispatch while preserving behavioral tests.
 Generator refactor passes Python lints; shared entry-layout generation replaces duplicate C conversion switches. Replay still checks both precisions across observe, operators and qubit.
+Consolidating C conversion through shared numeric-component readers and writers; offsets use offsetof so complex layout does not assume padding.
