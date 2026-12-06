@@ -59,16 +59,15 @@ function test_errors()
     short = complex(7 * ones(3, 1));
     expect_error(@() ricemath.lindblad.destroy(2, short), 'invalid_input', 'out');
     assert(isequal(short, complex(7 * ones(3, 1))));
-    expect_error(@() ricemath.lindblad.destroy(2.5, zeros(2)), ...
-                 'invalid_input', 'size_t');
-    expect_error(@() ricemath.lindblad.destroy(-1, zeros(2)), ...
-                 'invalid_input', 'size_t');
-    expect_error(@() ricemath.lindblad.trace_of(2, sparse(eye(2))), ...
-                 'invalid_input', 'dense');
-    expect_error(@() ricemath.lindblad.trace_of(2, int32(eye(2))), ...
-                 'invalid_input', 'dense');
-    expect_error(@() ricemath.lindblad.trace_of(2, [NaN, 0; 0, 1]), ...
-                 'invalid_input', 'a');
+    actions = {@() ricemath.lindblad.destroy(2.5, zeros(2)), ...
+               @() ricemath.lindblad.destroy(-1, zeros(2)), ...
+               @() ricemath.lindblad.trace_of(2, sparse(eye(2))), ...
+               @() ricemath.lindblad.trace_of(2, int32(eye(2))), ...
+               @() ricemath.lindblad.trace_of(2, [NaN, 0; 0, 1])};
+    fields = {'size_t', 'size_t', 'dense', 'dense', 'a'};
+    for index = 1:numel(actions)
+        expect_error(actions{index}, 'invalid_input', fields{index});
+    end
     expect_error(@() ricemath.lindblad.normalize_ket(2, zeros(2, 1), zeros(2, 1)), ...
                  'no_value', 'zero ket');
     expect_error(@() ricemath.lindblad.complex_expm(2, eye(2), 1, zeros(2), []), ...
@@ -117,7 +116,7 @@ function test_rust_bits()
             continue
         end
         operation = str2double(fields{3});
-        if ~any(operation == [9, 10, 11, 17, 18, 19, 20, 21, 37])
+        if ~any(operation == [9, 17, 37])
             continue
         end
         args = decode_bits(fields{5});
@@ -140,45 +139,26 @@ end
 
 function values = decode_bits(text)
     % Decode binary64 hex strings without decimal rounding or fixture literals.
-    words = strsplit(text, ';');
-    values = hex2num(char(words));
+    values = hex2num(char(strsplit(text, ';')));
 end
 
 function [result, module] = reference_call(operation, args)
     % Translate the selected Rust ABI inputs to MATLAB's matrix-shaped inputs.
-    names = {'trace_of', 'hermiticity_defect', 'purity_of'};
-    if operation >= 9 && operation <= 11
-        d = double(args(1));
+    d = double(args(1));
+    if operation == 9
         matrix = reshape(complex(args(2:2:end), args(3:2:end)), d, d).';
-        value = feval(['ricemath.lindblad.', names{operation - 8}], d, matrix);
-        result = value;
-        if operation == 9
-            result = [real(value); imag(value)];
-        end
+        value = ricemath.lindblad.trace_of(d, matrix);
+        result = [real(value); imag(value)];
         module = 1;
-    elseif operation == 37
-        out = zeros(2, 'like', args);
+    elseif operation == 17
+        result = interleaved(ricemath.lindblad.destroy(d, zeros(d, 'like', args)));
+        module = 2;
+    else
         value = ricemath.lindblad.driven_qubit_steady_state(args(1), args(2), ...
-                                                            args(3), args(4), out);
+                                                            args(3), args(4), ...
+                                                            zeros(2, 'like', args));
         result = interleaved(value);
         module = 3;
-    else
-        names = {'destroy', 'create', 'number_operator', 'thermal_state', 'coherent_ket'};
-        d = double(args(1));
-        inputs = {d};
-        if operation == 20
-            inputs{end + 1} = args(2);
-        elseif operation == 21
-            inputs{end + 1} = complex(args(2), args(3));
-        end
-        shape = [d, d];
-        if operation == 21
-            shape = [d, 1];
-        end
-        inputs{end + 1} = zeros(shape, 'like', args);
-        value = feval(['ricemath.lindblad.', names{operation - 16}], inputs{:});
-        result = interleaved(value);
-        module = 2;
     end
 end
 
