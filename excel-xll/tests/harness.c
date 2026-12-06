@@ -7,8 +7,7 @@
 #include "xll_abi.h"
 #define XLL_EXPORT __declspec(dllexport)
 typedef RmLindbladComplex Cx;
-typedef XLOPER12 *(*FnExpm)(double, XLOPER12 *, double);
-typedef XLOPER12 *(*Fn)(double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
+typedef XLOPER12 *(*FnExpm)(double, XLOPER12 *, double); typedef XLOPER12 *(*Fn)(double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
 static const struct { const char *proc, *types, *name; } want[] = {
 #define X(f, id, types, shape, args, help) {"xll_" #f, types, "LINDBLAD." id},
 #include "udf_list.h"

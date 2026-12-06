@@ -11,7 +11,7 @@ enum { SH_EXPM, SH_RHS, SH_LIOU, SH_EFF };
 static Excel12Proc excel_proc;
 static _Thread_local XLOPER12 result;
 static _Thread_local XLOPER12 *result_cells;
-static _Thread_local size_t result_cap;
+static _Thread_local size_t result_cap; /* cells held */
 static int excel12(int fn, int count, XLOPER12 **args, XLOPER12 *res) {
   if (excel_proc == NULL) {
     FARPROC p = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
@@ -21,10 +21,9 @@ static int excel12(int fn, int count, XLOPER12 **args, XLOPER12 *res) {
   return excel_proc(fn, count, args, res);
 }
 static void free_result(XLOPER12 *x) { XLOPER12 *a[1] = {x}; (void)excel12(xlFree, 1, a, NULL); }
-/* A zeroed block of count items (one more, so it is never empty), or NULL when too large. */
-static void *aget(size_t count, size_t size) { return count <= MAX_CELLS ? calloc(count + 1, size) : NULL; }
+static void *aget(size_t count, size_t size) { return count <= MAX_CELLS ? calloc(count + 1, size) : NULL; } /* zeroed, never empty */
 static XLOPER12 *fail(int code) { result.xltype = xltypeErr; result.val.err = code; return &result; }
-/* The result: a column of interleaved re, im numbers; the cells live until the next call of this thread. */
+/* The result: interleaved re, im numbers; the cells live until the next call of this thread. */
 static XLOPER12 *finish(int32_t rc, const Cx *out, size_t count) {
   if (rc != RM_LINDBLAD_OK) { return fail((rc == RM_LINDBLAD_INVALID_INPUT || rc == RM_LINDBLAD_NO_VALUE) ? xlerrNum : xlerrValue); }
   if (2 * count > result_cap) {
