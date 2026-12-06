@@ -44,7 +44,7 @@ add to PROVENANCE.md before reading.
 ## Draft specs
 
 Files in `docs/sverif/proposed/` (`status: proposed`): scale_jumps_by_rates (1), average_states (2),
-steady_state_from_liouvillian (3), evolve_exact_grid (4), expectation_series (5), partial_trace (12).
+steady_state_from_liouvillian (3), evolve_exact_grid (4), expectation_series (5).
 They are not in `spec/`, so `tools/check_specs.py` does not see them.
 
 ## Ranked list (best first)
@@ -54,7 +54,7 @@ They are not in `spec/`, so `tools/check_specs.py` does not see them.
 3. `steady_state_from_liouvillian`: decide the work length and the `NoValue` case name.
 4. `evolve_exact_grid`: decide if the output includes step 0 (draft: yes) and the work length.
 5. `expectation_series`: decide whether a Hermitian check on `a` is needed (draft: no) and real output.
-6. `partial_trace` (draft in `proposed/partial_trace.yaml`): decide the owner crate first.
+6. `partial_trace` (candidate 12, no draft file): decide the owner crate first.
 7. `evolve_piecewise` (candidate 7): decide the piece API (slices of models) and the ADR check.
 8. `evolve_adaptive_grid` (candidate 6): decide which dense-output paper is read.
 9. `wigner_fock` (candidate 13): decide the owner crate for Laguerre polynomials.
