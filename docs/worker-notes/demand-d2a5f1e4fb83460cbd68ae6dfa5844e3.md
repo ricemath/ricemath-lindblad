@@ -12,3 +12,4 @@ Gate attempt stopped at staticcheck: its default cache under /home/kevin/.cache 
 The second gate attempt is running with writable cache and temporary directories. The retained Perl source remains unchanged; its full positive and missing-variable checks already produced the required outcomes.
 The cached rerun has passed the Rust and no_std test sections again and is progressing through documentation toward Go lint using the writable cache override.
 Go staticcheck and golangci-lint passed with zero issues using the writable cache. The gate continued into race tests and cross builds; no concurrent-lint or disk-quota failure has recurred.
+Go race tests are still running with a newly populated writable cache. No new diagnostic or failure has appeared; continuing the unchanged gate.
