@@ -1,18 +1,14 @@
 //! SVERIF-2 checks: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`) and the
 //! edge and error statements of docs/sverif/dod.md that had no test.
-
 #[cfg(test)]
 mod common;
-
 use ricemath_lindblad::observe::{expectation, hermiticity_defect, purity_of, trace_of};
 use ricemath_lindblad::operators::thermal_state;
 use ricemath_lindblad::qubit::{driven_qubit_steady_state as driven, qubit_relaxation as relax};
 use ricemath_lindblad::{Complex, Error, Float, complex_expm};
-
 /// Route O tolerance of the fresh points: `K * eps * max(1, max |o|)` (the fresh file has no k
 /// column; the largest k of the route O fixture rows of these functions is the bound's source).
 const K: f64 = 64.0;
-
 fn rows() -> Vec<Vec<String>> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -25,7 +21,6 @@ fn rows() -> Vec<Vec<String>> {
         .map(|l| l.split('\t').map(str::to_owned).collect())
         .collect()
 }
-
 fn call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
     let cm = common::cm::<T>;
     match f {
@@ -65,7 +60,6 @@ fn call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
         other => panic!("unknown function {other}"),
     }
 }
-
 fn replay_fresh<T: Float>() -> usize {
     let all = rows();
     for r in &all {
@@ -107,21 +101,17 @@ fn replay_fresh<T: Float>() -> usize {
     }
     all.len()
 }
-
 #[test]
 fn fresh_points_f64() {
     assert_eq!(replay_fresh::<f64>(), 36);
 }
-
 #[test]
 fn fresh_points_f32() {
     assert_eq!(replay_fresh::<f32>(), 36);
 }
-
 fn assert_bad<T>(e: Result<T, Error>, want: &str) {
     assert!(matches!(e.err(), Some(Error::InvalidInput { name, .. }) if name == want));
 }
-
 #[test]
 fn error_names_of_edges() {
     let rho = common::cm::<f64>(&[0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0]);
@@ -139,7 +129,6 @@ fn error_names_of_edges() {
     assert_bad(thermal_state(2, -0.0001, &mut big), "nbar");
     assert_bad(thermal_state(2, 1.0, &mut big[..3]), "out");
 }
-
 #[test]
 fn expm_edges_and_errors() {
     let a = common::cm::<f64>(&[0.3, -0.2, 1.0, 0.0, -2.0, 0.0, 0.0, 0.5]);
@@ -162,7 +151,6 @@ fn expm_edges_and_errors() {
         Err(Error::NoValue { .. })
     ));
 }
-
 #[test]
 fn observe_properties() {
     let m = common::cm::<f64>(&[1.0, 2.0, 0.5, -1.0, 0.5, 1.0, -3.0, 0.0]);
