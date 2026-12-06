@@ -44,11 +44,6 @@ static XLOPER12 *fail(int code) {
   result.val.err = code;
   return &result;
 }
-static XLOPER12 *number(double x) {
-  result.xltype = xltypeNum;
-  result.val.num = x;
-  return &result;
-}
 /* The result: a column of n numbers; the cells live until the next call of this thread. */
 static XLOPER12 *column(const double *v, size_t n) {
   if (n > result_cap) {
