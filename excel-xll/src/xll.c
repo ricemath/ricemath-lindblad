@@ -26,17 +26,8 @@ static int excel12(int fn, int count, XLOPER12 **args, XLOPER12 *res) {
 }
 static void free_result(XLOPER12 *x) { XLOPER12 *a[1] = {x}; (void)excel12(xlFree, 1, a, NULL); }
 
-/* Memory of one call: freed together. */
-typedef struct { void *p[16]; size_t n; } Arena;
-static void *aget(Arena *ar, size_t count, size_t size) {
-  void *p = ar->n < 16 && count <= MAX_CELLS ? calloc(count + 1, size) : NULL;
-  if (p != NULL) { ar->p[ar->n++] = p; }
-  return p;
-}
-static void afree(Arena *ar) {
-  for (size_t i = 0; i < 16; i++) { free(ar->p[i]); ar->p[i] = NULL; }
-  ar->n = 0;
-}
+/* A zeroed block of count items (one more, so it is never empty), or NULL when too large. */
+static void *aget(size_t count, size_t size) { return count <= MAX_CELLS ? calloc(count + 1, size) : NULL; }
 
 static XLOPER12 *fail(int code) { result.xltype = xltypeErr; result.val.err = code; return &result; }
 /* The result: a column of interleaved re, im numbers; the cells live until the next call of this thread. */
@@ -60,7 +51,7 @@ static XLOPER12 *finish(int32_t rc, const Cx *out, size_t count) {
 }
 
 /* The numbers of a value that is not a reference; missing and empty cells are an empty slice. */
-static int cells_of(const XLOPER12 *x, Arena *ar, double **v, size_t *n) {
+static int cells_of(const XLOPER12 *x, double **v, size_t *n) {
   uint32_t t = x->xltype & xltypeMask;
   size_t rows = t == xltypeMissing || t == xltypeNil ? 0 : 1;
   size_t cols = 1;
@@ -72,7 +63,7 @@ static int cells_of(const XLOPER12 *x, Arena *ar, double **v, size_t *n) {
   }
   if (cols == 0 || rows > MAX_CELLS / cols) { return xlerrValue; }
   *n = rows * cols;
-  *v = aget(ar, *n, sizeof(double));
+  *v = aget(*n, sizeof(double));
   for (size_t i = 0; *v != NULL && i < *n; i++) {
     const XLOPER12 *cell = t == xltypeMulti ? &x->val.array.lparray[i] : x;
     if ((cell->xltype & xltypeMask) != xltypeNum) { return xlerrValue; }
@@ -81,15 +72,15 @@ static int cells_of(const XLOPER12 *x, Arena *ar, double **v, size_t *n) {
   return *v == NULL ? xlerrValue : 0;
 }
 /* A slice argument (Q): returns 0 or an Excel error code; a reference is coerced to an array first. */
-static int slice(XLOPER12 *x, Arena *ar, double **v, size_t *n) {
+static int slice(XLOPER12 *x, double **v, size_t *n) {
   uint32_t t = x->xltype & xltypeMask;
   XLOPER12 kind = {.val = {.w = xltypeMulti}, .xltype = xltypeInt};
   XLOPER12 out = {0};
   XLOPER12 *args[2] = {x, &kind};
   int rc = xlerrValue;
-  if (t != xltypeRef && t != xltypeSRef) { return cells_of(x, ar, v, n); }
+  if (t != xltypeRef && t != xltypeSRef) { return cells_of(x, v, n); }
   if (excel12(xlCoerce, 2, args, &out) == xlretSuccess) {
-    rc = cells_of(&out, ar, v, n);
+    rc = cells_of(&out, v, n);
     free_result(&out);
   }
   return rc;
@@ -103,20 +94,23 @@ static int whole(double x, double max, size_t *out) {
 /* The slices of one call: numbers v, complex copies c (not for the rates, slot 2). */
 typedef struct { double *v[4]; size_t n[4]; Cx *c[4]; size_t cn[4]; } Args;
 
-static int load_arg(Arena *ar, XLOPER12 *x, Args *g, size_t i) {
-  int rc = slice(x, ar, &g->v[i], &g->n[i]);
+static int load_arg(XLOPER12 *x, Args *g, size_t i) {
+  int rc = slice(x, &g->v[i], &g->n[i]);
   if (rc != 0 || i == 2) { return rc; }
   if (g->n[i] % 2 != 0) { return xlerrNum; }
   g->cn[i] = g->n[i] / 2;
-  g->c[i] = aget(ar, g->cn[i], sizeof(Cx));
+  g->c[i] = aget(g->cn[i], sizeof(Cx));
   if (g->c[i] == NULL) { return xlerrValue; }
   for (size_t k = 0; k < g->cn[i]; k++) { g->c[i][k].re = g->v[i][2 * k]; g->c[i][k].im = g->v[i][2 * k + 1]; }
   return 0;
 }
-static int load_args(Arena *ar, XLOPER12 *const s[4], Args *g) {
+static int load_args(XLOPER12 *const s[4], Args *g) {
   int rc = 0;
-  for (size_t i = 0; i < 4 && rc == 0 && s[i] != NULL; i++) { rc = load_arg(ar, s[i], g, i); }
+  for (size_t i = 0; i < 4 && rc == 0 && s[i] != NULL; i++) { rc = load_arg(s[i], g, i); }
   return rc;
+}
+static void release(Args *g) {
+  for (size_t i = 0; i < 4; i++) { free(g->v[i]); g->v[i] = NULL; free(g->c[i]); g->c[i] = NULL; }
 }
 static int32_t call_c(int shape, size_t dim, double t, const Args *g, Cx *out, size_t outn, Cx *work, size_t wn) {
   switch (shape) {
@@ -127,18 +121,19 @@ static int32_t call_c(int shape, size_t dim, double t, const Args *g, Cx *out, s
   }
 }
 /* The arguments are loaded: the output and work arrays, the C call, the result. */
-static XLOPER12 *compute(Arena *ar, int shape, size_t dim, double t, const Args *g) {
+static XLOPER12 *compute(int shape, size_t dim, double t, const Args *g) {
   size_t dd = dim * dim;
   size_t outn = shape == SH_LIOU ? dd * dd : dd;
   size_t wn = shape == SH_LIOU ? dd : 2 * dd;
-  Cx *out = aget(ar, outn, sizeof *out);
-  Cx *work = aget(ar, wn, sizeof *work);
-  if (out == NULL || work == NULL) { return fail(xlerrValue); }
-  return finish(call_c(shape, dim, t, g, out, outn, work, wn), out, outn);
+  Cx *out = aget(outn, sizeof *out);
+  Cx *work = aget(wn, sizeof *work);
+  XLOPER12 *res = out == NULL || work == NULL ? fail(xlerrValue) : finish(call_c(shape, dim, t, g, out, outn, work, wn), out, outn);
+  free(out);
+  free(work);
+  return res;
 }
 /* One call: s = matrix or h, jumps, rates, rho (unused slots NULL); the output is d*d (d^4 for the Liouvillian) entries. */
 static XLOPER12 *run(int shape, double d, double t, XLOPER12 *const s[4]) {
-  Arena ar = {{NULL}, 0};
   Args g = {{NULL}, {0}, {NULL}, {0}};
   size_t dim = 0;
   int rc = whole(d, shape == SH_EXPM ? 256.0 : 16.0, &dim) ? 0 : xlerrNum;
