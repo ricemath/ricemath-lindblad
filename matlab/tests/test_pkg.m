@@ -32,7 +32,8 @@ function test_pkg()
 end
 
 function names = dir_listing(root)
-    [status, names] = system(['cd "', root, '" && find matlab -type f -printf "%p %s %T@\n" | sort']);
+    [status, names] = system(['cd "', root, ...
+                              '" && find matlab -type f -printf "%p %s %T@\n" | sort']);
     assert(status == 0);
 end
 
