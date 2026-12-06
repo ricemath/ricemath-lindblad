@@ -4,7 +4,10 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const require = createRequire(
-  resolve(process.env.RICEMATH_JS_TOOLS ?? `${homedir()}/.local/share/ricemath-js-tools`, "package.json"),
+  resolve(
+    process.env.RICEMATH_JS_TOOLS ?? `${homedir()}/.local/share/ricemath-js-tools`,
+    "package.json",
+  ),
 );
 const tseslint = require("typescript-eslint");
 const ts = require("typescript");
@@ -15,16 +18,23 @@ export default tseslint.config({
   languageOptions: {
     parserOptions: {
       tsconfigRootDir: root,
-      projectService: {
-        allowDefaultProject: ["tests/*.ts"],
-        defaultProject: "tsconfig.json",
-      },
-      programs: [ts.createProgram({
-        rootNames: ["src/engine.ts", "src/functions.ts", "tests/dispatch.test.ts"].map((p) => resolve(root, p)),
-        options: { ...ts.readConfigFile(resolve(root, "tsconfig.json"), ts.sys.readFile).config.compilerOptions,
-          ...ts.parseJsonConfigFileContent(ts.readConfigFile(resolve(root, "tsconfig.json"), ts.sys.readFile).config, ts.sys, root).options,
-          types: ["node"], typeRoots: [resolve(require.resolve("@types/node/package.json"), "../..")], noEmit: true },
-      })],
+      programs: [
+        ts.createProgram({
+          rootNames: ["src/engine.ts", "src/functions.ts", "tests/dispatch.test.ts"].map((p) =>
+            resolve(root, p),
+          ),
+          options: {
+            ...ts.parseJsonConfigFileContent(
+              ts.readConfigFile(resolve(root, "tsconfig.json"), ts.sys.readFile).config,
+              ts.sys,
+              root,
+            ).options,
+            types: ["node"],
+            typeRoots: [resolve(require.resolve("@types/node/package.json"), "../..")],
+            noEmit: true,
+          },
+        }),
+      ],
     },
   },
   rules: {
