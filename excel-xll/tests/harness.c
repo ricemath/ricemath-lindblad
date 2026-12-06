@@ -161,6 +161,7 @@ int main(int argc, char **argv) {
   WCHAR path[MAX_PATH];
   if (MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) == 0) { return 2; }
   HMODULE dll = LoadLibraryW(path);
+  if (dll == NULL) { (void)printf("LoadLibraryW error %lu\n", (unsigned long)GetLastError()); }
   check(dll != NULL, "LoadLibraryW");
   if (dll == NULL) { return 1; }
   OpenFn open_fn = NULL;
