@@ -1,9 +1,0 @@
-LINDBLAD-XLL-2: 37 more UDFs, fixture replay and export check (not yet compiled or run)
-
-One generic engine in xll.c with one adapter per C export; udf_list.h has 41 rows
-whose shape letters drive both the XLL and the replay. replay.c decodes the packed
-fixture arguments and compares the bits of every f64 R line. The harness checks that
-every header export has a UDF row and that every UDF has an equal valid replay line.
-The gate was not run in this session: the compiler and cargo needed approval.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
