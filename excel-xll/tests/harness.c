@@ -3,10 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
-
 #include "ricemath_lindblad.h"
 #include "xll_abi.h"
-
 #define XLL_EXPORT __declspec(dllexport)
 typedef RmLindbladComplex Cx;
 typedef XLOPER12 *(*FnExpm)(double, XLOPER12 *, double);
@@ -21,14 +19,12 @@ static size_t row_count;
 static int failures;
 static XCHAR module_name[] = {7, 'h', 'a', 'r', 'n', 'e', 's', 's'};
 static XLOPER12 ref_cells[2] = {{{0}, xltypeNum}, {{0}, xltypeNum}}; /* both cells hold 0.0 */
-
 static void check(int ok, const char *what) { if (!ok) { (void)printf("FAIL: %s\n", what); failures++; } }
 static int same_text(const XLOPER12 *x, const char *s) {
   int ok = x->val.str[0] == strlen(s);
   for (size_t i = 0; ok && i < strlen(s); i++) { ok = x->val.str[i + 1] == (XCHAR)s[i]; }
   return ok;
 }
-
 XLL_EXPORT int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *res);
 XLL_EXPORT int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *res) {
   if (fn == xlGetName && res != NULL) { res->xltype = xltypeStr; res->val.str = module_name; return xlretSuccess; }
@@ -47,7 +43,6 @@ XLL_EXPORT int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *res) {
   }
   return fn == xlFree ? xlretSuccess : xlretFailed;
 }
-
 /* A column of n numbers. */
 static void multi(XLOPER12 *x, XLOPER12 *cells, const double *v, size_t n) {
   for (size_t i = 0; i < n; i++) { cells[i].xltype = xltypeNum; cells[i].val.num = v[i]; }
@@ -73,7 +68,6 @@ static void symbol(HMODULE dll, const char *name, void *dest, size_t size) {
   check(p != NULL, name);
   if (p != NULL && size == sizeof p) { memcpy(dest, (const void *)&p, size); }
 }
-
 static void test_udfs(HMODULE dll) {
   static const Cx a[4] = {{0.1, 0.2}, {0.3, 0.0}, {0.3, 0.0}, {-0.1, 0.05}};
   static const Cx h[4] = {{1.0, 0.0}, {0.0, 0.0}, {0.0, 0.0}, {-1.0, 0.0}};
@@ -114,7 +108,6 @@ static void test_udfs(HMODULE dll) {
   expect(eff(2.0, &x[0], &x[1], &x[2], NULL), out, 4, "effective bits");
   expect(eff(0.0, &x[0], &x[1], &x[2], NULL), NULL, 0, "effective d=0");
 }
-
 int main(int argc, char **argv) {
   WCHAR path[MAX_PATH];
   int(__stdcall * open_fn)(void) = NULL;
