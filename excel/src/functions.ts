@@ -119,7 +119,7 @@ export function apply_jump(model: Model, which: number, psi: number[][]): number
     column(
       engine().f64.applyJump(
         checked(model),
-        integer(which + 1, "which", model.rates.length) - 1,
+        integer(Number.isInteger(which) ? which + 1 : NaN, "which", model.rates.length) - 1,
         psi.flat(),
       ),
     ),
