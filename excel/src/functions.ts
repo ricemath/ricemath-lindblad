@@ -472,9 +472,7 @@ export function qubit_relaxation(
   rho0: number[][],
   t: number,
 ): number[][] {
-  return call(() =>
-    column(engine().f64.qubitRelaxation(gamma1, gamma_phi, omega, rho0.flat(), t)),
-  );
+  return call(() => column(engine().f64.qubitRelaxation(gamma1, gamma_phi, omega, rho0.flat(), t)));
 }
 /** Compute the steady state of a driven, damped qubit.
  * @customfunction DRIVEN_QUBIT_STEADY_STATE
