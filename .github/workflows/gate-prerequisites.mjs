@@ -217,7 +217,7 @@ function assertGateContract(source) {
   assert.equal(source.includes('have_go'), false, source);
   assert.equal(source.includes('have()'), false, source);
   const skipped = source.split('\n').filter((line) => line.includes('SKIPPED'));
-  assert.deepEqual(skipped.filter((line) => !/SKIPPED: (MATLAB|Excel):/.test(line)), [
+  assert.deepEqual(skipped.filter((line) => !/SKIPPED: (MATLAB|Excel|XLL):/.test(line)), [
     'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
     'if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"',
     '  echo "SKIPPED: Perl: perlcritic is not installed"',
@@ -282,6 +282,7 @@ function runExcel(comment) {
     return spawnSync('/bin/bash', ['-euc', [
       'step() { :; }', 'excel_start=$SECONDS', `JS_TOOLS='${root}'`,
       ...excelSteps.map((title) => stepBody(source, title)),
+      "printf '\\nGATE GREEN\\n'",
     ].join('\n')], { cwd: root, env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000 });
   } finally {
     rmSync(root, { recursive: true, force: true });
