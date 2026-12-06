@@ -88,9 +88,10 @@ end
 
 function detail = parse_fault(fault)
     % Decode only the gateway's C-status envelope; host validation still throws.
-    pattern = ['([^:]*): (.*) \(code=(-?\d+), set=(\d+), expected=(\d+), ', ...
+    pattern = ['^([^:]*): (.*) \(code=(-?\d+), set=(\d+), expected=(\d+), ', ...
                'found=(\d+), index=(\d+), expected_value=([^,]+), found_value=([^)]*)\)$'];
-    parts = regexp(fault.message, pattern, 'tokens', 'once');
+    message = regexprep(fault.message, '^ricemath_lindblad_mex: ', '');
+    parts = regexp(message, pattern, 'tokens', 'once');
     detail = [];
     if isempty(parts)
         return
