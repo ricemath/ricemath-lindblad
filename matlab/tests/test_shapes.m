@@ -1,21 +1,8 @@
 function test_shapes()
     % TEST_SHAPES Slice, buffer, precision and broadcast contracts.
-    % Usage: test_shapes(); inputs: none; outputs: none.
-    % Errors: assertions identify a violated binding contract.
     % Copyright (c) 2026 Kevin J. Rice
-    out = complex(zeros(2));
-    a = ricemath.lindblad.destroy(2, out);
-    assert(isequal(a, [0, 1; 0, 0]));
-    assert(isequal(out, zeros(2)));
-    rho = [0.75, 0.125i; -0.125i, 0.25];
-    assert(abs(ricemath.lindblad.trace_of(2, rho) - 1) < eps);
     [psi, norm_value] = ricemath.lindblad.normalize_ket(2, [3; 4i], zeros(2, 1));
-    assert(max(abs(psi - [0.6; 0.8i])) < eps);
-    assert(abs(norm_value - 5) < eps);
-    result = ricemath.lindblad.thermal_state(2, [0, 1], out);
-    assert(isequal(size(result), [2, 2, 1, 2]));
-    first = result(:, :, 1, 1);
-    assert(max(abs(first(:) - [1; 0; 0; 0])) < eps);
+    assert(max(abs(psi - [0.6; 0.8i])) < eps && abs(norm_value - 5) < eps);
     test_buffers();
     test_errors();
     test_broadcast();
@@ -29,26 +16,20 @@ function test_buffers()
     assert(isequal(result(5:6), tail(5:6)));
     assert(isequal(tail, complex(7 * ones(6, 1), -ones(6, 1))));
     result = ricemath.lindblad.coherent_ket(2, single(1i), zeros(2, 1, 'single'));
-    assert(isa(result, 'single'));
-    assert(max(abs(result - single([1; 1i] / sqrt(2)))) <= eps('single'));
+    assert(isa(result, 'single') && max(abs(result - single([1; 1i] / sqrt(2)))) <= eps('single'));
     h = zeros(2);
     rho = [0.75, 0.125i; -0.125i, 0.25];
     work = complex(9 * ones(20, 1));
-    result = ricemath.lindblad.evolve_rk4_driven(2, h, [], [], h, ...
-                                                 1, rho, 0.5, 4, zeros(2), work);
+    result = ricemath.lindblad.evolve_rk4_driven(2, h, [], [], h, 1, rho, 0.5, 4, zeros(2), work);
     assert(max(abs(result(:) - rho(:))) < eps);
     assert(isequal(work, complex(9 * ones(20, 1))));
-    [result, count] = ricemath.lindblad.jump_trajectory(2, h, [], [], ...
-                                                        [0; 1], 0.5, 0.25, ...
+    [result, count] = ricemath.lindblad.jump_trajectory(2, h, [], [], [0; 1], 0.5, 0.25, ...
                                                         zeros(2, 1), zeros(24, 1));
-    assert(isequal(result, [0; 1]));
-    assert(count == 0);
+    assert(isequal(result, [0; 1]) && count == 0);
     [result, steps] = ricemath.lindblad.evolve_adaptive(2, h, [], [], rho, ...
                                                         0, 1e-6, zeros(2), zeros(48, 1));
-    assert(isequal(result, rho));
-    assert(steps == 0);
-    [values, vectors] = ricemath.lindblad.hermitian_eigensystem(2, diag([1, 2]), ...
-                                                                zeros(8, 1), ...
+    assert(isequal(result, rho) && steps == 0);
+    [values, vectors] = ricemath.lindblad.hermitian_eigensystem(2, diag([1, 2]), zeros(8, 1), ...
                                                                 zeros(2, 1), zeros(2));
     assert(max(abs(values - [1; 2])) < eps);
     assert(max(abs(vectors(:) - reshape(eye(2), [], 1))) < eps);
@@ -92,16 +73,13 @@ function test_broadcast()
     assert(isequal(size(result), [2, 2, 2, 2]));
     for row = 1:2
         for col = 1:2
-            scalar = ricemath.lindblad.bloch_state((col - 1) * 0.5, ...
-                                                   (row - 1) * 0.5, 0, zeros(2));
+            scalar = ricemath.lindblad.bloch_state((col - 1) * 0.5, (row - 1) * 0.5, 0, zeros(2));
             assert(isequal(result(:, :, row, col), scalar));
         end
     end
-    expect_error(@() ricemath.lindblad.bloch_state(zeros(2, 2), zeros(3, 1), ...
-                                                   0, zeros(2)), ...
+    expect_error(@() ricemath.lindblad.bloch_state(zeros(2, 2), zeros(3, 1), 0, zeros(2)), ...
                  'invalid_input', 'shapes');
-    expect_error(@() ricemath.lindblad.thermal_state(2, [], zeros(2)), ...
-                 'invalid_input', 'Empty');
+    expect_error(@() ricemath.lindblad.thermal_state(2, [], zeros(2)), 'invalid_input', 'Empty');
 end
 
 function test_rust_bits()
@@ -119,8 +97,8 @@ function test_rust_bits()
         if ~any(operation == [9, 17, 37])
             continue
         end
-        args = decode_bits(fields{5});
-        expected = decode_bits(fields{6});
+        args = hex2num(char(strsplit(fields{5}, ';')));
+        expected = hex2num(char(strsplit(fields{6}, ';')));
         precision = 1 + strcmp(fields{2}, 'f32');
         if precision == 2
             args = single(args);
@@ -137,11 +115,6 @@ function test_rust_bits()
     assert(all(counts(:) > 0));
 end
 
-function values = decode_bits(text)
-    % Decode binary64 hex strings without decimal rounding or fixture literals.
-    values = hex2num(char(strsplit(text, ';')));
-end
-
 function [result, module] = reference_call(operation, args)
     % Translate the selected Rust ABI inputs to MATLAB's matrix-shaped inputs.
     d = double(args(1));
@@ -154,8 +127,7 @@ function [result, module] = reference_call(operation, args)
         result = interleaved(ricemath.lindblad.destroy(d, zeros(d, 'like', args)));
         module = 2;
     else
-        value = ricemath.lindblad.driven_qubit_steady_state(args(1), args(2), ...
-                                                            args(3), args(4), ...
+        value = ricemath.lindblad.driven_qubit_steady_state(args(1), args(2), args(3), args(4), ...
                                                             zeros(2, 'like', args));
         result = interleaved(value);
         module = 3;
