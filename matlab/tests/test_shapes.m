@@ -8,7 +8,6 @@ function test_shapes()
     test_broadcast();
     test_rust_bits();
 end
-
 function test_buffers()
     % Exercise disjoint copies, oversized tails, empty slices and secondary outputs.
     tail = complex(7 * ones(6, 1), -ones(6, 1));
@@ -34,7 +33,6 @@ function test_buffers()
     assert(max(abs(values - [1; 2])) < eps);
     assert(max(abs(vectors(:) - reshape(eye(2), [], 1))) < eps);
 end
-
 function test_errors()
     % Errors must retain the C field and reason and leave supplied inputs intact.
     short = complex(7 * ones(3, 1));
@@ -55,7 +53,6 @@ function test_errors()
                  'invalid_input', 'work');
     expect_error(@() ricemath.lindblad.destroy(2), 'invalid_input', 'count');
 end
-
 function expect_error(action, kind, field)
     % Check stable error identifiers plus the field-specific C explanation.
     try
@@ -66,7 +63,6 @@ function expect_error(action, kind, field)
         assert(~isempty(strfind(fault.message, field)));
     end
 end
-
 function test_broadcast()
     % Singleton expansion preserves scalar shape and prefixes buffer dimensions.
     result = ricemath.lindblad.bloch_state([0, 0.5], [0; 0.5], 0, zeros(2));
@@ -81,7 +77,6 @@ function test_broadcast()
                  'invalid_input', 'shapes');
     expect_error(@() ricemath.lindblad.thermal_state(2, [], zeros(2)), 'invalid_input', 'Empty');
 end
-
 function test_rust_bits()
     % Compare both precisions from three modules against native Rust fixture bits.
     path = getenv('RICEMATH_LINDBLAD_RESULTS');
@@ -103,8 +98,9 @@ function test_rust_bits()
         if precision == 2
             args = single(args);
         end
-        [actual, module] = reference_call(operation, args);
-        actual = double(actual);
+        value = reshape(reference_call(operation, args).', [], 1);
+        actual = double(reshape([real(value), imag(value)].', [], 1));
+        module = find(operation == [9, 17, 37]);
         % MATLAB may discard the sign of an all-zero imaginary component.
         actual(actual == 0) = 0;
         expected(expected == 0) = 0;
@@ -114,31 +110,18 @@ function test_rust_bits()
     end
     assert(all(counts(:) > 0));
 end
-
-function [result, module] = reference_call(operation, args)
+function value = reference_call(operation, args)
     % Translate the selected Rust ABI inputs to MATLAB's matrix-shaped inputs.
     d = double(args(1));
     if operation == 9
         matrix = reshape(complex(args(2:2:end), args(3:2:end)), d, d).';
         value = ricemath.lindblad.trace_of(d, matrix);
-        result = [real(value); imag(value)];
-        module = 1;
     elseif operation == 17
-        result = interleaved(ricemath.lindblad.destroy(d, zeros(d, 'like', args)));
-        module = 2;
+        value = ricemath.lindblad.destroy(d, zeros(d, 'like', args));
     else
         value = ricemath.lindblad.driven_qubit_steady_state(args(1), args(2), args(3), args(4), ...
                                                             zeros(2, 'like', args));
-        result = interleaved(value);
-        module = 3;
     end
 end
-
-function result = interleaved(value)
-    % Return real/imaginary pairs in the core's row-major matrix order.
-    value = reshape(value.', [], 1);
-    result = reshape([real(value), imag(value)].', [], 1);
-end
-
 %!test
 %! test_shapes();
