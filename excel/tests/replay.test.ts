@@ -14,14 +14,14 @@ class Args {
   }
   n(): number {
     const n = this.values.shift();
-    assert.notEqual(n, undefined);
-    return n as number;
+    assert.ok(n !== undefined);
+    return n;
   }
   range(): number[][] {
     return [this.values.splice(0, 2 * this.n())];
   }
   rest(): number[][] {
-    return [this.values.splice(0)];
+    return this.values.splice(0).map((x) => [x]);
   }
   model(): Model {
     const d = this.n(),
@@ -55,11 +55,11 @@ const bound: Record<string, (a: Args) => number | number[][]> = {
   coherent_ket: (a) => f.coherent_ket(a.n(), { re: a.n(), im: a.n() }),
   spin_z: (a) => f.spin_z(a.n()),
 };
+const rows = results();
 const wasm = process.env.RICEMATH_LINDBLAD_WASM;
 assert.ok(wasm, "RICEMATH_LINDBLAD_WASM must name the built module");
 setEngine(await load(readFileSync(wasm)));
 await test("Given native results, when bound Excel functions run, then bits and mapped errors agree", (): void => {
-  const rows = results();
   const seen = new Set<string>(),
     files = new Map<string, Record<string, string>[]>();
   let replayed = 0,
@@ -90,6 +90,17 @@ await test("Given native results, when bound Excel functions run, then bits and 
       );
     } else {
       const value = invoke(new Args(decode(args)));
+      if (Array.isArray(value)) {
+        const struct = [
+          "evolve_adaptive",
+          "normalize_ket",
+          "jump_probabilities",
+          "expectation",
+          "trace_of",
+          "hermitian_eigensystem",
+        ].includes(name);
+        assert.ok(struct ? value.length === 1 : value.every((r): boolean => r.length === 1), id);
+      }
       assert.equal(bits(typeof value === "number" ? [value] : value.flat()), expected, id);
     }
     replayed++;
@@ -98,6 +109,9 @@ await test("Given native results, when bound Excel functions run, then bits and 
     seen.size,
     [...files.values()].reduce((n, table): number => n + table.length, 0),
   );
+  assert.equal(files.size, 14);
+  assert.equal(Object.keys(bound).length, Object.keys(f).length);
+  assert.deepEqual(decode("-"), []);
   assert.ok(replayed > 0);
   console.log(
     `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; ${String(unbound)} unbound rows`,
