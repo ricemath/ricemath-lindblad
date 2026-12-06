@@ -21,6 +21,7 @@ static size_t hex_list(const char *s, double *out) {
   while (*s != '\0' && *s != '-') {
     char *end = NULL;
     uint64_t u = strtoull(s, &end, 16);
+    if (end == s) { break; }
     if (out != NULL) { memcpy(&out[n], &u, sizeof u); }
     n++;
     s = *end == ';' ? end + 1 : end;
@@ -74,7 +75,7 @@ static int replay_line(HMODULE dll, char **c) {
   XLOPER12 hold[10] = {{{0}, 0}};
   int ok = 2;
   while (k < UDF_COUNT && (strncmp(udfs[k].name, name, len) != 0 || udfs[k].name[len] != '\0')) { k++; }
-  if (k < UDF_COUNT && len < 80) { strncat(proc_name, name, len); proc = GetProcAddress(dll, proc_name); }
+  if (k < UDF_COUNT && len < 80) { memcpy(&proc_name[4], name, len); proc = GetProcAddress(dll, proc_name); }
   if (strcmp(c[1], "f64") == 0 && proc != NULL && v != NULL && w != NULL) {
     (void)hex_list(c[4], v);
     (void)hex_list(c[5], w);
