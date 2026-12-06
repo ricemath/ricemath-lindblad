@@ -92,6 +92,8 @@ def main() -> int:
                     ),
                     end="",
                 )
+                if name not in files and not old:
+                    print(f"--- {path}\n+++ /dev/null (stale empty file)")
                 bad = True
         elif name in files:
             path.parent.mkdir(parents=True, exist_ok=True)
