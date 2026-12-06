@@ -118,8 +118,93 @@ function stepBody(source, title) {
   return source.slice(start, next === -1 ? source.length : next);
 }
 
+const matlabSteps = [
+  'MATLAB: generated files match the C header',
+  'MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)',
+  'MATLAB: MEX gateway C lint',
+  'MATLAB: mkoctfile --mex build and Octave tests',
+];
+const matlabSkips = [
+  [],
+  ['  else echo "SKIPPED: MATLAB: $tool is not installed"; fi'],
+  [
+    '  echo "SKIPPED: MATLAB: mkoctfile is not installed"',
+    '  else echo "SKIPPED: MATLAB: clang-tidy is not installed"; fi',
+    '  else echo "SKIPPED: MATLAB: cppcheck is not installed"; fi',
+  ],
+  ['  echo "SKIPPED: MATLAB: octave or mkoctfile is not installed"'],
+];
+const matlabTools = ['mh_style', 'mh_lint', 'mh_metric', 'mkoctfile', 'octave',
+  'gcc', 'clang-tidy', 'cppcheck', 'cargo', 'python3', 'mkdir', 'grep'];
+
+function runMatlab(source, { missing = [], failure, ci = true } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'lindblad-matlab-gate-'));
+  try {
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    mkdirSync(join(root, 'target', 'matlab'), { recursive: true });
+    for (const tool of matlabTools) {
+      if (missing.includes(tool)) continue;
+      const body = [
+        `printf 'CALL:${tool} %s\\n' "$*" >&2`,
+        tool === 'mkoctfile' ? 'if [ "${1-}" = -p ]; then echo /include; fi' : ':',
+        `exit ${tool === failure ? 9 : tool === 'grep' && !ci ? 1 : 0}`,
+      ].join('\n');
+      writeExecutable(bin, tool, body);
+    }
+    const program = [
+      'set -euo pipefail',
+      'step() { :; }',
+      'J="-j 2"',
+      ...matlabSteps.map((title) => stepBody(source, title)),
+    ].join('\n');
+    return spawnSync('/bin/bash', ['-c', program], {
+      cwd: root,
+      env: { HOME: root, PATH: bin },
+      encoding: 'utf8',
+      timeout: 5000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
 function assertMatlabContract(source) {
-  assert.equal(source.includes("SKIPPED: MATLAB:"), false);
+  const skips = (text) => text.split('\n').filter((line) => line.includes('SKIPPED: MATLAB:'));
+  const present = source.includes('step "MATLAB:');
+  assert.deepEqual(skips(source), present ? matlabSkips.flat() : []);
+  if (!present) return;
+  for (const [index, title] of matlabSteps.entries()) {
+    assert.deepEqual(skips(stepBody(source, title)), matlabSkips[index], title);
+  }
+  const result = runMatlab(source);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+  for (const command of [
+    'python3 -I tools/matlab/gen_mex.py --check',
+    'mh_style --ci matlab/', 'mh_lint --ci matlab/', 'mh_metric --ci matlab/',
+    'gcc -std=c99', 'clang-tidy ', 'cppcheck ',
+    'cargo build --offline --locked -j 2 --release -p ricemath-lindblad-capi',
+    'mkoctfile --mex',
+    'cargo run --offline --locked -j 2 --quiet -p ricemath-lindblad-wasm --example fixture_results',
+    'octave ',
+  ]) {
+    assert.ok(result.stderr.includes(`CALL:${command}`), command);
+  }
+  assert.ok(result.stderr.includes('matlab/src/mex_core.c'));
+  assert.ok(result.stderr.includes('run_tests()'));
+  assert.equal(result.stdout.includes('SKIPPED'), false, result.stdout);
+  const absent = runMatlab(source, { missing: matlabTools.slice(0, 5) });
+  assert.ifError(absent.error);
+  assert.equal(absent.status, 0, `${absent.stdout}${absent.stderr}`);
+  assert.ok(absent.stderr.includes('CALL:python3 -I tools/matlab/gen_mex.py --check'));
+  assert.deepEqual(absent.stdout.split('\n').filter((line) => line.startsWith('SKIPPED')), [
+    'SKIPPED: MATLAB: mh_style is not installed',
+    'SKIPPED: MATLAB: mh_lint is not installed',
+    'SKIPPED: MATLAB: mh_metric is not installed',
+    'SKIPPED: MATLAB: mkoctfile is not installed',
+    'SKIPPED: MATLAB: octave or mkoctfile is not installed',
+  ]);
 }
 
 function assertGateContract(source) {
