@@ -7,6 +7,7 @@
 #define XLL_EXPORT __declspec(dllexport)
 #define MAX_CELLS ((size_t)1 << 20)
 typedef RmLindbladComplex Cx;
+typedef XLOPER12 *XllValue;
 typedef struct { double n; XLOPER12 *q; } Arg; /* one Excel argument: a number (B) or a value (Q) */
 /* One call: the checked arguments in order of their letters, the buffers, and the result parts. */
 typedef struct {
@@ -281,7 +282,7 @@ static XLOPER12 *run(const Row *w, const Arg *a) {
   XLOPER12 *res = NULL;
   for (const char *s = w->shape; *s != '\0' && rc == 0; s++, a++) {
     if (*s == 'D' || *s == 'd') { rc = whole(a->n, *s == 'D' ? 256.0 : 16.0, &k.d) ? 0 : xlerrNum; }
-    else if (*s == 'n') { if (nn >= sizeof k.x / sizeof k.x[0]) { return fail(xlerrValue); } k.x[nn++] = a->n; }
+    else if (*s == 'n') { rc = nn < sizeof k.x / sizeof k.x[0] ? 0 : xlerrValue; if (rc == 0) { k.x[nn++] = a->n; } }
     else if (*s == 'i') { rc = ni < sizeof k.i / sizeof k.i[0] ? count_of(a->n, &k.i[ni++]) : xlerrValue; }
     else if (*s == 'c' || *s == 'R') { rc = load_c(&k, a->q, nc++); }
     else { rc = load_r(&k, a->q, nv++); }
@@ -291,7 +292,7 @@ static XLOPER12 *run(const Row *w, const Arg *a) {
   return res;
 }
 #define DECL_B(i) double a##i
-#define DECL_Q(i) XLOPER12 *a##i
+#define DECL_Q(i) XllValue a##i
 #define ARG_B(i) {.n = a##i, .q = NULL}
 #define ARG_Q(i) {.n = 0.0, .q = a##i}
 #define X(f, id, types, shape, args, help) \

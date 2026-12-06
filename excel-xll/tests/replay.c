@@ -28,6 +28,17 @@ static size_t hex_list(const char *s, double *out) {
   }
   return n;
 }
+static size_t decimal(const char *s) {
+  char *end = NULL;
+  unsigned long value = strtoul(s, &end, 10);
+  if (end == s || *end != '\0' || value > 1000000000UL) { check(0, "decimal field"); return 0; }
+  return (size_t)value;
+}
+static size_t counted_size(char shape, const double *v, size_t n, size_t *p) {
+  size_t count = n;
+  if (*p < n) { count = v[*p] >= 0.0 && v[*p] < 1e9 ? (size_t)v[*p] : n; (*p)++; }
+  return shape == 'c' ? 2 * count : count;
+}
 /* A slice of n numbers as a column value; none is a missing value. */
 static void slice_value(XLOPER12 *x, const double *v, size_t n) {
   XLOPER12 *cells = calloc(n + 1, sizeof *cells);
@@ -42,7 +53,7 @@ static void unpack(const Udf *u, const double *v, size_t n, Arg *a, XLOPER12 *ho
     char s = u->shape[j];
     size_t take = 0;
     a[j].n = 0.0; a[j].q = NULL;
-    if (s == 'c' || s == 'r') { take = p < n && v[p] >= 0.0 && v[p] < 1e9 ? (size_t)v[p] : n; p += p < n ? 1 : 0; take = s == 'c' ? 2 * take : take; }
+    if (s == 'c' || s == 'r') { take = counted_size(s, v, n, &p); }
     else if (s == 'R' || s == 'u') { take = n - p; }
     else { a[j].n = p < n ? v[p++] : 0.0; continue; }
     take = take < n - p ? take : n - p;
@@ -80,32 +91,50 @@ static int replay_line(HMODULE dll, char **c) {
     (void)hex_list(c[4], v);
     (void)hex_list(c[5], w);
     unpack(&udfs[k], v, n, a, hold);
-    ok = same(udfs[k].call(proc, a), w, wn, atoi(c[6]));
-    if (ok == 1 && atoi(c[6]) == 0) { udfs[k].good++; }
+    ok = same(udfs[k].call(proc, a), w, wn, (int)decimal(c[6]));
+    if (ok == 1 && (int)decimal(c[6]) == 0) { udfs[k].good++; }
     for (size_t j = 0; j < 10; j++) { free(hold[j].val.array.lparray); }
   }
   free(v);
   free(w);
   return ok;
 }
+static char *read_results(const char *path) {
+  FILE *f = fopen(path, "rb");
+  long size = 0;
+  char *text = NULL;
+  if (f == NULL) { check(0, "results file"); return NULL; }
+  if (fseek(f, 0, SEEK_END) == 0) { size = ftell(f); }
+  if (size <= 0 || size > (1L << 26) || fseek(f, 0, SEEK_SET) != 0) { (void)fclose(f); check(0, "results size"); return NULL; }
+  text = calloc((size_t)size + 1, 1);
+  if (text == NULL || fread(text, 1, (size_t)size, f) != (size_t)size) { free(text); text = NULL; check(0, "read results file"); }
+  (void)fclose(f);
+  return text;
+}
+static int columns(char *line, char **c) {
+  size_t n = 0;
+  char *s = line;
+  while (n < 8 && s != NULL) { c[n++] = s; s = strchr(s, '\t'); if (s != NULL) { *s++ = '\0'; } }
+  return n == 8 && strcmp(c[0], "R") == 0;
+}
+static void check_coverage(void) {
+  for (size_t k = 0; k < UDF_COUNT; k++) {
+    if (udfs[k].good == 0) { (void)printf("FAIL: no equal fixture line for %s\n", udfs[k].name); failures++; }
+  }
+}
 /* Every R line of the results file; returns the number of failures. */
 static int replay(HMODULE dll, const char *path) {
-  FILE *f = fopen(path, "rb");
-  char *text = NULL;
-  size_t size = 0, lines = 0, same_n = 0, skipped = 0, diff = 0, claimed = 0;
-  if (f == NULL) { check(0, "results file"); return 1; }
-  if (fseek(f, 0, SEEK_END) == 0) { size = (size_t)ftell(f); }
-  (void)fseek(f, 0, SEEK_SET);
-  text = calloc(size + 1, 1);
-  if (text == NULL || fread(text, 1, size, f) != size) { (void)fclose(f); free(text); check(0, "read results file"); return 1; }
-  (void)fclose(f);
+  char *text = read_results(path);
+  size_t lines = 0;
+  size_t same_n = 0;
+  size_t skipped = 0;
+  size_t diff = 0;
+  size_t claimed = 0;
+  if (text == NULL) { return 1; }
   for (char *line = strtok(text, "\n"); line != NULL; line = strtok(NULL, "\n")) {
     char *c[8] = {NULL};
-    size_t n = 0;
-    char *s = line;
-    if (strncmp(line, "END ", 4) == 0) { claimed = (size_t)atoi(line + 4); continue; }
-    while (n < 8 && s != NULL) { c[n++] = s; s = strchr(s, '\t'); if (s != NULL) { *s++ = '\0'; } }
-    if (n < 8 || strcmp(c[0], "R") != 0) { check(0, "R line format"); continue; }
+    if (strncmp(line, "END ", 4) == 0) { claimed = decimal(line + 4); continue; }
+    if (!columns(line, c)) { check(0, "R line format"); continue; }
     lines++;
     switch (replay_line(dll, c)) {
     case 1: same_n++; break;
@@ -115,7 +144,7 @@ static int replay(HMODULE dll, const char *path) {
     }
   }
   check(claimed == lines, "END count of the results file");
-  for (size_t k = 0; k < UDF_COUNT; k++) { if (udfs[k].good == 0) { (void)printf("FAIL: no equal fixture line for %s\n", udfs[k].name); failures++; } }
+  check_coverage();
   (void)printf("replay: %u lines, %u equal, %u differ, %u skipped (f32 or not registered)\n", (unsigned)lines, (unsigned)same_n, (unsigned)diff, (unsigned)skipped);
   free(text);
   return diff == 0 ? 0 : 1;
