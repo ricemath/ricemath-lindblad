@@ -22,3 +22,5 @@ Monitoring gate retry with a writable in-checkout tool cache; implementation and
 Monitoring gate retry with a writable in-checkout tool cache; implementation and focused MATLAB tests remain complete.
 Monitoring gate retry with a writable in-checkout tool cache; implementation and focused MATLAB tests remain complete.
 Monitoring gate retry with a writable in-checkout tool cache; implementation and focused MATLAB tests remain complete.
+Monitoring gate retry with a writable in-checkout tool cache; implementation and focused MATLAB tests remain complete.
+Completed all 41 generated numerical wrappers, both precisions, copied buffer outputs, length inference, singleton broadcasts and error mapping. Focused Octave tests pass; full project gate ended GATE GREEN with XDG_CACHE_HOME in target/cache. Final diff whitespace check passed.
