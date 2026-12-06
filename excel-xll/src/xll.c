@@ -97,35 +97,50 @@ static int whole(double x, double max, size_t *out) {
   return *out != 0 && (double)*out == x;
 }
 
-/* One call: s = matrix or h, jumps, rates, rho (unused slots NULL); the output is d*d (d^4 for the Liouvillian) entries. */
-static XLOPER12 *run(int shape, double d, double t, XLOPER12 *const s[4]) {
-  Arena ar = {{NULL}, 0};
-  double *v[4] = {NULL};
-  size_t n[4] = {0};
-  size_t cn[4] = {0};
-  Cx *c[4] = {NULL};
-  size_t dim = 0;
-  int rc = whole(d, shape == SH_EXPM ? 256.0 : 16.0, &dim) ? 0 : xlerrNum;
-  for (size_t i = 0; i < 4 && rc == 0 && s[i] != NULL; i++) {
-    rc = slice(s[i], &ar, &v[i], &n[i]);
-    cn[i] = n[i] / 2;
-    c[i] = rc == 0 && i != 2 ? aget(&ar, cn[i], sizeof(Cx)) : NULL;
-    for (size_t k = 0; c[i] != NULL && k < cn[i]; k++) { c[i][k].re = v[i][2 * k]; c[i][k].im = v[i][2 * k + 1]; }
-    if (rc == 0 && i != 2) { rc = n[i] % 2 != 0 ? xlerrNum : (c[i] == NULL ? xlerrValue : 0); }
+/* The slices of one call: numbers v, complex copies c (not for the rates, slot 2). */
+typedef struct { double *v[4]; size_t n[4]; Cx *c[4]; size_t cn[4]; } Args;
+
+static int load_arg(Arena *ar, XLOPER12 *x, Args *g, size_t i) {
+  int rc = slice(x, ar, &g->v[i], &g->n[i]);
+  if (rc != 0 || i == 2) { return rc; }
+  if (g->n[i] % 2 != 0) { return xlerrNum; }
+  g->cn[i] = g->n[i] / 2;
+  g->c[i] = aget(ar, g->cn[i], sizeof(Cx));
+  if (g->c[i] == NULL) { return xlerrValue; }
+  for (size_t k = 0; k < g->cn[i]; k++) { g->c[i][k].re = g->v[i][2 * k]; g->c[i][k].im = g->v[i][2 * k + 1]; }
+  return 0;
+}
+static int load_args(Arena *ar, XLOPER12 *const s[4], Args *g) {
+  int rc = 0;
+  for (size_t i = 0; i < 4 && rc == 0 && s[i] != NULL; i++) { rc = load_arg(ar, s[i], g, i); }
+  return rc;
+}
+static int32_t call_c(int shape, size_t dim, double t, const Args *g, Cx *out, size_t outn, Cx *work, size_t wn) {
+  switch (shape) {
+  case SH_EXPM: return rm_lindblad_complex_expm(dim, g->c[0], g->cn[0], t, out, outn, work, wn, NULL);
+  case SH_RHS: return rm_lindblad_lindblad_rhs(dim, g->c[0], g->cn[0], g->c[1], g->cn[1], g->v[2], g->n[2], g->c[3], g->cn[3], out, outn, work, wn, NULL);
+  case SH_LIOU: return rm_lindblad_liouvillian(dim, g->c[0], g->cn[0], g->c[1], g->cn[1], g->v[2], g->n[2], out, outn, work, wn, NULL);
+  default: return rm_lindblad_effective_hamiltonian(dim, g->c[0], g->cn[0], g->c[1], g->cn[1], g->v[2], g->n[2], out, outn, NULL);
   }
+}
+/* The arguments are loaded: the output and work arrays, the C call, the result. */
+static XLOPER12 *compute(Arena *ar, int shape, size_t dim, double t, const Args *g) {
   size_t dd = dim * dim;
   size_t outn = shape == SH_LIOU ? dd * dd : dd;
   size_t wn = shape == SH_LIOU ? dd : 2 * dd;
-  Cx *out = rc == 0 ? aget(&ar, outn, sizeof *out) : NULL;
-  Cx *work = rc == 0 ? aget(&ar, wn, sizeof *work) : NULL;
-  int32_t st = RM_LINDBLAD_OK;
-  if (rc == 0 && (out == NULL || work == NULL)) { rc = xlerrValue; }
-  if (rc != 0) { st = RM_LINDBLAD_INVALID_INPUT; }
-  else if (shape == SH_EXPM) { st = rm_lindblad_complex_expm(dim, c[0], cn[0], t, out, outn, work, wn, NULL); }
-  else if (shape == SH_RHS) { st = rm_lindblad_lindblad_rhs(dim, c[0], cn[0], c[1], cn[1], v[2], n[2], c[3], cn[3], out, outn, work, wn, NULL); }
-  else if (shape == SH_LIOU) { st = rm_lindblad_liouvillian(dim, c[0], cn[0], c[1], cn[1], v[2], n[2], out, outn, work, wn, NULL); }
-  else { st = rm_lindblad_effective_hamiltonian(dim, c[0], cn[0], c[1], cn[1], v[2], n[2], out, outn, NULL); }
-  XLOPER12 *res = rc != 0 ? fail(rc) : finish(st, out, outn);
+  Cx *out = aget(ar, outn, sizeof *out);
+  Cx *work = aget(ar, wn, sizeof *work);
+  if (out == NULL || work == NULL) { return fail(xlerrValue); }
+  return finish(call_c(shape, dim, t, g, out, outn, work, wn), out, outn);
+}
+/* One call: s = matrix or h, jumps, rates, rho (unused slots NULL); the output is d*d (d^4 for the Liouvillian) entries. */
+static XLOPER12 *run(int shape, double d, double t, XLOPER12 *const s[4]) {
+  Arena ar = {{NULL}, 0};
+  Args g = {{NULL}, {0}, {NULL}, {0}};
+  size_t dim = 0;
+  int rc = whole(d, shape == SH_EXPM ? 256.0 : 16.0, &dim) ? 0 : xlerrNum;
+  if (rc == 0) { rc = load_args(&ar, s, &g); }
+  XLOPER12 *res = rc != 0 ? fail(rc) : compute(&ar, shape, dim, t, &g);
   afree(&ar);
   return res;
 }
