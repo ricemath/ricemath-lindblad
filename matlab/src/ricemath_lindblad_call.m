@@ -1,9 +1,4 @@
 function varargout = ricemath_lindblad_call(name, positions, varargin)
-    % RICEMATH_LINDBLAD_CALL Dispatch and broadcast scalar numeric parameters.
-    % Usage: result = ricemath_lindblad_call(name, scalar_positions, ...).
-    % Inputs: name, scalar parameter positions, and C inputs without lengths.
-    % Outputs: copied C outputs; buffer dimensions precede broadcast dimensions.
-    % Errors: ricemath:lindblad:invalid_input or the C error kind.
     % Copyright (c) 2026 Kevin J. Rice
     if isempty(positions) || numel(varargin) < max(positions)
         [varargout{1:nargout}] = invoke(name, varargin{:});
@@ -49,7 +44,6 @@ function varargout = ricemath_lindblad_call(name, positions, varargin)
 end
 
 function values = join_results(results, shape)
-    % Assemble each numerical output while preserving the optional error slot.
     values = cell(1, size(results, 1));
     for index = 1:size(results, 1)
         if all(cellfun(@isempty, results(index, :)))
@@ -66,7 +60,6 @@ function values = join_results(results, shape)
 end
 
 function varargout = invoke(name, varargin)
-    % Append the optional error output after all existing numerical outputs.
     paired = {'evolve_adaptive', 'normalize_ket', 'jump_probabilities', ...
               'hermitian_eigensystem', 'no_jump_evolve', 'jump_trajectory'};
     outputs = 1 + any(strcmp(name, paired));
@@ -97,7 +90,6 @@ function varargout = invoke(name, varargin)
 end
 
 function detail = parse_fault(fault)
-    % Decode only the gateway's C-status envelope; host validation still throws.
     pattern = ['^([^:]*: )(.*) \(code=(-?\d+), set=(\d+), expected=(\d+), ', ...
                'found=(\d+), index=(\d+), expected_value=([^,]+), found_value=([^)]*)\)$'];
     message = regexprep(fault.message, '^ricemath_lindblad_mex: ', '');
@@ -126,8 +118,6 @@ function detail = parse_fault(fault)
 end
 
 function [args, shape] = preserve_complex(name, args)
-    % Octave economizes all-zero MEX imaginary arrays, losing negative zeros.
-    % A nonzero unused output tail keeps complex storage across that boundary.
     shape = [];
     names = {'steady_state', 'driven_qubit_steady_state', ...
              'qubit_thermal_relaxation', 'qubit_relaxation', 'bloch_state'};

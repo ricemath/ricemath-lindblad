@@ -1,5 +1,4 @@
 function test_replay()
-    % TEST_REPLAY Compare every native transport row through public wrappers.
     % Copyright (c) 2026 Kevin J. Rice
     path = getenv('RICEMATH_LINDBLAD_RESULTS');
     assert(~isempty(path), 'RICEMATH_LINDBLAD_RESULTS must name native fixture results');
@@ -50,7 +49,6 @@ function test_replay()
 end
 
 function values = decode(text)
-    % A dash denotes an absent buffer, never a hexadecimal word.
     values = [];
     if ~strcmp(text, '-')
         words = strsplit(text, ';');
@@ -60,7 +58,6 @@ function values = decode(text)
 end
 
 function text = encode(values)
-    % Compare transported doubles by bits, including signed zero and NaNs.
     text = '-';
     if ~isempty(values)
         text = strjoin(cellstr(num2hex(double(values(:)))), ';');
@@ -68,7 +65,6 @@ function text = encode(values)
 end
 
 function [values, fault] = replay_call(operation, name, data)
-    % Decode the numbered transport layout, then supply caller-owned buffers.
     layouts = {'icr', 'mv', 'm', 'm', 'mcrr', 'iv', 'mv', 'miv', 'icv', ...
                'iv', 'iv', 'iv', 'iv', 'iv', 'icv', 'iv', 'icv', 'i', 'i', 'i', ...
                'ir', 'iz', 'i', 'i', 'i', 'i', 'i', 'mr', 'mcr', 'mcccr', ...
@@ -105,7 +101,6 @@ function [values, fault] = replay_call(operation, name, data)
 end
 
 function values = flatten(value, complex_result)
-    % Convert MATLAB column order to the core's row order without arithmetic.
     re = reshape(real(value).', [], 1);
     values = double(re);
     if complex_result
@@ -115,7 +110,6 @@ function values = flatten(value, complex_result)
 end
 
 function [value, rest] = consume(token, data)
-    % Counts stay double; numerical arrays retain the selected precision.
     if token == 'm'
         [d, rest] = consume('i', data);
         [h, rest] = consume('c', rest);
@@ -144,7 +138,6 @@ function [value, rest] = consume(token, data)
 end
 
 function args = buffers(operation, args, data)
-    % Match the native ABI's derived output and workspace lengths exactly.
     d = double(data(1));
     n = 0;
     if d >= 1 && d <= 16
@@ -190,7 +183,6 @@ function args = buffers(operation, args, data)
 end
 
 function args = basic_buffers(operation, args, data, n, d)
-    % Size the non-evolution operations separately from model evolution.
     z = @(count) zeros(count, 1, 'like', data);
     out = n;
     work = -1;
@@ -225,7 +217,6 @@ function args = basic_buffers(operation, args, data, n, d)
 end
 
 function args = observation_buffers(operation, args, z, n, d)
-    % Eigenvalue and eigensystem calls have distinct C output ordering.
     work = z(12 * n + 4 * d);
     if operation == 12
         args = [args, {z(min(n, d)), work}];
