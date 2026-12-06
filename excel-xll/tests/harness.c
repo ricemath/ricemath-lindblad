@@ -20,25 +20,18 @@ static const struct { const char *proc, *types, *name; } want[] = {
 static size_t row_count;
 static int failures;
 static XCHAR module_name[] = {7, 'h', 'a', 'r', 'n', 'e', 's', 's'};
-static XLOPER12 ref_cells[2];
+static XLOPER12 ref_cells[2] = {{{0}, xltypeNum}, {{0}, xltypeNum}}; /* both cells hold 0.0 */
 
-static void check(int ok, const char *what) {
-  if (!ok) { (void)printf("FAIL: %s\n", what); failures++; }
-}
+static void check(int ok, const char *what) { if (!ok) { (void)printf("FAIL: %s\n", what); failures++; } }
 static int same_text(const XLOPER12 *x, const char *s) {
-  size_t n = x->val.str[0];
-  int ok = n == strlen(s);
-  for (size_t i = 0; ok && i < n; i++) { ok = x->val.str[i + 1] == (XCHAR)s[i]; }
+  int ok = x->val.str[0] == strlen(s);
+  for (size_t i = 0; ok && i < strlen(s); i++) { ok = x->val.str[i + 1] == (XCHAR)s[i]; }
   return ok;
 }
 
 XLL_EXPORT int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *res);
 XLL_EXPORT int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *res) {
-  if (fn == xlGetName && res != NULL) {
-    res->xltype = xltypeStr;
-    res->val.str = module_name;
-    return xlretSuccess;
-  }
+  if (fn == xlGetName && res != NULL) { res->xltype = xltypeStr; res->val.str = module_name; return xlretSuccess; }
   if (fn == xlfRegister && count == 10 && row_count < ROWS) {
     check(same_text(args[1], want[row_count].proc) && same_text(args[2], want[row_count].types) &&
               same_text(args[3], want[row_count].name), want[row_count].name);
@@ -46,8 +39,6 @@ XLL_EXPORT int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *res) {
     return xlretSuccess;
   }
   if (fn == xlCoerce && count == 2 && res != NULL && (args[0]->xltype & xltypeMask) == xltypeSRef) {
-    ref_cells[0].xltype = xltypeNum;
-    ref_cells[1].xltype = xltypeNum; /* both cells hold 0.0 */
     res->xltype = xltypeMulti | xlbitXLFree;
     res->val.array.lparray = ref_cells;
     res->val.array.rows = 1;
@@ -58,20 +49,15 @@ XLL_EXPORT int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *res) {
 }
 
 /* A column of n numbers. */
-static XLOPER12 *multi(XLOPER12 *x, XLOPER12 *cells, const double *v, size_t n) {
+static void multi(XLOPER12 *x, XLOPER12 *cells, const double *v, size_t n) {
   for (size_t i = 0; i < n; i++) { cells[i].xltype = xltypeNum; cells[i].val.num = v[i]; }
   x->xltype = xltypeMulti;
   x->val.array.lparray = cells;
   x->val.array.rows = (int32_t)n;
   x->val.array.columns = 1;
-  return x;
 }
-static uint64_t bits(double x) {
-  uint64_t u = 0;
-  memcpy(&u, &x, sizeof u);
-  return u;
-}
-/* The UDF result must hold the bits of the C function output (re, im interleaved), or be #NUM! when want is NULL. */
+static uint64_t bits(double x) { uint64_t u = 0; memcpy(&u, &x, sizeof u); return u; }
+/* The UDF result must hold the bits of the C function output (re, im interleaved), or be #NUM! when w is NULL. */
 static void expect(const XLOPER12 *got, const Cx *w, size_t n, const char *what) {
   int ok = got != NULL && w == NULL && (got->xltype & xltypeMask) == xltypeErr && got->val.err == xlerrNum;
   if (got != NULL && w != NULL) {
@@ -98,7 +84,7 @@ static void test_udfs(HMODULE dll) {
   Cx work[8];
   XLOPER12 x[5];
   XLOPER12 cells[5][8];
-  XLOPER12 ref = {{0}, 0};
+  XLOPER12 ref = {{0}, xltypeSRef};
   FnExpm expm = NULL;
   Fn rhs = NULL;
   Fn liou = NULL;
@@ -108,12 +94,11 @@ static void test_udfs(HMODULE dll) {
   symbol(dll, "xll_liouvillian", (void *)&liou, sizeof liou);
   symbol(dll, "xll_effective_hamiltonian", (void *)&eff, sizeof eff);
   if (expm == NULL || rhs == NULL || liou == NULL || eff == NULL) { return; }
-  (void)multi(&x[0], cells[0], (const double *)h, 8);
-  (void)multi(&x[1], cells[1], (const double *)j, 8);
-  (void)multi(&x[2], cells[2], r, 1);
-  (void)multi(&x[3], cells[3], (const double *)rho, 8);
-  (void)multi(&x[4], cells[4], (const double *)a, 8);
-  ref.xltype = xltypeSRef;
+  multi(&x[0], cells[0], (const double *)h, 8);
+  multi(&x[1], cells[1], (const double *)j, 8);
+  multi(&x[2], cells[2], r, 1);
+  multi(&x[3], cells[3], (const double *)rho, 8);
+  multi(&x[4], cells[4], (const double *)a, 8);
   check(rm_lindblad_complex_expm(2, a, 4, 0.5, out, 4, work, 8, NULL) == RM_LINDBLAD_OK, "C expm");
   expect(expm(2.0, &x[4], 0.5), out, 4, "expm bits");
   expect(expm(0.0, &x[4], 0.5), NULL, 0, "expm n=0");
