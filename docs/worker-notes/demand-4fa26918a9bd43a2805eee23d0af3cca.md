@@ -1,0 +1,4 @@
+Implement the fixed-helper-only MATLAB/Octave gateway from the C header.
+Read the repository plan, API contracts and existing gate before writing tests first.
+Generate wrappers and a checked dispatch table; add lint and optional Octave gate steps.
+Validate generation drift, focused tests and the complete project gate without git writes.
