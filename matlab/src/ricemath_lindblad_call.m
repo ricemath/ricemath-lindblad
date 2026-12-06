@@ -39,6 +39,11 @@ function varargout = ricemath_lindblad_call(name, positions, varargin)
             args{index} = varargin{index}(sample);
         end
         [results{:, sample}] = invoke(name, args{:});
+        if isstruct(results{end, sample})
+            varargout = cell(1, nargout);
+            varargout{end} = results{end, sample};
+            return
+        end
     end
     varargout = join_results(results, shape);
 end
@@ -49,10 +54,6 @@ function values = join_results(results, shape)
     for index = 1:size(results, 1)
         if all(cellfun(@isempty, results(index, :)))
             values{index} = [];
-            continue
-        end
-        if any(cellfun(@isstruct, results(index, :)))
-            values{index} = results(index, :);
             continue
         end
         prefix = size(results{index, 1});
@@ -72,8 +73,12 @@ function varargout = invoke(name, varargin)
     returned_error = nargout == outputs + 1;
     count = nargout - returned_error;
     varargout = cell(1, nargout);
+    [varargin, shape] = preserve_complex(name, varargin);
     try
         [varargout{1:count}] = ricemath_lindblad_mex(name, varargin{:});
+        if ~isempty(shape) && count > 0
+            varargout{1} = reshape(varargout{1}(1:prod(shape)), shape);
+        end
     catch fault
         detail = parse_fault(fault);
         if isempty(detail)
@@ -115,4 +120,28 @@ function detail = parse_fault(fault)
             detail.(names{index}) = str2double(parts{index + 4});
         end
     end
+end
+
+function [args, shape] = preserve_complex(name, args)
+    % Octave economizes all-zero MEX imaginary arrays, losing negative zeros.
+    % A nonzero unused output tail keeps complex storage across that boundary.
+    shape = [];
+    names = {'steady_state', 'driven_qubit_steady_state', ...
+             'qubit_thermal_relaxation', 'qubit_relaxation', 'bloch_state'};
+    positions = [5, 5, 7, 6, 4];
+    selected = find(strcmp(name, names));
+    if isempty(selected) || numel(args) < positions(selected)
+        return
+    end
+    index = positions(selected);
+    needed = 4;
+    if selected == 1
+        needed = double(args{1}) ^ 2;
+    end
+    value = args{index};
+    if ~isnumeric(value) || issparse(value) || numel(value) < needed
+        return
+    end
+    shape = size(value);
+    args{index} = [value(:); complex(cast(0, 'like', value), cast(1, 'like', value))];
 end
