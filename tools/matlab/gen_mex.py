@@ -33,7 +33,9 @@ def emit(ctype: str, field: str, index: int, *, buffer: bool, single: bool) -> t
                 f"({base} *){field}.data", output)
     if "*" in ctype:
         re_part, im_part = (field + ".re", field + ".im") if complex_value else (field, "0.0")
-        output = f"scalar_output((double){re_part}, (double){im_part}, "
+        re_part = f"(double){re_part}" if single or base == "size_t" else re_part
+        im_part = f"(double){im_part}" if single and complex_value else im_part
+        output = f"scalar_output({re_part}, {im_part}, "
         output += f"{int(single and base != 'size_t')}, {int(complex_value)})"
         return f"{base} {field} = {{0}};", "&" + field, output
     reader = "complex_arg" + suffix if complex_value else "real_arg"
