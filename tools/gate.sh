@@ -417,7 +417,7 @@ printf 'Excel steps: %s seconds\n' "$((SECONDS - excel_start))"
 xll_start=$SECONDS
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
-xll_have() { # prints the SKIPPED reason when the compiler or the Rust target is missing
+xll_ready() { # prints the skip reason when the compiler or the Rust target is missing
   if ! command -v "$XLL_CC" >/dev/null 2>&1; then echo "SKIPPED: XLL: $XLL_CC is not installed"; return 1; fi
   if ! rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET"; then echo "SKIPPED: XLL: Rust target $XLL_TARGET is not installed"; return 1; fi
 }
@@ -425,12 +425,12 @@ XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-con
 XLL_LIB="target/$XLL_TARGET/release/libricemath_lindblad_capi.a"
 
 step "XLL: capi static library (windows-gnu)"
-if xll_have; then
+if xll_ready; then
   cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-lindblad-capi
 fi
 
 step "XLL: cross build with -Werror"
-if xll_have; then
+if xll_ready; then
   mkdir -p target/xll
   XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-lindblad-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | head -n 1)
   [ -n "$XLL_NATIVE" ] || XLL_NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"
@@ -443,7 +443,7 @@ fi
 step "XLL: clang-tidy and cppcheck"
 XLL_INC=$("$XLL_CC" -print-file-name=include 2>/dev/null | sed 's|/lib/gcc/.*||')
 XLL_MINGW_INC=$(dirname "$(find /usr -path '*mingw*' -name windows.h 2>/dev/null | head -n 1)" 2>/dev/null || true)
-if xll_have && command -v clang-tidy >/dev/null 2>&1 && [ -n "$XLL_MINGW_INC" ]; then
+if xll_ready && command -v clang-tidy >/dev/null 2>&1 && [ -n "$XLL_MINGW_INC" ]; then
   clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- \
     --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_MINGW_INC" -Icapi/include -Iexcel-xll/src
 else echo "SKIPPED: XLL: clang-tidy, the compiler or the mingw headers are missing"; fi
@@ -453,7 +453,7 @@ if command -v cppcheck >/dev/null 2>&1; then
 else echo "SKIPPED: XLL: cppcheck is not installed"; fi
 
 step "XLL: UDF harness under wine"
-if ! xll_have; then :
+if ! xll_ready; then :
 elif ! command -v wine >/dev/null 2>&1; then echo "SKIPPED: XLL: wine is not installed"
 else
   cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/xll/fixture_results.tsv

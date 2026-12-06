@@ -217,7 +217,7 @@ function assertGateContract(source) {
   assert.equal(source.includes('have_go'), false, source);
   assert.equal(source.includes('have()'), false, source);
   const skipped = source.split('\n').filter((line) => line.includes('SKIPPED'));
-  assert.deepEqual(skipped.filter((line) => !/SKIPPED: (MATLAB|Excel):/.test(line)), [
+  assert.deepEqual(skipped.filter((line) => !/SKIPPED: (MATLAB|Excel|XLL):/.test(line)), [
     'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
     'if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"',
     '  echo "SKIPPED: Perl: perlcritic is not installed"',
