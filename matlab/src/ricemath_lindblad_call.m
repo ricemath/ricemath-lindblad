@@ -79,8 +79,10 @@ function varargout = invoke(name, varargin)
         if ~isempty(shape) && count > 0
             re = real(varargout{1});
             im = imag(varargout{1});
-            varargout{1} = complex(reshape(re(1:prod(shape)), shape), ...
-                                   reshape(im(1:prod(shape)), shape));
+            order = [2, 1, 3:numel(shape)];
+            dims = shape(order);
+            varargout{1} = complex(permute(reshape(re(1:prod(shape)), dims), order), ...
+                                   permute(reshape(im(1:prod(shape)), dims), order));
         end
     catch fault
         detail = parse_fault(fault);
@@ -106,8 +108,6 @@ function detail = parse_fault(fault)
     end
     kind = ricemath_lindblad_mex('error_kind_name', str2double(parts{3}));
     field = strtrim(parts{1}(1:end - 2));
-    % Octave prefixes MEX errors with the gateway name.
-    field = strtrim(regexprep(field, '^.*: ', ''));
     message = ['no value: ', parts{2}];
     if strcmp(kind, 'invalid_input')
         message = ['invalid input ', field, ': ', parts{2}];
@@ -146,5 +146,6 @@ function [args, shape] = preserve_complex(name, args)
         return
     end
     shape = size(value);
+    value = permute(value, [2, 1, 3:ndims(value)]);
     args{index} = [value(:); complex(cast(0, 'like', value), cast(1, 'like', value))];
 end
