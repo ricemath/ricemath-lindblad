@@ -6,7 +6,6 @@
 #include <stdint.h>
 
 typedef uint16_t XCHAR; /* UTF-16 unit; a string is a counted string: element 0 holds the length */
-
 typedef struct XLOPER12 XLOPER12;
 struct XLOPER12 {
   union {
@@ -24,7 +23,6 @@ struct XLOPER12 {
 _Static_assert(sizeof(XLOPER12) == 32, "XLOPER12 is 32 bytes on 64-bit Windows");
 _Static_assert(offsetof(XLOPER12, xltype) == 24, "xltype is at offset 24");
 _Static_assert(sizeof(void *) == 8, "64-bit only");
-
 enum {
   xltypeNum = 0x0001, xltypeStr = 0x0002, xltypeBool = 0x0004, xltypeRef = 0x0008,
   xltypeErr = 0x0010, xltypeMulti = 0x0040, xltypeMissing = 0x0080, xltypeNil = 0x0100,
@@ -35,7 +33,6 @@ enum { xlerrNull = 0, xlerrDiv0 = 7, xlerrValue = 15, xlerrRef = 23, xlerrName =
 enum { xlretSuccess = 0, xlretFailed = 32 };
 /* Special function numbers carry the bit xlSpecial. */
 enum { xlSpecial = 0x4000, xlfRegister = 149, xlFree = xlSpecial, xlCoerce = 2 | xlSpecial, xlGetName = 9 | xlSpecial };
-
 /* Excel12v: the callback that the Excel executable exports as MdCallBack12. */
 typedef int (*Excel12Proc)(int xlfn, int count, XLOPER12 **opers, XLOPER12 *result);
 #endif

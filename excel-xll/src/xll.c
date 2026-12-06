@@ -2,20 +2,16 @@
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
-
 #include "ricemath_lindblad.h"
 #include "xll_abi.h"
-
 #define XLL_EXPORT __declspec(dllexport)
 #define MAX_CELLS ((size_t)1 << 18)
 typedef RmLindbladComplex Cx;
 enum { SH_EXPM, SH_RHS, SH_LIOU, SH_EFF };
-
 static Excel12Proc excel_proc;
 static _Thread_local XLOPER12 result;
 static _Thread_local XLOPER12 *result_cells;
 static _Thread_local size_t result_cap;
-
 static int excel12(int fn, int count, XLOPER12 **args, XLOPER12 *res) {
   if (excel_proc == NULL) {
     FARPROC p = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
@@ -25,10 +21,8 @@ static int excel12(int fn, int count, XLOPER12 **args, XLOPER12 *res) {
   return excel_proc(fn, count, args, res);
 }
 static void free_result(XLOPER12 *x) { XLOPER12 *a[1] = {x}; (void)excel12(xlFree, 1, a, NULL); }
-
 /* A zeroed block of count items (one more, so it is never empty), or NULL when too large. */
 static void *aget(size_t count, size_t size) { return count <= MAX_CELLS ? calloc(count + 1, size) : NULL; }
-
 static XLOPER12 *fail(int code) { result.xltype = xltypeErr; result.val.err = code; return &result; }
 /* The result: a column of interleaved re, im numbers; the cells live until the next call of this thread. */
 static XLOPER12 *finish(int32_t rc, const Cx *out, size_t count) {
@@ -49,7 +43,6 @@ static XLOPER12 *finish(int32_t rc, const Cx *out, size_t count) {
   result.val.array.columns = 1;
   return &result;
 }
-
 /* The numbers of a value that is not a reference; missing and empty cells are an empty slice. */
 static int cells_of(const XLOPER12 *x, double **v, size_t *n) {
   uint32_t t = x->xltype & xltypeMask;
@@ -90,10 +83,8 @@ static int whole(double x, double max, size_t *out) {
   *out = x >= 1.0 && x <= max ? (size_t)x : 0;
   return *out != 0 && (double)*out == x;
 }
-
 /* The slices of one call: numbers v, complex copies c (not for the rates, slot 2). */
 typedef struct { double *v[4]; size_t n[4]; Cx *c[4]; size_t cn[4]; } Args;
-
 static int load_arg(XLOPER12 *x, Args *g, size_t i) {
   int rc = slice(x, &g->v[i], &g->n[i]);
   if (rc != 0 || i == 2) { return rc; }
@@ -144,20 +135,15 @@ static XLOPER12 *run(int shape, double d, double t, XLOPER12 *const s[4]) {
   release(&g);
   return res;
 }
-
 /* One function per row of udf_list.h. */
 XLL_EXPORT XLOPER12 *xll_complex_expm(double n, XLOPER12 *a, double t);
 XLL_EXPORT XLOPER12 *xll_lindblad_rhs(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r, XLOPER12 *rho);
 XLL_EXPORT XLOPER12 *xll_liouvillian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r);
 XLL_EXPORT XLOPER12 *xll_effective_hamiltonian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r);
 XLL_EXPORT XLOPER12 *xll_complex_expm(double n, XLOPER12 *a, double t) { XLOPER12 *const s[4] = {a, NULL, NULL, NULL}; return run(SH_EXPM, n, t, s); }
-XLL_EXPORT XLOPER12 *xll_lindblad_rhs(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r, XLOPER12 *rho) {
-  XLOPER12 *const s[4] = {h, j, r, rho};
-  return run(SH_RHS, d, 0.0, s);
-}
+XLL_EXPORT XLOPER12 *xll_lindblad_rhs(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r, XLOPER12 *rho) { XLOPER12 *const s[4] = {h, j, r, rho}; return run(SH_RHS, d, 0.0, s); }
 XLL_EXPORT XLOPER12 *xll_liouvillian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r) { XLOPER12 *const s[4] = {h, j, r, NULL}; return run(SH_LIOU, d, 0.0, s); }
 XLL_EXPORT XLOPER12 *xll_effective_hamiltonian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r) { XLOPER12 *const s[4] = {h, j, r, NULL}; return run(SH_EFF, d, 0.0, s); }
-
 /* Registration: counted UTF-16 strings of at most 255 units. */
 static void counted(XLOPER12 *x, XCHAR *buf, const char *s) {
   size_t n = strlen(s) < 255 ? strlen(s) : 255;
@@ -181,7 +167,6 @@ static void add_row(const XLOPER12 *module, const char *proc, const char *types,
   (void)excel12(xlfRegister, 10, p, &res);
   free_result(&res);
 }
-
 XLL_EXPORT int __stdcall xlAutoOpen(void);
 XLL_EXPORT int __stdcall xlAutoClose(void);
 XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(const XLOPER12 *action);
