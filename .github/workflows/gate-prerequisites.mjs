@@ -461,9 +461,9 @@ else
 fi
 `;
 
-function withMatlab() {
+function withMatlab(fixture = matlabFixture) {
   return readFileSync(gate, 'utf8').replace(/\nstep "MATLAB:[\s\S]*?(?=\nprintf '\\nGATE GREEN)/, '')
-    .replace("printf '\\nGATE GREEN", `${matlabFixture}\nprintf '\\nGATE GREEN`);
+    .replace("printf '\\nGATE GREEN", `${fixture}\nprintf '\\nGATE GREEN`);
 }
 
 test('representative MATLAB gate passes the prerequisite contract', () => {
@@ -509,7 +509,7 @@ for (const command of [
   'octave --eval "exit(run_tests())"',
 ]) {
   test(`MATLAB contract requires ${command}`, () => {
-    assert.throws(() => assertGateContract(withMatlab().replace(command, ':')));
+    assert.throws(() => assertGateContract(withMatlab(matlabFixture.replace(command, ':'))));
   });
 }
 
