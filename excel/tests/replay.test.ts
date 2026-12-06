@@ -8,7 +8,8 @@ import * as f from "../src/functions.ts";
 import { bits, decode, fixtures, results } from "./lib/fixtures.ts";
 
 class Args {
-  constructor(private values: number[]) {}
+  private values: number[];
+  constructor(values: number[]) { this.values = values; }
   n(): number { const n = this.values.shift(); assert.notEqual(n, undefined); return n as number; }
   range(): number[][] { return [this.values.splice(0, 2 * this.n())]; }
   rest(): number[][] { return [this.values.splice(0)]; }
