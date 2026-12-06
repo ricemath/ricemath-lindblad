@@ -142,25 +142,25 @@ static int32_t scalar(Call *k, int32_t rc, double s) { k->head = s; k->nh = 1; r
 #define DD (k->d * k->d)
 #define NEED(on, wn, dn) if (!buffers(k, (on), (wn), (dn))) { return -1; }
 #define MODEL k->d, k->c[0], k->cn[0], k->c[1], k->cn[1], k->v[0], k->vn[0]
-#define OUT k->out, k->on
+#define XLL_OUT k->out, k->on
 #define WORK k->work, k->wn
 /* One adapter per C export: the checked arguments in, the result parts out. Sizes follow docs/c-api.md. */
-static int32_t c_complex_expm(Call *k) { NEED(DD, 2 * DD, 0) return rm_lindblad_complex_expm(k->d, k->c[0], k->cn[0], k->x[0], OUT, WORK, NULL); }
-static int32_t c_lindblad_rhs(Call *k) { NEED(DD, 2 * DD, 0) return rm_lindblad_lindblad_rhs(MODEL, k->c[2], k->cn[2], OUT, WORK, NULL); }
-static int32_t c_liouvillian(Call *k) { NEED(DD * DD, DD, 0) return rm_lindblad_liouvillian(MODEL, OUT, WORK, NULL); }
-static int32_t c_effective_hamiltonian(Call *k) { NEED(DD, 0, 0) return rm_lindblad_effective_hamiltonian(MODEL, OUT, NULL); }
+static int32_t c_complex_expm(Call *k) { NEED(DD, 2 * DD, 0) return rm_lindblad_complex_expm(k->d, k->c[0], k->cn[0], k->x[0], XLL_OUT, WORK, NULL); }
+static int32_t c_lindblad_rhs(Call *k) { NEED(DD, 2 * DD, 0) return rm_lindblad_lindblad_rhs(MODEL, k->c[2], k->cn[2], XLL_OUT, WORK, NULL); }
+static int32_t c_liouvillian(Call *k) { NEED(DD * DD, DD, 0) return rm_lindblad_liouvillian(MODEL, XLL_OUT, WORK, NULL); }
+static int32_t c_effective_hamiltonian(Call *k) { NEED(DD, 0, 0) return rm_lindblad_effective_hamiltonian(MODEL, XLL_OUT, NULL); }
 static int32_t c_evolve_adaptive(Call *k) {
   size_t steps = 0;
   int32_t rc = 0;
   NEED(DD, 12 * DD, 0)
-  rc = rm_lindblad_evolve_adaptive(MODEL, k->c[2], k->cn[2], k->x[0], k->x[1], OUT, WORK, &steps, NULL);
+  rc = rm_lindblad_evolve_adaptive(MODEL, k->c[2], k->cn[2], k->x[0], k->x[1], XLL_OUT, WORK, &steps, NULL);
   return scalar(k, rc, (double)steps);
 }
 static int32_t c_normalize_ket(Call *k) {
   double norm = 0.0;
   int32_t rc = 0;
   NEED(k->d, 0, 0)
-  rc = rm_lindblad_normalize_ket(k->d, k->c[0], k->cn[0], OUT, &norm, NULL);
+  rc = rm_lindblad_normalize_ket(k->d, k->c[0], k->cn[0], XLL_OUT, &norm, NULL);
   return scalar(k, rc, norm);
 }
 static int32_t c_jump_probabilities(Call *k) {
@@ -170,7 +170,7 @@ static int32_t c_jump_probabilities(Call *k) {
   rc = rm_lindblad_jump_probabilities(MODEL, k->c[2], k->cn[2], k->dv, k->dn, &total, NULL);
   return scalar(k, rc, total);
 }
-static int32_t c_apply_jump(Call *k) { NEED(k->d, 0, 0) return rm_lindblad_apply_jump(MODEL, k->i[0], k->c[2], k->cn[2], OUT, NULL); }
+static int32_t c_apply_jump(Call *k) { NEED(k->d, 0, 0) return rm_lindblad_apply_jump(MODEL, k->i[0], k->c[2], k->cn[2], XLL_OUT, NULL); }
 static int32_t c_expectation(Call *k) { NEED(1, 0, 0) return rm_lindblad_expectation(k->d, k->c[0], k->cn[0], k->c[1], k->cn[1], k->out, NULL); }
 static int32_t c_trace_of(Call *k) { NEED(1, 0, 0) return rm_lindblad_trace_of(k->d, k->c[0], k->cn[0], k->out, NULL); }
 static int32_t c_hermiticity_defect(Call *k) { double s = 0.0; int32_t rc = rm_lindblad_hermiticity_defect(k->d, k->c[0], k->cn[0], &s, NULL); return scalar(k, rc, s); }
@@ -192,7 +192,7 @@ static int32_t c_trace_distance(Call *k) {
 }
 static int32_t c_hermitian_eigensystem(Call *k) {
   NEED(DD, 12 * DD + 4 * k->d, k->d)
-  return rm_lindblad_hermitian_eigensystem(k->d, k->c[0], k->cn[0], WORK, k->dv, k->dn, OUT, NULL);
+  return rm_lindblad_hermitian_eigensystem(k->d, k->c[0], k->cn[0], WORK, k->dv, k->dn, XLL_OUT, NULL);
 }
 static int32_t c_state_fidelity(Call *k) {
   double s = 0.0;
@@ -201,58 +201,58 @@ static int32_t c_state_fidelity(Call *k) {
   rc = rm_lindblad_state_fidelity(k->d, k->c[0], k->cn[0], k->c[1], k->cn[1], WORK, &s, NULL);
   return scalar(k, rc, s);
 }
-static int32_t c_destroy(Call *k) { NEED(DD, 0, 0) return rm_lindblad_destroy(k->d, OUT, NULL); }
-static int32_t c_create(Call *k) { NEED(DD, 0, 0) return rm_lindblad_create(k->d, OUT, NULL); }
-static int32_t c_number_operator(Call *k) { NEED(DD, 0, 0) return rm_lindblad_number_operator(k->d, OUT, NULL); }
-static int32_t c_thermal_state(Call *k) { NEED(DD, 0, 0) return rm_lindblad_thermal_state(k->d, k->x[0], OUT, NULL); }
+static int32_t c_destroy(Call *k) { NEED(DD, 0, 0) return rm_lindblad_destroy(k->d, XLL_OUT, NULL); }
+static int32_t c_create(Call *k) { NEED(DD, 0, 0) return rm_lindblad_create(k->d, XLL_OUT, NULL); }
+static int32_t c_number_operator(Call *k) { NEED(DD, 0, 0) return rm_lindblad_number_operator(k->d, XLL_OUT, NULL); }
+static int32_t c_thermal_state(Call *k) { NEED(DD, 0, 0) return rm_lindblad_thermal_state(k->d, k->x[0], XLL_OUT, NULL); }
 static int32_t c_coherent_ket(Call *k) {
   Cx alpha = {k->x[0], k->x[1]};
   NEED(k->d, 0, 0)
-  return rm_lindblad_coherent_ket(k->d, alpha, OUT, NULL);
+  return rm_lindblad_coherent_ket(k->d, alpha, XLL_OUT, NULL);
 }
-static int32_t c_spin_z(Call *k) { NEED(DD, 0, 0) return rm_lindblad_spin_z(k->d, OUT, NULL); }
-static int32_t c_spin_raise(Call *k) { NEED(DD, 0, 0) return rm_lindblad_spin_raise(k->d, OUT, NULL); }
-static int32_t c_spin_lower(Call *k) { NEED(DD, 0, 0) return rm_lindblad_spin_lower(k->d, OUT, NULL); }
-static int32_t c_spin_x(Call *k) { NEED(DD, 0, 0) return rm_lindblad_spin_x(k->d, OUT, NULL); }
-static int32_t c_spin_y(Call *k) { NEED(DD, 0, 0) return rm_lindblad_spin_y(k->d, OUT, NULL); }
-static int32_t c_propagator(Call *k) { NEED(DD * DD, 4 * DD * DD, 0) return rm_lindblad_propagator(MODEL, k->x[0], OUT, WORK, NULL); }
-static int32_t c_evolve_exact(Call *k) { NEED(DD, 4 * DD * DD, 0) return rm_lindblad_evolve_exact(MODEL, k->c[2], k->cn[2], k->x[0], OUT, WORK, NULL); }
+static int32_t c_spin_z(Call *k) { NEED(DD, 0, 0) return rm_lindblad_spin_z(k->d, XLL_OUT, NULL); }
+static int32_t c_spin_raise(Call *k) { NEED(DD, 0, 0) return rm_lindblad_spin_raise(k->d, XLL_OUT, NULL); }
+static int32_t c_spin_lower(Call *k) { NEED(DD, 0, 0) return rm_lindblad_spin_lower(k->d, XLL_OUT, NULL); }
+static int32_t c_spin_x(Call *k) { NEED(DD, 0, 0) return rm_lindblad_spin_x(k->d, XLL_OUT, NULL); }
+static int32_t c_spin_y(Call *k) { NEED(DD, 0, 0) return rm_lindblad_spin_y(k->d, XLL_OUT, NULL); }
+static int32_t c_propagator(Call *k) { NEED(DD * DD, 4 * DD * DD, 0) return rm_lindblad_propagator(MODEL, k->x[0], XLL_OUT, WORK, NULL); }
+static int32_t c_evolve_exact(Call *k) { NEED(DD, 4 * DD * DD, 0) return rm_lindblad_evolve_exact(MODEL, k->c[2], k->cn[2], k->x[0], XLL_OUT, WORK, NULL); }
 static int32_t c_two_time_correlation(Call *k) {
   NEED(1, 4 * DD * DD + 2 * DD, 0)
   return rm_lindblad_two_time_correlation(MODEL, k->c[2], k->cn[2], k->c[3], k->cn[3], k->c[4], k->cn[4], k->x[0], WORK, k->out, NULL);
 }
 static int32_t c_correlation_series(Call *k) {
   NEED(k->i[0], 4 * DD * DD + 2 * DD, 0)
-  return rm_lindblad_correlation_series(MODEL, k->c[2], k->cn[2], k->c[3], k->cn[3], k->c[4], k->cn[4], k->x[0], OUT, WORK, NULL);
+  return rm_lindblad_correlation_series(MODEL, k->c[2], k->cn[2], k->c[3], k->cn[3], k->c[4], k->cn[4], k->x[0], XLL_OUT, WORK, NULL);
 }
-static int32_t c_evolve_rk4(Call *k) { NEED(DD, 5 * DD, 0) return rm_lindblad_evolve_rk4(MODEL, k->c[2], k->cn[2], k->x[0], k->i[0], OUT, WORK, NULL); }
+static int32_t c_evolve_rk4(Call *k) { NEED(DD, 5 * DD, 0) return rm_lindblad_evolve_rk4(MODEL, k->c[2], k->cn[2], k->x[0], k->i[0], XLL_OUT, WORK, NULL); }
 static int32_t c_evolve_rk4_driven(Call *k) {
   NEED(DD, 5 * DD, 0)
-  return rm_lindblad_evolve_rk4_driven(MODEL, k->c[2], k->cn[2], k->x[0], k->c[3], k->cn[3], k->x[1], k->i[0], OUT, WORK, NULL);
+  return rm_lindblad_evolve_rk4_driven(MODEL, k->c[2], k->cn[2], k->x[0], k->c[3], k->cn[3], k->x[1], k->i[0], XLL_OUT, WORK, NULL);
 }
-static int32_t c_steady_state(Call *k) { NEED(DD, DD * DD + DD, 0) return rm_lindblad_steady_state(MODEL, OUT, WORK, NULL); }
+static int32_t c_steady_state(Call *k) { NEED(DD, DD * DD + DD, 0) return rm_lindblad_steady_state(MODEL, XLL_OUT, WORK, NULL); }
 static int32_t c_no_jump_evolve(Call *k) {
   double survival = 0.0;
   int32_t rc = 0;
   NEED(k->d, 5 * DD, 0)
-  rc = rm_lindblad_no_jump_evolve(MODEL, k->c[2], k->cn[2], k->x[0], OUT, WORK, &survival, NULL);
+  rc = rm_lindblad_no_jump_evolve(MODEL, k->c[2], k->cn[2], k->x[0], XLL_OUT, WORK, &survival, NULL);
   return scalar(k, rc, survival);
 }
 static int32_t c_jump_trajectory(Call *k) {
   size_t count = 0;
   int32_t rc = 0;
   NEED(k->d, 5 * DD, 0)
-  rc = rm_lindblad_jump_trajectory(MODEL, k->c[2], k->cn[2], k->x[0], k->v[1], k->vn[1], OUT, WORK, &count, NULL);
+  rc = rm_lindblad_jump_trajectory(MODEL, k->c[2], k->cn[2], k->x[0], k->v[1], k->vn[1], XLL_OUT, WORK, &count, NULL);
   return scalar(k, rc, (double)count);
 }
-static int32_t c_qubit_relaxation(Call *k) { NEED(4, 0, 0) return rm_lindblad_qubit_relaxation(k->x[0], k->x[1], k->x[2], k->c[0], k->cn[0], k->x[3], OUT, NULL); }
-static int32_t c_driven_qubit_steady_state(Call *k) { NEED(4, 0, 0) return rm_lindblad_driven_qubit_steady_state(k->x[0], k->x[1], k->x[2], k->x[3], OUT, NULL); }
+static int32_t c_qubit_relaxation(Call *k) { NEED(4, 0, 0) return rm_lindblad_qubit_relaxation(k->x[0], k->x[1], k->x[2], k->c[0], k->cn[0], k->x[3], XLL_OUT, NULL); }
+static int32_t c_driven_qubit_steady_state(Call *k) { NEED(4, 0, 0) return rm_lindblad_driven_qubit_steady_state(k->x[0], k->x[1], k->x[2], k->x[3], XLL_OUT, NULL); }
 static int32_t c_qubit_thermal_relaxation(Call *k) {
   NEED(4, 0, 0)
-  return rm_lindblad_qubit_thermal_relaxation(k->x[0], k->x[1], k->x[2], k->x[3], k->c[0], k->cn[0], k->x[4], OUT, NULL);
+  return rm_lindblad_qubit_thermal_relaxation(k->x[0], k->x[1], k->x[2], k->x[3], k->c[0], k->cn[0], k->x[4], XLL_OUT, NULL);
 }
 static int32_t c_bloch_vector(Call *k) { NEED(0, 0, 3) return rm_lindblad_bloch_vector(k->c[0], k->cn[0], k->dv, k->dn, NULL); }
-static int32_t c_bloch_state(Call *k) { NEED(4, 0, 0) return rm_lindblad_bloch_state(k->x[0], k->x[1], k->x[2], OUT, NULL); }
+static int32_t c_bloch_state(Call *k) { NEED(4, 0, 0) return rm_lindblad_bloch_state(k->x[0], k->x[1], k->x[2], XLL_OUT, NULL); }
 typedef struct { const char *shape; int32_t (*fn)(Call *); } Row;
 enum {
 #define X(f, id, types, shape, args, help) ROW_##f,
