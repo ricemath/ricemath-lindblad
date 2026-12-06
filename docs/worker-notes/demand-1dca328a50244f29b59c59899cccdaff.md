@@ -11,3 +11,4 @@ Awaiting final gate after cache relocation; all focused lints pass and skipped w
 Merged short shape/buffer test helpers and removed redundant generator state; checking final line budget and MATLAB function-spacing rules.
 Non-generated MATLAB/generator net addition is now 396 lines versus the prerequisite commit (was 534); Ruff, Refurb and miss_hit pass. Final full gate runs with a writable cache.
 Final full gate is progressing through Go analysis with writable cache; no source changes remain pending. Budget is 396 net lines in non-generated task source/tests.
+Final focused MEX build and Octave tests rerun after merging test helpers; full gate has passed Go checks and progressed through WebAssembly into Python tests.
