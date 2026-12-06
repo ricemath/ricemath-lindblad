@@ -11,6 +11,7 @@ Base: 6c3ff9ad5db6e532499764bbbaf4521aee87708e. The protected production, spec, 
 - SKIPPED: generator rerun: default Python lacks mpmath; no local oracle environment was found. An offline install into target/sverif-venv hit a read-only package-cache lock. No network was used. The generator now uses seeded NumPy probes and has annotations/docstrings; existing generated values were retained. Route X and the pinned upstream inventory remain unavailable.
 - SKIPPED: cargo public-api and cargo llvm-cov were not run; coverage is not correctness evidence.
 - Retained gate failure: rustfmt changes and Clippy failures in SVERIF tests/generator were fixed. The identity assertion compares bits, with no lint exceptions or production changes.
+- Post-check continuation: `pyright tools/sverif/fresh_points.py` reports 0 errors; `refurb tools/sverif/fresh_points.py` emits no findings; Ruff passes. Optional mpmath loading uses importlib, consecutive observer rows use extend, and float inputs serialize directly with repr.
 
 - Full gate: every preceding check completed; the final XLL harness could not run because Wine requires a read-only system runtime directory. Both the prescribed local TMPDIR/cache invocation and a local XDG_RUNTIME_DIR rerun failed there. This environment limitation is included in F1.
 
