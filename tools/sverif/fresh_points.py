@@ -8,7 +8,6 @@ Covered: functions with a closed form or a short oracle. The rest is SKIPPED in 
 """
 import argparse
 import importlib
-import random
 import sys
 import types
 from pathlib import Path
@@ -31,24 +30,25 @@ F = importlib.import_module("formulas")
 DATE = "2026-12-06"
 
 
-def f32(x):
+def f32(x: float) -> float:
     """Round to f32 so that the input is exact in both types."""
     return float(np.float32(x))
 
 
-def cplx(rng, n, scale=1.0):
+def cplx(rng: np.random.Generator, n: int, scale: float = 1.0) -> list[float]:
+    """Draw finite complex entries for numerical probes."""
     return [f32(rng.uniform(-scale, scale)) for _ in range(2 * n)]
 
 
-def points():
+def points() -> list[tuple[str, list[int], list[float], list[mp.mpf]]]:
     """Return (function, ints, args, oracle) rows."""
-    rng = random.Random(20261206)
+    rng = np.random.default_rng(20261206)
     rows = []
-    rho = lambda: [f32(0.31), 0.0, f32(0.07), f32(-0.11), f32(0.07), f32(0.11), f32(0.69), 0.0]
+    rho = [f32(0.31), 0.0, f32(0.07), f32(-0.11), f32(0.07), f32(0.11), f32(0.69), 0.0]
     # qubit_relaxation: g1, gphi, omega, rho(8), t. Ends: t tiny, g1 = 0, large t; plain.
     for g1, gp, om, t in ((0.37, 0.21, 1.3, 0.9), (0.0, 0.45, -2.1, 1.7), (0.6, 0.0, 0.7, 1e-6),
                           (1.1, 0.3, 4.2, 35.0), (0.0, 0.0, 0.0, 3.0)):
-        a = [f32(g1), f32(gp), f32(om)] + rho() + [f32(t)]
+        a = [f32(g1), f32(gp), f32(om), *rho, f32(t)]
         rows.append(("qubit_relaxation", [], a, F.o_relax("-", [], a)))
     # driven_qubit_steady_state: omega_rabi, detuning, g1, gphi. Ends: zero drive, big drive.
     for om, de, g1, gp in ((0.83, -0.41, 0.52, 0.17), (0.0, 0.9, 0.3, 0.1),
@@ -74,7 +74,7 @@ def points():
     return rows
 
 
-def fixture_keys():
+def fixture_keys() -> set[tuple[str, str, tuple[float, ...]]]:
     """Return the set of (function, ints, args) of tests/fixtures/ rows, rounded to f32."""
     keys = set()
     for name in ("values.tsv", "values_f32.tsv"):
@@ -86,18 +86,19 @@ def fixture_keys():
             if header is None:
                 header = cols
                 continue
-            row = dict(zip(header, cols))
+            row = dict(zip(header, cols, strict=True))
             keys.add((row["function"], row["ints"], key_args(row["args"])))
     return keys
 
 
-def key_args(field):
+def key_args(field: str) -> tuple[float, ...]:
+    """Round serialized inputs to the shared f32 grid."""
     if field == "-":
         return ()
     return tuple(float(np.float32(float(v))) for v in field.split(";"))
 
 
-def upstream(fn, ints, args, src):
+def upstream(fn: str, ints: list[int], args: list[float], src: str | None) -> str:
     """Return the route X value of a row, or `-`."""
     if src is None or fn != "complex_expm":
         return "-"
@@ -110,14 +111,16 @@ def upstream(fn, ints, args, src):
     return ";".join(f"{v:.17g}" for c in r for v in (c.real, c.imag))
 
 
-def main():
+def main() -> None:
+    """Generate fresh reference rows without calling the crate."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     opt = ap.parse_args()
     mp.workdps(60).__enter__()
     seen = fixture_keys()
     up = "scipy" if opt.upstream_src and SCIPY_NOTE == "present" else "none"
-    out = [f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mp.__version__} upstream {up}"]
+    header = f"# generator: tools/sverif/fresh_points.py {DATE}"
+    out = [f"{header} mpmath {mp.__version__} upstream {up}"]
     out.append("function\tints\targs\toracle\tupstream")
     for fn, ints, args, o in points():
         key = (fn, ";".join(map(str, ints)) or "-", tuple(float(np.float32(v)) for v in args))
