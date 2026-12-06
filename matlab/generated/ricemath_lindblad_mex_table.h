@@ -1519,15 +1519,6 @@ static void call_bloch_state_f32(int nlhs, mxArray **plhs, int nrhs, const mxArr
     mxFree(out.data);
     check_error(code, &detail);
 }
-static const struct { const char *name; const char *(*call)(void); } versions[] = {
-    {"version", rm_lindblad_version},
-};
-static const struct { const char *name; int32_t (*call)(int32_t); } kinds[] = {
-    {"error_kind", rm_lindblad_error_kind},
-};
-static const struct { const char *name; const char *(*call)(int32_t); } kind_names[] = {
-    {"error_kind_name", rm_lindblad_error_kind_name},
-};
 static const struct { const char *name; void (*wide)(int, mxArray **, int, const mxArray **); void (*narrow)(int, mxArray **, int, const mxArray **); } numerical[] = {
     {"complex_expm", call_complex_expm, call_complex_expm_f32},
     {"lindblad_rhs", call_lindblad_rhs, call_lindblad_rhs_f32},
