@@ -5,3 +5,4 @@ Validate generation drift, focused tests and the complete project gate without g
 Tests written first; baseline fails because the namespace wrappers do not exist. All optional MATLAB lint/build tools are installed here.
 Implemented the three fixed helpers, typed generated dispatch tables, wrappers and configs; checking strict linters before gate integration.
 Added only the new MATLAB gate steps and the required AGENTS item. Installed mh_style/mh_lint do not support --ci; the gate uses their --brief equivalent while mh_metric uses --ci.
+Removed the redundant MEX entry declaration reported by clang-tidy; rerunning focused gate steps including the real Octave build and tests.

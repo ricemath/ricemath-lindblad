@@ -80,7 +80,7 @@ def main() -> int:
         old = path.read_text(encoding="utf-8") if path.exists() else ""
         new = files.get(name, "")
         if args.check:
-            if old != new:
+            if old != new or name not in files or not path.exists():
                 print(
                     "".join(
                         difflib.unified_diff(
