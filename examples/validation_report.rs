@@ -7,21 +7,14 @@
 //! of `eps * scale`, the largest bound `k` and the x rows. A value that misses its bound, or
 //! an error row with another result, prints the failed rows to stderr and exits with code 1.
 
-#[expect(
-    dead_code,
-    clippy::indexing_slicing,
-    clippy::panic,
-    clippy::print_stderr,
-    reason = "shared test helper reused by the validation report example"
-)]
+#[cfg(test)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
 use std::collections::BTreeMap;
-use std::io::Write;
+use std::io::{self, Write};
 use std::process::ExitCode;
 
-use common::{cm, flat, parts, split, split_tail, zeros};
 use ricemath_lindblad as lb;
 use ricemath_lindblad::{Complex, Error, Float};
 
@@ -62,6 +55,283 @@ fn val<T: Float>(a: &[T], n: usize) -> T {
 /// An integer argument (zero past the end of a short row).
 fn int(i: &[usize], n: usize) -> usize {
     i.get(n).copied().unwrap_or(0)
+}
+
+/// Complex entries from pairs; an odd trailing value is dropped.
+fn cm<T: Float>(a: &[T]) -> Vec<Complex<T>> {
+    a.chunks_exact(2)
+        .filter_map(|p| Some(Complex::new(*p.first()?, *p.get(1)?)))
+        .collect()
+}
+
+/// Real and imaginary parts in row-major order.
+fn flat<T: Float>(z: &[Complex<T>]) -> Vec<T> {
+    z.iter().flat_map(|c| [c.re, c.im]).collect()
+}
+
+/// Splits at the requested length, cut to the available length.
+fn split<T>(a: &[T], n: usize) -> (&[T], &[T]) {
+    a.split_at(n.min(a.len()))
+}
+
+/// Splits off the requested tail, cut to the available length.
+fn split_tail<T>(a: &[T], n: usize) -> (&[T], &[T]) {
+    a.split_at(a.len() - n.min(a.len()))
+}
+
+/// Caller-owned output or work storage.
+fn zeros<T: Float>(n: usize) -> Vec<Complex<T>> {
+    vec![Complex::zero(); n]
+}
+
+/// The model arguments and remaining arguments of a fixture row.
+struct Parts<T> {
+    d: usize,
+    h: Vec<Complex<T>>,
+    jumps: Vec<Complex<T>>,
+    rates: Vec<T>,
+    rest: Vec<T>,
+}
+
+impl<T: Float> Parts<T> {
+    /// Checks the model arguments with the public constructor.
+    fn model(&self) -> Result<lb::Model<'_, T>, Error> {
+        lb::Model::new(self.d, &self.h, &self.jumps, &self.rates)
+    }
+}
+
+/// Splits model arguments, rejecting a missing integer field.
+fn parts<T: Float>(i: &[usize], a: &[T]) -> Result<Parts<T>, Error> {
+    let [d, hn, jn, rn, ..] = i else {
+        return Err(Error::InvalidInput {
+            name: "ints",
+            reason: "missing model lengths",
+        });
+    };
+    let (h, a) = split(a, 2 * hn);
+    let (j, a) = split(a, 2 * jn);
+    let (r, rest) = split(a, *rn);
+    Ok(Parts {
+        d: *d,
+        h: cm(h),
+        jumps: cm(j),
+        rates: r.to_vec(),
+        rest: rest.to_vec(),
+    })
+}
+
+/// Checked fixture columns and rows; production failures return errors rather than panic.
+struct Table {
+    name: String,
+    columns: Vec<String>,
+    rows: Vec<Vec<String>>,
+}
+
+impl Table {
+    /// Reads the fixture for the selected precision.
+    fn read<T: Float>() -> io::Result<Self> {
+        let name = if T::MANTISSA_DIGITS == 53 {
+            "values.tsv"
+        } else {
+            "values_f32.tsv"
+        };
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures")
+            .join(name);
+        Self::parse(name, &std::fs::read_to_string(path)?)
+    }
+
+    /// Checks the table shape before reading any fields.
+    fn parse(name: &str, text: &str) -> io::Result<Self> {
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let header = lines
+            .next()
+            .ok_or_else(|| io::Error::other("no column line"))?;
+        let columns: Vec<String> = header.split('\t').map(str::to_string).collect();
+        let rows = lines
+            .map(|line| {
+                let fields: Vec<String> = line.split('\t').map(str::to_string).collect();
+                if fields.len() != columns.len() {
+                    return Err(io::Error::other(format!("{name}: bad row {line:?}")));
+                }
+                Ok(fields)
+            })
+            .collect::<io::Result<_>>()?;
+        Ok(Self {
+            name: name.to_string(),
+            columns,
+            rows,
+        })
+    }
+
+    /// Finds a required column.
+    fn col(&self, column: &str) -> io::Result<usize> {
+        self.columns
+            .iter()
+            .position(|c| c == column)
+            .ok_or_else(|| io::Error::other(format!("{}: no column {column}", self.name)))
+    }
+}
+
+/// Reads a required field with a checked index.
+fn field(row: &[String], column: usize) -> io::Result<&str> {
+    row.get(column)
+        .map(String::as_str)
+        .ok_or_else(|| io::Error::other("missing field"))
+}
+
+/// Parses one number without a panic on malformed data.
+fn num(field: &str) -> io::Result<f64> {
+    field.parse().map_err(io::Error::other)
+}
+
+/// Parses a semicolon-separated field; a dash represents no values.
+fn numbers<T: core::str::FromStr>(field: &str) -> io::Result<Vec<T>>
+where
+    T::Err: core::fmt::Display,
+{
+    if field == "-" {
+        return Ok(Vec::new());
+    }
+    field
+        .split(';')
+        .map(|v| {
+            v.parse()
+                .map_err(|e: T::Err| io::Error::other(e.to_string()))
+        })
+        .collect()
+}
+
+/// Largest absolute difference, preserving NaNs and rejecting mismatched lengths.
+fn max_diff(a: &[f64], b: &[f64]) -> f64 {
+    if a.len() != b.len() {
+        return f64::INFINITY;
+    }
+    a.iter().zip(b).fold(0.0, |m: f64, (x, y)| {
+        let e = (x - y).abs();
+        if e.is_nan() || e > m { e } else { m }
+    })
+}
+
+/// Replay totals in the JSON report.
+#[derive(Debug, Default)]
+struct Report {
+    rows: usize,
+    error_rows: usize,
+    x_rows: usize,
+    worst: f64,
+}
+
+/// Replays the same route O and X bounds as the shared test helper.
+fn replay<T: Float, F: Fn(&[usize], &[T]) -> Result<Vec<T>, Error>>(
+    function: &str,
+    f: F,
+) -> io::Result<(Report, f64)> {
+    let t = Table::read::<T>()?;
+    let (cf, cv, cc, ci, ca) = (
+        t.col("function")?,
+        t.col("variant")?,
+        t.col("case")?,
+        t.col("ints")?,
+        t.col("args")?,
+    );
+    let (ce, ck) = (t.col("error")?, t.col("k")?);
+    let mut report = Report::default();
+    let mut failures = Vec::new();
+    let mut k = 0.0_f64;
+    for row in &t.rows {
+        if field(row, cf)? != function {
+            continue;
+        }
+        report.rows += 1;
+        let a: Vec<T> = numbers::<f64>(field(row, ca)?)?
+            .into_iter()
+            .map(T::from_f64)
+            .collect();
+        let at = format!(
+            "{} {function} variant={} case={} ints={}",
+            t.name,
+            field(row, cv)?,
+            field(row, cc)?,
+            field(row, ci)?
+        );
+        let got = f(&numbers::<usize>(field(row, ci)?)?, &a);
+        let error = field(row, ce)?;
+        if error != "-" {
+            report.error_rows += 1;
+            let ok = match error.strip_prefix("InvalidInput:") {
+                Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+                None => matches!(got, Err(Error::NoValue { .. })),
+            };
+            if !ok {
+                failures.push(format!("{at}: expected {error}, got {got:?}"));
+            }
+            continue;
+        }
+        k = k.max(num(field(row, ck)?)?);
+        check_values::<T>(row, &t, got, &at, &mut report, &mut failures)?;
+    }
+
+    if report.rows == 0 {
+        return Err(io::Error::other(format!(
+            "{}: no rows of {function}",
+            t.name
+        )));
+    }
+    if !failures.is_empty() {
+        return Err(io::Error::other(format!(
+            "{}: {} failed rows:\n{}",
+            t.name,
+            failures.len(),
+            failures.join("\n")
+        )));
+    }
+    writeln!(io::stderr(), "{} {function}: {report:?}", t.name)?;
+    Ok((report, k))
+}
+
+/// The bound comparison also rejects NaNs.
+fn within(error: f64, bound: f64) -> bool {
+    error <= bound
+}
+
+/// Checks route O and route X without changing their arithmetic order.
+fn check_values<T: Float>(
+    row: &[String],
+    t: &Table,
+    got: Result<Vec<T>, Error>,
+    at: &str,
+    report: &mut Report,
+    failures: &mut Vec<String>,
+) -> io::Result<()> {
+    let (co, cs, ck, cx) = (t.col("o")?, t.col("scale")?, t.col("k")?, t.col("x")?);
+    let o = numbers::<f64>(field(row, co)?)?;
+    let y: Vec<f64> = match got {
+        Ok(y) => y.iter().map(|v| v.to_f64()).collect(),
+        Err(err) => {
+            failures.push(format!("{at}: expected a value, got the error {err:?}"));
+            return Ok(());
+        }
+    };
+    let unit = T::EPSILON.to_f64() * num(field(row, cs)?)?;
+    let bound = num(field(row, ck)?)? * unit;
+    let err = max_diff(&y, &o);
+    report.worst = report.worst.max(err / unit);
+    if !within(err, bound) {
+        failures.push(format!(
+            "{at}: route O: error {err:e}, bound {bound:e} ({} values, oracle {})",
+            y.len(),
+            o.len()
+        ));
+    }
+    if field(row, cx)? != "-" {
+        let x = numbers::<f64>(field(row, cx)?)?;
+        report.x_rows += 1;
+        if !within(max_diff(&y, &x), bound + max_diff(&x, &o)) {
+            failures.push(format!("{at}: route X: error {:e}", max_diff(&y, &x)));
+        }
+    }
+    Ok(())
 }
 
 /// The functions without a model argument.
@@ -124,7 +394,7 @@ fn plain<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
 
 /// The functions of a model that give a matrix or a state.
 fn evolution<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
-    let p = parts(i, a);
+    let p = parts(i, a)?;
     let m = p.model()?;
     let d = int(i, 0);
     let dd = d * d;
@@ -164,7 +434,7 @@ fn evolution<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error
 
 /// The functions of a model that act on a ket.
 fn kets<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
-    let p = parts(i, a);
+    let p = parts(i, a)?;
     let m = p.model()?;
     let d = int(i, 0);
     let mut out = zeros(d);
@@ -222,46 +492,118 @@ fn call<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
     }
 }
 
-/// The JSON object of one function and type. The replay panics on a failed row.
-fn entry<T: Float>(name: &str) -> String {
-    let r = common::replay::<T, _>(name, |_, i, a| call(name, i, a));
-    let t = common::Table::read::<T>();
-    let (cf, ce, ck) = (t.col("function"), t.col("error"), t.col("k"));
-    let k = t
-        .rows
-        .iter()
-        .filter(|row| row.get(cf).is_some_and(|f| f == name))
-        .filter(|row| row.get(ce).is_some_and(|e| e == "-"))
-        .filter_map(|row| row.get(ck))
-        .fold(0.0_f64, |m, field| m.max(common::num(field)));
-    format!(
+/// The JSON object of one function and type.
+fn entry<T: Float>(name: &str) -> io::Result<String> {
+    let (r, k) = replay::<T, _>(name, |i, a| call(name, i, a))?;
+    Ok(format!(
         "{{\"error_rows\": {}, \"k\": {k:.3}, \"rows\": {}, \"worst_error\": {:.3}, \"x_rows\": {}}}",
         r.error_rows, r.rows, r.worst, r.x_rows
-    )
+    ))
 }
 
 /// The whole report as JSON text.
-fn report() -> String {
+fn report() -> io::Result<String> {
     let entries: BTreeMap<&str, (String, String)> = FUNCTIONS
         .iter()
-        .map(|&name| (name, (entry::<f32>(name), entry::<f64>(name))))
-        .collect();
+        .map(|&name| Ok((name, (entry::<f32>(name)?, entry::<f64>(name)?))))
+        .collect::<io::Result<_>>()?;
     let body: Vec<String> = entries
         .iter()
         .map(|(name, (single, double))| {
             format!("\"{name}\": {{\"f32\": {single}, \"f64\": {double}}}")
         })
         .collect();
-    format!("{{\n{}\n}}\n", body.join(",\n"))
+    Ok(format!("{{\n{}\n}}\n", body.join(",\n")))
 }
 
 fn main() -> ExitCode {
-    // The panic hook has already printed the failed rows to stderr.
-    let Ok(text) = std::panic::catch_unwind(report) else {
-        return ExitCode::FAILURE;
-    };
-    match std::io::stdout().write_all(text.as_bytes()) {
+    let result = report().and_then(|text| io::stdout().write_all(text.as_bytes()));
+    match result {
         Ok(()) => ExitCode::SUCCESS,
-        Err(_) => ExitCode::FAILURE,
+        Err(error) => {
+            let _ = writeln!(io::stderr(), "{error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// Checks every unrounded replay statistic against the unchanged test helper.
+    fn compare_replays<T: super::Float>() {
+        for name in super::FUNCTIONS {
+            let expected = super::common::replay::<T, _>(name, |_, i, a| super::call(name, i, a));
+            let (actual, _) = super::replay::<T, _>(name, |i, a| super::call(name, i, a)).unwrap();
+            assert_eq!(actual.rows, expected.rows);
+            assert_eq!(actual.error_rows, expected.error_rows);
+            assert_eq!(actual.x_rows, expected.x_rows);
+            assert_eq!(actual.worst.to_bits(), expected.worst.to_bits());
+        }
+    }
+
+    #[test]
+    fn replay_statistics_are_bit_identical_f32() {
+        compare_replays::<f32>();
+    }
+
+    #[test]
+    fn replay_statistics_are_bit_identical_f64() {
+        compare_replays::<f64>();
+    }
+
+    #[test]
+    fn report_matches_committed_json() {
+        assert_eq!(
+            super::report().unwrap(),
+            include_str!("../docs/validation-report.json")
+        );
+    }
+
+    #[test]
+    fn malformed_table_returns_error() {
+        assert!(super::Table::parse("bad", "").is_err());
+        assert!(super::Table::parse("bad", "function\terror\ntrace_of\n").is_err());
+        let table = super::Table::parse("bad", "function\ntrace_of\n").unwrap();
+        assert!(table.col("error").is_err());
+        assert!(super::field(&[], 0).is_err());
+        assert!(super::numbers::<usize>("invalid").is_err());
+        assert!(super::num("invalid").is_err());
+        assert!(super::parts::<f64>(&[2], &[]).is_err());
+    }
+
+    #[test]
+    fn replay_returns_error_for_wrong_values_and_errors() {
+        assert!(super::replay::<f64, _>("trace_of", |_, _| Ok(vec![0.0])).is_err());
+        assert!(super::replay::<f32, _>("trace_of", |_, _| Ok(vec![f32::NAN])).is_err());
+        assert!(super::replay::<f64, _>("trace_of", |_, _| Ok(Vec::new())).is_err());
+        assert!(super::replay::<f64, _>("missing_function", |_, _| Ok(Vec::new())).is_err());
+    }
+
+    #[test]
+    fn value_checks_reject_nan_and_wrong_length() {
+        let table = super::Table::read::<f64>().unwrap();
+        let function = table.col("function").unwrap();
+        let error = table.col("error").unwrap();
+        let row = table
+            .rows
+            .iter()
+            .find(|row| {
+                super::field(row, function).unwrap() == "trace_of"
+                    && super::field(row, error).unwrap() == "-"
+            })
+            .unwrap();
+        for value in [vec![f64::NAN], Vec::new()] {
+            let mut failures = Vec::new();
+            super::check_values(
+                row,
+                &table,
+                Ok(value),
+                "trace",
+                &mut super::Report::default(),
+                &mut failures,
+            )
+            .unwrap();
+            assert!(failures.iter().any(|failure| failure.contains("route O")));
+        }
     }
 }
