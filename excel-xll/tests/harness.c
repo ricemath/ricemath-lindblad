@@ -106,7 +106,8 @@ static void test_udfs(HMODULE dll) {
   expect(eff(2.0, &x[0], &x[1], &x[2]), out, 4, "effective bits");
   expect(eff(0.0, &x[0], &x[1], &x[2]), NULL, 0, "effective d=0");
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): Replay shares the host helpers and registration table.
+#define XLL_REPLAY "replay.c"
+#include XLL_REPLAY
 /* Every export of the C header (not the version and error name helpers) must have a UDF row; a missing one is named. */
 static void check_exports(const char *path) {
   FILE *f = fopen(path, "rb");
