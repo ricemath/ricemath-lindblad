@@ -81,7 +81,7 @@ static int replay_line(HMODULE dll, char **c) {
     (void)hex_list(c[5], w);
     unpack(&udfs[k], v, n, a, hold);
     ok = same(udfs[k].call(proc, a), w, wn, atoi(c[6]));
-    udfs[k].good += ok == 1 && atoi(c[6]) == 0 ? 1 : 0;
+    if (ok == 1 && atoi(c[6]) == 0) { udfs[k].good++; }
     for (size_t j = 0; j < 10; j++) { free(hold[j].val.array.lparray); }
   }
   free(v);
