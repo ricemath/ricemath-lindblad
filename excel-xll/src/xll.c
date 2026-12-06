@@ -68,7 +68,7 @@ static XLOPER12 *finish(const Call *k, int32_t rc) {
   }
   if (total == 1) { result.xltype = xltypeNum; result.val.num = result_cells[0].val.num; return &result; }
   result.xltype = xltypeMulti; result.val.array.lparray = result_cells;
-  result.val.array.rows = k->nh != 0 && total > 1 && (k->dn != 0 || k->on != 0) ? 1 : (int32_t)total; /* a struct is one row */
+  result.val.array.rows = k->nh != 0 && (k->dn != 0 || k->on != 0) ? 1 : (int32_t)total; /* a struct is one row */
   result.val.array.columns = result.val.array.rows == 1 ? (int32_t)total : 1;
   return &result;
 }
@@ -266,27 +266,31 @@ enum {
 #undef X
   ROW_COUNT
 };
-static const Row rows[ROW_COUNT] = {
+static const Row udf_rows[ROW_COUNT] = {
 #define X(f, id, types, shape, args, help) {#shape, c_##f},
 #include "udf_list.h"
 #undef X
 };
+static int load_one(Call *k, char shape, const Arg *a, size_t *slots) {
+  switch (shape) {
+  case 'D': case 'd': return whole(a->n, shape == 'D' ? 256.0 : 16.0, &k->d) ? 0 : xlerrNum;
+  case 'n':
+    if (slots[0] >= sizeof k->x / sizeof k->x[0]) { return xlerrValue; }
+    k->x[slots[0]++] = a->n; return 0;
+  case 'i':
+    if (slots[1] >= sizeof k->i / sizeof k->i[0]) { return xlerrValue; }
+    return count_of(a->n, &k->i[slots[1]++]);
+  case 'c': case 'R': return load_c(k, a->q, slots[2]++);
+  default: return load_r(k, a->q, slots[3]++);
+  }
+}
 /* One call: check the arguments by the letters of the shape, run the adapter, build the result. */
 static XLOPER12 *run(const Row *w, const Arg *a) {
   Call k = {0};
-  size_t nc = 0;
-  size_t nv = 0;
-  size_t nn = 0;
-  size_t ni = 0;
+  size_t slots[4] = {0};
   int rc = 0;
   XLOPER12 *res = NULL;
-  for (const char *s = w->shape; *s != '\0' && rc == 0; s++, a++) {
-    if (*s == 'D' || *s == 'd') { rc = whole(a->n, *s == 'D' ? 256.0 : 16.0, &k.d) ? 0 : xlerrNum; }
-    else if (*s == 'n') { rc = nn < sizeof k.x / sizeof k.x[0] ? 0 : xlerrValue; if (rc == 0) { k.x[nn++] = a->n; } }
-    else if (*s == 'i') { rc = ni < sizeof k.i / sizeof k.i[0] ? count_of(a->n, &k.i[ni++]) : xlerrValue; }
-    else if (*s == 'c' || *s == 'R') { rc = load_c(&k, a->q, nc++); }
-    else { rc = load_r(&k, a->q, nv++); }
-  }
+  for (const char *s = w->shape; *s != '\0' && rc == 0; s++, a++) { rc = load_one(&k, *s, a, slots); }
   res = rc != 0 ? fail(rc) : finish(&k, w->fn(&k));
   for (size_t i = 0; i < k.owns; i++) { free(k.own[i]); }
   return res;
@@ -297,7 +301,7 @@ static XLOPER12 *run(const Row *w, const Arg *a) {
 #define ARG_Q(i) {.n = 0.0, .q = a##i}
 #define X(f, id, types, shape, args, help) \
   XLL_EXPORT XLOPER12 *xll_##f(PAT_##shape(DECL_B, DECL_Q)); /* one function per row of udf_list.h */ \
-  XLL_EXPORT XLOPER12 *xll_##f(PAT_##shape(DECL_B, DECL_Q)) { const Arg a[] = {PAT_##shape(ARG_B, ARG_Q)}; return run(&rows[ROW_##f], a); }
+  XLL_EXPORT XLOPER12 *xll_##f(PAT_##shape(DECL_B, DECL_Q)) { const Arg a[] = {PAT_##shape(ARG_B, ARG_Q)}; return run(&udf_rows[ROW_##f], a); }
 #include "udf_list.h"
 #undef X
 static void counted(XLOPER12 *x, XCHAR *buf, const char *s) {
