@@ -3,3 +3,4 @@ I will preserve the task plan and restrict implementation edits to the named Per
 I will run focused replay tests and the declared gate, investigating current failures without changing unrelated code.
 I will record replay counts, timings, and any environment limits here.
 The retained replay implementation covers all 41 functions in both precisions and checks END, unique cases, missing-variable errors, and changed expectations. The full gate is running; its 73 prerequisite regressions passed.
+Focused negative test: running 10-replay.t with RICEMATH_LINDBLAD_RESULTS unset fails and names that variable, as required. Native fixture transport generation is now running for the positive replay.
