@@ -76,7 +76,6 @@ static int slice(XLOPER12 *x, double **v, size_t *n) {
   }
   return rc;
 }
-/* An integer 1..max, as the dimension. */
 static int whole(double x, double max, size_t *out) {
   *out = x >= 1.0 && x <= max ? (size_t)x : 0;
   return *out != 0 && (double)*out == x;
@@ -109,7 +108,6 @@ static int32_t call_c(int shape, size_t dim, double t, const Args *g, Cx *out, s
   default: return rm_lindblad_effective_hamiltonian(dim, g->c[0], g->cn[0], g->c[1], g->cn[1], g->v[2], g->n[2], out, outn, NULL);
   }
 }
-/* The arguments are loaded: the output and work arrays, the C call, the result. */
 static XLOPER12 *compute(int shape, size_t dim, double t, const Args *g) {
   size_t dd = dim * dim;
   size_t outn = shape == SH_LIOU ? dd * dd : dd;
@@ -132,8 +130,7 @@ static XLOPER12 *run(int shape, double d, double t, XLOPER12 *const s[4]) {
   release(&g);
   return res;
 }
-/* One function per row of udf_list.h. */
-XLL_EXPORT XLOPER12 *xll_complex_expm(double n, XLOPER12 *a, double t);
+XLL_EXPORT XLOPER12 *xll_complex_expm(double n, XLOPER12 *a, double t); /* one function per row of udf_list.h */
 XLL_EXPORT XLOPER12 *xll_lindblad_rhs(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r, XLOPER12 *rho);
 XLL_EXPORT XLOPER12 *xll_liouvillian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r);
 XLL_EXPORT XLOPER12 *xll_effective_hamiltonian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r);
@@ -141,7 +138,6 @@ XLL_EXPORT XLOPER12 *xll_complex_expm(double n, XLOPER12 *a, double t) { XLOPER1
 XLL_EXPORT XLOPER12 *xll_lindblad_rhs(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r, XLOPER12 *rho) { XLOPER12 *const s[4] = {h, j, r, rho}; return run(SH_RHS, d, 0.0, s); }
 XLL_EXPORT XLOPER12 *xll_liouvillian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r) { XLOPER12 *const s[4] = {h, j, r, NULL}; return run(SH_LIOU, d, 0.0, s); }
 XLL_EXPORT XLOPER12 *xll_effective_hamiltonian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r) { XLOPER12 *const s[4] = {h, j, r, NULL}; return run(SH_EFF, d, 0.0, s); }
-/* Registration: counted UTF-16 strings of at most 255 units. */
 static void counted(XLOPER12 *x, XCHAR *buf, const char *s) {
   size_t n = strlen(s) < 255 ? strlen(s) : 255;
   buf[0] = (XCHAR)n;
