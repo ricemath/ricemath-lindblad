@@ -1,40 +1,32 @@
 # SVERIF-2 report: check of the code against docs/sverif/dod.md
 
-Base: e407d1b9cb69170d18bf96e0ed1081b4236683d7. No line of src/, capi/, wasm/, go/, python/, spec/,
-tests/fixtures/, tests/common/ or tools/oracle/ was changed.
+Base: 6c3ff9ad5db6e532499764bbbaf4521aee87708e. The protected production, spec, oracle,
+fixture and shared-test paths remain unchanged. This continuation resolves the retained gate failure.
 
-## What was run
+## Evidence and limitations
 
-- `python3 tools/sverif/fresh_points.py` made tests/sverif/generated/fresh_points.tsv: 36 rows for
-  qubit_relaxation, driven_qubit_steady_state, thermal_state, expectation, trace_of,
-  hermiticity_defect, purity_of and complex_expm. Oracle: tools/oracle/formulas.py (route O, mpmath
-  1.3.0 at 60 digits). Each input is rounded to f32 and checked against every fixture row: none equal.
-  Points: inside the range, t=0 and tiny t, gamma=0, d=1 and d=16, nbar=0, tiny and 3000, drive=0,
-  drive 25, Jordan block, negative time, norm near 4.
-- `cargo test --offline --test sverif`: 7 passed, 0 failed, 0 ignored (f64 and f32 replay of the
-  36 fresh rows with `K=64` times eps times max(1, max |o|); error names of edge inputs; expm edges;
-  observe properties).
-- `grep -rnE 'todo!|unimplemented!|panic!' src/`: no output.
-- `python3 -I tools/lint/check_fn_docs.py`: `public function rustdoc sections: ok`.
-- Python replay (python/tests/test_replay.py) names all 41 functions. go/replay_test.go names only
-  complex_expm; the Go cases of other functions were not traced to a file.
-
-## Tools that were missing
-
-- SKIPPED: scipy is not installed (route X for the fresh points; the upstream column is `-`).
-  numpy 2.3.5 is present; mpmath is 1.3.0, not the pinned 1.4.1.
-- SKIPPED: `cargo public-api` and `cargo llvm-cov` were not run (coverage is not correctness
-  evidence). No download was tried (no network).
-- Note: `cargo` is not on PATH of the session; the absolute path of the user cargo was used.
+- `cargo test --offline --locked -j 2 --test sverif`: 7 passed, 0 failed, 0 ignored;
+  36 existing fresh rows replay in f64/f32 with `64 * eps * max(1, max |o|)`.
+- `cargo test --offline --locked -j 2 --test sverif -- --ignored`: 0 tests, 7 filtered out.
+- Existing generated rows cover qubit_relaxation, driven_qubit_steady_state, thermal_state,
+  expectation, trace_of, hermiticity_defect, purity_of and complex_expm. Their header records
+  mpmath 1.3.0, 60-digit oracle calculations; the upstream column is `-`.
+- The previous audit recorded no stub-grep output and passing public-function doc-section checks.
+  It traced all 41 names in Python replay; C and Go coverage remain unverified.
+- SKIPPED: generator rerun: default Python lacks mpmath; no local oracle environment was found.
+  An offline install into target/sverif-venv hit a read-only package-cache lock. No network was used.
+  The generator now uses seeded NumPy probes and has annotations/docstrings; existing generated
+  values were retained. Route X and the pinned upstream inventory remain unavailable.
+- SKIPPED: cargo public-api and cargo llvm-cov were not run; coverage is not correctness evidence.
+- Retained gate failure: rustfmt changes and Clippy failures in SVERIF tests/generator were fixed.
+  The identity assertion compares bits, with no lint exceptions or production changes.
 
 ## Findings
 
-- F1, grade B: SKIPPED statements. The statements marked SKIPPED below were not checked in this row
-  (route X without scipy, a time limit, the Go and C replay coverage not traced, API listing and
-  coverage tools missing). No proof of failure exists for any of them. Proof: this report.
-- No finding of grade C, D or F: every fresh point of the 8 functions agrees with the oracle in f64
-  and f32, and every probed error name is right. No ignored test is needed.
-  `cargo test --offline --test sverif -- --ignored` runs 0 tests.
+F1, grade B: the SKIPPED statements below lack complete evidence. This includes missing sources,
+untraced bindings, incomplete edge/error/property probes and fresh points for only eight functions.
+No numerical failure was observed in these probes. This is limited evidence, not a proof that the
+unexamined functions are correct. No C/D/F finding or ignored failing test is claimed.
 
 ## Statements
 
@@ -87,4 +79,4 @@ SKIPPED reason S: not checked in this row.
 
 Crate grade: B (lowest grade of the findings; only F1 exists).
 
-SVERIF: B 2026-12-06 e407d1b9cb69170d18bf96e0ed1081b4236683d7
+SVERIF: B 2026-12-06 6c3ff9ad5db6e532499764bbbaf4521aee87708e
