@@ -1,32 +1,21 @@
 # SVERIF-2 report: check of the code against docs/sverif/dod.md
 
-Base: 6c3ff9ad5db6e532499764bbbaf4521aee87708e. The protected production, spec, oracle,
-fixture and shared-test paths remain unchanged. This continuation resolves the retained gate failure.
+Base: 6c3ff9ad5db6e532499764bbbaf4521aee87708e. The protected production, spec, oracle, fixture and shared-test paths remain unchanged. This continuation resolves the retained gate failure.
 
 ## Evidence and limitations
 
-- `cargo test --offline --locked -j 2 --test sverif`: 7 passed, 0 failed, 0 ignored;
-  36 existing fresh rows replay in f64/f32 with `64 * eps * max(1, max |o|)`.
+- `cargo test --offline --locked -j 2 --test sverif`: 7 passed, 0 failed, 0 ignored; 36 existing fresh rows replay in f64/f32 with `64 * eps * max(1, max |o|)`.
 - `cargo test --offline --locked -j 2 --test sverif -- --ignored`: 0 tests, 7 filtered out.
-- Existing generated rows cover qubit_relaxation, driven_qubit_steady_state, thermal_state,
-  expectation, trace_of, hermiticity_defect, purity_of and complex_expm. Their header records
-  mpmath 1.3.0, 60-digit oracle calculations; the upstream column is `-`.
-- The previous audit recorded no stub-grep output and passing public-function doc-section checks.
-  It traced all 41 names in Python replay; C and Go coverage remain unverified.
-- SKIPPED: generator rerun: default Python lacks mpmath; no local oracle environment was found.
-  An offline install into target/sverif-venv hit a read-only package-cache lock. No network was used.
-  The generator now uses seeded NumPy probes and has annotations/docstrings; existing generated
-  values were retained. Route X and the pinned upstream inventory remain unavailable.
+- Existing generated rows cover qubit_relaxation, driven_qubit_steady_state, thermal_state, expectation, trace_of, hermiticity_defect, purity_of and complex_expm. Their header records mpmath 1.3.0, 60-digit oracle calculations; the upstream column is `-`.
+- The previous audit recorded no stub-grep output and passing public-function doc-section checks. It traced all 41 names in Python replay; C and Go coverage remain unverified.
+- SKIPPED: generator rerun: default Python lacks mpmath; no local oracle environment was found. An offline install into target/sverif-venv hit a read-only package-cache lock. No network was used. The generator now uses seeded NumPy probes and has annotations/docstrings; existing generated values were retained. Route X and the pinned upstream inventory remain unavailable.
 - SKIPPED: cargo public-api and cargo llvm-cov were not run; coverage is not correctness evidence.
-- Retained gate failure: rustfmt changes and Clippy failures in SVERIF tests/generator were fixed.
-  The identity assertion compares bits, with no lint exceptions or production changes.
+- Retained gate failure: rustfmt changes and Clippy failures in SVERIF tests/generator were fixed. The identity assertion compares bits, with no lint exceptions or production changes.
 
 ## Findings
 
-F1, grade B: the SKIPPED statements below lack complete evidence. This includes missing sources,
-untraced bindings, incomplete edge/error/property probes and fresh points for only eight functions.
-No numerical failure was observed in these probes. This is limited evidence, not a proof that the
-unexamined functions are correct. No C/D/F finding or ignored failing test is claimed.
+F1, grade B: the SKIPPED statements below lack complete evidence. This includes missing sources, untraced bindings, incomplete edge/error/property probes and fresh points for only eight functions. No numerical failure was observed in these probes. This is limited evidence, not a proof that the unexamined functions are correct. No C/D/F finding or ignored failing test is claimed.
+
 
 ## Statements
 
