@@ -14,3 +14,5 @@ Native replay found only signed-zero imaginary normalization by Octave; comparis
 Focused test_shapes and all Octave binding tests pass in about one second. Generator drift, empty skipped list and scope checks pass; full gate rerun is in progress after strict lint fixes.
 Full gate continues through repository validation; focused MATLAB contracts remain green. Waiting for the complete gate result before handing in.
 Full project gate is being monitored; no additional implementation changes are needed after focused tests passed.
+Full project gate is being monitored; no additional implementation changes are needed after focused tests passed.
+Full gate passed Rust/no_std/docs but Go staticcheck failed writing its default read-only external cache. Rerunning with XDG_CACHE_HOME under target/cache; no source change is needed.
