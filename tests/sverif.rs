@@ -1,13 +1,11 @@
-//! SVERIF-2 checks: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`) and the
-//! edge and error statements of docs/sverif/dod.md that had no test.
+//! SVERIF fresh oracle, edge and error checks for `docs/sverif/dod.md`.
 #[cfg(test)]
 mod common;
 use ricemath_lindblad::observe::{expectation, hermiticity_defect, purity_of, trace_of};
 use ricemath_lindblad::operators::thermal_state;
 use ricemath_lindblad::qubit::{driven_qubit_steady_state as driven, qubit_relaxation as relax};
 use ricemath_lindblad::{Complex, Error, Float, complex_expm};
-/// Route O tolerance of the fresh points: `K * eps * max(1, max |o|)` (the fresh file has no k
-/// column; the largest k of the route O fixture rows of these functions is the bound's source).
+/// Largest route O fixture k for these functions; bound is `K * eps * max(1, max |o|)`.
 const K: f64 = 64.0;
 fn rows() -> Vec<Vec<String>> {
     let path = concat!(
