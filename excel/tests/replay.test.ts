@@ -76,9 +76,6 @@ const bound: Record<string, (a: Args) => number | number[][]> = {
   bloch_vector: (a) => f.bloch_vector(a.rest()),
   bloch_state: (a) => f.bloch_state(a.n(), a.n(), a.n()),
 };
-function setEngineMembers(): object {
-  return engine().f64;
-}
 const rows = results();
 const wasm = process.env.RICEMATH_LINDBLAD_WASM;
 assert.ok(wasm, "RICEMATH_LINDBLAD_WASM must name the built module");
@@ -144,7 +141,7 @@ await test("Given native results, when bound Excel functions run, then bits and 
 });
 await test("Given the wrapper f64 members, when custom functions are listed, then each member has one", (): void => {
   const table: Record<string, unknown> = { ...f };
-  for (const member of Object.keys(setEngineMembers())) {
+  for (const member of Object.keys(engine().f64)) {
     if (member === "call") continue;
     const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
     assert.equal(typeof table[name], "function", `no custom function for member ${member}`);
