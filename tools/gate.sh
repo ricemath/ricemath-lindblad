@@ -353,4 +353,65 @@ else
 fi
 printf 'MATLAB build and tests: %s seconds\n' "$((SECONDS - matlab_start))"
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+excel_start=$SECONDS
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ] && command -v node >/dev/null 2>&1; then
+  node excel/tools/addin.mjs functions-json --check
+else echo "SKIPPED: Excel: node or excel/tools/addin.mjs is missing"; fi
+
+step "Excel: tsc --strict --noEmit"
+if command -v tsc >/dev/null 2>&1; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
+      --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+      --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  else echo "SKIPPED: Excel: @types/node is not installed (test type check)"; fi
+else echo "SKIPPED: Excel: tsc is not installed"; fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+python3 -I - <<'PYEOF'
+import re
+from pathlib import Path
+
+for path in Path("excel").rglob("*"):
+    if path.suffix not in {".ts", ".js", ".mjs", ".cjs"}:
+        continue
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if "eslint-disable" in line and not re.search(
+            r"// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*$", line
+        ):
+            raise SystemExit(f"{path}:{number}: lint exception needs a rule and -- <reason>")
+PYEOF
+if command -v eslint >/dev/null 2>&1 && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+else echo "SKIPPED: Excel: eslint or typescript-eslint is not installed"; fi
+if command -v prettier >/dev/null 2>&1; then
+  prettier --config excel/package.json --check excel
+else echo "SKIPPED: Excel: prettier is not installed"; fi
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ] && command -v node >/dev/null 2>&1; then
+  node excel/tools/addin.mjs check-manifest
+else echo "SKIPPED: Excel: node or excel/manifest.xml is missing"; fi
+
+step "Excel: custom functions under Node over the wasm module"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIPPED: Excel: node is not installed"
+elif ! rustup target list --installed | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: Excel: wasm32-unknown-unknown target is not installed"
+else
+  RICEMATH_LINDBLAD_WASM="$PWD/target/wasm/ricemath_lindblad_wasm.wasm" \
+    RICEMATH_LINDBLAD_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+    node --experimental-strip-types --test excel/tests/*.test.ts
+fi
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ] && command -v node >/dev/null 2>&1 && command -v tsc >/dev/null 2>&1; then
+  node excel/tools/addin.mjs build target/excel/dist
+else echo "SKIPPED: Excel: node, tsc or excel/tools/addin.mjs is missing"; fi
+printf 'Excel steps: %s seconds\n' "$((SECONDS - excel_start))"
+
 printf '\nGATE GREEN\n'

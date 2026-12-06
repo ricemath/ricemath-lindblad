@@ -4,5 +4,8 @@
   "type": "module",
   "version": "0.1.0",
   "license": "MIT OR Apache-2.0",
-  "prettier": { "printWidth": 100, "trailingComma": "all" }
+  "prettier": {
+    "printWidth": 100,
+    "trailingComma": "all"
+  }
 }

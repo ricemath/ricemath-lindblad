@@ -21,8 +21,10 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error: unknown) {
     if (!(error instanceof LindbladError)) throw error;
-    const code = error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE
-      ? "#NUM!" : "#VALUE!";
+    const code =
+      error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE
+        ? "#NUM!"
+        : "#VALUE!";
     throw errorFactory(code, `${error.input ? `${error.input}: ` : ""}${error.reason}`);
   }
 }

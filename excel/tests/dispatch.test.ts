@@ -4,7 +4,12 @@ import { test } from "node:test";
 import { LindbladError, load, STATUS } from "../../wasm/js/lindblad.js";
 import type { Model } from "../../wasm/js/lindblad.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
-import { complex_expm, effective_hamiltonian, lindblad_rhs, liouvillian } from "../src/functions.ts";
+import {
+  complex_expm,
+  effective_hamiltonian,
+  lindblad_rhs,
+  liouvillian,
+} from "../src/functions.ts";
 
 await test("engine requires initialization", (): void => {
   assert.throws((): unknown => engine(), /engine.*initialized/);
@@ -13,8 +18,16 @@ const path = process.env.RICEMATH_LINDBLAD_WASM;
 assert.ok(path, "RICEMATH_LINDBLAD_WASM must name the built module");
 const module = await load(readFileSync(path));
 setEngine(module);
-const model: Model = { d: 2, h: [1, 0, 0, 0, 0, 0, -1, 0], jumps: [0, 0, 1, 0, 0, 0, 0, 0], rates: [0.5] };
-const rho = [[0, 0, 0, 0], [0, 0, 1, 0]];
+const model: Model = {
+  d: 2,
+  h: [1, 0, 0, 0, 0, 0, -1, 0],
+  jumps: [0, 0, 1, 0, 0, 0, 0, 0],
+  rates: [0.5],
+};
+const rho = [
+  [0, 0, 0, 0],
+  [0, 0, 1, 0],
+];
 function bits(values: number[]): BigUint64Array {
   return new BigUint64Array(Float64Array.from(values).buffer);
 }
@@ -37,10 +50,32 @@ await test("invalid inputs map to NUM and name the input", (): void => {
 });
 await test("numerical errors, other binding errors, and foreign exceptions", (): void => {
   assert.throws((): unknown => complex_expm(1, [[1e308, 0]], 1e308), /#NUM!/);
-  const detail = { code: 0, set: 0, expected: 0n, found: 0n, index: 0n, expected_value: 0, found_value: 0, field: "a", reason: "failure" };
-  assert.throws((): unknown => call((): never => { throw new LindbladError(STATUS.BAD_CALL, "bad_call", detail); }), /#VALUE!.*a/);
+  const detail = {
+    code: 0,
+    set: 0,
+    expected: 0n,
+    found: 0n,
+    index: 0n,
+    expected_value: 0,
+    found_value: 0,
+    field: "a",
+    reason: "failure",
+  };
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw new LindbladError(STATUS.BAD_CALL, "bad_call", detail);
+      }),
+    /#VALUE!.*a/,
+  );
   const foreign = new Error("foreign");
-  assert.throws((): unknown => call((): never => { throw foreign; }), (error: unknown): boolean => error === foreign);
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw foreign;
+      }),
+    (error: unknown): boolean => error === foreign,
+  );
   setErrorFactory((code: string, message: string): Error => new Error(`Excel ${code}: ${message}`));
   assert.throws((): unknown => complex_expm(0, [], 0), /Excel #NUM!.*n/);
 });
