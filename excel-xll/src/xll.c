@@ -120,12 +120,12 @@ static XLOPER12 *run(int shape, double d, double t, XLOPER12 *const s[4]) {
   Cx *work = rc == 0 ? aget(&ar, wn, sizeof *work) : NULL;
   int32_t st = RM_LINDBLAD_OK;
   if (rc == 0 && (out == NULL || work == NULL)) { rc = xlerrValue; }
-  if (rc != 0) { afree(&ar); return fail(rc); }
-  if (shape == SH_EXPM) { st = rm_lindblad_complex_expm(dim, c[0], cn[0], t, out, outn, work, wn, NULL); }
+  if (rc != 0) { st = RM_LINDBLAD_INVALID_INPUT; }
+  else if (shape == SH_EXPM) { st = rm_lindblad_complex_expm(dim, c[0], cn[0], t, out, outn, work, wn, NULL); }
   else if (shape == SH_RHS) { st = rm_lindblad_lindblad_rhs(dim, c[0], cn[0], c[1], cn[1], v[2], n[2], c[3], cn[3], out, outn, work, wn, NULL); }
   else if (shape == SH_LIOU) { st = rm_lindblad_liouvillian(dim, c[0], cn[0], c[1], cn[1], v[2], n[2], out, outn, work, wn, NULL); }
   else { st = rm_lindblad_effective_hamiltonian(dim, c[0], cn[0], c[1], cn[1], v[2], n[2], out, outn, NULL); }
-  XLOPER12 *res = finish(st, out, outn);
+  XLOPER12 *res = rc != 0 ? fail(rc) : finish(st, out, outn);
   afree(&ar);
   return res;
 }
