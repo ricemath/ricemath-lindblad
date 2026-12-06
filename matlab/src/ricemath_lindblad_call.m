@@ -40,13 +40,19 @@ function varargout = ricemath_lindblad_call(name, positions, varargin)
         end
         [results{:, sample}] = invoke(name, args{:});
     end
-    for index = 1:nargout
+    varargout = join_results(results, shape);
+end
+
+function values = join_results(results, shape)
+    % Assemble each numerical output while preserving the optional error slot.
+    values = cell(1, size(results, 1));
+    for index = 1:size(results, 1)
         if all(cellfun(@isempty, results(index, :)))
-            varargout{index} = [];
+            values{index} = [];
             continue
         end
         if any(cellfun(@isstruct, results(index, :)))
-            varargout{index} = results(index, :);
+            values{index} = results(index, :);
             continue
         end
         prefix = size(results{index, 1});
@@ -54,7 +60,7 @@ function varargout = ricemath_lindblad_call(name, positions, varargin)
             prefix = [];
         end
         joined = cat(numel(prefix) + 1, results{index, :});
-        varargout{index} = reshape(joined, [prefix, size(shape)]);
+        values{index} = reshape(joined, [prefix, size(shape)]);
     end
 end
 
