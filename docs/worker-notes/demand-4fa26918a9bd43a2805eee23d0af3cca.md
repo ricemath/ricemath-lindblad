@@ -6,3 +6,4 @@ Tests written first; baseline fails because the namespace wrappers do not exist.
 Implemented the three fixed helpers, typed generated dispatch tables, wrappers and configs; checking strict linters before gate integration.
 Added only the new MATLAB gate steps and the required AGENTS item. Installed mh_style/mh_lint do not support --ci; the gate uses their --brief equivalent while mh_metric uses --ci.
 Removed the redundant MEX entry declaration reported by clang-tidy; rerunning focused gate steps including the real Octave build and tests.
+GCC and clang-tidy pass the gateway; cppcheck explores Octave C++ internals and fails there. Testing explicit C preprocessing while the real static-library/MEX build runs.
