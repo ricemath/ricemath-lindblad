@@ -14,3 +14,4 @@ The cached rerun has passed the Rust and no_std test sections again and is progr
 Go staticcheck and golangci-lint passed with zero issues using the writable cache. The gate continued into race tests and cross builds; no concurrent-lint or disk-quota failure has recurred.
 Go race tests are still running with a newly populated writable cache. No new diagnostic or failure has appeared; continuing the unchanged gate.
 Go race tests passed (5.216 seconds). Waiting for the remaining gate checks; all task-specific replay checks have already passed without implementation edits.
+Go race tests and benchmark invocation both passed. Cross builds are populating the writable cache for the six declared target pairs; the gate has not reported a failure.
