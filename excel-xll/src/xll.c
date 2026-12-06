@@ -37,10 +37,8 @@ static XLOPER12 *finish(int32_t rc, const Cx *out, size_t count) {
     result_cells[2 * i].xltype = xltypeNum; result_cells[2 * i].val.num = out[i].re;
     result_cells[2 * i + 1].xltype = xltypeNum; result_cells[2 * i + 1].val.num = out[i].im;
   }
-  result.xltype = xltypeMulti;
-  result.val.array.lparray = result_cells;
-  result.val.array.rows = (int32_t)(2 * count);
-  result.val.array.columns = 1;
+  result.xltype = xltypeMulti; result.val.array.lparray = result_cells;
+  result.val.array.rows = (int32_t)(2 * count); result.val.array.columns = 1;
   return &result;
 }
 /* The numbers of a value that is not a reference; missing and empty cells are an empty slice. */
@@ -130,8 +128,7 @@ static XLOPER12 *run(int shape, double d, double t, XLOPER12 *const s[4]) {
   int rc = whole(d, shape == SH_EXPM ? 256.0 : 16.0, &dim) ? 0 : xlerrNum;
   XLOPER12 *res = NULL;
   if (rc == 0) { rc = load_args(s, &g); }
-  if (rc == 0) { res = compute(shape, dim, t, &g); }
-  else { res = fail(rc); }
+  res = rc == 0 ? compute(shape, dim, t, &g) : fail(rc);
   release(&g);
   return res;
 }
@@ -149,8 +146,7 @@ static void counted(XLOPER12 *x, XCHAR *buf, const char *s) {
   size_t n = strlen(s) < 255 ? strlen(s) : 255;
   buf[0] = (XCHAR)n;
   for (size_t i = 0; i < n; i++) { buf[i + 1] = (XCHAR)(unsigned char)s[i]; }
-  x->xltype = xltypeStr;
-  x->val.str = buf;
+  x->xltype = xltypeStr; x->val.str = buf;
 }
 static void add_row(const XLOPER12 *module, const char *proc, const char *types, const char *name, const char *args, const char *help) {
   const char *text[10] = {NULL, proc, types, name, args, NULL, "ricemath lindblad", "", "", help};
