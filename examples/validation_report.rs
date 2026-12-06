@@ -7,13 +7,7 @@
 //! of `eps * scale`, the largest bound `k` and the x rows. A value that misses its bound, or
 //! an error row with another result, prints the failed rows to stderr and exits with code 1.
 
-#[expect(
-    dead_code,
-    clippy::indexing_slicing,
-    clippy::panic,
-    clippy::print_stderr,
-    reason = "shared test helper reused by the validation report example"
-)]
+#[cfg(test)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
@@ -21,7 +15,6 @@ use std::collections::BTreeMap;
 use std::io::Write;
 use std::process::ExitCode;
 
-use common::{cm, flat, parts, split, split_tail, zeros};
 use ricemath_lindblad as lb;
 use ricemath_lindblad::{Complex, Error, Float};
 
@@ -263,5 +256,29 @@ fn main() -> ExitCode {
     match std::io::stdout().write_all(text.as_bytes()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(_) => ExitCode::FAILURE,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn report_matches_committed_json() {
+        assert_eq!(super::report().unwrap(), include_str!("../docs/validation-report.json"));
+    }
+
+    #[test]
+    fn malformed_table_returns_error() {
+        assert!(super::Table::parse("bad", "").is_err());
+        assert!(super::Table::parse("bad", "function\terror\ntrace_of\n").is_err());
+        let table = super::Table::parse("bad", "function\ntrace_of\n").unwrap();
+        assert!(table.col("error").is_err());
+    }
+
+    #[test]
+    fn replay_returns_error_for_wrong_values_and_errors() {
+        assert!(super::replay::<f64, _>("trace_of", |_, _| Ok(vec![0.0])).is_err());
+        assert!(super::replay::<f32, _>("trace_of", |_, _| Ok(vec![f32::NAN])).is_err());
+        assert!(super::replay::<f64, _>("trace_of", |_, _| Ok(Vec::new())).is_err());
+        assert!(super::replay::<f64, _>("missing_function", |_, _| Ok(Vec::new())).is_err());
     }
 }
