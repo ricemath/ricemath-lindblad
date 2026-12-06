@@ -214,14 +214,14 @@ static XLOPER12 *do_eff(EffFn f, double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r
   return res;
 }
 
-#define PROTO_EXPM(f) XLL_EXPORT XLOPER12 *xll_##f(double n, XLOPER12 *a, double t)
-#define PROTO_RHS(f) XLL_EXPORT XLOPER12 *xll_##f(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r, XLOPER12 *rho)
-#define PROTO_LIOU(f) XLL_EXPORT XLOPER12 *xll_##f(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r)
-#define PROTO_EFF(f) PROTO_LIOU(f)
-#define BODY_EXPM(f) { return do_expm(rm_lindblad_##f, n, a, t); }
-#define BODY_RHS(f) { return do_rhs(rm_lindblad_##f, d, h, j, r, rho); }
-#define BODY_LIOU(f) { return do_liou(rm_lindblad_##f, d, h, j, r); }
-#define BODY_EFF(f) { return do_eff(rm_lindblad_##f, d, h, j, r); }
+#define PROTO_EXPM(f) XLL_EXPORT XLOPER12 *xll_##f(double n, XLOPER12 *a, double t) // NOLINT(bugprone-macro-parentheses): declarator or function body, cannot be parenthesised
+#define PROTO_RHS(f) XLL_EXPORT XLOPER12 *xll_##f(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r, XLOPER12 *rho) // NOLINT(bugprone-macro-parentheses): declarator or function body, cannot be parenthesised
+#define PROTO_LIOU(f) XLL_EXPORT XLOPER12 *xll_##f(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r) // NOLINT(bugprone-macro-parentheses): declarator or function body, cannot be parenthesised
+#define PROTO_EFF(f) PROTO_LIOU(f) // NOLINT(bugprone-macro-parentheses): declarator or function body, cannot be parenthesised
+#define BODY_EXPM(f) { return do_expm(rm_lindblad_##f, n, a, t); } // NOLINT(bugprone-macro-parentheses): declarator or function body, cannot be parenthesised
+#define BODY_RHS(f) { return do_rhs(rm_lindblad_##f, d, h, j, r, rho); } // NOLINT(bugprone-macro-parentheses): declarator or function body, cannot be parenthesised
+#define BODY_LIOU(f) { return do_liou(rm_lindblad_##f, d, h, j, r); } // NOLINT(bugprone-macro-parentheses): declarator or function body, cannot be parenthesised
+#define BODY_EFF(f) { return do_eff(rm_lindblad_##f, d, h, j, r); } // NOLINT(bugprone-macro-parentheses): declarator or function body, cannot be parenthesised
 #define X(f, id, types, shape, args, help) PROTO_##shape(f);
 #include "udf_list.h"
 #undef X
