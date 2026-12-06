@@ -9,12 +9,24 @@ import { bits, decode, fixtures, results } from "./lib/fixtures.ts";
 
 class Args {
   private values: number[];
-  constructor(values: number[]) { this.values = values; }
-  n(): number { const n = this.values.shift(); assert.notEqual(n, undefined); return n as number; }
-  range(): number[][] { return [this.values.splice(0, 2 * this.n())]; }
-  rest(): number[][] { return [this.values.splice(0)]; }
+  constructor(values: number[]) {
+    this.values = values;
+  }
+  n(): number {
+    const n = this.values.shift();
+    assert.notEqual(n, undefined);
+    return n as number;
+  }
+  range(): number[][] {
+    return [this.values.splice(0, 2 * this.n())];
+  }
+  rest(): number[][] {
+    return [this.values.splice(0)];
+  }
   model(): Model {
-    const d = this.n(), h = this.range().flat(), jumps = this.range().flat();
+    const d = this.n(),
+      h = this.range().flat(),
+      jumps = this.range().flat();
     return { d, h, jumps, rates: this.values.splice(0, this.n()) };
   }
 }
@@ -48,29 +60,46 @@ assert.ok(wasm, "RICEMATH_LINDBLAD_WASM must name the built module");
 setEngine(await load(readFileSync(wasm)));
 await test("Given native results, when bound Excel functions run, then bits and mapped errors agree", (): void => {
   const rows = results();
-  const seen = new Set<string>(), files = new Map<string, Record<string, string>[]>();
-  let replayed = 0, unbound = 0;
+  const seen = new Set<string>(),
+    files = new Map<string, Record<string, string>[]>();
+  let replayed = 0,
+    unbound = 0;
   for (const row of rows) {
     const [, precision, , id = "", args = "", expected = "", status = "", field = ""] = row;
-    assert.ok(!seen.has(id), `duplicate ${id}`); seen.add(id);
+    assert.ok(!seen.has(id), `duplicate ${id}`);
+    seen.add(id);
     const [file = "", index = "", name = ""] = id.split(":");
-    const table = files.get(file) ?? fixtures(file); files.set(file, table);
+    const table = files.get(file) ?? fixtures(file);
+    files.set(file, table);
     assert.equal(table[Number(index) - 1]?.function, name, id);
     if (precision !== "f64") continue;
     const invoke = bound[name];
-    if (!invoke) { unbound++; continue; }
+    if (!invoke) {
+      unbound++;
+      continue;
+    }
     if (Number(status)) {
       const code = [1, 2].includes(Number(status) & 255) ? "#NUM!" : "#VALUE!";
-      assert.throws((): unknown => invoke(new Args(decode(args))), (error: unknown): boolean =>
-        error instanceof Error && error.message.startsWith(code) &&
-        (field === "-" || error.message.includes(`${field}:`)), id);
+      assert.throws(
+        (): unknown => invoke(new Args(decode(args))),
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.message.startsWith(code) &&
+          (field === "-" || error.message.includes(`${field}:`)),
+        id,
+      );
     } else {
       const value = invoke(new Args(decode(args)));
       assert.equal(bits(typeof value === "number" ? [value] : value.flat()), expected, id);
     }
     replayed++;
   }
-  assert.equal(seen.size, [...files.values()].reduce((n, table): number => n + table.length, 0));
+  assert.equal(
+    seen.size,
+    [...files.values()].reduce((n, table): number => n + table.length, 0),
+  );
   assert.ok(replayed > 0);
-  console.log(`Excel replay: ${String(replayed)} f64 rows with equal bits/errors; ${String(unbound)} unbound rows`);
+  console.log(
+    `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; ${String(unbound)} unbound rows`,
+  );
 });
