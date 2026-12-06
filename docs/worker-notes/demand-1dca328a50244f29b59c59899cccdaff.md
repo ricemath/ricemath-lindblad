@@ -9,3 +9,4 @@ Removed redundant fixed-function dispatch tables and shared scalar validation an
 Full gate reached Go static analysis but default cache is read-only; rerun with writable temporary cache. Simplified replay to share matrix-to-bit encoding across three modules.
 Awaiting final gate after cache relocation; all focused lints pass and skipped wrapper list remains empty.
 Merged short shape/buffer test helpers and removed redundant generator state; checking final line budget and MATLAB function-spacing rules.
+Non-generated MATLAB/generator net addition is now 396 lines versus the prerequisite commit (was 534); Ruff, Refurb and miss_hit pass. Final full gate runs with a writable cache.

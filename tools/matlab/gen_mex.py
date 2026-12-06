@@ -19,7 +19,7 @@ def parameters(args: str) -> list[tuple[str, str]]:
     ]
 
 
-def argument(ctype: str, field: str, index: int, *, buffer: bool, single: bool) -> tuple[str, str, str]:
+def emit(ctype: str, field: str, index: int, *, buffer: bool, single: bool) -> tuple[str, str, str]:
     """Return the declaration, C argument and optional MATLAB output."""
     suffix = "_f32" if single else ""
     ctype = ctype.replace("RmLindbladComplex", "RmLindbladComplex" + suffix)
@@ -57,7 +57,7 @@ def adapter(name: str, params: list[tuple[str, str]], *, single: bool) -> str:
             call.append(field.removesuffix("_len") + ".count")
             continue
         buffer = field + "_len" in fields
-        declaration, expression, output = argument(
+        declaration, expression, output = emit(
             ctype, field, index, buffer=buffer, single=single
         )
         lines.append("    " + declaration)
