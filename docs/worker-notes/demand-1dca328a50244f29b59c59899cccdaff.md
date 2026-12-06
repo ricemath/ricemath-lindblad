@@ -13,3 +13,4 @@ The zero-ket error uses an empty field and reason "zero ket"; fixed the test to 
 Native replay found only signed-zero imaginary normalization by Octave; comparisons normalize zero signs and require exact bits for all nonzero components. Fixed three strict Python lint findings in the generator without exceptions.
 Focused test_shapes and all Octave binding tests pass in about one second. Generator drift, empty skipped list and scope checks pass; full gate rerun is in progress after strict lint fixes.
 Full gate continues through repository validation; focused MATLAB contracts remain green. Waiting for the complete gate result before handing in.
+Full project gate is being monitored; no additional implementation changes are needed after focused tests passed.
