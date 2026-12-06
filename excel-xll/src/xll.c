@@ -56,7 +56,7 @@ static double result_at(const Call *k, size_t i) {
 static XLOPER12 *finish(const Call *k, int32_t rc) {
   size_t total = k->nh + k->dn + 2 * k->on;
   size_t p = 0;
-  if (rc != RM_LINDBLAD_OK || total == 0) { return fail((rc == RM_LINDBLAD_INVALID_INPUT || rc == RM_LINDBLAD_NO_VALUE) ? xlerrNum : xlerrValue); }
+  if (rc != RM_LINDBLAD_OK || total == 0) { return fail(((rc & 255) == RM_LINDBLAD_INVALID_INPUT || (rc & 255) == RM_LINDBLAD_NO_VALUE) ? xlerrNum : xlerrValue); }
   if (total > result_cap) {
     XLOPER12 *c = realloc(result_cells, total * sizeof *c);
     if (c == NULL) { return fail(xlerrValue); }
