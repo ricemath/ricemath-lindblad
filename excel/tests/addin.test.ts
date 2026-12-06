@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-
 const root = new URL("../../", import.meta.url);
 function sandbox(): string {
   const dir = mkdtempSync(join(tmpdir(), "lindblad-addin-"));
@@ -44,6 +43,8 @@ await test("Given a manifest, when validated, then wrong namespace, missing reso
     xml.replaceAll('DefaultValue="LINDBLAD"', 'DefaultValue="WRONG"'),
     xml.replace("functions.html", "missing.html"),
     xml.replace("</Hosts>", "</Wrong>"),
+    xml.replace("0.1.0.0", "0.2.0.0"),
+    xml.replace("67d640c9", "invalid"),
   ]) {
     writeFileSync(file, bad);
     assert.equal(run(dir, "check-manifest").status, 1);
