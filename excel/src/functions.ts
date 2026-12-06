@@ -64,7 +64,6 @@ function column(values: Iterable<number>): number[][] {
 function checked(model: Model): Model {
   return { ...model, d: integer(model.d, "d", 16) };
 }
-
 /** Evolve a density matrix with adaptive Dormand-Prince steps.
  * @customfunction EVOLVE_ADAPTIVE
  * @param model Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units.
@@ -84,7 +83,6 @@ export function evolve_adaptive(
     return [[r.steps, ...r.out]];
   });
 }
-
 /** Normalize a nonzero ket.
  * @customfunction NORMALIZE_KET
  * @param d Dimension, unitless integer in 1..16.
@@ -97,7 +95,6 @@ export function normalize_ket(d: number, psi: number[][]): number[][] {
     return [[r.norm, ...r.out]];
   });
 }
-
 /** Compute instantaneous jump rates without normalizing the ket.
  * @customfunction JUMP_PROBABILITIES
  * @param model Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units.
@@ -110,7 +107,6 @@ export function jump_probabilities(model: Model, psi: number[][]): number[][] {
     return [[r.total, ...r.out]];
   });
 }
-
 /** Apply a selected jump and normalize the resulting nonzero ket.
  * @customfunction APPLY_JUMP
  * @param model Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units.
@@ -129,7 +125,6 @@ export function apply_jump(model: Model, which: number, psi: number[][]): number
     ),
   );
 }
-
 /** Compute Tr(op rho) without a Hermiticity check.
  * @customfunction EXPECTATION
  * @param d Dimension, unitless integer in 1..16.
@@ -143,7 +138,6 @@ export function expectation(d: number, op: number[][], rho: number[][]): number[
     return [[r.re, r.im]];
   });
 }
-
 /** Compute the complex trace without a Hermiticity check.
  * @customfunction TRACE_OF
  * @param d Dimension, unitless integer in 1..16.
@@ -156,7 +150,6 @@ export function trace_of(d: number, a: number[][]): number[][] {
     return [[r.re, r.im]];
   });
 }
-
 /** Measure max |a_ij - conj(a_ji)|.
  * @customfunction HERMITICITY_DEFECT
  * @param d Dimension, unitless integer in 1..16.
@@ -166,7 +159,6 @@ export function trace_of(d: number, a: number[][]): number[][] {
 export function hermiticity_defect(d: number, a: number[][]): number {
   return call(() => engine().f64.hermiticityDefect(integer(d, "d", 16), a.flat()));
 }
-
 /** Compute re Tr(rho rho), without normalization or positivity checks.
  * @customfunction PURITY_OF
  * @param d Dimension, unitless integer in 1..16.
@@ -176,7 +168,6 @@ export function hermiticity_defect(d: number, a: number[][]): number {
 export function purity_of(d: number, rho: number[][]): number {
   return call(() => engine().f64.purityOf(integer(d, "d", 16), rho.flat()));
 }
-
 /** Compute ascending Hermitian eigenvalues using the lower triangle.
  * @customfunction HERMITIAN_EIGENVALUES
  * @param d Dimension, unitless integer in 1..16.
@@ -186,7 +177,6 @@ export function purity_of(d: number, rho: number[][]): number {
 export function hermitian_eigenvalues(d: number, a: number[][]): number[][] {
   return call(() => column(engine().f64.hermitianEigenvalues(integer(d, "d", 16), a.flat())));
 }
-
 /** Compute -sum(v ln v) for positive eigenvalues; normalization is unchecked.
  * @customfunction VON_NEUMANN_ENTROPY
  * @param d Dimension, unitless integer in 1..16.
@@ -196,7 +186,6 @@ export function hermitian_eigenvalues(d: number, a: number[][]): number[][] {
 export function von_neumann_entropy(d: number, rho: number[][]): number {
   return call(() => engine().f64.vonNeumannEntropy(integer(d, "d", 16), rho.flat()));
 }
-
 /** Compute half the absolute eigenvalue sum of rho-sigma.
  * @customfunction TRACE_DISTANCE
  * @param d Dimension, unitless integer in 1..16.
@@ -207,7 +196,6 @@ export function von_neumann_entropy(d: number, rho: number[][]): number {
 export function trace_distance(d: number, rho: number[][], sigma: number[][]): number {
   return call(() => engine().f64.traceDistance(integer(d, "d", 16), rho.flat(), sigma.flat()));
 }
-
 /** Compute squared Uhlmann fidelity; negative eigenvalues are clamped.
  * @customfunction STATE_FIDELITY
  * @param d Dimension, unitless integer in 1..16.
@@ -218,7 +206,6 @@ export function trace_distance(d: number, rho: number[][], sigma: number[][]): n
 export function state_fidelity(d: number, rho: number[][], sigma: number[][]): number {
   return call(() => engine().f64.stateFidelity(integer(d, "d", 16), rho.flat(), sigma.flat()));
 }
-
 /** Compute ascending eigenvalues and orthonormal eigenvectors using the lower triangle.
  * @customfunction HERMITIAN_EIGENSYSTEM
  * @param d Dimension, unitless integer in 1..16.
@@ -231,7 +218,6 @@ export function hermitian_eigensystem(d: number, a: number[][]): number[][] {
     return [[...r.values, ...r.vectors]];
   });
 }
-
 /** Construct the Fock annihilation operator.
  * @customfunction DESTROY
  * @param d Dimension, unitless integer in 1..16.
@@ -240,7 +226,6 @@ export function hermitian_eigensystem(d: number, a: number[][]): number[][] {
 export function destroy(d: number): number[][] {
   return call(() => column(engine().f64.destroy(integer(d, "d", 16))));
 }
-
 /** Construct the Fock creation operator.
  * @customfunction CREATE
  * @param d Dimension, unitless integer in 1..16.
@@ -249,7 +234,6 @@ export function destroy(d: number): number[][] {
 export function create(d: number): number[][] {
   return call(() => column(engine().f64.create(integer(d, "d", 16))));
 }
-
 /** Construct the occupation operator diag(0,...,d-1).
  * @customfunction NUMBER_OPERATOR
  * @param d Dimension, unitless integer in 1..16.
@@ -258,7 +242,6 @@ export function create(d: number): number[][] {
 export function number_operator(d: number): number[][] {
   return call(() => column(engine().f64.numberOperator(integer(d, "d", 16))));
 }
-
 /** Construct J_z in ascending magnetic order, j=(d-1)/2.
  * @customfunction SPIN_Z
  * @param d Dimension, unitless integer in 1..16.
@@ -267,7 +250,6 @@ export function number_operator(d: number): number[][] {
 export function spin_z(d: number): number[][] {
   return call(() => column(engine().f64.spinZ(integer(d, "d", 16))));
 }
-
 /** Construct a thermal oscillator state normalized over d levels.
  * @customfunction THERMAL_STATE
  * @param d Dimension, unitless integer in 1..16.
@@ -277,7 +259,6 @@ export function spin_z(d: number): number[][] {
 export function thermal_state(d: number, nbar: number): number[][] {
   return call(() => column(engine().f64.thermalState(integer(d, "d", 16), nbar)));
 }
-
 /** Construct a coherent ket normalized over d levels.
  * @customfunction COHERENT_KET
  * @param d Dimension, unitless integer in 1..16.

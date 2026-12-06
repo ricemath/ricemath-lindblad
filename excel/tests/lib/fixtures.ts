@@ -12,14 +12,14 @@ export function decode(text: string): number[] {
       });
 }
 export function bits(values: number[]): string {
-  return values.length
-    ? values
-        .map((value): string => {
-          view.setFloat64(0, value, true);
-          return view.getBigUint64(0, true).toString(16).padStart(16, "0");
-        })
-        .join(";")
-    : "-";
+  return (
+    values
+      .map((value): string => {
+        view.setFloat64(0, value, true);
+        return view.getBigUint64(0, true).toString(16).padStart(16, "0");
+      })
+      .join(";") || "-"
+  );
 }
 export function fixtures(file: string): Record<string, string>[] {
   const folder = file.startsWith("values") ? "fixtures" : "data";
