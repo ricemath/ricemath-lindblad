@@ -22,6 +22,10 @@ function test_part1()
     for index = 1:numel(excluded)
         assert(any(strcmp(strsplit(strtrim(skipped)), excluded{index})));
     end
+    assert(ricemath.lindblad.error_kind(257) == 1);
+    assert(strcmp(ricemath.lindblad.error_kind_name(257), 'invalid_input'));
+    assert(strcmp(ricemath.lindblad.error_kind_name(255), 'unknown'));
+    assert(ricemath.lindblad.error_kind(int32(-1)) == 255);
     try
         ricemath.lindblad.error_kind(NaN);
         error('test:missing_error', 'Invalid code was accepted');
