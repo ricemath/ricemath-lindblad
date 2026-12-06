@@ -140,6 +140,7 @@ static XLOPER12 *run(int shape, double d, double t, XLOPER12 *const s[4]) {
   size_t dim = 0;
   int rc = whole(d, shape == SH_EXPM ? 256.0 : 16.0, &dim) ? 0 : xlerrNum;
   if (rc == 0) { rc = load_args(&ar, s, &g); }
+  // NOLINTNEXTLINE(clang-analyzer-unix.Malloc): the arena owns every block and afree below releases them
   XLOPER12 *res = rc != 0 ? fail(rc) : compute(&ar, shape, dim, t, &g);
   afree(&ar);
   return res;
