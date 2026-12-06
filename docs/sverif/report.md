@@ -13,7 +13,7 @@ Base: 6c3ff9ad5db6e532499764bbbaf4521aee87708e. The protected production, spec, 
 - Retained gate failure: rustfmt changes and Clippy failures in SVERIF tests/generator were fixed. The identity assertion compares bits, with no lint exceptions or production changes.
 - Post-check continuation: `pyright tools/sverif/fresh_points.py` reports 0 errors; `refurb tools/sverif/fresh_points.py` emits no findings; Ruff passes. Optional mpmath loading uses importlib, consecutive observer rows use extend, and float inputs serialize directly with repr.
 
-- Full gate: every preceding check completed; the final XLL harness could not run because Wine requires a read-only system runtime directory. Both the prescribed local TMPDIR/cache invocation and a local XDG_RUNTIME_DIR rerun failed there. This environment limitation is included in F1.
+- Full gate continuation: the prescribed local TMPDIR/cache invocation exits 1 at the final XLL harness. Wine reports `wineserver: mkdir …: Read-only file system`. Every preceding check passed, including 1,180 Python tests, 445 Perl checks, MATLAB replay and 12 Excel tests. The earlier local runtime-directory attempt also failed there. No GATE GREEN is claimed.
 
 ## Findings
 
