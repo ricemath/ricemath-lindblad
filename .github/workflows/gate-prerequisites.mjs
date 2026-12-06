@@ -217,7 +217,7 @@ function assertGateContract(source) {
   assert.equal(source.includes('have_go'), false, source);
   assert.equal(source.includes('have()'), false, source);
   const skipped = source.split('\n').filter((line) => line.includes('SKIPPED'));
-  assert.deepEqual(skipped.filter((line) => !line.includes('SKIPPED: MATLAB:')), [
+  assert.deepEqual(skipped.filter((line) => !/SKIPPED: (MATLAB|Excel):/.test(line)), [
     'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
     'if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"',
     '  echo "SKIPPED: Perl: perlcritic is not installed"',
@@ -232,10 +232,85 @@ function assertGateContract(source) {
     assert.equal(/SKIPPED:(?! no C files| no JavaScript files)/.test(body), false, `${title}\n${body}`);
   }
   assertMatlabContract(source);
+  assertExcelContract(source);
   const race = stepBody(source, 'Go: tests with the race detector, benchmarks once');
   assert.equal(race.includes('CGO_ENABLED=0'), false, race);
   assert.equal(race.includes('CGO_ENABLED=1'), true, race);
 }
+
+const excelSteps = [
+  'Excel: functions.json matches the JSDoc',
+  'Excel: tsc --strict --noEmit',
+  'Excel: eslint (typescript-eslint strict) and prettier --check',
+  'Excel: manifest check',
+  'Excel: custom functions under Node over the wasm module',
+  'Excel: add-in build',
+];
+const excelSkips = [
+  ['else echo "SKIPPED: Excel: node or excel/tools/addin.mjs is missing"; fi'],
+  ['  else echo "SKIPPED: Excel: @types/node is not installed (test type check)"; fi',
+    'else echo "SKIPPED: Excel: tsc is not installed"; fi'],
+  ['else echo "SKIPPED: Excel: eslint or typescript-eslint is not installed"; fi',
+    'else echo "SKIPPED: Excel: prettier is not installed"; fi'],
+  ['else echo "SKIPPED: Excel: node or excel/manifest.xml is missing"; fi'],
+  ['  echo "SKIPPED: Excel: node is not installed"',
+    '  echo "SKIPPED: Excel: wasm32-unknown-unknown target is not installed"'],
+  ['else echo "SKIPPED: Excel: node, tsc or excel/tools/addin.mjs is missing"; fi'],
+];
+function assertExcelContract(source) {
+  const skips = (text) => text.split('\n').filter((line) => line.includes('SKIPPED: Excel:'));
+  const present = source.includes('step "Excel:');
+  assert.deepEqual(skips(source), present ? excelSkips.flat() : []);
+  if (present) for (const [index, title] of excelSteps.entries()) {
+    assert.deepEqual(skips(stepBody(source, title)), excelSkips[index], title);
+  }
+}
+
+// Given absent optional Excel tools, when only Excel runs, then skips end in GATE GREEN.
+// Given malformed lint exceptions, when lint runs without eslint, then file and line are reported.
+function runExcel(comment) {
+  const root = mkdtempSync(join(tmpdir(), 'lindblad-excel-gate-'));
+  try {
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    mkdirSync(join(root, 'excel'));
+    if (comment !== undefined) writeFileSync(join(root, 'excel', 'invalid.ts'), `${comment}\n`);
+    const python = spawnSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' });
+    assert.equal(python.status, 0, python.stderr);
+    writeExecutable(bin, 'python3', `exec '${python.stdout.trim()}' "$@"`);
+    const source = readFileSync(gate, 'utf8');
+    return spawnSync('/bin/bash', ['-euc', [
+      'step() { :; }', 'excel_start=$SECONDS', `JS_TOOLS='${root}'`,
+      ...excelSteps.map((title) => stepBody(source, title)),
+    ].join('\n')], { cwd: root, env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000 });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+test('Excel optional tools skip without relaxing mandatory prerequisites', () => {
+  const result = runExcel();
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  for (const tool of ['tsc', 'eslint or typescript-eslint', 'prettier', 'node']) {
+    assert.ok(result.stdout.includes(`SKIPPED: Excel: ${tool} is not installed`), result.stdout);
+  }
+  assert.ok(result.stdout.endsWith('GATE GREEN\n'), result.stdout);
+});
+for (const comment of ['// eslint-disable-next-line', '// eslint-disable-next-line no-console']) {
+  test(`Excel rejects malformed exception: ${comment}`, () => {
+    const result = runExcel(comment);
+    assert.ifError(result.error);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /excel\/invalid.ts:1: lint exception needs a rule and -- <reason>/);
+  });
+}
+test('Excel skip cannot be moved to a mandatory step', () => {
+  const source = readFileSync(gate, 'utf8');
+  const skip = excelSkips[0][0];
+  assert.throws(() => assertGateContract(source.replace(skip, 'fi').replace(
+    'step "C lint v1"', `step "C lint v1"\n${skip}`,
+  )));
+});
 
 test('named steps do not skip a missing tool or Rust target', () => {
   assertGateContract(readFileSync(gate, 'utf8'));

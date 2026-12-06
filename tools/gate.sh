@@ -299,4 +299,119 @@ else
   RICEMATH_LINDBLAD_LIB="$PWD/target/release/libricemath_lindblad_capi.so" RICEMATH_LINDBLAD_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+step "MATLAB: generated files match the C header"
+matlab_start=$SECONDS
+python3 -I tools/matlab/gen_mex.py --check
+printf 'MATLAB generation: %s seconds\n' "$((SECONDS - matlab_start))"
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+matlab_start=$SECONDS
+python3 -I - <<'PYEOF'
+import re
+from pathlib import Path
+
+for path in Path("matlab").rglob("*.m"):
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if ("mh:ignore_style" in line and not re.search(r"mh:ignore_style\s+--\s+\S", line)
+            or "pragma Justify" in line and not re.search(
+                r'pragma Justify\(mh_metric, "[^"]+", "[^"\s][^"]*"\);', line)):
+            raise SystemExit(f"{path}: lint exception needs a reason")
+PYEOF
+for tool in mh_style mh_lint mh_metric; do
+  if command -v "$tool" >/dev/null 2>&1; then
+    # Older miss_hit style/lint versions use --brief instead of --ci.
+    if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci matlab/
+    else "$tool" --brief matlab/; fi
+  else echo "SKIPPED: MATLAB: $tool is not installed"; fi
+done
+printf 'MATLAB miss_hit: %s seconds\n' "$((SECONDS - matlab_start))"
+step "MATLAB: MEX gateway C lint"
+matlab_start=$SECONDS
+if ! command -v mkoctfile >/dev/null 2>&1; then
+  echo "SKIPPED: MATLAB: mkoctfile is not installed"
+else
+  matlab_inc=(-Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)")
+  matlab_warn=(-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer)
+  gcc -std=c99 "${matlab_warn[@]}" "${matlab_inc[@]}" -c matlab/src/mex_core.c -o /dev/null
+  if command -v clang-tidy >/dev/null 2>&1; then
+    clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 "${matlab_inc[@]}"
+  else echo "SKIPPED: MATLAB: clang-tidy is not installed"; fi
+  if command -v cppcheck >/dev/null 2>&1; then
+    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I "$(mkoctfile -p OCTINCLUDEDIR)" --config-exclude="$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c
+  else echo "SKIPPED: MATLAB: cppcheck is not installed"; fi
+fi
+printf 'MATLAB C lint: %s seconds\n' "$((SECONDS - matlab_start))"
+step "MATLAB: mkoctfile --mex build and Octave tests"
+matlab_start=$SECONDS
+if ! command -v octave >/dev/null 2>&1 || ! command -v mkoctfile >/dev/null 2>&1; then
+  echo "SKIPPED: MATLAB: octave or mkoctfile is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-lindblad-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_lindblad_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_lindblad_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_LINDBLAD_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+printf 'MATLAB build and tests: %s seconds\n' "$((SECONDS - matlab_start))"
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+excel_start=$SECONDS
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ] && command -v node >/dev/null 2>&1; then
+  node excel/tools/addin.mjs functions-json --check
+else echo "SKIPPED: Excel: node or excel/tools/addin.mjs is missing"; fi
+
+step "Excel: tsc --strict --noEmit"
+if command -v tsc >/dev/null 2>&1; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
+      --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+      --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  else echo "SKIPPED: Excel: @types/node is not installed (test type check)"; fi
+else echo "SKIPPED: Excel: tsc is not installed"; fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+python3 -I - <<'PYEOF'
+import re
+from pathlib import Path
+
+for path in Path("excel").rglob("*"):
+    if path.suffix not in {".ts", ".js", ".mjs", ".cjs"}:
+        continue
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if "eslint-disable" in line and not re.search(
+            r"// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*$", line
+        ):
+            raise SystemExit(f"{path}:{number}: lint exception needs a rule and -- <reason>")
+PYEOF
+if command -v eslint >/dev/null 2>&1 && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+else echo "SKIPPED: Excel: eslint or typescript-eslint is not installed"; fi
+if command -v prettier >/dev/null 2>&1; then
+  prettier --config excel/package.json --check excel
+else echo "SKIPPED: Excel: prettier is not installed"; fi
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ] && command -v node >/dev/null 2>&1; then
+  node excel/tools/addin.mjs check-manifest
+else echo "SKIPPED: Excel: node or excel/manifest.xml is missing"; fi
+
+step "Excel: custom functions under Node over the wasm module"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIPPED: Excel: node is not installed"
+elif ! rustup target list --installed | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: Excel: wasm32-unknown-unknown target is not installed"
+else
+  RICEMATH_LINDBLAD_WASM="$PWD/target/wasm/ricemath_lindblad_wasm.wasm" \
+    RICEMATH_LINDBLAD_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+    node --experimental-strip-types --test excel/tests/*.test.ts
+fi
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ] && command -v node >/dev/null 2>&1 && command -v tsc >/dev/null 2>&1; then
+  node excel/tools/addin.mjs build target/excel/dist
+else echo "SKIPPED: Excel: node, tsc or excel/tools/addin.mjs is missing"; fi
+printf 'Excel steps: %s seconds\n' "$((SECONDS - excel_start))"
+
 printf '\nGATE GREEN\n'
