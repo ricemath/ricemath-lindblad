@@ -28,23 +28,21 @@ function varargout = ricemath_lindblad_call(name, positions, varargin)
     if isempty(shape)
         error('ricemath:lindblad:invalid_input', 'Empty scalar broadcasts are unsupported');
     end
-    expanded = varargin;
+    results = cell(nargout, numel(shape));
     for index = positions
-        expanded{index} = bsxfun(@plus, zeros(size(shape), 'like', varargin{index}), ...
+        varargin{index} = bsxfun(@plus, zeros(size(shape), 'like', varargin{index}), ...
                                  varargin{index});
     end
-    results = cell(nargout, numel(shape));
     for sample = 1:numel(shape)
         args = varargin;
         for index = positions
-            args{index} = expanded{index}(sample);
+            args{index} = varargin{index}(sample);
         end
         [results{:, sample}] = ricemath_lindblad_mex(name, args{:});
     end
     for index = 1:nargout
-        value = results{index, 1};
-        prefix = size(value);
-        if isscalar(value)
+        prefix = size(results{index, 1});
+        if isscalar(results{index, 1})
             prefix = [];
         end
         joined = cat(numel(prefix) + 1, results{index, :});

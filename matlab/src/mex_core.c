@@ -15,39 +15,33 @@ typedef struct {
     EntryKind kind;
 } Buffer;
 
-static void invalid(const char *message)
-{
+static void invalid(const char *message) {
     mexErrMsgIdAndTxt("ricemath:lindblad:invalid_input", "%s", message);
 }
 
-static void check_numeric(const mxArray *arg)
-{
+static void check_numeric(const mxArray *arg) {
     if ((!mxIsDouble(arg) && !mxIsSingle(arg)) || mxIsSparse(arg)) {
         invalid("expected a dense single or double array");
     }
 }
 
-static double read_part(const void *data, size_t index, int single)
-{
+static double read_part(const void *data, size_t index, int single) {
     if (data == NULL) { return 0.0; }
     if (single != 0) { return (double)((const float *)data)[index]; }
     return ((const double *)data)[index];
 }
 
-static double part_at(const mxArray *arg, size_t index, int imaginary)
-{
+static double part_at(const mxArray *arg, size_t index, int imaginary) {
     return read_part(imaginary != 0 ? mxGetImagData(arg) : mxGetData(arg), index,
                      mxIsSingle(arg));
 }
 
-static void write_part(void *data, size_t index, double value, int single)
-{
+static void write_part(void *data, size_t index, double value, int single) {
     if (single != 0) { ((float *)data)[index] = (float)value; }
     else { ((double *)data)[index] = value; }
 }
 
-static void *buffer_part(const Buffer *buffer, size_t index, int imaginary)
-{
+static void *buffer_part(const Buffer *buffer, size_t index, int imaginary) {
     const size_t widths[] = {sizeof(double), sizeof(RmLindbladComplex),
                             sizeof(float), sizeof(RmLindbladComplex_f32)};
     const size_t offsets[] = {0, offsetof(RmLindbladComplex, im),
@@ -56,8 +50,7 @@ static void *buffer_part(const Buffer *buffer, size_t index, int imaginary)
            (imaginary != 0 ? offsets[buffer->kind] : 0);
 }
 
-static double real_arg(const mxArray *arg)
-{
+static double real_arg(const mxArray *arg) {
     check_numeric(arg);
     if (mxIsComplex(arg) || mxGetNumberOfElements(arg) != 1) {
         invalid("expected a real scalar");
@@ -65,8 +58,7 @@ static double real_arg(const mxArray *arg)
     return mxGetScalar(arg);
 }
 
-static size_t size_arg(const mxArray *arg)
-{
+static size_t size_arg(const mxArray *arg) {
     const double value = real_arg(arg);
     if (!isfinite(value) || value < 0.0 || value > 9007199254740991.0 ||
         value >= ldexp(1.0, (int)(sizeof(size_t) * 8)) || trunc(value) != value) {
@@ -75,23 +67,20 @@ static size_t size_arg(const mxArray *arg)
     return (size_t)value;
 }
 
-static RmLindbladComplex complex_arg(const mxArray *arg)
-{
+static RmLindbladComplex complex_arg(const mxArray *arg) {
     check_numeric(arg);
     if (mxGetNumberOfElements(arg) != 1) { invalid("expected a complex scalar"); }
     const RmLindbladComplex value = {part_at(arg, 0, 0), part_at(arg, 0, 1)};
     return value;
 }
 
-static RmLindbladComplex_f32 complex_arg_f32(const mxArray *arg)
-{
+static RmLindbladComplex_f32 complex_arg_f32(const mxArray *arg) {
     const RmLindbladComplex value = complex_arg(arg);
     const RmLindbladComplex_f32 result = {(float)value.re, (float)value.im};
     return result;
 }
 
-static size_t matrix_index(const mxArray *arg, size_t index)
-{
+static size_t matrix_index(const mxArray *arg, size_t index) {
     const size_t rows = mxGetM(arg);
     const mwSize *dims = mxGetDimensions(arg);
     const size_t cols = (size_t)dims[1];
@@ -102,8 +91,7 @@ static size_t matrix_index(const mxArray *arg, size_t index)
     return page * page_size + (offset % cols) * rows + offset / cols;
 }
 
-static Buffer read_buffer(const mxArray *arg, EntryKind kind)
-{
+static Buffer read_buffer(const mxArray *arg, EntryKind kind) {
     check_numeric(arg);
     if ((kind == REAL64 || kind == REAL32) && mxIsComplex(arg)) {
         invalid("expected a real buffer");
@@ -122,8 +110,7 @@ static Buffer read_buffer(const mxArray *arg, EntryKind kind)
     return buffer;
 }
 
-static mxArray *write_buffer(const Buffer *buffer)
-{
+static mxArray *write_buffer(const Buffer *buffer) {
     const int single = buffer->kind == REAL32 || buffer->kind == COMPLEX32;
     const int complex = buffer->kind == COMPLEX64 || buffer->kind == COMPLEX32;
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(buffer->shape),
@@ -141,8 +128,7 @@ static mxArray *write_buffer(const Buffer *buffer)
     return result;
 }
 
-static mxArray *scalar_output(double re, double im, int single, int complex)
-{
+static mxArray *scalar_output(double re, double im, int single, int complex) {
     mxArray *result = mxCreateNumericMatrix(1, 1,
         single != 0 ? mxSINGLE_CLASS : mxDOUBLE_CLASS, complex != 0 ? mxCOMPLEX : mxREAL);
     write_part(mxGetData(result), 0, re, single);
@@ -150,13 +136,11 @@ static mxArray *scalar_output(double re, double im, int single, int complex)
     return result;
 }
 
-static void check_count(int nlhs, int nrhs, int outputs, int inputs)
-{
+static void check_count(int nlhs, int nrhs, int outputs, int inputs) {
     if (nrhs != inputs || nlhs > outputs) { invalid("wrong argument or output count"); }
 }
 
-static void check_error(int32_t code, const RmLindbladErrorDetail *detail)
-{
+static void check_error(int32_t code, const RmLindbladErrorDetail *detail) {
     if (code != 0) {
         char identifier[80];
         (void)snprintf(identifier, sizeof(identifier), "ricemath:lindblad:%s",
@@ -171,8 +155,7 @@ static void check_error(int32_t code, const RmLindbladErrorDetail *detail)
 
 #include "ricemath_lindblad_mex_table.h"
 
-static int32_t code_arg(const mxArray *arg)
-{
+static int32_t code_arg(const mxArray *arg) {
     if ((!mxIsDouble(arg) && !mxIsSingle(arg) && !mxIsInt32(arg)) ||
         mxIsComplex(arg) || mxIsSparse(arg) || mxGetNumberOfElements(arg) != 1) {
         invalid("code must be a finite int32 scalar");
@@ -184,8 +167,7 @@ static int32_t code_arg(const mxArray *arg)
     return (int32_t)value;
 }
 
-static mxArray *function_names(void)
-{
+static mxArray *function_names(void) {
     const size_t count = sizeof(numerical) / sizeof(numerical[0]);
     mxArray *result = mxCreateCellMatrix(1, (mwSize)(count + 3));
     const char *fixed[] = {versions[0].name, kinds[0].name, kind_names[0].name};
@@ -199,8 +181,7 @@ static mxArray *function_names(void)
 }
 
 static int dispatch_numeric(const char *name, int nlhs, mxArray **plhs,
-                            int nrhs, const mxArray **args)
-{
+                            int nrhs, const mxArray **args) {
     int single = 0;
     for (int index = 0; index < nrhs; ++index) {
         if (mxIsSingle(args[index])) { single = 1; }
@@ -215,8 +196,7 @@ static int dispatch_numeric(const char *name, int nlhs, mxArray **plhs,
     return 0;
 }
 
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
-{
+void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[64];
     if (nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetNumberOfElements(prhs[0]) >= sizeof(name) ||
