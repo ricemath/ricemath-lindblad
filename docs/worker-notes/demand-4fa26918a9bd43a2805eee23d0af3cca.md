@@ -8,3 +8,4 @@ Added only the new MATLAB gate steps and the required AGENTS item. Installed mh_
 Removed the redundant MEX entry declaration reported by clang-tidy; rerunning focused gate steps including the real Octave build and tests.
 GCC and clang-tidy pass the gateway; cppcheck explores Octave C++ internals and fails there. Testing explicit C preprocessing while the real static-library/MEX build runs.
 The real MEX build and Octave infrastructure test pass. Identified cppcheck -isystem as an input-directory interpretation; use its supported include option instead of scanning all installed Octave sources.
+Full gate stops at the existing prerequisite regression: it asserts the exact old list of SKIPPED lines and rejects all new required MATLAB skips. The task forbids edits to that test; checking the conflict before proceeding.
