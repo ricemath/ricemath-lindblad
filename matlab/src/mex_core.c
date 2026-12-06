@@ -80,23 +80,7 @@ static size_t matrix_index(const mxArray *arg, size_t index)
     return page * page_size + (offset % cols) * rows + offset / cols;
 }
 
-static void store_entry(Buffer *buffer, size_t index, double re, double im)
-{
-    switch (buffer->kind) {
-    case REAL64: ((double *)buffer->data)[index] = re; break;
-    case REAL32: ((float *)buffer->data)[index] = (float)re; break;
-    case COMPLEX64: {
-        const RmLindbladComplex value = {re, im};
-        ((RmLindbladComplex *)buffer->data)[index] = value;
-        break;
-    }
-    case COMPLEX32: {
-        const RmLindbladComplex_f32 value = {(float)re, (float)im};
-        ((RmLindbladComplex_f32 *)buffer->data)[index] = value;
-        break;
-    }
-    }
-}
+#include "buffer_entries.h"
 
 static Buffer read_buffer(const mxArray *arg, EntryKind kind)
 {
@@ -136,18 +120,7 @@ static mxArray *write_buffer(const Buffer *buffer)
     for (size_t index = 0; index < buffer->count; ++index) {
         double re = 0.0;
         double im = 0.0;
-        switch (buffer->kind) {
-        case REAL64: re = ((const double *)buffer->data)[index]; break;
-        case REAL32: re = (double)((const float *)buffer->data)[index]; break;
-        case COMPLEX64:
-            re = ((const RmLindbladComplex *)buffer->data)[index].re;
-            im = ((const RmLindbladComplex *)buffer->data)[index].im;
-            break;
-        case COMPLEX32:
-            re = (double)((const RmLindbladComplex_f32 *)buffer->data)[index].re;
-            im = (double)((const RmLindbladComplex_f32 *)buffer->data)[index].im;
-            break;
-        }
+        load_entry(buffer, index, &re, &im);
         const size_t target = matrix_index(buffer->shape, index);
         write_part(result, target, re, 0);
         if (complex != 0) { write_part(result, target, im, 1); }
