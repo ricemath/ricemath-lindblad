@@ -106,10 +106,11 @@ end
 
 function values = flatten(value, complex_result)
     % Convert MATLAB column order to the core's row order without arithmetic.
-    value = reshape(value.', [], 1);
-    values = double(value);
+    re = reshape(real(value).', [], 1);
+    values = double(re);
     if complex_result
-        values = double(reshape([real(value), imag(value)].', [], 1));
+        im = reshape(imag(value).', [], 1);
+        values = double(reshape([re, im].', [], 1));
     end
 end
 

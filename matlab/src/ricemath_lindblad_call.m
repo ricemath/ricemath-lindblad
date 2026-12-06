@@ -88,7 +88,7 @@ end
 
 function detail = parse_fault(fault)
     % Decode only the gateway's C-status envelope; host validation still throws.
-    pattern = ['^([^:]*): (.*) \(code=(-?\d+), set=(\d+), expected=(\d+), ', ...
+    pattern = ['^([^:]*: )(.*) \(code=(-?\d+), set=(\d+), expected=(\d+), ', ...
                'found=(\d+), index=(\d+), expected_value=([^,]+), found_value=([^)]*)\)$'];
     message = regexprep(fault.message, '^ricemath_lindblad_mex: ', '');
     parts = regexp(message, pattern, 'tokens', 'once');
@@ -97,7 +97,7 @@ function detail = parse_fault(fault)
         return
     end
     kind = ricemath_lindblad_mex('error_kind_name', str2double(parts{3}));
-    field = strtrim(parts{1});
+    field = strtrim(parts{1}(1:end - 2));
     % Octave prefixes MEX errors with the gateway name.
     field = strtrim(regexprep(field, '^.*: ', ''));
     message = ['no value: ', parts{2}];
