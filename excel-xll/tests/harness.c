@@ -42,8 +42,8 @@ XLL_EXPORT int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *res) {
     return xlretSuccess;
   }
   if (fn == xlCoerce && count == 2 && res != NULL && (args[0]->xltype & xltypeMask) == xltypeSRef) {
-    ref_cells[0].xltype = xltypeNum; ref_cells[0].val.num = 0.0;
-    ref_cells[1].xltype = xltypeNum; ref_cells[1].val.num = 0.0;
+    ref_cells[0].xltype = xltypeNum;
+    ref_cells[1].xltype = xltypeNum; /* both cells hold 0.0 */
     res->xltype = xltypeMulti | xlbitXLFree;
     res->val.array.lparray = ref_cells;
     res->val.array.rows = 1;
@@ -95,8 +95,6 @@ static void test_expm(HMODULE dll) {
   Cx out[4];
   Cx work[8];
   Cx one[1] = {{0.0, 0.0}};
-  Cx one_out[1];
-  Cx one_work[2];
   XLOPER12 x;
   XLOPER12 cells[8];
   XLOPER12 ref = {{0}, 0};
@@ -109,8 +107,8 @@ static void test_expm(HMODULE dll) {
   same_bits(f(2.0, &x, 0.5), out, 4, "expm bits");
   is_num_error(f(0.0, &x, 0.5), "expm n=0");
   ref.xltype = xltypeSRef;
-  check(rm_lindblad_complex_expm(1, one, 1, 1.0, one_out, 1, one_work, 2, NULL) == RM_LINDBLAD_OK, "C expm 1");
-  same_bits(f(1.0, &ref, 1.0), one_out, 1, "expm over a reference");
+  check(rm_lindblad_complex_expm(1, one, 1, 1.0, out, 1, work, 2, NULL) == RM_LINDBLAD_OK, "C expm 1");
+  same_bits(f(1.0, &ref, 1.0), out, 1, "expm over a reference");
 }
 static void test_model(HMODULE dll) {
   static const double h[8] = {1.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0};
@@ -122,14 +120,8 @@ static void test_model(HMODULE dll) {
   Cx sc[4];
   Cx out[16];
   Cx work[8];
-  XLOPER12 xh;
-  XLOPER12 xj;
-  XLOPER12 xr;
-  XLOPER12 xs;
-  XLOPER12 ch[8];
-  XLOPER12 cj[8];
-  XLOPER12 cr[1];
-  XLOPER12 cs[8];
+  XLOPER12 x[4];
+  XLOPER12 cells[4][8];
   FnRhs rhs = NULL;
   FnModel liou = NULL;
   FnModel eff = NULL;
@@ -138,16 +130,16 @@ static void test_model(HMODULE dll) {
   symbol(dll, "xll_effective_hamiltonian", (void *)&eff, sizeof eff);
   if (rhs == NULL || liou == NULL || eff == NULL) { return; }
   to_cx(h, 8, hc); to_cx(j, 8, jc); to_cx(rho, 8, sc);
-  multi(&xh, ch, h, 8); multi(&xj, cj, j, 8); multi(&xr, cr, r, 1); multi(&xs, cs, rho, 8);
+  multi(&x[0], cells[0], h, 8); multi(&x[1], cells[1], j, 8); multi(&x[2], cells[2], r, 1); multi(&x[3], cells[3], rho, 8);
   check(rm_lindblad_lindblad_rhs(2, hc, 4, jc, 4, r, 1, sc, 4, out, 4, work, 8, NULL) == RM_LINDBLAD_OK, "C rhs");
-  same_bits(rhs(2.0, &xh, &xj, &xr, &xs), out, 4, "rhs bits");
-  is_num_error(rhs(0.0, &xh, &xj, &xr, &xs), "rhs d=0");
+  same_bits(rhs(2.0, &x[0], &x[1], &x[2], &x[3]), out, 4, "rhs bits");
+  is_num_error(rhs(0.0, &x[0], &x[1], &x[2], &x[3]), "rhs d=0");
   check(rm_lindblad_liouvillian(2, hc, 4, jc, 4, r, 1, out, 16, work, 4, NULL) == RM_LINDBLAD_OK, "C liouvillian");
-  same_bits(liou(2.0, &xh, &xj, &xr), out, 16, "liouvillian bits");
-  is_num_error(liou(0.0, &xh, &xj, &xr), "liouvillian d=0");
+  same_bits(liou(2.0, &x[0], &x[1], &x[2]), out, 16, "liouvillian bits");
+  is_num_error(liou(0.0, &x[0], &x[1], &x[2]), "liouvillian d=0");
   check(rm_lindblad_effective_hamiltonian(2, hc, 4, jc, 4, r, 1, out, 4, NULL) == RM_LINDBLAD_OK, "C effective");
-  same_bits(eff(2.0, &xh, &xj, &xr), out, 4, "effective bits");
-  is_num_error(eff(0.0, &xh, &xj, &xr), "effective d=0");
+  same_bits(eff(2.0, &x[0], &x[1], &x[2]), out, 4, "effective bits");
+  is_num_error(eff(0.0, &x[0], &x[1], &x[2]), "effective d=0");
 }
 
 int main(int argc, char **argv) {
@@ -157,15 +149,14 @@ int main(int argc, char **argv) {
 #undef X
   };
   typedef int(__stdcall * OpenFn)(void);
-  if (argc < 2) { (void)printf("usage: harness <xll> [results.tsv fixtures]\n"); return 2; }
   WCHAR path[MAX_PATH];
-  if (MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) == 0) { return 2; }
-  HMODULE dll = LoadLibraryW(path);
-  if (dll == NULL) { (void)printf("LoadLibraryW error %lu\n", (unsigned long)GetLastError()); }
-  check(dll != NULL, "LoadLibraryW");
-  if (dll == NULL) { return 1; }
   OpenFn open_fn = NULL;
-  FARPROC p = GetProcAddress(dll, "xlAutoOpen");
+  FARPROC p = NULL;
+  HMODULE dll = NULL;
+  if (argc < 2 || MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) == 0) { return 2; }
+  dll = LoadLibraryW(path);
+  check(dll != NULL, "LoadLibraryW");
+  p = dll != NULL ? GetProcAddress(dll, "xlAutoOpen") : NULL;
   check(p != NULL, "xlAutoOpen export");
   if (p == NULL) { return 1; }
   memcpy((void *)&open_fn, (const void *)&p, sizeof open_fn);
