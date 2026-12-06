@@ -9,7 +9,7 @@
 
 #define XLL_EXPORT __declspec(dllexport)
 typedef RmLindbladComplex Cx;
-typedef struct { char proc[64], types[32], name[64]; } Row;
+typedef struct { char proc[64]; char types[32]; char name[64]; } Row;
 static Row rows[16];
 static size_t row_count;
 static int failures;
@@ -63,11 +63,16 @@ static void multi(XLOPER12 *x, XLOPER12 *cells, const double *v, size_t n) {
 static void to_cx(const double *v, size_t n, Cx *c) {
   for (size_t i = 0; i < n / 2; i++) { c[i].re = v[2 * i]; c[i].im = v[2 * i + 1]; }
 }
+static uint64_t bits(double x) {
+  uint64_t u = 0;
+  memcpy(&u, &x, sizeof u);
+  return u;
+}
 static void same_bits(const XLOPER12 *got, const Cx *want, size_t n, const char *what) {
   int ok = got != NULL && (got->xltype & xltypeMask) == xltypeMulti && (size_t)got->val.array.rows == 2 * n;
   for (size_t i = 0; ok && i < n; i++) {
-    double re = got->val.array.lparray[2 * i].val.num, im = got->val.array.lparray[2 * i + 1].val.num;
-    ok = memcmp(&re, &want[i].re, sizeof re) == 0 && memcmp(&im, &want[i].im, sizeof im) == 0;
+    ok = bits(got->val.array.lparray[2 * i].val.num) == bits(want[i].re) &&
+         bits(got->val.array.lparray[2 * i + 1].val.num) == bits(want[i].im);
   }
   check(ok, what);
 }
@@ -81,15 +86,22 @@ typedef XLOPER12 *(*FnModel)(double, XLOPER12 *, XLOPER12 *, XLOPER12 *);
 static void symbol(HMODULE dll, const char *name, void *dest, size_t size) {
   FARPROC p = GetProcAddress(dll, name);
   check(p != NULL, name);
-  if (p != NULL && size == sizeof p) { memcpy(dest, &p, size); }
+  if (p != NULL && size == sizeof p) { memcpy(dest, (const void *)&p, size); }
 }
 
 static void test_expm(HMODULE dll) {
   static const double a[8] = {0.1, 0.2, 0.3, 0.0, 0.3, 0.0, -0.1, 0.05};
-  Cx in[4], out[4], work[8], one[1] = {{0.0, 0.0}}, one_out[1], one_work[2];
-  XLOPER12 x, cells[8], ref = {{0}, 0};
+  Cx in[4];
+  Cx out[4];
+  Cx work[8];
+  Cx one[1] = {{0.0, 0.0}};
+  Cx one_out[1];
+  Cx one_work[2];
+  XLOPER12 x;
+  XLOPER12 cells[8];
+  XLOPER12 ref = {{0}, 0};
   FnExpm f = NULL;
-  symbol(dll, "xll_complex_expm", &f, sizeof f);
+  symbol(dll, "xll_complex_expm", (void *)&f, sizeof f);
   if (f == NULL) { return; }
   to_cx(a, 8, in);
   check(rm_lindblad_complex_expm(2, in, 4, 0.5, out, 4, work, 8, NULL) == RM_LINDBLAD_OK, "C expm");
@@ -105,14 +117,25 @@ static void test_model(HMODULE dll) {
   static const double j[8] = {0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0};
   static const double r[1] = {0.5};
   static const double rho[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0};
-  Cx hc[4], jc[4], sc[4], out[16], work[8];
-  XLOPER12 xh, xj, xr, xs, ch[8], cj[8], cr[1], cs[8];
+  Cx hc[4];
+  Cx jc[4];
+  Cx sc[4];
+  Cx out[16];
+  Cx work[8];
+  XLOPER12 xh;
+  XLOPER12 xj;
+  XLOPER12 xr;
+  XLOPER12 xs;
+  XLOPER12 ch[8];
+  XLOPER12 cj[8];
+  XLOPER12 cr[1];
+  XLOPER12 cs[8];
   FnRhs rhs = NULL;
   FnModel liou = NULL;
   FnModel eff = NULL;
-  symbol(dll, "xll_lindblad_rhs", &rhs, sizeof rhs);
-  symbol(dll, "xll_liouvillian", &liou, sizeof liou);
-  symbol(dll, "xll_effective_hamiltonian", &eff, sizeof eff);
+  symbol(dll, "xll_lindblad_rhs", (void *)&rhs, sizeof rhs);
+  symbol(dll, "xll_liouvillian", (void *)&liou, sizeof liou);
+  symbol(dll, "xll_effective_hamiltonian", (void *)&eff, sizeof eff);
   if (rhs == NULL || liou == NULL || eff == NULL) { return; }
   to_cx(h, 8, hc); to_cx(j, 8, jc); to_cx(rho, 8, sc);
   multi(&xh, ch, h, 8); multi(&xj, cj, j, 8); multi(&xr, cr, r, 1); multi(&xs, cs, rho, 8);
@@ -144,7 +167,7 @@ int main(int argc, char **argv) {
   FARPROC p = GetProcAddress(dll, "xlAutoOpen");
   check(p != NULL, "xlAutoOpen export");
   if (p == NULL) { return 1; }
-  memcpy(&open_fn, &p, sizeof open_fn);
+  memcpy((void *)&open_fn, (const void *)&p, sizeof open_fn);
   check(open_fn() == 1, "xlAutoOpen result");
   check(row_count == sizeof want / sizeof want[0], "row count");
   for (size_t i = 0; i < sizeof want / sizeof want[0] && i < row_count; i++) {
