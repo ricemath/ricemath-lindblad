@@ -9,3 +9,4 @@ The first gate stopped at staticcheck because its default cache was read-only; r
 The direct Node run lacked wasm artifacts because the earlier gate stopped before that stage; explicitly building the wasm and native replay outputs before retrying Node tests.
 The explicit wasm build is in progress; the retry gate passed linting again and is running native tests.
 All 12 Excel Node tests passed in 840 ms; replay covered 554 f64 rows with equal bits/errors and zero unbound rows. Waiting for the full gate retry.
+The writable-cache gate retry passed Go staticcheck and golangci-lint with zero issues and reached Go race tests.
