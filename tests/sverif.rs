@@ -181,7 +181,7 @@ fn expm_edges_and_errors() {
     let mut out = common::zeros::<f64>(4);
     let mut work = common::zeros::<f64>(8);
     complex_expm(2, &a, 0.0, &mut out, &mut work).unwrap();
-    let id = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0];
+    let id: [f64; 8] = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0];
     assert!(
         out.iter()
             .zip(id.chunks(2))
