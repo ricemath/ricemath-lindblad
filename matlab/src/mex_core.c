@@ -85,7 +85,8 @@ static Buffer read_buffer(const mxArray *arg, EntryKind kind) {
     Buffer buffer = {mxCalloc(count == 0 ? 1 : count, widths[kind]), count, arg, kind};
     for (size_t index = 0; index < count; ++index) {
         const size_t source = matrix_index(arg, index);
-        for (int part = 0; part <= (kind == COMPLEX64 || kind == COMPLEX32); ++part) {
+        const int parts = 1 + (kind == COMPLEX64 || kind == COMPLEX32);
+        for (int part = 0; part < parts; ++part) {
             write_part(buffer_part(&buffer, index, part), 0,
                        part_at(arg, source, part), kind >= REAL32);
         }

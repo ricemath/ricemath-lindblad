@@ -178,7 +178,7 @@ static void call_evolve_adaptive(int nlhs, mxArray **plhs, int nrhs, const mxArr
     const int32_t code = rm_lindblad_evolve_adaptive(d, (RmLindbladComplex *)h.data, h.count, (RmLindbladComplex *)jumps.data, jumps.count, (double *)rates.data, rates.count, (RmLindbladComplex *)rho0.data, rho0.count, t, tol, (RmLindbladComplex *)out.data, out.count, (RmLindbladComplex *)work.data, work.count, &steps, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)steps, (double)0.0, 0, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output((double)steps, 0.0, 0, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -205,7 +205,7 @@ static void call_evolve_adaptive_f32(int nlhs, mxArray **plhs, int nrhs, const m
     const int32_t code = rm_lindblad_evolve_adaptive_f32(d, (RmLindbladComplex_f32 *)h.data, h.count, (RmLindbladComplex_f32 *)jumps.data, jumps.count, (float *)rates.data, rates.count, (RmLindbladComplex_f32 *)rho0.data, rho0.count, t, tol, (RmLindbladComplex_f32 *)out.data, out.count, (RmLindbladComplex_f32 *)work.data, work.count, &steps, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)steps, (double)0.0, 0, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output((double)steps, 0.0, 0, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -226,7 +226,7 @@ static void call_normalize_ket(int nlhs, mxArray **plhs, int nrhs, const mxArray
     const int32_t code = rm_lindblad_normalize_ket(d, (RmLindbladComplex *)psi.data, psi.count, (RmLindbladComplex *)out.data, out.count, &norm, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)norm, (double)0.0, 0, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output(norm, 0.0, 0, 0); }
     }
     mxFree(psi.data);
     mxFree(out.data);
@@ -243,7 +243,7 @@ static void call_normalize_ket_f32(int nlhs, mxArray **plhs, int nrhs, const mxA
     const int32_t code = rm_lindblad_normalize_ket_f32(d, (RmLindbladComplex_f32 *)psi.data, psi.count, (RmLindbladComplex_f32 *)out.data, out.count, &norm, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)norm, (double)0.0, 1, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output((double)norm, 0.0, 1, 0); }
     }
     mxFree(psi.data);
     mxFree(out.data);
@@ -263,7 +263,7 @@ static void call_jump_probabilities(int nlhs, mxArray **plhs, int nrhs, const mx
     const int32_t code = rm_lindblad_jump_probabilities(d, (RmLindbladComplex *)h.data, h.count, (RmLindbladComplex *)jumps.data, jumps.count, (double *)rates.data, rates.count, (RmLindbladComplex *)psi.data, psi.count, (double *)out.data, out.count, &total, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)total, (double)0.0, 0, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output(total, 0.0, 0, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -286,7 +286,7 @@ static void call_jump_probabilities_f32(int nlhs, mxArray **plhs, int nrhs, cons
     const int32_t code = rm_lindblad_jump_probabilities_f32(d, (RmLindbladComplex_f32 *)h.data, h.count, (RmLindbladComplex_f32 *)jumps.data, jumps.count, (float *)rates.data, rates.count, (RmLindbladComplex_f32 *)psi.data, psi.count, (float *)out.data, out.count, &total, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)total, (double)0.0, 1, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output((double)total, 0.0, 1, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -349,7 +349,7 @@ static void call_expectation(int nlhs, mxArray **plhs, int nrhs, const mxArray *
     RmLindbladComplex out = {0};
     const int32_t code = rm_lindblad_expectation(d, (RmLindbladComplex *)op.data, op.count, (RmLindbladComplex *)rho.data, rho.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out.re, (double)out.im, 0, 1); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out.re, out.im, 0, 1); }
     }
     mxFree(op.data);
     mxFree(rho.data);
@@ -380,7 +380,7 @@ static void call_trace_of(int nlhs, mxArray **plhs, int nrhs, const mxArray **ar
     RmLindbladComplex out = {0};
     const int32_t code = rm_lindblad_trace_of(d, (RmLindbladComplex *)a.data, a.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out.re, (double)out.im, 0, 1); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out.re, out.im, 0, 1); }
     }
     mxFree(a.data);
     check_error(code, &detail);
@@ -408,7 +408,7 @@ static void call_hermiticity_defect(int nlhs, mxArray **plhs, int nrhs, const mx
     double out = {0};
     const int32_t code = rm_lindblad_hermiticity_defect(d, (RmLindbladComplex *)a.data, a.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 0, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out, 0.0, 0, 0); }
     }
     mxFree(a.data);
     check_error(code, &detail);
@@ -422,7 +422,7 @@ static void call_hermiticity_defect_f32(int nlhs, mxArray **plhs, int nrhs, cons
     float out = {0};
     const int32_t code = rm_lindblad_hermiticity_defect_f32(d, (RmLindbladComplex_f32 *)a.data, a.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 1, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output((double)out, 0.0, 1, 0); }
     }
     mxFree(a.data);
     check_error(code, &detail);
@@ -436,7 +436,7 @@ static void call_purity_of(int nlhs, mxArray **plhs, int nrhs, const mxArray **a
     double out = {0};
     const int32_t code = rm_lindblad_purity_of(d, (RmLindbladComplex *)rho.data, rho.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 0, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out, 0.0, 0, 0); }
     }
     mxFree(rho.data);
     check_error(code, &detail);
@@ -450,7 +450,7 @@ static void call_purity_of_f32(int nlhs, mxArray **plhs, int nrhs, const mxArray
     float out = {0};
     const int32_t code = rm_lindblad_purity_of_f32(d, (RmLindbladComplex_f32 *)rho.data, rho.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 1, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output((double)out, 0.0, 1, 0); }
     }
     mxFree(rho.data);
     check_error(code, &detail);
@@ -499,7 +499,7 @@ static void call_von_neumann_entropy(int nlhs, mxArray **plhs, int nrhs, const m
     double out = {0};
     const int32_t code = rm_lindblad_von_neumann_entropy(d, (RmLindbladComplex *)rho.data, rho.count, (RmLindbladComplex *)work.data, work.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 0, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out, 0.0, 0, 0); }
     }
     mxFree(rho.data);
     mxFree(work.data);
@@ -515,7 +515,7 @@ static void call_von_neumann_entropy_f32(int nlhs, mxArray **plhs, int nrhs, con
     float out = {0};
     const int32_t code = rm_lindblad_von_neumann_entropy_f32(d, (RmLindbladComplex_f32 *)rho.data, rho.count, (RmLindbladComplex_f32 *)work.data, work.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 1, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output((double)out, 0.0, 1, 0); }
     }
     mxFree(rho.data);
     mxFree(work.data);
@@ -532,7 +532,7 @@ static void call_trace_distance(int nlhs, mxArray **plhs, int nrhs, const mxArra
     double out = {0};
     const int32_t code = rm_lindblad_trace_distance(d, (RmLindbladComplex *)rho.data, rho.count, (RmLindbladComplex *)sigma.data, sigma.count, (RmLindbladComplex *)work.data, work.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 0, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out, 0.0, 0, 0); }
     }
     mxFree(rho.data);
     mxFree(sigma.data);
@@ -550,7 +550,7 @@ static void call_trace_distance_f32(int nlhs, mxArray **plhs, int nrhs, const mx
     float out = {0};
     const int32_t code = rm_lindblad_trace_distance_f32(d, (RmLindbladComplex_f32 *)rho.data, rho.count, (RmLindbladComplex_f32 *)sigma.data, sigma.count, (RmLindbladComplex_f32 *)work.data, work.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 1, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output((double)out, 0.0, 1, 0); }
     }
     mxFree(rho.data);
     mxFree(sigma.data);
@@ -608,7 +608,7 @@ static void call_state_fidelity(int nlhs, mxArray **plhs, int nrhs, const mxArra
     double out = {0};
     const int32_t code = rm_lindblad_state_fidelity(d, (RmLindbladComplex *)rho.data, rho.count, (RmLindbladComplex *)sigma.data, sigma.count, (RmLindbladComplex *)work.data, work.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 0, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out, 0.0, 0, 0); }
     }
     mxFree(rho.data);
     mxFree(sigma.data);
@@ -626,7 +626,7 @@ static void call_state_fidelity_f32(int nlhs, mxArray **plhs, int nrhs, const mx
     float out = {0};
     const int32_t code = rm_lindblad_state_fidelity_f32(d, (RmLindbladComplex_f32 *)rho.data, rho.count, (RmLindbladComplex_f32 *)sigma.data, sigma.count, (RmLindbladComplex_f32 *)work.data, work.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out, (double)0.0, 1, 0); }
+        if (nlhs > 0) { plhs[0] = scalar_output((double)out, 0.0, 1, 0); }
     }
     mxFree(rho.data);
     mxFree(sigma.data);
@@ -1005,7 +1005,7 @@ static void call_two_time_correlation(int nlhs, mxArray **plhs, int nrhs, const 
     RmLindbladComplex out = {0};
     const int32_t code = rm_lindblad_two_time_correlation(d, (RmLindbladComplex *)h.data, h.count, (RmLindbladComplex *)jumps.data, jumps.count, (double *)rates.data, rates.count, (RmLindbladComplex *)a.data, a.count, (RmLindbladComplex *)b.data, b.count, (RmLindbladComplex *)rho.data, rho.count, tau, (RmLindbladComplex *)work.data, work.count, &out, &detail);
     if (code == 0) {
-        if (nlhs > 0) { plhs[0] = scalar_output((double)out.re, (double)out.im, 0, 1); }
+        if (nlhs > 0) { plhs[0] = scalar_output(out.re, out.im, 0, 1); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -1263,7 +1263,7 @@ static void call_no_jump_evolve(int nlhs, mxArray **plhs, int nrhs, const mxArra
     const int32_t code = rm_lindblad_no_jump_evolve(d, (RmLindbladComplex *)h.data, h.count, (RmLindbladComplex *)jumps.data, jumps.count, (double *)rates.data, rates.count, (RmLindbladComplex *)psi.data, psi.count, t, (RmLindbladComplex *)out.data, out.count, (RmLindbladComplex *)work.data, work.count, &survival, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)survival, (double)0.0, 0, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output(survival, 0.0, 0, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -1289,7 +1289,7 @@ static void call_no_jump_evolve_f32(int nlhs, mxArray **plhs, int nrhs, const mx
     const int32_t code = rm_lindblad_no_jump_evolve_f32(d, (RmLindbladComplex_f32 *)h.data, h.count, (RmLindbladComplex_f32 *)jumps.data, jumps.count, (float *)rates.data, rates.count, (RmLindbladComplex_f32 *)psi.data, psi.count, t, (RmLindbladComplex_f32 *)out.data, out.count, (RmLindbladComplex_f32 *)work.data, work.count, &survival, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)survival, (double)0.0, 1, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output((double)survival, 0.0, 1, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -1316,7 +1316,7 @@ static void call_jump_trajectory(int nlhs, mxArray **plhs, int nrhs, const mxArr
     const int32_t code = rm_lindblad_jump_trajectory(d, (RmLindbladComplex *)h.data, h.count, (RmLindbladComplex *)jumps.data, jumps.count, (double *)rates.data, rates.count, (RmLindbladComplex *)psi0.data, psi0.count, t, (double *)uniforms.data, uniforms.count, (RmLindbladComplex *)out.data, out.count, (RmLindbladComplex *)work.data, work.count, &count, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)count, (double)0.0, 0, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output((double)count, 0.0, 0, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);
@@ -1344,7 +1344,7 @@ static void call_jump_trajectory_f32(int nlhs, mxArray **plhs, int nrhs, const m
     const int32_t code = rm_lindblad_jump_trajectory_f32(d, (RmLindbladComplex_f32 *)h.data, h.count, (RmLindbladComplex_f32 *)jumps.data, jumps.count, (float *)rates.data, rates.count, (RmLindbladComplex_f32 *)psi0.data, psi0.count, t, (float *)uniforms.data, uniforms.count, (RmLindbladComplex_f32 *)out.data, out.count, (RmLindbladComplex_f32 *)work.data, work.count, &count, &detail);
     if (code == 0) {
         if (nlhs > 0) { plhs[0] = write_buffer(&out); }
-        if (nlhs > 1) { plhs[1] = scalar_output((double)count, (double)0.0, 0, 0); }
+        if (nlhs > 1) { plhs[1] = scalar_output((double)count, 0.0, 0, 0); }
     }
     mxFree(h.data);
     mxFree(jumps.data);

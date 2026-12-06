@@ -13,3 +13,5 @@ Non-generated MATLAB/generator net addition is now 396 lines versus the prerequi
 Final full gate is progressing through Go analysis with writable cache; no source changes remain pending. Budget is 396 net lines in non-generated task source/tests.
 Final focused MEX build and Octave tests rerun after merging test helpers; full gate has passed Go checks and progressed through WebAssembly into Python tests.
 Final Octave test suite passed. Generator drift check and diff whitespace check pass; non-generated net addition confirmed as 396 lines. Waiting for full gate completion.
+Focused Octave tests pass after final changes. Full gate remains in the unrelated Python binding test step; direct gcc/clang-tidy/cppcheck verification is running for the final C gateway.
+Direct C lint identified redundant generated double casts and a boolean loop bound; corrected both, net line count remains below 400. Gate progressed into Perl.
