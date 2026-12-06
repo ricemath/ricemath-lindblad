@@ -5,3 +5,5 @@ Keep changes within the task paths plus this required worker record; do not chan
 Dispatch tests first failed on the absent engine; implementing adapters over unchanged wrapper signatures and column results.
 Added six Excel files and appended gate checks; formatting and focused compiler/lint checks are now running.
 Focused tests exposed wrapper validation status for invalid dimensions; adding Excel integer validation before dispatch as required.
+Full gate fails its existing prerequisite contract: it forbids new SKIPPED lines outside MATLAB; changing that protected test requires owner scope approval.
+Gate contract conflict confirmed at .github/workflows/gate-prerequisites.mjs: skipped lines are an exact allowlist. Completing focused validation before asking for the required scope decision.
