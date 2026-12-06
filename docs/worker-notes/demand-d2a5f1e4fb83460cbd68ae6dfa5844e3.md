@@ -4,3 +4,4 @@ I will run focused replay tests and the declared gate, investigating current fai
 I will record replay counts, timings, and any environment limits here.
 The retained replay implementation covers all 41 functions in both precisions and checks END, unique cases, missing-variable errors, and changed expectations. The full gate is running; its 73 prerequisite regressions passed.
 Focused negative test: running 10-replay.t with RICEMATH_LINDBLAD_RESULTS unset fails and names that variable, as required. Native fixture transport generation is now running for the positive replay.
+Generated the native fixture transport successfully. The full Perl prove run passed distribution checks and both earlier binding test files; the complete replay is running. The gate has reached workspace tests without the retained quota or linker failures so far.
