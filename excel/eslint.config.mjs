@@ -12,6 +12,12 @@ const require = createRequire(
 const tseslint = require("typescript-eslint");
 const ts = require("typescript");
 const root = fileURLToPath(new URL(".", import.meta.url));
+const config = ts.readConfigFile(resolve(root, "tsconfig.json"), ts.sys.readFile).config;
+const parsed = ts.parseJsonConfigFileContent(
+  { ...config, include: [...config.include, "tests/**/*.ts"] },
+  ts.sys,
+  root,
+);
 export default tseslint.config({
   files: ["excel/src/**/*.ts", "excel/tests/**/*.ts"],
   extends: [...tseslint.configs.strictTypeChecked, ...tseslint.configs.stylisticTypeChecked],
@@ -20,15 +26,9 @@ export default tseslint.config({
       tsconfigRootDir: root,
       programs: [
         ts.createProgram({
-          rootNames: ["src/engine.ts", "src/functions.ts", "tests/dispatch.test.ts"].map((p) =>
-            resolve(root, p),
-          ),
+          rootNames: parsed.fileNames,
           options: {
-            ...ts.parseJsonConfigFileContent(
-              ts.readConfigFile(resolve(root, "tsconfig.json"), ts.sys.readFile).config,
-              ts.sys,
-              root,
-            ).options,
+            ...parsed.options,
             types: ["node"],
             typeRoots: [resolve(require.resolve("@types/node/package.json"), "../..")],
             noEmit: true,
