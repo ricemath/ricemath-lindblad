@@ -1,0 +1,9 @@
+Name: ricemath-lindblad
+Version: 0.1.0
+Date: 2026-12-06
+Author: Kevin J. Rice
+Maintainer: Kevin J. Rice
+Title: Lindblad master equation solvers
+Description: Octave bindings of the ricemath-lindblad C library: Lindblad evolution, jump trajectories, steady states and state measures in double and single precision.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
