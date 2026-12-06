@@ -336,7 +336,7 @@ else
     clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 "${matlab_inc[@]}"
   else echo "SKIPPED: MATLAB: clang-tidy is not installed"; fi
   if command -v cppcheck >/dev/null 2>&1; then
-    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c
+    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I "$(mkoctfile -p OCTINCLUDEDIR)" --config-exclude="$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c
   else echo "SKIPPED: MATLAB: cppcheck is not installed"; fi
 fi
 printf 'MATLAB C lint: %s seconds\n' "$((SECONDS - matlab_start))"

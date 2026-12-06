@@ -7,3 +7,4 @@ Implemented the three fixed helpers, typed generated dispatch tables, wrappers a
 Added only the new MATLAB gate steps and the required AGENTS item. Installed mh_style/mh_lint do not support --ci; the gate uses their --brief equivalent while mh_metric uses --ci.
 Removed the redundant MEX entry declaration reported by clang-tidy; rerunning focused gate steps including the real Octave build and tests.
 GCC and clang-tidy pass the gateway; cppcheck explores Octave C++ internals and fails there. Testing explicit C preprocessing while the real static-library/MEX build runs.
+The real MEX build and Octave infrastructure test pass. Identified cppcheck -isystem as an input-directory interpretation; use its supported include option instead of scanning all installed Octave sources.
