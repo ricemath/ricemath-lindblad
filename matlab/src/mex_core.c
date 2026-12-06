@@ -6,8 +6,6 @@
 #include "ricemath_lindblad.h"
 #include "ricemath_lindblad_mex_table.h"
 
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
-
 static void invalid(const char *message)
 {
     mexErrMsgIdAndTxt("ricemath:lindblad:invalid_input", "%s", message);
