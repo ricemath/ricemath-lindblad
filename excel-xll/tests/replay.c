@@ -41,7 +41,7 @@ static void unpack(const Udf *u, const double *v, size_t n, Arg *a, XLOPER12 *ho
     char s = u->shape[j];
     size_t take = 0;
     a[j].n = 0.0; a[j].q = NULL;
-    if (s == 'c' || s == 'r') { take = p < n ? (size_t)v[p++] : 0; take = s == 'c' ? 2 * take : take; }
+    if (s == 'c' || s == 'r') { take = p < n && v[p] >= 0.0 && v[p] < 1e9 ? (size_t)v[p] : n; p += p < n ? 1 : 0; take = s == 'c' ? 2 * take : take; }
     else if (s == 'R' || s == 'u') { take = n - p; }
     else { a[j].n = p < n ? v[p++] : 0.0; continue; }
     take = take < n - p ? take : n - p;
@@ -59,7 +59,7 @@ static int same(const XLOPER12 *got, const double *w, size_t wn, int status) {
   return 1;
 }
 /* One R line (cut at the tabs): 0 differs, 1 equal, 2 skipped or not registered. */
-static int replay_line(HMODULE dll, char **c, const char **why) {
+static int replay_line(HMODULE dll, char **c) {
   const char *id = c[3];
   const char *name = strchr(strchr(id, ':') + 1, ':') + 1;
   size_t len = (size_t)(strchr(name, ':') - name);
@@ -75,17 +75,13 @@ static int replay_line(HMODULE dll, char **c, const char **why) {
   int ok = 2;
   while (k < UDF_COUNT && (strncmp(udfs[k].name, name, len) != 0 || udfs[k].name[len] != '\0')) { k++; }
   if (k < UDF_COUNT && len < 80) { strncat(proc_name, name, len); proc = GetProcAddress(dll, proc_name); }
-  *why = "not registered";
   if (strcmp(c[1], "f64") == 0 && proc != NULL && v != NULL && w != NULL) {
-    *why = "differs";
     (void)hex_list(c[4], v);
     (void)hex_list(c[5], w);
     unpack(&udfs[k], v, n, a, hold);
     ok = same(udfs[k].call(proc, a), w, wn, atoi(c[6]));
-    udfs[k].good += (size_t)ok;
-    for (size_t j = 0; j < 10; j++) { if (hold[j].xltype == xltypeMulti) { free(hold[j].val.array.lparray); } }
-  } else if (proc != NULL) {
-    *why = "f32";
+    udfs[k].good += ok == 1 && atoi(c[6]) == 0 ? 1 : 0;
+    for (size_t j = 0; j < 10; j++) { free(hold[j].val.array.lparray); }
   }
   free(v);
   free(w);
@@ -105,12 +101,12 @@ static int replay(HMODULE dll, const char *path) {
   for (char *line = strtok(text, "\n"); line != NULL; line = strtok(NULL, "\n")) {
     char *c[8] = {NULL};
     size_t n = 0;
-    const char *why = "";
+    char *s = line;
     if (strncmp(line, "END ", 4) == 0) { claimed = (size_t)atoi(line + 4); continue; }
-    for (char *s = strtok_r_tab(line, c, &n); s != NULL && n < 8; s = NULL) { }
+    while (n < 8 && s != NULL) { c[n++] = s; s = strchr(s, '\t'); if (s != NULL) { *s++ = '\0'; } }
     if (n < 8 || strcmp(c[0], "R") != 0) { check(0, "R line format"); continue; }
     lines++;
-    switch (replay_line(dll, c, &why)) {
+    switch (replay_line(dll, c)) {
     case 1: same_n++; break;
     case 2: skipped++; break;
     default:
