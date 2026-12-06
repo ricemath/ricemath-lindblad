@@ -12,19 +12,22 @@ COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 
 def parameters(args: str) -> list[tuple[str, str]]:
     """Split the header's fixed C declaration grammar."""
-    return [(match[1].strip(), match[2]) for arg in args.split(",")
-            if (match := re.fullmatch(r"(.+?)\s+(\w+)", arg.strip()))]
+    return [
+        (match[1].strip(), match[2])
+        for arg in args.split(",")
+        if (match := re.fullmatch(r"(.+?)\s+(\w+)", arg.strip()))
+    ]
 
 
-def adapter(name: str, params: list[tuple[str, str]], single: bool) -> str:
+def adapter(name: str, params: list[tuple[str, str]], *, single: bool) -> str:
     """Generate a typed call, deriving lengths and keeping buffers disjoint."""
     suffix = "_f32" if single else ""
     real = "float" if single else "double"
     comp = "RmLindbladComplex" + suffix
     lines, call, outputs, buffers = [], [], [], []
     index = 0
-    for ctype, field in params:
-        ctype = ctype.replace("RmLindbladComplex", comp).replace("double", real)
+    for declared_type, field in params:
+        ctype = declared_type.replace("RmLindbladComplex", comp).replace("double", real)
         if field == "detail":
             call.append("&detail")
         elif field.endswith("_len"):
@@ -47,8 +50,10 @@ def adapter(name: str, params: list[tuple[str, str]], single: bool) -> str:
                 im_part = field + ".im" if "Complex" in base else "0.0"
                 re_part = f"(double){re_part}" if single or base == "size_t" else re_part
                 im_part = f"(double){im_part}" if single and "Complex" in base else im_part
-                outputs.append(f"scalar_output({re_part}, {im_part}, "
-                               f"{int(single and base != 'size_t')}, {int('Complex' in base)})")
+                outputs.append(
+                    f"scalar_output({re_part}, {im_part}, "
+                    f"{int(single and base != 'size_t')}, {int('Complex' in base)})"
+                )
         else:
             if ctype == "size_t":
                 expression = f"size_arg(args[{index}])"
@@ -60,10 +65,12 @@ def adapter(name: str, params: list[tuple[str, str]], single: bool) -> str:
             lines.append(f"    {ctype} {field} = {expression};")
             call.append(field)
             index += 1
-    head = (f"static void call_{name}{suffix}(int nlhs, mxArray **plhs, int nrhs, "
-            "const mxArray **args)\n{\n"
-            f"    check_count(nlhs, nrhs, {len(outputs)}, {index});\n"
-            "    RmLindbladErrorDetail detail = {0};\n")
+    head = (
+        f"static void call_{name}{suffix}(int nlhs, mxArray **plhs, int nrhs, "
+        "const mxArray **args)\n{\n"
+        f"    check_count(nlhs, nrhs, {len(outputs)}, {index});\n"
+        "    RmLindbladErrorDetail detail = {0};\n"
+    )
     lines.append(f"    const int32_t code = rm_lindblad_{name}{suffix}({', '.join(call)});")
     lines.append("    if (code == 0) {")
     for pos, output in enumerate(outputs):
@@ -80,7 +87,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     pattern = r"/\* ([^\n]*?) \*/ ([^;\n]+?) rm_lindblad_(\w+)\(([^;]*)\);"
     files = {"miss_hit.cfg": "enable: false\n"}
     bound, skipped, entries, adapters = [], [], [], []
-    for help_text, result, name, args in re.findall(pattern, header):
+    for help_text, _result, name, args in re.findall(pattern, header):
         if name.endswith("_f32"):
             continue
         bound.append(name)
@@ -92,18 +99,27 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             scalar_positions = []
             outputs = "result"
         else:
-            inputs = [n for t, n in params if n != "detail" and not n.endswith("_len")
-                      and ("*" not in t or any(k == n + "_len" for _, k in params))]
-            scalar_positions = [inputs.index(n) + 1 for t, n in params
-                                if t in {"double", "RmLindbladComplex"}]
+            inputs = [
+                n
+                for t, n in params
+                if n != "detail"
+                and not n.endswith("_len")
+                and ("*" not in t or any(k == n + "_len" for _, k in params))
+            ]
+            scalar_positions = [
+                inputs.index(n) + 1 for t, n in params if t in {"double", "RmLindbladComplex"}
+            ]
             outputs = "varargout"
-            adapters.extend(adapter(name, params, single) for single in (False, True))
+            adapters.extend(adapter(name, params, single=single) for single in (False, True))
         usage = ", ".join(inputs)
         signature = "result" if fixed else "varargout{1:nargout}"
         positions = " ".join(map(str, scalar_positions))
-        dispatch = (f"    result = ricemath_lindblad_call('{name}', [], varargin{{:}});"
-                    if fixed else f"    [{signature}] = ricemath_lindblad_call('{name}', "
-                    f"[{positions}], varargin{{:}});")
+        dispatch = (
+            f"    result = ricemath_lindblad_call('{name}', [], varargin{{:}});"
+            if fixed
+            else f"    [{signature}] = ricemath_lindblad_call('{name}', "
+            f"[{positions}], varargin{{:}});"
+        )
         files[f"+ricemath/+lindblad/{name}.m"] = (
             f"function {outputs} = {name}(varargin)\n"
             f"    % {name.upper()} {help_text}\n"
@@ -124,17 +140,22 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         ("const char *(*call)(int32_t)", "kind_names", ["error_kind_name"]),
     ):
         rows = [entry for entry in entries if any(f'"{name}"' in entry for name in names)]
-        tables.append(f"static const struct {{ const char *name; {ctype}; }} {label}[] = {{\n"
-                      + "\n".join(rows) + "\n};\n")
+        tables.append(
+            f"static const struct {{ const char *name; {ctype}; }} {label}[] = {{\n"
+            + "\n".join(rows)
+            + "\n};\n"
+        )
     numeric = [n for n in bound if n not in {"version", "error_kind", "error_kind_name"}]
     rows = [f'    {{"{n}", call_{n}, call_{n}_f32}},' for n in numeric]
-    tables.append("static const struct { const char *name; "
-                  "void (*wide)(int, mxArray **, int, const mxArray **); "
-                  "void (*narrow)(int, mxArray **, int, const mxArray **); } numerical[] = {\n"
-                  + "\n".join(rows) + "\n};\n")
+    tables.append(
+        "static const struct { const char *name; "
+        "void (*wide)(int, mxArray **, int, const mxArray **); "
+        "void (*narrow)(int, mxArray **, int, const mxArray **); } numerical[] = {\n"
+        + "\n".join(rows)
+        + "\n};\n"
+    )
     files["ricemath_lindblad_mex_table.h"] = (
-        "/* Generated by tools/matlab/gen_mex.py; do not edit. */\n"
-        + "".join(adapters + tables)
+        "/* Generated by tools/matlab/gen_mex.py; do not edit. */\n" + "".join(adapters + tables)
     )
     return files, bound, skipped
 

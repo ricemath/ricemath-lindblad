@@ -128,6 +128,9 @@ function test_rust_bits()
         end
         [actual, module] = reference_call(operation, args);
         actual = double(actual);
+        % MATLAB may discard the sign of an all-zero imaginary component.
+        actual(actual == 0) = 0;
+        expected(expected == 0) = 0;
         assert(isequal(typecast(actual(:), 'uint64'), typecast(expected(:), 'uint64')), ...
                ['Rust bit mismatch: ', fields{4}]);
         counts(precision, module) = counts(precision, module) + 1;
