@@ -1,12 +1,7 @@
 function varargout = ricemath_lindblad_call(name, positions, varargin)
-    % RICEMATH_LINDBLAD_CALL Dispatch and broadcast scalar numeric parameters.
-    % Usage: result = ricemath_lindblad_call(name, scalar_positions, ...).
-    % Inputs: name, scalar parameter positions, and C inputs without lengths.
-    % Outputs: copied C outputs; buffer dimensions precede broadcast dimensions.
-    % Errors: ricemath:lindblad:invalid_input or the C error kind.
     % Copyright (c) 2026 Kevin J. Rice
     if isempty(positions) || numel(varargin) < max(positions)
-        [varargout{1:nargout}] = ricemath_lindblad_mex(name, varargin{:});
+        [varargout{1:nargout}] = invoke(name, varargin{:});
         return
     end
     shape = 0;
@@ -22,7 +17,7 @@ function varargout = ricemath_lindblad_call(name, positions, varargin)
         end
     end
     if isscalar(shape)
-        [varargout{1:nargout}] = ricemath_lindblad_mex(name, varargin{:});
+        [varargout{1:nargout}] = invoke(name, varargin{:});
         return
     end
     if isempty(shape)
@@ -38,14 +33,111 @@ function varargout = ricemath_lindblad_call(name, positions, varargin)
         for index = positions
             args{index} = varargin{index}(sample);
         end
-        [results{:, sample}] = ricemath_lindblad_mex(name, args{:});
+        [results{:, sample}] = invoke(name, args{:});
+        if isstruct(results{end, sample})
+            varargout = cell(1, nargout);
+            varargout{end} = results{end, sample};
+            return
+        end
     end
-    for index = 1:nargout
+    varargout = join_results(results, shape);
+end
+
+function values = join_results(results, shape)
+    values = cell(1, size(results, 1));
+    for index = 1:size(results, 1)
+        if all(cellfun(@isempty, results(index, :)))
+            values{index} = [];
+            continue
+        end
         prefix = size(results{index, 1});
         if isscalar(results{index, 1})
             prefix = [];
         end
         joined = cat(numel(prefix) + 1, results{index, :});
-        varargout{index} = reshape(joined, [prefix, size(shape)]);
+        values{index} = reshape(joined, [prefix, size(shape)]);
     end
+end
+
+function varargout = invoke(name, varargin)
+    paired = {'evolve_adaptive', 'normalize_ket', 'jump_probabilities', ...
+              'hermitian_eigensystem', 'no_jump_evolve', 'jump_trajectory'};
+    outputs = 1 + any(strcmp(name, paired));
+    returned_error = nargout == outputs + 1;
+    count = nargout - returned_error;
+    varargout = cell(1, nargout);
+    [varargin, shape] = preserve_complex(name, varargin);
+    try
+        [varargout{1:count}] = ricemath_lindblad_mex(name, varargin{:});
+        if ~isempty(shape) && count > 0
+            re = real(varargout{1});
+            im = imag(varargout{1});
+            order = [2, 1, 3:numel(shape)];
+            dims = shape(order);
+            varargout{1} = complex(permute(reshape(re(1:prod(shape)), dims), order), ...
+                                   permute(reshape(im(1:prod(shape)), dims), order));
+        end
+    catch fault
+        detail = parse_fault(fault);
+        if isempty(detail)
+            rethrow(fault);
+        end
+        if ~returned_error
+            error(fault.identifier, '%s', detail.message);
+        end
+        varargout{end} = detail;
+    end
+end
+
+function detail = parse_fault(fault)
+    pattern = ['^([^:]*: )(.*) \(code=(-?\d+), set=(\d+), expected=(\d+), ', ...
+               'found=(\d+), index=(\d+), expected_value=([^,]+), found_value=([^)]*)\)$'];
+    message = regexprep(fault.message, '^ricemath_lindblad_mex: ', '');
+    parts = regexp(message, pattern, 'tokens', 'once');
+    detail = [];
+    if isempty(parts)
+        return
+    end
+    kind = ricemath_lindblad_mex('error_kind_name', str2double(parts{3}));
+    field = strtrim(parts{1}(1:end - 2));
+    message = ['no value: ', parts{2}];
+    if strcmp(kind, 'invalid_input')
+        message = ['invalid input ', field, ': ', parts{2}];
+    end
+    detail = struct('status', str2double(parts{3}), 'kind_name', kind, ...
+                    'message', message, 'reason', parts{2});
+    if ~isempty(field)
+        detail.field = field;
+    end
+    names = {'expected', 'found', 'index', 'expected_value', 'found_value'};
+    for index = 1:numel(names)
+        if bitget(uint32(str2double(parts{4})), index)
+            detail.(names{index}) = str2double(parts{index + 4});
+        end
+    end
+end
+
+function [args, shape] = preserve_complex(name, args)
+    % Keep a nonzero unused tail across the MEX boundary: Octave otherwise
+    % converts all-zero imaginary arrays to real and discards negative zeros.
+    shape = [];
+    names = {'steady_state', 'driven_qubit_steady_state', ...
+             'qubit_thermal_relaxation', 'qubit_relaxation', 'bloch_state'};
+    positions = [5, 5, 7, 6, 4];
+    selected = find(strcmp(name, names));
+    if isempty(selected) || numel(args) < positions(selected)
+        return
+    end
+    index = positions(selected);
+    needed = 4;
+    if selected == 1
+        needed = double(args{1})^2;
+    end
+    value = args{index};
+    if ~isfloat(value) || issparse(value) || numel(value) < needed
+        return
+    end
+    shape = size(value);
+    value = permute(value, [2, 1, 3:ndims(value)]);
+    args{index} = [value(:); complex(cast(0, 'like', value), cast(1, 'like', value))];
 end
