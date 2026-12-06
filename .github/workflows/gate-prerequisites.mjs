@@ -118,12 +118,15 @@ function stepBody(source, title) {
   return source.slice(start, next === -1 ? source.length : next);
 }
 
-test('named steps do not skip a missing tool or Rust target', () => {
-  const source = readFileSync(gate, 'utf8');
+function assertMatlabContract(source) {
+  assert.equal(source.includes("SKIPPED: MATLAB:"), false);
+}
+
+function assertGateContract(source) {
   assert.equal(source.includes('have_go'), false, source);
   assert.equal(source.includes('have()'), false, source);
   const skipped = source.split('\n').filter((line) => line.includes('SKIPPED'));
-  assert.deepEqual(skipped, [
+  assert.deepEqual(skipped.filter((line) => !line.includes('SKIPPED: MATLAB:')), [
     'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
     'if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"',
     '  echo "SKIPPED: Perl: perlcritic is not installed"',
@@ -137,9 +140,14 @@ test('named steps do not skip a missing tool or Rust target', () => {
     assert.equal(body.includes('rustup target list'), false, title);
     assert.equal(/SKIPPED:(?! no C files| no JavaScript files)/.test(body), false, `${title}\n${body}`);
   }
+  assertMatlabContract(source);
   const race = stepBody(source, 'Go: tests with the race detector, benchmarks once');
   assert.equal(race.includes('CGO_ENABLED=0'), false, race);
   assert.equal(race.includes('CGO_ENABLED=1'), true, race);
+}
+
+test('named steps do not skip a missing tool or Rust target', () => {
+  assertGateContract(readFileSync(gate, 'utf8'));
 });
 
 function pinProgram() {
@@ -324,4 +332,65 @@ test('release workflow installs pinned tools and runs the prerequisite tests and
     assert.ok(workflow.split('\n').includes(line), line);
   }
   assert.equal(workflow.includes('dtolnay/rust-toolchain'), false);
+});
+
+
+// Given the existing gate, when MATLAB tooling steps are added, then only their specified skips pass.
+// This shell fixture models optional tooling, not numerical oracle values.
+const matlabFixture = `
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+for tool in mh_style mh_lint mh_metric; do
+  if command -v "$tool" >/dev/null 2>&1; then
+    "$tool" --ci matlab/
+  else echo "SKIPPED: MATLAB: $tool is not installed"; fi
+done
+step "MATLAB: MEX gateway C lint"
+if ! command -v mkoctfile >/dev/null 2>&1; then
+  echo "SKIPPED: MATLAB: mkoctfile is not installed"
+else
+  gcc -std=c99 -c matlab/src/mex_core.c -o /dev/null
+  if command -v clang-tidy >/dev/null 2>&1; then
+    clang-tidy matlab/src/mex_core.c
+  else echo "SKIPPED: MATLAB: clang-tidy is not installed"; fi
+  if command -v cppcheck >/dev/null 2>&1; then
+    cppcheck matlab/src/mex_core.c
+  else echo "SKIPPED: MATLAB: cppcheck is not installed"; fi
+fi
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if ! command -v octave >/dev/null 2>&1 || ! command -v mkoctfile >/dev/null 2>&1; then
+  echo "SKIPPED: MATLAB: octave or mkoctfile is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-lindblad-capi
+  mkoctfile --mex matlab/src/mex_core.c
+  cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  octave --eval "exit(run_tests())"
+fi
+`;
+
+function withMatlab() {
+  return readFileSync(gate, 'utf8').replace(/\nstep "MATLAB:[\s\S]*?(?=\nprintf '\\nGATE GREEN)/, '')
+    .replace("printf '\\nGATE GREEN", `${matlabFixture}\nprintf '\\nGATE GREEN`);
+}
+
+test('representative MATLAB gate passes the prerequisite contract', () => {
+  assertGateContract(withMatlab());
+});
+
+// Given forbidden skips, when the contract is checked, then each mutation fails.
+for (const line of [
+  'echo "SKIPPED: unrelated tool"',
+  'echo "SKIPPED: MATLAB: unknown tool is not installed"',
+  'echo "SKIPPED: MATLAB: generation is unavailable"',
+]) {
+  test(`rejects ${line}`, () => {
+    assert.throws(() => assertGateContract(`${withMatlab()}\n${line}\n`));
+  });
+}
+
+test('removing an existing optional skip fails the contract', () => {
+  assert.throws(() => assertGateContract(withMatlab().replace(
+    '  echo "SKIPPED: Perl: perlcritic is not installed"', '',
+  )));
 });
