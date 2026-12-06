@@ -33,10 +33,13 @@ function fails(fn: () => unknown, code: string): void {
 await test("Given valid inputs, when operator functions run, then bits equal the wrapper", (): void => {
   const w = engine().f64;
   for (const d of [2, 5]) {
-    same(f.spin_raise(d), w.spinRaise(d));
-    same(f.spin_lower(d), w.spinLower(d));
-    same(f.spin_x(d), w.spinX(d));
-    same(f.spin_y(d), w.spinY(d));
+    for (const [fn, m] of [
+      [f.spin_raise, w.spinRaise],
+      [f.spin_lower, w.spinLower],
+      [f.spin_x, w.spinX],
+      [f.spin_y, w.spinY],
+    ] as const)
+      same(fn(d), m.call(w, d));
   }
   fails(() => f.spin_x(0), "#NUM!");
 });
