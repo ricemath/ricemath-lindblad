@@ -117,13 +117,13 @@ static void check_exports(const char *path) {
   if (f != NULL) { (void)fclose(f); }
   text[n] = '\0';
   while ((s = strstr(s, "rm_lindblad_")) != NULL) {
-    char name[96] = "";
-    size_t len = strspn(s + 12, "abcdefghijklmnopqrstuvwxyz0123456789_");
+    const char *name = s + 12;
+    char *end = strchr(s, '(');
     int known = 0;
-    if (len >= 80) { break; }
-    memcpy(name, s + 12, len);
-    s += 12 + len;
-    if (*s != '(' || len >= 80 || (len > 4 && strcmp(name + len - 4, "_f32") == 0) || strncmp(name, "error_kind", 10) == 0 || strcmp(name, "version") == 0) { continue; }
+    if (end == NULL) { break; }
+    *end = '\0';
+    s = end + 1;
+    if (strstr(name, "_f32") != NULL || strncmp(name, "error_kind", 10) == 0 || strcmp(name, "version") == 0) { continue; }
     for (size_t k = 0; k < ROWS; k++) { known = known || (strncmp(want[k].proc, "xll_", 4) == 0 && strcmp(want[k].proc + 4, name) == 0); }
     if (!known) { (void)printf("FAIL: no UDF row for export rm_lindblad_%s\n", name); failures++; }
   }
