@@ -5,9 +5,9 @@ import sys
 import types
 from pathlib import Path
 
-import mpmath as mp
 import numpy as np
 
+mp = importlib.import_module("mpmath")
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 SCIPY_NOTE = "present"
@@ -50,10 +50,12 @@ def points() -> list[tuple[str, list[int], list[float], list[mp.mpf]]]:
         rows.append(("thermal_state", [d], [f32(nb)], F.o_thermal("-", [d], [f32(nb)])))
     for d in (1, 2, 3, 4):
         m, r = cplx(rng, d * d), cplx(rng, d * d)
-        rows.append(("expectation", [d], m + r, F.o_expect("-", [d], m + r)))
-        rows.append(("trace_of", [d], m, F.o_trace("-", [d], m)))
-        rows.append(("hermiticity_defect", [d], m, F.o_hdefect("-", [d], m)))
-        rows.append(("purity_of", [d], m, F.o_purity("-", [d], m)))
+        rows.extend((
+            ("expectation", [d], m + r, F.o_expect("-", [d], m + r)),
+            ("trace_of", [d], m, F.o_trace("-", [d], m)),
+            ("hermiticity_defect", [d], m, F.o_hdefect("-", [d], m)),
+            ("purity_of", [d], m, F.o_purity("-", [d], m)),
+        ))
     jordan = [f32(v) for v in (2.0, 0.5, 1.0, 0.0, 0.0, 0.0, 2.0, 0.5)]
     for n, mm, t in ((2, jordan, 1.0), (2, cplx(rng, 4), -0.75), (3, cplx(rng, 9), 0.0),
                      (3, cplx(rng, 9), 1.25), (4, cplx(rng, 16, 2.0), 1.0)):
@@ -114,7 +116,7 @@ def main() -> None:
         key = (fn, ";".join(map(str, ints)) or "-", tuple(float(np.float32(v)) for v in args))
         assert key not in seen, f"input of {fn} is in the fixtures"
         ints_f = ";".join(map(str, ints)) or "-"
-        out.append("\t".join([fn, ints_f, ";".join(repr(float(v)) for v in args),
+        out.append("\t".join([fn, ints_f, ";".join(repr(v) for v in args),
                               ";".join(str(mp.nstr(v, 17, min_fixed=-30, max_fixed=30)) for v in o),
                               upstream(fn, ints, args, opt.upstream_src)]))
     path = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
