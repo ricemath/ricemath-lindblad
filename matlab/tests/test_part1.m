@@ -18,10 +18,7 @@ function test_part1()
     end
     [status, skipped] = system(['python3 -I "', generator, '" --list-skipped']);
     assert(status == 0);
-    excluded = {'trace_of', 'destroy', 'jump_trajectory', 'evolve_rk4_driven'};
-    for index = 1:numel(excluded)
-        assert(any(strcmp(strsplit(strtrim(skipped)), excluded{index})));
-    end
+    assert(isempty(strtrim(skipped)));
     assert(ricemath.lindblad.error_kind(257) == 1);
     assert(strcmp(ricemath.lindblad.error_kind_name(257), 'invalid_input'));
     assert(strcmp(ricemath.lindblad.error_kind_name(255), 'unknown'));
