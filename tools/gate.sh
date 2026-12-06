@@ -432,17 +432,17 @@ if xll_ready; then
   XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-lindblad-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | head -n 1)
   [ -n "$XLL_NATIVE" ] || XLL_NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"
   $XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_lindblad.xll
-  $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
+  $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/replay.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
 fi
 step "XLL: clang-tidy and cppcheck"
 XLL_MINGW_INC=$(dirname "$(find /usr -path '*mingw*' -name windows.h 2>/dev/null | head -n 1)" 2>/dev/null || true)
 if xll_ready && command -v clang-tidy >/dev/null 2>&1 && [ -n "$XLL_MINGW_INC" ]; then
-  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- \
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c -- \
     --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_MINGW_INC" -Icapi/include -Iexcel-xll/src
 else echo "SKIPPED: XLL: clang-tidy, the compiler or the mingw headers are missing"; fi
 if command -v cppcheck >/dev/null 2>&1; then
   cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet \
-    -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+    -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c
 else echo "SKIPPED: XLL: cppcheck is not installed"; fi
 step "XLL: UDF harness under wine"
 if ! xll_ready; then :
