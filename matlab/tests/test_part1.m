@@ -37,3 +37,12 @@ end
 
 %!test
 %! test_part1();
+
+%!test
+%! % Given a name with an embedded NUL, dispatch must reject the entire name.
+%! try
+%!     ricemath_lindblad_mex(['version', char(0), 'other']);
+%!     error('test:missing_error', 'Invalid function name was accepted');
+%! catch fault
+%!     assert(strcmp(fault.identifier, 'ricemath:lindblad:invalid_input'));
+%! end
