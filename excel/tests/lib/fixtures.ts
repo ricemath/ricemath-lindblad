@@ -23,10 +23,8 @@ export function bits(values: number[]): string {
 }
 export function fixtures(file: string): Record<string, string>[] {
   const folder = file.startsWith("values") ? "fixtures" : "data";
-  const lines = readFileSync(
-    new URL(`../../../tests/${folder}/${file}.tsv`, import.meta.url),
-    "utf8",
-  )
+  const url = new URL(`../../../tests/${folder}/${file}.tsv`, import.meta.url);
+  const lines = readFileSync(url, "utf8")
     .split("\n")
     .filter((line): boolean => !!line && !line.startsWith("#"));
   const header = lines.shift()?.split("\t");

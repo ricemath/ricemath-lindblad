@@ -122,7 +122,7 @@ await test("Given invalid integer arguments, when functions run, then Excel rece
   for (const value of [NaN, Infinity, -Infinity, 1.5, 0, 17]) {
     assert.throws((): unknown => f.destroy(value), /#NUM!.*d/);
   }
-  for (const which of [NaN, Infinity, -1, -0.5, 0.5, 1]) {
+  for (const which of [NaN, Infinity, -1, -Number.MIN_VALUE, Number.MIN_VALUE, -0.5, 0.5, 1]) {
     assert.throws(
       (): unknown => f.apply_jump({ d: 1, h: [0, 0], jumps: [1, 0], rates: [1] }, which, [[1, 0]]),
       /#NUM!.*which/,
