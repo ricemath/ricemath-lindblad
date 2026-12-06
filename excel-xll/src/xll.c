@@ -138,98 +138,70 @@ typedef int32_t (*EffFn)(size_t, const Cx *, size_t, const Cx *, size_t, const d
 
 /* Output as a column of interleaved re, im numbers. */
 static XLOPER12 *finish(Arena *ar, int32_t rc, const Cx *out, size_t count) {
-  XLOPER12 *x = NULL;
   double *flat = rc == RM_LINDBLAD_OK ? aget(ar, 2 * count, sizeof(double)) : NULL;
   if (rc != RM_LINDBLAD_OK) { return fail(map_code(rc)); }
   if (flat == NULL) { return fail(xlerrValue); }
   for (size_t i = 0; i < count; i++) { flat[2 * i] = out[i].re; flat[2 * i + 1] = out[i].im; }
-  x = column(flat, 2 * count);
-  return x;
+  return column(flat, 2 * count);
 }
 static XLOPER12 *do_expm(ExpmFn f, double n, XLOPER12 *a, double t) {
   Arena ar = {{NULL}, 0};
   double *av = NULL;
-  size_t nn = 0;
   size_t an = 0;
   size_t ac = 0;
   size_t dim = 0;
   XLOPER12 *res = NULL;
   int rc = whole(n, 256.0, &dim) ? slice(a, &ar, &av, &an) : xlerrNum;
-  if (rc != 0) { afree(&ar); return fail(rc); }
-  nn = dim * dim;
-  Cx *ac_in = to_complex(&ar, av, an, &ac);
-  Cx *out = aget(&ar, nn, sizeof *out);
-  Cx *work = aget(&ar, 2 * nn, sizeof *work);
-  if (ac_in == NULL || out == NULL || work == NULL) { res = fail(xlerrValue); }
+  Cx *in = rc == 0 ? to_complex(&ar, av, an, &ac) : NULL;
+  Cx *out = rc == 0 ? aget(&ar, dim * dim, sizeof *out) : NULL;
+  Cx *work = rc == 0 ? aget(&ar, 2 * dim * dim, sizeof *work) : NULL;
+  if (rc != 0) { res = fail(rc); }
+  else if (in == NULL || out == NULL || work == NULL) { res = fail(xlerrValue); }
   else if (an % 2 != 0) { res = fail(xlerrNum); }
-  else { res = finish(&ar, f(dim, ac_in, ac, t, out, nn, work, 2 * nn, NULL), out, nn); }
+  else { res = finish(&ar, f(dim, in, ac, t, out, dim * dim, work, 2 * dim * dim, NULL), out, dim * dim); }
   afree(&ar);
   return res;
 }
-static XLOPER12 *do_rhs(RhsFn f, double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r, XLOPER12 *rho) {
+/* The model shapes: rho = NULL gives the Liouvillian (when lf is set) or the effective Hamiltonian. */
+static XLOPER12 *do_model(RhsFn rf, LiouFn lf, EffFn ef, double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r, XLOPER12 *rho) {
   Arena ar = {{NULL}, 0};
   Model m = {0};
   double *rv = NULL;
   size_t rho_n = 0;
   size_t rho_c = 0;
-  size_t dd = 0;
   XLOPER12 *res = NULL;
   int rc = model_args(&ar, d, h, j, r, &m);
-  if (rc == 0) { rc = slice(rho, &ar, &rv, &rho_n); }
+  if (rc == 0 && rho != NULL) { rc = slice(rho, &ar, &rv, &rho_n); }
   if (rc == 0 && rho_n % 2 != 0) { rc = xlerrNum; }
-  if (rc != 0) { afree(&ar); return fail(rc); }
-  dd = m.d * m.d;
-  Cx *state = to_complex(&ar, rv, rho_n, &rho_c);
-  Cx *out = aget(&ar, dd, sizeof *out);
-  Cx *work = aget(&ar, 2 * dd, sizeof *work);
-  if (state == NULL || out == NULL || work == NULL) { res = fail(xlerrValue); }
-  else { res = finish(&ar, f(m.d, m.h, m.nh, m.j, m.nj, m.r, m.nr, state, rho_c, out, dd, work, 2 * dd, NULL), out, dd); }
-  afree(&ar);
-  return res;
-}
-static XLOPER12 *do_liou(LiouFn f, double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r) {
-  Arena ar = {{NULL}, 0};
-  Model m = {0};
-  XLOPER12 *res = NULL;
-  int rc = model_args(&ar, d, h, j, r, &m);
-  if (rc != 0) { afree(&ar); return fail(rc); }
-  size_t d4 = m.d * m.d * m.d * m.d;
-  Cx *out = aget(&ar, d4, sizeof *out);
-  Cx *work = aget(&ar, m.d * m.d, sizeof *work);
-  if (out == NULL || work == NULL) { res = fail(xlerrValue); }
-  else { res = finish(&ar, f(m.d, m.h, m.nh, m.j, m.nj, m.r, m.nr, out, d4, work, m.d * m.d, NULL), out, d4); }
-  afree(&ar);
-  return res;
-}
-static XLOPER12 *do_eff(EffFn f, double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r) {
-  Arena ar = {{NULL}, 0};
-  Model m = {0};
-  XLOPER12 *res = NULL;
-  int rc = model_args(&ar, d, h, j, r, &m);
-  if (rc != 0) { afree(&ar); return fail(rc); }
-  Cx *out = aget(&ar, m.d * m.d, sizeof *out);
-  if (out == NULL) { res = fail(xlerrValue); }
-  else { res = finish(&ar, f(m.d, m.h, m.nh, m.j, m.nj, m.r, m.nr, out, m.d * m.d, NULL), out, m.d * m.d); }
+  size_t dd = m.d * m.d;
+  size_t outn = lf != NULL ? dd * dd : dd;
+  Cx *state = rc == 0 && rho != NULL ? to_complex(&ar, rv, rho_n, &rho_c) : NULL;
+  Cx *out = rc == 0 ? aget(&ar, outn, sizeof *out) : NULL;
+  size_t wn = rf != NULL ? 2 * dd : dd;
+  Cx *work = rc == 0 && ef == NULL ? aget(&ar, wn, sizeof *work) : NULL;
+  if (rc != 0) { res = fail(rc); }
+  else if (out == NULL || (ef == NULL && work == NULL) || (rho != NULL && state == NULL)) { res = fail(xlerrValue); }
+  else if (rf != NULL) { res = finish(&ar, rf(m.d, m.h, m.nh, m.j, m.nj, m.r, m.nr, state, rho_c, out, outn, work, wn, NULL), out, outn); }
+  else if (lf != NULL) { res = finish(&ar, lf(m.d, m.h, m.nh, m.j, m.nj, m.r, m.nr, out, outn, work, wn, NULL), out, outn); }
+  else { res = finish(&ar, ef(m.d, m.h, m.nh, m.j, m.nj, m.r, m.nr, out, outn, NULL), out, outn); }
   afree(&ar);
   return res;
 }
 
-/* One function per row of udf_list.h (one helper per shape). */
+/* One function per row of udf_list.h. */
 XLL_EXPORT XLOPER12 *xll_complex_expm(double n, XLOPER12 *a, double t);
 XLL_EXPORT XLOPER12 *xll_lindblad_rhs(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r, XLOPER12 *rho);
 XLL_EXPORT XLOPER12 *xll_liouvillian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r);
 XLL_EXPORT XLOPER12 *xll_effective_hamiltonian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r);
-XLL_EXPORT XLOPER12 *xll_complex_expm(double n, XLOPER12 *a, double t) {
-  return do_expm(rm_lindblad_complex_expm, n, a, t);
-}
+XLL_EXPORT XLOPER12 *xll_complex_expm(double n, XLOPER12 *a, double t) { return do_expm(rm_lindblad_complex_expm, n, a, t); }
 XLL_EXPORT XLOPER12 *xll_lindblad_rhs(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r, XLOPER12 *rho) {
-  return do_rhs(rm_lindblad_lindblad_rhs, d, h, j, r, rho);
+  return do_model(rm_lindblad_lindblad_rhs, NULL, NULL, d, h, j, r, rho);
 }
 XLL_EXPORT XLOPER12 *xll_liouvillian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r) {
-  return do_liou(rm_lindblad_liouvillian, d, h, j, r);
+  return do_model(NULL, rm_lindblad_liouvillian, NULL, d, h, j, r, NULL);
 }
 XLL_EXPORT XLOPER12 *xll_effective_hamiltonian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r) {
-  return do_eff(rm_lindblad_effective_hamiltonian, d, h, j, r);
+  return do_model(NULL, NULL, rm_lindblad_effective_hamiltonian, d, h, j, r, NULL);
 }
 
 /* Registration: counted UTF-16 strings of at most 255 units. */
