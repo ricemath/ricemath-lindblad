@@ -76,21 +76,20 @@ static void is_num_error(const XLOPER12 *got, const char *what) {
 }
 
 typedef XLOPER12 *(*FnExpm)(double, XLOPER12 *, double);
-typedef XLOPER12 *(*FnRhs)(double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
-typedef XLOPER12 *(*FnModel)(double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
-static void *symbol(HMODULE dll, const char *name) {
+typedef XLOPER12 *(*FnRhs)(double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
+typedef XLOPER12 *(*FnModel)(double, XLOPER12 *, XLOPER12 *, XLOPER12 *);
+static void symbol(HMODULE dll, const char *name, void *dest, size_t size) {
   FARPROC p = GetProcAddress(dll, name);
-  void *out = NULL;
   check(p != NULL, name);
-  if (p != NULL) { memcpy(&out, &p, sizeof out); }
-  return out;
+  if (p != NULL && size == sizeof p) { memcpy(dest, &p, size); }
 }
 
 static void test_expm(HMODULE dll) {
   static const double a[8] = {0.1, 0.2, 0.3, 0.0, 0.3, 0.0, -0.1, 0.05};
   Cx in[4], out[4], work[8], one[1] = {{0.0, 0.0}}, one_out[1], one_work[2];
   XLOPER12 x, cells[8], ref = {{0}, 0};
-  FnExpm f = (FnExpm)symbol(dll, "xll_complex_expm");
+  FnExpm f = NULL;
+  symbol(dll, "xll_complex_expm", &f, sizeof f);
   if (f == NULL) { return; }
   to_cx(a, 8, in);
   check(rm_lindblad_complex_expm(2, in, 4, 0.5, out, 4, work, 8, NULL) == RM_LINDBLAD_OK, "C expm");
@@ -108,9 +107,12 @@ static void test_model(HMODULE dll) {
   static const double rho[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0};
   Cx hc[4], jc[4], sc[4], out[16], work[8];
   XLOPER12 xh, xj, xr, xs, ch[8], cj[8], cr[1], cs[8];
-  FnRhs rhs = (FnRhs)symbol(dll, "xll_lindblad_rhs");
-  FnModel liou = (FnModel)symbol(dll, "xll_liouvillian");
-  FnModel eff = (FnModel)symbol(dll, "xll_effective_hamiltonian");
+  FnRhs rhs = NULL;
+  FnModel liou = NULL;
+  FnModel eff = NULL;
+  symbol(dll, "xll_lindblad_rhs", &rhs, sizeof rhs);
+  symbol(dll, "xll_liouvillian", &liou, sizeof liou);
+  symbol(dll, "xll_effective_hamiltonian", &eff, sizeof eff);
   if (rhs == NULL || liou == NULL || eff == NULL) { return; }
   to_cx(h, 8, hc); to_cx(j, 8, jc); to_cx(rho, 8, sc);
   multi(&xh, ch, h, 8); multi(&xj, cj, j, 8); multi(&xr, cr, r, 1); multi(&xs, cs, rho, 8);
@@ -151,6 +153,6 @@ int main(int argc, char **argv) {
   }
   test_expm(dll);
   test_model(dll);
-  (void)printf("harness: %d failure(s), %zu rows\n", failures, row_count);
+  (void)printf("harness: %d failure(s), %u rows\n", failures, (unsigned)row_count);
   return failures == 0 ? 0 : 1;
 }
