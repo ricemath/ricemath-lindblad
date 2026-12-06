@@ -3,3 +3,5 @@ Read the plan, wrapper declarations, and Rust docs before writing API adapters.
 Write Node dispatch tests first, then verify strict TypeScript, lint, formatting, and the project gate.
 Keep changes within the task paths plus this required worker record; do not change fixtures or publish.
 Dispatch tests first failed on the absent engine; implementing adapters over unchanged wrapper signatures and column results.
+Added six Excel files and appended gate checks; formatting and focused compiler/lint checks are now running.
+Focused tests exposed wrapper validation status for invalid dimensions; adding Excel integer validation before dispatch as required.
