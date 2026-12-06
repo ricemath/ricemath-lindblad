@@ -8,3 +8,4 @@ Added scalar singleton broadcasting and updated helper inventory test to require
 Clang-tidy found redundant generated casts; removed them at generator source. Cppcheck required const buffer access and explicit copy writes; corrected without lint suppressions.
 Initial generated wrappers and Octave tests pass; strict GCC is clean. Expanded test_shapes.m with native Rust bit replay in both precisions across three modules plus buffer, error, trajectory, driven and broadcast cases.
 Expanded focused tests exposed an undersized test scratch buffer for adaptive evolution; adjusted the caller buffer and reran. MATLAB style findings are indentation only and have been corrected.
+Strict C checks now pass (GCC, clang-tidy and cppcheck); miss_hit style/lint/metrics pass. Full project gate started; focused test assertions are being checked against the actual C error wording.
