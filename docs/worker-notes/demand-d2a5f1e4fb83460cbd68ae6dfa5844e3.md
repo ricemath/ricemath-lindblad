@@ -10,3 +10,4 @@ All 52 core doctests passed, including both trajectory examples named by the ret
 The gate passed no_std host tests, validation report comparison, documentation, and microcontroller build. It has reached the Go checks; the earlier linker failure did not recur.
 Gate attempt stopped at staticcheck: its default cache under /home/kevin/.cache is read-only. This is an environment failure. Rerunning the unchanged gate with XDG_CACHE_HOME and TMPDIR directed to writable target subdirectories; no source or gate edits.
 The second gate attempt is running with writable cache and temporary directories. The retained Perl source remains unchanged; its full positive and missing-variable checks already produced the required outcomes.
+The cached rerun has passed the Rust and no_std test sections again and is progressing through documentation toward Go lint using the writable cache override.
