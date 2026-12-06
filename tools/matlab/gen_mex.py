@@ -84,8 +84,8 @@ def main() -> int:
                 print(
                     "".join(
                         difflib.unified_diff(
-                            old.splitlines(True),
-                            new.splitlines(True),
+                            old.splitlines(keepends=True),
+                            new.splitlines(keepends=True),
                             fromfile=str(path),
                             tofile=f"generated/{name}",
                         )

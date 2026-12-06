@@ -14,7 +14,7 @@ function test_part1()
     assert(isequal(sort(names), sort(ricemath_lindblad_mex('functions'))));
     for index = 1:numel(names)
         assert(exist(fullfile(root, 'matlab', 'generated', '+ricemath', ...
-                             '+lindblad', [names{index}, '.m']), 'file') == 2);
+                              '+lindblad', [names{index}, '.m']), 'file') == 2);
     end
     [status, skipped] = system(['python3 -I "', generator, '" --list-skipped']);
     assert(status == 0);
