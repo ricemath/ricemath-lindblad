@@ -10,7 +10,9 @@ import { call, engine, integer } from "./engine.ts";
  * @returns Dimensionless interleaved complex entries as a column.
  */
 export function complex_expm(n: number, a: number[][], t: number): number[][] {
-  return call(() => Array.from(engine().f64.complexExpm(integer(n, "n", 256), a.flat(), t), (x) => [x]));
+  return call(() =>
+    Array.from(engine().f64.complexExpm(integer(n, "n", 256), a.flat(), t), (x) => [x]),
+  );
 }
 
 /**
@@ -21,7 +23,12 @@ export function complex_expm(n: number, a: number[][], t: number): number[][] {
  * @returns Interleaved complex derivative as a column, in state units per time.
  */
 export function lindblad_rhs(model: Model, rho: number[][]): number[][] {
-  return call(() => Array.from(engine().f64.lindbladRhs({ ...model, d: integer(model.d, "d", 16) }, rho.flat()), (x) => [x]));
+  return call(() =>
+    Array.from(
+      engine().f64.lindbladRhs({ ...model, d: integer(model.d, "d", 16) }, rho.flat()),
+      (x) => [x],
+    ),
+  );
 }
 
 /**
@@ -30,8 +37,10 @@ export function lindblad_rhs(model: Model, rho: number[][]): number[][] {
  * @param model Model with integer d in 1..16, finite Hermitian h, finite jumps and nonnegative finite rates; h and rates in inverse time units (hbar=1).
  * @returns d^4 interleaved complex entries as a column, in inverse time units.
  */
-export function liouvillian({ ...model, d: integer(model.d, "d", 16) }: Model): number[][] {
-  return call(() => Array.from(engine().f64.liouvillian({ ...model, d: integer(model.d, "d", 16) }), (x) => [x]));
+export function liouvillian(model: Model): number[][] {
+  return call(() =>
+    Array.from(engine().f64.liouvillian({ ...model, d: integer(model.d, "d", 16) }), (x) => [x]),
+  );
 }
 
 /**
@@ -41,5 +50,10 @@ export function liouvillian({ ...model, d: integer(model.d, "d", 16) }: Model): 
  * @returns d*d interleaved complex entries as a column, in inverse time units (hbar=1).
  */
 export function effective_hamiltonian(model: Model): number[][] {
-  return call(() => Array.from(engine().f64.effectiveHamiltonian({ ...model, d: integer(model.d, "d", 16) }), (x) => [x]));
+  return call(() =>
+    Array.from(
+      engine().f64.effectiveHamiltonian({ ...model, d: integer(model.d, "d", 16) }),
+      (x) => [x],
+    ),
+  );
 }
