@@ -11,3 +11,4 @@ The gate passed no_std host tests, validation report comparison, documentation, 
 Gate attempt stopped at staticcheck: its default cache under /home/kevin/.cache is read-only. This is an environment failure. Rerunning the unchanged gate with XDG_CACHE_HOME and TMPDIR directed to writable target subdirectories; no source or gate edits.
 The second gate attempt is running with writable cache and temporary directories. The retained Perl source remains unchanged; its full positive and missing-variable checks already produced the required outcomes.
 The cached rerun has passed the Rust and no_std test sections again and is progressing through documentation toward Go lint using the writable cache override.
+Go staticcheck and golangci-lint passed with zero issues using the writable cache. The gate continued into race tests and cross builds; no concurrent-lint or disk-quota failure has recurred.
