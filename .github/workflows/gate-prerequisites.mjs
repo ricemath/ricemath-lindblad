@@ -282,6 +282,7 @@ function runExcel(comment) {
     return spawnSync('/bin/bash', ['-euc', [
       'step() { :; }', 'excel_start=$SECONDS', `JS_TOOLS='${root}'`,
       ...excelSteps.map((title) => stepBody(source, title)),
+      "printf '\\nGATE GREEN\\n'",
     ].join('\n')], { cwd: root, env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000 });
   } finally {
     rmSync(root, { recursive: true, force: true });
