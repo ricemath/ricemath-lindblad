@@ -22,3 +22,4 @@ WebAssembly replay passed all 1,109 fixture rows with equal bits. Python lint an
 Python package tests continue without a failure. No code edits were needed to address the retained review findings; the gate now proceeds with writable runtime caches.
 All 1,180 existing Python tests passed. The full gate has reached Perl syntax/POD checks, followed by perlcritic, perltidy, and prove.
 Perl syntax, POD, perlcritic, and perltidy all passed. The gate's prove run passed the first three test files and is replaying every fixture through the retained helper.
+The gate's Perl prove step passed all 457 tests in 46 wallclock seconds. MATLAB generation and style/lint checks passed; remaining binding checks are running.
