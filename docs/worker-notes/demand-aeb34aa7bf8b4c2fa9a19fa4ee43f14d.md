@@ -17,3 +17,4 @@ Go race tests and one-shot benchmarks passed; cross-platform Go builds are runni
 Go cross-platform build stage remains active with no reported failure; waiting for the gate to reach its remaining bindings.
 Go cross-builds, C header/symbol/smoke checks and WebAssembly build/type/replay checks passed; Python binding tests are running.
 All 1180 Python tests and Perl checks passed. MATLAB generation, style/lint and C lint passed; Octave tests remain in progress.
+Finished: required gate exited 0 with final line GATE GREEN; optional Excel add-in steps reported skips. Delivered 96 criteria and disclosed input/independence limits; only the definition document and session-required worker notes changed.
