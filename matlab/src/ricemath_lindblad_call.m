@@ -6,7 +6,7 @@ function varargout = ricemath_lindblad_call(name, positions, varargin)
     % Errors: ricemath:lindblad:invalid_input or the C error kind.
     % Copyright (c) 2026 Kevin J. Rice
     if isempty(positions) || numel(varargin) < max(positions)
-        [varargout{1:nargout}] = ricemath_lindblad_mex(name, varargin{:});
+        [varargout{1:nargout}] = invoke(name, varargin{:});
         return
     end
     shape = 0;
@@ -22,7 +22,7 @@ function varargout = ricemath_lindblad_call(name, positions, varargin)
         end
     end
     if isscalar(shape)
-        [varargout{1:nargout}] = ricemath_lindblad_mex(name, varargin{:});
+        [varargout{1:nargout}] = invoke(name, varargin{:});
         return
     end
     if isempty(shape)
@@ -38,14 +38,74 @@ function varargout = ricemath_lindblad_call(name, positions, varargin)
         for index = positions
             args{index} = varargin{index}(sample);
         end
-        [results{:, sample}] = ricemath_lindblad_mex(name, args{:});
+        [results{:, sample}] = invoke(name, args{:});
     end
     for index = 1:nargout
+        if all(cellfun(@isempty, results(index, :)))
+            varargout{index} = [];
+            continue
+        end
+        if any(cellfun(@isstruct, results(index, :)))
+            varargout{index} = results(index, :);
+            continue
+        end
         prefix = size(results{index, 1});
         if isscalar(results{index, 1})
             prefix = [];
         end
         joined = cat(numel(prefix) + 1, results{index, :});
         varargout{index} = reshape(joined, [prefix, size(shape)]);
+    end
+end
+
+function varargout = invoke(name, varargin)
+    % Append the optional error output after all existing numerical outputs.
+    paired = {'evolve_adaptive', 'normalize_ket', 'jump_probabilities', ...
+              'hermitian_eigensystem', 'no_jump_evolve', 'jump_trajectory'};
+    outputs = 1 + any(strcmp(name, paired));
+    returned_error = nargout == outputs + 1;
+    count = nargout - returned_error;
+    varargout = cell(1, nargout);
+    try
+        [varargout{1:count}] = ricemath_lindblad_mex(name, varargin{:});
+    catch fault
+        detail = parse_fault(fault);
+        if isempty(detail)
+            rethrow(fault);
+        end
+        if ~returned_error
+            error(fault.identifier, '%s', detail.message);
+        end
+        varargout{end} = detail;
+    end
+end
+
+function detail = parse_fault(fault)
+    % Decode only the gateway's C-status envelope; host validation still throws.
+    pattern = ['([^:]*): (.*) \(code=(-?\d+), set=(\d+), expected=(\d+), ', ...
+               'found=(\d+), index=(\d+), expected_value=([^,]+), found_value=([^)]*)\)$'];
+    parts = regexp(fault.message, pattern, 'tokens', 'once');
+    detail = [];
+    if isempty(parts)
+        return
+    end
+    kind = ricemath_lindblad_mex('error_kind_name', str2double(parts{3}));
+    field = strtrim(parts{1});
+    % Octave prefixes MEX errors with the gateway name.
+    field = strtrim(regexprep(field, '^.*: ', ''));
+    message = ['no value: ', parts{2}];
+    if strcmp(kind, 'invalid_input')
+        message = ['invalid input ', field, ': ', parts{2}];
+    end
+    detail = struct('status', str2double(parts{3}), 'kind_name', kind, ...
+                    'message', message, 'reason', parts{2});
+    if ~isempty(field)
+        detail.field = field;
+    end
+    names = {'expected', 'found', 'index', 'expected_value', 'found_value'};
+    for index = 1:numel(names)
+        if bitget(uint32(str2double(parts{4})), index)
+            detail.(names{index}) = str2double(parts{index + 4});
+        end
     end
 end
