@@ -1,0 +1,1079 @@
+{
+  "functions": [
+    {
+      "id": "COMPLEX_EXPM",
+      "name": "COMPLEX_EXPM",
+      "description": "Compute the matrix exponential exp(t A).",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Matrix dimension, unitless integer in 1..256.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Exactly n*n finite complex entries, interleaved real/imaginary, row by row; t*A is dimensionless.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Finite scalar, including negative values; inverse units of A.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LINDBLAD_RHS",
+      "name": "LINDBLAD_RHS",
+      "description": "Evaluate the Lindblad derivative L(rho).",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Model with integer d in 1..16, finite Hermitian h, finite jumps and nonnegative finite rates; h and rates in inverse time units (hbar=1).",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Exactly d*d finite complex entries, interleaved real/imaginary, row by row; state units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LIOUVILLIAN",
+      "name": "LIOUVILLIAN",
+      "description": "Construct the row-major Liouvillian for row-major vectorization.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Model with integer d in 1..16, finite Hermitian h, finite jumps and nonnegative finite rates; h and rates in inverse time units (hbar=1).",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EFFECTIVE_HAMILTONIAN",
+      "name": "EFFECTIVE_HAMILTONIAN",
+      "description": "Construct the effective non-Hermitian Hamiltonian for quantum jumps.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Model with integer d in 1..16, finite Hermitian h, finite jumps and nonnegative finite rates; h and rates in inverse time units (hbar=1).",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EVOLVE_ADAPTIVE",
+      "name": "EVOLVE_ADAPTIVE",
+      "description": "Evolve a density matrix with adaptive Dormand-Prince steps.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho0",
+          "description": "Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Finite time >= 0, inverse Hamiltonian/rate units (hbar=1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tol",
+          "description": "Dimensionless finite local tolerance in 64*2^-52..1/16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMALIZE_KET",
+      "name": "NORMALIZE_KET",
+      "description": "Normalize a nonzero ket.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "psi",
+          "description": "Exactly d finite dimensionless complex amplitudes, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JUMP_PROBABILITIES",
+      "name": "JUMP_PROBABILITIES",
+      "description": "Compute instantaneous jump rates without normalizing the ket.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "psi",
+          "description": "Exactly d finite dimensionless complex amplitudes, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_JUMP",
+      "name": "APPLY_JUMP",
+      "description": "Apply a selected jump and normalize the resulting nonzero ket.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "which",
+          "description": "Unitless integer index in 0..jump count minus one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "psi",
+          "description": "Exactly d finite dimensionless complex amplitudes, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXPECTATION",
+      "name": "EXPECTATION",
+      "description": "Compute Tr(op rho) without a Hermiticity check.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "op",
+          "description": "Observable units; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRACE_OF",
+      "name": "TRACE_OF",
+      "description": "Compute the complex trace without a Hermiticity check.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Matrix units; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HERMITICITY_DEFECT",
+      "name": "HERMITICITY_DEFECT",
+      "description": "Measure max |a_ij - conj(a_ji)|.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Matrix units; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PURITY_OF",
+      "name": "PURITY_OF",
+      "description": "Compute re Tr(rho rho), without normalization or positivity checks.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HERMITIAN_EIGENVALUES",
+      "name": "HERMITIAN_EIGENVALUES",
+      "description": "Compute ascending Hermitian eigenvalues using the lower triangle.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Matrix units, Hermitian; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VON_NEUMANN_ENTROPY",
+      "name": "VON_NEUMANN_ENTROPY",
+      "description": "Compute -sum(v ln v) for positive eigenvalues; normalization is unchecked.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless, Hermitian; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRACE_DISTANCE",
+      "name": "TRACE_DISTANCE",
+      "description": "Compute half the absolute eigenvalue sum of rho-sigma.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless, Hermitian; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Dimensionless, Hermitian; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STATE_FIDELITY",
+      "name": "STATE_FIDELITY",
+      "description": "Compute squared Uhlmann fidelity; negative eigenvalues are clamped.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless, Hermitian; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Dimensionless, Hermitian; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HERMITIAN_EIGENSYSTEM",
+      "name": "HERMITIAN_EIGENSYSTEM",
+      "description": "Compute ascending eigenvalues and orthonormal eigenvectors using the lower triangle.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Matrix units, Hermitian; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DESTROY",
+      "name": "DESTROY",
+      "description": "Construct the Fock annihilation operator.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CREATE",
+      "name": "CREATE",
+      "description": "Construct the Fock creation operator.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NUMBER_OPERATOR",
+      "name": "NUMBER_OPERATOR",
+      "description": "Construct the occupation operator diag(0,...,d-1).",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPIN_Z",
+      "name": "SPIN_Z",
+      "description": "Construct J_z in ascending magnetic order, j=(d-1)/2.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THERMAL_STATE",
+      "name": "THERMAL_STATE",
+      "description": "Construct a thermal oscillator state normalized over d levels.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nbar",
+          "description": "Dimensionless finite mean occupation >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COHERENT_KET",
+      "name": "COHERENT_KET",
+      "description": "Construct a coherent ket normalized over d levels.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Dimensionless finite complex amplitude {re, im}, modulus <= 64.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPIN_RAISE",
+      "name": "SPIN_RAISE",
+      "description": "Construct the spin raising operator J+, j=(d-1)/2.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPIN_LOWER",
+      "name": "SPIN_LOWER",
+      "description": "Construct the spin lowering operator J-, j=(d-1)/2.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPIN_X",
+      "name": "SPIN_X",
+      "description": "Construct J_x, j=(d-1)/2.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPIN_Y",
+      "name": "SPIN_Y",
+      "description": "Construct J_y, j=(d-1)/2.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Dimension, unitless integer in 1..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROPAGATOR",
+      "name": "PROPAGATOR",
+      "description": "Build the exact propagator exp(t L) of the Liouvillian.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Finite time, inverse Hamiltonian/rate units (hbar=1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EVOLVE_EXACT",
+      "name": "EVOLVE_EXACT",
+      "description": "Evolve a density matrix exactly with the propagator.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho0",
+          "description": "Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Finite time, inverse Hamiltonian/rate units (hbar=1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TWO_TIME_CORRELATION",
+      "name": "TWO_TIME_CORRELATION",
+      "description": "Compute the two-time correlation Tr(A e^(tau L)(B rho)).",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Observable units; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Operator units; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tau",
+          "description": "Finite delay >= 0, inverse Hamiltonian/rate units (hbar=1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CORRELATION_SERIES",
+      "name": "CORRELATION_SERIES",
+      "description": "Sample the two-time correlation at tau = 0, dtau, 2 dtau, ...",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Observable units; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Operator units; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rho",
+          "description": "Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dtau",
+          "description": "Finite spacing >= 0, inverse Hamiltonian/rate units (hbar=1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "samples",
+          "description": "Number of samples, unitless integer >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EVOLVE_RK4",
+      "name": "EVOLVE_RK4",
+      "description": "Evolve a density matrix with fixed-step Runge-Kutta 4.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho0",
+          "description": "Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Finite time, inverse Hamiltonian/rate units (hbar=1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "steps",
+          "description": "Number of steps, unitless integer >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EVOLVE_RK4_DRIVEN",
+      "name": "EVOLVE_RK4_DRIVEN",
+      "description": "Evolve with fixed-step Runge-Kutta 4 and a drive h1 cos(omega t).",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h1",
+          "description": "Inverse time units; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "omega",
+          "description": "Finite drive angular frequency, inverse time units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho0",
+          "description": "Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Finite time, inverse Hamiltonian/rate units (hbar=1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "steps",
+          "description": "Number of steps, unitless integer >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STEADY_STATE",
+      "name": "STEADY_STATE",
+      "description": "Find the steady state of the Liouvillian.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NO_JUMP_EVOLVE",
+      "name": "NO_JUMP_EVOLVE",
+      "description": "Evolve a ket under the no-jump effective Hamiltonian.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "psi",
+          "description": "Dimensionless; exactly d finite complex amplitudes, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Finite time >= 0, inverse Hamiltonian/rate units (hbar=1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JUMP_TRAJECTORY",
+      "name": "JUMP_TRAJECTORY",
+      "description": "Run one quantum-jump trajectory driven by uniform random numbers.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "psi0",
+          "description": "Dimensionless; exactly d finite complex amplitudes, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Finite time >= 0, inverse Hamiltonian/rate units (hbar=1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "uniforms",
+          "description": "Unitless numbers in [0,1), a column or row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "QUBIT_RELAXATION",
+      "name": "QUBIT_RELAXATION",
+      "description": "Evolve a qubit with amplitude and phase damping.",
+      "parameters": [
+        {
+          "name": "gamma1",
+          "description": "Finite relaxation rate >= 0, inverse time units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_phi",
+          "description": "Finite dephasing rate >= 0, inverse time units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Finite qubit angular frequency, inverse time units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho0",
+          "description": "Dimensionless 2x2 state; exactly 4 complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Finite time >= 0, inverse rate units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DRIVEN_QUBIT_STEADY_STATE",
+      "name": "DRIVEN_QUBIT_STEADY_STATE",
+      "description": "Compute the steady state of a driven, damped qubit.",
+      "parameters": [
+        {
+          "name": "omega_rabi",
+          "description": "Finite Rabi frequency, inverse time units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "detuning",
+          "description": "Finite detuning, inverse time units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma1",
+          "description": "Finite relaxation rate >= 0, inverse time units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_phi",
+          "description": "Finite dephasing rate >= 0, inverse time units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "QUBIT_THERMAL_RELAXATION",
+      "name": "QUBIT_THERMAL_RELAXATION",
+      "description": "Evolve a qubit with thermal-bath relaxation.",
+      "parameters": [
+        {
+          "name": "gamma1",
+          "description": "Finite relaxation rate >= 0, inverse time units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nbar",
+          "description": "Dimensionless finite mean bath occupation >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_phi",
+          "description": "Finite dephasing rate >= 0, inverse time units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega",
+          "description": "Finite qubit angular frequency, inverse time units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho0",
+          "description": "Dimensionless 2x2 state; exactly 4 complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Finite time >= 0, inverse rate units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BLOCH_VECTOR",
+      "name": "BLOCH_VECTOR",
+      "description": "Convert a qubit state to its Bloch vector (x, y, z).",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Dimensionless 2x2 state; exactly 4 complex entries, interleaved real/imaginary, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BLOCH_STATE",
+      "name": "BLOCH_STATE",
+      "description": "Convert a Bloch vector to a qubit state.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless finite Bloch x component.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Dimensionless finite Bloch y component.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Dimensionless finite Bloch z component.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
