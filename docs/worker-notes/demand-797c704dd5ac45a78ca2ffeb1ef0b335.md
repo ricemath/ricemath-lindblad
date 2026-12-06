@@ -12,3 +12,4 @@ All 12 Excel Node tests passed in 840 ms; replay covered 554 f64 rows with equal
 The writable-cache gate retry passed Go staticcheck and golangci-lint with zero issues and reached Go race tests.
 Go race tests passed; the gate is checking cross-platform builds before the remaining bindings and Excel steps.
 Cross-platform builds remain in progress without new failures; the Excel tests and lint/type/format checks are already green.
+The gate completed cross-platform builds and wasm checks and reached Python binding tests with no new failures.
