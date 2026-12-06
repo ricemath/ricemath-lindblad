@@ -28,3 +28,10 @@ export function call<T>(fn: () => T): T {
     throw errorFactory(code, `${error.input ? `${error.input}: ` : ""}${error.reason}`);
   }
 }
+
+export function integer(value: number, name: string, max: number): number {
+  if (!Number.isInteger(value) || value < 1 || value > max) {
+    throw errorFactory("#NUM!", `${name}: must be an integer in 1..${max}`);
+  }
+  return value;
+}

@@ -46,7 +46,7 @@ await test("invalid inputs map to NUM and name the input", (): void => {
   for (const n of [0, 257, 1.5, NaN, Infinity]) {
     assert.throws((): unknown => complex_expm(n, rho, 1), /#NUM!.*n/);
   }
-  assert.throws((): unknown => lindblad_rhs(model, [[NaN, 0]]), /#NUM!.*rho/);
+  assert.throws((): unknown => lindblad_rhs(model, [[NaN, 0, 0, 0, 0, 0, 0, 0]]), /#NUM!.*rho/);
 });
 await test("numerical errors, other binding errors, and foreign exceptions", (): void => {
   assert.throws((): unknown => complex_expm(1, [[1e308, 0]], 1e308), /#NUM!/);
