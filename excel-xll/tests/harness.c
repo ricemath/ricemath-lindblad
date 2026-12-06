@@ -37,8 +37,7 @@ XLL_EXPORT int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *res) {
   if (fn == xlCoerce && count == 2 && res != NULL && (args[0]->xltype & xltypeMask) == xltypeSRef) {
     res->xltype = xltypeMulti | xlbitXLFree;
     res->val.array.lparray = ref_cells;
-    res->val.array.rows = 1;
-    res->val.array.columns = 2;
+    res->val.array.rows = 1; res->val.array.columns = 2;
     return xlretSuccess;
   }
   return fn == xlFree ? xlretSuccess : xlretFailed;
@@ -46,10 +45,8 @@ XLL_EXPORT int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *res) {
 /* A column of n numbers. */
 static void multi(XLOPER12 *x, XLOPER12 *cells, const double *v, size_t n) {
   for (size_t i = 0; i < n; i++) { cells[i].xltype = xltypeNum; cells[i].val.num = v[i]; }
-  x->xltype = xltypeMulti;
-  x->val.array.lparray = cells;
-  x->val.array.rows = (int32_t)n;
-  x->val.array.columns = 1;
+  x->xltype = xltypeMulti; x->val.array.lparray = cells;
+  x->val.array.rows = (int32_t)n; x->val.array.columns = 1;
 }
 static uint64_t bits(double x) { uint64_t u = 0; memcpy(&u, &x, sizeof u); return u; }
 /* The UDF result must hold the bits of the C function output (re, im interleaved), or be #NUM! when w is NULL. */
@@ -118,8 +115,7 @@ int main(int argc, char **argv) {
   if (dll == NULL) { return 1; }
   symbol(dll, "xlAutoOpen", (void *)&open_fn, sizeof open_fn);
   if (open_fn == NULL) { return 1; }
-  check(open_fn() == 1, "xlAutoOpen result");
-  check(row_count == ROWS, "row count");
+  check(open_fn() == 1 && row_count == ROWS, "xlAutoOpen result and row count");
   test_udfs(dll);
   (void)printf("harness: %d failure(s), %u rows\n", failures, (unsigned)row_count);
   return failures == 0 ? 0 : 1;
