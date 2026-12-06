@@ -106,7 +106,7 @@ static void test_udfs(HMODULE dll) {
   expect(eff(2.0, &x[0], &x[1], &x[2]), out, 4, "effective bits");
   expect(eff(0.0, &x[0], &x[1], &x[2]), NULL, 0, "effective d=0");
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): Replay shares the host helpers and registration table.
 /* Every export of the C header (not the version and error name helpers) must have a UDF row; a missing one is named. */
 static void check_exports(const char *path) {
   FILE *f = fopen(path, "rb");
@@ -120,7 +120,8 @@ static void check_exports(const char *path) {
     char name[96] = "";
     size_t len = strspn(s + 12, "abcdefghijklmnopqrstuvwxyz0123456789_");
     int known = 0;
-    if (len < 80) { memcpy(name, s + 12, len); }
+    if (len >= 80) { break; }
+    memcpy(name, s + 12, len);
     s += 12 + len;
     if (*s != '(' || len >= 80 || (len > 4 && strcmp(name + len - 4, "_f32") == 0) || strncmp(name, "error_kind", 10) == 0 || strcmp(name, "version") == 0) { continue; }
     for (size_t k = 0; k < ROWS; k++) { known = known || (strncmp(want[k].proc, "xll_", 4) == 0 && strcmp(want[k].proc + 4, name) == 0); }
