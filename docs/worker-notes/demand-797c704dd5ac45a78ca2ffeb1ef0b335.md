@@ -14,3 +14,4 @@ Go race tests passed; the gate is checking cross-platform builds before the rema
 Cross-platform builds remain in progress without new failures; the Excel tests and lint/type/format checks are already green.
 The gate completed cross-platform builds and wasm checks and reached Python binding tests with no new failures.
 The gate reached MATLAB/Octave after the Python and Perl checks; no further source changes were needed.
+Complete: fixed both reported void-expression lint errors; all 12 Excel tests passed, 554 f64 replay rows matched with zero unbound rows, and the full gate exited 0 with final line GATE GREEN using a writable temporary cache.
