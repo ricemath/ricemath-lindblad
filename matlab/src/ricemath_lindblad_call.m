@@ -77,7 +77,10 @@ function varargout = invoke(name, varargin)
     try
         [varargout{1:count}] = ricemath_lindblad_mex(name, varargin{:});
         if ~isempty(shape) && count > 0
-            varargout{1} = reshape(varargout{1}(1:prod(shape)), shape);
+            re = real(varargout{1});
+            im = imag(varargout{1});
+            varargout{1} = complex(reshape(re(1:prod(shape)), shape), ...
+                                   reshape(im(1:prod(shape)), shape));
         end
     catch fault
         detail = parse_fault(fault);
@@ -136,10 +139,10 @@ function [args, shape] = preserve_complex(name, args)
     index = positions(selected);
     needed = 4;
     if selected == 1
-        needed = double(args{1}) ^ 2;
+        needed = double(args{1})^2;
     end
     value = args{index};
-    if ~isnumeric(value) || issparse(value) || numel(value) < needed
+    if ~isfloat(value) || issparse(value) || numel(value) < needed
         return
     end
     shape = size(value);
