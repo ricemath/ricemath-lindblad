@@ -18,8 +18,7 @@ const rhoA = [0.75, 0, 0.125, 0.0625, 0.125, -0.0625, 0.25, 0];
 const rhoB = [0.5, 0, 0, 0, 0, 0, 0.5, 0];
 const ket = [0.6, 0, 0, 0.8];
 const col = (v: ArrayLike<number>): number[][] => Array.from(v, (x) => [x]);
-const rows = (v: number[][]): number[][] => v.map((r) => r.map((x) => x));
-const rng = (v: number[]): number[][] => col(v);
+const rng = col;
 function same(actual: number[][], expected: ArrayLike<number>): void {
   assert.equal(bits(actual.flat()), bits(Array.from(expected)));
 }
@@ -63,8 +62,11 @@ await test("Given valid inputs, when qubit functions run, then bits equal the wr
   const w = engine().f64;
   same(f.qubit_relaxation(0.5, 0.25, 1, rng(rhoA), 2), w.qubitRelaxation(0.5, 0.25, 1, rhoA, 2));
   same(f.qubit_relaxation(1, 0, 3, rng(rhoB), 0.5), w.qubitRelaxation(1, 0, 3, rhoB, 0.5));
-  same(f.driven_qubit_steady_state(1, 0, 1, 0), w.drivenQubitSteadyState(1, 0, 1, 0));
-  same(f.driven_qubit_steady_state(2, 0.5, 1, 0.25), w.drivenQubitSteadyState(2, 0.5, 1, 0.25));
+  for (const a of [
+    [1, 0, 1, 0],
+    [2, 0.5, 1, 0.25],
+  ] as const)
+    same(f.driven_qubit_steady_state(...a), w.drivenQubitSteadyState(...a));
   same(
     f.qubit_thermal_relaxation(0.5, 0.25, 0.125, 1, rng(rhoA), 2),
     w.qubitThermalRelaxation(0.5, 0.25, 0.125, 1, rhoA, 2),
@@ -73,10 +75,12 @@ await test("Given valid inputs, when qubit functions run, then bits equal the wr
     f.qubit_thermal_relaxation(1, 0, 0, 2, rng(rhoB), 1),
     w.qubitThermalRelaxation(1, 0, 0, 2, rhoB, 1),
   );
-  same(f.bloch_vector(rng(rhoA)), w.blochVector(rhoA));
-  same(f.bloch_vector(rng(rhoB)), w.blochVector(rhoB));
-  same(f.bloch_state(0.25, 0.5, -0.5), w.blochState(0.25, 0.5, -0.5));
-  same(f.bloch_state(0, 0, 1), w.blochState(0, 0, 1));
+  for (const r of [rhoA, rhoB]) same(f.bloch_vector(rng(r)), w.blochVector(r));
+  for (const a of [
+    [0.25, 0.5, -0.5],
+    [0, 0, 1],
+  ] as const)
+    same(f.bloch_state(...a), w.blochState(...a));
   fails(() => f.qubit_relaxation(-1, 0, 1, rng(rhoA), 1), "#NUM!");
 });
 await test("Given valid inputs, when rk4 and steady functions run, then bits equal the wrapper", (): void => {
@@ -105,7 +109,7 @@ await test("Given valid inputs, when trajectory functions run, then bits equal t
     const n = w.noJumpEvolve(m, ket, t);
     same(f.no_jump_evolve(m, rng(ket), t), [n.survival, ...n.out]);
     const j = w.jumpTrajectory(m, ket, t, u);
-    same(f.jump_trajectory(m, rng(ket), t, rows(col(u))), [j.count, ...j.out]);
+    same(f.jump_trajectory(m, rng(ket), t, col(u)), [j.count, ...j.out]);
   }
   fails(() => f.no_jump_evolve(modelA, [[1, 0]], 1), "#NUM!");
 });
