@@ -33,7 +33,10 @@ static void *aget(Arena *ar, size_t count, size_t size) {
   if (p != NULL) { ar->p[ar->n++] = p; }
   return p;
 }
-static void afree(Arena *ar) { while (ar->n > 0) { free(ar->p[--ar->n]); } }
+static void afree(Arena *ar) {
+  for (size_t i = 0; i < 16; i++) { free(ar->p[i]); ar->p[i] = NULL; }
+  ar->n = 0;
+}
 
 static XLOPER12 *fail(int code) { result.xltype = xltypeErr; result.val.err = code; return &result; }
 /* The result: a column of interleaved re, im numbers; the cells live until the next call of this thread. */
@@ -140,7 +143,6 @@ static XLOPER12 *run(int shape, double d, double t, XLOPER12 *const s[4]) {
   size_t dim = 0;
   int rc = whole(d, shape == SH_EXPM ? 256.0 : 16.0, &dim) ? 0 : xlerrNum;
   if (rc == 0) { rc = load_args(&ar, s, &g); }
-  // NOLINTNEXTLINE(clang-analyzer-unix.Malloc): the arena owns every block and afree below releases them
   XLOPER12 *res = rc != 0 ? fail(rc) : compute(&ar, shape, dim, t, &g);
   afree(&ar);
   return res;
