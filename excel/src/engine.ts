@@ -1,4 +1,4 @@
-import { LindbladError, STATUS } from "../../wasm/js/lindblad.js";
+import { LindbladError } from "../../wasm/js/lindblad.js";
 import type { LindbladModule } from "../../wasm/js/lindblad.js";
 
 export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
@@ -21,17 +21,14 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error: unknown) {
     if (!(error instanceof LindbladError)) throw error;
-    const code =
-      error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE
-        ? "#NUM!"
-        : "#VALUE!";
+    const code = error.code === "invalid_input" || error.code === "no_value" ? "#NUM!" : "#VALUE!";
     throw errorFactory(code, `${error.input ? `${error.input}: ` : ""}${error.reason}`);
   }
 }
 
 export function integer(value: number, name: string, max: number): number {
   if (!Number.isInteger(value) || value < 1 || value > max) {
-    throw errorFactory("#NUM!", `${name}: must be an integer in 1..${max}`);
+    throw errorFactory("#NUM!", `${name}: must be an integer in 1..${String(max)}`);
   }
   return value;
 }
