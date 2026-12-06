@@ -7,3 +7,5 @@ Added six Excel files and appended gate checks; formatting and focused compiler/
 Focused tests exposed wrapper validation status for invalid dimensions; adding Excel integer validation before dispatch as required.
 Full gate fails its existing prerequisite contract: it forbids new SKIPPED lines outside MATLAB; changing that protected test requires owner scope approval.
 Gate contract conflict confirmed at .github/workflows/gate-prerequisites.mjs: skipped lines are an exact allowlist. Completing focused validation before asking for the required scope decision.
+Integer and kind-based error mapping corrected; focused Node tests, strict compilation, lint, and isolated Excel gate validation completed.
+Full project gate remains blocked solely at its prerequisite contract; no protected test or existing gate step was changed.
