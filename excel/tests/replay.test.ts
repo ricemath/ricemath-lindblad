@@ -117,3 +117,15 @@ await test("Given native results, when bound Excel functions run, then bits and 
     `Excel replay: ${String(replayed)} f64 rows with equal bits/errors; ${String(unbound)} unbound rows`,
   );
 });
+
+await test("Given invalid integer arguments, when functions run, then Excel receives NUM", (): void => {
+  for (const value of [NaN, Infinity, -Infinity, 1.5, 0, 17]) {
+    assert.throws((): unknown => f.destroy(value), /#NUM!.*d/);
+  }
+  for (const which of [NaN, Infinity, -1, -0.5, 0.5, 1]) {
+    assert.throws(
+      (): unknown => f.apply_jump({ d: 1, h: [0, 0], jumps: [1, 0], rates: [1] }, which, [[1, 0]]),
+      /#NUM!.*which/,
+    );
+  }
+});
