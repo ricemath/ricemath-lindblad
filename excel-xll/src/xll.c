@@ -44,6 +44,13 @@ static void *keep(Call *k, void *p) { /* the call frees p at its end */
   return NULL;
 }
 static XLOPER12 *fail(int code) { result.xltype = xltypeErr; result.val.err = code; return &result; }
+static double result_at(const Call *k, size_t i) {
+  if (i < k->nh) { return k->head; }
+  i -= k->nh;
+  if (i < k->dn) { return k->dv[i]; }
+  i -= k->dn;
+  return i % 2 == 0 ? k->out[i / 2].re : k->out[i / 2].im;
+}
 /* The result: head, then the real part dv, then re, im of out; the cells live until the next call of this thread. */
 static XLOPER12 *finish(const Call *k, int32_t rc) {
   size_t total = k->nh + k->dn + 2 * k->on;
@@ -56,12 +63,7 @@ static XLOPER12 *finish(const Call *k, int32_t rc) {
     result_cap = total;
   }
   for (size_t i = 0; i < total; i++) {
-    double x = i < k->nh ? k->head : i < k->nh + k->dn ? k->dv[i - k->nh] : 0.0;
-    if (i >= k->nh + k->dn) {
-      size_t e = (i - k->nh - k->dn) / 2;
-      x = (i - k->nh - k->dn) % 2 == 0 ? k->out[e].re : k->out[e].im;
-    }
-    result_cells[p].xltype = xltypeNum; result_cells[p++].val.num = x;
+    result_cells[p].xltype = xltypeNum; result_cells[p++].val.num = result_at(k, i);
   }
   if (total == 1) { result.xltype = xltypeNum; result.val.num = result_cells[0].val.num; return &result; }
   result.xltype = xltypeMulti; result.val.array.lparray = result_cells;
@@ -111,6 +113,7 @@ static int whole(double x, double max, size_t *out) {
 static int load_c(Call *k, XLOPER12 *x, size_t i) { /* complex entries from pairs of numbers */
   double *v = NULL;
   size_t n = 0;
+  if (i >= sizeof k->c / sizeof k->c[0]) { return xlerrValue; }
   int rc = slice(x, &v, &n);
   if (rc == 0 && n % 2 != 0) { rc = xlerrNum; }
   if (rc == 0) {
@@ -123,7 +126,9 @@ static int load_c(Call *k, XLOPER12 *x, size_t i) { /* complex entries from pair
   return rc;
 }
 static int load_r(Call *k, XLOPER12 *x, size_t i) {
-  int rc = slice(x, &k->v[i], &k->vn[i]);
+  int rc = 0;
+  if (i >= sizeof k->v / sizeof k->v[0]) { return xlerrValue; }
+  rc = slice(x, &k->v[i], &k->vn[i]);
   if (rc != 0) { free(k->v[i]); k->v[i] = NULL; } else if (keep(k, k->v[i]) == NULL) { rc = xlerrValue; }
   return rc;
 }
@@ -268,13 +273,16 @@ static const Row rows[ROW_COUNT] = {
 /* One call: check the arguments by the letters of the shape, run the adapter, build the result. */
 static XLOPER12 *run(const Row *w, const Arg *a) {
   Call k = {0};
-  size_t nc = 0, nv = 0, nn = 0, ni = 0;
+  size_t nc = 0;
+  size_t nv = 0;
+  size_t nn = 0;
+  size_t ni = 0;
   int rc = 0;
   XLOPER12 *res = NULL;
   for (const char *s = w->shape; *s != '\0' && rc == 0; s++, a++) {
     if (*s == 'D' || *s == 'd') { rc = whole(a->n, *s == 'D' ? 256.0 : 16.0, &k.d) ? 0 : xlerrNum; }
-    else if (*s == 'n') { k.x[nn++] = a->n; }
-    else if (*s == 'i') { rc = count_of(a->n, &k.i[ni++]); }
+    else if (*s == 'n') { if (nn >= sizeof k.x / sizeof k.x[0]) { return fail(xlerrValue); } k.x[nn++] = a->n; }
+    else if (*s == 'i') { rc = ni < sizeof k.i / sizeof k.i[0] ? count_of(a->n, &k.i[ni++]) : xlerrValue; }
     else if (*s == 'c' || *s == 'R') { rc = load_c(&k, a->q, nc++); }
     else { rc = load_r(&k, a->q, nv++); }
   }
