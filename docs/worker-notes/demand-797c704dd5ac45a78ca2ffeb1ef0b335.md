@@ -5,3 +5,4 @@ Replaced the test helper's redundant void expression with a block statement; foc
 Focused ESLint, Prettier, and TypeScript checks passed; the full gate is progressing through the native checks before building wasm for Node tests.
 The gate passed lint checks and reached cargo test; no additional code changes were needed.
 Rust tests passed and the gate reached documentation checks; waiting for the wasm build and Excel replay steps.
+The first gate stopped at staticcheck because its default cache was read-only; rerunning with XDG_CACHE_HOME under /tmp and running the focused Node tests against the completed wasm build.
