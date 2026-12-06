@@ -10,3 +10,4 @@ The direct Node run lacked wasm artifacts because the earlier gate stopped befor
 The explicit wasm build is in progress; the retry gate passed linting again and is running native tests.
 All 12 Excel Node tests passed in 840 ms; replay covered 554 f64 rows with equal bits/errors and zero unbound rows. Waiting for the full gate retry.
 The writable-cache gate retry passed Go staticcheck and golangci-lint with zero issues and reached Go race tests.
+Go race tests passed; the gate is checking cross-platform builds before the remaining bindings and Excel steps.
