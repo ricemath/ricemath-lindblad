@@ -32,8 +32,8 @@ function test_replay()
                 field = fault.field;
             end
         end
-        if ~strcmp(encode(actual), fields{6}) || status ~= str2double(fields{7}) ...
-                || ~strcmp(field, fields{8})
+        if ~strcmp(encode(actual), fields{6}) || status ~= str2double(fields{7}) || ...
+                ~strcmp(field, fields{8})
             differences = differences + 1;
             if differences <= 10
                 fprintf('line %d %s: status %d/%s field %s/%s bits %s/%s\n', ...
@@ -150,6 +150,47 @@ function args = buffers(operation, args, data)
         n = d * d;
     end
     z = @(count) zeros(count, 1, 'like', data);
+    if operation <= 26
+        args = basic_buffers(operation, args, data, n, d);
+        return
+    end
+    out = n;
+    work = -1;
+    switch operation
+        case {27, 28}
+            work = 4 * n * n;
+            if operation == 27
+                out = n * n;
+            end
+        case {29, 30}
+            work = 4 * n * n + 2 * n;
+            if operation == 29
+                args{end + 1} = z(work);
+                return
+            end
+            out = double(args{end});
+            args(end) = [];
+        case {31, 32}
+            work = 5 * n;
+        case 33
+            work = n * n + n;
+        case {34, 35}
+            out = min(n, d);
+            work = 5 * n;
+        case {36, 37, 38, 40}
+            out = 4;
+        case 39
+            out = 3;
+    end
+    args{end + 1} = z(out);
+    if work >= 0
+        args{end + 1} = z(work);
+    end
+end
+
+function args = basic_buffers(operation, args, data, n, d)
+    % Size the non-evolution operations separately from model evolution.
+    z = @(count) zeros(count, 1, 'like', data);
     out = n;
     work = -1;
     switch operation
@@ -175,30 +216,6 @@ function args = buffers(operation, args, data)
         case {12, 13, 14, 15, 16}
             args = observation_buffers(operation, args, z, n, d);
             return
-        case {27, 28}
-            work = 4 * n * n;
-            if operation == 27
-                out = n * n;
-            end
-        case {29, 30}
-            work = 4 * n * n + 2 * n;
-            if operation == 29
-                args{end + 1} = z(work);
-                return
-            end
-            out = double(args{end});
-            args(end) = [];
-        case {31, 32}
-            work = 5 * n;
-        case 33
-            work = n * n + n;
-        case {34, 35}
-            out = min(n, d);
-            work = 5 * n;
-        case {36, 37, 38, 40}
-            out = 4;
-        case 39
-            out = 3;
     end
     args{end + 1} = z(out);
     if work >= 0
