@@ -9,3 +9,4 @@ Mutation coverage now rejects removed MATLAB build/lint/test commands, condition
 The full gate has passed prerequisite regression, fixture/spec checks, formatting, Rust clippy, and C/JavaScript/Python/shell lint. It is compiling the Rust workspace tests; syntax and diff whitespace checks also pass.
 - 2026-12-06T15:36:06Z launcher: no commit for 63 s; 417 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-f4030dd27a0c4bf4b0ebd2690c2ebb3e.md.
 The full gate remains in Rust test compilation without a reported failure; focused regression is complete (69 passing tests). Waiting for the required full gate result.
+Rust workspace tests and all doctests passed. The full gate is now checking no_std tests before cross-platform builds and language bindings; no code changes since focused tests passed.
