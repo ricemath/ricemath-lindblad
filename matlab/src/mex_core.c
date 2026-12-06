@@ -14,6 +14,8 @@ typedef struct {
     const mxArray *shape;
     EntryKind kind;
 } Buffer;
+static const size_t widths[] = {sizeof(double), sizeof(RmLindbladComplex),
+                                sizeof(float), sizeof(RmLindbladComplex_f32)};
 
 static void invalid(const char *message) {
     mexErrMsgIdAndTxt("ricemath:lindblad:invalid_input", "%s", message);
@@ -42,20 +44,23 @@ static void write_part(void *data, size_t index, double value, int single) {
 }
 
 static void *buffer_part(const Buffer *buffer, size_t index, int imaginary) {
-    const size_t widths[] = {sizeof(double), sizeof(RmLindbladComplex),
-                            sizeof(float), sizeof(RmLindbladComplex_f32)};
     const size_t offsets[] = {0, offsetof(RmLindbladComplex, im),
                              0, offsetof(RmLindbladComplex_f32, im)};
     return (unsigned char *)buffer->data + index * widths[buffer->kind] +
            (imaginary != 0 ? offsets[buffer->kind] : 0);
 }
 
-static double real_arg(const mxArray *arg) {
+static RmLindbladComplex complex_arg(const mxArray *arg) {
     check_numeric(arg);
-    if (mxIsComplex(arg) || mxGetNumberOfElements(arg) != 1) {
-        invalid("expected a real scalar");
-    }
-    return mxGetScalar(arg);
+    if (mxGetNumberOfElements(arg) != 1) { invalid("expected a complex scalar"); }
+    const RmLindbladComplex value = {part_at(arg, 0, 0), part_at(arg, 0, 1)};
+    return value;
+}
+
+static double real_arg(const mxArray *arg) {
+    const RmLindbladComplex value = complex_arg(arg);
+    if (mxIsComplex(arg)) { invalid("expected a real scalar"); }
+    return value.re;
 }
 
 static size_t size_arg(const mxArray *arg) {
@@ -65,13 +70,6 @@ static size_t size_arg(const mxArray *arg) {
         invalid("expected a nonnegative exact size_t scalar");
     }
     return (size_t)value;
-}
-
-static RmLindbladComplex complex_arg(const mxArray *arg) {
-    check_numeric(arg);
-    if (mxGetNumberOfElements(arg) != 1) { invalid("expected a complex scalar"); }
-    const RmLindbladComplex value = {part_at(arg, 0, 0), part_at(arg, 0, 1)};
-    return value;
 }
 
 static RmLindbladComplex_f32 complex_arg_f32(const mxArray *arg) {
@@ -96,15 +94,13 @@ static Buffer read_buffer(const mxArray *arg, EntryKind kind) {
     if ((kind == REAL64 || kind == REAL32) && mxIsComplex(arg)) {
         invalid("expected a real buffer");
     }
-    const size_t widths[] = {sizeof(double), sizeof(RmLindbladComplex),
-                             sizeof(float), sizeof(RmLindbladComplex_f32)};
     const size_t count = mxGetNumberOfElements(arg);
     Buffer buffer = {mxCalloc(count == 0 ? 1 : count, widths[kind]), count, arg, kind};
     for (size_t index = 0; index < count; ++index) {
         const size_t source = matrix_index(arg, index);
-        write_part(buffer_part(&buffer, index, 0), 0, part_at(arg, source, 0), kind >= REAL32);
-        if (kind == COMPLEX64 || kind == COMPLEX32) {
-            write_part(buffer_part(&buffer, index, 1), 0, part_at(arg, source, 1), kind >= REAL32);
+        for (int part = 0; part <= (kind == COMPLEX64 || kind == COMPLEX32); ++part) {
+            write_part(buffer_part(&buffer, index, part), 0,
+                       part_at(arg, source, part), kind >= REAL32);
         }
     }
     return buffer;
@@ -118,11 +114,9 @@ static mxArray *write_buffer(const Buffer *buffer) {
         complex != 0 ? mxCOMPLEX : mxREAL);
     for (size_t index = 0; index < buffer->count; ++index) {
         const size_t target = matrix_index(buffer->shape, index);
-        write_part(mxGetData(result), target,
-                   read_part(buffer_part(buffer, index, 0), 0, single), single);
-        if (complex != 0) {
-            write_part(mxGetImagData(result), target,
-                       read_part(buffer_part(buffer, index, 1), 0, single), single);
+        for (int part = 0; part <= complex; ++part) {
+            void *data = part != 0 ? mxGetImagData(result) : mxGetData(result);
+            write_part(data, target, read_part(buffer_part(buffer, index, part), 0, single), single);
         }
     }
     return result;
@@ -170,7 +164,7 @@ static int32_t code_arg(const mxArray *arg) {
 static mxArray *function_names(void) {
     const size_t count = sizeof(numerical) / sizeof(numerical[0]);
     mxArray *result = mxCreateCellMatrix(1, (mwSize)(count + 3));
-    const char *fixed[] = {versions[0].name, kinds[0].name, kind_names[0].name};
+    const char *fixed[] = {"version", "error_kind", "error_kind_name"};
     for (size_t index = 0; index < 3; ++index) {
         mxSetCell(result, (mwIndex)index, mxCreateString(fixed[index]));
     }
@@ -184,7 +178,7 @@ static int dispatch_numeric(const char *name, int nlhs, mxArray **plhs,
                             int nrhs, const mxArray **args) {
     int single = 0;
     for (int index = 0; index < nrhs; ++index) {
-        if (mxIsSingle(args[index])) { single = 1; }
+        single |= mxIsSingle(args[index]);
     }
     for (size_t index = 0; index < sizeof(numerical) / sizeof(numerical[0]); ++index) {
         if (strcmp(name, numerical[index].name) == 0) {
@@ -209,12 +203,12 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     mxArray *result = NULL;
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
         result = function_names();
-    } else if (strcmp(name, versions[0].name) == 0 && nrhs == 1) {
-        result = mxCreateString(versions[0].call());
-    } else if (strcmp(name, kinds[0].name) == 0 && nrhs == 2) {
-        result = mxCreateDoubleScalar((double)kinds[0].call(code_arg(prhs[1])));
-    } else if (strcmp(name, kind_names[0].name) == 0 && nrhs == 2) {
-        result = mxCreateString(kind_names[0].call(code_arg(prhs[1])));
+    } else if (strcmp(name, "version") == 0 && nrhs == 1) {
+        result = mxCreateString(rm_lindblad_version());
+    } else if (strcmp(name, "error_kind") == 0 && nrhs == 2) {
+        result = mxCreateDoubleScalar((double)rm_lindblad_error_kind(code_arg(prhs[1])));
+    } else if (strcmp(name, "error_kind_name") == 0 && nrhs == 2) {
+        result = mxCreateString(rm_lindblad_error_kind_name(code_arg(prhs[1])));
     } else {
         invalid("unknown function or wrong argument count");
     }
