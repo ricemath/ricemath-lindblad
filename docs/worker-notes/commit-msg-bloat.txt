@@ -1,6 +1,0 @@
-LINDBLAD-XLL-1: merge the three model UDF helpers into one, compact the harness
-
-The XLL sources shrink from 518 to 481 lines. tools/gate.sh ends with GATE GREEN;
-the harness passes under wine (4 rows, 0 failures). The 400-line limit is not met yet.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
