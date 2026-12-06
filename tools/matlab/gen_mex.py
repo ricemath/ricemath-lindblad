@@ -19,9 +19,7 @@ def parameters(args: str) -> list[tuple[str, str]]:
     ]
 
 
-def argument(
-    ctype: str, field: str, index: int, *, buffer: bool, single: bool
-) -> tuple[str, str, str]:
+def argument(ctype: str, field: str, index: int, *, buffer: bool, single: bool) -> tuple[str, str, str]:
     """Return the declaration, C argument and optional MATLAB output."""
     suffix = "_f32" if single else ""
     ctype = ctype.replace("RmLindbladComplex", "RmLindbladComplex" + suffix)
@@ -99,7 +97,6 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         if fixed:
             inputs = [] if args == "void" else ["code"]
             scalar_positions = []
-            outputs = "result"
         else:
             inputs = [
                 n
@@ -113,7 +110,6 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                 for t, n in params
                 if t in {"double", "RmLindbladComplex"}
             ]
-            outputs = "varargout"
             adapters.extend(
                 adapter(name, params, single=single) for single in (False, True)
             )
@@ -127,7 +123,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             f"[{positions}], varargin{{:}});"
         )
         files[f"+ricemath/+lindblad/{name}.m"] = (
-            f"function {outputs} = {name}(varargin)\n"
+            f"function {'result' if fixed else 'varargout'} = {name}(varargin)\n"
             f"    % {name.upper()} {help_text}\n"
             f"    % Usage: result = ricemath.lindblad.{name}({usage});\n"
             "    % Dense single/double arrays; matrices use MATLAB row/column order.\n"
