@@ -21,7 +21,9 @@ const col = (v: ArrayLike<number>): number[][] => Array.from(v, (x) => [x]);
 function same(actual: number[][], expected: ArrayLike<number>): void {
   assert.equal(bits(actual.flat()), bits(Array.from(expected)));
 }
-const fails = (fn: () => unknown): void => void assert.throws(fn, /^(Error: )?#NUM!/);
+const fails = (fn: () => unknown): void => {
+  assert.throws(fn, /^(Error: )?#NUM!/);
+};
 
 const T = "Given valid inputs, when %s functions run, then bits equal the wrapper";
 const W = (): ReturnType<typeof engine>["f64"] => engine().f64;
