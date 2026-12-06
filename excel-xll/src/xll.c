@@ -10,7 +10,7 @@
 #define XLL_EXPORT __declspec(dllexport)
 #define MAX_CELLS ((size_t)1 << 18)
 typedef RmLindbladComplex Cx;
-typedef RmLindbladErrorDetail Detail;
+enum { SH_EXPM, SH_RHS, SH_LIOU, SH_EFF };
 
 static Excel12Proc excel_proc;
 static _Thread_local XLOPER12 result;
@@ -44,70 +44,64 @@ static XLOPER12 *fail(int code) {
   result.val.err = code;
   return &result;
 }
-/* The result: a column of n numbers; the cells live until the next call of this thread. */
-static XLOPER12 *column(const double *v, size_t n) {
-  if (n > result_cap) {
-    XLOPER12 *c = realloc(result_cells, n * sizeof *c);
+/* The result: a column of interleaved re, im numbers; the cells live until the next call of this thread. */
+static XLOPER12 *finish(int32_t rc, const Cx *out, size_t count) {
+  if (rc != RM_LINDBLAD_OK) { return fail((rc == RM_LINDBLAD_INVALID_INPUT || rc == RM_LINDBLAD_NO_VALUE) ? xlerrNum : xlerrValue); }
+  if (2 * count > result_cap) {
+    XLOPER12 *c = realloc(result_cells, 2 * count * sizeof *c);
     if (c == NULL) { return fail(xlerrValue); }
     result_cells = c;
-    result_cap = n;
+    result_cap = 2 * count;
   }
-  for (size_t i = 0; i < n; i++) {
-    result_cells[i].xltype = xltypeNum;
-    result_cells[i].val.num = v[i];
+  for (size_t i = 0; i < count; i++) {
+    result_cells[2 * i].xltype = xltypeNum;
+    result_cells[2 * i].val.num = out[i].re;
+    result_cells[2 * i + 1].xltype = xltypeNum;
+    result_cells[2 * i + 1].val.num = out[i].im;
   }
   result.xltype = xltypeMulti;
   result.val.array.lparray = result_cells;
-  result.val.array.rows = (int32_t)n;
+  result.val.array.rows = (int32_t)(2 * count);
   result.val.array.columns = 1;
   return &result;
 }
-static int map_code(int32_t code) {
-  return (code == RM_LINDBLAD_INVALID_INPUT || code == RM_LINDBLAD_NO_VALUE) ? xlerrNum : xlerrValue;
-}
 
-static int multi_slice(const XLOPER12 *x, Arena *ar, double **v, size_t *n) {
-  size_t rows = x->val.array.rows > 0 ? (size_t)x->val.array.rows : 0;
-  size_t cols = x->val.array.columns > 0 ? (size_t)x->val.array.columns : 0;
-  if (rows == 0 || cols == 0 || rows > MAX_CELLS / cols) { return xlerrValue; }
-  *v = aget(ar, rows * cols, sizeof(double));
-  if (*v == NULL) { return xlerrValue; }
-  for (size_t i = 0; i < rows * cols; i++) {
-    if ((x->val.array.lparray[i].xltype & xltypeMask) != xltypeNum) { return xlerrValue; }
-    (*v)[i] = x->val.array.lparray[i].val.num;
-  }
-  *n = rows * cols;
-  return 0;
-}
-/* A value that is not a reference: missing and empty cells are an empty slice. */
-static int flat_slice(const XLOPER12 *x, Arena *ar, double **v, size_t *n) {
+/* The numbers of a value that is not a reference; missing and empty cells are an empty slice. */
+static int cells_of(const XLOPER12 *x, Arena *ar, double **v, size_t *n) {
   uint32_t t = x->xltype & xltypeMask;
-  *n = 0;
-  *v = aget(ar, 1, sizeof(double));
-  if (*v == NULL) { return xlerrValue; }
-  if (t == xltypeMissing || t == xltypeNil) { return 0; }
-  if (t == xltypeNum) { (*v)[0] = x->val.num; *n = 1; return 0; }
-  return t == xltypeMulti ? multi_slice(x, ar, v, n) : xlerrValue;
+  size_t rows = 1;
+  size_t cols = 1;
+  if (t == xltypeMulti) {
+    rows = x->val.array.rows > 0 ? (size_t)x->val.array.rows : 0;
+    cols = x->val.array.columns > 0 ? (size_t)x->val.array.columns : 0;
+  } else if (t == xltypeMissing || t == xltypeNil) {
+    rows = 0;
+  } else if (t != xltypeNum) {
+    return xlerrValue;
+  }
+  if (cols == 0 || rows > MAX_CELLS / cols) { return xlerrValue; }
+  *n = rows * cols;
+  *v = aget(ar, *n, sizeof(double));
+  for (size_t i = 0; *v != NULL && i < *n; i++) {
+    const XLOPER12 *cell = t == xltypeMulti ? &x->val.array.lparray[i] : x;
+    if ((cell->xltype & xltypeMask) != xltypeNum) { return xlerrValue; }
+    (*v)[i] = cell->val.num;
+  }
+  return *v == NULL ? xlerrValue : 0;
 }
-/* A slice argument (Q): returns 0 or an Excel error code; a reference is coerced to an array. */
+/* A slice argument (Q): returns 0 or an Excel error code; a reference is coerced to an array first. */
 static int slice(XLOPER12 *x, Arena *ar, double **v, size_t *n) {
   uint32_t t = x->xltype & xltypeMask;
   XLOPER12 kind = {.val = {.w = xltypeMulti}, .xltype = xltypeInt};
   XLOPER12 out = {0};
   XLOPER12 *args[2] = {x, &kind};
   int rc = xlerrValue;
-  if (t != xltypeRef && t != xltypeSRef) { return flat_slice(x, ar, v, n); }
+  if (t != xltypeRef && t != xltypeSRef) { return cells_of(x, ar, v, n); }
   if (excel12(xlCoerce, 2, args, &out) == xlretSuccess) {
-    rc = flat_slice(&out, ar, v, n);
+    rc = cells_of(&out, ar, v, n);
     free_result(&out);
   }
   return rc;
-}
-static Cx *to_complex(Arena *ar, const double *v, size_t n, size_t *count) {
-  Cx *c = aget(ar, n / 2, sizeof *c);
-  *count = n / 2;
-  for (size_t i = 0; c != NULL && i + 1 < n; i += 2) { c[i / 2].re = v[i]; c[i / 2].im = v[i + 1]; }
-  return c;
 }
 static int whole(double x, double max, size_t *out) {
   if (!(x >= 1.0 && x <= max) || floor(x) != x) { return 0; }
@@ -115,75 +109,39 @@ static int whole(double x, double max, size_t *out) {
   return 1;
 }
 
-typedef struct { size_t d; size_t nh; size_t nj; size_t nr; Cx *h; Cx *j; double *r; } Model;
-static int model_args(Arena *ar, double d, XLOPER12 *h, XLOPER12 *jumps, XLOPER12 *rates, Model *m) {
-  double *hv = NULL;
-  double *jv = NULL;
-  size_t hn = 0;
-  size_t jn = 0;
-  int rc = whole(d, 16.0, &m->d) ? slice(h, ar, &hv, &hn) : xlerrNum;
-  if (rc == 0) { rc = slice(jumps, ar, &jv, &jn); }
-  if (rc == 0) { rc = slice(rates, ar, &m->r, &m->nr); }
-  if (rc != 0) { return rc; }
-  if (hn % 2 != 0 || jn % 2 != 0) { return xlerrNum; }
-  m->h = to_complex(ar, hv, hn, &m->nh);
-  m->j = to_complex(ar, jv, jn, &m->nj);
-  return (m->h == NULL || m->j == NULL) ? xlerrValue : 0;
-}
-
-typedef int32_t (*ExpmFn)(size_t, const Cx *, size_t, double, Cx *, size_t, Cx *, size_t, Detail *);
-typedef int32_t (*RhsFn)(size_t, const Cx *, size_t, const Cx *, size_t, const double *, size_t, const Cx *, size_t, Cx *, size_t, Cx *, size_t, Detail *);
-typedef int32_t (*LiouFn)(size_t, const Cx *, size_t, const Cx *, size_t, const double *, size_t, Cx *, size_t, Cx *, size_t, Detail *);
-typedef int32_t (*EffFn)(size_t, const Cx *, size_t, const Cx *, size_t, const double *, size_t, Cx *, size_t, Detail *);
-
-/* Output as a column of interleaved re, im numbers. */
-static XLOPER12 *finish(Arena *ar, int32_t rc, const Cx *out, size_t count) {
-  double *flat = rc == RM_LINDBLAD_OK ? aget(ar, 2 * count, sizeof(double)) : NULL;
-  if (rc != RM_LINDBLAD_OK) { return fail(map_code(rc)); }
-  if (flat == NULL) { return fail(xlerrValue); }
-  for (size_t i = 0; i < count; i++) { flat[2 * i] = out[i].re; flat[2 * i + 1] = out[i].im; }
-  return column(flat, 2 * count);
-}
-static XLOPER12 *do_expm(ExpmFn f, double n, XLOPER12 *a, double t) {
+/* One call: s = matrix or h, jumps, rates, rho (unused slots NULL); the output is d*d (d^4 for the Liouvillian) entries. */
+static XLOPER12 *run(int shape, double d, double t, XLOPER12 *const s[4]) {
   Arena ar = {{NULL}, 0};
-  double *av = NULL;
-  size_t an = 0;
-  size_t ac = 0;
+  double *v[4] = {NULL};
+  size_t n[4] = {0};
+  size_t cn[4] = {0};
+  Cx *c[4] = {NULL};
   size_t dim = 0;
-  XLOPER12 *res = NULL;
-  int rc = whole(n, 256.0, &dim) ? slice(a, &ar, &av, &an) : xlerrNum;
-  Cx *in = rc == 0 ? to_complex(&ar, av, an, &ac) : NULL;
-  Cx *out = rc == 0 ? aget(&ar, dim * dim, sizeof *out) : NULL;
-  Cx *work = rc == 0 ? aget(&ar, 2 * dim * dim, sizeof *work) : NULL;
-  if (rc != 0) { res = fail(rc); }
-  else if (in == NULL || out == NULL || work == NULL) { res = fail(xlerrValue); }
-  else if (an % 2 != 0) { res = fail(xlerrNum); }
-  else { res = finish(&ar, f(dim, in, ac, t, out, dim * dim, work, 2 * dim * dim, NULL), out, dim * dim); }
-  afree(&ar);
-  return res;
-}
-/* The model shapes: rho = NULL gives the Liouvillian (when lf is set) or the effective Hamiltonian. */
-static XLOPER12 *do_model(RhsFn rf, LiouFn lf, EffFn ef, double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r, XLOPER12 *rho) {
-  Arena ar = {{NULL}, 0};
-  Model m = {0};
-  double *rv = NULL;
-  size_t rho_n = 0;
-  size_t rho_c = 0;
-  XLOPER12 *res = NULL;
-  int rc = model_args(&ar, d, h, j, r, &m);
-  if (rc == 0 && rho != NULL) { rc = slice(rho, &ar, &rv, &rho_n); }
-  if (rc == 0 && rho_n % 2 != 0) { rc = xlerrNum; }
-  size_t dd = m.d * m.d;
-  size_t outn = lf != NULL ? dd * dd : dd;
-  Cx *state = rc == 0 && rho != NULL ? to_complex(&ar, rv, rho_n, &rho_c) : NULL;
+  int rc = whole(d, shape == SH_EXPM ? 256.0 : 16.0, &dim) ? 0 : xlerrNum;
+  for (size_t i = 0; i < 4 && rc == 0 && s[i] != NULL; i++) {
+    rc = slice(s[i], &ar, &v[i], &n[i]);
+    if (rc == 0 && i != 2 && n[i] % 2 != 0) { rc = xlerrNum; }
+    cn[i] = n[i] / 2;
+    c[i] = rc == 0 && i != 2 ? aget(&ar, cn[i], sizeof(Cx)) : NULL;
+    for (size_t k = 0; c[i] != NULL && k < cn[i]; k++) { c[i][k].re = v[i][2 * k]; c[i][k].im = v[i][2 * k + 1]; }
+    if (rc == 0 && i != 2 && c[i] == NULL) { rc = xlerrValue; }
+  }
+  size_t dd = dim * dim;
+  size_t outn = shape == SH_LIOU ? dd * dd : dd;
+  size_t wn = shape == SH_LIOU ? dd : 2 * dd;
   Cx *out = rc == 0 ? aget(&ar, outn, sizeof *out) : NULL;
-  size_t wn = rf != NULL ? 2 * dd : dd;
-  Cx *work = rc == 0 && ef == NULL ? aget(&ar, wn, sizeof *work) : NULL;
+  Cx *work = rc == 0 ? aget(&ar, wn, sizeof *work) : NULL;
+  int32_t st = RM_LINDBLAD_OK;
+  XLOPER12 *res = NULL;
+  if (rc == 0 && (out == NULL || work == NULL)) { rc = xlerrValue; }
   if (rc != 0) { res = fail(rc); }
-  else if (out == NULL || (ef == NULL && work == NULL) || (rho != NULL && state == NULL)) { res = fail(xlerrValue); }
-  else if (rf != NULL) { res = finish(&ar, rf(m.d, m.h, m.nh, m.j, m.nj, m.r, m.nr, state, rho_c, out, outn, work, wn, NULL), out, outn); }
-  else if (lf != NULL) { res = finish(&ar, lf(m.d, m.h, m.nh, m.j, m.nj, m.r, m.nr, out, outn, work, wn, NULL), out, outn); }
-  else { res = finish(&ar, ef(m.d, m.h, m.nh, m.j, m.nj, m.r, m.nr, out, outn, NULL), out, outn); }
+  else {
+    if (shape == SH_EXPM) { st = rm_lindblad_complex_expm(dim, c[0], cn[0], t, out, outn, work, wn, NULL); }
+    else if (shape == SH_RHS) { st = rm_lindblad_lindblad_rhs(dim, c[0], cn[0], c[1], cn[1], v[2], n[2], c[3], cn[3], out, outn, work, wn, NULL); }
+    else if (shape == SH_LIOU) { st = rm_lindblad_liouvillian(dim, c[0], cn[0], c[1], cn[1], v[2], n[2], out, outn, work, wn, NULL); }
+    else { st = rm_lindblad_effective_hamiltonian(dim, c[0], cn[0], c[1], cn[1], v[2], n[2], out, outn, NULL); }
+    res = finish(st, out, outn);
+  }
   afree(&ar);
   return res;
 }
@@ -193,15 +151,21 @@ XLL_EXPORT XLOPER12 *xll_complex_expm(double n, XLOPER12 *a, double t);
 XLL_EXPORT XLOPER12 *xll_lindblad_rhs(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r, XLOPER12 *rho);
 XLL_EXPORT XLOPER12 *xll_liouvillian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r);
 XLL_EXPORT XLOPER12 *xll_effective_hamiltonian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r);
-XLL_EXPORT XLOPER12 *xll_complex_expm(double n, XLOPER12 *a, double t) { return do_expm(rm_lindblad_complex_expm, n, a, t); }
+XLL_EXPORT XLOPER12 *xll_complex_expm(double n, XLOPER12 *a, double t) {
+  XLOPER12 *const s[4] = {a, NULL, NULL, NULL};
+  return run(SH_EXPM, n, t, s);
+}
 XLL_EXPORT XLOPER12 *xll_lindblad_rhs(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r, XLOPER12 *rho) {
-  return do_model(rm_lindblad_lindblad_rhs, NULL, NULL, d, h, j, r, rho);
+  XLOPER12 *const s[4] = {h, j, r, rho};
+  return run(SH_RHS, d, 0.0, s);
 }
 XLL_EXPORT XLOPER12 *xll_liouvillian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r) {
-  return do_model(NULL, rm_lindblad_liouvillian, NULL, d, h, j, r, NULL);
+  XLOPER12 *const s[4] = {h, j, r, NULL};
+  return run(SH_LIOU, d, 0.0, s);
 }
 XLL_EXPORT XLOPER12 *xll_effective_hamiltonian(double d, XLOPER12 *h, XLOPER12 *j, XLOPER12 *r) {
-  return do_model(NULL, NULL, rm_lindblad_effective_hamiltonian, d, h, j, r, NULL);
+  XLOPER12 *const s[4] = {h, j, r, NULL};
+  return run(SH_EFF, d, 0.0, s);
 }
 
 /* Registration: counted UTF-16 strings of at most 255 units. */
@@ -214,17 +178,16 @@ static void counted(XLOPER12 *x, XCHAR *buf, const char *s) {
   x->val.str = buf;
 }
 static void add_row(const XLOPER12 *module, const char *proc, const char *types, const char *name, const char *args, const char *help) {
+  const char *text[10] = {NULL, proc, types, name, args, NULL, "ricemath lindblad", "", "", help};
   XLOPER12 v[10] = {{{0}, 0}};
-  XCHAR buf[8][256];
+  XCHAR buf[10][256];
   XLOPER12 *p[10];
   XLOPER12 res = {0};
-  const char *text[8] = {proc, types, name, args, "ricemath lindblad", "", "", help};
   v[0] = *module;
-  counted(&v[1], buf[0], text[0]); counted(&v[2], buf[1], text[1]); counted(&v[3], buf[2], text[2]);
-  counted(&v[4], buf[3], text[3]);
-  v[5].xltype = xltypeNum; v[5].val.num = 1.0; /* function macro type */
-  counted(&v[6], buf[4], text[4]); counted(&v[7], buf[5], text[5]); counted(&v[8], buf[6], text[6]);
-  counted(&v[9], buf[7], text[7]);
+  for (size_t i = 1; i < 10; i++) {
+    if (i == 5) { v[i].xltype = xltypeNum; v[i].val.num = 1.0; } /* function macro type */
+    else { counted(&v[i], buf[i], text[i]); }
+  }
   for (size_t i = 0; i < 10; i++) { p[i] = &v[i]; }
   (void)excel12(xlfRegister, 10, p, &res);
   free_result(&res);
