@@ -1,7 +1,4 @@
-"""Fresh oracle points for SVERIF-2: inputs that are not in tests/fixtures/.
-
-Uses the repository oracle; uncovered functions and missing routes are SKIPPED in the report.
-"""
+"""Generate fresh SVERIF oracle points; record unavailable routes in the report."""
 import argparse
 import importlib
 import sys

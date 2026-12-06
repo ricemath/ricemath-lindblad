@@ -12,6 +12,8 @@ Base: 6c3ff9ad5db6e532499764bbbaf4521aee87708e. The protected production, spec, 
 - SKIPPED: cargo public-api and cargo llvm-cov were not run; coverage is not correctness evidence.
 - Retained gate failure: rustfmt changes and Clippy failures in SVERIF tests/generator were fixed. The identity assertion compares bits, with no lint exceptions or production changes.
 
+- Full gate: every preceding check completed; the final XLL harness could not run because Wine requires a read-only system runtime directory. Both the prescribed local TMPDIR/cache invocation and a local XDG_RUNTIME_DIR rerun failed there. This environment limitation is included in F1.
+
 ## Findings
 
 F1, grade B: the SKIPPED statements below lack complete evidence. This includes missing sources, untraced bindings, incomplete edge/error/property probes and fresh points for only eight functions. No numerical failure was observed in these probes. This is limited evidence, not a proof that the unexamined functions are correct. No C/D/F finding or ignored failing test is claimed.
@@ -30,9 +32,8 @@ SKIPPED reason S: not checked in this row.
 | D1.6 | SKIPPED | S; InvalidInput and NoValue were seen with name and reason (T error_names_of_edges, expm_edges_and_errors) |
 | D1.7 | SKIPPED | S; d=16 accepted and d=17 rejected for thermal_state and trace_of (T) |
 | D1.8 | yes | R: stub grep has no output |
-| D1.9, D1.10 | SKIPPED | S |
+| D1.9, D1.10, D1.12, D2.1 | SKIPPED | S |
 | D1.11 | SKIPPED | upstream inventory not available |
-| D1.12, D2.1 | SKIPPED | S |
 | D2.2 | SKIPPED | S; thermal_state yes (T fresh_points), other operators not checked |
 | D2.3 | yes | T fresh_points_f64, fresh_points_f32 (expectation, trace_of, hermiticity_defect, purity_of on general complex matrices) |
 | D2.4 | yes | T fresh_points (Jordan block, negative time, t=0), route O only; route X SKIPPED (no scipy) |
@@ -42,9 +43,8 @@ SKIPPED reason S: not checked in this row.
 | D2.11, D2.12, D2.13, D2.14, D2.15, D2.16, D2.17, D2.18 | SKIPPED | S |
 | D3.1 | SKIPPED | S; omega NaN and omega_rabi infinity rejected (T) |
 | D3.2 | SKIPPED | S; d=0 and 17 rejected (T) |
-| D3.3, D3.4 | SKIPPED | S |
+| D3.3, D3.4, D3.6 | SKIPPED | S |
 | D3.5 | SKIPPED | S; short out and work rejected with their names (T) |
-| D3.6 | SKIPPED | S |
 | D3.7 | SKIPPED | S; thermal_state with nbar=0 and 3000 accepted (T); coherent_ket not checked |
 | D3.8 | yes | T expm_edges_and_errors (identity at t=0 bitwise, NoValue for 1e300 entries, NaN t rejected) |
 | D3.9, D3.10, D3.11 | SKIPPED | S |
@@ -57,15 +57,13 @@ SKIPPED reason S: not checked in this row.
 | D4.20 | SKIPPED | S; f32 against the oracle for the 8 functions only (T) |
 | D5.1, D5.2, D5.3, D5.4, D5.5, D5.6 | SKIPPED | S |
 | D5.7 | SKIPPED | Go replay coverage not traced |
-| D5.8 | SKIPPED | S |
+| D5.8, D5.10, D5.12 | SKIPPED | S |
 | D5.9 | SKIPPED | python/tests/test_replay.py names all 41 functions; the _f32 names and the error classes were not read |
-| D5.10 | SKIPPED | S |
 | D5.11 | SKIPPED | Python names all 41; C and Go not traced |
-| D5.12 | SKIPPED | S |
 | D6.1 | SKIPPED | check_fn_docs.py passes; the doc text was not read |
 | D6.2, D6.3, D6.4, D6.5, D7.1, D7.2, D7.3, D7.4 | SKIPPED | S |
 | D7.5 | SKIPPED | S; the fresh inputs are absent from the fixtures (generator assertion) |
-| D7.6 | SKIPPED | the shell refused the gate call (permission); `cargo test --offline --test sverif` passes, tools/gate.sh was not run in this session |
+| D7.6 | SKIPPED | Full gate ran twice and reached its final XLL Wine harness; Wine failed creating its server directory: `Read-only file system`. Local TMPDIR/cache/runtime settings did not resolve it. No GATE GREEN is claimed. |
 
 Crate grade: B (lowest grade of the findings; only F1 exists).
 
