@@ -3,13 +3,6 @@ function test_shapes()
     % Copyright (c) 2026 Kevin J. Rice
     [psi, norm_value] = ricemath.lindblad.normalize_ket(2, [3; 4i], zeros(2, 1));
     assert(max(abs(psi - [0.6; 0.8i])) < eps && abs(norm_value - 5) < eps);
-    test_buffers();
-    test_errors();
-    test_broadcast();
-    test_rust_bits();
-end
-function test_buffers()
-    % Exercise disjoint copies, oversized tails, empty slices and secondary outputs.
     tail = complex(7 * ones(6, 1), -ones(6, 1));
     result = ricemath.lindblad.create(2, tail);
     assert(isequal(result(5:6), tail(5:6)));
@@ -32,7 +25,21 @@ function test_buffers()
                                                                 zeros(2, 1), zeros(2));
     assert(max(abs(values - [1; 2])) < eps);
     assert(max(abs(vectors(:) - reshape(eye(2), [], 1))) < eps);
+    result = ricemath.lindblad.bloch_state([0, 0.5], [0; 0.5], 0, zeros(2));
+    assert(isequal(size(result), [2, 2, 2, 2]));
+    for row = 1:2
+        for col = 1:2
+            scalar = ricemath.lindblad.bloch_state((col - 1) * 0.5, (row - 1) * 0.5, 0, zeros(2));
+            assert(isequal(result(:, :, row, col), scalar));
+        end
+    end
+    expect_error(@() ricemath.lindblad.bloch_state(zeros(2, 2), zeros(3, 1), 0, zeros(2)), ...
+                 'invalid_input', 'shapes');
+    expect_error(@() ricemath.lindblad.thermal_state(2, [], zeros(2)), 'invalid_input', 'Empty');
+    test_errors();
+    test_rust_bits();
 end
+
 function test_errors()
     % Errors must retain the C field and reason and leave supplied inputs intact.
     short = complex(7 * ones(3, 1));
@@ -53,6 +60,7 @@ function test_errors()
                  'invalid_input', 'work');
     expect_error(@() ricemath.lindblad.destroy(2), 'invalid_input', 'count');
 end
+
 function expect_error(action, kind, field)
     % Check stable error identifiers plus the field-specific C explanation.
     try
@@ -63,20 +71,7 @@ function expect_error(action, kind, field)
         assert(~isempty(strfind(fault.message, field)));
     end
 end
-function test_broadcast()
-    % Singleton expansion preserves scalar shape and prefixes buffer dimensions.
-    result = ricemath.lindblad.bloch_state([0, 0.5], [0; 0.5], 0, zeros(2));
-    assert(isequal(size(result), [2, 2, 2, 2]));
-    for row = 1:2
-        for col = 1:2
-            scalar = ricemath.lindblad.bloch_state((col - 1) * 0.5, (row - 1) * 0.5, 0, zeros(2));
-            assert(isequal(result(:, :, row, col), scalar));
-        end
-    end
-    expect_error(@() ricemath.lindblad.bloch_state(zeros(2, 2), zeros(3, 1), 0, zeros(2)), ...
-                 'invalid_input', 'shapes');
-    expect_error(@() ricemath.lindblad.thermal_state(2, [], zeros(2)), 'invalid_input', 'Empty');
-end
+
 function test_rust_bits()
     % Compare both precisions from three modules against native Rust fixture bits.
     path = getenv('RICEMATH_LINDBLAD_RESULTS');
@@ -110,6 +105,7 @@ function test_rust_bits()
     end
     assert(all(counts(:) > 0));
 end
+
 function value = reference_call(operation, args)
     % Translate the selected Rust ABI inputs to MATLAB's matrix-shaped inputs.
     d = double(args(1));
@@ -123,5 +119,6 @@ function value = reference_call(operation, args)
                                                             zeros(2, 'like', args));
     end
 end
+
 %!test
 %! test_shapes();
