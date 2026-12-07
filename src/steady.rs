@@ -71,7 +71,7 @@ fn write_trace_row<T: Float>(
 fn pivot_row<T: Float>(matrix: &[Complex<T>], n: usize, col: usize) -> usize {
     let mut p = col;
     let mut best = l1(get(matrix, col * n + col));
-    for row in (col * 1)..n {
+    for row in (col + 1)..n {
         let v = l1(get(matrix, row * n + col));
         // A strict comparison keeps the earliest row when the norms tie.
         if v > best {

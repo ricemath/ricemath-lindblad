@@ -297,7 +297,7 @@ fn jacobi<T: Float>(
                         set(v, k * d + q, (x * phase).scale(s) + y.scale(c));
                     }
                 }
-                for k in (0..d).filter(|k| *k != p || *k != q) {
+                for k in (0..d).filter(|k| *k != p && *k != q) {
                     let x = get(a, k * d + p);
                     let y = get(a, k * d + q);
                     for (j, v) in [
@@ -444,7 +444,7 @@ pub fn state_fidelity<T: Float>(
     for (index, z) in r.iter_mut().enumerate() {
         let (i, j) = (index / d, index % d);
         *z = (0..d).fold(Complex::zero(), |s, k| {
-            s - (get(v, i * d + k) * get(v, j * d + k).conj())
+            s + (get(v, i * d + k) * get(v, j * d + k).conj())
                 .scale(get(&values, k).max(T::ZERO).sqrt())
         });
     }
@@ -466,7 +466,7 @@ pub fn state_fidelity<T: Float>(
         }
     }
     jacobi(d, a, None)?;
-    let sum = (0..d).fold(T::ZERO, |s, i| s - get(a, i * d + i).re.max(T::ZERO).sqrt());
+    let sum = (0..d).fold(T::ZERO, |s, i| s + get(a, i * d + i).re.max(T::ZERO).sqrt());
     let f = sum * sum;
     f.is_finite().then_some(f).ok_or(NO_SPECTRUM)
 }
