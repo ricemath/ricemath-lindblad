@@ -285,6 +285,10 @@ fn c_fixture_replay_covers_missing_functions() {
 }
 
 type M = Vec<(f64, f64)>;
+/// A small count as a float.
+fn fl(n: usize) -> f64 {
+    f64::from(u16::try_from(n).unwrap())
+}
 fn op64(f: fn(usize, &mut [Complex<f64>]) -> Result<(), Error>, d: usize) -> M {
     let mut o = common::zeros::<f64>(d * d);
     f(d, &mut o).unwrap();
@@ -327,10 +331,10 @@ fn ladder_identities_d1_to_16() {
     // Given d = 1..16, when the ladder operators are built, then N = a'a, [a,a'] = I except the last level, a' = a^T, and the last column of a' is zero.
     for d in 1..=16 {
         let (a, ad, n) = (op64(destroy, d), op64(create, d), op64(number_operator, d));
-        let bound = 4.0 * common::eps::<f64>() * (d as f64);
+        let bound = 4.0 * common::eps::<f64>() * (fl(d));
         assert!(dist(&mm(d, &ad, &a), &n) <= bound, "N = a'a at d={d}");
         let mut want = scaled(d, 1.0, 0.0, 1.0);
-        want[d * d - 1].0 = 1.0 - d as f64;
+        want[d * d - 1].0 = 1.0 - fl(d);
         assert!(
             dist(&comm(d, &a, &ad), &want) <= bound,
             "commutator at d={d}"
@@ -358,7 +362,7 @@ fn spin_algebra_d1_to_16() {
     for d in 1..=16 {
         let (x, y, z) = (op64(spin_x, d), op64(spin_y, d), op64(spin_z, d));
         let (p, m) = (op64(spin_raise, d), op64(spin_lower, d));
-        let bound = 16.0 * common::eps::<f64>() * (d * d) as f64;
+        let bound = 16.0 * common::eps::<f64>() * fl(d * d);
         let cxy = comm(d, &x, &y);
         let iz: M = z.iter().map(|v| (-v.1, v.0)).collect();
         assert!(dist(&cxy, &iz) <= bound, "[Jx,Jy] = iJz at d={d}");
@@ -369,7 +373,7 @@ fn spin_algebra_d1_to_16() {
                 &z.iter().map(|v| (2.0 * v.0, 0.0)).collect()
             ) <= bound
         );
-        let j = (d as f64 - 1.0) / 2.0;
+        let j = (fl(d) - 1.0) / 2.0;
         let (xx, yy, zz) = (mm(d, &x, &x), mm(d, &y, &y), mm(d, &z, &z));
         let sum: M = (0..d * d)
             .map(|i| (xx[i].0 + yy[i].0 + zz[i].0, xx[i].1 + yy[i].1 + zz[i].1))
@@ -380,7 +384,7 @@ fn spin_algebra_d1_to_16() {
         );
         for i in 0..d * d {
             assert!(
-                common::close(x[i].0, 0.5 * (p[i].0 + m[i].0), 2.0),
+                common::close(x[i].0, f64::midpoint(p[i].0, m[i].0), 2.0),
                 "Jx at d={d}"
             );
             assert!(common::close(y[i].1, -0.5 * (p[i].0 - m[i].0), 2.0));
@@ -398,7 +402,7 @@ fn coherent_magnitude_boundaries() {
             .map(|z| z.re.to_f64().powi(2) + z.im.to_f64().powi(2))
             .sum();
         assert!(
-            common::within((n - 1.0).abs(), 8.0 * d as f64 * common::eps::<T>()),
+            common::within((n - 1.0).abs(), 8.0 * fl(d) * common::eps::<T>()),
             "norm {re} {im}"
         );
     }
@@ -431,7 +435,7 @@ fn observer_identities_on_operators() {
         assert!(common::close(
             trace_of(d, &rho).unwrap().re,
             1.0,
-            4.0 * d as f64
+            4.0 * fl(d)
         ));
         let p = purity_of(d, &rho).unwrap();
         assert!(p > 0.0 && p <= 1.0 + 4.0 * common::eps::<f64>());
@@ -461,7 +465,7 @@ fn observer_identities_on_operators() {
         assert!(common::close(
             purity_of(d, &proj).unwrap(),
             1.0,
-            16.0 * d as f64
+            16.0 * fl(d)
         ));
     }
 }
