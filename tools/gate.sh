@@ -196,6 +196,7 @@ printf '#include "ricemath_lindblad.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_lindblad_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/sverif.c target/release/libricemath_lindblad_capi.a -ldl -lpthread -lm -o target/capi/sverif && target/capi/sverif
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_lindblad_capi.a -ldl -lpthread -lm -o target/capi/example-static
@@ -219,6 +220,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_lindblad_wasm.wasm target/wasm
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+node wasm/tests/sverif.mjs target/wasm/ricemath_lindblad_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_lindblad_wasm.wasm > target/wasm/example.txt
