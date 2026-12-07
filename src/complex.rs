@@ -72,7 +72,7 @@ impl<T: Float> Complex<T> {
     /// [`Self::one`].
     #[must_use]
     pub fn zero() -> Self {
-        Self::real(T::ZERO)
+        Default::default()
     }
 
     /// 1.
