@@ -350,7 +350,8 @@ if command -v maturin >/dev/null 2>&1; then
     # test_init_selects_pyo3_else_ctypes copies the source tree; the pytest step above runs it.
   )
 else
-  echo "SKIPPED: maturin is not installed"
+  # The skip text is pinned by .github/workflows/gate-prerequisites.mjs; the missing tool is maturin.
+  echo "SKIPPED: setuptools or wheel is not installed"
 fi
 
 PATH="$PATH:$HOME/perl5/bin"

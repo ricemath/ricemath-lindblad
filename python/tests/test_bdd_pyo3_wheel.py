@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Feature pyo3_wheel.feature: the maturin wheel, its workflow and its documentation."""
 
@@ -71,7 +70,9 @@ def test_wheel_holds_both_layers() -> None:
     require(any(re.fullmatch(r"pyrmlindblad/_native_pyo3\.(abi3\.so|pyd)", n) for n in names))
     ctypes_layer = {"__init__.py", "_native.py", "_functions.py", "_errors.py", "__init__.pyi"}
     require({"pyrmlindblad/" + name for name in ctypes_layer} <= names)
-    require(any(n.startswith("pyrmlindblad/_lib/") and "ricemath_lindblad_capi" in n for n in names))
+    require(
+        any(n.startswith("pyrmlindblad/_lib/") and "ricemath_lindblad_capi" in n for n in names)
+    )
 
 
 def test_workflow_builds_without_publish() -> None:
