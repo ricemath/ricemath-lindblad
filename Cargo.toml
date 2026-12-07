@@ -14,7 +14,9 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "/docs/metadata.toml", "/docs/sverif/report.md", "/docs/validation-report.json",
-    "/capi/tests/replay.rs",
+    "/docs/guide/**", "/spec/adaptive.yaml", "/spec/expm.yaml", "/spec/generator.yaml",
+    "/spec/jumps.yaml", "/spec/observe.yaml", "/spec/operators.yaml", "/spec/propagate.yaml",
+    "/spec/qubit.yaml", "/spec/rk4.yaml", "/spec/trajectory.yaml", "/capi/tests/replay.rs",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
