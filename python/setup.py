@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Build the C library of capi/ and put it into the platform wheel of pyrmlindblad."""
 

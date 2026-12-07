@@ -13,8 +13,8 @@ from operator import itemgetter
 from pathlib import Path
 from typing import cast
 
-import pytest
 import pyrmlindblad as rm
+import pytest
 from pyrmlindblad import _functions, _native
 
 MIN_VALID = 2

@@ -10,8 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 import pyrmlindblad as rm
+import pytest
 from pyrmlindblad import _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
