@@ -95,10 +95,6 @@ fn call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
             }
             Ok(out)
         }
-        "von_neumann_entropy" => {
-            let mut work = common::zeros(i[0] * i[0] + i[0]);
-            Ok(vec![von_neumann_entropy(i[0], &cm(a), &mut work)?])
-        }
         "trace_distance" | "state_fidelity" => {
             let (d, mut work) = (i[0], common::zeros(4 * i[0] * i[0]));
             let (r, s) = (cm(&a[..2 * d * d]), cm(&a[2 * d * d..]));
@@ -108,12 +104,16 @@ fn call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
                 state_fidelity(d, &r, &s, &mut work)?
             }])
         }
-        other => call_bloch(other, a),
+        other => call_bloch(other, i, a),
     }
 }
-fn call_bloch<T: Float>(f: &str, a: &[T]) -> Result<Vec<T>, Error> {
+fn call_bloch<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
     let cm = common::cm::<T>;
     match f {
+        "von_neumann_entropy" => {
+            let mut work = common::zeros(i[0] * i[0] + i[0]);
+            Ok(vec![von_neumann_entropy(i[0], &cm(a), &mut work)?])
+        }
         "qubit_thermal_relaxation" => {
             let mut out = common::zeros(4);
             thermal_relax(a[0], a[1], a[2], a[3], &cm(&a[4..12]), a[12], &mut out)?;
