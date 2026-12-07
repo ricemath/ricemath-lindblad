@@ -4,6 +4,7 @@ import argparse
 import importlib
 import sys
 import types
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -49,37 +50,28 @@ def herm(
     return [v for row in m for z in row for v in z]
 
 
-def mat(d: int, a: list[float]) -> mp.matrix:
+def mat(d: int, a: list[float]) -> Any:
     """Build an mpmath complex matrix from row-major (re, im) pairs."""
     return mp.matrix(
         [[mp.mpc(a[2 * (i * d + j)], a[2 * (i * d + j) + 1]) for j in range(d)] for i in range(d)]
     )
 
 
-def o_eigvals(_v: str, ints: list[int], a: list[float]) -> list[Any]:
-    """Route O: ascending eigenvalues from mpmath's Hermitian solver at 60 digits."""
-    w = mp.eigh(mat(ints[0], a), eigvals_only=True)
-    return [w[i] for i in range(ints[0])]
-
-
-def o_entropy(_v: str, ints: list[int], a: list[float]) -> list[Any]:
-    """Route O: natural von Neumann entropy from the 60-digit spectrum."""
-    return [sum((-v * mp.log(v) for v in o_eigvals("-", ints, a) if v > 0), mp.mpf(0))]
-
-
-def o_tdist(_v: str, ints: list[int], a: list[float]) -> list[Any]:
-    """Route O: half the absolute eigenvalue sum of rho - sigma."""
-    d = ints[0]
-    diff = [x - y for x, y in zip(a[: 2 * d * d], a[2 * d * d :], strict=True)]
-    return [sum((abs(v) for v in o_eigvals("-", ints, diff)), mp.mpf(0)) / 2]
-
-
-def o_fid(_v: str, ints: list[int], a: list[float]) -> list[Any]:
-    """Route O: squared Uhlmann fidelity through sqrt(rho) built from its eigensystem."""
-    d = ints[0]
-    w, u = mp.eigh(mat(d, a[: 2 * d * d]))
-    root = u * mp.diag([mp.sqrt(max(w[i], 0)) for i in range(d)]) * u.H
-    m = root * mat(d, a[2 * d * d :]) * root
+def o_spectral(kind: str, _v: str, ints: list[int], a: list[float]) -> list[Any]:
+    """Route O: 60-digit eigenvalues, entropy, trace distance or Uhlmann fidelity."""
+    d, n = ints[0], 2 * ints[0] ** 2
+    if kind == "tdist":
+        a = [x - y for x, y in zip(a[:n], a[n:], strict=True)]
+    w, u = mp.eigh(mat(d, a[:n]))
+    spec = [w[i] for i in range(d)]
+    if kind == "eig":
+        return spec
+    if kind == "entropy":
+        return [sum((-v * mp.log(v) for v in spec if v > 0), mp.mpf(0))]
+    if kind == "tdist":
+        return [sum((abs(v) for v in spec), mp.mpf(0)) / 2]
+    root = u * mp.diag([mp.sqrt(max(v, 0)) for v in spec]) * u.H
+    m = root * mat(d, a[n:]) * root
     mu = mp.eigh((m + m.H) / 2, eigvals_only=True)
     return [sum((mp.sqrt(max(mu[i], 0)) for i in range(d)), mp.mpf(0)) ** 2]
 
@@ -104,13 +96,10 @@ def o_thermal_relax(_v: str, _i: list[int], a: list[float]) -> list[Any]:
     return [c for k in range(4) for c in (v[k].real, v[k].imag)]
 
 
-def o_bloch_vec(_v: str, _i: list[int], a: list[float]) -> list[Any]:
-    """Route O: (2 Re rho10, 2 Im rho10, rho11 - rho00)."""
-    return [2 * mp.mpf(a[4]), 2 * mp.mpf(a[5]), mp.mpf(a[6]) - mp.mpf(a[0])]
-
-
-def o_bloch_state(_v: str, _i: list[int], a: list[float]) -> list[Any]:
-    """Route O: (I + x sigma_x + y sigma_y + z sigma_z) / 2 with sigma_z = diag(-1, 1)."""
+def o_bloch(kind: str, _v: str, _i: list[int], a: list[float]) -> list[Any]:
+    """Route O: Bloch vector (2 Re rho10, 2 Im rho10, rho11 - rho00), or the state from it."""
+    if kind == "vec":
+        return [2 * mp.mpf(a[4]), 2 * mp.mpf(a[5]), mp.mpf(a[6]) - mp.mpf(a[0])]
     x, y, z = (mp.mpf(v) for v in a)
     return [(1 - z) / 2, 0, x / 2, -y / 2, x / 2, y / 2, (1 + z) / 2, 0]
 
@@ -124,14 +113,14 @@ ORACLES = {
     "hermiticity_defect": F.o_hdefect,
     "purity_of": F.o_purity,
     "complex_expm": F.o_expm,
-    "hermitian_eigenvalues": o_eigvals,
-    "hermitian_eigensystem": o_eigvals,
-    "von_neumann_entropy": o_entropy,
-    "trace_distance": o_tdist,
-    "state_fidelity": o_fid,
+    "hermitian_eigenvalues": partial(o_spectral, "eig"),
+    "hermitian_eigensystem": partial(o_spectral, "eig"),
+    "von_neumann_entropy": partial(o_spectral, "entropy"),
+    "trace_distance": partial(o_spectral, "tdist"),
+    "state_fidelity": partial(o_spectral, "fid"),
     "qubit_thermal_relaxation": o_thermal_relax,
-    "bloch_vector": o_bloch_vec,
-    "bloch_state": o_bloch_state,
+    "bloch_vector": partial(o_bloch, "vec"),
+    "bloch_state": partial(o_bloch, "state"),
 }
 
 
@@ -372,27 +361,24 @@ def x_thermal(_d: int, a: list[float]) -> list[float]:
 SIGMA = (np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]]), np.diag([-1, 1]))
 
 
-def x_bloch_vec(_d: int, a: list[float]) -> list[float]:
-    """Route X: Bloch vector by Pauli traces."""
-    r = np_mat(2, a)
-    return [float(np.trace(r @ s).real) for s in SIGMA]
-
-
-def x_bloch_state(_d: int, a: list[float]) -> list[float]:
-    """Route X: state from the Pauli sum."""
+def x_bloch(kind: str, _d: int, a: list[float]) -> list[float]:
+    """Route X: Bloch vector by Pauli traces, or the state from the Pauli sum."""
+    if kind == "vec":
+        r = np_mat(2, a)
+        return [float(np.trace(r @ s).real) for s in SIGMA]
     r = (np.eye(2) + sum(c * s for c, s in zip(a, SIGMA, strict=True))) / 2
     return [float(v) for z in r.reshape(-1) for v in (z.real, z.imag)]
 
 
 X_ROUTES = {
-    "hermitian_eigenvalues": x_eigvals,
-    "hermitian_eigensystem": x_eigvals,
-    "von_neumann_entropy": x_entropy,
-    "trace_distance": x_tdist,
-    "state_fidelity": x_fid,
+    "hermitian_eigenvalues": partial(x_spectral, "eig"),
+    "hermitian_eigensystem": partial(x_spectral, "eig"),
+    "von_neumann_entropy": partial(x_spectral, "entropy"),
+    "trace_distance": partial(x_spectral, "tdist"),
+    "state_fidelity": partial(x_spectral, "fid"),
     "qubit_thermal_relaxation": x_thermal,
-    "bloch_vector": x_bloch_vec,
-    "bloch_state": x_bloch_state,
+    "bloch_vector": partial(x_bloch, "vec"),
+    "bloch_state": partial(x_bloch, "state"),
 }
 
 
