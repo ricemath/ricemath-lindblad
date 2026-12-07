@@ -114,7 +114,8 @@ def test_manifest_pins_pyo3_abi3() -> None:
     require(re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"]))
     require({"abi3-py311", "extension-module"} <= set(pyo3["features"]))
     require(manifest["dependencies"]["ricemath-lindblad"]["path"] == "../..")
-    require(manifest["lints"] == root["workspace"]["lints"])
+    require(manifest["lints"] == {"workspace": True})
+    require(manifest["workspace"]["lints"] == root["workspace"]["lints"])
     require((PACKAGE / "Cargo.lock").is_file())
 
 
