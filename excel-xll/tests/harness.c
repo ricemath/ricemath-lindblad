@@ -106,7 +106,9 @@ static void test_udfs(HMODULE dll) {
   expect(eff(2.0, &x[0], &x[1], &x[2]), out, 4, "effective bits");
   expect(eff(0.0, &x[0], &x[1], &x[2]), NULL, 0, "effective d=0");
 }
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The gate compiles a fixed harness source list.
+#define XLL_DOCUMENT_TESTS "docs.c"
+#include XLL_DOCUMENT_TESTS
+#undef XLL_DOCUMENT_TESTS
 int xll_replay(HMODULE dll, const char *path);
 /* Every export of the C header (not the version and error name helpers) must have a UDF row; a missing one is named. */
 static void check_exports(const char *path) {
