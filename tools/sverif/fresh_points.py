@@ -106,6 +106,7 @@ def main() -> None:
     """Generate fresh reference rows without calling the crate."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
+    ap.add_argument("--check", action="store_true", help="verify existing rows without writing")
     opt = ap.parse_args()
     mp.workdps(60).__enter__()
     seen = fixture_keys()
@@ -121,8 +122,29 @@ def main() -> None:
                               ";".join(str(mp.nstr(v, 17, min_fixed=-30, max_fixed=30)) for v in o),
                               upstream(fn, ints, args, opt.upstream_src)]))
     path = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(out) + "\n")
+    if opt.check:
+        existing = path.read_text().splitlines()[2:]
+        assert len(existing) == len(out) - 2, "fresh row count changed"
+        checked_x = 0
+        for old, new in zip(existing, out[2:], strict=True):
+            stored, computed = old.split("\t"), new.split("\t")
+            assert stored[:3] == computed[:3], "fresh inputs changed"
+            oracle = [float(v) for v in computed[3].split(";")]
+            reference = [float(v) for v in stored[3].split(";")]
+            scale = max(1.0, *(abs(v) for v in oracle))
+            assert len(reference) == len(oracle), "oracle output length changed"
+            assert all(abs(a - b) <= 2e-16 * scale for a, b in
+                       zip(reference, oracle, strict=True)), "oracle digits changed"
+            if computed[4] != "-":
+                x = [float(v) for v in computed[4].split(";")]
+                assert len(x) == len(oracle), "route X output length changed"
+                assert all(abs(a - b) <= 64 * np.finfo(float).eps * scale for a, b in
+                           zip(x, oracle, strict=True)), "route O/X disagreement"
+                checked_x += 1
+        print(f"check: {len(existing)} oracle rows unchanged; {checked_x} route X comparisons")
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("\n".join(out) + "\n")
     print(f"{len(out) - 2} rows; scipy: {SCIPY_NOTE}")
 
 
