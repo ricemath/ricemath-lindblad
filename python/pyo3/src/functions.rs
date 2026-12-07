@@ -9,7 +9,7 @@
 //! of the C layer (`capi/src/lib.rs`), so that results and errors equal the ctypes route.
 
 use pyo3::prelude::*;
-use pyo3::types::{PyComplex, PyInt, PyList, PyMemoryView, PySlice};
+use pyo3::types::{PyComplex, PyInt, PyMemoryView};
 use ricemath_lindblad::{self as rl, Complex, Error, Float, Model};
 
 /// The value a function returns to Python.
@@ -82,6 +82,17 @@ fn staged(d: usize, out_len: usize) -> (usize, usize) {
     } else {
         (65536, 262_656)
     }
+}
+
+/// Write `obj[i] = entry` for each entry: a list, `array.array` or writable buffer keeps its type.
+fn put_each<'py, V: IntoPyObject<'py>>(
+    obj: &Bound<'py, PyAny>,
+    entries: impl Iterator<Item = V>,
+) -> PyResult<()> {
+    for (i, entry) in entries.enumerate() {
+        obj.set_item(i, entry)?;
+    }
+    Ok(())
 }
 
 /// The items of a slice argument: the buffer protocol first, else iteration.
@@ -168,7 +179,7 @@ impl<'py> Ctx<'_, 'py> {
         let entries = merged
             .take(old.len())
             .map(|z| PyComplex::from_doubles(py, z.re.to_f64(), z.im.to_f64()));
-        obj.set_item(PySlice::full(py), PyList::new(py, entries)?)
+        put_each(obj, entries)
     }
 
     /// Write `out[:]` of a real buffer.
@@ -179,11 +190,10 @@ impl<'py> Ctx<'_, 'py> {
         values: &[T],
         count: usize,
     ) -> PyResult<()> {
-        let py = self.py();
         let fresh = values.iter().take(count);
         let merged = fresh.chain(old.iter().skip(count.min(values.len())));
         let entries = merged.take(old.len()).map(|v| v.to_f64());
-        obj.set_item(PySlice::full(py), PyList::new(py, entries)?)
+        put_each(obj, entries)
     }
 
     /// Write back a buffer that the C layer does not change.

@@ -51,7 +51,9 @@ def invoke(row: str, suffix: str, signature: Signature, *args: object, **kwargs:
     )
     check(code, detail)
     for values, buffer, kind in copies:
-        values[:] = [v if kind == "v" else complex(v.re, v.im) for v in buffer][: len(values)]
+        new = [v if kind == "v" else complex(v.re, v.im) for v in buffer][: len(values)]
+        for index, entry in enumerate(new):
+            values[index] = entry
     results = [
         native[key] for key, _ in declaration if key not in bound and not key.endswith("_len")
     ]
