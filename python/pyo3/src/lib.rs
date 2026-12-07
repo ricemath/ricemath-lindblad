@@ -60,10 +60,7 @@ fn status_of(e: &Error, position: Option<usize>) -> (i32, &'static str, &'static
 
 /// Build the exception for a status, with the fields that `LindbladError.__init__` sets.
 fn make_error(module: &Bound<'_, PyModule>, status: i32, name: &str, reason: &str) -> PyErr {
-    match build_error(module, status, name, reason) {
-        Ok(err) => err,
-        Err(err) => err,
-    }
+    build_error(module, status, name, reason).unwrap_or_else(|err| err)
 }
 
 /// The fallible part of [`make_error`].
@@ -95,16 +92,16 @@ fn core_error(module: &Bound<'_, PyModule>, e: &Error, position: Option<usize>) 
 
 /// Test hook: raise the exception of a C status with the given field and reason.
 #[pyfunction]
-#[pyo3(pass_module)]
-fn _raise_status(module: &Bound<'_, PyModule>, status: i32, name: &str, reason: &str) -> PyErr {
+#[pyo3(name = "_raise_status", pass_module)]
+fn raise_status(module: &Bound<'_, PyModule>, status: i32, name: &str, reason: &str) -> PyErr {
     make_error(module, status, name, reason)
 }
 
 /// Test hook: raise the exception of a sample core error (0: invalid input, else no value),
 /// and return its C status, field and reason inside the exception.
 #[pyfunction]
-#[pyo3(pass_module, signature = (variant, position=None))]
-fn _raise_core(module: &Bound<'_, PyModule>, variant: u8, position: Option<usize>) -> PyErr {
+#[pyo3(name = "_raise_core", pass_module, signature = (variant, position=None))]
+fn raise_core(module: &Bound<'_, PyModule>, variant: u8, position: Option<usize>) -> PyErr {
     let e = if variant == 0 {
         Error::InvalidInput {
             name: "rho",
@@ -120,8 +117,11 @@ fn _raise_core(module: &Bound<'_, PyModule>, variant: u8, position: Option<usize
 
 /// Test hook: the class that the module raises for a status.
 #[pyfunction]
-#[pyo3(pass_module)]
-fn _class_for_status<'py>(module: &Bound<'py, PyModule>, status: i32) -> PyResult<Bound<'py, PyAny>> {
+#[pyo3(name = "_class_for_status", pass_module)]
+fn class_for_status<'py>(
+    module: &Bound<'py, PyModule>,
+    status: i32,
+) -> PyResult<Bound<'py, PyAny>> {
     module.getattr(class_name(status))
 }
 
@@ -138,7 +138,8 @@ fn new_class<'py>(
 
 /// The module `pyrmlindblad._native_pyo3`.
 #[pymodule]
-fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_native_pyo3")]
+fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let base_bases = PyTuple::new(py, [py.get_type::<PyException>()])?;
     let base = new_class(py, "LindbladError", &base_bases)?;
@@ -156,8 +157,8 @@ fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
         let bases = PyTuple::new(py, [base.clone(), other.into_any()])?;
         module.add(name, new_class(py, name, &bases)?)?;
     }
-    module.add_function(wrap_pyfunction!(_raise_status, module)?)?;
-    module.add_function(wrap_pyfunction!(_raise_core, module)?)?;
-    module.add_function(wrap_pyfunction!(_class_for_status, module)?)?;
+    module.add_function(wrap_pyfunction!(raise_status, module)?)?;
+    module.add_function(wrap_pyfunction!(raise_core, module)?)?;
+    module.add_function(wrap_pyfunction!(class_for_status, module)?)?;
     Ok(())
 }
