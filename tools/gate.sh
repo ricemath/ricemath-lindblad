@@ -322,7 +322,7 @@ if command -v maturin >/dev/null 2>&1; then
   cp target/release/libricemath_lindblad_capi.so python/pyrmlindblad/_lib/
   wheel_status=0
   (cd python && maturin build --quiet --release --offline --locked -j 2 --compatibility linux \
-    --target-dir ../target/pyo3-wheel -o ../target/wheels) || wheel_status=$?
+    --target-dir ../target/pyo3 -o ../target/wheels) || wheel_status=$?
   python3 -I -c 'import shutil; shutil.rmtree("python/pyrmlindblad/_lib", ignore_errors=True)'
   [ "$wheel_status" -eq 0 ] || fail "maturin build of python/ exits $wheel_status"
   shopt -s nullglob
