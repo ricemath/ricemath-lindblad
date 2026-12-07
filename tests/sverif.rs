@@ -83,7 +83,6 @@ fn call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
             complex_expm(n, &cm(&a[..2 * n * n]), a[2 * n * n], &mut out, &mut work)?;
             Ok(common::flat(&out))
         }
-<<<<<<< HEAD
         "hermitian_eigenvalues" | "hermitian_eigensystem" => {
             let d = i[0];
             let (mut out, mut vecs) = (vec![T::ZERO; d], common::zeros(d * d));
@@ -129,15 +128,12 @@ fn call_bloch<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> 
             bloch_state(a[0], a[1], a[2], &mut out)?;
             Ok(common::flat(&out))
         }
-        other => panic!("unknown function {other}"),
-=======
         "normalize_ket" => {
             let mut out = common::zeros(i[0]);
             let norm = ricemath_lindblad::normalize_ket(i[0], &cm(a), &mut out)?;
             Ok([vec![norm], common::flat(&out)].concat())
         }
         _ => dynamics_call(f, i, a),
->>>>>>> origin/dev-001
     }
 }
 fn dynamics_call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
@@ -287,12 +283,11 @@ fn replay_fresh<T: Float>() -> usize {
 }
 #[test]
 fn fresh_points_f64() {
-<<<<<<< HEAD
-    assert_eq!(replay_fresh::<f64>(), 215);
+    assert_eq!(replay_fresh::<f64>(), rows().len());
 }
 #[test]
 fn fresh_points_f32() {
-    assert_eq!(replay_fresh::<f32>(), 215);
+    assert_eq!(replay_fresh::<f32>(), rows().len());
 }
 const SPECTRAL: [(&str, usize); 8] = [
     ("hermitian_eigenvalues", 3),
@@ -313,13 +308,6 @@ fn fresh_rows_have_oracle_and_route_x_for_spectral_and_qubit() {
         assert!(own.len() >= least, "{name}: only {} rows", own.len());
         assert!(own.iter().all(|r| r[3] != "-" && r[4] != "-"), "{name}");
     }
-=======
-    assert_eq!(replay_fresh::<f64>(), rows().len());
-}
-#[test]
-fn fresh_points_f32() {
-    assert_eq!(replay_fresh::<f32>(), rows().len());
->>>>>>> origin/dev-001
 }
 fn assert_bad<T>(e: Result<T, Error>, want: &str) {
     assert!(matches!(e.err(), Some(Error::InvalidInput { name, .. }) if name == want));
@@ -454,7 +442,6 @@ fn entry(d: usize, x: &[C], y: &[C], (r, c): (usize, usize), h: bool) -> C {
     })
 }
 #[test]
-<<<<<<< HEAD
 fn eigensystem_residuals_and_degeneracy() {
     // Given Hermitian matrices with repeated and distinct eigenvalues, when the eigensystem runs, then A v = w v and V^H V = I within K eps.
     let cases: [[f64; 18]; 3] = [
@@ -584,10 +571,7 @@ fn error_names_of_spectral_and_qubit_edges() {
 }
 
 #[test]
-#[ignore = "F1 (grade B): fresh oracle rows cover 25 of 41 functions"]
-=======
 #[ignore = "F1 (grade B): fresh oracle rows cover 33 of 41 functions"]
->>>>>>> origin/dev-001
 fn fresh_oracle_covers_all_functions() {
     // Given fresh oracle rows, when their function names are counted, then all 41 operations are covered (F1).
     let mut names: Vec<String> = rows().into_iter().map(|r| r[0].clone()).collect();
