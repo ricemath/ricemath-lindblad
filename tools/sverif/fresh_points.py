@@ -225,7 +225,7 @@ def metadata(fn: str, ints: list[int], args: list[float], o: list[Any]) -> list[
     """Predeclared bounds, independent of crate results; include continuous RK4 discrepancy."""
     scale = max(1., *(float(abs(v)) for v in o))
     if len(ints) >= 4:
-        d, h, ls, g, rest = F.model(ints, args)
+        _d, h, ls, g, _rest = F.model(ints, args)
         terms = float(mp.norm(h, 1) + sum(rate*mp.norm(l, 1)**2 for l, rate in zip(ls, g, strict=True)))
         scale = max(scale, terms)
     k = 512 if fn in {"evolve_rk4", "evolve_rk4_driven", "jump_trajectory", "correlation_series"} else 128

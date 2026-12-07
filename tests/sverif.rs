@@ -63,7 +63,6 @@ fn call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
     }
 }
 fn dynamics_call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
-    use ricemath_lindblad::propagate::{correlation_series, two_time_correlation};
     use ricemath_lindblad::rk4::evolve_rk4_driven;
     use ricemath_lindblad::{
         apply_jump, effective_hamiltonian, evolve_adaptive, evolve_exact, evolve_rk4,
@@ -130,29 +129,38 @@ fn dynamics_call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Erro
             &m,
             &cm(&r[..2 * n]),
             r[2 * n],
-            &cm(&r[2 * n + 1..4 * n + 1]),
+            &cm(&r[2 * n + 1..=4 * n]),
             r[4 * n + 1],
             i[4],
             &mut out,
             &mut work,
         )?,
-        "two_time_correlation" | "correlation_series" => {
-            let (a, b, rho) = (cm(&r[..2 * n]), cm(&r[2 * n..4 * n]), cm(&r[4 * n..6 * n]));
-            if f == "two_time_correlation" {
-                return Ok(common::flat(&[two_time_correlation(
-                    &m,
-                    &a,
-                    &b,
-                    &rho,
-                    r[6 * n],
-                    &mut work,
-                )?]));
-            }
-            out = common::zeros(i[4]);
-            correlation_series(&m, &a, &b, &rho, r[6 * n], &mut out, &mut work)?;
-        }
-        other => panic!("unknown function {other}"),
+        other => return correlation_call(other, i, a),
     }
+    Ok(common::flat(&out))
+}
+fn correlation_call<T: Float>(f: &str, i: &[usize], values: &[T]) -> Result<Vec<T>, Error> {
+    use ricemath_lindblad::propagate::{correlation_series, two_time_correlation};
+    let p = common::parts(i, values);
+    let m = p.model()?;
+    let n = i[0] * i[0];
+    let r = &p.rest;
+    let cm = common::cm::<T>;
+    let (a, b, rho) = (cm(&r[..2 * n]), cm(&r[2 * n..4 * n]), cm(&r[4 * n..6 * n]));
+    let mut work = common::zeros(4 * n * n + 2 * n);
+    if f == "two_time_correlation" {
+        return Ok(common::flat(&[two_time_correlation(
+            &m,
+            &a,
+            &b,
+            &rho,
+            r[6 * n],
+            &mut work,
+        )?]));
+    }
+    assert_eq!(f, "correlation_series", "unknown function");
+    let mut out = common::zeros(i[4]);
+    correlation_series(&m, &a, &b, &rho, r[6 * n], &mut out, &mut work)?;
     Ok(common::flat(&out))
 }
 fn replay_fresh<T: Float>() -> usize {
@@ -400,10 +408,7 @@ fn near<T: Float>(got: &[Complex<T>], want: &[Complex<T>], k: f64) {
     }
 }
 fn dynamics_identities<T: Float>() {
-    use ricemath_lindblad::{
-        Model, effective_hamiltonian, evolve_adaptive, evolve_exact, evolve_rk4, lindblad_rhs,
-        liouvillian, propagator, steady_state,
-    };
+    use ricemath_lindblad::{Model, effective_hamiltonian, lindblad_rhs, liouvillian};
     // Given a complex driven dissipative qubit, when the generator and evolution act, then independent algebraic identities hold.
     let cm = common::cm::<T>;
     let h = cm(&common::args("-0.25;0;0.125;-0.0625;0.125;0.0625;0.25;0"));
@@ -450,6 +455,19 @@ fn dynamics_identities<T: Float>() {
             );
         }
     }
+}
+fn evolution_identities<T: Float>() {
+    use ricemath_lindblad::{
+        Model, evolve_adaptive, evolve_exact, evolve_rk4, lindblad_rhs, propagator, steady_state,
+    };
+    let cm = common::cm::<T>;
+    let h = cm(&common::args("-0.25;0;0.125;-0.0625;0.125;0.0625;0.25;0"));
+    let jumps = cm(&common::args("0;0;1;0;0;0;0;0;0;0;0;0;1;0;0;0"));
+    let rates = common::args::<T>("0.75;0.25");
+    let m = Model::new(2, &h, &jumps, &rates).unwrap();
+    let rho = cm(&common::args("0.375;0;0.125;-0.0625;0.125;0.0625;0.625;0"));
+    let mut w = common::zeros(80);
+    let mut rhs = common::zeros(4);
     let mut p = common::zeros(16);
     let mut p2 = common::zeros(16);
     propagator(&m, T::from_f64(0.25), &mut p, &mut w).unwrap();
@@ -507,6 +525,8 @@ fn dynamics_identities<T: Float>() {
 fn generator_and_evolution_identities() {
     dynamics_identities::<f64>();
     dynamics_identities::<f32>();
+    evolution_identities::<f64>();
+    evolution_identities::<f32>();
 }
 
 fn dynamics_edges<T: Float>() {
@@ -575,6 +595,22 @@ fn dynamics_edges<T: Float>() {
     );
     assert_bad(steady_state(&m, &mut out[..3], &mut w), "out");
     assert_bad(steady_state(&m, &mut out, &mut w[..19]), "work");
+}
+fn jump_edges<T: Float>() {
+    use ricemath_lindblad::{
+        Model, apply_jump, jump_probabilities, jump_trajectory, no_jump_evolve, normalize_ket,
+        steady_state,
+    };
+    let z = Complex::<T>::zero();
+    let one = Complex::one();
+    let h = [z; 4];
+    let jump = [z, one, z, z];
+    let rates = [T::ONE];
+    let m = Model::new(2, &h, &jump, &rates).unwrap();
+    let rho = [z, z, z, one];
+    let psi = [z, one];
+    let mut out = [Complex::real(T::from_f64(7.)); 17];
+    let mut w = [z; 81];
     let closed = Model::new(2, &h, &[], &[]).unwrap();
     assert!(matches!(
         steady_state(&closed, &mut out, &mut w),
@@ -627,6 +663,23 @@ fn dynamics_edges<T: Float>() {
         jump_trajectory(&closed, &psi, T::ONE, &[T::HALF], &mut out, &mut w).unwrap(),
         0
     );
+}
+fn dynamics_tails<T: Float>() {
+    use ricemath_lindblad::{
+        Model, apply_jump, effective_hamiltonian, evolve_adaptive, evolve_exact, evolve_rk4,
+        jump_trajectory, lindblad_rhs, liouvillian, no_jump_evolve, normalize_ket, propagator,
+        steady_state,
+    };
+    let z = Complex::<T>::zero();
+    let one = Complex::one();
+    let h = [z; 4];
+    let jump = [z, one, z, z];
+    let rates = [T::ONE];
+    let m = Model::new(2, &h, &jump, &rates).unwrap();
+    let rho = [z, z, z, one];
+    let psi = [z, one];
+    let mut out = [Complex::real(T::from_f64(7.)); 17];
+    let mut w = [z; 81];
     // Every output-producing dynamics operation leaves its surplus output entries intact.
     for (name, length) in [
         ("lindblad_rhs", 4),
@@ -664,7 +717,7 @@ fn dynamics_edges<T: Float>() {
             "jump_trajectory" => {
                 jump_trajectory(&m, &psi, T::ZERO, &[T::HALF], &mut out, &mut w).unwrap();
             }
-            _ => unreachable!(),
+            _ => panic!("unknown output operation"),
         }
         near(
             &out[length..],
@@ -677,6 +730,10 @@ fn dynamics_edges<T: Float>() {
 fn dynamics_errors_buffers_and_limits() {
     dynamics_edges::<f64>();
     dynamics_edges::<f32>();
+    jump_edges::<f64>();
+    jump_edges::<f32>();
+    dynamics_tails::<f64>();
+    dynamics_tails::<f32>();
 }
 
 fn drive_correlation_checks<T: Float>() {
