@@ -73,6 +73,7 @@ int main(void)
     /* A wrong length gives numeric detail fields; the next success clears them. */
     code = rm_lindblad_trace_of(3U, rho, 8U, &tr, &detail);
     CHECK(rm_lindblad_error_kind(code) == RM_LINDBLAD_INVALID_INPUT);
+    printf("DBG set=%u exp=%llu found=%llu\n", detail.set, (unsigned long long)detail.expected, (unsigned long long)detail.found);
     CHECK((detail.set & RM_LINDBLAD_DETAIL_EXPECTED) != 0U && detail.expected == 9U);
     CHECK((detail.set & RM_LINDBLAD_DETAIL_FOUND) != 0U && detail.found == 8U);
     CHECK(rm_lindblad_trace_of(3U, rho, 9U, &tr, &detail) == RM_LINDBLAD_OK);
