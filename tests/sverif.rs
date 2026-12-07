@@ -1,12 +1,18 @@
 //! SVERIF fresh oracle, edge and error checks for `docs/sverif/dod.md`.
 #[cfg(test)]
 mod common;
-use ricemath_lindblad::observe::{expectation, hermiticity_defect, purity_of, trace_of};
+use ricemath_lindblad::observe::{
+    expectation, hermitian_eigensystem, hermitian_eigenvalues, hermiticity_defect, purity_of,
+    state_fidelity, trace_distance, trace_of, von_neumann_entropy,
+};
 use ricemath_lindblad::operators::{
     coherent_ket, create, destroy, number_operator, spin_lower, spin_raise, spin_x, spin_y, spin_z,
     thermal_state,
 };
-use ricemath_lindblad::qubit::{driven_qubit_steady_state as driven, qubit_relaxation as relax};
+use ricemath_lindblad::qubit::{
+    bloch_state, bloch_vector, driven_qubit_steady_state as driven, qubit_relaxation as relax,
+    qubit_thermal_relaxation as thermal_relax,
+};
 use ricemath_lindblad::{Complex, Error, Float, complex_expm};
 
 fn rows() -> Vec<Vec<String>> {
@@ -75,6 +81,51 @@ fn call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
             let mut out = common::zeros(n * n);
             let mut work = common::zeros(2 * n * n);
             complex_expm(n, &cm(&a[..2 * n * n]), a[2 * n * n], &mut out, &mut work)?;
+            Ok(common::flat(&out))
+        }
+        "hermitian_eigenvalues" | "hermitian_eigensystem" => {
+            let d = i[0];
+            let (mut out, mut vecs) = (vec![T::ZERO; d], common::zeros(d * d));
+            let mut work = common::zeros(d * d);
+            if f == "hermitian_eigenvalues" {
+                hermitian_eigenvalues(d, &cm(a), &mut out, &mut work)?;
+            } else {
+                hermitian_eigensystem(d, &cm(a), &mut out, &mut vecs, &mut work)?;
+            }
+            Ok(out)
+        }
+        "trace_distance" | "state_fidelity" => {
+            let (d, mut work) = (i[0], common::zeros(4 * i[0] * i[0]));
+            let (r, s) = (cm(&a[..2 * d * d]), cm(&a[2 * d * d..]));
+            Ok(vec![if f == "trace_distance" {
+                trace_distance(d, &r, &s, &mut work)?
+            } else {
+                state_fidelity(d, &r, &s, &mut work)?
+            }])
+        }
+        other => call_bloch(other, i, a),
+    }
+}
+fn call_bloch<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
+    let cm = common::cm::<T>;
+    match f {
+        "von_neumann_entropy" => {
+            let mut work = common::zeros(i[0] * i[0] + i[0]);
+            Ok(vec![von_neumann_entropy(i[0], &cm(a), &mut work)?])
+        }
+        "qubit_thermal_relaxation" => {
+            let mut out = common::zeros(4);
+            thermal_relax(a[0], a[1], a[2], a[3], &cm(&a[4..12]), a[12], &mut out)?;
+            Ok(common::flat(&out))
+        }
+        "bloch_vector" => {
+            let mut out = vec![T::ZERO; 3];
+            bloch_vector(&cm(a), &mut out)?;
+            Ok(out)
+        }
+        "bloch_state" => {
+            let mut out = common::zeros(4);
+            bloch_state(a[0], a[1], a[2], &mut out)?;
             Ok(common::flat(&out))
         }
         "normalize_ket" => {
@@ -238,6 +289,26 @@ fn fresh_points_f64() {
 fn fresh_points_f32() {
     assert_eq!(replay_fresh::<f32>(), rows().len());
 }
+const SPECTRAL: [(&str, usize); 8] = [
+    ("hermitian_eigenvalues", 3),
+    ("hermitian_eigensystem", 3),
+    ("von_neumann_entropy", 3),
+    ("trace_distance", 3),
+    ("state_fidelity", 6),
+    ("qubit_thermal_relaxation", 5),
+    ("bloch_vector", 3),
+    ("bloch_state", 3),
+];
+#[test]
+fn fresh_rows_have_oracle_and_route_x_for_spectral_and_qubit() {
+    // Given the spectral and qubit functions, when the fresh table is read, then each has route O digits and route X digits in every row.
+    let all = rows();
+    for (name, least) in SPECTRAL {
+        let own: Vec<&Vec<String>> = all.iter().filter(|r| r[0] == name).collect();
+        assert!(own.len() >= least, "{name}: only {} rows", own.len());
+        assert!(own.iter().all(|r| r[3] != "-" && r[4] != "-"), "{name}");
+    }
+}
 fn assert_bad<T>(e: Result<T, Error>, want: &str) {
     assert!(matches!(e.err(), Some(Error::InvalidInput { name, .. }) if name == want));
 }
@@ -355,8 +426,157 @@ fn binding_report_lists_41_functions() {
     assert_eq!(names.len(), 41);
 }
 
+type C = Complex<f64>;
+/// Largest route O fixture k for the spectral checks; bound is `K * eps * max(1, scale)`.
+const K: f64 = 64.0;
+fn bound(scale: f64) -> f64 {
+    K * common::eps::<f64>() * scale.max(1.0)
+}
+fn near1(x: f64, y: f64) -> bool {
+    common::within((x - y).abs(), bound(1.0))
+}
+fn cdiff(x: C, y: C) -> f64 {
+    (x.re - y.re).abs().max((x.im - y.im).abs())
+}
+fn entry(d: usize, x: &[C], y: &[C], (r, c): (usize, usize), h: bool) -> C {
+    (0..d).fold(C::real(0.0), |s, k| {
+        s + if h { x[k * d + r].conj() } else { x[r * d + k] } * y[k * d + c]
+    })
+}
 #[test]
-#[ignore = "F1 (grade B): fresh oracle rows cover 33 of 41 functions"]
+fn eigensystem_residuals_and_degeneracy() {
+    // Given Hermitian matrices with repeated and distinct eigenvalues, when the eigensystem runs, then A v = w v and V^H V = I within K eps.
+    let cases: [[f64; 18]; 3] = [
+        [
+            2., 0., 0., 1., 0., 0., 0., -1., 2., 0., 0., 0., 0., 0., 0., 0., 1., 0.,
+        ],
+        core::array::from_fn(|k| if k % 8 == 0 { 0.5 } else { 0.0 }),
+        [
+            1.5, 0., 0.25, -0.5, -0.75, 0.125, 0.25, 0.5, -2., 0., 0.5, 1., -0.75, -0.125, 0.5,
+            -1., 0.75, 0.,
+        ],
+    ];
+    let d = 3;
+    for flat in cases {
+        let a = common::cm::<f64>(&flat);
+        let (mut w, mut lone) = (vec![0.0; d], vec![0.0; d]);
+        let (mut v, mut work) = (common::zeros::<f64>(d * d), common::zeros::<f64>(d * d));
+        hermitian_eigensystem(d, &a, &mut w, &mut v, &mut work).unwrap();
+        hermitian_eigenvalues(d, &a, &mut lone, &mut work).unwrap();
+        assert!(w.windows(2).all(|p| p[0] <= p[1]));
+        assert!(w.iter().zip(&lone).all(|(p, q)| near1(*p, *q)));
+        let scale = w.iter().fold(1.0_f64, |m, x| m.max(x.abs()));
+        for k in 0..d {
+            for r in 0..d {
+                let av = entry(d, &a, &v, (r, k), false);
+                assert!(common::within(
+                    cdiff(av, v[r * d + k].scale(w[k])),
+                    bound(scale)
+                ));
+                let g = entry(d, &v, &v, (r, k), true);
+                assert!(near1(cdiff(g, C::real(f64::from(u8::from(r == k)))), 0.0));
+            }
+        }
+    }
+}
+#[test]
+fn physical_state_identities() {
+    // Given normalized qubit and qutrit states, when entropy, distance and fidelity run, then the standard identities hold within K eps.
+    let p0 = common::cm::<f64>(&[1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+    let plus = common::cm::<f64>(&[0.5, 0.0, 0.5, 0.0, 0.5, 0.0, 0.5, 0.0]);
+    let p1 = common::cm::<f64>(&[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0]);
+    let half = common::cm::<f64>(&[0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0]);
+    let mut w = common::zeros::<f64>(16);
+    let mut ent = |r: &[C]| von_neumann_entropy(2, r, &mut w).unwrap();
+    assert!(near1(ent(&p0), 0.0) && near1(ent(&plus), 0.0));
+    assert!(near1(ent(&half), core::f64::consts::LN_2));
+    let mut w = common::zeros::<f64>(16);
+    let mut td = |x: &[C], y: &[C]| trace_distance(2, x, y, &mut w).unwrap();
+    assert!(near1(td(&p0, &p1), 1.0) && near1(td(&p0, &p0), 0.0));
+    let sigma = common::cm::<f64>(&[0.7, 0.0, 0.1, -0.2, 0.1, 0.2, 0.3, 0.0]);
+    let t = td(&plus, &sigma);
+    let mut fid = |x: &[C], y: &[C]| state_fidelity(2, x, y, &mut w).unwrap();
+    let (f, g) = (fid(&p0, &plus), fid(&plus, &p0));
+    assert!(near1(f, 0.5) && near1(f, g));
+    assert!(near1(fid(&plus, &plus), 1.0) && near1(fid(&p0, &p1), 0.0));
+    // Fuchs-van de Graaf: 1 - sqrt(F) <= T <= sqrt(1 - F) for the noncommuting pair.
+    let f = fid(&plus, &sigma);
+    assert!((0.0..=1.0 + bound(1.0)).contains(&f));
+    assert!(1.0 - f.sqrt() <= t + bound(1.0) && t <= (1.0 - f).sqrt() + bound(1.0));
+}
+#[test]
+fn qutrit_entropy_is_log_dimension() {
+    // Given the maximally mixed state of dimension 3 and 4, when entropy runs, then it is ln d within K eps.
+    for (d, df) in [(3_usize, 3.0_f64), (4, 4.0)] {
+        let m: Vec<C> = (0..d * d)
+            .map(|k| C::real(if k % (d + 1) == 0 { 1.0 / df } else { 0.0 }))
+            .collect();
+        let s = von_neumann_entropy(d, &m, &mut common::zeros::<f64>(d * d + d)).unwrap();
+        assert!(common::within((s - df.ln()).abs(), bound(2.0)));
+    }
+}
+#[test]
+fn qubit_thermal_and_bloch_properties() {
+    // Given qubit states, when thermal relaxation and Bloch conversion run, then trace, nbar = 0 reduction, the thermal limit and the Bloch round trip hold.
+    let rho = common::cm::<f64>(&[0.3, 0.0, 0.1, -0.2, 0.1, 0.2, 0.7, 0.0]);
+    let (mut a, mut b) = (common::zeros::<f64>(4), common::zeros::<f64>(4));
+    thermal_relax(0.6, 0.0, 0.2, 1.1, &rho, 0.8, &mut a).unwrap();
+    relax(0.6, 0.2, 1.1, &rho, 0.8, &mut b).unwrap();
+    assert!(a.iter().zip(&b).all(|(p, q)| near1(cdiff(*p, *q), 0.0)));
+    thermal_relax(0.9, 1.5, 0.3, -0.4, &rho, 0.7, &mut a).unwrap();
+    assert!(near1((a[0] + a[3]).re, 1.0) && near1(a[1].re, a[2].re) && near1(a[1].im, -a[2].im));
+    thermal_relax(0.9, 1.5, 0.3, 0.4, &rho, 200.0, &mut a).unwrap();
+    assert!(near1(a[3].re, 0.375) && near1(a[1].re, 0.0) && near1(a[1].im, 0.0));
+    let (mut xyz, mut back) = ([0.0_f64; 3], common::zeros::<f64>(4));
+    bloch_vector(&rho, &mut xyz).unwrap();
+    bloch_state(xyz[0], xyz[1], xyz[2], &mut back).unwrap();
+    assert!(
+        back.iter()
+            .zip(&rho)
+            .all(|(p, q)| near1(cdiff(*p, *q), 0.0))
+    );
+    bloch_state(0.3, -0.4, 0.5, &mut back).unwrap();
+    bloch_vector(&back, &mut xyz).unwrap();
+    assert!(near1(xyz[0], 0.3) && near1(xyz[1], -0.4) && near1(xyz[2], 0.5));
+}
+#[test]
+fn error_names_of_spectral_and_qubit_edges() {
+    // Given invalid dimensions, buffers and values, when each function runs, then InvalidInput names the first bad argument.
+    let ok = common::cm::<f64>(&[1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+    let bad = common::cm::<f64>(&[f64::NAN, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+    let (mut w, mut work) = (vec![0.0_f64; 2], common::zeros::<f64>(8));
+    let mut v = common::zeros::<f64>(4);
+    assert_bad(hermitian_eigenvalues(0, &ok, &mut w, &mut work), "d");
+    assert_bad(hermitian_eigenvalues(2, &bad, &mut w, &mut work), "a");
+    assert_bad(hermitian_eigenvalues(2, &ok, &mut w[..1], &mut work), "out");
+    let eig = hermitian_eigenvalues(2, &ok, &mut w, &mut work[..3]);
+    assert_bad(eig, "work");
+    let sys = hermitian_eigensystem(2, &ok, &mut w, &mut v[..3], &mut work);
+    assert_bad(sys, "vectors");
+    let sys = hermitian_eigensystem(2, &ok, &mut w[..1], &mut v, &mut work);
+    assert_bad(sys, "values");
+    assert_bad(von_neumann_entropy(2, &bad, &mut work), "rho");
+    assert_bad(von_neumann_entropy(2, &ok, &mut work[..5]), "work");
+    assert_bad(trace_distance(2, &ok, &bad, &mut work), "sigma");
+    assert_bad(state_fidelity(2, &ok, &ok, &mut work[..7]), "work");
+    assert_bad(state_fidelity(0, &ok, &ok, &mut work), "d");
+    let mut out = common::zeros::<f64>(4);
+    let tx = |p: [f64; 5], o: &mut [C]| thermal_relax(p[0], p[1], p[2], p[3], &ok, p[4], o);
+    assert_bad(tx([-1., 0., 0., 0., 1.], &mut out), "gamma1");
+    assert_bad(tx([1., -1., 0., 0., 1.], &mut out), "nbar");
+    assert_bad(tx([1., 0., -1., 0., 1.], &mut out), "gamma_phi");
+    assert_bad(tx([1., 0., 0., f64::NAN, 1.], &mut out), "omega");
+    assert_bad(tx([1., 0., 0., 0., -1.], &mut out), "t");
+    assert_bad(tx([1., 0., 0., 0., 1.], &mut out[..3]), "out");
+    let mut xyz = [0.0_f64; 3];
+    assert_bad(bloch_vector(&bad, &mut xyz), "rho");
+    assert_bad(bloch_vector(&ok, &mut xyz[..2]), "out");
+    assert_bad(bloch_state(f64::NAN, 0.0, 0.0, &mut out), "x");
+    assert_bad(bloch_state(0.0, 0.0, f64::NAN, &mut out), "z");
+    assert_bad(bloch_state(0.0, 0.0, 0.0, &mut out[..3]), "out");
+}
+
+#[test]
 fn fresh_oracle_covers_all_functions() {
     // Given fresh oracle rows, when their function names are counted, then all 41 operations are covered (F1).
     let mut names: Vec<String> = rows().into_iter().map(|r| r[0].clone()).collect();
