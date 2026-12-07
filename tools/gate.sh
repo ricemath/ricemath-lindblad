@@ -103,6 +103,64 @@ if errors:
     sys.exit("gate: ERROR: " + "; ".join(errors))
 PYEOF
 
+step "crates.io package: file list and size"
+python3 -I - <<'PYEOF'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+# Extra paths of the Cargo.toml include list that a test or the build reads; a "/" end is a folder.
+EXTRA = (
+    "docs/metadata.toml", "docs/sverif/report.md", "docs/validation-report.json", "docs/guide/",
+    "spec/adaptive.yaml", "spec/expm.yaml", "spec/generator.yaml", "spec/jumps.yaml",
+    "spec/observe.yaml", "spec/operators.yaml", "spec/propagate.yaml", "spec/qubit.yaml",
+    "spec/rk4.yaml", "spec/steady.yaml", "spec/trajectory.yaml", "PLAN.md", "docs/c-api.md",
+    "docs/excel.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md", "docs/python.md",
+    "docs/wasm.md", "tools/lint/", ".cargo/config.toml",
+)
+FILES = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def allowed(path):
+    if path in FILES or path.startswith(FOLDERS):
+        return True
+    return any(path == e or (e.endswith("/") and path.startswith(e)) for e in EXTRA)
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    sys.exit("gate: ERROR: cargo package --list failed: " + run.stderr.strip())
+listed = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+errors = ["package path is not allowed: " + p for p in listed if not allowed(p)]
+errors += ["package misses " + p for p in REQUIRED if p not in listed]
+if errors:
+    sys.exit("gate: ERROR: " + "; ".join(errors))
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in listed:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    sys.exit("gate: ERROR: package archive is " + str(size) + " bytes, limit " + str(LIMIT))
+print("crates.io package: " + str(len(listed)) + " files, archive " + str(size) + " bytes")
+PYEOF
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
