@@ -305,13 +305,16 @@ fn mm(d: usize, a: &M, b: &M) -> M {
 }
 fn comm(d: usize, a: &M, b: &M) -> M {
     let (x, y) = (mm(d, a, b), mm(d, b, a));
-    x.iter().zip(&y).map(|(p, q)| (p.0 - q.0, p.1 - q.1)).collect()
+    x.iter()
+        .zip(&y)
+        .map(|(p, q)| (p.0 - q.0, p.1 - q.1))
+        .collect()
 }
 /// Largest entry distance between `a` and `b` in units of `eps * max(1, d^2)`.
 fn dist(a: &M, b: &M) -> f64 {
-    a.iter()
-        .zip(b)
-        .fold(0.0_f64, |m, (p, q)| m.max((p.0 - q.0).abs()).max((p.1 - q.1).abs()))
+    a.iter().zip(b).fold(0.0_f64, |m, (p, q)| {
+        m.max((p.0 - q.0).abs()).max((p.1 - q.1).abs())
+    })
 }
 fn scaled(d: usize, v: f64, w: f64, s: f64) -> M {
     (0..d * d)
@@ -328,14 +331,24 @@ fn ladder_identities_d1_to_16() {
         assert!(dist(&mm(d, &ad, &a), &n) <= bound, "N = a'a at d={d}");
         let mut want = scaled(d, 1.0, 0.0, 1.0);
         want[d * d - 1].0 = 1.0 - d as f64;
-        assert!(dist(&comm(d, &a, &ad), &want) <= bound, "commutator at d={d}");
+        assert!(
+            dist(&comm(d, &a, &ad), &want) <= bound,
+            "commutator at d={d}"
+        );
         for i in 0..d {
             for j in 0..d {
-                assert_eq!(a[i * d + j].0.to_bits(), ad[j * d + i].0.to_bits(), "transpose d={d}");
+                assert_eq!(
+                    a[i * d + j].0.to_bits(),
+                    ad[j * d + i].0.to_bits(),
+                    "transpose d={d}"
+                );
             }
         }
         for i in 0..d {
-            assert!(ad[i * d + d - 1].0.abs() <= 0.0, "truncation: a'|d-1> = 0 at d={d}");
+            assert!(
+                ad[i * d + d - 1].0.abs() <= 0.0,
+                "truncation: a'|d-1> = 0 at d={d}"
+            );
         }
     }
 }
@@ -350,16 +363,27 @@ fn spin_algebra_d1_to_16() {
         let iz: M = z.iter().map(|v| (-v.1, v.0)).collect();
         assert!(dist(&cxy, &iz) <= bound, "[Jx,Jy] = iJz at d={d}");
         assert!(dist(&comm(d, &z, &p), &p) <= bound, "[Jz,J+] = J+ at d={d}");
-        assert!(dist(&comm(d, &p, &m), &z.iter().map(|v| (2.0 * v.0, 0.0)).collect()) <= bound);
+        assert!(
+            dist(
+                &comm(d, &p, &m),
+                &z.iter().map(|v| (2.0 * v.0, 0.0)).collect()
+            ) <= bound
+        );
         let j = (d as f64 - 1.0) / 2.0;
         let (xx, yy, zz) = (mm(d, &x, &x), mm(d, &y, &y), mm(d, &z, &z));
         let sum: M = (0..d * d)
             .map(|i| (xx[i].0 + yy[i].0 + zz[i].0, xx[i].1 + yy[i].1 + zz[i].1))
             .collect();
-        assert!(dist(&sum, &scaled(d, j * (j + 1.0), 0.0, 1.0)) <= bound, "J^2 at d={d}");
+        assert!(
+            dist(&sum, &scaled(d, j * (j + 1.0), 0.0, 1.0)) <= bound,
+            "J^2 at d={d}"
+        );
         for i in 0..d * d {
-            assert!(common::close(x[i].0, 0.5 * (p[i].0 + m[i].0), 2.0), "Jx at d={d}");
-            assert!(common::close(y[i].1, 0.5 * (p[i].0 - m[i].0) * if i / d < i % d { 1.0 } else { -1.0 }, 2.0));
+            assert!(
+                common::close(x[i].0, 0.5 * (p[i].0 + m[i].0), 2.0),
+                "Jx at d={d}"
+            );
+            assert!(common::close(y[i].1, -0.5 * (p[i].0 - m[i].0), 2.0));
         }
     }
 }
@@ -369,16 +393,34 @@ fn coherent_magnitude_boundaries() {
     fn run<T: Float>(d: usize, re: f64, im: f64) {
         let mut o = common::zeros::<T>(d);
         coherent_ket(d, Complex::new(T::from_f64(re), T::from_f64(im)), &mut o).unwrap();
-        let n: f64 = o.iter().map(|z| z.re.to_f64().powi(2) + z.im.to_f64().powi(2)).sum();
-        assert!(common::within((n - 1.0).abs(), 8.0 * d as f64 * common::eps::<T>()), "norm {re} {im}");
+        let n: f64 = o
+            .iter()
+            .map(|z| z.re.to_f64().powi(2) + z.im.to_f64().powi(2))
+            .sum();
+        assert!(
+            common::within((n - 1.0).abs(), 8.0 * d as f64 * common::eps::<T>()),
+            "norm {re} {im}"
+        );
     }
-    for (d, re, im) in [(1, 64.0, 0.0), (16, 0.0, -64.0), (16, -64.0, 0.0), (16, 45.25, 45.25), (16, 1e-30, 0.0), (7, 0.0, 0.0)] {
+    for (d, re, im) in [
+        (1, 64.0, 0.0),
+        (16, 0.0, -64.0),
+        (16, -64.0, 0.0),
+        (16, 45.25, 45.25),
+        (16, 1e-30, 0.0),
+        (7, 0.0, 0.0),
+    ] {
         run::<f64>(d, re, im);
         run::<f32>(d, re, im);
     }
     let mut o = common::zeros::<f64>(5);
     coherent_ket(5, Complex::real(0.0), &mut o).unwrap();
-    assert!(o[0].re.to_bits() == 1.0_f64.to_bits() && o[1..].iter().all(|z| z.re.abs() <= 0.0 && z.im.abs() <= 0.0));
+    assert!(
+        o[0].re.to_bits() == 1.0_f64.to_bits()
+            && o[1..]
+                .iter()
+                .all(|z| z.re.abs() <= 0.0 && z.im.abs() <= 0.0)
+    );
 }
 #[test]
 fn observer_identities_on_operators() {
@@ -386,7 +428,11 @@ fn observer_identities_on_operators() {
     for d in 1..=16 {
         let mut rho = common::zeros::<f64>(d * d);
         thermal_state(d, 0.8, &mut rho).unwrap();
-        assert!(common::close(trace_of(d, &rho).unwrap().re, 1.0, 4.0 * d as f64));
+        assert!(common::close(
+            trace_of(d, &rho).unwrap().re,
+            1.0,
+            4.0 * d as f64
+        ));
         let p = purity_of(d, &rho).unwrap();
         assert!(p > 0.0 && p <= 1.0 + 4.0 * common::eps::<f64>());
         let mut id = common::zeros::<f64>(d * d);
@@ -399,7 +445,10 @@ fn observer_identities_on_operators() {
         for f in [spin_x, spin_y, spin_z, number_operator] {
             let mut o = common::zeros::<f64>(d * d);
             f(d, &mut o).unwrap();
-            assert!(common::within(hermiticity_defect(d, &o).unwrap(), 0.0), "Hermitian d={d}");
+            assert!(
+                common::within(hermiticity_defect(d, &o).unwrap(), 0.0),
+                "Hermitian d={d}"
+            );
         }
         let mut ket = common::zeros::<f64>(d);
         coherent_ket(d, Complex::new(0.6, -0.8), &mut ket).unwrap();
@@ -409,6 +458,10 @@ fn observer_identities_on_operators() {
                 proj[i * d + j] = ket[i] * ket[j].conj();
             }
         }
-        assert!(common::close(purity_of(d, &proj).unwrap(), 1.0, 16.0 * d as f64));
+        assert!(common::close(
+            purity_of(d, &proj).unwrap(),
+            1.0,
+            16.0 * d as f64
+        ));
     }
 }
