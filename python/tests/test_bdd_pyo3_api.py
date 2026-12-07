@@ -25,7 +25,7 @@ SO = Path(os.environ.get("RICEMATH_LINDBLAD_PYO3", ROOT / "target/pyo3/release/l
 NAMES = [row.split()[0] + suffix for row in _native.PROTOTYPES for suffix in ("", "_f32")]
 FIELDS = ["status", "kind", "kind_name", "name", "reason", "position"]
 # The error kinds that a call with bad input can raise; the class is the result under test.
-EXPECTED = (ArithmeticError, BufferError, LookupError, TypeError, ValueError, OverflowError)
+EXPECTED = (ArithmeticError, BufferError, LookupError, TypeError, ValueError)
 # A call that lasts this long (seconds) is long enough to observe a second thread.
 LONG_CALL = 0.2
 
