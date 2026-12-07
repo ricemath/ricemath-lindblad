@@ -10,7 +10,7 @@ from pathlib import Path
 import pyrmlindblad as rm
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 # tools/gate.sh sets this to the built wheel when pytest runs in the venv of the installed wheel.
 WHEEL = os.environ.get("RICEMATH_LINDBLAD_WHEEL", "")
 NAME = "pyrmlindblad._native_pyo3"
@@ -71,7 +71,7 @@ def test_wheel_holds_both_layers() -> None:
     ctypes_layer = {"__init__.py", "_native.py", "_functions.py", "_errors.py", "__init__.pyi"}
     require({"pyrmlindblad/" + name for name in ctypes_layer} <= names)
     require(
-        any(n.startswith("pyrmlindblad/_lib/") and "ricemath_lindblad_capi" in n for n in names)
+        any(n.startswith("pyrmlindblad/_lib/") and "ricemath_lindblad_capi" in n for n in names),
     )
 
 

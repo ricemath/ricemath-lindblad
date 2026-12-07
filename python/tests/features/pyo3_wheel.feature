@@ -1,6 +1,6 @@
 Feature: pyo3 wheel of pyrmlindblad
   The maturin wheel holds the compiled module pyrmlindblad._native_pyo3 (abi3) and the ctypes
-  layer. Proved by python/tests/test_bdd_pyo3_wheel.py and python/tests/test_replay.py (plain
+  layer. Proved by python/tests/pyo3_wheel/test_bdd_pyo3_wheel.py and python/tests/test_replay.py (plain
   pytest; pytest-bdd is not used in this project). tools/gate.sh runs the installed-wheel
   scenarios in a fresh virtual environment with RICEMATH_LINDBLAD_WHEEL set.
 

@@ -345,7 +345,7 @@ if command -v maturin >/dev/null 2>&1; then
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_LINDBLAD_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       RICEMATH_LINDBLAD_WHEEL="$OLDPWD/${wheels[0]}" RICEMATH_LINDBLAD_PYO3="$pyo3_file" \
       "$venv_python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" \
-      "$OLDPWD/python/tests/test_bdd_pyo3_wheel.py" "$OLDPWD/python/tests/pyo3_api/test_bdd_pyo3_api.py" \
+      "$OLDPWD/python/tests/pyo3_wheel/test_bdd_pyo3_wheel.py" "$OLDPWD/python/tests/pyo3_api/test_bdd_pyo3_api.py" \
       -k "not test_init_selects_pyo3_else_ctypes"
     # test_init_selects_pyo3_else_ctypes copies the source tree; the pytest step above runs it.
   )
