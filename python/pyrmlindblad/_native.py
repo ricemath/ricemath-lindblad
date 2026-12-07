@@ -107,13 +107,17 @@ def load() -> ct.CDLL:
                 "v": ct.POINTER(real),
                 "u": ct.POINTER(ct.c_size_t),
             }
-            function = getattr(lib, "rm_lindblad_" + row.split()[0] + suffix)
-            function.argtypes = [kinds[kind] for _, kind in fields(row)] + [ct.POINTER(Detail)]
-            function.restype = ct.c_int32
+            args = [kinds[kind] for _, kind in fields(row)] + [ct.POINTER(Detail)]
+            bind(lib, row.split()[0] + suffix, args, ct.c_int32)
     for name, (args, result) in FIXED.items():
-        function = getattr(lib, "rm_lindblad_" + name)
-        function.argtypes, function.restype = args, result
+        bind(lib, name, args, result)
     return lib
+
+
+def bind(lib: ct.CDLL, name: str, args: list, result: type | None) -> None:
+    """Replace lib.rm_lindblad_<name> with a typed ctypes prototype of the same symbol."""
+    symbol = "rm_lindblad_" + name
+    setattr(lib, symbol, ct.CFUNCTYPE(result, *args)((symbol, lib)))
 
 
 LIB = load()

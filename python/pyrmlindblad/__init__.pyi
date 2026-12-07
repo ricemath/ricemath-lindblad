@@ -18,6 +18,7 @@ C: TypeAlias = Sequence[complex]
 B: TypeAlias = MutableSequence[complex]
 R: TypeAlias = MutableSequence[float]
 __version__: str
+__all__: list[str]
 
 def complex_expm(n: int, a: C, t: float, out: B, work: B) -> None: ...
 def complex_expm_f32(n: int, a: C, t: float, out: B, work: B) -> None: ...
