@@ -149,7 +149,6 @@ Crate grade: C (F1 B, F2 C; lowest open grade). No numerical defect was found.
 
 SVERIF: C 2026-12-06 e713b2051ddca64147c056f011c0ff413909aca7
 
-<<<<<<< HEAD
 ## R2 dynamics evidence
 
 Given fresh model and ket inputs, when `fresh_points_f64` and `fresh_points_f32` replay the generated file, then 101 rows cover 24 operations, including all 16 dynamics operations. `fresh_dynamics_inventory` failed before the extension with `missing O/X: lindblad_rhs`; it now requires an O/X row for every dynamics name. The 41-function ignore remains because 17 unrelated operations still lack fresh evidence (F1, grade B).
@@ -163,8 +162,7 @@ Each generated row records `scale`, `k64`, `k32`, `method64`, `method32`, `conti
 Given D3/D4 obligations, when `generator_and_evolution_identities`, `periodic_drive_and_correlation_identities_and_edges`, and `survival_jump_decisions_and_ensemble` run, then their named witnesses pass in both precisions. The table above explicitly grades the unproved obligations; a partial witness does not mark a whole D3/D4 row complete. The fixed-seed ensemble uses N=128 projectors per precision and the predeclared Hoeffding 99% bound sqrt(ln(200)/(2N)); no seed or bound was selected from observed results.
 
 Given each new Rust test, when run individually, then it must finish within five seconds; timings and gate outcome are recorded below after verification. No whole-board access, Petri change, production change or new dependency is involved.
-=======
+
 ## SVERIF-FIX-R2-5 binding contract tests
 
 New tests: `capi/tests/sverif.c`, `wasm/tests/sverif.mjs`, `go/sverif_test.go`; the gate runs the C and wasm files and `go test` runs the Go file. Each checks thermal-state trace, purity and diagonal signs in f64 and f32 (single-precision tolerance 1e-6), the invalid-input status and its named field, the null-pointer status (C), numeric detail fields for a wrong length, and that a success after an error returns clean detail. Kinds 4 (panic) and 5 (unknown) have helper-name witnesses only; no public call reaches them, so they stay a defensive-path review. Python declaration/marshalling evidence is the existing `python/tests/test_replay.py` dispatch of all 41 names; no new Python test was added. D5.1 to D5.10 and D5.12 are partial: these tests cover the shared fresh state functions, not all 41 operations. F1/F2 ignores are unchanged.
->>>>>>> origin/dev-001
