@@ -4,8 +4,6 @@
 
 import json
 import re
-import shutil
-import subprocess
 import tomllib
 from pathlib import Path
 
@@ -13,6 +11,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
+# tools/gate.sh writes the build status, root metadata and root diff here.
+OUT = ROOT / "target" / "pyo3"
 EXCLUDE_LINE = 'exclude = ["python/pyo3"]'
 
 
@@ -22,63 +22,20 @@ def require(condition: object) -> None:
         pytest.fail("pyo3 package contract mismatch")
 
 
-def cargo() -> str:
-    """Return the cargo program, or fail when it is not installed."""
-    program = shutil.which("cargo") or str(Path.home() / ".cargo" / "bin" / "cargo")
-    require(Path(program).exists())
-    return program
-
-
 def test_package_builds_outside_the_workspace() -> None:
-    """Given the head, when the package builds, then it exits 0 and is not a root member."""
-    program, manifest, target = cargo(), str(PACKAGE / "Cargo.toml"), str(ROOT / "target/pyo3")
-    build = subprocess.run(
-        [
-            program,
-            "build",
-            "--offline",
-            "--locked",
-            "-j",
-            "2",
-            "--release",
-            "--quiet",
-            "--manifest-path",
-            manifest,
-            "--target-dir",
-            target,
-        ],
-        cwd=ROOT,
-        check=False,
-        timeout=55,
-    )
-    require(build.returncode == 0)
-    result = subprocess.run(
-        [program, "metadata", "--offline", "--no-deps", "--format-version", "1"],
-        cwd=ROOT,
-        capture_output=True,
-        check=True,
-        timeout=30,
-    )
-    members = json.loads(result.stdout)["packages"]
+    """Given the head, when the package builds, then it exits 0 and is not a root member.
+
+    tools/gate.sh runs the build and the root `cargo metadata` into OUT before pytest.
+    """
+    status = OUT / "build-status.txt"
+    require(status.is_file())
+    require(status.read_text().strip() == "0")
+    require((OUT / "release" / "lib_native_pyo3.so").is_file())
+    members = json.loads((OUT / "root-metadata.json").read_text())["packages"]
     names = {package["name"] for package in members}
     require("ricemath-lindblad" in names)
     require("pyrmlindblad-native-pyo3" not in names)
     require(all("python/pyo3" not in package["manifest_path"] for package in members))
-
-
-def base_revision() -> str | None:
-    """Return the merge base of the head with the main branch, if git knows the branch."""
-    for ref in ("dev-001", "origin/dev-001"):
-        result = subprocess.run(
-            ["git", "merge-base", "HEAD", ref],
-            cwd=ROOT,
-            capture_output=True,
-            check=False,
-            timeout=30,
-        )
-        if result.returncode == 0:
-            return result.stdout.decode().strip()
-    return None
 
 
 def test_root_manifest_changes_only_the_exclude() -> None:
@@ -87,19 +44,14 @@ def test_root_manifest_changes_only_the_exclude() -> None:
     workspace = tomllib.loads(text)["workspace"]
     require(workspace["exclude"] == ["python/pyo3"])
     require(text.count(EXCLUDE_LINE) == 1)
-    base = base_revision()
-    if base is None:
+    base = OUT / "root-base.txt"
+    require(base.is_file())
+    if not base.read_text().strip():
         pytest.skip("no main branch in this clone to compare with")
-    diff = subprocess.run(
-        ["git", "diff", "-U0", base, "--", "Cargo.toml"],
-        cwd=ROOT,
-        capture_output=True,
-        check=True,
-        timeout=30,
-    )
+    diff = (OUT / "root-cargo.diff").read_text()
     changed = [
         line[1:]
-        for line in diff.stdout.decode().splitlines()
+        for line in diff.splitlines()
         if line[:1] in "+-" and not line.startswith(("+++", "---"))
     ]
     require(set(changed) <= {EXCLUDE_LINE})

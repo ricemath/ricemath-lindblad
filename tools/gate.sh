@@ -294,6 +294,22 @@ diff -u target/wasm/example-expected.txt target/wasm/example.txt
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
+step "Python: pyo3 package python/pyo3 builds outside the root workspace"
+mkdir -p target/pyo3
+build_status=0
+cargo build --offline --locked -j 2 --release --quiet --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 || build_status=$?
+printf '%s\n' "$build_status" > target/pyo3/build-status.txt
+[ "$build_status" -eq 0 ] || fail "cargo build of python/pyo3 exits $build_status"
+cargo metadata --offline --no-deps --format-version 1 > target/pyo3/root-metadata.json
+: > target/pyo3/root-cargo.diff
+: > target/pyo3/root-base.txt
+for ref in dev-001 origin/dev-001; do
+  if base=$(git merge-base HEAD "$ref" 2>/dev/null); then
+    git diff -U0 "$base" -- Cargo.toml > target/pyo3/root-cargo.diff
+    printf '%s\n' "$base" > target/pyo3/root-base.txt
+    break
+  fi
+done
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/python/fixture_results.tsv
