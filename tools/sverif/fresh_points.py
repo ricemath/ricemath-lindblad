@@ -42,48 +42,30 @@ def points() -> list[tuple[str, list[int], list[float], list[Any]]]:
     rng = np.random.default_rng(20261206)
     rows = []
     rho = [f32(0.31), 0.0, f32(0.07), f32(-0.11), f32(0.07), f32(0.11), f32(0.69), 0.0]
-    for g1, gp, om, t in (
-        (0.37, 0.21, 1.3, 0.9),
-        (0.0, 0.45, -2.1, 1.7),
-        (0.6, 0.0, 0.7, 1e-6),
-        (1.1, 0.3, 4.2, 35.0),
-        (0.0, 0.0, 0.0, 3.0),
-    ):
+    for g1, gp, om, t in ((0.37, 0.21, 1.3, 0.9), (0.0, 0.45, -2.1, 1.7), (0.6, 0.0, 0.7, 1e-6),
+                          (1.1, 0.3, 4.2, 35.0), (0.0, 0.0, 0.0, 3.0)):
         a = [f32(g1), f32(gp), f32(om), *rho, f32(t)]
         rows.append(("qubit_relaxation", [], a, F.o_relax("-", [], a)))
-    for om, de, g1, gp in (
-        (0.83, -0.41, 0.52, 0.17),
-        (0.0, 0.9, 0.3, 0.1),
-        (25.0, 1.5, 0.2, 0.0),
-        (0.4, 0.0, 1.9, 0.6),
-    ):
+    for om, de, g1, gp in ((0.83, -0.41, 0.52, 0.17), (0.0, 0.9, 0.3, 0.1),
+                           (25.0, 1.5, 0.2, 0.0), (0.4, 0.0, 1.9, 0.6)):
         a = [f32(om), f32(de), f32(g1), f32(gp)]
         rows.append(("driven_qubit_steady_state", [], a, F.o_driven("-", [], a)))
     for d, nb in ((1, 0.7), (3, 1e-5), (7, 0.93), (16, 2.5), (16, 3000.0), (5, 0.0)):
         rows.append(("thermal_state", [d], [f32(nb)], F.o_thermal("-", [d], [f32(nb)])))
     for d in (1, 2, 3, 4):
         m, r = cplx(rng, d * d), cplx(rng, d * d)
-        rows.extend(
-            (
-                ("expectation", [d], m + r, F.o_expect("-", [d], m + r)),
-                ("trace_of", [d], m, F.o_trace("-", [d], m)),
-                ("hermiticity_defect", [d], m, F.o_hdefect("-", [d], m)),
-                ("purity_of", [d], m, F.o_purity("-", [d], m)),
-            )
-        )
+        rows.extend((
+            ("expectation", [d], m + r, F.o_expect("-", [d], m + r)),
+            ("trace_of", [d], m, F.o_trace("-", [d], m)),
+            ("hermiticity_defect", [d], m, F.o_hdefect("-", [d], m)),
+            ("purity_of", [d], m, F.o_purity("-", [d], m)),
+        ))
     jordan = [f32(v) for v in (2.0, 0.5, 1.0, 0.0, 0.0, 0.0, 2.0, 0.5)]
-    for n, mm, t in (
-        (2, jordan, 1.0),
-        (2, cplx(rng, 4), -0.75),
-        (3, cplx(rng, 9), 0.0),
-        (3, cplx(rng, 9), 1.25),
-        (4, cplx(rng, 16, 2.0), 1.0),
-    ):
+    for n, mm, t in ((2, jordan, 1.0), (2, cplx(rng, 4), -0.75), (3, cplx(rng, 9), 0.0),
+                     (3, cplx(rng, 9), 1.25), (4, cplx(rng, 16, 2.0), 1.0)):
         a = [*mm, f32(t)]
         rows.append(("complex_expm", [n], a, F.o_expm("-", [n], a)))
-<<<<<<< HEAD
     rows.extend(dynamics_points(rng))
-=======
     rows.extend(op_points())
     return rows
 
@@ -247,7 +229,6 @@ def op_points() -> list[tuple[str, list[int], list[float], list[Any]]]:
     ):
         a = [f32(re), f32(im)]
         rows.append(("coherent_ket", [d], a, o_ops("coherent_ket", [d], a)))
->>>>>>> origin/dev-001
     return rows
 
 
@@ -275,7 +256,6 @@ def key_args(field: str) -> tuple[float, ...]:
     return tuple(float(np.float32(float(v))) for v in field.split(";"))
 
 
-<<<<<<< HEAD
 def driven_oracle(ints: list[int], args: list[float], *, route_x: bool = False) -> list[Any]:
     """Discrete RK4: O uses commutators, X composes stage matrices on vec(rho)."""
     d, h, ls, g, rest = F.model(ints, args)
@@ -406,6 +386,8 @@ def upstream(fn: str, ints: list[int], args: list[float], src: str | None) -> li
     """Independent numpy/scipy values; RK4 uses its matrix polynomial, not continuous expm."""
     if src is None or SCIPY_NOTE != "present":
         return None
+    if fn in OPS:
+        return [float(v) for v in x_ops(fn, ints, args).split(";")]
     if fn == "evolve_rk4_driven":
         return driven_oracle(ints, args, route_x=True)
     if fn in {"two_time_correlation", "correlation_series"}:
@@ -446,41 +428,15 @@ def metadata(fn: str, ints: list[int], args: list[float], o: list[Any]) -> list[
         margin = float(F.Margins.smallest)
         assert margin > 0.01, "trajectory decision too close to an edge"
     return [repr(scale), str(k), str(k), repr(method64), repr(method32), repr(gap), repr(margin)]
-=======
-def upstream(fn: str, ints: list[int], args: list[float], src: str | None) -> str:
-    """Return the route X value of a row, or `-`."""
-    if src is None:
-        return "-"
-    if fn in OPS:
-        return x_ops(fn, ints, args)
-    if fn != "complex_expm":
-        return "-"
-    if SCIPY_NOTE != "present":
-        return "-"
-    sl = importlib.import_module("scipy.linalg")
-    n = ints[0]
-    z = np.array([complex(args[2 * i], args[2 * i + 1]) for i in range(n * n)]).reshape(
-        n, n
-    )
-    r = sl.expm(z * args[2 * n * n]).reshape(-1)
-    return ";".join(f"{v:.17g}" for c in r for v in (c.real, c.imag))
->>>>>>> origin/dev-001
 
 
 def main() -> None:
     """Generate or check all values, scales and bounds reproducibly."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
-<<<<<<< HEAD
     ap.add_argument("--check", action="store_true")
-=======
-    ap.add_argument(
-        "--check", action="store_true", help="verify existing rows without writing"
-    )
->>>>>>> origin/dev-001
     opt = ap.parse_args()
     seen = fixture_keys()
-<<<<<<< HEAD
     scipy_version = (
         importlib.import_module("scipy").__version__ if SCIPY_NOTE == "present" else SCIPY_NOTE
     )
@@ -506,107 +462,22 @@ def main() -> None:
             assert max(abs(float(v) - w) for v, w in zip(o, x, strict=True)) <= 512 * np.finfo(
                 float
             ).eps * float(fields[0]), f"O/X: {fn}"
-=======
-    up = (
-        "none"
-        if not opt.upstream_src
-        else ("scipy" if SCIPY_NOTE == "present" else "numpy")
-    )
-    header = f"# generator: tools/sverif/fresh_points.py {DATE}"
-    out = [f"{header} mpmath {mp.__version__} upstream {up}"]
-    out.append("function\tints\targs\toracle\tupstream")
-    done: set = set()
-    for fn, ints, args, o in points():
-        key = (
-            fn,
-            ";".join(map(str, ints)) or "-",
-            tuple(float(np.float32(v)) for v in args),
-        )
-        assert key not in done, f"duplicate input of {fn}"
-        done.add(key)
-        assert key not in seen, f"input of {fn} is in the fixtures"
-        ints_f = ";".join(map(str, ints)) or "-"
->>>>>>> origin/dev-001
         out.append(
             "\t".join(
                 [
                     fn,
-<<<<<<< HEAD
                     int_field,
                     ";".join(repr(v) for v in args),
                     serial(o),
                     "-" if x is None else serial(x),
                     *fields,
-=======
-                    ints_f,
-                    ";".join(repr(v) for v in args) or "-",
-                    ";".join(
-                        str(mp.nstr(v, 17, min_fixed=-30, max_fixed=30)) for v in o
-                    ),
-                    upstream(fn, ints, args, opt.upstream_src),
->>>>>>> origin/dev-001
                 ]
             )
         )
     path = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     text = "\n".join(out) + "\n"
     if opt.check:
-<<<<<<< HEAD
         assert path.read_text() == text, "regeneration differs from stored artifact"
-=======
-        existing = path.read_text().splitlines()[2:]
-        definitions = {
-            "qubit_relaxation": F.o_relax,
-            "driven_qubit_steady_state": F.o_driven,
-            "thermal_state": F.o_thermal,
-            "expectation": F.o_expect,
-            "trace_of": F.o_trace,
-            "hermiticity_defect": F.o_hdefect,
-            "purity_of": F.o_purity,
-            "complex_expm": F.o_expm,
-            **dict.fromkeys(OPS, o_ops),
-        }
-        checked_x = 0
-        for old in existing:
-            fn, int_field, arg_field, oracle_field, _ = old.split("\t")
-            ints = [] if int_field == "-" else [int(v) for v in int_field.split(";")]
-            args = [] if arg_field == "-" else [float(v) for v in arg_field.split(";")]
-            assert (fn, int_field, key_args(arg_field)) not in seen, (
-                "fixture input reused"
-            )
-            oracle = [
-                float(v)
-                for v in (
-                    o_ops(fn, ints, args)
-                    if fn in OPS
-                    else definitions[fn]("-", ints, args)
-                )
-            ]
-            reference = [float(v) for v in oracle_field.split(";")]
-            scale = max(1.0, *(abs(v) for v in oracle))
-            assert len(reference) == len(oracle), "oracle output length changed"
-            assert all(
-                abs(a - b) <= 2e-16 * scale
-                for a, b in zip(reference, oracle, strict=True)
-            ), "oracle digits changed"
-            x_field = upstream(fn, ints, args, opt.upstream_src)
-            if x_field != "-":
-                x = [float(v) for v in x_field.split(";")]
-                assert len(x) == len(oracle), "route X output length changed"
-                assert all(
-                    abs(a - b) <= 64 * np.finfo(float).eps * scale
-                    for a, b in zip(x, oracle, strict=True)
-                ), "route O/X disagreement"
-                checked_x += 1
-        old_inputs = [line.split("\t")[:3] for line in existing]
-        new_inputs = [line.split("\t")[:3] for line in out[2:]]
-        print(
-            f"check: {len(existing)} oracle rows unchanged; {checked_x} route X comparisons"
-        )
-        print(
-            f"regenerated input sequence matches stored rows: {old_inputs == new_inputs}"
-        )
->>>>>>> origin/dev-001
     else:
         path.write_text(text)
     print(f"{len(out) - 2} rows; reproducible check: {opt.check}; scipy: {SCIPY_NOTE}")
