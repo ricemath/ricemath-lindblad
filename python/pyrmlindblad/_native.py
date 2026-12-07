@@ -65,17 +65,37 @@ def fields(row: str) -> list[tuple[str, str]]:
     return [tuple(word.split(":")) for word in expanded.split()[1:]]
 
 
+def candidates() -> tuple[Path, Path]:
+    """Return the installed-wheel library in _lib/, then the repository target/release library."""
+    names = {"darwin": "libricemath_lindblad_capi.dylib", "win32": "ricemath_lindblad_capi.dll"}
+    filename = names.get(sys.platform, "libricemath_lindblad_capi.so")
+    here = Path(__file__).resolve().parent
+    return here / "_lib" / filename, here.parents[1] / "target" / "release" / filename
+
+
 def load() -> ct.CDLL:
-    """Load an explicit path, or the platform library under target/release."""
-    suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
-    folder = Path(__file__).resolve().parents[2] / "target/release"
-    fallback = folder / ("libricemath_lindblad_capi" + suffix)
-    selected = os.environ.get("RICEMATH_LINDBLAD_LIB", str(fallback))
-    try:
-        lib = ct.CDLL(selected)
-    except OSError as exc:
-        message = f"RICEMATH_LINDBLAD_LIB={selected}; repository library={fallback}: {exc}"
-        raise LibraryNotFoundError(message) from exc
+    """Load RICEMATH_LINDBLAD_LIB, else the _lib/ copy of a wheel, else target/release."""
+    explicit = os.environ.get("RICEMATH_LINDBLAD_LIB")
+    packaged, fallback = candidates()
+    if explicit:
+        order = [explicit]
+    else:
+        order = [str(path) for path in (packaged, fallback) if path.is_file()] or [str(fallback)]
+    errors = []
+    lib = None
+    for selected in order:
+        try:
+            lib = ct.CDLL(selected)
+        except OSError as exc:
+            errors.append(f"{selected}: {exc}")
+        else:
+            break
+    if lib is None:
+        message = (
+            f"RICEMATH_LINDBLAD_LIB={explicit or '(unset)'}; installed library={packaged}; "
+            f"repository library={fallback}: " + "; ".join(errors)
+        )
+        raise LibraryNotFoundError(message)
     for row in PROTOTYPES:
         for suffix, real, comp in [("", ct.c_double, Complex), ("_f32", ct.c_float, C32)]:
             kinds = {
