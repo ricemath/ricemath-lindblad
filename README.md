@@ -139,6 +139,7 @@ The unpublished WebAssembly module in `wasm/` exposes all 41 numerical operation
 See [docs/wasm.md](docs/wasm.md) for building, calling the wrapper, errors and a gate-checked Node example.
 
 - [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
 
 ## Python
 
