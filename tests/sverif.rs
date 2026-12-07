@@ -2,7 +2,7 @@
 #[cfg(test)]
 mod common;
 use ricemath_lindblad::observe::{
-    expectation, hermiticity_defect, hermitian_eigensystem, hermitian_eigenvalues, purity_of,
+    expectation, hermitian_eigensystem, hermitian_eigenvalues, hermiticity_defect, purity_of,
     state_fidelity, trace_distance, trace_of, von_neumann_entropy,
 };
 use ricemath_lindblad::operators::thermal_state;
@@ -80,11 +80,21 @@ fn call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
         }
         "trace_distance" => {
             let (n, mut work) = (2 * i[0] * i[0], common::zeros(i[0] * i[0] + i[0]));
-            Ok(vec![trace_distance(i[0], &cm(&a[..n]), &cm(&a[n..]), &mut work)?])
+            Ok(vec![trace_distance(
+                i[0],
+                &cm(&a[..n]),
+                &cm(&a[n..]),
+                &mut work,
+            )?])
         }
         "state_fidelity" => {
             let (n, mut work) = (2 * i[0] * i[0], common::zeros(4 * i[0] * i[0]));
-            Ok(vec![state_fidelity(i[0], &cm(&a[..n]), &cm(&a[n..]), &mut work)?])
+            Ok(vec![state_fidelity(
+                i[0],
+                &cm(&a[..n]),
+                &cm(&a[n..]),
+                &mut work,
+            )?])
         }
         "qubit_thermal_relaxation" => {
             let mut out = common::zeros(4);
@@ -174,7 +184,10 @@ fn fresh_rows_have_oracle_and_route_x_for_spectral_and_qubit() {
     }
     // Noncommuting fidelity pairs and thermal rows with several nbar are present.
     let fid = all.iter().filter(|r| r[0] == "state_fidelity").count();
-    let thermal = all.iter().filter(|r| r[0] == "qubit_thermal_relaxation").count();
+    let thermal = all
+        .iter()
+        .filter(|r| r[0] == "qubit_thermal_relaxation")
+        .count();
     assert!(fid >= 6 && thermal >= 5);
 }
 fn assert_bad<T>(e: Result<T, Error>, want: &str) {
@@ -301,19 +314,45 @@ fn bound(scale: f64) -> f64 {
 fn eigensystem_residuals_and_degeneracy() {
     // Given Hermitian matrices with repeated and distinct eigenvalues, when the eigensystem runs, then A v = w v and V^H V = I within K eps.
     let cases: [(usize, Vec<f64>); 3] = [
-        (3, vec![2.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0]),
-        (3, vec![0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0]),
-        (3, vec![1.5, 0.0, 0.25, -0.5, -0.75, 0.125, 0.25, 0.5, -2.0, 0.0, 0.5, 1.0, -0.75, -0.125, 0.5, -1.0, 0.75, 0.0]),
+        (
+            3,
+            vec![
+                2.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+                1.0, 0.0,
+            ],
+        ),
+        (
+            3,
+            vec![
+                0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+                0.5, 0.0,
+            ],
+        ),
+        (
+            3,
+            vec![
+                1.5, 0.0, 0.25, -0.5, -0.75, 0.125, 0.25, 0.5, -2.0, 0.0, 0.5, 1.0, -0.75, -0.125,
+                0.5, -1.0, 0.75, 0.0,
+            ],
+        ),
     ];
     for (d, flat) in cases {
         let a = common::cm::<f64>(&flat);
-        let (mut w, mut v, mut work) = (vec![0.0; d], common::zeros::<f64>(d * d), common::zeros::<f64>(d * d));
+        let (mut w, mut v, mut work) = (
+            vec![0.0; d],
+            common::zeros::<f64>(d * d),
+            common::zeros::<f64>(d * d),
+        );
         hermitian_eigensystem(d, &a, &mut w, &mut v, &mut work).unwrap();
         assert!(w.windows(2).all(|p| p[0] <= p[1]));
         let mut lone = vec![0.0; d];
         let mut work2 = common::zeros::<f64>(d * d);
         hermitian_eigenvalues(d, &a, &mut lone, &mut work2).unwrap();
-        assert!(w.iter().zip(&lone).all(|(p, q)| common::within((p - q).abs(), bound(1.0))));
+        assert!(
+            w.iter()
+                .zip(&lone)
+                .all(|(p, q)| common::within((p - q).abs(), bound(1.0)))
+        );
         let scale = w.iter().fold(1.0_f64, |m, x| m.max(x.abs()));
         for k in 0..d {
             for r in 0..d {
@@ -322,7 +361,10 @@ fn eigensystem_residuals_and_degeneracy() {
                     s = s + a[r * d + c] * v[c * d + k];
                 }
                 let diff = s - v[r * d + k].scale(w[k]);
-                assert!(common::within(diff.re.abs().max(diff.im.abs()), bound(scale)), "residual");
+                assert!(
+                    common::within(diff.re.abs().max(diff.im.abs()), bound(scale)),
+                    "residual"
+                );
             }
             for l in 0..d {
                 let mut g = Complex::<f64>::real(0.0);
@@ -330,7 +372,10 @@ fn eigensystem_residuals_and_degeneracy() {
                     g = g + v[r * d + k].conj() * v[r * d + l];
                 }
                 let want = if k == l { 1.0 } else { 0.0 };
-                assert!(common::within((g.re - want).abs().max(g.im.abs()), bound(1.0)), "orthonormal");
+                assert!(
+                    common::within((g.re - want).abs().max(g.im.abs()), bound(1.0)),
+                    "orthonormal"
+                );
             }
         }
     }
@@ -347,15 +392,32 @@ fn physical_state_identities() {
     assert!(common::within(ent(&p0).abs(), bound(1.0)));
     assert!(common::within((ent(&plus)).abs(), bound(1.0)));
     let half = common::cm::<f64>(&[0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0]);
-    assert!(common::within((ent(&half) - core::f64::consts::LN_2).abs(), bound(1.0)));
+    assert!(common::within(
+        (ent(&half) - core::f64::consts::LN_2).abs(),
+        bound(1.0)
+    ));
     let mut w2 = common::zeros::<f64>(16);
-    assert!(common::within(trace_distance(2, &p0, &p1, &mut w2).unwrap() - 1.0, bound(1.0)));
-    assert!(common::within(trace_distance(2, &p0, &p0, &mut w2).unwrap().abs(), bound(1.0)));
+    assert!(common::within(
+        trace_distance(2, &p0, &p1, &mut w2).unwrap() - 1.0,
+        bound(1.0)
+    ));
+    assert!(common::within(
+        trace_distance(2, &p0, &p0, &mut w2).unwrap().abs(),
+        bound(1.0)
+    ));
     let f = state_fidelity(2, &p0, &plus, &mut w2).unwrap();
     let g = state_fidelity(2, &plus, &p0, &mut w2).unwrap();
-    assert!(common::within((f - 0.5).abs(), bound(1.0)) && common::within((f - g).abs(), bound(1.0)));
-    assert!(common::within((state_fidelity(2, &plus, &plus, &mut w2).unwrap() - 1.0).abs(), bound(1.0)));
-    assert!(common::within((state_fidelity(2, &p0, &p1, &mut w2).unwrap()).abs(), bound(1.0)));
+    assert!(
+        common::within((f - 0.5).abs(), bound(1.0)) && common::within((f - g).abs(), bound(1.0))
+    );
+    assert!(common::within(
+        (state_fidelity(2, &plus, &plus, &mut w2).unwrap() - 1.0).abs(),
+        bound(1.0)
+    ));
+    assert!(common::within(
+        (state_fidelity(2, &p0, &p1, &mut w2).unwrap()).abs(),
+        bound(1.0)
+    ));
     // Fuchs-van de Graaf: 1 - sqrt(F) <= T <= sqrt(1 - F) for the noncommuting pair.
     let sigma = common::cm::<f64>(&[0.7, 0.0, 0.1, -0.2, 0.1, 0.2, 0.3, 0.0]);
     let (t, f) = (
@@ -387,21 +449,44 @@ fn qubit_thermal_and_bloch_properties() {
     let mut b = common::zeros::<f64>(4);
     thermal_relax(0.6, 0.0, 0.2, 1.1, &rho, 0.8, &mut a).unwrap();
     relax(0.6, 0.2, 1.1, &rho, 0.8, &mut b).unwrap();
-    assert!(a.iter().zip(&b).all(|(p, q)| common::within((p.re - q.re).abs().max((p.im - q.im).abs()), bound(1.0))));
+    assert!(
+        a.iter()
+            .zip(&b)
+            .all(|(p, q)| common::within((p.re - q.re).abs().max((p.im - q.im).abs()), bound(1.0)))
+    );
     thermal_relax(0.9, 1.5, 0.3, -0.4, &rho, 0.7, &mut a).unwrap();
     assert!(common::within(((a[0] + a[3]).re - 1.0).abs(), bound(1.0)));
-    assert!(common::within(a[1].re - a[2].re, bound(1.0)) && common::within(a[1].im + a[2].im, bound(1.0)));
+    assert!(
+        common::within(a[1].re - a[2].re, bound(1.0))
+            && common::within(a[1].im + a[2].im, bound(1.0))
+    );
     thermal_relax(0.9, 1.5, 0.3, 0.4, &rho, 200.0, &mut a).unwrap();
-    assert!(common::within((a[3].re - 0.375).abs().max(a[1].re.abs()).max(a[1].im.abs()), bound(1.0)));
+    assert!(common::within(
+        (a[3].re - 0.375)
+            .abs()
+            .max(a[1].re.abs())
+            .max(a[1].im.abs()),
+        bound(1.0)
+    ));
     let mut xyz = [0.0_f64; 3];
     bloch_vector(&rho, &mut xyz).unwrap();
     let mut back = common::zeros::<f64>(4);
     bloch_state(xyz[0], xyz[1], xyz[2], &mut back).unwrap();
-    assert!(back.iter().zip(&rho).all(|(p, q)| common::within((p.re - q.re).abs().max((p.im - q.im).abs()), bound(1.0))));
+    assert!(
+        back.iter()
+            .zip(&rho)
+            .all(|(p, q)| common::within((p.re - q.re).abs().max((p.im - q.im).abs()), bound(1.0)))
+    );
     let mut again = [0.0_f64; 3];
     bloch_state(0.3, -0.4, 0.5, &mut back).unwrap();
     bloch_vector(&back, &mut again).unwrap();
-    assert!(common::within((again[0] - 0.3).abs().max((again[1] + 0.4).abs()).max((again[2] - 0.5).abs()), bound(1.0)));
+    assert!(common::within(
+        (again[0] - 0.3)
+            .abs()
+            .max((again[1] + 0.4).abs())
+            .max((again[2] - 0.5).abs()),
+        bound(1.0)
+    ));
 }
 #[test]
 fn error_names_of_spectral_and_qubit_edges() {
@@ -414,9 +499,18 @@ fn error_names_of_spectral_and_qubit_edges() {
     assert_bad(hermitian_eigenvalues(17, &ok, &mut w, &mut work), "d");
     assert_bad(hermitian_eigenvalues(2, &bad, &mut w, &mut work), "a");
     assert_bad(hermitian_eigenvalues(2, &ok, &mut w[..1], &mut work), "out");
-    assert_bad(hermitian_eigenvalues(2, &ok, &mut w, &mut work[..3]), "work");
-    assert_bad(hermitian_eigensystem(2, &ok, &mut w, &mut v[..3], &mut work), "vectors");
-    assert_bad(hermitian_eigensystem(2, &ok, &mut w[..1], &mut v, &mut work), "values");
+    assert_bad(
+        hermitian_eigenvalues(2, &ok, &mut w, &mut work[..3]),
+        "work",
+    );
+    assert_bad(
+        hermitian_eigensystem(2, &ok, &mut w, &mut v[..3], &mut work),
+        "vectors",
+    );
+    assert_bad(
+        hermitian_eigensystem(2, &ok, &mut w[..1], &mut v, &mut work),
+        "values",
+    );
     assert_bad(von_neumann_entropy(2, &bad, &mut work), "rho");
     assert_bad(von_neumann_entropy(2, &ok, &mut work[..5]), "work");
     assert_bad(trace_distance(2, &ok, &bad, &mut work), "sigma");
@@ -424,12 +518,27 @@ fn error_names_of_spectral_and_qubit_edges() {
     assert_bad(state_fidelity(2, &ok, &ok, &mut work[..7]), "work");
     assert_bad(state_fidelity(0, &ok, &ok, &mut work), "d");
     let mut out = common::zeros::<f64>(4);
-    assert_bad(thermal_relax(-1.0, 0.0, 0.0, 0.0, &ok, 1.0, &mut out), "gamma1");
-    assert_bad(thermal_relax(1.0, -1.0, 0.0, 0.0, &ok, 1.0, &mut out), "nbar");
-    assert_bad(thermal_relax(1.0, 0.0, -1.0, 0.0, &ok, 1.0, &mut out), "gamma_phi");
-    assert_bad(thermal_relax(1.0, 0.0, 0.0, f64::NAN, &ok, 1.0, &mut out), "omega");
+    assert_bad(
+        thermal_relax(-1.0, 0.0, 0.0, 0.0, &ok, 1.0, &mut out),
+        "gamma1",
+    );
+    assert_bad(
+        thermal_relax(1.0, -1.0, 0.0, 0.0, &ok, 1.0, &mut out),
+        "nbar",
+    );
+    assert_bad(
+        thermal_relax(1.0, 0.0, -1.0, 0.0, &ok, 1.0, &mut out),
+        "gamma_phi",
+    );
+    assert_bad(
+        thermal_relax(1.0, 0.0, 0.0, f64::NAN, &ok, 1.0, &mut out),
+        "omega",
+    );
     assert_bad(thermal_relax(1.0, 0.0, 0.0, 0.0, &ok, -1.0, &mut out), "t");
-    assert_bad(thermal_relax(1.0, 0.0, 0.0, 0.0, &ok, 1.0, &mut out[..3]), "out");
+    assert_bad(
+        thermal_relax(1.0, 0.0, 0.0, 0.0, &ok, 1.0, &mut out[..3]),
+        "out",
+    );
     let mut xyz = [0.0_f64; 3];
     assert_bad(bloch_vector(&bad, &mut xyz), "rho");
     assert_bad(bloch_vector(&ok, &mut xyz[..2]), "out");
