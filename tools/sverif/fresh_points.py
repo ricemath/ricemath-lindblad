@@ -34,6 +34,95 @@ def cplx(rng: np.random.Generator, n: int, scale: float = 1.0) -> list[float]:
     return [f32(rng.uniform(-scale, scale)) for _ in range(2 * n)]
 
 
+def herm(rng: np.random.Generator, d: int, lo: float = 0.15, hi: float = 0.4,
+         off: float = 0.03) -> list[float]:
+    """Return a diagonally dominant, hence positive, Hermitian matrix with f32 entries."""
+    diag = [f32(rng.uniform(lo, hi)) for _ in range(d)]
+    m = [[(0.0, 0.0)] * d for _ in range(d)]
+    for i in range(d):
+        m[i][i] = (diag[i], 0.0)
+        for j in range(i):
+            re, im = f32(rng.uniform(-off, off)), f32(rng.uniform(-off, off))
+            m[i][j], m[j][i] = (re, im), (re, -im)
+    return [v for row in m for z in row for v in z]
+
+
+def mat(d: int, a: list[float]) -> Any:
+    """Build an mpmath complex matrix from row-major (re, im) pairs."""
+    return mp.matrix([[mp.mpc(a[2 * (i * d + j)], a[2 * (i * d + j) + 1]) for j in range(d)]
+                      for i in range(d)])
+
+
+def o_eigvals(_v: str, ints: list[int], a: list[float]) -> list[Any]:
+    """Route O: ascending eigenvalues from mpmath's Hermitian solver at 60 digits."""
+    w = mp.eigh(mat(ints[0], a), eigvals_only=True)
+    return [w[i] for i in range(ints[0])]
+
+
+def o_entropy(_v: str, ints: list[int], a: list[float]) -> list[Any]:
+    """Route O: natural von Neumann entropy from the 60-digit spectrum."""
+    return [sum((-v * mp.log(v) for v in o_eigvals("-", ints, a) if v > 0), mp.mpf(0))]
+
+
+def o_tdist(_v: str, ints: list[int], a: list[float]) -> list[Any]:
+    """Route O: half the absolute eigenvalue sum of rho - sigma."""
+    d = ints[0]
+    diff = [x - y for x, y in zip(a[:2 * d * d], a[2 * d * d:], strict=True)]
+    return [sum((abs(v) for v in o_eigvals("-", ints, diff)), mp.mpf(0)) / 2]
+
+
+def o_fid(_v: str, ints: list[int], a: list[float]) -> list[Any]:
+    """Route O: squared Uhlmann fidelity through sqrt(rho) built from its eigensystem."""
+    d = ints[0]
+    w, u = mp.eigh(mat(d, a[:2 * d * d]))
+    root = u * mp.diag([mp.sqrt(max(w[i], 0)) for i in range(d)]) * u.H
+    m = root * mat(d, a[2 * d * d:]) * root
+    mu = mp.eigh((m + m.H) / 2, eigvals_only=True)
+    return [sum((mp.sqrt(max(mu[i], 0)) for i in range(d)), mp.mpf(0)) ** 2]
+
+
+def o_thermal_relax(_v: str, _i: list[int], a: list[float]) -> list[Any]:
+    """Route O: exp(L t) of the 4 by 4 Lindblad superoperator with sigma_z = diag(-1, 1)."""
+    g1, nb, gp, om, t = (mp.mpf(a[0]), mp.mpf(a[1]), mp.mpf(a[2]), mp.mpf(a[3]), mp.mpf(a[12]))
+    z, lo, up = mp.diag([-1, 1]), mp.matrix([[0, 1], [0, 0]]), mp.matrix([[0, 0], [1, 0]])
+    jumps = [(g1 * (nb + 1), lo), (g1 * nb, up), (gp / 2, z)]
+    liou = mp.zeros(4, 4)
+    for col in range(4):
+        x = mp.zeros(2, 2)
+        x[col // 2, col % 2] = 1
+        h = om / 2 * z
+        y = -1j * (h * x - x * h)
+        for rate, op in jumps:
+            y += rate * (op * x * op.H - (op.H * op * x + x * op.H * op) / 2)
+        for row in range(4):
+            liou[row, col] = y[row // 2, row % 2]
+    v0 = mp.matrix([mp.mpc(a[4 + 2 * k], a[5 + 2 * k]) for k in range(4)])
+    v = mp.expm(liou * t) * v0
+    return [c for k in range(4) for c in (v[k].real, v[k].imag)]
+
+
+def o_bloch_vec(_v: str, _i: list[int], a: list[float]) -> list[Any]:
+    """Route O: (2 Re rho10, 2 Im rho10, rho11 - rho00)."""
+    return [2 * mp.mpf(a[4]), 2 * mp.mpf(a[5]), mp.mpf(a[6]) - mp.mpf(a[0])]
+
+
+def o_bloch_state(_v: str, _i: list[int], a: list[float]) -> list[Any]:
+    """Route O: (I + x sigma_x + y sigma_y + z sigma_z) / 2 with sigma_z = diag(-1, 1)."""
+    x, y, z = (mp.mpf(v) for v in a)
+    return [(1 - z) / 2, 0, x / 2, -y / 2, x / 2, y / 2, (1 + z) / 2, 0]
+
+
+ORACLES = {
+    "qubit_relaxation": F.o_relax, "driven_qubit_steady_state": F.o_driven,
+    "thermal_state": F.o_thermal, "expectation": F.o_expect, "trace_of": F.o_trace,
+    "hermiticity_defect": F.o_hdefect, "purity_of": F.o_purity, "complex_expm": F.o_expm,
+    "hermitian_eigenvalues": o_eigvals, "hermitian_eigensystem": o_eigvals,
+    "von_neumann_entropy": o_entropy, "trace_distance": o_tdist, "state_fidelity": o_fid,
+    "qubit_thermal_relaxation": o_thermal_relax, "bloch_vector": o_bloch_vec,
+    "bloch_state": o_bloch_state,
+}
+
+
 def points() -> list[tuple[str, list[int], list[float], list[Any]]]:
     """Return (function, ints, args, oracle) rows."""
     rng = np.random.default_rng(20261206)
