@@ -427,10 +427,12 @@ fn binding_report_lists_41_functions() {
 }
 
 type C = Complex<f64>;
+/// Largest route O fixture k for the spectral checks; bound is `K * eps * max(1, scale)`.
+const K: f64 = 64.0;
 fn bound(scale: f64) -> f64 {
     K * common::eps::<f64>() * scale.max(1.0)
 }
-fn near(x: f64, y: f64) -> bool {
+fn near1(x: f64, y: f64) -> bool {
     common::within((x - y).abs(), bound(1.0))
 }
 fn cdiff(x: C, y: C) -> f64 {
@@ -462,7 +464,7 @@ fn eigensystem_residuals_and_degeneracy() {
         hermitian_eigensystem(d, &a, &mut w, &mut v, &mut work).unwrap();
         hermitian_eigenvalues(d, &a, &mut lone, &mut work).unwrap();
         assert!(w.windows(2).all(|p| p[0] <= p[1]));
-        assert!(w.iter().zip(&lone).all(|(p, q)| near(*p, *q)));
+        assert!(w.iter().zip(&lone).all(|(p, q)| near1(*p, *q)));
         let scale = w.iter().fold(1.0_f64, |m, x| m.max(x.abs()));
         for k in 0..d {
             for r in 0..d {
@@ -472,7 +474,7 @@ fn eigensystem_residuals_and_degeneracy() {
                     bound(scale)
                 ));
                 let g = entry(d, &v, &v, (r, k), true);
-                assert!(near(cdiff(g, C::real(f64::from(u8::from(r == k)))), 0.0));
+                assert!(near1(cdiff(g, C::real(f64::from(u8::from(r == k)))), 0.0));
             }
         }
     }
@@ -486,17 +488,17 @@ fn physical_state_identities() {
     let half = common::cm::<f64>(&[0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0]);
     let mut w = common::zeros::<f64>(16);
     let mut ent = |r: &[C]| von_neumann_entropy(2, r, &mut w).unwrap();
-    assert!(near(ent(&p0), 0.0) && near(ent(&plus), 0.0));
-    assert!(near(ent(&half), core::f64::consts::LN_2));
+    assert!(near1(ent(&p0), 0.0) && near1(ent(&plus), 0.0));
+    assert!(near1(ent(&half), core::f64::consts::LN_2));
     let mut w = common::zeros::<f64>(16);
     let mut td = |x: &[C], y: &[C]| trace_distance(2, x, y, &mut w).unwrap();
-    assert!(near(td(&p0, &p1), 1.0) && near(td(&p0, &p0), 0.0));
+    assert!(near1(td(&p0, &p1), 1.0) && near1(td(&p0, &p0), 0.0));
     let sigma = common::cm::<f64>(&[0.7, 0.0, 0.1, -0.2, 0.1, 0.2, 0.3, 0.0]);
     let t = td(&plus, &sigma);
     let mut fid = |x: &[C], y: &[C]| state_fidelity(2, x, y, &mut w).unwrap();
     let (f, g) = (fid(&p0, &plus), fid(&plus, &p0));
-    assert!(near(f, 0.5) && near(f, g));
-    assert!(near(fid(&plus, &plus), 1.0) && near(fid(&p0, &p1), 0.0));
+    assert!(near1(f, 0.5) && near1(f, g));
+    assert!(near1(fid(&plus, &plus), 1.0) && near1(fid(&p0, &p1), 0.0));
     // Fuchs-van de Graaf: 1 - sqrt(F) <= T <= sqrt(1 - F) for the noncommuting pair.
     let f = fid(&plus, &sigma);
     assert!((0.0..=1.0 + bound(1.0)).contains(&f));
@@ -520,18 +522,18 @@ fn qubit_thermal_and_bloch_properties() {
     let (mut a, mut b) = (common::zeros::<f64>(4), common::zeros::<f64>(4));
     thermal_relax(0.6, 0.0, 0.2, 1.1, &rho, 0.8, &mut a).unwrap();
     relax(0.6, 0.2, 1.1, &rho, 0.8, &mut b).unwrap();
-    assert!(a.iter().zip(&b).all(|(p, q)| near(cdiff(*p, *q), 0.0)));
+    assert!(a.iter().zip(&b).all(|(p, q)| near1(cdiff(*p, *q), 0.0)));
     thermal_relax(0.9, 1.5, 0.3, -0.4, &rho, 0.7, &mut a).unwrap();
-    assert!(near((a[0] + a[3]).re, 1.0) && near(a[1].re, a[2].re) && near(a[1].im, -a[2].im));
+    assert!(near1((a[0] + a[3]).re, 1.0) && near1(a[1].re, a[2].re) && near1(a[1].im, -a[2].im));
     thermal_relax(0.9, 1.5, 0.3, 0.4, &rho, 200.0, &mut a).unwrap();
-    assert!(near(a[3].re, 0.375) && near(a[1].re, 0.0) && near(a[1].im, 0.0));
+    assert!(near1(a[3].re, 0.375) && near1(a[1].re, 0.0) && near1(a[1].im, 0.0));
     let (mut xyz, mut back) = ([0.0_f64; 3], common::zeros::<f64>(4));
     bloch_vector(&rho, &mut xyz).unwrap();
     bloch_state(xyz[0], xyz[1], xyz[2], &mut back).unwrap();
-    assert!(back.iter().zip(&rho).all(|(p, q)| near(cdiff(*p, *q), 0.0)));
+    assert!(back.iter().zip(&rho).all(|(p, q)| near1(cdiff(*p, *q), 0.0)));
     bloch_state(0.3, -0.4, 0.5, &mut back).unwrap();
     bloch_vector(&back, &mut xyz).unwrap();
-    assert!(near(xyz[0], 0.3) && near(xyz[1], -0.4) && near(xyz[2], 0.5));
+    assert!(near1(xyz[0], 0.3) && near1(xyz[1], -0.4) && near1(xyz[2], 0.5));
 }
 #[test]
 fn error_names_of_spectral_and_qubit_edges() {
