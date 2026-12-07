@@ -266,12 +266,18 @@ fn fresh_artifact_shape_and_unique_inputs() {
     // Given the stored fresh rows, when their shape is checked, then each has 5 fields, 36 rows, 8 functions and no repeated input.
     let r = rows();
     assert_eq!(r.len(), 36);
-    assert!(r.iter().all(|x| x.len() == 5 && x[3].split(';').all(|v| v.parse::<f64>().is_ok())));
+    assert!(
+        r.iter()
+            .all(|x| x.len() == 5 && x[3].split(';').all(|v| v.parse::<f64>().is_ok()))
+    );
     let mut names: Vec<&str> = r.iter().map(|x| x[0].as_str()).collect();
     names.sort();
     names.dedup();
     assert_eq!(names.len(), 8);
-    let mut keys: Vec<(&str, &str, &str)> = r.iter().map(|x| (&x[0][..], &x[1][..], &x[2][..])).collect();
+    let mut keys: Vec<(&str, &str, &str)> = r
+        .iter()
+        .map(|x| (&x[0][..], &x[1][..], &x[2][..]))
+        .collect();
     keys.sort();
     keys.dedup();
     assert_eq!(keys.len(), 36, "fresh inputs repeat");
