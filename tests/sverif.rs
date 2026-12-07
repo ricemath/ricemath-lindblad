@@ -1,24 +1,18 @@
 //! SVERIF fresh oracle, edge and error checks for `docs/sverif/dod.md`.
 #[cfg(test)]
 mod common;
-<<<<<<< HEAD
 use ricemath_lindblad::observe::{
     expectation, hermitian_eigensystem, hermitian_eigenvalues, hermiticity_defect, purity_of,
     state_fidelity, trace_distance, trace_of, von_neumann_entropy,
 };
-use ricemath_lindblad::operators::thermal_state;
-use ricemath_lindblad::qubit::{
-    bloch_state, bloch_vector, driven_qubit_steady_state as driven, qubit_relaxation as relax,
-    qubit_thermal_relaxation as thermal_relax,
-};
-=======
-use ricemath_lindblad::observe::{expectation, hermiticity_defect, purity_of, trace_of};
 use ricemath_lindblad::operators::{
     coherent_ket, create, destroy, number_operator, spin_lower, spin_raise, spin_x, spin_y, spin_z,
     thermal_state,
 };
-use ricemath_lindblad::qubit::{driven_qubit_steady_state as driven, qubit_relaxation as relax};
->>>>>>> origin/dev-001
+use ricemath_lindblad::qubit::{
+    bloch_state, bloch_vector, driven_qubit_steady_state as driven, qubit_relaxation as relax,
+    qubit_thermal_relaxation as thermal_relax,
+};
 use ricemath_lindblad::{Complex, Error, Float, complex_expm};
 /// Largest route O fixture k for these functions; bound is `K * eps * max(1, max |o|)`.
 const K: f64 = 64.0;
@@ -181,12 +175,11 @@ fn replay_fresh<T: Float>() -> usize {
 }
 #[test]
 fn fresh_points_f64() {
-<<<<<<< HEAD
-    assert_eq!(replay_fresh::<f64>(), 94);
+    assert_eq!(replay_fresh::<f64>(), 215);
 }
 #[test]
 fn fresh_points_f32() {
-    assert_eq!(replay_fresh::<f32>(), 94);
+    assert_eq!(replay_fresh::<f32>(), 215);
 }
 const SPECTRAL: [(&str, usize); 8] = [
     ("hermitian_eigenvalues", 3),
@@ -207,13 +200,6 @@ fn fresh_rows_have_oracle_and_route_x_for_spectral_and_qubit() {
         assert!(own.len() >= least, "{name}: only {} rows", own.len());
         assert!(own.iter().all(|r| r[3] != "-" && r[4] != "-"), "{name}");
     }
-=======
-    assert_eq!(replay_fresh::<f64>(), 157);
-}
-#[test]
-fn fresh_points_f32() {
-    assert_eq!(replay_fresh::<f32>(), 157);
->>>>>>> origin/dev-001
 }
 fn assert_bad<T>(e: Result<T, Error>, want: &str) {
     assert!(matches!(e.err(), Some(Error::InvalidInput { name, .. }) if name == want));
@@ -348,7 +334,6 @@ fn entry(d: usize, x: &[C], y: &[C], (r, c): (usize, usize), h: bool) -> C {
     })
 }
 #[test]
-<<<<<<< HEAD
 fn eigensystem_residuals_and_degeneracy() {
     // Given Hermitian matrices with repeated and distinct eigenvalues, when the eigensystem runs, then A v = w v and V^H V = I within K eps.
     let cases: [[f64; 18]; 3] = [
@@ -478,10 +463,7 @@ fn error_names_of_spectral_and_qubit_edges() {
 }
 
 #[test]
-#[ignore = "F1 (grade B): fresh oracle rows cover 16 of 41 functions"]
-=======
-#[ignore = "F1 (grade B): fresh oracle rows cover 17 of 41 functions"]
->>>>>>> origin/dev-001
+#[ignore = "F1 (grade B): fresh oracle rows cover 25 of 41 functions"]
 fn fresh_oracle_covers_all_functions() {
     // Given fresh oracle rows, when their function names are counted, then all 41 operations are covered (F1).
     let mut names: Vec<String> = rows().into_iter().map(|r| r[0].clone()).collect();
