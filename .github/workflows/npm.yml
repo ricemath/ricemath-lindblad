@@ -1,0 +1,37 @@
+# npm package @ricemath/lindblad (wasm/js/): build, test, then publish with npm trusted publishing (OIDC).
+# No token secret: the id-token permission lets npm verify this workflow as the trusted publisher.
+name: npm
+on:
+  push:
+    tags: ['npm-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  npm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install Rust toolchain with the wasm32-unknown-unknown target
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.100.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: npm 11 (trusted publishing needs npm 11.5.1 or later)
+        run: npm install -g npm@11
+      - run: bash wasm/build-npm.sh
+      - name: Replay the native fixture results through the wrapper
+        run: |
+          mkdir -p target/wasm
+          cp target/wasm32-unknown-unknown/release/ricemath_lindblad_wasm.wasm target/wasm/
+          cargo run --locked --quiet -p ricemath-lindblad-wasm --example fixture_results > target/wasm/fixture_results.tsv
+          node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_lindblad_wasm.wasm
+      - name: Package test (npm pack, install, load() with no argument)
+        run: node --test wasm/tests/package.mjs
+      - name: Publish
+        working-directory: wasm/js
+        run: npm publish --access public
