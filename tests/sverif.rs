@@ -271,14 +271,14 @@ fn fresh_artifact_shape_and_unique_inputs() {
             .all(|x| x.len() == 5 && x[3].split(';').all(|v| v.parse::<f64>().is_ok()))
     );
     let mut names: Vec<&str> = r.iter().map(|x| x[0].as_str()).collect();
-    names.sort();
+    names.sort_unstable();
     names.dedup();
     assert_eq!(names.len(), 8);
     let mut keys: Vec<(&str, &str, &str)> = r
         .iter()
         .map(|x| (&x[0][..], &x[1][..], &x[2][..]))
         .collect();
-    keys.sort();
+    keys.sort_unstable();
     keys.dedup();
     assert_eq!(keys.len(), 36, "fresh inputs repeat");
 }
