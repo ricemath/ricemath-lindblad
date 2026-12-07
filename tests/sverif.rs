@@ -345,3 +345,171 @@ fn fresh_dynamics_inventory() {
         assert!(all.iter().any(|r| r[0] == name && r[4] != "-"), "missing O/X: {name}");
     }
 }
+
+fn near<T: Float>(got: &[Complex<T>], want: &[Complex<T>], k: f64) {
+    assert_eq!(got.len(), want.len());
+    for (a, b) in got.iter().zip(want) {
+        assert!(common::close(a.re, b.re, k) && common::close(a.im, b.im, k), "{a:?} versus {b:?}");
+    }
+}
+fn dynamics_identities<T: Float>() {
+    use ricemath_lindblad::{Model, effective_hamiltonian, evolve_adaptive, evolve_exact,
+        evolve_rk4, lindblad_rhs, liouvillian, propagator, steady_state};
+    // Given a complex driven dissipative qubit, when the generator and evolution act, then independent algebraic identities hold.
+    let cm = common::cm::<T>;
+    let h = cm(&common::args("-0.25;0;0.125;-0.0625;0.125;0.0625;0.25;0"));
+    let jumps = cm(&common::args("0;0;1;0;0;0;0;0;0;0;0;0;1;0;0;0"));
+    let rates = common::args::<T>("0.75;0.25");
+    let m = Model::new(2, &h, &jumps, &rates).unwrap();
+    let rho = cm(&common::args("0.375;0;0.125;-0.0625;0.125;0.0625;0.625;0"));
+    let mut w = common::zeros(80);
+    let mut rhs = common::zeros(4);
+    let mut s = common::zeros(16);
+    liouvillian(&m, &mut s, &mut w).unwrap();
+    for column in 0..4 {
+        let mut unit = common::zeros(4);
+        unit[column] = Complex::one();
+        lindblad_rhs(&m, &unit, &mut rhs, &mut w).unwrap();
+        for row in 0..4 { near(&[s[row*4+column]], &[rhs[row]], 64.); }
+    }
+    lindblad_rhs(&m, &rho, &mut rhs, &mut w).unwrap();
+    near(&[trace_of(2, &rhs).unwrap()], &[Complex::zero()], 64.);
+    assert!(hermiticity_defect(2, &rhs).unwrap().to_f64() <= 64.*common::eps::<T>());
+    let mut heff = common::zeros(4);
+    effective_hamiltonian(&m, &mut heff).unwrap();
+    for i in 0..2 { for j in 0..2 {
+        let mut damping = Complex::zero();
+        for k in 0..2 { for q in 0..2 {
+            damping = damping + (jumps[k*4+q*2+i].conj()*jumps[k*4+q*2+j]).scale(rates[k]);
+        }}
+        near(&[heff[i*2+j]-heff[j*2+i].conj()], &[damping.mul_neg_i()], 64.);
+        near(&[(heff[i*2+j]+heff[j*2+i].conj()).scale(T::HALF)], &[h[i*2+j]], 64.);
+    }}
+    let mut p = common::zeros(16);
+    let mut p2 = common::zeros(16);
+    propagator(&m, T::from_f64(0.25), &mut p, &mut w).unwrap();
+    propagator(&m, T::from_f64(0.5), &mut p2, &mut w).unwrap();
+    for i in 0..4 { for j in 0..4 {
+        let sum = (0..4).fold(Complex::zero(), |v, k| v+p[i*4+k]*p[k*4+j]);
+        near(&[sum], &[p2[i*4+j]], 256.);
+    }}
+    let mut ss = common::zeros(4);
+    steady_state(&m, &mut ss, &mut w).unwrap();
+    lindblad_rhs(&m, &ss, &mut rhs, &mut w).unwrap();
+    near(&rhs, &common::zeros(4), 256.);
+    near(&[trace_of(2, &ss).unwrap()], &[Complex::one()], 64.);
+    assert!(hermiticity_defect(2, &ss).unwrap().to_f64() <= 256.*common::eps::<T>());
+    let mut out = common::zeros(4);
+    evolve_exact(&m, &ss, T::ONE, &mut out, &mut w).unwrap();
+    near(&out, &ss, 256.);
+    evolve_exact(&m, &rho, T::ONE, &mut out, &mut w).unwrap();
+    near(&[trace_of(2, &out).unwrap()], &[Complex::one()], 256.);
+    assert!(out[0].re >= T::ZERO && out[3].re >= T::ZERO);
+    assert!((out[0].re*out[3].re-out[1].norm_sqr()).to_f64() >= -256.*common::eps::<T>());
+    let exact = out.clone();
+    let mut errors = Vec::new();
+    for steps in [2, 4, 8] {
+        evolve_rk4(&m, &rho, T::ONE, steps, &mut out, &mut w).unwrap();
+        near(&[trace_of(2, &out).unwrap()], &[Complex::one()], 256.);
+        errors.push(out.iter().zip(&exact).fold(0.0_f64, |v, (a,b)| v.max((*a-*b).abs().to_f64())));
+    }
+    assert!(errors[0] > 10.*errors[1] && errors[1] > 8.*errors[2], "RK4 convergence {errors:?}");
+    let (loose, tight) = if T::MANTISSA_DIGITS == 53 { (1e-5, 1e-10) } else { (1e-3, 1e-5) };
+    let a = evolve_adaptive(&m, &rho, T::ONE, T::from_f64(loose), &mut out, &mut w).unwrap();
+    let b = evolve_adaptive(&m, &rho, T::ONE, T::from_f64(tight), &mut out, &mut w).unwrap();
+    assert!(b >= a);
+    let err = out.iter().zip(&exact).fold(0.0_f64, |v,(x,y)| v.max((*x-*y).abs().to_f64()));
+    assert!(err <= 8.*tight);
+    near(&[trace_of(2, &out).unwrap()], &[Complex::one()], 256.);
+}
+#[test]
+fn generator_and_evolution_identities() { dynamics_identities::<f64>(); dynamics_identities::<f32>(); }
+
+fn dynamics_edges<T: Float>() {
+    use ricemath_lindblad::{Model, apply_jump, effective_hamiltonian, evolve_adaptive,
+        evolve_exact, evolve_rk4, jump_probabilities, jump_trajectory, lindblad_rhs,
+        liouvillian, no_jump_evolve, normalize_ket, propagator, steady_state};
+    // Given minimal and oversized buffers, when dynamics validates inputs, then names, precedence, and untouched tails agree with the contracts.
+    let z = Complex::<T>::zero();
+    let one = Complex::one();
+    let h = [z;4];
+    let jump = [z,one,z,z];
+    let m = Model::new(2, &h, &jump, &[T::ONE]).unwrap();
+    let rho = [z,z,z,one];
+    let psi = [z,one];
+    let mut out = [Complex::real(T::from_f64(7.));17];
+    let mut w = [z;81];
+    assert_bad(lindblad_rhs(&m, &rho[..3], &mut out, &mut w), "rho");
+    assert_bad(lindblad_rhs(&m, &rho, &mut out[..3], &mut w), "out");
+    assert_bad(lindblad_rhs(&m, &rho, &mut out, &mut w[..7]), "work");
+    assert_bad(liouvillian(&m, &mut out[..15], &mut w), "out");
+    assert_bad(liouvillian(&m, &mut out, &mut w[..3]), "work");
+    assert_bad(effective_hamiltonian(&m, &mut out[..3]), "out");
+    assert_bad(propagator(&m, T::NAN, &mut [], &mut []), "t");
+    assert_bad(propagator(&m, T::ZERO, &mut out[..15], &mut w), "out");
+    assert_bad(propagator(&m, T::ZERO, &mut out, &mut w[..47]), "work");
+    assert_bad(evolve_exact(&m, &rho[..3], T::NAN, &mut [], &mut []), "rho0");
+    assert_bad(evolve_exact(&m, &rho, T::ZERO, &mut out, &mut w[..63]), "work");
+    assert_bad(evolve_rk4(&m, &rho, T::ONE, 0, &mut out, &mut w), "steps");
+    assert_bad(evolve_rk4(&m, &rho, T::ONE, 1_048_577, &mut out, &mut w), "steps");
+    assert_bad(evolve_rk4(&m, &rho, T::ONE, 1, &mut out, &mut w[..19]), "work");
+    for tol in [T::from_f64(32.)*T::EPSILON, T::from_f64(0.063), T::NAN] {
+        assert_bad(evolve_adaptive(&m, &rho, T::ZERO, tol, &mut out, &mut w), "tol");
+    }
+    for tol in [T::from_f64(64.)*T::EPSILON, T::from_f64(0.0625)] {
+        assert_eq!(evolve_adaptive(&m, &rho, T::ZERO, tol, &mut out, &mut w).unwrap(),0);
+        near(&out[..4], &rho, 0.);
+    }
+    assert_bad(evolve_adaptive(&m, &rho, -T::ONE, T::from_f64(0.01), &mut out, &mut w), "t");
+    assert_bad(evolve_adaptive(&m, &rho, T::ONE, T::from_f64(0.01), &mut out, &mut w[..47]), "work");
+    assert_bad(steady_state(&m, &mut out[..3], &mut w), "out");
+    assert_bad(steady_state(&m, &mut out, &mut w[..19]), "work");
+    let closed = Model::new(2, &h, &[], &[]).unwrap();
+    assert!(matches!(steady_state(&closed, &mut out, &mut w), Err(Error::NoValue {..})));
+    assert!(matches!(normalize_ket(2, &[z,z], &mut out), Err(Error::NoValue {..})));
+    for scale in [T::from_f64(2_f64.powi(-100)), T::from_f64(2_f64.powi(100))] {
+        normalize_ket(2, &[z,Complex::real(scale)], &mut out).unwrap();
+        near(&out[..2], &psi, 8.);
+    }
+    assert_bad(apply_jump(&m, 1, &[], &mut []), "which");
+    assert_bad(apply_jump(&m, usize::MAX, &psi, &mut out), "which");
+    assert!(matches!(apply_jump(&m, 0, &[one,z], &mut out), Err(Error::NoValue {..})));
+    let zero_rate = Model::new(2, &h, &jump, &[T::ZERO]).unwrap();
+    let mut weights = [T::ONE;2];
+    let total = jump_probabilities(&zero_rate, &psi, &mut weights).unwrap();
+    assert!(total.to_f64().abs() <= 0. && weights[0].to_f64().abs() <= 0.);
+    assert!(common::close(weights[1],T::ONE,0.));
+    assert_bad(no_jump_evolve(&m, &psi, -T::ONE, &mut out, &mut w), "t");
+    assert_bad(no_jump_evolve(&m, &psi, T::ONE, &mut out, &mut w[..15]), "work");
+    for u in [T::ZERO,T::ONE,-T::ONE,T::NAN,T::INFINITY] {
+        assert_bad(jump_trajectory(&m, &psi, T::ZERO, &[u], &mut out, &mut w), "uniforms");
+    }
+    assert!(matches!(jump_trajectory(&m, &psi, T::ZERO, &[], &mut out, &mut w), Err(Error::NoValue{..})));
+    assert!(matches!(jump_trajectory(&m, &[z,z], T::ZERO, &[T::HALF], &mut out, &mut w), Err(Error::NoValue{..})));
+    assert_bad(jump_trajectory(&m, &psi, T::ZERO, &[T::HALF], &mut out, &mut w[..19]), "work");
+    assert_eq!(jump_trajectory(&closed, &psi, T::ONE, &[T::HALF], &mut out, &mut w).unwrap(),0);
+    // Every output-producing dynamics operation leaves its surplus output entries intact.
+    for (name, length) in [("lindblad_rhs",4),("liouvillian",16),("effective_hamiltonian",4),
+        ("propagator",16),("evolve_exact",4),("evolve_rk4",4),("evolve_adaptive",4),
+        ("steady_state",4),("normalize_ket",2),("apply_jump",2),("no_jump_evolve",2),("jump_trajectory",2)] {
+        out.fill(Complex::real(T::from_f64(7.)));
+        match name {
+            "lindblad_rhs" => lindblad_rhs(&m,&rho,&mut out,&mut w).unwrap(),
+            "liouvillian" => liouvillian(&m,&mut out,&mut w).unwrap(),
+            "effective_hamiltonian" => effective_hamiltonian(&m,&mut out).unwrap(),
+            "propagator" => propagator(&m,T::ZERO,&mut out,&mut w).unwrap(),
+            "evolve_exact" => evolve_exact(&m,&rho,T::ZERO,&mut out,&mut w).unwrap(),
+            "evolve_rk4" => evolve_rk4(&m,&rho,-T::ONE,1,&mut out,&mut w).unwrap(),
+            "evolve_adaptive" => { evolve_adaptive(&m,&rho,T::ZERO,T::from_f64(0.01),&mut out,&mut w).unwrap(); }
+            "steady_state" => steady_state(&m,&mut out,&mut w).unwrap(),
+            "normalize_ket" => { normalize_ket(2,&psi,&mut out).unwrap(); }
+            "apply_jump" => apply_jump(&m,0,&psi,&mut out).unwrap(),
+            "no_jump_evolve" => { no_jump_evolve(&m,&psi,T::ZERO,&mut out,&mut w).unwrap(); }
+            "jump_trajectory" => { jump_trajectory(&m,&psi,T::ZERO,&[T::HALF],&mut out,&mut w).unwrap(); }
+            _ => unreachable!(),
+        }
+        near(&out[length..], &vec![Complex::real(T::from_f64(7.));17-length], 0.);
+    }
+}
+#[test]
+fn dynamics_errors_buffers_and_limits() { dynamics_edges::<f64>(); dynamics_edges::<f32>(); }
