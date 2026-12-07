@@ -171,7 +171,7 @@ def op_points() -> list[tuple[str, list[int], list[float], list[Any]]]:
                 continue
             rows.append((fn, [d], [], o_ops(fn, [d], [])))
     for d, re, im in ((1, 0.3, 0.4), (2, 0.0, 0.0), (3, -1.5, 0.75), (5, 0.0, -2.5), (8, 1e-3, 0.0),
-                      (8, 4.0, 3.0), (16, 3.0, -4.0), (16, 64.0, 0.0), (16, 0.0, -64.0),
+                      (8, 4.0, 3.0), (16, 3.0, -4.0), (16, -64.0, 0.0), (16, 0.0, -64.0),
                       (12, 45.25, 45.25), (4, 1e-30, 0.0)):
         a = [f32(re), f32(im)]
         rows.append(("coherent_ket", [d], a, o_ops("coherent_ket", [d], a)))
@@ -227,7 +227,7 @@ def main() -> None:
     opt = ap.parse_args()
     mp.workdps(60).__enter__()
     seen = fixture_keys()
-    up = "scipy" if opt.upstream_src and SCIPY_NOTE == "present" else "none"
+    up = "none" if not opt.upstream_src else ("scipy" if SCIPY_NOTE == "present" else "numpy")
     header = f"# generator: tools/sverif/fresh_points.py {DATE}"
     out = [f"{header} mpmath {mp.__version__} upstream {up}"]
     out.append("function\tints\targs\toracle\tupstream")
