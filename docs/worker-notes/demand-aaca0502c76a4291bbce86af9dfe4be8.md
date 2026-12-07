@@ -1,3 +1,4 @@
 Start: fix failing C test asserts for detail expected==9/found==8 in capi/tests/sverif.c
 - 2026-12-07T03:50:53Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: capi/tests/sverif.c, docs/worker-notes/demand-aaca0502c76a4291bbce86af9dfe4be8.md.
 Fixed C test: core error carries text only (set==0); running gate
+- 2026-12-07T03:52:56Z launcher: no commit for 60 s; 245 s elapsed. Files changed so far: capi/tests/sverif.c, docs/worker-notes/demand-aaca0502c76a4291bbce86af9dfe4be8.md.
