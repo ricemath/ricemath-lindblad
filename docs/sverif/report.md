@@ -53,7 +53,7 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D3.1, D3.2 | SKIPPED | Existing finite/nonfinite/dimension probes pass; exhaustive argument grid and extreme counts missing. |
 | D3.3 | SKIPPED | Model shape/negative-rate/zero-rate checks pass; nonfinite/Hermiticity/empty-channel grid incomplete. |
 | D3.4 | SKIPPED | Fix adds no fresh C7 threshold and lower-triangle probes. |
-| D3.5, D3.6 | SKIPPED | Some named short-buffer failures pass; all functions, tails and invalid-pair order missing. |
+| D3.5, D3.6 | SKIPPED | Named generator, drive, correlation and trajectory short-buffer failures pass; drive/probability tails have witnesses. Grade C: complete all-function tails and invalid-pair inventory remains. |
 | D3.7 | SKIPPED | Thermal extremes and coherent magnitude 64/65 checked; zero alpha and immediately-above-64 boundary missing. |
 | D3.8 | SKIPPED | expm_edges_and_errors passes identity, signed time, overflow and NaN probes; fresh tiny-time and f32-only overflow with finite f64 reference remain missing. |
 | D3.9, D3.10, D3.11 | SKIPPED | dynamics_errors_buffers_and_limits proves RK4 step rejection/signed and zero time, adaptive tolerance endpoints/zero steps, and nonunique steady-state NoValue. Grade C: accepted maximum RK4 steps, adaptive attempt exhaustion and exact steady pivot threshold still lack dedicated fresh witnesses. |
