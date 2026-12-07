@@ -1829,3 +1829,91 @@ sverif C contract checks passed
    Compiling ricemath-lindblad v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102876-c485447410c04457a30cf8269127a18d/demand-74457a92321d410a8a69d7993ae4d9c2-20261207-140059/work)
    Compiling ricemath-lindblad-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102876-c485447410c04457a30cf8269127a18d/demand-74457a92321d410a8a69d7993ae4d9c2-20261207-140059/work/capi)
    Compiling ricemath-lindblad-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102876-c485447410c04457a30cf8269127a18d/demand-74457a92321d410a8a69d7993ae4d9c2-20261207-140059/work/wasm)
+    Finished `release` profile [optimized] target(s) in 14.51s
+types check: 3 value exports, 42 Functions members
+wasm replay: 1109 fixture rows with equal bits
+sverif wasm contract checks passed
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+S603 `subprocess` call: check for execution of untrusted input
+  --> python/tests/test_bdd_pyo3_errors.py:45:9
+   |
+43 |         program = shutil.which("cargo") or str(Path.home() / ".cargo" / "bin" / "cargo")
+44 |         manifest = str(ROOT / "python" / "pyo3" / "Cargo.toml")
+45 |         subprocess.run(
+   |         ^^^^^^^^^^^^^^
+46 |             [
+47 |                 program,
+   |
+
+S603 `subprocess` call: check for execution of untrusted input
+  --> python/tests/test_bdd_pyo3_package.py:35:13
+   |
+33 |     """Given the head, when the package builds, then it exits 0 and is not a root member."""
+34 |     program, manifest, target = cargo(), str(PACKAGE / "Cargo.toml"), str(ROOT / "target/pyo3")
+35 |     build = subprocess.run(
+   |             ^^^^^^^^^^^^^^
+36 |         [
+37 |             program,
+   |
+
+S603 `subprocess` call: check for execution of untrusted input
+  --> python/tests/test_bdd_pyo3_package.py:55:14
+   |
+53 |     )
+54 |     require(build.returncode == 0)
+55 |     result = subprocess.run(
+   |              ^^^^^^^^^^^^^^
+56 |         [program, "metadata", "--offline", "--no-deps", "--format-version", "1"],
+57 |         cwd=ROOT,
+   |
+
+S603 `subprocess` call: check for execution of untrusted input
+  --> python/tests/test_bdd_pyo3_package.py:72:18
+   |
+70 |     """Return the merge base of the head with the main branch, if git knows the branch."""
+71 |     for ref in ("dev-001", "origin/dev-001"):
+72 |         result = subprocess.run(
+   |                  ^^^^^^^^^^^^^^
+73 |             ["git", "merge-base", "HEAD", ref],
+74 |             cwd=ROOT,
+   |
+
+S607 Starting a process with a partial executable path
+  --> python/tests/test_bdd_pyo3_package.py:73:13
+   |
+71 |     for ref in ("dev-001", "origin/dev-001"):
+72 |         result = subprocess.run(
+73 |             ["git", "merge-base", "HEAD", ref],
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+74 |             cwd=ROOT,
+75 |             capture_output=True,
+   |
+
+S603 `subprocess` call: check for execution of untrusted input
+  --> python/tests/test_bdd_pyo3_package.py:93:12
+   |
+91 |     if base is None:
+92 |         pytest.skip("no main branch in this clone to compare with")
+93 |     diff = subprocess.run(
+   |            ^^^^^^^^^^^^^^
+94 |         ["git", "diff", "-U0", base, "--", "Cargo.toml"],
+95 |         cwd=ROOT,
+   |
+
+S607 Starting a process with a partial executable path
+  --> python/tests/test_bdd_pyo3_package.py:94:9
+   |
+92 |         pytest.skip("no main branch in this clone to compare with")
+93 |     diff = subprocess.run(
+94 |         ["git", "diff", "-U0", base, "--", "Cargo.toml"],
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+95 |         cwd=ROOT,
+96 |         capture_output=True,
+   |
+
+Found 7 errors.
