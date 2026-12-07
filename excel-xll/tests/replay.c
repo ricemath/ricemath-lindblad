@@ -35,15 +35,14 @@ static size_t hex_list(const char *s, double *out) {
     uint64_t u = strtoull(s, &end, 16);
     if (end == s) { break; }
     if (out != NULL) { memcpy(&out[n], &u, sizeof u); }
-    n++;
-    s = *end == ';' ? end + 1 : end;
+    n++; s = *end == ';' ? end + 1 : end;
   }
   return n;
 }
 static size_t decimal(const char *s) {
   char *end = NULL;
   unsigned long value = strtoul(s, &end, 10);
-  if (end == s || *end != '\0' || value > 1000000000UL) { check(0, "decimal field"); return 0; }
+  if (end == s || *end != '\0' || value > 1000000000UL) { check(0, "decimal field"); value = 0; }
   return (size_t)value;
 }
 static size_t counted_size(char shape, const double *v, size_t n, size_t *p) {
@@ -56,8 +55,7 @@ static void slice_value(XLOPER12 *x, const double *v, size_t n) {
   XLOPER12 *cells = calloc(n + 1, sizeof *cells);
   x->xltype = n == 0 ? xltypeMissing : xltypeMulti;
   for (size_t i = 0; cells != NULL && i < n; i++) { cells[i].xltype = xltypeNum; cells[i].val.num = v[i]; }
-  x->val.array.lparray = cells; x->val.array.rows = (int32_t)n; x->val.array.columns = 1;
-}
+  x->val.array.lparray = cells; x->val.array.rows = (int32_t)n; x->val.array.columns = 1; }
 /* Arguments of the packed fixture list, by the letters of the shape; the cells are freed by the caller. */
 static void unpack(const Udf *u, const double *v, size_t n, Arg *a, XLOPER12 *hold) {
   size_t p = 0;
@@ -97,15 +95,14 @@ static int replay_line(HMODULE dll, char **c) {
   while (k < UDF_COUNT && (strncmp(udfs[k].name, name, len) != 0 || udfs[k].name[len] != '\0')) { k++; }
   if (k < UDF_COUNT && len < 80) { memcpy(&proc_name[4], name, len); proc = GetProcAddress(dll, proc_name); }
   if (strcmp(c[1], "f64") == 0 && proc != NULL && v != NULL && w != NULL) {
-    (void)hex_list(c[4], v);
-    (void)hex_list(c[5], w);
+    int status = (int)decimal(c[6]);
+    (void)hex_list(c[4], v); (void)hex_list(c[5], w);
     unpack(&udfs[k], v, n, a, hold);
-    ok = same(udfs[k].call(proc, a), w, wn, (int)decimal(c[6]));
-    if (ok == 1 && (int)decimal(c[6]) == 0) { udfs[k].good++; }
+    ok = same(udfs[k].call(proc, a), w, wn, status);
+    if (ok == 1 && status == 0) { udfs[k].good++; }
     for (size_t j = 0; j < 10; j++) { free(hold[j].val.array.lparray); }
   }
-  free(v);
-  free(w);
+  free(v); free(w);
   return ok;
 }
 static char *read_results(const char *path) {
@@ -127,9 +124,7 @@ static int columns(char *line, char **c) {
   return n == 8 && strcmp(c[0], "R") == 0;
 }
 static void check_coverage(void) {
-  for (size_t k = 0; k < UDF_COUNT; k++) {
-    if (udfs[k].good == 0) { (void)printf("FAIL: no equal fixture line for %s\n", udfs[k].name); failures++; }
-  }
+  for (size_t k = 0; k < UDF_COUNT; k++) { if (udfs[k].good == 0) { (void)printf("FAIL: no equal fixture line for %s\n", udfs[k].name); failures++; } }
 }
 /* Every R line of the results file; returns the number of failures. */
 int xll_replay(HMODULE dll, const char *path) {
@@ -152,6 +147,5 @@ int xll_replay(HMODULE dll, const char *path) {
   check(claimed == lines, "END count of the results file");
   check_coverage();
   (void)printf("replay: %u lines, %u equal, %u differ, %u skipped (f32 or not registered)\n", (unsigned)lines, (unsigned)same_n, (unsigned)diff, (unsigned)skipped);
-  free(text);
-  return failures + (diff == 0 ? 0 : 1);
+  free(text); return failures + (diff == 0 ? 0 : 1);
 }
