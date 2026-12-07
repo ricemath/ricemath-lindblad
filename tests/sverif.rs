@@ -61,40 +61,29 @@ fn call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
             complex_expm(n, &cm(&a[..2 * n * n]), a[2 * n * n], &mut out, &mut work)?;
             Ok(common::flat(&out))
         }
-        "hermitian_eigenvalues" => {
-            let mut out = vec![T::ZERO; i[0]];
-            let mut work = common::zeros(i[0] * i[0]);
-            hermitian_eigenvalues(i[0], &cm(a), &mut out, &mut work)?;
-            Ok(out)
-        }
-        "hermitian_eigensystem" => {
-            let mut out = vec![T::ZERO; i[0]];
-            let mut vectors = common::zeros(i[0] * i[0]);
-            let mut work = common::zeros(i[0] * i[0]);
-            hermitian_eigensystem(i[0], &cm(a), &mut out, &mut vectors, &mut work)?;
+        "hermitian_eigenvalues" | "hermitian_eigensystem" => {
+            let d = i[0];
+            let (mut out, mut vecs) = (vec![T::ZERO; d], common::zeros(d * d));
+            let mut work = common::zeros(d * d);
+            if f == "hermitian_eigenvalues" {
+                hermitian_eigenvalues(d, &cm(a), &mut out, &mut work)?;
+            } else {
+                hermitian_eigensystem(d, &cm(a), &mut out, &mut vecs, &mut work)?;
+            }
             Ok(out)
         }
         "von_neumann_entropy" => {
             let mut work = common::zeros(i[0] * i[0] + i[0]);
             Ok(vec![von_neumann_entropy(i[0], &cm(a), &mut work)?])
         }
-        "trace_distance" => {
-            let (n, mut work) = (2 * i[0] * i[0], common::zeros(i[0] * i[0] + i[0]));
-            Ok(vec![trace_distance(
-                i[0],
-                &cm(&a[..n]),
-                &cm(&a[n..]),
-                &mut work,
-            )?])
-        }
-        "state_fidelity" => {
-            let (n, mut work) = (2 * i[0] * i[0], common::zeros(4 * i[0] * i[0]));
-            Ok(vec![state_fidelity(
-                i[0],
-                &cm(&a[..n]),
-                &cm(&a[n..]),
-                &mut work,
-            )?])
+        "trace_distance" | "state_fidelity" => {
+            let (d, mut work) = (i[0], common::zeros(4 * i[0] * i[0]));
+            let (r, s) = (cm(&a[..2 * d * d]), cm(&a[2 * d * d..]));
+            Ok(vec![if f == "trace_distance" {
+                trace_distance(d, &r, &s, &mut work)?
+            } else {
+                state_fidelity(d, &r, &s, &mut work)?
+            }])
         }
         other => call_bloch(other, a),
     }
@@ -169,32 +158,25 @@ fn fresh_points_f64() {
 fn fresh_points_f32() {
     assert_eq!(replay_fresh::<f32>(), 94);
 }
-const SPECTRAL: [&str; 8] = [
-    "hermitian_eigenvalues",
-    "hermitian_eigensystem",
-    "von_neumann_entropy",
-    "trace_distance",
-    "state_fidelity",
-    "qubit_thermal_relaxation",
-    "bloch_vector",
-    "bloch_state",
+const SPECTRAL: [(&str, usize); 8] = [
+    ("hermitian_eigenvalues", 3),
+    ("hermitian_eigensystem", 3),
+    ("von_neumann_entropy", 3),
+    ("trace_distance", 3),
+    ("state_fidelity", 6),
+    ("qubit_thermal_relaxation", 5),
+    ("bloch_vector", 3),
+    ("bloch_state", 3),
 ];
 #[test]
 fn fresh_rows_have_oracle_and_route_x_for_spectral_and_qubit() {
     // Given the spectral and qubit functions, when the fresh table is read, then each has route O digits and route X digits in every row.
     let all = rows();
-    for name in SPECTRAL {
+    for (name, least) in SPECTRAL {
         let own: Vec<&Vec<String>> = all.iter().filter(|r| r[0] == name).collect();
-        assert!(own.len() >= 3, "{name}: only {} rows", own.len());
+        assert!(own.len() >= least, "{name}: only {} rows", own.len());
         assert!(own.iter().all(|r| r[3] != "-" && r[4] != "-"), "{name}");
     }
-    // Noncommuting fidelity pairs and thermal rows with several nbar are present.
-    let fid = all.iter().filter(|r| r[0] == "state_fidelity").count();
-    let thermal = all
-        .iter()
-        .filter(|r| r[0] == "qubit_thermal_relaxation")
-        .count();
-    assert!(fid >= 6 && thermal >= 5);
 }
 fn assert_bad<T>(e: Result<T, Error>, want: &str) {
     assert!(matches!(e.err(), Some(Error::InvalidInput { name, .. }) if name == want));
@@ -448,7 +430,7 @@ fn error_names_of_spectral_and_qubit_edges() {
     assert_bad(state_fidelity(2, &ok, &ok, &mut work[..7]), "work");
     assert_bad(state_fidelity(0, &ok, &ok, &mut work), "d");
     let mut out = common::zeros::<f64>(4);
-    let mut tx = |p: [f64; 5], o: &mut [C]| thermal_relax(p[0], p[1], p[2], p[3], &ok, p[4], o);
+    let tx = |p: [f64; 5], o: &mut [C]| thermal_relax(p[0], p[1], p[2], p[3], &ok, p[4], o);
     assert_bad(tx([-1., 0., 0., 0., 1.], &mut out), "gamma1");
     assert_bad(tx([1., -1., 0., 0., 1.], &mut out), "nbar");
     assert_bad(tx([1., 0., -1., 0., 1.], &mut out), "gamma_phi");
