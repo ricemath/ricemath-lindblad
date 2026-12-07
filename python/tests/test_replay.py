@@ -243,6 +243,15 @@ def test_fixture_rows_replay() -> None:
     )
 
 
+def test_installed_wheel_replays_through_pyo3() -> None:
+    """Given the installed wheel (tools/gate.sh wheel step), then the replay calls pyo3."""
+    if not os.environ.get("RICEMATH_LINDBLAD_WHEEL"):
+        pytest.skip("runs in the wheel step of tools/gate.sh")
+    require(rm.BACKEND == "pyo3", rm.BACKEND)
+    for name in FUNCTIONS:
+        require(getattr(rm, name).__module__ != "pyrmlindblad._functions", name)
+
+
 def test_every_function_covered() -> None:
     """Given the stream, when counted, then every function has a table entry in both precisions."""
     rows, count = read_rows()
