@@ -151,6 +151,52 @@ def points() -> list[tuple[str, list[int], list[float], list[Any]]]:
                      (3, cplx(rng, 9), 1.25), (4, cplx(rng, 16, 2.0), 1.0)):
         a = [*mm, f32(t)]
         rows.append(("complex_expm", [n], a, F.o_expm("-", [n], a)))
+    rows.extend(spectral_points(np.random.default_rng(20261207)))
+    return rows
+
+
+def spectral_points(rng: np.random.Generator) -> list[tuple[str, list[int], list[float], list[Any]]]:
+    """Return spectral and qubit rows: D3 edges and random noncommuting probes."""
+    rows: list[tuple[str, list[int], list[float], list[Any]]] = []
+
+    def add(fn: str, ints: list[int], a: list[float]) -> None:
+        rows.append((fn, ints, a, ORACLES[fn]("-", ints, a)))
+
+    def diag(*v: float) -> list[float]:
+        d = len(v)
+        return [f32(v[i]) if i == j and k == 0 else 0.0
+                for i in range(d) for j in range(d) for k in range(2)]
+
+    degenerate = [2.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+                  1.0, 0.0]
+    complex_deg = [2.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+                   1.0, 0.0]
+    spectra = [(1, diag(0.75)), (2, herm(rng, 2)), (3, herm(rng, 3)), (4, herm(rng, 4)),
+               (3, degenerate), (3, complex_deg), (4, diag(0.25, 0.25, 0.25, 0.25)),
+               (2, diag(f32(1 - 1e-6), f32(1e-6))), (3, diag(0.5, 0.5, 0.0))]
+    for fn in ("hermitian_eigenvalues", "hermitian_eigensystem", "von_neumann_entropy"):
+        for d, m in spectra:
+            add(fn, [d], m)
+    plus = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    half = [0.5, 0.0, 0.5, 0.0, 0.5, 0.0, 0.5, 0.0]
+    m3 = herm(rng, 3)
+    pairs = [(2, plus, half), (2, herm(rng, 2), herm(rng, 2)), (3, herm(rng, 3), herm(rng, 3)),
+             (4, herm(rng, 4), herm(rng, 4)), (3, diag(0.5, 0.5, 0.0), diag(0.0, 0.5, 0.5)),
+             (1, diag(1.0), diag(1.0)), (3, m3, m3)]
+    for fn in ("trace_distance", "state_fidelity"):
+        for d, r, s in pairs:
+            add(fn, [d], r + s)
+    qrho = [f32(v) for v in (0.31, 0.0, 0.07, -0.11, 0.07, 0.11, 0.69, 0.0)]
+    for g1, nb, gp, om, t in ((0.37, 0.6, 0.21, 1.3, 0.9), (0.0, 1.5, 0.45, -2.1, 1.7),
+                              (0.6, 0.0, 0.0, 0.7, 1e-6), (1.1, 3.0, 0.3, 4.2, 35.0),
+                              (0.5, 0.25, 0.0, 0.0, 0.0), (0.8, 2.0, 0.1, 1.9, 0.4)):
+        add("qubit_thermal_relaxation", [], [f32(g1), f32(nb), f32(gp), f32(om), *qrho, f32(t)])
+    for rho in (qrho, [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0] * 6 + [1.0, 0.0], half,
+                [0.5, 0.0, 0.0, 0.5, 0.0, -0.5, 0.5, 0.0]):
+        add("bloch_vector", [], rho)
+    for x, y, z in ((0.0, 0.0, -1.0), (0.0, 0.0, 1.0), (0.6, -0.48, 0.3), (1.0, 0.0, 0.0),
+                    (0.0, -1.0, 0.0), (0.25, 0.125, -0.5)):
+        add("bloch_state", [], [f32(x), f32(y), f32(z)])
     return rows
 
 
@@ -178,8 +224,78 @@ def key_args(field: str) -> tuple[float, ...]:
     return tuple(float(np.float32(float(v))) for v in field.split(";"))
 
 
+def np_mat(d: int, a: list[float]) -> Any:
+    """Build a numpy complex matrix from row-major (re, im) pairs."""
+    z = np.array(a[:2 * d * d])
+    return (z[0::2] + 1j * z[1::2]).reshape(d, d)
+
+
+def x_eigvals(d: int, a: list[float]) -> list[float]:
+    """Route X: numpy eigvalsh."""
+    return [float(v) for v in np.linalg.eigvalsh(np_mat(d, a))]
+
+
+def x_entropy(d: int, a: list[float]) -> list[float]:
+    """Route X: entropy from numpy eigvalsh."""
+    w = np.linalg.eigvalsh(np_mat(d, a))
+    return [float(-sum(v * np.log(v) for v in w if v > 0))]
+
+
+def x_tdist(d: int, a: list[float]) -> list[float]:
+    """Route X: half the 1-norm of the difference through numpy."""
+    diff = np_mat(d, a[:2 * d * d]) - np_mat(d, a[2 * d * d:])
+    return [float(np.abs(np.linalg.eigvalsh(diff)).sum() / 2)]
+
+
+def x_fid(d: int, a: list[float]) -> list[float]:
+    """Route X: fidelity from numpy eigh square roots."""
+    w, u = np.linalg.eigh(np_mat(d, a[:2 * d * d]))
+    root = (u * np.sqrt(np.maximum(w, 0))) @ u.conj().T
+    mu = np.linalg.eigvalsh(root @ np_mat(d, a[2 * d * d:]) @ root)
+    return [float(np.sqrt(np.maximum(mu, 0)).sum() ** 2)]
+
+
+def x_thermal(_d: int, a: list[float]) -> list[float]:
+    """Route X: closed-form float64 qubit thermal relaxation."""
+    g1, nb, gp, om, t = a[0], a[1], a[2], a[3], a[12]
+    rate, q = g1 * (2 * nb + 1), nb / (2 * nb + 1)
+    r00, r11, r10 = a[4], a[10], complex(a[8], a[9])
+    tr = r00 + r11
+    decay = float(np.exp(-rate * t))
+    r00n = r00 * decay + tr * (1 - q) * (1 - decay)
+    r11n = r11 * decay + tr * q * (1 - decay)
+    c = r10 * np.exp(-1j * om * t) * np.exp(-(rate / 2 + gp) * t)
+    return [float(r00n), 0.0, float(c.real), float(-c.imag), float(c.real), float(c.imag),
+            float(r11n), 0.0]
+
+
+SIGMA = (np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]]), np.diag([-1, 1]))
+
+
+def x_bloch_vec(_d: int, a: list[float]) -> list[float]:
+    """Route X: Bloch vector by Pauli traces."""
+    r = np_mat(2, a)
+    return [float(np.trace(r @ s).real) for s in SIGMA]
+
+
+def x_bloch_state(_d: int, a: list[float]) -> list[float]:
+    """Route X: state from the Pauli sum."""
+    r = (np.eye(2) + sum(c * s for c, s in zip(a, SIGMA, strict=True))) / 2
+    return [float(v) for z in r.reshape(-1) for v in (z.real, z.imag)]
+
+
+X_ROUTES = {
+    "hermitian_eigenvalues": x_eigvals, "hermitian_eigensystem": x_eigvals,
+    "von_neumann_entropy": x_entropy, "trace_distance": x_tdist, "state_fidelity": x_fid,
+    "qubit_thermal_relaxation": x_thermal, "bloch_vector": x_bloch_vec,
+    "bloch_state": x_bloch_state,
+}
+
+
 def upstream(fn: str, ints: list[int], args: list[float], src: str | None) -> str:
     """Return the route X value of a row, or `-`."""
+    if fn in X_ROUTES:
+        return ";".join(f"{v:.17g}" for v in X_ROUTES[fn](ints[0] if ints else 0, args))
     if src is None or fn != "complex_expm":
         return "-"
     if SCIPY_NOTE != "present":
@@ -213,16 +329,7 @@ def main() -> None:
     path = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     if opt.check:
         existing = path.read_text().splitlines()[2:]
-        definitions = {
-            "qubit_relaxation": F.o_relax,
-            "driven_qubit_steady_state": F.o_driven,
-            "thermal_state": F.o_thermal,
-            "expectation": F.o_expect,
-            "trace_of": F.o_trace,
-            "hermiticity_defect": F.o_hdefect,
-            "purity_of": F.o_purity,
-            "complex_expm": F.o_expm,
-        }
+        definitions = ORACLES
         checked_x = 0
         for old in existing:
             fn, int_field, arg_field, oracle_field, _ = old.split("\t")
