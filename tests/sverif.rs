@@ -888,3 +888,30 @@ fn survival_jump_decisions_and_ensemble() {
     survival_checks::<f64>();
     survival_checks::<f32>();
 }
+
+#[test]
+fn fresh_dynamics_precision_agreement() {
+    // Given common representable inputs, when both precisions run, then their difference meets the sum of the independently declared bounds.
+    for r in rows() {
+        let ints = if r[1] == "-" {
+            vec![]
+        } else {
+            common::ints(&r[1])
+        };
+        let a = call::<f64>(&r[0], &ints, &common::args(&r[2])).unwrap();
+        let b = call::<f32>(&r[0], &ints, &common::args(&r[2])).unwrap();
+        let scale = common::num(&r[5]);
+        let bound = scale
+            * (common::num(&r[6]) * f64::EPSILON
+                + common::num(&r[7]) * f64::from(f32::EPSILON)
+                + common::num(&r[8])
+                + common::num(&r[9]));
+        assert_eq!(a.len(), b.len());
+        for (x, y) in a.iter().zip(b) {
+            assert!((*x - f64::from(y)).abs() <= bound, "{} precision", r[0]);
+        }
+        if r[0] == "jump_trajectory" {
+            assert!(common::num(&r[11]) > 0.01);
+        }
+    }
+}

@@ -229,7 +229,7 @@ def metadata(fn: str, ints: list[int], args: list[float], o: list[Any]) -> list[
         terms = float(mp.norm(h, 1) + sum(rate*mp.norm(l, 1)**2 for l, rate in zip(ls, g, strict=True)))
         scale = max(scale, terms)
     k = 512 if fn in {"evolve_rk4", "evolve_rk4_driven", "jump_trajectory", "correlation_series"} else 128
-    method64, method32 = (8e-11, 8e-5) if fn == "evolve_adaptive" else (0., 0.)
+    method64, method32 = (8e-12, 8e-5) if fn == "evolve_adaptive" else (0., 0.)
     gap = 0.
     if fn == "evolve_rk4":
         continuous = F.x_evolve("-", ints, args)
