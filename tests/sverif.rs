@@ -161,3 +161,42 @@ fn observe_properties() {
     assert_bad(trace_of(0, &m), "d");
     assert_bad(trace_of(17, &m), "d");
 }
+#[test]
+fn error_names_of_operators_and_model() {
+    use ricemath_lindblad::Model;
+    use ricemath_lindblad::operators::{
+        coherent_ket, create, destroy, number_operator, spin_lower, spin_raise, spin_x, spin_y,
+        spin_z,
+    };
+    type Op = fn(usize, &mut [Complex<f64>]) -> Result<(), Error>;
+    let mut o = common::zeros::<f64>(16);
+    let ops: [Op; 8] = [
+        destroy,
+        create,
+        number_operator,
+        spin_z,
+        spin_raise,
+        spin_lower,
+        spin_x,
+        spin_y,
+    ];
+    for f in ops {
+        assert_bad(f(0, &mut o), "d");
+        assert_bad(f(17, &mut o), "d");
+        assert_bad(f(4, &mut o[..15]), "out");
+        f(4, &mut o).unwrap();
+    }
+    let ok = Complex::<f64>::real(0.5);
+    assert_bad(coherent_ket(0, ok, &mut o), "d");
+    assert_bad(coherent_ket(2, Complex::real(f64::NAN), &mut o), "alpha");
+    assert_bad(coherent_ket(2, Complex::real(65.0), &mut o), "alpha");
+    assert_bad(coherent_ket(4, ok, &mut o[..3]), "out");
+    coherent_ket(4, Complex::real(64.0), &mut o).unwrap();
+    let h = common::cm::<f64>(&[1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0]);
+    let l = common::cm::<f64>(&[0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+    Model::new(2, &h, &l, &[0.0]).unwrap();
+    assert_bad(Model::new(0, &h, &l, &[0.0]), "d");
+    assert_bad(Model::new(2, &h[..3], &l, &[0.0]), "h");
+    assert_bad(Model::new(2, &h, &l[..3], &[0.0]), "jumps");
+    assert_bad(Model::new(2, &h, &l, &[-1.0]), "rates");
+}
