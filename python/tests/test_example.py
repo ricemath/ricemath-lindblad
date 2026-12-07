@@ -48,7 +48,17 @@ def test_document_sections_and_api_cover_all_exports() -> None:
     headings = re.findall(r"^## (.+)$", page, re.MULTILINE)
     require(
         headings
-        == ["Status", "Install", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"],
+        == [
+                "Status",
+                "Install",
+                "Call overhead: ctypes vs pyo3",
+                "Why ctypes",
+                "Setup",
+                "API",
+                "Threads",
+                "Equal bits",
+                "Example",
+            ],
         headings,
     )
     api = page.split("## API\n", 1)[1].split("\n## Threads", 1)[0]
