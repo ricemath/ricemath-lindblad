@@ -332,9 +332,16 @@ fn entry(d: usize, x: &[C], y: &[C], (r, c): (usize, usize), h: bool) -> C {
 fn eigensystem_residuals_and_degeneracy() {
     // Given Hermitian matrices with repeated and distinct eigenvalues, when the eigensystem runs, then A v = w v and V^H V = I within K eps.
     let cases: [[f64; 18]; 3] = [
-        [2., 0., 0., 1., 0., 0., 0., -1., 2., 0., 0., 0., 0., 0., 0., 0., 1., 0.],
-        [0.5, 0., 0., 0., 0., 0., 0., 0., 0.5, 0., 0., 0., 0., 0., 0., 0., 0.5, 0.],
-        [1.5, 0., 0.25, -0.5, -0.75, 0.125, 0.25, 0.5, -2., 0., 0.5, 1., -0.75, -0.125, 0.5, -1., 0.75, 0.],
+        [
+            2., 0., 0., 1., 0., 0., 0., -1., 2., 0., 0., 0., 0., 0., 0., 0., 1., 0.,
+        ],
+        [
+            0.5, 0., 0., 0., 0., 0., 0., 0., 0.5, 0., 0., 0., 0., 0., 0., 0., 0.5, 0.,
+        ],
+        [
+            1.5, 0., 0.25, -0.5, -0.75, 0.125, 0.25, 0.5, -2., 0., 0.5, 1., -0.75, -0.125, 0.5,
+            -1., 0.75, 0.,
+        ],
     ];
     let d = 3;
     for flat in cases {
@@ -349,7 +356,10 @@ fn eigensystem_residuals_and_degeneracy() {
         for k in 0..d {
             for r in 0..d {
                 let av = entry(d, &a, &v, (r, k), false);
-                assert!(common::within(cdiff(av, v[r * d + k].scale(w[k])), bound(scale)));
+                assert!(common::within(
+                    cdiff(av, v[r * d + k].scale(w[k])),
+                    bound(scale)
+                ));
                 let g = entry(d, &v, &v, (r, k), true);
                 assert!(near(cdiff(g, C::real(f64::from(u8::from(r == k)))), 0.0));
             }
