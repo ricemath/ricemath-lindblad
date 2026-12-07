@@ -2,7 +2,10 @@
 #[cfg(test)]
 mod common;
 use ricemath_lindblad::observe::{expectation, hermiticity_defect, purity_of, trace_of};
-use ricemath_lindblad::operators::thermal_state;
+use ricemath_lindblad::operators::{
+    coherent_ket, create, destroy, number_operator, spin_lower, spin_raise, spin_x, spin_y, spin_z,
+    thermal_state,
+};
 use ricemath_lindblad::qubit::{driven_qubit_steady_state as driven, qubit_relaxation as relax};
 use ricemath_lindblad::{Complex, Error, Float, complex_expm};
 /// Largest route O fixture k for these functions; bound is `K * eps * max(1, max |o|)`.
@@ -48,6 +51,26 @@ fn call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
         "trace_of" => Ok(common::flat(&[trace_of(i[0], &cm(a))?])),
         "hermiticity_defect" => Ok(vec![hermiticity_defect(i[0], &cm(a))?]),
         "purity_of" => Ok(vec![purity_of(i[0], &cm(a))?]),
+        "destroy" | "create" | "number_operator" | "spin_z" | "spin_raise" | "spin_lower"
+        | "spin_x" | "spin_y" => {
+            let mut out = common::zeros(i[0] * i[0]);
+            match f {
+                "destroy" => destroy(i[0], &mut out)?,
+                "create" => create(i[0], &mut out)?,
+                "number_operator" => number_operator(i[0], &mut out)?,
+                "spin_z" => spin_z(i[0], &mut out)?,
+                "spin_raise" => spin_raise(i[0], &mut out)?,
+                "spin_lower" => spin_lower(i[0], &mut out)?,
+                "spin_x" => spin_x(i[0], &mut out)?,
+                _ => spin_y(i[0], &mut out)?,
+            }
+            Ok(common::flat(&out))
+        }
+        "coherent_ket" => {
+            let mut out = common::zeros(i[0]);
+            coherent_ket(i[0], Complex::new(a[0], a[1]), &mut out)?;
+            Ok(common::flat(&out))
+        }
         "complex_expm" => {
             let n = i[0];
             let mut out = common::zeros(n * n);
@@ -101,11 +124,11 @@ fn replay_fresh<T: Float>() -> usize {
 }
 #[test]
 fn fresh_points_f64() {
-    assert_eq!(replay_fresh::<f64>(), 36);
+    assert_eq!(replay_fresh::<f64>(), 157);
 }
 #[test]
 fn fresh_points_f32() {
-    assert_eq!(replay_fresh::<f32>(), 36);
+    assert_eq!(replay_fresh::<f32>(), 157);
 }
 fn assert_bad<T>(e: Result<T, Error>, want: &str) {
     assert!(matches!(e.err(), Some(Error::InvalidInput { name, .. }) if name == want));
@@ -225,7 +248,7 @@ fn binding_report_lists_41_functions() {
 }
 
 #[test]
-#[ignore = "F1 (grade B): fresh oracle rows cover 8 of 41 functions"]
+#[ignore = "F1 (grade B): fresh oracle rows cover 17 of 41 functions"]
 fn fresh_oracle_covers_all_functions() {
     // Given fresh oracle rows, when their function names are counted, then all 41 operations are covered (F1).
     let mut names: Vec<String> = rows().into_iter().map(|r| r[0].clone()).collect();
@@ -258,4 +281,190 @@ fn c_fixture_replay_covers_missing_functions() {
         missing.is_empty(),
         "F2: no complete C fixture replay for {missing:?}"
     );
+}
+
+type M = Vec<(f64, f64)>;
+/// A small count as a float.
+fn fl(n: usize) -> f64 {
+    f64::from(u16::try_from(n).unwrap())
+}
+fn op64(f: fn(usize, &mut [Complex<f64>]) -> Result<(), Error>, d: usize) -> M {
+    let mut o = common::zeros::<f64>(d * d);
+    f(d, &mut o).unwrap();
+    o.iter().map(|z| (z.re, z.im)).collect()
+}
+fn mm(d: usize, a: &M, b: &M) -> M {
+    let mut r = vec![(0.0, 0.0); d * d];
+    for i in 0..d {
+        for j in 0..d {
+            for k in 0..d {
+                let (p, q) = (a[i * d + k], b[k * d + j]);
+                r[i * d + j].0 += p.0 * q.0 - p.1 * q.1;
+                r[i * d + j].1 += p.0 * q.1 + p.1 * q.0;
+            }
+        }
+    }
+    r
+}
+fn comm(d: usize, a: &M, b: &M) -> M {
+    let (x, y) = (mm(d, a, b), mm(d, b, a));
+    x.iter()
+        .zip(&y)
+        .map(|(p, q)| (p.0 - q.0, p.1 - q.1))
+        .collect()
+}
+/// Largest entry distance between `a` and `b` in units of `eps * max(1, d^2)`.
+fn dist(a: &M, b: &M) -> f64 {
+    a.iter().zip(b).fold(0.0_f64, |m, (p, q)| {
+        m.max((p.0 - q.0).abs()).max((p.1 - q.1).abs())
+    })
+}
+fn scaled(d: usize, v: f64, w: f64, s: f64) -> M {
+    (0..d * d)
+        .map(|i| if i / d == i % d { (v, w) } else { (0.0, 0.0) })
+        .map(|(x, y)| (x * s, y * s))
+        .collect()
+}
+#[test]
+fn ladder_identities_d1_to_16() {
+    // Given d = 1..16, when the ladder operators are built, then N = a'a, [a,a'] = I except the last level, a' = a^T, and the last column of a' is zero.
+    for d in 1..=16 {
+        let (a, ad, n) = (op64(destroy, d), op64(create, d), op64(number_operator, d));
+        let bound = 4.0 * common::eps::<f64>() * (fl(d));
+        assert!(dist(&mm(d, &ad, &a), &n) <= bound, "N = a'a at d={d}");
+        let mut want = scaled(d, 1.0, 0.0, 1.0);
+        want[d * d - 1].0 = 1.0 - fl(d);
+        assert!(
+            dist(&comm(d, &a, &ad), &want) <= bound,
+            "commutator at d={d}"
+        );
+        for i in 0..d {
+            for j in 0..d {
+                assert_eq!(
+                    a[i * d + j].0.to_bits(),
+                    ad[j * d + i].0.to_bits(),
+                    "transpose d={d}"
+                );
+            }
+        }
+        for i in 0..d {
+            assert!(
+                ad[i * d + d - 1].0.abs() <= 0.0,
+                "truncation: a'|d-1> = 0 at d={d}"
+            );
+        }
+    }
+}
+#[test]
+fn spin_algebra_d1_to_16() {
+    // Given d = 1..16, when the spin operators are built, then [Jx,Jy] = iJz, [Jz,J+] = J+, J^2 = j(j+1) I and Jx, Jy follow J+-.
+    for d in 1..=16 {
+        let (x, y, z) = (op64(spin_x, d), op64(spin_y, d), op64(spin_z, d));
+        let (p, m) = (op64(spin_raise, d), op64(spin_lower, d));
+        let bound = 16.0 * common::eps::<f64>() * fl(d * d);
+        let cxy = comm(d, &x, &y);
+        let iz: M = z.iter().map(|v| (-v.1, v.0)).collect();
+        assert!(dist(&cxy, &iz) <= bound, "[Jx,Jy] = iJz at d={d}");
+        assert!(dist(&comm(d, &z, &p), &p) <= bound, "[Jz,J+] = J+ at d={d}");
+        assert!(
+            dist(
+                &comm(d, &p, &m),
+                &z.iter().map(|v| (2.0 * v.0, 0.0)).collect()
+            ) <= bound
+        );
+        let j = (fl(d) - 1.0) / 2.0;
+        let (xx, yy, zz) = (mm(d, &x, &x), mm(d, &y, &y), mm(d, &z, &z));
+        let sum: M = (0..d * d)
+            .map(|i| (xx[i].0 + yy[i].0 + zz[i].0, xx[i].1 + yy[i].1 + zz[i].1))
+            .collect();
+        assert!(
+            dist(&sum, &scaled(d, j * (j + 1.0), 0.0, 1.0)) <= bound,
+            "J^2 at d={d}"
+        );
+        for i in 0..d * d {
+            assert!(
+                common::close(x[i].0, f64::midpoint(p[i].0, m[i].0), 2.0),
+                "Jx at d={d}"
+            );
+            assert!(common::close(y[i].1, -0.5 * (p[i].0 - m[i].0), 2.0));
+        }
+    }
+}
+#[test]
+fn coherent_magnitude_boundaries() {
+    // Given |alpha| from 0 to 64, when coherent_ket runs in both precisions, then the ket has unit norm and alpha = 0 gives |0>.
+    fn run<T: Float>(d: usize, re: f64, im: f64) {
+        let mut o = common::zeros::<T>(d);
+        coherent_ket(d, Complex::new(T::from_f64(re), T::from_f64(im)), &mut o).unwrap();
+        let n: f64 = o
+            .iter()
+            .map(|z| z.re.to_f64().powi(2) + z.im.to_f64().powi(2))
+            .sum();
+        assert!(
+            common::within((n - 1.0).abs(), 8.0 * fl(d) * common::eps::<T>()),
+            "norm {re} {im}"
+        );
+    }
+    for (d, re, im) in [
+        (1, 64.0, 0.0),
+        (16, 0.0, -64.0),
+        (16, -64.0, 0.0),
+        (16, 45.25, 45.25),
+        (16, 1e-30, 0.0),
+        (7, 0.0, 0.0),
+    ] {
+        run::<f64>(d, re, im);
+        run::<f32>(d, re, im);
+    }
+    let mut o = common::zeros::<f64>(5);
+    coherent_ket(5, Complex::real(0.0), &mut o).unwrap();
+    assert!(
+        o[0].re.to_bits() == 1.0_f64.to_bits()
+            && o[1..]
+                .iter()
+                .all(|z| z.re.abs() <= 0.0 && z.im.abs() <= 0.0)
+    );
+}
+#[test]
+fn observer_identities_on_operators() {
+    // Given operators and thermal states, when observed, then tr(A) = <I,A>, tr(thermal) = 1, Jx,Jy,Jz,N are Hermitian and a pure projector has purity 1.
+    for d in 1..=16 {
+        let mut rho = common::zeros::<f64>(d * d);
+        thermal_state(d, 0.8, &mut rho).unwrap();
+        assert!(common::close(
+            trace_of(d, &rho).unwrap().re,
+            1.0,
+            4.0 * fl(d)
+        ));
+        let p = purity_of(d, &rho).unwrap();
+        assert!(p > 0.0 && p <= 1.0 + 4.0 * common::eps::<f64>());
+        let mut id = common::zeros::<f64>(d * d);
+        (0..d).for_each(|k| id[k * d + k] = Complex::real(1.0));
+        let mut jx = common::zeros::<f64>(d * d);
+        spin_x(d, &mut jx).unwrap();
+        let t = trace_of(d, &jx).unwrap();
+        let e = expectation(d, &id, &jx).unwrap();
+        assert!(common::close(t.re, e.re, 4.0) && common::close(t.im, e.im, 4.0));
+        for f in [spin_x, spin_y, spin_z, number_operator] {
+            let mut o = common::zeros::<f64>(d * d);
+            f(d, &mut o).unwrap();
+            assert!(
+                common::within(hermiticity_defect(d, &o).unwrap(), 0.0),
+                "Hermitian d={d}"
+            );
+        }
+        let mut ket = common::zeros::<f64>(d);
+        coherent_ket(d, Complex::new(0.6, -0.8), &mut ket).unwrap();
+        let mut proj = common::zeros::<f64>(d * d);
+        for i in 0..d {
+            for j in 0..d {
+                proj[i * d + j] = ket[i] * ket[j].conj();
+            }
+        }
+        assert!(common::close(
+            purity_of(d, &proj).unwrap(),
+            1.0,
+            16.0 * fl(d)
+        ));
+    }
 }
