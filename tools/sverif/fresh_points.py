@@ -132,13 +132,8 @@ def points() -> list[tuple[str, list[int], list[float], list[Any]]]:
     rng = np.random.default_rng(20261206)
     rows = []
     rho = [f32(0.31), 0.0, f32(0.07), f32(-0.11), f32(0.07), f32(0.11), f32(0.69), 0.0]
-    for g1, gp, om, t in (
-        (0.37, 0.21, 1.3, 0.9),
-        (0.0, 0.45, -2.1, 1.7),
-        (0.6, 0.0, 0.7, 1e-6),
-        (1.1, 0.3, 4.2, 35.0),
-        (0.0, 0.0, 0.0, 3.0),
-    ):
+    for g1, gp, om, t in ((0.37, 0.21, 1.3, 0.9), (0.0, 0.45, -2.1, 1.7), (0.6, 0.0, 0.7, 1e-6),
+                          (1.1, 0.3, 4.2, 35.0), (0.0, 0.0, 0.0, 3.0)):
         a = [f32(g1), f32(gp), f32(om), *rho, f32(t)]
         rows.append(("qubit_relaxation", [], a, F.o_relax("-", [], a)))
     for om, de, g1, gp in (
@@ -153,22 +148,15 @@ def points() -> list[tuple[str, list[int], list[float], list[Any]]]:
         rows.append(("thermal_state", [d], [f32(nb)], F.o_thermal("-", [d], [f32(nb)])))
     for d in (1, 2, 3, 4):
         m, r = cplx(rng, d * d), cplx(rng, d * d)
-        rows.extend(
-            (
-                ("expectation", [d], m + r, F.o_expect("-", [d], m + r)),
-                ("trace_of", [d], m, F.o_trace("-", [d], m)),
-                ("hermiticity_defect", [d], m, F.o_hdefect("-", [d], m)),
-                ("purity_of", [d], m, F.o_purity("-", [d], m)),
-            )
-        )
+        rows.extend((
+            ("expectation", [d], m + r, F.o_expect("-", [d], m + r)),
+            ("trace_of", [d], m, F.o_trace("-", [d], m)),
+            ("hermiticity_defect", [d], m, F.o_hdefect("-", [d], m)),
+            ("purity_of", [d], m, F.o_purity("-", [d], m)),
+        ))
     jordan = [f32(v) for v in (2.0, 0.5, 1.0, 0.0, 0.0, 0.0, 2.0, 0.5)]
-    for n, mm, t in (
-        (2, jordan, 1.0),
-        (2, cplx(rng, 4), -0.75),
-        (3, cplx(rng, 9), 0.0),
-        (3, cplx(rng, 9), 1.25),
-        (4, cplx(rng, 16, 2.0), 1.0),
-    ):
+    for n, mm, t in ((2, jordan, 1.0), (2, cplx(rng, 4), -0.75), (3, cplx(rng, 9), 0.0),
+                     (3, cplx(rng, 9), 1.25), (4, cplx(rng, 16, 2.0), 1.0)):
         a = [*mm, f32(t)]
         rows.append(("complex_expm", [n], a, F.o_expm("-", [n], a)))
     rows.extend(spectral_points(np.random.default_rng(20261207)))
@@ -193,46 +181,8 @@ def spectral_points(
             for k in range(2)
         ]
 
-    degenerate = [
-        2.0,
-        0.0,
-        1.0,
-        0.0,
-        0.0,
-        0.0,
-        1.0,
-        0.0,
-        2.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        1.0,
-        0.0,
-    ]
-    complex_deg = [
-        2.0,
-        0.0,
-        0.0,
-        1.0,
-        0.0,
-        0.0,
-        0.0,
-        -1.0,
-        2.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        1.0,
-        0.0,
-    ]
+    degenerate = [float(v) for v in (2, 0, 1, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0)]
+    complex_deg = [float(v) for v in (2, 0, 0, 1, 0, 0, 0, -1, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0)]
     spectra = [
         (1, diag(0.75)),
         (2, herm(rng, 2)),
@@ -263,31 +213,15 @@ def spectral_points(
         for d, r, s in pairs:
             add(fn, [d], r + s)
     qrho = [f32(v) for v in (0.31, 0.0, 0.07, -0.11, 0.07, 0.11, 0.69, 0.0)]
-    for g1, nb, gp, om, t in (
-        (0.37, 0.6, 0.21, 1.3, 0.9),
-        (0.0, 1.5, 0.45, -2.1, 1.7),
-        (0.6, 0.0, 0.0, 0.7, 1e-6),
-        (1.1, 3.0, 0.3, 4.2, 35.0),
-        (0.5, 0.25, 0.0, 0.0, 0.0),
-        (0.8, 2.0, 0.1, 1.9, 0.4),
-    ):
+    for g1, nb, gp, om, t in ((0.37, 0.6, 0.21, 1.3, 0.9), (0.0, 1.5, 0.45, -2.1, 1.7),
+                              (0.6, 0.0, 0.0, 0.7, 1e-6), (1.1, 3.0, 0.3, 4.2, 35.0),
+                              (0.5, 0.25, 0.0, 0.0, 0.0), (0.8, 2.0, 0.1, 1.9, 0.4)):
         add("qubit_thermal_relaxation", [], [f32(g1), f32(nb), f32(gp), f32(om), *qrho, f32(t)])
-    for rho in (
-        qrho,
-        [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-        [0.0] * 6 + [1.0, 0.0],
-        half,
-        [0.5, 0.0, 0.0, 0.5, 0.0, -0.5, 0.5, 0.0],
-    ):
+    for rho in (qrho, [1.0, *[0.0] * 7], [0.0] * 6 + [1.0, 0.0], half,
+                [0.5, 0.0, 0.0, 0.5, 0.0, -0.5, 0.5, 0.0]):
         add("bloch_vector", [], rho)
-    for x, y, z in (
-        (0.0, 0.0, -1.0),
-        (0.0, 0.0, 1.0),
-        (0.6, -0.48, 0.3),
-        (1.0, 0.0, 0.0),
-        (0.0, -1.0, 0.0),
-        (0.25, 0.125, -0.5),
-    ):
+    for x, y, z in ((0.0, 0.0, -1.0), (0.0, 0.0, 1.0), (0.6, -0.48, 0.3), (1.0, 0.0, 0.0),
+                    (0.0, -1.0, 0.0), (0.25, 0.125, -0.5)):
         add("bloch_state", [], [f32(x), f32(y), f32(z)])
     return rows
 
@@ -349,16 +283,7 @@ def x_thermal(_d: int, a: list[float]) -> list[float]:
     r00n = r00 * decay + tr * (1 - q) * (1 - decay)
     r11n = r11 * decay + tr * q * (1 - decay)
     c = r10 * np.exp(-1j * om * t) * np.exp(-(rate / 2 + gp) * t)
-    return [
-        r00n,
-        0.0,
-        float(c.real),
-        float(-c.imag),
-        float(c.real),
-        float(c.imag),
-        r11n,
-        0.0,
-    ]
+    return [r00n, 0.0, float(c.real), float(-c.imag), float(c.real), float(c.imag), r11n, 0.0]
 
 
 SIGMA = (np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]]), np.diag([-1, 1]))
