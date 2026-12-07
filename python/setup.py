@@ -10,6 +10,7 @@ from pathlib import Path
 
 from setuptools import setup
 from setuptools.command.build_py import build_py
+from setuptools.dist import Distribution
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -40,6 +41,14 @@ class BuildWithLibrary(build_py):
         shutil.copy2(folder / library_name(), destination / library_name())
 
 
+class BinaryDistribution(Distribution):
+    """Mark the wheel as platform specific: py3-none-<platform>, never -any."""
+
+    def has_ext_modules(self) -> bool:
+        """Return True: the wheel carries the C library, so its root is platlib."""
+        return True
+
+
 def wheel_command() -> dict[str, type]:
     """Return a bdist_wheel subclass with the py3 and none tags (ctypes, no CPython ABI)."""
     base = None
@@ -55,20 +64,17 @@ def wheel_command() -> dict[str, type]:
     class PlatformBdistWheel(base):
         """Keep the platform tag of the build and drop the interpreter and ABI tags."""
 
-        def finalize_options(self) -> None:
-            """Mark the wheel as platform specific: py3-none-<platform>, never -any."""
-            super().finalize_options()
-            self.root_is_pure = False
-
         def get_tag(self) -> tuple[str, str, str]:
-            """Return py3, none and the platform tag of the non-pure build."""
+            """Return py3, none and the platform tag of a build that carries the C library."""
             python, abi, platform = super().get_tag()
-            return (python, abi, platform) if self.root_is_pure else ("py3", "none", platform)
+            native = self.distribution.has_ext_modules()
+            return ("py3", "none", platform) if native else (python, abi, platform)
 
     return {"bdist_wheel": PlatformBdistWheel}
 
 
 setup(
     cmdclass={"build_py": BuildWithLibrary, **wheel_command()},
+    distclass=BinaryDistribution,
     options={"build": {"build_base": str(ROOT / "target" / "python-build")}},
 )
