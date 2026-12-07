@@ -20,7 +20,7 @@ Protected production, specification, fixture, oracle and shared-test paths are u
 
 F1, OPEN, grade B: incomplete independent verification. Fresh tests still exercise only qubit_relaxation, driven_qubit_steady_state, thermal_state, expectation, trace_of, hermiticity_defect, purity_of and complex_expm; 33 functions lack fresh SVERIF rows. Error/edge/property/support/documentation obligations below remain partial. The generator/input mismatch also needs reconciliation by a generator-produced artifact. Ignored failing witness: `fresh_oracle_covers_all_functions` (tests/sverif.rs). The fix added `error_names_of_operators_and_model`, which passes, but does not close every D3 statement.
 
-F2, OPEN, grade C: incomplete C fixture replay. Corrected the earlier claim that 19 functions had no fixture-row witnesses: selected witnesses exist in capi/src/lib.rs. Full success/error replay is established for 17 functions in capi/tests/replay.rs; the other 24 require complete replay. Ignored failing witness: `c_fixture_replay_covers_missing_functions` (tests/sverif.rs), which requires every partial-table operation to have a complete replay entry. A repaired implementation may use a different complete dispatcher, with this witness updated accordingly. No C implementation defect is claimed.
+F2, CLOSED (R2-4): C fixture replay is complete for all 41 functions in both precisions (capi/tests/replay.rs); witness `c_fixture_replay_covers_missing_functions` is enabled and passes. Earlier text: incomplete C fixture replay. Corrected the earlier claim that 19 functions had no fixture-row witnesses: selected witnesses exist in capi/src/lib.rs. Full success/error replay is established for 17 functions in capi/tests/replay.rs; the other 24 require complete replay. Ignored failing witness: `c_fixture_replay_covers_missing_functions` (tests/sverif.rs), which requires every partial-table operation to have a complete replay entry. A repaired implementation may use a different complete dispatcher, with this witness updated accordingly. No C implementation defect is claimed.
 
 Closed evidence gaps within F1: the oracle packages are now callable; the stored expm inputs can be checked against SciPy. These do not close F1 as a whole. No pre-existing finding is closed as a whole.
 
@@ -71,7 +71,7 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D5.5, D5.6 | SKIPPED | Existing wasm tests run in gate; full API/error mapping review not supplied by fix rows. |
 | D5.7, D5.8 | SKIPPED | Go dispatch covers 41; support/model/complex and error Is/As inventory remains incomplete. |
 | D5.9, D5.10 | SKIPPED | Python FUNCTIONS names 41; complete signature/return/support/error/library-load mapping still incomplete. |
-| D5.11 | no | F2: complete C fixture replay table covers 17/41; remaining 24 have selected/staging evidence only. Go/Python dispatch lists all 41. |
+| D5.11 | partial | F2 closed: complete C fixture replay covers 41/41. Go/Python dispatch lists all 41. |
 | D5.12 | SKIPPED | Fresh binding/core parity across every binding still absent. |
 | D6.1, D6.2, D6.3, D6.4, D6.5 | SKIPPED | Doc-section checker/examples do not prove per-item units, citations, precision rules, examples and conventions. No source text newly read. |
 | D7.1 | SKIPPED | check_fixtures: five manifest files match; exhaustive independent oracle data-flow audit remains missing. |
