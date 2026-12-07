@@ -16,7 +16,8 @@ include = [
     "/docs/metadata.toml", "/docs/sverif/report.md", "/docs/validation-report.json",
     "/docs/guide/**", "/spec/adaptive.yaml", "/spec/expm.yaml", "/spec/generator.yaml",
     "/spec/jumps.yaml", "/spec/observe.yaml", "/spec/operators.yaml", "/spec/propagate.yaml",
-    "/spec/qubit.yaml", "/spec/rk4.yaml", "/spec/trajectory.yaml", "/capi/tests/replay.rs",
+    "/spec/qubit.yaml", "/spec/rk4.yaml", "/spec/steady.yaml",
+    "/spec/trajectory.yaml", "/capi/tests/replay.rs",
     "/PLAN.md", "/docs/c-api.md", "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md",
     "/docs/matlab.md", "/docs/python.md", "/docs/wasm.md",
 ]
