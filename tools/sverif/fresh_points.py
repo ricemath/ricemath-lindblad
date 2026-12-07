@@ -330,28 +330,20 @@ def np_mat(d: int, a: list[float]) -> np.ndarray:
     return (z[0::2] + 1j * z[1::2]).reshape(d, d)
 
 
-def x_eigvals(d: int, a: list[float]) -> list[float]:
-    """Route X: numpy eigvalsh."""
-    return [float(v) for v in np.linalg.eigvalsh(np_mat(d, a))]
-
-
-def x_entropy(d: int, a: list[float]) -> list[float]:
-    """Route X: entropy from numpy eigvalsh."""
-    w = np.linalg.eigvalsh(np_mat(d, a))
-    return [float(-sum(v * np.log(v) for v in w if v > 0))]
-
-
-def x_tdist(d: int, a: list[float]) -> list[float]:
-    """Route X: half the 1-norm of the difference through numpy."""
-    diff = np_mat(d, a[: 2 * d * d]) - np_mat(d, a[2 * d * d :])
-    return [float(np.abs(np.linalg.eigvalsh(diff)).sum() / 2)]
-
-
-def x_fid(d: int, a: list[float]) -> list[float]:
-    """Route X: fidelity from numpy eigh square roots."""
-    w, u = np.linalg.eigh(np_mat(d, a[: 2 * d * d]))
+def x_spectral(kind: str, d: int, a: list[float]) -> list[float]:
+    """Route X: numpy eigenvalues, entropy, trace distance or fidelity of a Hermitian pair."""
+    n = 2 * d * d
+    rho = np_mat(d, a[:n])
+    w, u = np.linalg.eigh(rho)
+    if kind == "eig":
+        return [float(v) for v in w]
+    if kind == "entropy":
+        return [float(-sum(v * np.log(v) for v in w if v > 0))]
+    sigma = np_mat(d, a[n:])
+    if kind == "tdist":
+        return [float(np.abs(np.linalg.eigvalsh(rho - sigma)).sum() / 2)]
     root = (u * np.sqrt(np.maximum(w, 0))) @ u.conj().T
-    mu = np.linalg.eigvalsh(root @ np_mat(d, a[2 * d * d :]) @ root)
+    mu = np.linalg.eigvalsh(root @ sigma @ root)
     return [float(np.sqrt(np.maximum(mu, 0)).sum() ** 2)]
 
 
@@ -366,13 +358,13 @@ def x_thermal(_d: int, a: list[float]) -> list[float]:
     r11n = r11 * decay + tr * q * (1 - decay)
     c = r10 * np.exp(-1j * om * t) * np.exp(-(rate / 2 + gp) * t)
     return [
-        float(r00n),
+        r00n,
         0.0,
         float(c.real),
         float(-c.imag),
         float(c.real),
         float(c.imag),
-        float(r11n),
+        r11n,
         0.0,
     ]
 
