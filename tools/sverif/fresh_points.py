@@ -136,12 +136,8 @@ def points() -> list[tuple[str, list[int], list[float], list[Any]]]:
                           (1.1, 0.3, 4.2, 35.0), (0.0, 0.0, 0.0, 3.0)):
         a = [f32(g1), f32(gp), f32(om), *rho, f32(t)]
         rows.append(("qubit_relaxation", [], a, F.o_relax("-", [], a)))
-    for om, de, g1, gp in (
-        (0.83, -0.41, 0.52, 0.17),
-        (0.0, 0.9, 0.3, 0.1),
-        (25.0, 1.5, 0.2, 0.0),
-        (0.4, 0.0, 1.9, 0.6),
-    ):
+    for om, de, g1, gp in ((0.83, -0.41, 0.52, 0.17), (0.0, 0.9, 0.3, 0.1),
+                           (25.0, 1.5, 0.2, 0.0), (0.4, 0.0, 1.9, 0.6)):
         a = [f32(om), f32(de), f32(g1), f32(gp)]
         rows.append(("driven_qubit_steady_state", [], a, F.o_driven("-", [], a)))
     for d, nb in ((1, 0.7), (3, 1e-5), (7, 0.93), (16, 2.5), (16, 3000.0), (5, 0.0)):
@@ -174,12 +170,7 @@ def spectral_points(
 
     def diag(*v: float) -> list[float]:
         d = len(v)
-        return [
-            f32(v[i]) if i == j and k == 0 else 0.0
-            for i in range(d)
-            for j in range(d)
-            for k in range(2)
-        ]
+        return [f32(v[i]) if i == j and k == 0 else 0.0 for i in range(d) for j in range(d) for k in (0, 1)]
 
     degenerate = [float(v) for v in (2, 0, 1, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0)]
     complex_deg = [float(v) for v in (2, 0, 0, 1, 0, 0, 0, -1, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0)]
@@ -341,17 +332,9 @@ def main() -> None:
         key = (fn, ";".join(map(str, ints)) or "-", tuple(float(np.float32(v)) for v in args))
         assert key not in seen, f"input of {fn} is in the fixtures"
         ints_f = ";".join(map(str, ints)) or "-"
-        out.append(
-            "\t".join(
-                [
-                    fn,
-                    ints_f,
-                    ";".join(repr(v) for v in args),
-                    ";".join(str(mp.nstr(v, 17, min_fixed=-30, max_fixed=30)) for v in o),
-                    upstream(fn, ints, args, opt.upstream_src),
-                ]
-            )
-        )
+        out.append("\t".join([fn, ints_f, ";".join(repr(v) for v in args),
+                              ";".join(str(mp.nstr(v, 17, min_fixed=-30, max_fixed=30)) for v in o),
+                              upstream(fn, ints, args, opt.upstream_src)]))
     path = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     if opt.check:
         existing = path.read_text().splitlines()[2:]
@@ -366,17 +349,14 @@ def main() -> None:
             reference = [float(v) for v in oracle_field.split(";")]
             scale = max(1.0, *(abs(v) for v in oracle))
             assert len(reference) == len(oracle), "oracle output length changed"
-            assert all(
-                abs(a - b) <= 2e-16 * scale for a, b in zip(reference, oracle, strict=True)
-            ), "oracle digits changed"
+            assert all(abs(a - b) <= 2e-16 * scale for a, b in
+                       zip(reference, oracle, strict=True)), "oracle digits changed"
             x_field = upstream(fn, ints, args, opt.upstream_src)
             if x_field != "-":
                 x = [float(v) for v in x_field.split(";")]
                 assert len(x) == len(oracle), "route X output length changed"
-                assert all(
-                    abs(a - b) <= 64 * np.finfo(float).eps * scale
-                    for a, b in zip(x, oracle, strict=True)
-                ), "route O/X disagreement"
+                assert all(abs(a - b) <= 64 * np.finfo(float).eps * scale for a, b in
+                           zip(x, oracle, strict=True)), "route O/X disagreement"
                 checked_x += 1
         old_inputs = [line.split("\t")[:3] for line in existing]
         new_inputs = [line.split("\t")[:3] for line in out[2:]]
