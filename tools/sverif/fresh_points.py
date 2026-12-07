@@ -83,12 +83,12 @@ def points() -> list[tuple[str, list[int], list[float], list[Any]]]:
     return rows
 
 
-def zmat(d: int) -> mp.matrix:
+def zmat(d: int) -> Mat:
     """Return a d x d zero matrix."""
     return mp.matrix(d, d)
 
 
-def flat_c(m: mp.matrix) -> list[Any]:
+def flat_c(m: Mat) -> list[Any]:
     """Return row-major re, im pairs of a complex matrix."""
     return [
         v
@@ -98,7 +98,7 @@ def flat_c(m: mp.matrix) -> list[Any]:
     ]
 
 
-def spin_parts(d: int) -> tuple[mp.matrix, mp.matrix, mp.matrix]:
+def spin_parts(d: int) -> tuple[Mat, Mat]:
     """Return J_z and J_+ from the magnetic quantum numbers m = -j..j (ascending)."""
     j = mp.mpf(d - 1) / 2
     jz, jp = zmat(d), zmat(d)
@@ -110,7 +110,7 @@ def spin_parts(d: int) -> tuple[mp.matrix, mp.matrix, mp.matrix]:
     return jz, jp
 
 
-def _ladder(d: int, sub: int) -> mp.matrix:
+def _ladder(d: int, sub: int) -> Mat:
     """Return the annihilation (sub=1) or creation (sub=-1) matrix."""
     m = zmat(d)
     for n in range(1, d):
@@ -121,7 +121,7 @@ def _ladder(d: int, sub: int) -> mp.matrix:
     return m
 
 
-def _number(d: int) -> mp.matrix:
+def _number(d: int) -> Mat:
     """Return the number operator."""
     m = zmat(d)
     for n in range(d):
@@ -137,7 +137,7 @@ def _coherent(d: int, args: list[float]) -> list[Any]:
     return [v for z in c for v in (mp.re(z / r), mp.im(z / r))]
 
 
-def _spin(fn: str, d: int) -> mp.matrix:
+def _spin(fn: str, d: int) -> Mat:
     """Return the spin matrix named by fn."""
     jz, jp = spin_parts(d)
     jm = jp.T
