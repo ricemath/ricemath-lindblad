@@ -69,3 +69,8 @@ SKIPPED reason S: not checked in this row.
 Crate grade: B (lowest grade of the findings; only F1 exists).
 
 SVERIF: B 2026-12-06 6c3ff9ad5db6e532499764bbbaf4521aee87708e
+
+## SVERIF-FIX-1 continuation
+
+- Added test `error_names_of_operators_and_model` (tests/sverif.rs): each error variant of destroy, create, number_operator, spin_z, spin_raise, spin_lower, spin_x, spin_y, coherent_ket and `Model::new` is called once and returns the right name. `cargo test --offline --test sverif`: 8 passed.
+- SKIPPED: fresh oracle rows for generator, jumps, trajectory, propagate, rk4, adaptive, steady, spin, entropy, fidelity, driven, correlation, qubit_thermal and coherent_ket. The generator needs mpmath, which is not installed here, and fixture values may not be typed by hand. F1 stays open for those functions.
