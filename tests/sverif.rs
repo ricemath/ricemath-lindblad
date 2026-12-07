@@ -1,9 +1,15 @@
 //! SVERIF fresh oracle, edge and error checks for `docs/sverif/dod.md`.
 #[cfg(test)]
 mod common;
-use ricemath_lindblad::observe::{expectation, hermiticity_defect, purity_of, trace_of};
+use ricemath_lindblad::observe::{
+    expectation, hermiticity_defect, hermitian_eigensystem, hermitian_eigenvalues, purity_of,
+    state_fidelity, trace_distance, trace_of, von_neumann_entropy,
+};
 use ricemath_lindblad::operators::thermal_state;
-use ricemath_lindblad::qubit::{driven_qubit_steady_state as driven, qubit_relaxation as relax};
+use ricemath_lindblad::qubit::{
+    bloch_state, bloch_vector, driven_qubit_steady_state as driven, qubit_relaxation as relax,
+    qubit_thermal_relaxation as thermal_relax,
+};
 use ricemath_lindblad::{Complex, Error, Float, complex_expm};
 /// Largest route O fixture k for these functions; bound is `K * eps * max(1, max |o|)`.
 const K: f64 = 64.0;
@@ -55,6 +61,46 @@ fn call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
             complex_expm(n, &cm(&a[..2 * n * n]), a[2 * n * n], &mut out, &mut work)?;
             Ok(common::flat(&out))
         }
+        "hermitian_eigenvalues" => {
+            let mut out = vec![T::ZERO; i[0]];
+            let mut work = common::zeros(i[0] * i[0]);
+            hermitian_eigenvalues(i[0], &cm(a), &mut out, &mut work)?;
+            Ok(out)
+        }
+        "hermitian_eigensystem" => {
+            let mut out = vec![T::ZERO; i[0]];
+            let mut vectors = common::zeros(i[0] * i[0]);
+            let mut work = common::zeros(i[0] * i[0]);
+            hermitian_eigensystem(i[0], &cm(a), &mut out, &mut vectors, &mut work)?;
+            Ok(out)
+        }
+        "von_neumann_entropy" => {
+            let mut work = common::zeros(i[0] * i[0] + i[0]);
+            Ok(vec![von_neumann_entropy(i[0], &cm(a), &mut work)?])
+        }
+        "trace_distance" => {
+            let (n, mut work) = (2 * i[0] * i[0], common::zeros(i[0] * i[0] + i[0]));
+            Ok(vec![trace_distance(i[0], &cm(&a[..n]), &cm(&a[n..]), &mut work)?])
+        }
+        "state_fidelity" => {
+            let (n, mut work) = (2 * i[0] * i[0], common::zeros(4 * i[0] * i[0]));
+            Ok(vec![state_fidelity(i[0], &cm(&a[..n]), &cm(&a[n..]), &mut work)?])
+        }
+        "qubit_thermal_relaxation" => {
+            let mut out = common::zeros(4);
+            thermal_relax(a[0], a[1], a[2], a[3], &cm(&a[4..12]), a[12], &mut out)?;
+            Ok(common::flat(&out))
+        }
+        "bloch_vector" => {
+            let mut out = vec![T::ZERO; 3];
+            bloch_vector(&cm(a), &mut out)?;
+            Ok(out)
+        }
+        "bloch_state" => {
+            let mut out = common::zeros(4);
+            bloch_state(a[0], a[1], a[2], &mut out)?;
+            Ok(common::flat(&out))
+        }
         other => panic!("unknown function {other}"),
     }
 }
@@ -101,11 +147,35 @@ fn replay_fresh<T: Float>() -> usize {
 }
 #[test]
 fn fresh_points_f64() {
-    assert_eq!(replay_fresh::<f64>(), 36);
+    assert_eq!(replay_fresh::<f64>(), 94);
 }
 #[test]
 fn fresh_points_f32() {
-    assert_eq!(replay_fresh::<f32>(), 36);
+    assert_eq!(replay_fresh::<f32>(), 94);
+}
+const SPECTRAL: [&str; 8] = [
+    "hermitian_eigenvalues",
+    "hermitian_eigensystem",
+    "von_neumann_entropy",
+    "trace_distance",
+    "state_fidelity",
+    "qubit_thermal_relaxation",
+    "bloch_vector",
+    "bloch_state",
+];
+#[test]
+fn fresh_rows_have_oracle_and_route_x_for_spectral_and_qubit() {
+    // Given the spectral and qubit functions, when the fresh table is read, then each has route O digits and route X digits in every row.
+    let all = rows();
+    for name in SPECTRAL {
+        let own: Vec<&Vec<String>> = all.iter().filter(|r| r[0] == name).collect();
+        assert!(own.len() >= 3, "{name}: only {} rows", own.len());
+        assert!(own.iter().all(|r| r[3] != "-" && r[4] != "-"), "{name}");
+    }
+    // Noncommuting fidelity pairs and thermal rows with several nbar are present.
+    let fid = all.iter().filter(|r| r[0] == "state_fidelity").count();
+    let thermal = all.iter().filter(|r| r[0] == "qubit_thermal_relaxation").count();
+    assert!(fid >= 6 && thermal >= 5);
 }
 fn assert_bad<T>(e: Result<T, Error>, want: &str) {
     assert!(matches!(e.err(), Some(Error::InvalidInput { name, .. }) if name == want));
