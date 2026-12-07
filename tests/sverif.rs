@@ -531,9 +531,8 @@ fn generator_and_evolution_identities() {
 
 fn dynamics_edges<T: Float>() {
     use ricemath_lindblad::{
-        Model, apply_jump, effective_hamiltonian, evolve_adaptive, evolve_exact, evolve_rk4,
-        jump_probabilities, jump_trajectory, lindblad_rhs, liouvillian, no_jump_evolve,
-        normalize_ket, propagator, steady_state,
+        Model, effective_hamiltonian, evolve_adaptive, evolve_exact, evolve_rk4, lindblad_rhs,
+        liouvillian, propagator, steady_state,
     };
     // Given minimal and oversized buffers, when dynamics validates inputs, then names, precedence, and untouched tails agree with the contracts.
     let z = Complex::<T>::zero();
@@ -543,7 +542,6 @@ fn dynamics_edges<T: Float>() {
     let rates = [T::ONE];
     let m = Model::new(2, &h, &jump, &rates).unwrap();
     let rho = [z, z, z, one];
-    let psi = [z, one];
     let mut out = [Complex::real(T::from_f64(7.)); 17];
     let mut w = [z; 81];
     assert_bad(lindblad_rhs(&m, &rho[..3], &mut out, &mut w), "rho");
@@ -607,7 +605,6 @@ fn jump_edges<T: Float>() {
     let jump = [z, one, z, z];
     let rates = [T::ONE];
     let m = Model::new(2, &h, &jump, &rates).unwrap();
-    let rho = [z, z, z, one];
     let psi = [z, one];
     let mut out = [Complex::real(T::from_f64(7.)); 17];
     let mut w = [z; 81];
