@@ -1,0 +1,3 @@
+# demand-9a991d5ba3e641e6afd21f26e51bad77
+Plan: add python/pyo3 cdylib package (pyo3 abi3-py311), exception classes mirroring python/pyrmlindblad/_errors.py,
+workspace exclude in root Cargo.toml, tests for the DoD, keep tools/gate.sh green.
