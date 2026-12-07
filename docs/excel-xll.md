@@ -127,7 +127,7 @@ It obtains native link libraries from `cargo rustc` with the same options and
 using `x86_64-w64-mingw32-gcc -static-libgcc -shared`, the archive
 `target/x86_64-pc-windows-gnu/release/libricemath_lindblad_capi.a` and those native libraries.
 The output is **`target/xll/ricemath_lindblad.xll`**. The console harness output is
-`target/xll/harness.exe`, built from `harness.c` (which includes `docs.c`) and `replay.c`
+`target/xll/harness.exe`, built from the separate translation units `harness.c`, `replay.c` and `docs.c`
 in `excel-xll/tests/`. Keep the XLL and harness from the same build.
 
 ## Install and unblock

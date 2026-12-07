@@ -1,4 +1,22 @@
-/* Included by harness.c so the existing gate builds and lints the document checks. */
+/* Standalone document checks linked into the console harness. */
+#include <stdio.h>
+#include <string.h>
+#include <windows.h>
+#include "xll_abi.h"
+
+int xll_docs(HMODULE dll, const char *path);
+typedef XLOPER12 *(*DocExpm)(double, XLOPER12 *, double);
+/* Copy a Windows export address into a function pointer without an incompatible cast. */
+static void doc_symbol(HMODULE dll, const char *name, void *dest, size_t size) {
+  FARPROC p = GetProcAddress(dll, name);
+  if (p != NULL && size == sizeof p) { memcpy(dest, (const void *)&p, size); }
+}
+/* A column of interleaved real and imaginary cells. */
+static void doc_multi(XLOPER12 *x, XLOPER12 *cells, const double *values, size_t n) {
+  for (size_t i = 0; i < n; i++) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
+  x->xltype = xltypeMulti; x->val.array.lparray = cells;
+  x->val.array.rows = (int32_t)n; x->val.array.columns = 1;
+}
 typedef XLOPER12 *(*DocUnary)(double);
 typedef XLOPER12 *(*DocMatrix)(double, XLOPER12 *);
 typedef struct { const char *name, *args, *cname; } DocRow;
@@ -11,7 +29,7 @@ static const DocRow doc_rows[] = {
 static int doc_example(HMODULE dll, char lines[4][256]) {
   DocUnary destroy = NULL;
   DocMatrix purity = NULL;
-  FnExpm expm = NULL;
+  DocExpm expm = NULL;
   XLOPER12 rho = {0};
   XLOPER12 a = {0};
   XLOPER12 rho_cells[8];
@@ -19,12 +37,12 @@ static int doc_example(HMODULE dll, char lines[4][256]) {
   const double rho_values[8] = {0.75, 0, 0, 0, 0, 0, 0.25, 0};
   const double a_values[2] = {-1, 0};
   const XLOPER12 *out = NULL;
-  symbol(dll, "xll_destroy", (void *)&destroy, sizeof destroy);
-  symbol(dll, "xll_purity_of", (void *)&purity, sizeof purity);
-  symbol(dll, "xll_complex_expm", (void *)&expm, sizeof expm);
+  doc_symbol(dll, "xll_destroy", (void *)&destroy, sizeof destroy);
+  doc_symbol(dll, "xll_purity_of", (void *)&purity, sizeof purity);
+  doc_symbol(dll, "xll_complex_expm", (void *)&expm, sizeof expm);
   if (destroy == NULL || purity == NULL || expm == NULL) { return 0; }
-  multi(&rho, rho_cells, rho_values, 8);
-  multi(&a, a_cells, a_values, 2);
+  doc_multi(&rho, rho_cells, rho_values, 8);
+  doc_multi(&a, a_cells, a_values, 2);
   out = destroy(3);
   if (out == NULL || (out->xltype & xltypeMask) != xltypeMulti || out->val.array.rows != 18) { return 0; }
   (void)snprintf(lines[0], 256, "destroy: a[1,2] = %.12g", out->val.array.lparray[10].val.num);
@@ -79,7 +97,7 @@ static int doc_functions(const char *text) {
   return failed;
 }
 /* Given the repository-root working folder, the harness fails when the document is absent. */
-static int xll_docs(HMODULE dll, const char *path) {
+int xll_docs(HMODULE dll, const char *path) {
   static char text[65536];
   char lines[4][256] = {{0}};
   const char *const view[4] = {lines[0], lines[1], lines[2], lines[3]};
