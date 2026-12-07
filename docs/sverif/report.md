@@ -50,10 +50,10 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D3.4 | SKIPPED | Fix adds no fresh C7 threshold and lower-triangle probes. |
 | D3.5, D3.6 | SKIPPED | Some named short-buffer failures pass; all functions, tails and invalid-pair order missing. |
 | D3.7 | SKIPPED | Thermal extremes and coherent magnitude 64/65 checked; zero alpha and immediately-above-64 boundary missing. |
-| D3.8 | yes | expm_edges_and_errors: bitwise zero-time identity, negative fresh time, overflow NoValue, nonfinite time rejection. |
+| D3.8 | SKIPPED | expm_edges_and_errors passes identity, signed time, overflow and NaN probes; fresh tiny-time and f32-only overflow with finite f64 reference remain missing. |
 | D3.9, D3.10, D3.11 | SKIPPED | Dedicated propagator/integrator/steady boundary inventory not added by fixes. |
 | D3.12 | yes | error_names_of_edges and fresh relaxation rows: zero accepted, negative rates named. |
-| D3.13 | yes | Driven gamma1=0 rejection and zero-drive fresh result pass. |
+| D3.13 | SKIPPED | Driven gamma1=0 rejection and zero-drive fresh result pass; signed drive and shared extreme-scale fresh probes remain missing. |
 | D3.14, D3.15, D3.16, D3.17, D3.18 | SKIPPED | Fresh ket/jump/trajectory boundary matrix still absent. |
 | D3.19, D3.20, D3.21, D3.22, D3.23 | SKIPPED | Fresh spectral/fidelity/drive/correlation/public-variant and precision-extreme inventories absent. |
 | D4.1, D4.2, D4.3 | SKIPPED | Fixes add no fresh generator/effective-Hamiltonian/all-d ladder identities. |
