@@ -2048,3 +2048,8 @@ Excel steps: 29 seconds
 == XLL: cross build with -Werror
 
 == XLL: clang-tidy and cppcheck
+[1/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-102876-c485447410c04457a30cf8269127a18d/demand-74457a92321d410a8a69d7993ae4d9c2-20261207-140059/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-102876-c485447410c04457a30cf8269127a18d/demand-74457a92321d410a8a69d7993ae4d9c2-20261207-140059/work/excel-xll/tests/harness.c.
+158764 warnings generated.
+[3/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-102876-c485447410c04457a30cf8269127a18d/demand-74457a92321d410a8a69d7993ae4d9c2-20261207-140059/work/excel-xll/tests/replay.c.
