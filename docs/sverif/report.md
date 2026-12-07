@@ -41,10 +41,13 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D1.11 | SKIPPED | Numerical packages available; scoped upstream inventory/exclusion mapping and QuTiP inventory still missing. |
 | D2.1 | yes | fresh_points_f64/f32: RHS, Liouvillian and effective Hamiltonian on fresh complex d=2/3 multichannel models; independent 60-digit O and numpy X. |
 | D2.2 | SKIPPED | Thermal route O passes; ladder/coherent fresh O/X missing. |
-| D2.3 | SKIPPED | Fresh O passes in both precisions on general matrices; independent X required by dod.md remains missing. |
+| D2.3 | yes | Fresh O/X replay passes in both precisions on general complex matrices. |
 | D2.4 | SKIPPED | Five stored fresh expm rows replay f64/f32; five independent SciPy comparisons pass. The separate S/Pade route required by dod.md is still missing. |
-| D2.5, D2.6, D2.7, D2.8 | SKIPPED | No fresh propagator/exact/RK4/adaptive/steady rows. |
-| D2.9, D2.10 | SKIPPED | Relaxation/driven closed-form O passes (5/4 points); required independent X model comparisons missing. |
+| D2.5 | yes | fresh_points_f64/f32: Taylor O versus scipy/Kronecker X on density and general complex inputs, with zero/positive/negative times. |
+| D2.6 | yes | fresh_points_f64/f32: commutator discrete RK4 O versus independent matrix-polynomial X, including one step; continuous expm discrepancy recorded separately. |
+| D2.7 | SKIPPED | fresh_points_f64/f32 verifies adaptive accuracy against continuous O/X with 8*tol allowance; generator_and_evolution_identities verifies tighter-tolerance step counts/accuracy. Grade C: independent tableau/controller path replay remains unproved. |
+| D2.8 | SKIPPED | fresh_points_f64/f32: bordered mpmath solve O versus numpy solve X for unique steady states. Grade C: independent normalized null-eigenvector S calculation remains unproved. |
+| D2.9, D2.10 | yes | Fresh relaxation/driven closed-form O (5/4 points) now has independent X model comparisons in both precisions. |
 | D2.11, D2.12 | yes | fresh_points_f64/f32: normalization, rates, selected jumps, survival and zero/one/multiple-jump trajectories; O Taylor/bisection versus X scipy/Brent. Minimum decision margins exceed 0.01. |
 | D2.13, D2.14, D2.15, D2.16, D2.17, D2.18 | SKIPPED | Driven RK4 and both correlations have fresh independent O/X replay; spin/spectral/fidelity/thermal-qubit remain outside this dynamics row (F1, grade B). |
 | D3.1, D3.2 | SKIPPED | Existing finite/nonfinite/dimension probes pass; exhaustive argument grid and extreme counts missing. |
@@ -58,13 +61,13 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D3.13 | SKIPPED | Driven gamma1=0 rejection and zero-drive fresh result pass; signed drive and shared extreme-scale fresh probes remain missing. |
 | D3.14, D3.15, D3.16, D3.17, D3.18 | SKIPPED | dynamics_errors_buffers_and_limits proves zero/tiny/huge normalization, zero jump image, invalid indices, zero rates, uniform endpoints/nonfinite values, exhausted uniforms, zero initial ket and short trajectory work. survival_jump_decisions_and_ensemble proves strict equal cumulative threshold; fresh O/X covers multiple jumps. Grade C: final-time equality and 4096-jump limit unproved; spectral D3.18 outside scope. |
 | D3.19, D3.20, D3.21, D3.22, D3.23 | SKIPPED | periodic_drive_and_correlation_identities_and_edges proves signed/zero-frequency drive, short h1/omega/work precedence, malformed correlation a/b/rho ordering, delay errors, empty series and short work. Grade C: drive C7 threshold, expm failure propagation, exhaustive nonfinite/short-buffer pairs and precision-specific overflow witnesses remain. D3.19/20 outside scope. |
-| D4.1, D4.2, D4.3 | SKIPPED | generator_and_evolution_identities proves every Liouvillian column, trace/Hermiticity of RHS and both effective-Hamiltonian identities in both precisions. Grade C: explicit general S*vec(rho) witness absent; ladder D4.3 outside scope. |
+| D4.1, D4.2, D4.3 | SKIPPED | generator_and_evolution_identities proves every Liouvillian column, trace/Hermiticity of RHS and both effective-Hamiltonian identities in both precisions. General S*vec(rho) contraction also checked; ladder D4.3 outside scope. |
 | D4.4 | SKIPPED | Thermal O rows pass; coherent truncation and complete oscillator properties not proved. |
 | D4.5 | SKIPPED | observe_properties passes Tr(I rho), defect and purity(I); full linearity/normalized-state identities missing. |
 | D4.6, D4.7, D4.8, D4.9, D4.10 | SKIPPED | generator_and_evolution_identities proves semigroup composition, fixed steady state, trace/positivity of forward output, fourth-order RK4 ratios, adaptive accuracy/step-count ordering, and steady residual/trace/Hermiticity. Grade C: independent thermal/driven steady special cases and exhaustive time/dimension grids absent; D4.6/10 outside this row. |
 | D4.11, D4.12, D4.13 | SKIPPED | survival_jump_decisions_and_ensemble proves jump rate/image, exponential monotone survival, normalized trajectory projectors and N=128 ensemble agreement under a predeclared 99% Hoeffding bound; dynamics_errors_buffers_and_limits proves no-channel no-jump behavior. Grade C: general eigenket-phase/direction identities and broader ensemble models still unproved. |
 | D4.14, D4.15, D4.16, D4.17, D4.18, D4.19 | SKIPPED | periodic_drive_and_correlation_identities_and_edges proves D4.18 reductions/trace and D4.19 zero-delay product, linearity, scalar/series equality, zero spacing and mixing limit. D4.14–17 outside this dynamics row (F1, grade B). |
-| D4.20 | SKIPPED | fresh_dynamics_precision_agreement compares f32/f64 on all 95 common-input rows under the sum of predeclared bounds; 24/41 functions covered (F1, grade B). |
+| D4.20 | SKIPPED | fresh_dynamics_precision_agreement compares f32/f64 on all 101 common-input rows under the sum of predeclared bounds; 24/41 functions covered (F1, grade B). |
 | D5.1 | SKIPPED | 41-name C/Go/Python dispatch inventory below; complete wasm/support/deferred surface crosswalk missing. |
 | D5.2 | SKIPPED | C tests compile; exhaustive declaration/signature/export mapping not independently proved. |
 | D5.3 | SKIPPED | All six helper kind names checked; complete detail mapping and defensive path review still missing. |
@@ -145,7 +148,7 @@ SVERIF: C 2026-12-06 e713b2051ddca64147c056f011c0ff413909aca7
 
 ## R2 dynamics evidence
 
-Given fresh model and ket inputs, when `fresh_points_f64` and `fresh_points_f32` replay the generated file, then 95 rows cover 24 operations, including all 16 dynamics operations. `fresh_dynamics_inventory` failed before the extension with `missing O/X: lindblad_rhs`; it now requires an O/X row for every dynamics name. The 41-function ignore remains because 17 unrelated operations still lack fresh evidence (F1, grade B).
+Given fresh model and ket inputs, when `fresh_points_f64` and `fresh_points_f32` replay the generated file, then 101 rows cover 24 operations, including all 16 dynamics operations. `fresh_dynamics_inventory` failed before the extension with `missing O/X: lindblad_rhs`; it now requires an O/X row for every dynamics name. The 41-function ignore remains because 17 unrelated operations still lack fresh evidence (F1, grade B).
 
 The original eight operations are regenerated with the same seeded input construction, and now all have X values. Regeneration replaces the formerly inconsistent stored random inputs. `fresh_points.py --check --upstream-src scipy` recomputes every input, O/X value and metadata field and demands byte-identical output. Only installed mpmath/numpy/scipy packages supply values; no crate invocation or upstream source text is used.
 
