@@ -215,8 +215,8 @@ fn binding_report_lists_41_functions() {
         .collect();
     assert_eq!(rows.len(), 41);
     for r in &rows {
-        assert!(r[3].starts_with("python/") && r[4].starts_with("go/"));
-        assert!(r[5].starts_with("capi/") || r[5].contains("grade C"));
+        assert!(r[2].starts_with("python/") && r[3].starts_with("go/"));
+        assert!(r[4].starts_with("capi/") || r[4].contains("grade C"));
     }
     let mut names: Vec<&str> = rows.iter().map(|r| r[1]).collect();
     names.sort_unstable();
