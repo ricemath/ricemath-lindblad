@@ -260,3 +260,15 @@ fn c_fixture_replay_covers_missing_functions() {
         "F2: no complete C fixture replay for {missing:?}"
     );
 }
+
+#[test]
+fn fresh_dynamics_inventory() {
+    // Given the dynamics scope, when fresh rows are counted, then every named operation has O/X evidence.
+    let all = rows();
+    for name in ["lindblad_rhs", "liouvillian", "effective_hamiltonian", "propagator",
+        "evolve_exact", "evolve_rk4", "evolve_adaptive", "steady_state", "normalize_ket",
+        "jump_probabilities", "apply_jump", "no_jump_evolve", "jump_trajectory",
+        "evolve_rk4_driven", "two_time_correlation", "correlation_series"] {
+        assert!(all.iter().any(|r| r[0] == name && r[4] != "-"), "missing O/X: {name}");
+    }
+}
