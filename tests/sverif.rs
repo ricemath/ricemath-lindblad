@@ -96,6 +96,12 @@ fn call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
                 &mut work,
             )?])
         }
+        other => call_bloch(other, a),
+    }
+}
+fn call_bloch<T: Float>(f: &str, a: &[T]) -> Result<Vec<T>, Error> {
+    let cm = common::cm::<T>;
+    match f {
         "qubit_thermal_relaxation" => {
             let mut out = common::zeros(4);
             thermal_relax(a[0], a[1], a[2], a[3], &cm(&a[4..12]), a[12], &mut out)?;
@@ -431,14 +437,14 @@ fn physical_state_identities() {
 #[test]
 fn qutrit_entropy_is_log_dimension() {
     // Given the maximally mixed state of dimension 3 and 4, when entropy runs, then it is ln d within K eps.
-    for d in [3_usize, 4] {
+    for (d, df) in [(3_usize, 3.0_f64), (4, 4.0)] {
         let mut m = common::zeros::<f64>(d * d);
         for k in 0..d {
-            m[k * d + k] = Complex::real(1.0 / d as f64);
+            m[k * d + k] = Complex::real(1.0 / df);
         }
         let mut w = common::zeros::<f64>(d * d + d);
         let s = von_neumann_entropy(d, &m, &mut w).unwrap();
-        assert!(common::within((s - (d as f64).ln()).abs(), bound(2.0)));
+        assert!(common::within((s - df.ln()).abs(), bound(2.0)));
     }
 }
 #[test]
