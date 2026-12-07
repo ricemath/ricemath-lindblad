@@ -128,7 +128,19 @@ static void check_exports(const char *path) {
     if (!known) { (void)printf("FAIL: no UDF row for export rm_lindblad_%s\n", name); failures++; }
   }
 }
+typedef struct { int argc; char **argv; DWORD code; } Job;
+static int run(int argc, char **argv);
+static DWORD WINAPI job_main(LPVOID p) { Job *j = p; j->code = (DWORD)run(j->argc, j->argv); return 0; }
+/* The checks run on a thread with a large stack: the library routines keep their work arrays on the stack. */
 int main(int argc, char **argv) {
+  Job job = {argc, argv, 1};
+  HANDLE t = CreateThread(NULL, (SIZE_T)256 << 20, job_main, &job, STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);
+  if (t == NULL) { return 1; }
+  (void)WaitForSingleObject(t, INFINITE);
+  (void)CloseHandle(t);
+  return (int)job.code;
+}
+static int run(int argc, char **argv) {
   WCHAR path[MAX_PATH];
   int(__stdcall * open_fn)(void) = NULL;
   HMODULE dll = NULL;
