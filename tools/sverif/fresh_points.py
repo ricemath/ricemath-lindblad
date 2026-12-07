@@ -128,7 +128,7 @@ def main() -> None:
         checked_x = 0
         for old, new in zip(existing, out[2:], strict=True):
             stored, computed = old.split("\t"), new.split("\t")
-            assert stored[:3] == computed[:3], "fresh inputs changed"
+            assert stored[:3] == computed[:3], f"fresh inputs changed: {stored[:3]} != {computed[:3]}"
             oracle = [float(v) for v in computed[3].split(";")]
             reference = [float(v) for v in stored[3].split(";")]
             scale = max(1.0, *(abs(v) for v in oracle))
