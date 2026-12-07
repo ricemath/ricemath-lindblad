@@ -467,7 +467,7 @@ def main() -> None:
                 [
                     fn,
                     int_field,
-                    ";".join(repr(v) for v in args),
+                    ";".join(repr(v) for v in args) or "-",
                     serial(o),
                     "-" if x is None else serial(x),
                     *fields,
