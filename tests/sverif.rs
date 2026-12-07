@@ -313,75 +313,45 @@ fn binding_report_lists_41_functions() {
     assert_eq!(names.len(), 41);
 }
 
+type C = Complex<f64>;
 fn bound(scale: f64) -> f64 {
     K * common::eps::<f64>() * scale.max(1.0)
+}
+fn near(x: f64, y: f64) -> bool {
+    common::within((x - y).abs(), bound(1.0))
+}
+fn cdiff(x: C, y: C) -> f64 {
+    (x.re - y.re).abs().max((x.im - y.im).abs())
+}
+fn entry(d: usize, x: &[C], y: &[C], (r, c): (usize, usize), h: bool) -> C {
+    (0..d).fold(C::real(0.0), |s, k| {
+        s + if h { x[k * d + r].conj() } else { x[r * d + k] } * y[k * d + c]
+    })
 }
 #[test]
 fn eigensystem_residuals_and_degeneracy() {
     // Given Hermitian matrices with repeated and distinct eigenvalues, when the eigensystem runs, then A v = w v and V^H V = I within K eps.
-    let cases: [(usize, Vec<f64>); 3] = [
-        (
-            3,
-            vec![
-                2.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-                1.0, 0.0,
-            ],
-        ),
-        (
-            3,
-            vec![
-                0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-                0.5, 0.0,
-            ],
-        ),
-        (
-            3,
-            vec![
-                1.5, 0.0, 0.25, -0.5, -0.75, 0.125, 0.25, 0.5, -2.0, 0.0, 0.5, 1.0, -0.75, -0.125,
-                0.5, -1.0, 0.75, 0.0,
-            ],
-        ),
+    let cases: [[f64; 18]; 3] = [
+        [2., 0., 0., 1., 0., 0., 0., -1., 2., 0., 0., 0., 0., 0., 0., 0., 1., 0.],
+        [0.5, 0., 0., 0., 0., 0., 0., 0., 0.5, 0., 0., 0., 0., 0., 0., 0., 0.5, 0.],
+        [1.5, 0., 0.25, -0.5, -0.75, 0.125, 0.25, 0.5, -2., 0., 0.5, 1., -0.75, -0.125, 0.5, -1., 0.75, 0.],
     ];
-    for (d, flat) in cases {
+    let d = 3;
+    for flat in cases {
         let a = common::cm::<f64>(&flat);
-        let (mut w, mut v, mut work) = (
-            vec![0.0; d],
-            common::zeros::<f64>(d * d),
-            common::zeros::<f64>(d * d),
-        );
+        let (mut w, mut lone) = (vec![0.0; d], vec![0.0; d]);
+        let (mut v, mut work) = (common::zeros::<f64>(d * d), common::zeros::<f64>(d * d));
         hermitian_eigensystem(d, &a, &mut w, &mut v, &mut work).unwrap();
+        hermitian_eigenvalues(d, &a, &mut lone, &mut work).unwrap();
         assert!(w.windows(2).all(|p| p[0] <= p[1]));
-        let mut lone = vec![0.0; d];
-        let mut work2 = common::zeros::<f64>(d * d);
-        hermitian_eigenvalues(d, &a, &mut lone, &mut work2).unwrap();
-        assert!(
-            w.iter()
-                .zip(&lone)
-                .all(|(p, q)| common::within((p - q).abs(), bound(1.0)))
-        );
+        assert!(w.iter().zip(&lone).all(|(p, q)| near(*p, *q)));
         let scale = w.iter().fold(1.0_f64, |m, x| m.max(x.abs()));
         for k in 0..d {
             for r in 0..d {
-                let mut s = Complex::<f64>::real(0.0);
-                for c in 0..d {
-                    s = s + a[r * d + c] * v[c * d + k];
-                }
-                let diff = s - v[r * d + k].scale(w[k]);
-                assert!(
-                    common::within(diff.re.abs().max(diff.im.abs()), bound(scale)),
-                    "residual"
-                );
-            }
-            for l in 0..d {
-                let mut g = Complex::<f64>::real(0.0);
-                for r in 0..d {
-                    g = g + v[r * d + k].conj() * v[r * d + l];
-                }
-                let want = if k == l { 1.0 } else { 0.0 };
-                assert!(
-                    common::within((g.re - want).abs().max(g.im.abs()), bound(1.0)),
-                    "orthonormal"
-                );
+                let av = entry(d, &a, &v, (r, k), false);
+                assert!(common::within(cdiff(av, v[r * d + k].scale(w[k])), bound(scale)));
+                let g = entry(d, &v, &v, (r, k), true);
+                assert!(near(cdiff(g, C::real(f64::from(u8::from(r == k)))), 0.0));
             }
         }
     }
@@ -392,47 +362,24 @@ fn physical_state_identities() {
     let p0 = common::cm::<f64>(&[1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
     let plus = common::cm::<f64>(&[0.5, 0.0, 0.5, 0.0, 0.5, 0.0, 0.5, 0.0]);
     let p1 = common::cm::<f64>(&[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0]);
-    let mixed = common::cm::<f64>(&[0.25, 0.0, 0.0, 0.0, 0.0, 0.0, 0.25, 0.0]);
-    let mut w = common::zeros::<f64>(16);
-    let mut ent = |r: &[Complex<f64>]| von_neumann_entropy(2, r, &mut w).unwrap();
-    assert!(common::within(ent(&p0).abs(), bound(1.0)));
-    assert!(common::within((ent(&plus)).abs(), bound(1.0)));
     let half = common::cm::<f64>(&[0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0]);
-    assert!(common::within(
-        (ent(&half) - core::f64::consts::LN_2).abs(),
-        bound(1.0)
-    ));
-    let mut w2 = common::zeros::<f64>(16);
-    assert!(common::within(
-        trace_distance(2, &p0, &p1, &mut w2).unwrap() - 1.0,
-        bound(1.0)
-    ));
-    assert!(common::within(
-        trace_distance(2, &p0, &p0, &mut w2).unwrap().abs(),
-        bound(1.0)
-    ));
-    let f = state_fidelity(2, &p0, &plus, &mut w2).unwrap();
-    let g = state_fidelity(2, &plus, &p0, &mut w2).unwrap();
-    assert!(
-        common::within((f - 0.5).abs(), bound(1.0)) && common::within((f - g).abs(), bound(1.0))
-    );
-    assert!(common::within(
-        (state_fidelity(2, &plus, &plus, &mut w2).unwrap() - 1.0).abs(),
-        bound(1.0)
-    ));
-    assert!(common::within(
-        (state_fidelity(2, &p0, &p1, &mut w2).unwrap()).abs(),
-        bound(1.0)
-    ));
-    // Fuchs-van de Graaf: 1 - sqrt(F) <= T <= sqrt(1 - F) for the noncommuting pair.
+    let mut w = common::zeros::<f64>(16);
+    let mut ent = |r: &[C]| von_neumann_entropy(2, r, &mut w).unwrap();
+    assert!(near(ent(&p0), 0.0) && near(ent(&plus), 0.0));
+    assert!(near(ent(&half), core::f64::consts::LN_2));
+    let mut w = common::zeros::<f64>(16);
+    let mut td = |x: &[C], y: &[C]| trace_distance(2, x, y, &mut w).unwrap();
+    assert!(near(td(&p0, &p1), 1.0) && near(td(&p0, &p0), 0.0));
     let sigma = common::cm::<f64>(&[0.7, 0.0, 0.1, -0.2, 0.1, 0.2, 0.3, 0.0]);
-    let (t, f) = (
-        trace_distance(2, &plus, &sigma, &mut w2).unwrap(),
-        state_fidelity(2, &plus, &sigma, &mut w2).unwrap(),
-    );
+    let t = td(&plus, &sigma);
+    let mut fid = |x: &[C], y: &[C]| state_fidelity(2, x, y, &mut w).unwrap();
+    let (f, g) = (fid(&p0, &plus), fid(&plus, &p0));
+    assert!(near(f, 0.5) && near(f, g));
+    assert!(near(fid(&plus, &plus), 1.0) && near(fid(&p0, &p1), 0.0));
+    // Fuchs-van de Graaf: 1 - sqrt(F) <= T <= sqrt(1 - F) for the noncommuting pair.
+    let f = fid(&plus, &sigma);
     assert!((0.0..=1.0 + bound(1.0)).contains(&f));
     assert!(1.0 - f.sqrt() <= t + bound(1.0) && t <= (1.0 - f).sqrt() + bound(1.0));
-    let _ = mixed;
 }
 #[test]
 fn qutrit_entropy_is_log_dimension() {
