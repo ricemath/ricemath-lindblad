@@ -106,6 +106,7 @@ def main() -> None:
     """Generate fresh reference rows without calling the crate."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
+    ap.add_argument("--check", action="store_true", help="verify existing rows without writing")
     opt = ap.parse_args()
     mp.workdps(60).__enter__()
     seen = fixture_keys()
@@ -121,8 +122,44 @@ def main() -> None:
                               ";".join(str(mp.nstr(v, 17, min_fixed=-30, max_fixed=30)) for v in o),
                               upstream(fn, ints, args, opt.upstream_src)]))
     path = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(out) + "\n")
+    if opt.check:
+        existing = path.read_text().splitlines()[2:]
+        definitions = {
+            "qubit_relaxation": F.o_relax,
+            "driven_qubit_steady_state": F.o_driven,
+            "thermal_state": F.o_thermal,
+            "expectation": F.o_expect,
+            "trace_of": F.o_trace,
+            "hermiticity_defect": F.o_hdefect,
+            "purity_of": F.o_purity,
+            "complex_expm": F.o_expm,
+        }
+        checked_x = 0
+        for old in existing:
+            fn, int_field, arg_field, oracle_field, _ = old.split("\t")
+            ints = [] if int_field == "-" else [int(v) for v in int_field.split(";")]
+            args = [float(v) for v in arg_field.split(";")]
+            assert (fn, int_field, key_args(arg_field)) not in seen, "fixture input reused"
+            oracle = [float(v) for v in definitions[fn]("-", ints, args)]
+            reference = [float(v) for v in oracle_field.split(";")]
+            scale = max(1.0, *(abs(v) for v in oracle))
+            assert len(reference) == len(oracle), "oracle output length changed"
+            assert all(abs(a - b) <= 2e-16 * scale for a, b in
+                       zip(reference, oracle, strict=True)), "oracle digits changed"
+            x_field = upstream(fn, ints, args, opt.upstream_src)
+            if x_field != "-":
+                x = [float(v) for v in x_field.split(";")]
+                assert len(x) == len(oracle), "route X output length changed"
+                assert all(abs(a - b) <= 64 * np.finfo(float).eps * scale for a, b in
+                           zip(x, oracle, strict=True)), "route O/X disagreement"
+                checked_x += 1
+        old_inputs = [line.split("\t")[:3] for line in existing]
+        new_inputs = [line.split("\t")[:3] for line in out[2:]]
+        print(f"check: {len(existing)} oracle rows unchanged; {checked_x} route X comparisons")
+        print(f"regenerated input sequence matches stored rows: {old_inputs == new_inputs}")
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("\n".join(out) + "\n")
     print(f"{len(out) - 2} rows; scipy: {SCIPY_NOTE}")
 
 

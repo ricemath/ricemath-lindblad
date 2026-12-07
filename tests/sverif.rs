@@ -223,3 +223,40 @@ fn binding_report_lists_41_functions() {
     names.dedup();
     assert_eq!(names.len(), 41);
 }
+
+#[test]
+#[ignore = "F1 (grade B): fresh oracle rows cover 8 of 41 functions"]
+fn fresh_oracle_covers_all_functions() {
+    // Given fresh oracle rows, when their function names are counted, then all 41 operations are covered (F1).
+    let mut names: Vec<String> = rows().into_iter().map(|r| r[0].clone()).collect();
+    names.sort_unstable();
+    names.dedup();
+    assert_eq!(names.len(), 41, "F1: missing fresh oracle functions");
+}
+
+#[test]
+#[ignore = "F2 (grade C): C fixture replay table covers 17 of 41 functions"]
+fn c_fixture_replay_covers_missing_functions() {
+    // Given all 41 reported operations, when the C replay table is read, then every operation has a complete replay entry.
+    let replay = include_str!("../capi/tests/replay.rs");
+    let (_, table) = replay.split_once("functions! {").expect("C replay table");
+    let (table, _) = table.split_once("\n}").expect("C replay table end");
+    let report = include_str!("../docs/sverif/report.md");
+    let (_, inventory) = report
+        .split_once("## SVERIF-FIX-2 binding replay coverage")
+        .expect("binding inventory");
+    let names: Vec<&str> = inventory
+        .lines()
+        .filter(|line| line.starts_with("| ") && !line.starts_with("| Function"))
+        .filter_map(|line| line.split('|').nth(1).map(str::trim))
+        .collect();
+    assert_eq!(names.len(), 41);
+    let missing: Vec<&str> = names
+        .into_iter()
+        .filter(|name| !table.contains(&format!("\"{name}\"")))
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "F2: no complete C fixture replay for {missing:?}"
+    );
+}
