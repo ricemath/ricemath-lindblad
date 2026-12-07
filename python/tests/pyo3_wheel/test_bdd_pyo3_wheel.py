@@ -1,6 +1,7 @@
 # Copyright 2026 Kevin J. Rice
 """Feature pyo3_wheel.feature: the maturin wheel, its workflow and its documentation."""
 
+import importlib
 import os
 import re
 import tomllib
@@ -28,7 +29,7 @@ def require(condition: object, message: str = "pyo3 wheel contract mismatch") ->
 @installed
 def test_installed_wheel_uses_pyo3() -> None:
     """Given the installed wheel, when pyrmlindblad imports, then _native_pyo3 is in use."""
-    native = rm._pyo3  # noqa: SLF001
+    native = importlib.import_module(NAME)
     require(rm.BACKEND == "pyo3", rm.BACKEND)
     require(native is not None and native.__name__ == NAME)
     path = Path(native.__file__).resolve()
@@ -40,9 +41,9 @@ def test_installed_wheel_uses_pyo3() -> None:
 @installed
 def test_replay_goes_through_pyo3() -> None:
     """Given the installed wheel, when the replay table is built, then each entry is pyo3."""
-    import test_replay  # noqa: PLC0415
+    test_replay = importlib.import_module("test_replay")
 
-    native = rm._pyo3  # noqa: SLF001
+    native = importlib.import_module(NAME)
     for name, (function, _, _) in test_replay.FUNCTIONS.items():
         require(function is getattr(native, name), name)
         require(getattr(rm, name + "_f32") is getattr(native, name + "_f32"), name)

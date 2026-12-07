@@ -3,6 +3,7 @@
 """Replay every native fixture row through the public Python bindings with equal bits."""
 
 import inspect
+import importlib
 import os
 import re
 import struct
@@ -248,8 +249,9 @@ def test_installed_wheel_replays_through_pyo3() -> None:
     if not os.environ.get("RICEMATH_LINDBLAD_WHEEL"):
         pytest.skip("runs in the wheel step of tools/gate.sh")
     require(rm.BACKEND == "pyo3", rm.BACKEND)
+    native = importlib.import_module("pyrmlindblad._native_pyo3")
     for name in FUNCTIONS:
-        require(getattr(rm, name) is getattr(rm._pyo3, name + ""), name)  # noqa: SLF001
+        require(getattr(rm, name) is getattr(native, name), name)
 
 
 def test_every_function_covered() -> None:
