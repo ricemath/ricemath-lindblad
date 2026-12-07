@@ -612,7 +612,8 @@ def main() -> None:
             assert (fn, int_field, key_args(arg_field)) not in seen, (
                 "fixture input reused"
             )
-            oracle = [float(v) for v in (o_ops(fn, ints, args) if fn in OPS else definitions[fn]("-", ints, args))]
+            raw = o_ops(fn, ints, args) if fn in OPS else definitions[fn]("-", ints, args)
+            oracle = [float(v) for v in raw]
             reference = [float(v) for v in oracle_field.split(";")]
             scale = max(1.0, *(abs(v) for v in oracle))
             assert len(reference) == len(oracle), "oracle output length changed"
