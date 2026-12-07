@@ -32,7 +32,10 @@ def test_installed_wheel_uses_pyo3() -> None:
     native = importlib.import_module(NAME)
     require(rm.BACKEND == "pyo3", rm.BACKEND)
     require(native is not None and native.__name__ == NAME)
-    path = Path(native.__file__).resolve()
+    location = native.__file__
+    if location is None:
+        pytest.fail(f"{NAME} has no __file__")
+    path = Path(location).resolve()
     require(".abi3." in path.name and "site-packages" in path.parts, str(path))
     require(ROOT / "python" not in path.parents, str(path))
     require(rm.destroy is native.destroy and rm.destroy_f32 is native.destroy_f32)
