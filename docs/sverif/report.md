@@ -143,3 +143,7 @@ Every preceding gate check passes: std/no_std Rust tests and docs, microcontroll
 Crate grade: C (F1 B, F2 C; lowest open grade). No numerical defect was found.
 
 SVERIF: C 2026-12-06 e713b2051ddca64147c056f011c0ff413909aca7
+
+## SVERIF-FIX-R2-5 binding contract tests
+
+New tests: `capi/tests/sverif.c`, `wasm/tests/sverif.mjs`, `go/sverif_test.go`; the gate runs the C and wasm files and `go test` runs the Go file. Each checks thermal-state trace, purity and diagonal signs in f64 and f32 (single-precision tolerance 1e-6), the invalid-input status and its named field, the null-pointer status (C), numeric detail fields for a wrong length, and that a success after an error returns clean detail. Kinds 4 (panic) and 5 (unknown) have helper-name witnesses only; no public call reaches them, so they stay a defensive-path review. Python declaration/marshalling evidence is the existing `python/tests/test_replay.py` dispatch of all 41 names; no new Python test was added. D5.1 to D5.10 and D5.12 are partial: these tests cover the shared fresh state functions, not all 41 operations. F1/F2 ignores are unchanged.
