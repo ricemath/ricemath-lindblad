@@ -5,8 +5,7 @@ use ricemath_lindblad::observe::{expectation, hermiticity_defect, purity_of, tra
 use ricemath_lindblad::operators::thermal_state;
 use ricemath_lindblad::qubit::{driven_qubit_steady_state as driven, qubit_relaxation as relax};
 use ricemath_lindblad::{Complex, Error, Float, complex_expm};
-/// Largest route O fixture k for these functions; bound is `K * eps * max(1, max |o|)`.
-const K: f64 = 64.0;
+
 fn rows() -> Vec<Vec<String>> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -55,8 +54,75 @@ fn call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
             complex_expm(n, &cm(&a[..2 * n * n]), a[2 * n * n], &mut out, &mut work)?;
             Ok(common::flat(&out))
         }
+        "normalize_ket" => {
+            let mut out = common::zeros(i[0]);
+            let norm = ricemath_lindblad::normalize_ket(i[0], &cm(a), &mut out)?;
+            Ok([vec![norm], common::flat(&out)].concat())
+        }
+        _ => dynamics_call(f, i, a),
+    }
+}
+fn dynamics_call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
+    use ricemath_lindblad::{apply_jump, effective_hamiltonian, evolve_adaptive, evolve_exact,
+        evolve_rk4, jump_probabilities, jump_trajectory, lindblad_rhs, liouvillian,
+        no_jump_evolve, propagator, steady_state};
+    use ricemath_lindblad::propagate::{correlation_series, two_time_correlation};
+    use ricemath_lindblad::rk4::evolve_rk4_driven;
+    let p = common::parts(i, a);
+    let m = p.model()?;
+    let d = i[0];
+    let n = d*d;
+    let r = &p.rest;
+    let cm = common::cm::<T>;
+    let mut out = common::zeros(n);
+    let mut work = common::zeros(4*n*n+12*n);
+    match f {
+        "lindblad_rhs" => lindblad_rhs(&m, &cm(r), &mut out, &mut work)?,
+        "liouvillian" | "propagator" => {
+            out = common::zeros(n*n);
+            if f == "liouvillian" { liouvillian(&m, &mut out, &mut work)?; }
+            else { propagator(&m, r[0], &mut out, &mut work)?; }
+        }
+        "effective_hamiltonian" => effective_hamiltonian(&m, &mut out)?,
+        "steady_state" => steady_state(&m, &mut out, &mut work)?,
+        "evolve_exact" => evolve_exact(&m, &cm(&r[..2*n]), r[2*n], &mut out, &mut work)?,
+        "evolve_rk4" => evolve_rk4(&m, &cm(&r[..2*n]), r[2*n], i[4], &mut out, &mut work)?,
+        "evolve_adaptive" => {
+            let tol = T::from_f64(if T::MANTISSA_DIGITS == 53 { 1e-12 } else { 1e-5 });
+            evolve_adaptive(&m, &cm(&r[..2*n]), r[2*n], tol, &mut out, &mut work)?;
+        }
+        "jump_probabilities" => {
+            let mut probabilities = vec![T::ZERO; i[3]];
+            let total = jump_probabilities(&m, &cm(r), &mut probabilities)?;
+            return Ok([vec![total], probabilities].concat());
+        }
+        "apply_jump" => {
+            out = common::zeros(d);
+            apply_jump(&m, i[4], &cm(r), &mut out)?;
+        }
+        "no_jump_evolve" => {
+            out = common::zeros(d);
+            let survival = no_jump_evolve(&m, &cm(&r[..2*d]), r[2*d], &mut out, &mut work)?;
+            return Ok([vec![survival], common::flat(&out)].concat());
+        }
+        "jump_trajectory" => {
+            out = common::zeros(d);
+            let count = jump_trajectory(&m, &cm(&r[..2*d]), r[2*d], &r[2*d+1..], &mut out, &mut work)?;
+            return Ok([vec![T::from_usize(count)], common::flat(&out)].concat());
+        }
+        "evolve_rk4_driven" => evolve_rk4_driven(&m, &cm(&r[..2*n]), r[2*n],
+            &cm(&r[2*n+1..4*n+1]), r[4*n+1], i[4], &mut out, &mut work)?,
+        "two_time_correlation" | "correlation_series" => {
+            let (a, b, rho) = (cm(&r[..2*n]), cm(&r[2*n..4*n]), cm(&r[4*n..6*n]));
+            if f == "two_time_correlation" {
+                return Ok(common::flat(&[two_time_correlation(&m, &a, &b, &rho, r[6*n], &mut work)?]));
+            }
+            out = common::zeros(i[4]);
+            correlation_series(&m, &a, &b, &rho, r[6*n], &mut out, &mut work)?;
+        }
         other => panic!("unknown function {other}"),
     }
+    Ok(common::flat(&out))
 }
 fn replay_fresh<T: Float>() -> usize {
     let all = rows();
@@ -73,25 +139,32 @@ fn replay_fresh<T: Float>() -> usize {
             .iter()
             .map(|v| v.to_f64())
             .collect();
-        let scale = o.iter().fold(1.0_f64, |m, v| m.max(v.abs()));
+        assert_eq!(r.len(), 12, "fresh metadata columns");
+        let scale = common::num(&r[5]);
+        assert!(scale >= o.iter().fold(1.0_f64, |m, v| m.max(v.abs())));
+        let precision = usize::from(T::MANTISSA_DIGITS != 53);
+        let k = common::num(&r[6 + precision]);
+        let method = common::num(&r[8 + precision]);
+        let bound = (k * common::eps::<T>() + method) * scale;
         let err = y
             .iter()
             .zip(&o)
             .fold(0.0_f64, |m, (p, q)| m.max((p - q).abs()));
         assert_eq!(y.len(), o.len(), "{} output length", r[0]);
         assert!(
-            common::within(err, K * common::eps::<T>() * scale),
-            "{} error {err:e}",
+            common::within(err, bound),
+            "{} error {err:e}, bound {bound:e}",
             r[0]
         );
         if r[4] != "-" {
             let x = common::nums(&r[4]);
+            assert_eq!(x.len(), y.len(), "route X length");
             let ex = y
                 .iter()
                 .zip(&x)
                 .fold(0.0_f64, |m, (p, q)| m.max((p - q).abs()));
             assert!(
-                common::within(ex, K * common::eps::<T>() * scale),
+                common::within(ex, bound),
                 "route X {}",
                 r[0]
             );
@@ -101,11 +174,11 @@ fn replay_fresh<T: Float>() -> usize {
 }
 #[test]
 fn fresh_points_f64() {
-    assert_eq!(replay_fresh::<f64>(), 36);
+    assert_eq!(replay_fresh::<f64>(), rows().len());
 }
 #[test]
 fn fresh_points_f32() {
-    assert_eq!(replay_fresh::<f32>(), 36);
+    assert_eq!(replay_fresh::<f32>(), rows().len());
 }
 fn assert_bad<T>(e: Result<T, Error>, want: &str) {
     assert!(matches!(e.err(), Some(Error::InvalidInput { name, .. }) if name == want));
@@ -225,7 +298,7 @@ fn binding_report_lists_41_functions() {
 }
 
 #[test]
-#[ignore = "F1 (grade B): fresh oracle rows cover 8 of 41 functions"]
+#[ignore = "F1 (grade B): fresh oracle rows cover 24 of 41 functions"]
 fn fresh_oracle_covers_all_functions() {
     // Given fresh oracle rows, when their function names are counted, then all 41 operations are covered (F1).
     let mut names: Vec<String> = rows().into_iter().map(|r| r[0].clone()).collect();
