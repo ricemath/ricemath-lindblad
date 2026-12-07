@@ -232,19 +232,11 @@ fn replay_fresh<T: Float>() -> usize {
 }
 #[test]
 fn fresh_points_f64() {
-<<<<<<< HEAD
     assert_eq!(replay_fresh::<f64>(), rows().len());
 }
 #[test]
 fn fresh_points_f32() {
     assert_eq!(replay_fresh::<f32>(), rows().len());
-=======
-    assert_eq!(replay_fresh::<f64>(), 157);
-}
-#[test]
-fn fresh_points_f32() {
-    assert_eq!(replay_fresh::<f32>(), 157);
->>>>>>> origin/dev-001
 }
 fn assert_bad<T>(e: Result<T, Error>, want: &str) {
     assert!(matches!(e.err(), Some(Error::InvalidInput { name, .. }) if name == want));
@@ -364,11 +356,7 @@ fn binding_report_lists_41_functions() {
 }
 
 #[test]
-<<<<<<< HEAD
-#[ignore = "F1 (grade B): fresh oracle rows cover 24 of 41 functions"]
-=======
-#[ignore = "F1 (grade B): fresh oracle rows cover 17 of 41 functions"]
->>>>>>> origin/dev-001
+#[ignore = "F1 (grade B): fresh oracle rows cover 33 of 41 functions"]
 fn fresh_oracle_covers_all_functions() {
     // Given fresh oracle rows, when their function names are counted, then all 41 operations are covered (F1).
     let mut names: Vec<String> = rows().into_iter().map(|r| r[0].clone()).collect();
@@ -403,7 +391,6 @@ fn c_fixture_replay_covers_missing_functions() {
     );
 }
 
-<<<<<<< HEAD
 #[test]
 fn fresh_dynamics_inventory() {
     // Given the dynamics scope, when fresh rows are counted, then every named operation has O/X evidence.
@@ -491,81 +478,10 @@ fn dynamics_identities<T: Float>() {
                 &[(heff[i * 2 + j] + heff[j * 2 + i].conj()).scale(T::HALF)],
                 &[h[i * 2 + j]],
                 64.,
-=======
-type M = Vec<(f64, f64)>;
-/// A small count as a float.
-fn fl(n: usize) -> f64 {
-    f64::from(u16::try_from(n).unwrap())
-}
-fn op64(f: fn(usize, &mut [Complex<f64>]) -> Result<(), Error>, d: usize) -> M {
-    let mut o = common::zeros::<f64>(d * d);
-    f(d, &mut o).unwrap();
-    o.iter().map(|z| (z.re, z.im)).collect()
-}
-fn mm(d: usize, a: &M, b: &M) -> M {
-    let mut r = vec![(0.0, 0.0); d * d];
-    for i in 0..d {
-        for j in 0..d {
-            for k in 0..d {
-                let (p, q) = (a[i * d + k], b[k * d + j]);
-                r[i * d + j].0 += p.0 * q.0 - p.1 * q.1;
-                r[i * d + j].1 += p.0 * q.1 + p.1 * q.0;
-            }
-        }
-    }
-    r
-}
-fn comm(d: usize, a: &M, b: &M) -> M {
-    let (x, y) = (mm(d, a, b), mm(d, b, a));
-    x.iter()
-        .zip(&y)
-        .map(|(p, q)| (p.0 - q.0, p.1 - q.1))
-        .collect()
-}
-/// Largest entry distance between `a` and `b` in units of `eps * max(1, d^2)`.
-fn dist(a: &M, b: &M) -> f64 {
-    a.iter().zip(b).fold(0.0_f64, |m, (p, q)| {
-        m.max((p.0 - q.0).abs()).max((p.1 - q.1).abs())
-    })
-}
-fn scaled(d: usize, v: f64, w: f64, s: f64) -> M {
-    (0..d * d)
-        .map(|i| if i / d == i % d { (v, w) } else { (0.0, 0.0) })
-        .map(|(x, y)| (x * s, y * s))
-        .collect()
-}
-#[test]
-fn ladder_identities_d1_to_16() {
-    // Given d = 1..16, when the ladder operators are built, then N = a'a, [a,a'] = I except the last level, a' = a^T, and the last column of a' is zero.
-    for d in 1..=16 {
-        let (a, ad, n) = (op64(destroy, d), op64(create, d), op64(number_operator, d));
-        let bound = 4.0 * common::eps::<f64>() * (fl(d));
-        assert!(dist(&mm(d, &ad, &a), &n) <= bound, "N = a'a at d={d}");
-        let mut want = scaled(d, 1.0, 0.0, 1.0);
-        want[d * d - 1].0 = 1.0 - fl(d);
-        assert!(
-            dist(&comm(d, &a, &ad), &want) <= bound,
-            "commutator at d={d}"
-        );
-        for i in 0..d {
-            for j in 0..d {
-                assert_eq!(
-                    a[i * d + j].0.to_bits(),
-                    ad[j * d + i].0.to_bits(),
-                    "transpose d={d}"
-                );
-            }
-        }
-        for i in 0..d {
-            assert!(
-                ad[i * d + d - 1].0.abs() <= 0.0,
-                "truncation: a'|d-1> = 0 at d={d}"
->>>>>>> origin/dev-001
             );
         }
     }
 }
-<<<<<<< HEAD
 fn evolution_identities<T: Float>() {
     use ricemath_lindblad::{
         Model, evolve_adaptive, evolve_exact, evolve_rk4, lindblad_rhs, propagator, steady_state,
@@ -793,7 +709,80 @@ fn survival_checks<T: Float>() {
 fn survival_jump_decisions_and_ensemble() {
     survival_checks::<f64>();
     survival_checks::<f32>();
-=======
+}
+
+type M = Vec<(f64, f64)>;
+/// A small count as a float.
+fn fl(n: usize) -> f64 {
+    f64::from(u16::try_from(n).unwrap())
+}
+fn op64(f: fn(usize, &mut [Complex<f64>]) -> Result<(), Error>, d: usize) -> M {
+    let mut o = common::zeros::<f64>(d * d);
+    f(d, &mut o).unwrap();
+    o.iter().map(|z| (z.re, z.im)).collect()
+}
+fn mm(d: usize, a: &M, b: &M) -> M {
+    let mut r = vec![(0.0, 0.0); d * d];
+    for i in 0..d {
+        for j in 0..d {
+            for k in 0..d {
+                let (p, q) = (a[i * d + k], b[k * d + j]);
+                r[i * d + j].0 += p.0 * q.0 - p.1 * q.1;
+                r[i * d + j].1 += p.0 * q.1 + p.1 * q.0;
+            }
+        }
+    }
+    r
+}
+fn comm(d: usize, a: &M, b: &M) -> M {
+    let (x, y) = (mm(d, a, b), mm(d, b, a));
+    x.iter()
+        .zip(&y)
+        .map(|(p, q)| (p.0 - q.0, p.1 - q.1))
+        .collect()
+}
+/// Largest entry distance between `a` and `b` in units of `eps * max(1, d^2)`.
+fn dist(a: &M, b: &M) -> f64 {
+    a.iter().zip(b).fold(0.0_f64, |m, (p, q)| {
+        m.max((p.0 - q.0).abs()).max((p.1 - q.1).abs())
+    })
+}
+fn scaled(d: usize, v: f64, w: f64, s: f64) -> M {
+    (0..d * d)
+        .map(|i| if i / d == i % d { (v, w) } else { (0.0, 0.0) })
+        .map(|(x, y)| (x * s, y * s))
+        .collect()
+}
+#[test]
+fn ladder_identities_d1_to_16() {
+    // Given d = 1..16, when the ladder operators are built, then N = a'a, [a,a'] = I except the last level, a' = a^T, and the last column of a' is zero.
+    for d in 1..=16 {
+        let (a, ad, n) = (op64(destroy, d), op64(create, d), op64(number_operator, d));
+        let bound = 4.0 * common::eps::<f64>() * (fl(d));
+        assert!(dist(&mm(d, &ad, &a), &n) <= bound, "N = a'a at d={d}");
+        let mut want = scaled(d, 1.0, 0.0, 1.0);
+        want[d * d - 1].0 = 1.0 - fl(d);
+        assert!(
+            dist(&comm(d, &a, &ad), &want) <= bound,
+            "commutator at d={d}"
+        );
+        for i in 0..d {
+            for j in 0..d {
+                assert_eq!(
+                    a[i * d + j].0.to_bits(),
+                    ad[j * d + i].0.to_bits(),
+                    "transpose d={d}"
+                );
+            }
+        }
+        for i in 0..d {
+            assert!(
+                ad[i * d + d - 1].0.abs() <= 0.0,
+                "truncation: a'|d-1> = 0 at d={d}"
+            );
+        }
+    }
+}
 #[test]
 fn spin_algebra_d1_to_16() {
     // Given d = 1..16, when the spin operators are built, then [Jx,Jy] = iJz, [Jz,J+] = J+, J^2 = j(j+1) I and Jx, Jy follow J+-.
@@ -906,5 +895,4 @@ fn observer_identities_on_operators() {
             16.0 * fl(d)
         ));
     }
->>>>>>> origin/dev-001
 }
