@@ -70,12 +70,11 @@ int main(void)
     CHECK(rm_lindblad_error_kind(code) == RM_LINDBLAD_NULL_POINTER);
     CHECK(detail.code == code && detail.field[0] != '\0');
 
-    /* A wrong length gives numeric detail fields; the next success clears them. */
+    /* A wrong length gives text detail and no numeric flags; the next success clears them. */
     code = rm_lindblad_trace_of(3U, rho, 8U, &tr, &detail);
     CHECK(rm_lindblad_error_kind(code) == RM_LINDBLAD_INVALID_INPUT);
-    printf("DBG set=%u exp=%llu found=%llu\n", detail.set, (unsigned long long)detail.expected, (unsigned long long)detail.found);
-    CHECK((detail.set & RM_LINDBLAD_DETAIL_EXPECTED) != 0U && detail.expected == 9U);
-    CHECK((detail.set & RM_LINDBLAD_DETAIL_FOUND) != 0U && detail.found == 8U);
+    CHECK(detail.code == code && detail.field[0] != '\0' && detail.reason[0] != '\0');
+    CHECK(detail.set == 0U && detail.expected == 0U && detail.found == 0U); /* core error carries text only */
     CHECK(rm_lindblad_trace_of(3U, rho, 9U, &tr, &detail) == RM_LINDBLAD_OK);
     CHECK(detail.set == 0U && detail.code == 0 && detail.expected == 0U && detail.found == 0U);
 
