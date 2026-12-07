@@ -37,9 +37,13 @@ def cplx(rng: np.random.Generator, n: int, scale: float = 1.0) -> list[float]:
 
 
 def herm(
-    rng: np.random.Generator, d: int, lo: float = 0.15, hi: float = 0.4, off: float = 0.03
+    rng: np.random.Generator,
+    d: int,
+    lo: float = 0.15,
+    hi: float = 0.4,
+    off: float = 0.03,
 ) -> list[float]:
-    """Return a diagonally dominant, hence positive, Hermitian matrix with f32 entries."""
+    """Return a diagonally dominant, hence positive, Hermitian f32 matrix."""
     diag = [f32(rng.uniform(lo, hi)) for _ in range(d)]
     m = [[(0.0, 0.0)] * d for _ in range(d)]
     for i in range(d):
@@ -56,7 +60,10 @@ MpMatrix = Any
 def mat(d: int, a: list[float]) -> MpMatrix:
     """Build an mpmath complex matrix from row-major (re, im) pairs."""
     return mp.matrix(
-        [[mp.mpc(a[2 * (i * d + j)], a[2 * (i * d + j) + 1]) for j in range(d)] for i in range(d)]
+        [
+            [mp.mpc(a[2 * (i * d + j)], a[2 * (i * d + j) + 1]) for j in range(d)]
+            for i in range(d)
+        ]
     )
 
 
@@ -80,9 +87,19 @@ def o_spectral(kind: str, _v: str, ints: list[int], a: list[float]) -> list[Any]
 
 
 def o_thermal_relax(_v: str, _i: list[int], a: list[float]) -> list[Any]:
-    """Route O: exp(L t) of the 4 by 4 Lindblad superoperator with sigma_z = diag(-1, 1)."""
-    g1, nb, gp, om, t = (mp.mpf(a[0]), mp.mpf(a[1]), mp.mpf(a[2]), mp.mpf(a[3]), mp.mpf(a[12]))
-    z, lo, up = mp.diag([-1, 1]), mp.matrix([[0, 1], [0, 0]]), mp.matrix([[0, 0], [1, 0]])
+    """Route O: exp(L t), 4 by 4 Lindblad superoperator, with sigma_z diag(-1, 1)."""
+    g1, nb, gp, om, t = (
+        mp.mpf(a[0]),
+        mp.mpf(a[1]),
+        mp.mpf(a[2]),
+        mp.mpf(a[3]),
+        mp.mpf(a[12]),
+    )
+    z, lo, up = (
+        mp.diag([-1, 1]),
+        mp.matrix([[0, 1], [0, 0]]),
+        mp.matrix([[0, 0], [1, 0]]),
+    )
     jumps = [(g1 * (nb + 1), lo), (g1 * nb, up), (gp / 2, z)]
     liou = mp.zeros(4, 4)
     for col in range(4):
@@ -100,7 +117,7 @@ def o_thermal_relax(_v: str, _i: list[int], a: list[float]) -> list[Any]:
 
 
 def o_bloch(kind: str, _v: str, _i: list[int], a: list[float]) -> list[Any]:
-    """Route O: Bloch vector (2 Re rho10, 2 Im rho10, rho11 - rho00), or the state from it."""
+    """Route O: Bloch vector (2 Re rho10, 2 Im rho10, rho11 - rho00), or its inverse."""
     if kind == "vec":
         return [2 * mp.mpf(a[4]), 2 * mp.mpf(a[5]), mp.mpf(a[6]) - mp.mpf(a[0])]
     x, y, z = (mp.mpf(v) for v in a)
@@ -132,27 +149,43 @@ def points() -> list[tuple[str, list[int], list[float], list[Any]]]:
     rng = np.random.default_rng(20261206)
     rows = []
     rho = [f32(0.31), 0.0, f32(0.07), f32(-0.11), f32(0.07), f32(0.11), f32(0.69), 0.0]
-    for g1, gp, om, t in ((0.37, 0.21, 1.3, 0.9), (0.0, 0.45, -2.1, 1.7), (0.6, 0.0, 0.7, 1e-6),
-                          (1.1, 0.3, 4.2, 35.0), (0.0, 0.0, 0.0, 3.0)):
+    for g1, gp, om, t in (
+        (0.37, 0.21, 1.3, 0.9),
+        (0.0, 0.45, -2.1, 1.7),
+        (0.6, 0.0, 0.7, 1e-6),
+        (1.1, 0.3, 4.2, 35.0),
+        (0.0, 0.0, 0.0, 3.0),
+    ):
         a = [f32(g1), f32(gp), f32(om), *rho, f32(t)]
         rows.append(("qubit_relaxation", [], a, F.o_relax("-", [], a)))
-    for om, de, g1, gp in ((0.83, -0.41, 0.52, 0.17), (0.0, 0.9, 0.3, 0.1),
-                           (25.0, 1.5, 0.2, 0.0), (0.4, 0.0, 1.9, 0.6)):
+    for om, de, g1, gp in (
+        (0.83, -0.41, 0.52, 0.17),
+        (0.0, 0.9, 0.3, 0.1),
+        (25.0, 1.5, 0.2, 0.0),
+        (0.4, 0.0, 1.9, 0.6),
+    ):
         a = [f32(om), f32(de), f32(g1), f32(gp)]
         rows.append(("driven_qubit_steady_state", [], a, F.o_driven("-", [], a)))
     for d, nb in ((1, 0.7), (3, 1e-5), (7, 0.93), (16, 2.5), (16, 3000.0), (5, 0.0)):
         rows.append(("thermal_state", [d], [f32(nb)], F.o_thermal("-", [d], [f32(nb)])))
     for d in (1, 2, 3, 4):
         m, r = cplx(rng, d * d), cplx(rng, d * d)
-        rows.extend((
-            ("expectation", [d], m + r, F.o_expect("-", [d], m + r)),
-            ("trace_of", [d], m, F.o_trace("-", [d], m)),
-            ("hermiticity_defect", [d], m, F.o_hdefect("-", [d], m)),
-            ("purity_of", [d], m, F.o_purity("-", [d], m)),
-        ))
+        rows.extend(
+            (
+                ("expectation", [d], m + r, F.o_expect("-", [d], m + r)),
+                ("trace_of", [d], m, F.o_trace("-", [d], m)),
+                ("hermiticity_defect", [d], m, F.o_hdefect("-", [d], m)),
+                ("purity_of", [d], m, F.o_purity("-", [d], m)),
+            )
+        )
     jordan = [f32(v) for v in (2.0, 0.5, 1.0, 0.0, 0.0, 0.0, 2.0, 0.5)]
-    for n, mm, t in ((2, jordan, 1.0), (2, cplx(rng, 4), -0.75), (3, cplx(rng, 9), 0.0),
-                     (3, cplx(rng, 9), 1.25), (4, cplx(rng, 16, 2.0), 1.0)):
+    for n, mm, t in (
+        (2, jordan, 1.0),
+        (2, cplx(rng, 4), -0.75),
+        (3, cplx(rng, 9), 0.0),
+        (3, cplx(rng, 9), 1.25),
+        (4, cplx(rng, 16, 2.0), 1.0),
+    ):
         a = [*mm, f32(t)]
         rows.append(("complex_expm", [n], a, F.o_expm("-", [n], a)))
     rows.extend(spectral_points(np.random.default_rng(20261207)))
@@ -170,10 +203,19 @@ def spectral_points(
 
     def diag(*v: float) -> list[float]:
         d = len(v)
-        return [f32(v[i]) if i == j and k == 0 else 0.0 for i in range(d) for j in range(d) for k in (0, 1)]
+        return [
+            f32(v[i]) if i == j and k == 0 else 0.0
+            for i in range(d)
+            for j in range(d)
+            for k in (0, 1)
+        ]
 
-    degenerate = [float(v) for v in (2, 0, 1, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0)]
-    complex_deg = [float(v) for v in (2, 0, 0, 1, 0, 0, 0, -1, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0)]
+    degenerate = [
+        float(v) for v in (2, 0, 1, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0)
+    ]
+    complex_deg = [
+        float(v) for v in (2, 0, 0, 1, 0, 0, 0, -1, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0)
+    ]
     spectra = [
         (1, diag(0.75)),
         (2, herm(rng, 2)),
@@ -204,21 +246,41 @@ def spectral_points(
         for d, r, s in pairs:
             add(fn, [d], r + s)
     qrho = [f32(v) for v in (0.31, 0.0, 0.07, -0.11, 0.07, 0.11, 0.69, 0.0)]
-    for g1, nb, gp, om, t in ((0.37, 0.6, 0.21, 1.3, 0.9), (0.0, 1.5, 0.45, -2.1, 1.7),
-                              (0.6, 0.0, 0.0, 0.7, 1e-6), (1.1, 3.0, 0.3, 4.2, 35.0),
-                              (0.5, 0.25, 0.0, 0.0, 0.0), (0.8, 2.0, 0.1, 1.9, 0.4)):
-        add("qubit_thermal_relaxation", [], [f32(g1), f32(nb), f32(gp), f32(om), *qrho, f32(t)])
-    for rho in (qrho, [1.0, *[0.0] * 7], [0.0] * 6 + [1.0, 0.0], half,
-                [0.5, 0.0, 0.0, 0.5, 0.0, -0.5, 0.5, 0.0]):
+    for g1, nb, gp, om, t in (
+        (0.37, 0.6, 0.21, 1.3, 0.9),
+        (0.0, 1.5, 0.45, -2.1, 1.7),
+        (0.6, 0.0, 0.0, 0.7, 1e-6),
+        (1.1, 3.0, 0.3, 4.2, 35.0),
+        (0.5, 0.25, 0.0, 0.0, 0.0),
+        (0.8, 2.0, 0.1, 1.9, 0.4),
+    ):
+        add(
+            "qubit_thermal_relaxation",
+            [],
+            [f32(g1), f32(nb), f32(gp), f32(om), *qrho, f32(t)],
+        )
+    for rho in (
+        qrho,
+        [1.0, *[0.0] * 7],
+        [0.0] * 6 + [1.0, 0.0],
+        half,
+        [0.5, 0.0, 0.0, 0.5, 0.0, -0.5, 0.5, 0.0],
+    ):
         add("bloch_vector", [], rho)
-    for x, y, z in ((0.0, 0.0, -1.0), (0.0, 0.0, 1.0), (0.6, -0.48, 0.3), (1.0, 0.0, 0.0),
-                    (0.0, -1.0, 0.0), (0.25, 0.125, -0.5)):
+    for x, y, z in (
+        (0.0, 0.0, -1.0),
+        (0.0, 0.0, 1.0),
+        (0.6, -0.48, 0.3),
+        (1.0, 0.0, 0.0),
+        (0.0, -1.0, 0.0),
+        (0.25, 0.125, -0.5),
+    ):
         add("bloch_state", [], [f32(x), f32(y), f32(z)])
     return rows
 
 
 def fixture_keys() -> set[tuple[str, str, tuple[float, ...]]]:
-    """Return the set of (function, ints, args) of tests/fixtures/ rows, rounded to f32."""
+    """Return the set of (function, ints, args) of fixture rows, rounded to f32."""
     keys = set()
     for name in ("values.tsv", "values_f32.tsv"):
         header = None
@@ -248,7 +310,7 @@ def np_mat(d: int, a: list[float]) -> np.ndarray:
 
 
 def x_spectral(kind: str, d: int, a: list[float]) -> list[float]:
-    """Route X: numpy eigenvalues, entropy, trace distance or fidelity of a Hermitian pair."""
+    """Route X: numpy eigenvalues, entropy, trace distance or fidelity."""
     n = 2 * d * d
     rho = np_mat(d, a[:n])
     w, u = np.linalg.eigh(rho)
@@ -274,7 +336,16 @@ def x_thermal(_d: int, a: list[float]) -> list[float]:
     r00n = r00 * decay + tr * (1 - q) * (1 - decay)
     r11n = r11 * decay + tr * q * (1 - decay)
     c = r10 * np.exp(-1j * om * t) * np.exp(-(rate / 2 + gp) * t)
-    return [r00n, 0.0, float(c.real), float(-c.imag), float(c.real), float(c.imag), r11n, 0.0]
+    return [
+        r00n,
+        0.0,
+        float(c.real),
+        float(-c.imag),
+        float(c.real),
+        float(c.imag),
+        r11n,
+        0.0,
+    ]
 
 
 SIGMA = (np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]]), np.diag([-1, 1]))
@@ -311,7 +382,9 @@ def upstream(fn: str, ints: list[int], args: list[float], src: str | None) -> st
         return "-"
     sl = importlib.import_module("scipy.linalg")
     n = ints[0]
-    z = np.array([complex(args[2 * i], args[2 * i + 1]) for i in range(n * n)]).reshape(n, n)
+    z = np.array([complex(args[2 * i], args[2 * i + 1]) for i in range(n * n)]).reshape(
+        n, n
+    )
     r = sl.expm(z * args[2 * n * n]).reshape(-1)
     return ";".join(f"{v:.17g}" for c in r for v in (c.real, c.imag))
 
@@ -320,7 +393,9 @@ def main() -> None:
     """Generate fresh reference rows without calling the crate."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
-    ap.add_argument("--check", action="store_true", help="verify existing rows without writing")
+    ap.add_argument(
+        "--check", action="store_true", help="verify existing rows without writing"
+    )
     opt = ap.parse_args()
     mp.workdps(60).__enter__()
     seen = fixture_keys()
@@ -329,12 +404,26 @@ def main() -> None:
     out = [f"{header} mpmath {mp.__version__} upstream {up}"]
     out.append("function\tints\targs\toracle\tupstream")
     for fn, ints, args, o in points():
-        key = (fn, ";".join(map(str, ints)) or "-", tuple(float(np.float32(v)) for v in args))
+        key = (
+            fn,
+            ";".join(map(str, ints)) or "-",
+            tuple(float(np.float32(v)) for v in args),
+        )
         assert key not in seen, f"input of {fn} is in the fixtures"
         ints_f = ";".join(map(str, ints)) or "-"
-        out.append("\t".join([fn, ints_f, ";".join(repr(v) for v in args),
-                              ";".join(str(mp.nstr(v, 17, min_fixed=-30, max_fixed=30)) for v in o),
-                              upstream(fn, ints, args, opt.upstream_src)]))
+        out.append(
+            "\t".join(
+                [
+                    fn,
+                    ints_f,
+                    ";".join(repr(v) for v in args),
+                    ";".join(
+                        str(mp.nstr(v, 17, min_fixed=-30, max_fixed=30)) for v in o
+                    ),
+                    upstream(fn, ints, args, opt.upstream_src),
+                ]
+            )
+        )
     path = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     if opt.check:
         existing = path.read_text().splitlines()[2:]
@@ -344,24 +433,30 @@ def main() -> None:
             fn, int_field, arg_field, oracle_field, _ = old.split("\t")
             ints = [] if int_field == "-" else [int(v) for v in int_field.split(";")]
             args = [float(v) for v in arg_field.split(";")]
-            assert (fn, int_field, key_args(arg_field)) not in seen, "fixture input reused"
+            assert (fn, int_field, key_args(arg_field)) not in seen, (
+                "fixture input reused"
+            )
             oracle = [float(v) for v in definitions[fn]("-", ints, args)]
             reference = [float(v) for v in oracle_field.split(";")]
             scale = max(1.0, *(abs(v) for v in oracle))
             assert len(reference) == len(oracle), "oracle output length changed"
-            assert all(abs(a - b) <= 2e-16 * scale for a, b in
-                       zip(reference, oracle, strict=True)), "oracle digits changed"
+            assert all(
+                abs(a - b) <= 2e-16 * scale
+                for a, b in zip(reference, oracle, strict=True)
+            ), "oracle digits changed"
             x_field = upstream(fn, ints, args, opt.upstream_src)
             if x_field != "-":
                 x = [float(v) for v in x_field.split(";")]
                 assert len(x) == len(oracle), "route X output length changed"
-                assert all(abs(a - b) <= 64 * np.finfo(float).eps * scale for a, b in
-                           zip(x, oracle, strict=True)), "route O/X disagreement"
+                assert all(
+                    abs(a - b) <= 64 * np.finfo(float).eps * scale
+                    for a, b in zip(x, oracle, strict=True)
+                ), "route O/X disagreement"
                 checked_x += 1
         old_inputs = [line.split("\t")[:3] for line in existing]
         new_inputs = [line.split("\t")[:3] for line in out[2:]]
-        print(f"check: {len(existing)} oracle rows unchanged; {checked_x} route X comparisons")
-        print(f"regenerated input sequence matches stored rows: {old_inputs == new_inputs}")
+        print(f"check: {len(existing)} rows unchanged; {checked_x} X comparisons")
+        print(f"regenerated inputs match stored rows: {old_inputs == new_inputs}")
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("\n".join(out) + "\n")
