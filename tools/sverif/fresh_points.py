@@ -50,7 +50,10 @@ def herm(
     return [v for row in m for z in row for v in z]
 
 
-def mat(d: int, a: list[float]) -> Any:
+MpMatrix = Any
+
+
+def mat(d: int, a: list[float]) -> MpMatrix:
     """Build an mpmath complex matrix from row-major (re, im) pairs."""
     return mp.matrix(
         [[mp.mpc(a[2 * (i * d + j)], a[2 * (i * d + j) + 1]) for j in range(d)] for i in range(d)]
