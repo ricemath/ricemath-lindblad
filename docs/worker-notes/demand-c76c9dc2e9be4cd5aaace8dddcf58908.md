@@ -1,2 +1,3 @@
 Plan: trace C, Go and Python replay coverage of the 41 functions; add a report table, a grade C finding for the C gaps, and a guard test in tests/sverif.rs. capi/tests/replay.rs is out of scope, so no C replay is added.
 Done: table appended to docs/sverif/report.md, test added. Next: cargo test --test sverif, then the gate.
+- 2026-12-07T01:07:51Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-c76c9dc2e9be4cd5aaace8dddcf58908.md, tests/sverif.rs.
