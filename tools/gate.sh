@@ -298,6 +298,42 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_LINDBLAD_LIB="$PWD/target/release/libricemath_lindblad_capi.so" RICEMATH_LINDBLAD_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+  python3 -I -c 'import shutil; shutil.rmtree("target/wheels", ignore_errors=True)'
+  CARGO_BUILD_JOBS=2 python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  shopt -s nullglob
+  wheels=(target/wheels/*.whl)
+  shopt -u nullglob
+  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in target/wheels, found ${#wheels[@]}"
+  case "${wheels[0]##*/}" in
+    *-any.whl) fail "wheel is not platform specific: ${wheels[0]}" ;;
+    pyrmlindblad-0.1.0-py3-none-*.whl) ;;
+    *) fail "unexpected wheel name: ${wheels[0]}" ;;
+  esac
+  python3 -I - "${wheels[0]}" <<'PYEOF'
+import sys
+import zipfile
+
+names = zipfile.ZipFile(sys.argv[1]).namelist()
+if not any(name.startswith("pyrmlindblad/_lib/") and "ricemath_lindblad_capi" in name for name in names):
+    sys.exit("gate: ERROR: wheel has no C library under pyrmlindblad/_lib/")
+print("wheel: " + sys.argv[1] + ", " + str(len(names)) + " files")
+PYEOF
+  python3 -m venv --clear --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_LINDBLAD_LIB PYTHONPATH
+    venv_python="$OLDPWD/target/wheel-venv/bin/python"
+    "$venv_python" -c 'import pathlib, sys, pyrmlindblad; f = pathlib.Path(pyrmlindblad.__file__).resolve(); sys.exit(0 if "wheel-venv" in str(f) else "gate: ERROR: pyrmlindblad not imported from the wheel: " + str(f))'
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_LINDBLAD_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$venv_python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
 
 PATH="$PATH:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"

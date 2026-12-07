@@ -11,8 +11,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import cast
 
+import pyrmlindblad as rm
 import pytest
-import ricemath_lindblad as rm
 from test_part1 import convert
 
 # Layout: i integer, r real, z complex, c counted complex slice, v remaining

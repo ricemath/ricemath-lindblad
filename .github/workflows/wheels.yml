@@ -1,0 +1,58 @@
+# Platform wheels of the Python package pyrmlindblad (ctypes over the C library of capi/).
+# Builds and tests only: the wheels are kept as workflow artifacts. No publish step, no secret.
+name: wheels
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.archs }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            archs: x86_64
+          - os: ubuntu-24.04-arm
+            archs: aarch64
+          - os: macos-13
+            archs: x86_64
+          - os: macos-14
+            archs: arm64
+          - os: windows-2022
+            archs: AMD64
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Native fixture results for the replay test
+        shell: bash
+        run: |
+          mkdir -p target/replay
+          cargo run --locked --release -p ricemath-lindblad-wasm --example fixture_results > target/replay/fixture_results.tsv
+          results="$PWD/target/replay/fixture_results.tsv"
+          if [ "$RUNNER_OS" = "Windows" ]; then results=$(cygpath -m "$results"); fi
+          echo "HOST_RESULTS=$results" >> "$GITHUB_ENV"
+      - uses: pypa/cibuildwheel@ee63bf16da6cddfb925f542f2c7b59ad50e93969 # v2.22.0
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          CIBW_ARCHS: ${{ matrix.archs }}
+          CIBW_BUILD: cp312-*
+          CIBW_SKIP: '*-musllinux_i686 *-manylinux_i686'
+          CIBW_BUILD_FRONTEND: pip
+          CIBW_BEFORE_ALL_LINUX: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          CIBW_BEFORE_ALL_MACOS: rustup show
+          CIBW_BEFORE_ALL_WINDOWS: rustup show
+          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH" RICEMATH_LINDBLAD_RESULTS=/project/target/replay/fixture_results.tsv
+          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=11.0 RICEMATH_LINDBLAD_RESULTS="${{ env.HOST_RESULTS }}"
+          CIBW_ENVIRONMENT_WINDOWS: RICEMATH_LINDBLAD_RESULTS="${{ env.HOST_RESULTS }}"
+          CIBW_TEST_REQUIRES: pytest
+          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.archs }}
+          path: wheelhouse/*.whl

@@ -2,9 +2,24 @@
 
 ## Status
 
-The `ricemath_lindblad` package in `python/` is not published. There is no wheel.
-It binds the local C library; the owner handles publication. The runtime uses
+The `pyrmlindblad` package in `python/` is built as platform wheels
+(`pyrmlindblad-0.1.0-py3-none-<platform>.whl`) that hold the C library of `capi/`
+in `pyrmlindblad/_lib/`. The owner handles publication. The runtime uses
 only the Python standard library. Tests use pytest, and lint checks use ruff.
+
+## Install
+
+```sh
+pip install pyrmlindblad
+```
+
+```python
+import pyrmlindblad
+```
+
+The loader tries `RICEMATH_LINDBLAD_LIB` first, then the library in `_lib/` next to
+`_native.py` (an installed wheel), then `target/release/` of a checkout. To build a
+wheel locally: `python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python`.
 
 ## Why ctypes
 
@@ -36,7 +51,7 @@ command installs or publishes a package.
 
 ## API
 
-Import with `import ricemath_lindblad as rm`. Each numerical function below has
+Import with `import pyrmlindblad as rm`. Each numerical function below has
 an unsuffixed binary64 form and a `_f32` binary32 form. Both use Python `float`
 and `complex`: the `_f32` form rounds inputs to binary32 and promotes returned
 binary32 values exactly to Python floats. Dimensions, steps and channel indices
