@@ -303,13 +303,13 @@ printf '%s\n' "$build_status" > target/pyo3/build-status.txt
 cargo metadata --offline --no-deps --format-version 1 > target/pyo3/root-metadata.json
 : > target/pyo3/root-cargo.diff
 : > target/pyo3/root-base.txt
-for ref in dev-001 origin/dev-001; do
-  if base=$(git merge-base HEAD "$ref" 2>/dev/null); then
-    git diff -U0 "$base" -- Cargo.toml > target/pyo3/root-cargo.diff
-    printf '%s\n' "$base" > target/pyo3/root-base.txt
-    break
-  fi
-done
+# The base is the parent of the commit that added python/pyo3/Cargo.toml (a local main
+# branch can be stale, so a merge base with it would show other rows' changes).
+added=$(git log --format=%H --diff-filter=A -- python/pyo3/Cargo.toml 2>/dev/null | tail -n 1 || true)
+if [ -n "$added" ] && base=$(git rev-parse --verify --quiet "$added^"); then
+  git diff -U0 "$base" -- Cargo.toml > target/pyo3/root-cargo.diff
+  printf '%s\n' "$base" > target/pyo3/root-base.txt
+fi
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/python/fixture_results.tsv
