@@ -1801,3 +1801,10 @@ values.tsv trace_of: Report { rows: 12, error_rows: 3, x_rows: 9, worst: 0.0 }
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-lindblad-rust/go	5.065s
+?   	github.com/ricemath/ricemath-lindblad-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-lindblad-rust/go	0.005s
+?   	github.com/ricemath/ricemath-lindblad-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
