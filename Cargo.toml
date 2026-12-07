@@ -20,6 +20,7 @@ include = [
     "/spec/trajectory.yaml", "/capi/tests/replay.rs",
     "/PLAN.md", "/docs/c-api.md", "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md",
     "/docs/matlab.md", "/docs/python.md", "/docs/wasm.md", "/tools/lint/**",
+    "/.cargo/config.toml",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
