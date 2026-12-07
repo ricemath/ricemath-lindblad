@@ -7,7 +7,9 @@
 #include "xll_abi.h"
 #define XLL_EXPORT __declspec(dllexport)
 typedef RmLindbladComplex Cx;
-typedef XLOPER12 *(*FnExpm)(double, XLOPER12 *, double); typedef XLOPER12 *(*Fn)(double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
+typedef XLOPER12 *(*FnExpm)(double, XLOPER12 *, double);
+typedef XLOPER12 *(*Fn)(double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
+typedef XLOPER12 *(*Fn4)(double, XLOPER12 *, XLOPER12 *, XLOPER12 *);
 static const struct { const char *proc, *types, *name; } want[] = {
 #define X(f, id, types, shape, args, help) {"xll_" #f, types, "LINDBLAD." id},
 #include "udf_list.h"
@@ -77,8 +79,8 @@ static void test_udfs(HMODULE dll) {
   XLOPER12 ref = {{0}, xltypeSRef};
   FnExpm expm = NULL;
   Fn rhs = NULL;
-  Fn liou = NULL;
-  Fn eff = NULL;
+  Fn4 liou = NULL;
+  Fn4 eff = NULL;
   symbol(dll, "xll_complex_expm", (void *)&expm, sizeof expm);
   symbol(dll, "xll_lindblad_rhs", (void *)&rhs, sizeof rhs);
   symbol(dll, "xll_liouvillian", (void *)&liou, sizeof liou);
@@ -98,13 +100,47 @@ static void test_udfs(HMODULE dll) {
   expect(rhs(2.0, &x[0], &x[1], &x[2], &x[3]), out, 4, "rhs bits");
   expect(rhs(0.0, &x[0], &x[1], &x[2], &x[3]), NULL, 0, "rhs d=0");
   check(rm_lindblad_liouvillian(2, h, 4, j, 4, r, 1, out, 16, work, 4, NULL) == RM_LINDBLAD_OK, "C liouvillian");
-  expect(liou(2.0, &x[0], &x[1], &x[2], NULL), out, 16, "liouvillian bits");
-  expect(liou(0.0, &x[0], &x[1], &x[2], NULL), NULL, 0, "liouvillian d=0");
+  expect(liou(2.0, &x[0], &x[1], &x[2]), out, 16, "liouvillian bits");
+  expect(liou(0.0, &x[0], &x[1], &x[2]), NULL, 0, "liouvillian d=0");
   check(rm_lindblad_effective_hamiltonian(2, h, 4, j, 4, r, 1, out, 4, NULL) == RM_LINDBLAD_OK, "C effective");
-  expect(eff(2.0, &x[0], &x[1], &x[2], NULL), out, 4, "effective bits");
-  expect(eff(0.0, &x[0], &x[1], &x[2], NULL), NULL, 0, "effective d=0");
+  expect(eff(2.0, &x[0], &x[1], &x[2]), out, 4, "effective bits");
+  expect(eff(0.0, &x[0], &x[1], &x[2]), NULL, 0, "effective d=0");
 }
+int xll_replay(HMODULE dll, const char *path);
+/* Every export of the C header (not the version and error name helpers) must have a UDF row; a missing one is named. */
+static void check_exports(const char *path) {
+  FILE *f = fopen(path, "rb");
+  char text[1 << 17];
+  size_t n = f == NULL ? 0 : fread(text, 1, sizeof text - 1, f);
+  char *s = text;
+  check(f != NULL && n > 0, "header file");
+  if (f != NULL) { (void)fclose(f); }
+  text[n] = '\0';
+  while ((s = strstr(s, "rm_lindblad_")) != NULL) {
+    const char *name = s + 12;
+    char *end = strchr(s, '(');
+    int known = 0;
+    if (end == NULL) { break; }
+    *end = '\0';
+    s = end + 1;
+    if (strstr(name, "_f32") != NULL || strncmp(name, "error_kind", 10) == 0 || strcmp(name, "version") == 0) { continue; }
+    for (size_t k = 0; k < ROWS; k++) { known = known || (strncmp(want[k].proc, "xll_", 4) == 0 && strcmp(want[k].proc + 4, name) == 0); }
+    if (!known) { (void)printf("FAIL: no UDF row for export rm_lindblad_%s\n", name); failures++; }
+  }
+}
+typedef struct { int argc; char **argv; DWORD code; } Job;
+static int run(int argc, char **argv);
+static DWORD WINAPI job_main(LPVOID p) { Job *j = p; j->code = (DWORD)run(j->argc, j->argv); return 0; }
+/* The checks run on a thread with a large stack: the library routines keep their work arrays on the stack. */
 int main(int argc, char **argv) {
+  Job job = {argc, argv, 1};
+  HANDLE t = CreateThread(NULL, (SIZE_T)256 << 20, job_main, &job, STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);
+  if (t == NULL) { return 1; }
+  (void)WaitForSingleObject(t, INFINITE);
+  (void)CloseHandle(t);
+  return (int)job.code;
+}
+static int run(int argc, char **argv) {
   WCHAR path[MAX_PATH];
   int(__stdcall * open_fn)(void) = NULL;
   HMODULE dll = NULL;
@@ -116,6 +152,8 @@ int main(int argc, char **argv) {
   if (open_fn == NULL) { return 1; }
   check(open_fn() == 1 && row_count == ROWS, "xlAutoOpen result and row count");
   test_udfs(dll);
+  check_exports("capi/include/ricemath_lindblad.h");
+  failures += xll_replay(dll, argc > 2 ? argv[2] : "missing-results-file");
   (void)printf("harness: %d failure(s), %u rows\n", failures, (unsigned)row_count);
   return failures == 0 ? 0 : 1;
 }
