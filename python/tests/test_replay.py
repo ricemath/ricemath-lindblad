@@ -249,7 +249,7 @@ def test_installed_wheel_replays_through_pyo3() -> None:
         pytest.skip("runs in the wheel step of tools/gate.sh")
     require(rm.BACKEND == "pyo3", rm.BACKEND)
     for name in FUNCTIONS:
-        require(getattr(rm, name).__module__ != "pyrmlindblad._functions", name)
+        require(getattr(rm, name) is getattr(rm._pyo3, name + ""), name)  # noqa: SLF001
 
 
 def test_every_function_covered() -> None:
