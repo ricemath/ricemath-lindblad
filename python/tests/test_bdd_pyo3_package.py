@@ -31,12 +31,34 @@ def cargo() -> str:
 
 def test_package_builds_outside_the_workspace() -> None:
     """Given the head, when the package builds, then it exits 0 and is not a root member."""
-    build = [cargo(), "build", "--offline", "--locked", "-j", "2", "--release", "--quiet"]
-    build += ["--manifest-path", str(PACKAGE / "Cargo.toml")]
-    build += ["--target-dir", str(ROOT / "target" / "pyo3")]
-    require(subprocess.run(build, cwd=ROOT, check=False, timeout=55).returncode == 0)
-    metadata = [cargo(), "metadata", "--offline", "--no-deps", "--format-version", "1"]
-    result = subprocess.run(metadata, cwd=ROOT, capture_output=True, check=True, timeout=30)
+    program, manifest, target = cargo(), str(PACKAGE / "Cargo.toml"), str(ROOT / "target/pyo3")
+    build = subprocess.run(
+        [
+            program,
+            "build",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "--release",
+            "--quiet",
+            "--manifest-path",
+            manifest,
+            "--target-dir",
+            target,
+        ],
+        cwd=ROOT,
+        check=False,
+        timeout=55,
+    )
+    require(build.returncode == 0)
+    result = subprocess.run(
+        [program, "metadata", "--offline", "--no-deps", "--format-version", "1"],
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
+        timeout=30,
+    )
     members = json.loads(result.stdout)["packages"]
     names = {package["name"] for package in members}
     require("ricemath-lindblad" in names)
@@ -47,8 +69,13 @@ def test_package_builds_outside_the_workspace() -> None:
 def base_revision() -> str | None:
     """Return the merge base of the head with the main branch, if git knows the branch."""
     for ref in ("dev-001", "origin/dev-001"):
-        command = ["git", "merge-base", "HEAD", ref]
-        result = subprocess.run(command, cwd=ROOT, capture_output=True, check=False, timeout=30)
+        result = subprocess.run(
+            ["git", "merge-base", "HEAD", ref],
+            cwd=ROOT,
+            capture_output=True,
+            check=False,
+            timeout=30,
+        )
         if result.returncode == 0:
             return result.stdout.decode().strip()
     return None
@@ -63,8 +90,13 @@ def test_root_manifest_changes_only_the_exclude() -> None:
     base = base_revision()
     if base is None:
         pytest.skip("no main branch in this clone to compare with")
-    command = ["git", "diff", "-U0", base, "--", "Cargo.toml"]
-    diff = subprocess.run(command, cwd=ROOT, capture_output=True, check=True, timeout=30)
+    diff = subprocess.run(
+        ["git", "diff", "-U0", base, "--", "Cargo.toml"],
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
+        timeout=30,
+    )
     changed = [
         line[1:]
         for line in diff.stdout.decode().splitlines()

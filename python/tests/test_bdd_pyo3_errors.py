@@ -41,9 +41,24 @@ def native() -> ModuleType:
     path = Path(os.environ.get("RICEMATH_LINDBLAD_PYO3", target / "release" / "lib_native_pyo3.so"))
     if not path.exists():
         program = shutil.which("cargo") or str(Path.home() / ".cargo" / "bin" / "cargo")
-        command = [program, "build", "--offline", "--locked", "-j", "2", "--release"]
-        command += ["--manifest-path", str(ROOT / "python" / "pyo3" / "Cargo.toml")]
-        subprocess.run([*command, "--target-dir", str(target)], check=True, timeout=55)
+        manifest = str(ROOT / "python" / "pyo3" / "Cargo.toml")
+        subprocess.run(
+            [
+                program,
+                "build",
+                "--offline",
+                "--locked",
+                "-j",
+                "2",
+                "--release",
+                "--manifest-path",
+                manifest,
+                "--target-dir",
+                str(target),
+            ],
+            check=True,
+            timeout=55,
+        )
     loader = importlib.machinery.ExtensionFileLoader(NAME, str(path))
     spec = importlib.util.spec_from_file_location(NAME, path, loader=loader)
     if spec is None:
