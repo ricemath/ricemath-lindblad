@@ -398,48 +398,21 @@ fn qutrit_entropy_is_log_dimension() {
 fn qubit_thermal_and_bloch_properties() {
     // Given qubit states, when thermal relaxation and Bloch conversion run, then trace, nbar = 0 reduction, the thermal limit and the Bloch round trip hold.
     let rho = common::cm::<f64>(&[0.3, 0.0, 0.1, -0.2, 0.1, 0.2, 0.7, 0.0]);
-    let mut a = common::zeros::<f64>(4);
-    let mut b = common::zeros::<f64>(4);
+    let (mut a, mut b) = (common::zeros::<f64>(4), common::zeros::<f64>(4));
     thermal_relax(0.6, 0.0, 0.2, 1.1, &rho, 0.8, &mut a).unwrap();
     relax(0.6, 0.2, 1.1, &rho, 0.8, &mut b).unwrap();
-    assert!(
-        a.iter()
-            .zip(&b)
-            .all(|(p, q)| common::within((p.re - q.re).abs().max((p.im - q.im).abs()), bound(1.0)))
-    );
+    assert!(a.iter().zip(&b).all(|(p, q)| near(cdiff(*p, *q), 0.0)));
     thermal_relax(0.9, 1.5, 0.3, -0.4, &rho, 0.7, &mut a).unwrap();
-    assert!(common::within(((a[0] + a[3]).re - 1.0).abs(), bound(1.0)));
-    assert!(
-        common::within(a[1].re - a[2].re, bound(1.0))
-            && common::within(a[1].im + a[2].im, bound(1.0))
-    );
+    assert!(near((a[0] + a[3]).re, 1.0) && near(a[1].re, a[2].re) && near(a[1].im, -a[2].im));
     thermal_relax(0.9, 1.5, 0.3, 0.4, &rho, 200.0, &mut a).unwrap();
-    assert!(common::within(
-        (a[3].re - 0.375)
-            .abs()
-            .max(a[1].re.abs())
-            .max(a[1].im.abs()),
-        bound(1.0)
-    ));
-    let mut xyz = [0.0_f64; 3];
+    assert!(near(a[3].re, 0.375) && near(a[1].re, 0.0) && near(a[1].im, 0.0));
+    let (mut xyz, mut back) = ([0.0_f64; 3], common::zeros::<f64>(4));
     bloch_vector(&rho, &mut xyz).unwrap();
-    let mut back = common::zeros::<f64>(4);
     bloch_state(xyz[0], xyz[1], xyz[2], &mut back).unwrap();
-    assert!(
-        back.iter()
-            .zip(&rho)
-            .all(|(p, q)| common::within((p.re - q.re).abs().max((p.im - q.im).abs()), bound(1.0)))
-    );
-    let mut again = [0.0_f64; 3];
+    assert!(back.iter().zip(&rho).all(|(p, q)| near(cdiff(*p, *q), 0.0)));
     bloch_state(0.3, -0.4, 0.5, &mut back).unwrap();
-    bloch_vector(&back, &mut again).unwrap();
-    assert!(common::within(
-        (again[0] - 0.3)
-            .abs()
-            .max((again[1] + 0.4).abs())
-            .max((again[2] - 0.5).abs()),
-        bound(1.0)
-    ));
+    bloch_vector(&back, &mut xyz).unwrap();
+    assert!(near(xyz[0], 0.3) && near(xyz[1], -0.4) && near(xyz[2], 0.5));
 }
 #[test]
 fn error_names_of_spectral_and_qubit_edges() {
@@ -452,18 +425,12 @@ fn error_names_of_spectral_and_qubit_edges() {
     assert_bad(hermitian_eigenvalues(17, &ok, &mut w, &mut work), "d");
     assert_bad(hermitian_eigenvalues(2, &bad, &mut w, &mut work), "a");
     assert_bad(hermitian_eigenvalues(2, &ok, &mut w[..1], &mut work), "out");
-    assert_bad(
-        hermitian_eigenvalues(2, &ok, &mut w, &mut work[..3]),
-        "work",
-    );
-    assert_bad(
-        hermitian_eigensystem(2, &ok, &mut w, &mut v[..3], &mut work),
-        "vectors",
-    );
-    assert_bad(
-        hermitian_eigensystem(2, &ok, &mut w[..1], &mut v, &mut work),
-        "values",
-    );
+    let eig = hermitian_eigenvalues(2, &ok, &mut w, &mut work[..3]);
+    assert_bad(eig, "work");
+    let sys = hermitian_eigensystem(2, &ok, &mut w, &mut v[..3], &mut work);
+    assert_bad(sys, "vectors");
+    let sys = hermitian_eigensystem(2, &ok, &mut w[..1], &mut v, &mut work);
+    assert_bad(sys, "values");
     assert_bad(von_neumann_entropy(2, &bad, &mut work), "rho");
     assert_bad(von_neumann_entropy(2, &ok, &mut work[..5]), "work");
     assert_bad(trace_distance(2, &ok, &bad, &mut work), "sigma");
@@ -471,27 +438,13 @@ fn error_names_of_spectral_and_qubit_edges() {
     assert_bad(state_fidelity(2, &ok, &ok, &mut work[..7]), "work");
     assert_bad(state_fidelity(0, &ok, &ok, &mut work), "d");
     let mut out = common::zeros::<f64>(4);
-    assert_bad(
-        thermal_relax(-1.0, 0.0, 0.0, 0.0, &ok, 1.0, &mut out),
-        "gamma1",
-    );
-    assert_bad(
-        thermal_relax(1.0, -1.0, 0.0, 0.0, &ok, 1.0, &mut out),
-        "nbar",
-    );
-    assert_bad(
-        thermal_relax(1.0, 0.0, -1.0, 0.0, &ok, 1.0, &mut out),
-        "gamma_phi",
-    );
-    assert_bad(
-        thermal_relax(1.0, 0.0, 0.0, f64::NAN, &ok, 1.0, &mut out),
-        "omega",
-    );
-    assert_bad(thermal_relax(1.0, 0.0, 0.0, 0.0, &ok, -1.0, &mut out), "t");
-    assert_bad(
-        thermal_relax(1.0, 0.0, 0.0, 0.0, &ok, 1.0, &mut out[..3]),
-        "out",
-    );
+    let mut tx = |p: [f64; 5], o: &mut [C]| thermal_relax(p[0], p[1], p[2], p[3], &ok, p[4], o);
+    assert_bad(tx([-1., 0., 0., 0., 1.], &mut out), "gamma1");
+    assert_bad(tx([1., -1., 0., 0., 1.], &mut out), "nbar");
+    assert_bad(tx([1., 0., -1., 0., 1.], &mut out), "gamma_phi");
+    assert_bad(tx([1., 0., 0., f64::NAN, 1.], &mut out), "omega");
+    assert_bad(tx([1., 0., 0., 0., -1.], &mut out), "t");
+    assert_bad(tx([1., 0., 0., 0., 1.], &mut out[..3]), "out");
     let mut xyz = [0.0_f64; 3];
     assert_bad(bloch_vector(&bad, &mut xyz), "rho");
     assert_bad(bloch_vector(&ok, &mut xyz[..2]), "out");
