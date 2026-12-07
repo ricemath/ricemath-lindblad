@@ -15,3 +15,8 @@ mutant below equivalent).
 
 The mutant was the only MISSED line of `cargo mutants -f src/complex.rs`; no test can tell it from
 the real code, because no type other than `f32` and `f64` can implement `Float`.
+
+The run with cargo-mutants 27.1.0 tested 93 mutants: 1 missed (the line above), 80 caught, 8
+unviable and 4 timeouts. The timeouts (`Complex::abs` body to `Default::default()`, `Complex::scale`
+body to `Default::default()`, and `*` to `+` and to `/` in `Complex::scale`) are detected, not missed:
+the existing tests do not finish with those mutants, so this row adds no test for them.
