@@ -1890,3 +1890,150 @@ MATLAB C lint: 5 seconds
 
 == MATLAB: mkoctfile --mex build and Octave tests
     Finished `release` profile [optimized] target(s) in 0.02s
+MATLAB replay: 1109 rows, 41 functions per precision, 0 differences
+MATLAB build and tests: 12 seconds
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when checked, then 41 functions match and changed parameter names its function
+ok 1 - Given JSDoc, when checked, then 41 functions match and changed parameter names its function
+  ---
+  duration_ms: 243.467943
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when validated, then wrong namespace, missing resources and malformed XML fail
+ok 2 - Given a manifest, when validated, then wrong namespace, missing resources and malformed XML fail
+  ---
+  duration_ms: 405.758069
+  type: 'test'
+  ...
+# Subtest: Given Office readiness, when wasm loads, then runtime associates every implementation
+ok 3 - Given Office readiness, when wasm loads, then runtime associates every implementation
+  ---
+  duration_ms: 86.805475
+  type: 'test'
+  ...
+# Subtest: Given build tools and wasm, when built, then all deployment artifacts exist
+ok 4 - Given build tools and wasm, when built, then all deployment artifacts exist
+  ---
+  duration_ms: 3453.984188
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 5 - engine requires initialization
+  ---
+  duration_ms: 1.944943
+  type: 'test'
+  ...
+# Subtest: four custom functions preserve wrapper f64 bits
+ok 6 - four custom functions preserve wrapper f64 bits
+  ---
+  duration_ms: 6.241972
+  type: 'test'
+  ...
+# Subtest: invalid inputs map to NUM and name the input
+ok 7 - invalid inputs map to NUM and name the input
+  ---
+  duration_ms: 2.076673
+  type: 'test'
+  ...
+# Subtest: numerical errors, other binding errors, and foreign exceptions
+ok 8 - numerical errors, other binding errors, and foreign exceptions
+  ---
+  duration_ms: 1.3534
+  type: 'test'
+  ...
+# Subtest: Given the example, when run, then each output line equals the text block
+ok 9 - Given the example, when run, then each output line equals the text block
+  ---
+  duration_ms: 181.558592
+  type: 'test'
+  ...
+# Subtest: Given the document, when read, then the ts block equals the source
+ok 10 - Given the document, when read, then the ts block equals the source
+  ---
+  duration_ms: 0.510111
+  type: 'test'
+  ...
+# Subtest: Given functions.json, when compared, then the document names every id
+ok 11 - Given functions.json, when compared, then the document names every id
+  ---
+  duration_ms: 1.947219
+  type: 'test'
+  ...
+# Subtest: Given the document, when read, then it has its sections and no TODO
+ok 12 - Given the document, when read, then it has its sections and no TODO
+  ---
+  duration_ms: 1.281065
+  type: 'test'
+  ...
+# Subtest: Given valid inputs, when operator functions run, then bits equal the wrapper
+ok 13 - Given valid inputs, when operator functions run, then bits equal the wrapper
+  ---
+  duration_ms: 8.498197
+  type: 'test'
+  ...
+# Subtest: Given valid inputs, when propagate functions run, then bits equal the wrapper
+ok 14 - Given valid inputs, when propagate functions run, then bits equal the wrapper
+  ---
+  duration_ms: 4.369105
+  type: 'test'
+  ...
+# Subtest: Given valid inputs, when qubit functions run, then bits equal the wrapper
+ok 15 - Given valid inputs, when qubit functions run, then bits equal the wrapper
+  ---
+  duration_ms: 2.196677
+  type: 'test'
+  ...
+# Subtest: Given valid inputs, when rk4 and steady functions run, then bits equal the wrapper
+ok 16 - Given valid inputs, when rk4 and steady functions run, then bits equal the wrapper
+  ---
+  duration_ms: 2.400699
+  type: 'test'
+  ...
+# Subtest: Given valid inputs, when trajectory functions run, then bits equal the wrapper
+ok 17 - Given valid inputs, when trajectory functions run, then bits equal the wrapper
+  ---
+  duration_ms: 1.981948
+  type: 'test'
+  ...
+# Excel replay: 554 f64 rows with equal bits/errors; 0 unbound rows
+# Subtest: Given native results, when bound Excel functions run, then bits and mapped errors agree
+ok 18 - Given native results, when bound Excel functions run, then bits and mapped errors agree
+  ---
+  duration_ms: 179.692624
+  type: 'test'
+  ...
+# Subtest: Given the wrapper f64 members, when custom functions are listed, then each member has one
+ok 19 - Given the wrapper f64 members, when custom functions are listed, then each member has one
+  ---
+  duration_ms: 1.217139
+  type: 'test'
+  ...
+# Subtest: Given invalid integer arguments, when functions run, then Excel receives NUM
+ok 20 - Given invalid integer arguments, when functions run, then Excel receives NUM
+  ---
+  duration_ms: 1.004851
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5720.501696
+
+== Excel: add-in build
