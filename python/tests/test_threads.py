@@ -6,7 +6,7 @@ import struct
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import ricemath_lindblad as rm
+import pyrmlindblad as rm
 from test_replay import FUNCTIONS, Row, arguments, read_rows, require
 
 TIME_LIMIT = 20

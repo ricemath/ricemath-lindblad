@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-import ricemath_lindblad as rm
+import pyrmlindblad as rm
 from test_part1 import convert
 
 # Layout: i integer, r real, z complex, c counted complex slice, v remaining
