@@ -2,8 +2,10 @@
 //!
 //! The classes have the names, bases and fields of `python/pyrmlindblad/_errors.py`, and a
 //! core [`Error`] maps to the class that the ctypes layer raises for the same C status. The
-//! public functions come in a later row.
+//! public functions are in [`functions`].
 #![forbid(unsafe_code)]
+
+mod functions;
 
 use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
 use pyo3::prelude::*;
@@ -160,5 +162,6 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core, module)?)?;
     module.add_function(wrap_pyfunction!(class_for_status, module)?)?;
+    functions::add_all(module)?;
     Ok(())
 }
