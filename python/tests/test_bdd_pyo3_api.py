@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """The pyo3 functions equal the ctypes layer: names, signatures, errors, buffers, GIL, stubs."""
 
@@ -94,8 +93,10 @@ def test_same_error_classes_for_bad_input(native: ModuleType) -> None:
     """Given bad input, when both layers are called, then class and fields are the same."""
     for name in NAMES:
         args = bad_arguments(name.removesuffix("_f32"))
-        theirs = caught(ctypes_function(name), [list(a) if isinstance(a, list) else a for a in args])
-        ours = caught(getattr(native, name), [list(a) if isinstance(a, list) else a for a in args])
+        copies = [list(a) if isinstance(a, list) else a for a in args]
+        theirs = caught(ctypes_function(name), copies)
+        copies = [list(a) if isinstance(a, list) else a for a in args]
+        ours = caught(getattr(native, name), copies)
         require(type(ours).__name__ == type(theirs).__name__, f"{name}: {ours!r} {theirs!r}")
         for field in FIELDS:
             mine, other = getattr(ours, field, None), getattr(theirs, field, None)
@@ -175,10 +176,15 @@ def test_init_selects_pyo3_else_ctypes(tmp_path: Path) -> None:
         pytest.fail("pyo3 library missing")
     package = tmp_path / "pyrmlindblad"
     shutil.copytree(ROOT / "python/pyrmlindblad", package)
-    script = "import pyrmlindblad as p; print(p.BACKEND, sorted(p.__all__), p.complex_expm.__module__)"
+    (tmp_path / "probe.py").write_text(
+        "import pyrmlindblad as p\n"
+        "print(p.BACKEND, sorted(p.__all__), p.complex_expm.__module__)\n",
+        encoding="utf-8",
+    )
     env = dict(os.environ, PYTHONPATH=str(tmp_path), PYTHONDONTWRITEBYTECODE="1")
     before = subprocess.run(
-        args=[sys.executable, "-c", script],
+        args=[sys.executable, "probe.py"],
+        cwd=tmp_path,
         env=env,
         capture_output=True,
         text=True,
@@ -187,7 +193,8 @@ def test_init_selects_pyo3_else_ctypes(tmp_path: Path) -> None:
     ).stdout
     shutil.copy(SO, package / "_native_pyo3.abi3.so")
     after = subprocess.run(
-        args=[sys.executable, "-c", script],
+        args=[sys.executable, "probe.py"],
+        cwd=tmp_path,
         env=env,
         capture_output=True,
         text=True,
