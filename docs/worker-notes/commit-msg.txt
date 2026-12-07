@@ -1,6 +1,0 @@
-LINDBLAD-SVERIF-FIX-R2-3-SPECTRAL-QUBIT: cut fresh_points.py to the function budget
-
-Merge the O and X spectral and Bloch routes into dispatchers, fix the
-pyright type form and drop redundant float() calls. Gate green.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
