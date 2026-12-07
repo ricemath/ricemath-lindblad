@@ -200,3 +200,26 @@ fn error_names_of_operators_and_model() {
     assert_bad(Model::new(2, &h, &l[..3], &[0.0]), "jumps");
     assert_bad(Model::new(2, &h, &l, &[-1.0]), "rates");
 }
+#[test]
+fn binding_report_lists_41_functions() {
+    // Given the SVERIF report, when its binding table is read, then each of the 41 functions has one row naming Python, Go and C.
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/docs/sverif/report.md");
+    let text = std::fs::read_to_string(path).expect("report.md");
+    let (_, table) = text
+        .split_once("## SVERIF-FIX-2 binding replay coverage")
+        .expect("section");
+    let rows: Vec<Vec<&str>> = table
+        .lines()
+        .filter(|l| l.starts_with("| ") && !l.starts_with("| Function"))
+        .map(|l| l.split('|').map(str::trim).collect())
+        .collect();
+    assert_eq!(rows.len(), 41);
+    for r in &rows {
+        assert!(r[3].starts_with("python/") && r[4].starts_with("go/"));
+        assert!(r[5].starts_with("capi/") || r[5].contains("grade C"));
+    }
+    let mut names: Vec<&str> = rows.iter().map(|r| r[1]).collect();
+    names.sort_unstable();
+    names.dedup();
+    assert_eq!(names.len(), 41);
+}
