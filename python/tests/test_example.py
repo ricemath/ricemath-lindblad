@@ -47,7 +47,8 @@ def test_document_sections_and_api_cover_all_exports() -> None:
     page = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     headings = re.findall(r"^## (.+)$", page, re.MULTILINE)
     require(
-        headings == ["Status", "Install", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"],
+        headings
+        == ["Status", "Install", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"],
         headings,
     )
     api = page.split("## API\n", 1)[1].split("\n## Threads", 1)[0]

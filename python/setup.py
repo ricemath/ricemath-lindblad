@@ -5,7 +5,6 @@
 import importlib
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -33,8 +32,8 @@ class BuildWithLibrary(build_py):
         if cargo is None:
             message = "cargo is required to build the pyrmlindblad wheel"
             raise RuntimeError(message)
-        command = [cargo, "build", "--release", "--locked", "-p", "ricemath-lindblad-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)
+        package = ["-p", "ricemath-lindblad-capi", "--manifest-path", str(ROOT / "Cargo.toml")]
+        self.spawn([cargo, "build", "--release", "--locked", *package])
         triple = os.environ.get("CARGO_BUILD_TARGET", "")
         folder = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         destination = Path(self.build_lib) / "pyrmlindblad" / "_lib"
