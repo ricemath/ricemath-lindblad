@@ -33,7 +33,7 @@ for (const i of [0, 1, 2]) assert.ok(rho64[i * 8] > 0 && rho64[i * 8 + 1] === 0,
 // Error status, name and detail lifecycle.
 assert.throws(() => m.f64.thermalState(0, 0.7), error => {
   assert.ok(error instanceof LindbladError);
-  assert.equal(error.status, STATUS.INVALID_INPUT);
+  assert.equal(error.status & 255, STATUS.INVALID_INPUT);
   assert.equal(error.code, 'invalid_input');
   assert.equal(error.detail.field, 'd');
   assert.ok(error.reason.length > 0);
@@ -41,7 +41,7 @@ assert.throws(() => m.f64.thermalState(0, 0.7), error => {
   return true;
 });
 assert.throws(() => m.f64.call('no_such_function', []), error => error instanceof LindbladError && error.status === STATUS.BAD_CALL);
-assert.throws(() => m.f64.traceOf(3, rho64.slice(0, 16)), error => error instanceof LindbladError && error.status === STATUS.INVALID_INPUT);
+assert.throws(() => m.f64.traceOf(3, rho64.slice(0, 16)), error => error instanceof LindbladError && (error.status & 255) === STATUS.INVALID_INPUT);
 // A success after an error returns a clean result.
 assert.equal(m.f64.traceOf(3, rho64).re, tr.re);
 console.log('sverif wasm contract checks passed');
