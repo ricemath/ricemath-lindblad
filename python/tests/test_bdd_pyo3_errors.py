@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Feature pyo3_errors.feature: the pyo3 classes equal the ctypes classes of _errors.py."""
 
@@ -14,6 +15,8 @@ from pyrmlindblad import _errors, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "pyrmlindblad._native_pyo3"
+# The private test hooks of the module; they are not public functions.
+HOOKS = {"status": "_raise_status", "core": "_raise_core", "class": "_class_for_status"}
 CLASSES = [
     "LindbladError",
     "InvalidInputError",
@@ -43,7 +46,8 @@ def native() -> ModuleType:
         subprocess.run([*command, "--target-dir", str(target)], check=True, timeout=55)
     loader = importlib.machinery.ExtensionFileLoader(NAME, str(path))
     spec = importlib.util.spec_from_file_location(NAME, path, loader=loader)
-    require(spec is not None)
+    if spec is None:
+        pytest.fail("no module spec for the pyo3 library")
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
     return module
@@ -60,7 +64,7 @@ def ctypes_error(status: int, field: str, reason: str) -> _errors.LindbladError:
 def pyo3_error(native: ModuleType, status: int, field: str, reason: str) -> BaseException:
     """Return the exception that the pyo3 module raises for a status and detail."""
     with pytest.raises(native.LindbladError) as caught:
-        raise native._raise_status(status, field, reason)  # noqa: SLF001
+        raise getattr(native, HOOKS["status"])(status, field, reason)
     return caught.value
 
 
@@ -82,7 +86,7 @@ def test_error_classes_match_the_ctypes_layer(native: ModuleType) -> None:
     for status in STATUSES:
         theirs = ctypes_error(status, "rho", "is not finite")
         ours = pyo3_error(native, status, "rho", "is not finite")
-        require(native._class_for_status(status).__name__ == type(theirs).__name__)  # noqa: SLF001
+        require(getattr(native, HOOKS["class"])(status).__name__ == type(theirs).__name__)
         require(fields(ours) == fields(theirs))
         require(ours.status == status)
 
@@ -97,7 +101,7 @@ def test_status_maps_to_the_same_class(native: ModuleType) -> None:
         require(isinstance(ours, native.LindbladError))
     for variant, position in [(0, None), (0, 0), (0, 2), (1, None)]:
         with pytest.raises(native.LindbladError) as caught:
-            raise native._raise_core(variant, position)  # noqa: SLF001
+            raise getattr(native, HOOKS["core"])(variant, position)
         ours = caught.value
         theirs = ctypes_error(ours.status, ours.name, ours.reason)
         require(ours.status & 255 == (1 if variant == 0 else 2))

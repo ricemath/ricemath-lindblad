@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Feature pyo3_package.feature: the Cargo package python/pyo3 and the root manifest."""
 
