@@ -138,10 +138,15 @@ See [docs/c-api.md](docs/c-api.md) for building, linking, error details and a ga
 The unpublished WebAssembly module in `wasm/` exposes all 41 numerical operations in `f64` and `f32` through a JavaScript wrapper for Node and browsers.
 See [docs/wasm.md](docs/wasm.md) for building, calling the wrapper, errors and a gate-checked Node example.
 
+- [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
+
 ## Python
 
 The unpublished `ricemath_lindblad` package in `python/` uses standard-library ctypes over the C library.
 See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
+
+- The unpublished MATLAB/Octave functions in `matlab/` bind the C library through one MEX file; see [docs/matlab.md](docs/matlab.md).
 
 ## Check citations and licence
 

@@ -1,0 +1,24 @@
+# Draft spec, not checked by tools/check_specs.py (it checks spec/ only).
+name: evolve_exact_grid
+module: propagate
+status: proposed
+row: PROPOSED-EVOLVE-EXACT-GRID
+functions: [evolve_exact_grid]
+signatures: |
+  pub fn evolve_exact_grid<T: Float>(model: &Model<'_, T>, rho0: &[Complex<T>], t0: T, dt: T, steps: usize, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>
+summary: "States at t0 + k dt for k in 0..=steps from one matrix exponential of S dt applied again and again"
+fixture: "to be made by tools/oracle (rule: never type a value); file name decided by the row"
+formula: "rho_k = exp(S (t0 + k dt)) vec(rho0), by one propagator of S dt and repeated products"
+range_note: "dt finite and > 0; steps >= 1; out length (steps+1) d^2"
+citations:
+  - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (as published)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath expm at 60 digits at each grid time, as evolve_exact"
+    test: tests/propagate.rs
+  - route: P
+    what: "step k equals evolve_exact at t0 + k dt within the growth of rounding; trace kept; steps = 1 equals evolve_exact"
+    test: tests/propagate.rs
+types: [f32, f64]

@@ -1,0 +1,24 @@
+# Draft spec, not checked by tools/check_specs.py (it checks spec/ only).
+name: scale_jumps_by_rates
+module: jumps
+status: proposed
+row: PROPOSED-SCALE-JUMPS-BY-RATES
+functions: [scale_jumps_by_rates]
+signatures: |
+  pub fn scale_jumps_by_rates<T: Float>(d: usize, jumps: &[Complex<T>], rates: &[T], out: &mut [Complex<T>]) -> Result<(), Error>
+summary: "Fold the rates into the jump operators: out_k = sqrt(rate_k) L_k, the form of collapse operators of other solvers"
+fixture: "to be made by tools/oracle (rule: never type a value); file name decided by the row"
+formula: "out_k = sqrt(gamma_k) L_k"
+range_note: "d in 1..=MAX_DIM; jumps length rates.len() d^2 finite; rates finite and not negative; out long enough (else InvalidInput, name of the argument)"
+citations:
+  - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (as published)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath sqrt at 60 digits times the entry, values from the generator"
+    test: tests/jumps.rs
+  - route: P
+    what: "the Liouvillian of (out, rates all 1) equals the Liouvillian of (jumps, rates); a rate 0 gives a zero block"
+    test: tests/jumps.rs
+types: [f32, f64]

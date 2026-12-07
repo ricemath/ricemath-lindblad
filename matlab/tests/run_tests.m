@@ -3,6 +3,16 @@ function failures = run_tests()
     % Usage: failures = run_tests(); inputs: none; output: number of failed tests.
     % Errors: test infrastructure errors propagate to the caller.
     % Copyright (c) 2026 Kevin J. Rice
+    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    old_path = path();
+    cleanup = onCleanup(@() path(old_path));
+    folders = {'matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests', 'matlab/pkg'};
+    for index = 1:numel(folders)
+        if any(strcmp(strsplit(path(), pathsep()), folders{index}))
+            rmpath(folders{index});
+        end
+        addpath(fullfile(root, folders{index}));
+    end
     failures = 0;
     files = dir(fullfile(fileparts(mfilename('fullpath')), 'test_*.m'));
     for index = 1:numel(files)

@@ -1,0 +1,24 @@
+# Draft spec, not checked by tools/check_specs.py (it checks spec/ only).
+name: average_states
+module: trajectory
+status: proposed
+row: PROPOSED-AVERAGE-STATES
+functions: [average_states]
+signatures: |
+  pub fn average_states<T: Float>(d: usize, states: &[Complex<T>], count: usize, out: &mut [Complex<T>]) -> Result<(), Error>
+summary: "Mean density matrix of count states, the average over trajectories that the caller does now"
+fixture: "to be made by tools/oracle (rule: never type a value); file name decided by the row"
+formula: "out = (1/count) sum_k states_k"
+range_note: "count >= 1; states length count d^2 finite; out length d^2"
+citations:
+  - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (as published)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath sum and division at 60 digits"
+    test: tests/trajectory.rs
+  - route: P
+    what: "the mean of one state is that state; the trace of the mean is the mean of the traces; permuting the states does not change the result beyond rounding"
+    test: tests/trajectory.rs
+types: [f32, f64]
