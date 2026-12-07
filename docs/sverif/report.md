@@ -145,3 +145,11 @@ SVERIF: C 2026-12-06 e713b2051ddca64147c056f011c0ff413909aca7
 ## SVERIF-FIX-R2-5 binding contract tests
 
 New tests: `capi/tests/sverif.c`, `wasm/tests/sverif.mjs`, `go/sverif_test.go`; the gate runs the C and wasm files and `go test` runs the Go file. Each checks thermal-state trace, purity and diagonal signs in f64 and f32 (single-precision tolerance 1e-6), the invalid-input status and its named field, the null-pointer status (C), numeric detail fields for a wrong length, and that a success after an error returns clean detail. Kinds 4 (panic) and 5 (unknown) have helper-name witnesses only; no public call reaches them, so they stay a defensive-path review. Python declaration/marshalling evidence is the existing `python/tests/test_replay.py` dispatch of all 41 names; no new Python test was added. D5.1 to D5.10 and D5.12 are partial: these tests cover the shared fresh state functions, not all 41 operations. F1/F2 ignores are unchanged.
+
+## SVERIF-FIX-R2-6 support and provenance audit
+
+Generator rerun (python3 tools/sverif/fresh_points.py, generation only, no typed values): the stored artifact differed from the seeded generator output in 20 lines (random-input rows). The artifact was regenerated; --check now reports 36 oracle rows unchanged and "regenerated input sequence matches stored rows: True". The numpy version behind the old draw is not recorded, so the cause of the earlier difference is not known.
+
+Limits: --check made 0 route X comparisons because the upstream column is "-" (no --upstream-src given), so the route X bound (64 eps) has no evidence in this run. Fixture-set exclusion is checked by fixture_keys() in the generator. New Rust test fresh_artifact_shape_and_unique_inputs checks 36 rows, 5 fields, 8 functions and unique inputs. fresh_oracle_covers_all_functions stays ignored (F1: 8 of 41).
+
+Not available and not claimed: upstream text and inventories were not read in this task, so no new citation was written and no upstream crosswalk item is marked passed. The per-item public-API documentation review for D1/D6 is not done here and remains an open finding. No source, spec or doc defect was changed.
