@@ -12,14 +12,16 @@ static int doc_example(HMODULE dll, char lines[4][256]) {
   DocUnary destroy = NULL;
   DocMatrix purity = NULL;
   FnExpm expm = NULL;
-  XLOPER12 rho = {0}, a = {0};
-  XLOPER12 rho_cells[8], a_cells[2];
+  XLOPER12 rho = {0};
+  XLOPER12 a = {0};
+  XLOPER12 rho_cells[8];
+  XLOPER12 a_cells[2];
   const double rho_values[8] = {0.75, 0, 0, 0, 0, 0, 0.25, 0};
   const double a_values[2] = {-1, 0};
   XLOPER12 *out = NULL;
-  symbol(dll, "xll_destroy", &destroy, sizeof destroy);
-  symbol(dll, "xll_purity_of", &purity, sizeof purity);
-  symbol(dll, "xll_complex_expm", &expm, sizeof expm);
+  symbol(dll, "xll_destroy", (void *)&destroy, sizeof destroy);
+  symbol(dll, "xll_purity_of", (void *)&purity, sizeof purity);
+  symbol(dll, "xll_complex_expm", (void *)&expm, sizeof expm);
   if (destroy == NULL || purity == NULL || expm == NULL) { return 0; }
   multi(&rho, rho_cells, rho_values, 8);
   multi(&a, a_cells, a_values, 2);
@@ -47,7 +49,7 @@ static int doc_compare(const char *text, char lines[4][256]) {
   for (size_t i = 0; i < 4; i++) {
     const char *end = strchr(p, '\n');
     size_t n = end == NULL ? strlen(p) : (size_t)(end - p);
-    if (n != strlen(lines[i]) || strncmp(p, lines[i], n) != 0) {
+    if (end == NULL || n != strlen(lines[i]) || strncmp(p, lines[i], n) != 0) {
       (void)printf("FAIL: XLL document example line %u\ndocument: %.*s\nUDF: %s\n", (unsigned)(i + 1), (int)n, p, lines[i]);
       return 1;
     }
