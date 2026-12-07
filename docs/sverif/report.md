@@ -78,7 +78,7 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D7.2, D7.3 | SKIPPED | Eight-function 64-eps replay read; all spec bounds, O/S and excluded-X accounting remain incomplete. |
 | D7.4 | no | F1/F2 coverage witnesses fail when enabled; named ignores preserve those open findings. |
 | D7.5 | SKIPPED | Stored inputs checked against the original two fixture files; all later generated sets/trajectory thresholds/property bounds still require audit. Generator inputs differ from artifact. |
-| D7.6 | SKIPPED | Final prescribed gate result to be recorded below. |
+| D7.6 | no | Prescribed gate exits 1 at the final XLL Wine harness: `wineserver: mkdir …: Read-only file system`. All preceding checks pass; no GATE GREEN is claimed. |
 
 ## SVERIF-FIX-2 binding replay coverage
 
@@ -132,7 +132,11 @@ Python/Go paths identify their dispatch tests. C entries distinguish complete re
 
 `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: 9 passed, 0 failed, 2 ignored, 0.01 s. `-- --ignored`: 0 passed, 2 failed, 0.00 s; F1 reports 8/41 functions and F2 lists 24 missing complete-replay entries.
 
-An initial gate run encountered the deliberately enabled coverage witnesses. They are now ignored with the open finding IDs; the final prescribed gate is being rerun.
+An initial gate run encountered the deliberately enabled coverage witnesses. They are now ignored with the open finding IDs. The final prescribed command was `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` after creating those two folders. It exits 1 at `XLL: UDF harness under wine`, with `wineserver: mkdir …: Read-only file system`. A separate harness retry with a checkout-local runtime directory gives the same error. The sandbox cannot run this final harness; no gate or production change was made to hide it.
+
+Every preceding gate check passes: std/no_std Rust tests and docs, microcontroller build, Go static/race/cross-build checks, C header/symbol checks and 855 smoke checks, 1,109 wasm replay rows, 1,180 Python tests, 445 Perl checks, 1,109 MATLAB replay rows and 20 Excel tests. XLL cross-build and static analysis pass before the Wine failure. The XLL runtime test remains unexecuted; `GATE GREEN` has not been observed.
+
+`git diff --check` and the base-path comparison pass. Only tests/sverif.rs, tools/sverif/fresh_points.py, this report, the follow-ups and the required worker note differ from the recorded base; generated data is unchanged.
 
 Crate grade: C (F1 B, F2 C; lowest open grade). No numerical defect was found.
 
