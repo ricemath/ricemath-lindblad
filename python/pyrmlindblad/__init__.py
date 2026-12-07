@@ -13,4 +13,5 @@ for _row in _native.PROTOTYPES:
     for _suffix in ("", "_f32"):
         _function = _functions.factory(_row, _suffix)
         globals()[_function.__name__] = _function
-__all__ = [name for name in globals() if not name.startswith("_")]
+__all__: list[str] = []
+__all__ += [name for name in globals() if not name.startswith("_")]

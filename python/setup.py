@@ -2,6 +2,7 @@
 # Copyright 2026 Kevin J. Rice
 """Build the C library of capi/ and put it into the platform wheel of pyrmlindblad."""
 
+import importlib
 import os
 import shutil
 import subprocess
@@ -33,7 +34,7 @@ class BuildWithLibrary(build_py):
             message = "cargo is required to build the pyrmlindblad wheel"
             raise RuntimeError(message)
         command = [cargo, "build", "--release", "--locked", "-p", "ricemath-lindblad-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603
+        subprocess.run(command, cwd=ROOT, check=True)
         triple = os.environ.get("CARGO_BUILD_TARGET", "")
         folder = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         destination = Path(self.build_lib) / "pyrmlindblad" / "_lib"
@@ -51,15 +52,17 @@ class BinaryDistribution(Distribution):
 
 def wheel_command() -> dict[str, type]:
     """Return a bdist_wheel subclass with the py3 and none tags (ctypes, no CPython ABI)."""
-    try:
-        from setuptools.command.bdist_wheel import bdist_wheel  # noqa: PLC0415
-    except ImportError:
+    base = None
+    for module in ("setuptools.command.bdist_wheel", "wheel.bdist_wheel"):
         try:
-            from wheel.bdist_wheel import bdist_wheel  # noqa: PLC0415
+            base = importlib.import_module(module).bdist_wheel
+            break
         except ImportError:
-            return {}
+            continue
+    if base is None:
+        return {}
 
-    class PlatformBdistWheel(bdist_wheel):
+    class PlatformBdistWheel(base):
         """Keep the platform tag of the build and drop the interpreter and ABI tags."""
 
         def get_tag(self) -> tuple[str, str, str]:

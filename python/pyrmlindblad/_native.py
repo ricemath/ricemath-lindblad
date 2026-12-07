@@ -17,8 +17,8 @@ C32 = type("C32", (ct.Structure,), {"_fields_": [("re", ct.c_float), ("im", ct.c
 _DETAIL_NAMES = "code set expected found index expected_value found_value field reason"
 _DETAIL_TYPES = [ct.c_int32, ct.c_uint32] + [ct.c_uint64] * 3 + [ct.c_double] * 2
 _DETAIL_TYPES += [ct.c_char * 32, ct.c_char * 128]
-Detail = type("Detail", (ct.Structure,), {})
-Detail._fields_ = list(zip(_DETAIL_NAMES.split(), _DETAIL_TYPES, strict=True))
+_DETAIL_FIELDS = list(zip(_DETAIL_NAMES.split(), _DETAIL_TYPES, strict=True))
+Detail = type("Detail", (ct.Structure,), {"_fields_": _DETAIL_FIELDS})
 # Uppercase pointer kinds carry an adjacent size_t length; M expands the model.
 _DECLARATIONS = (
     "complex_expm n:s a:I t:r out:O work:O|lindblad_rhs model:M rho:I out:O work:O|"
@@ -62,7 +62,7 @@ def fields(row: str) -> list[tuple[str, str]]:
         lambda m: f"{m[1]}:{m[2].lower()} {m[1]}_len:s",
         row.replace("model:M", "d:s h:I jumps:I rates:V"),
     )
-    return [tuple(word.split(":")) for word in expanded.split()[1:]]
+    return [(word.split(":")[0], word.split(":")[1]) for word in expanded.split()[1:]]
 
 
 def candidates() -> tuple[Path, Path]:

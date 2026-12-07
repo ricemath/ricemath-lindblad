@@ -11,8 +11,8 @@ from ._errors import check
 from ._native import C32, LIB, PROTOTYPES, Complex, Detail, fields
 
 _fields = {"d": int, "h": Sequence[complex], "jumps": Sequence[complex], "rates": Sequence[float]}
-Model = dataclass(type("Model", (), {"__annotations__": _fields}), frozen=True)
-Model.__doc__ = "Row-major Hamiltonian, consecutive jump matrices and their rates."
+_doc = "Row-major Hamiltonian, consecutive jump matrices and their rates."
+Model = dataclass(type("Model", (), {"__annotations__": _fields, "__doc__": _doc}), frozen=True)
 
 
 FUNCTIONS = {row.split()[0]: row for row in PROTOTYPES[:17]}
@@ -26,10 +26,12 @@ def factory(row: str, suffix: str) -> Callable:
         names = ["d", "a", "values", "vectors", "work"]
     signature = Signature([Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in names])
 
-    call = partial(invoke, row, suffix, signature)
-    call.__name__, call.__doc__ = name + suffix, f"Call {name}; write caller buffers on success."
-    call.__signature__ = signature
-    return call
+    attributes = {
+        "__name__": name + suffix,
+        "__doc__": f"Call {name}; write caller buffers on success.",
+        "__signature__": signature,
+    }
+    return type(name + suffix, (partial,), attributes)(invoke, row, suffix, signature)
 
 
 def invoke(row: str, suffix: str, signature: Signature, *args: object, **kwargs: object) -> object:
