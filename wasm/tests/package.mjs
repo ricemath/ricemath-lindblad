@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const js = join(root, 'wasm', 'js');
 const pkg = JSON.parse(readFileSync(join(js, 'package.json'), 'utf8'));
-const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] });
 
 const copied = ['lindblad.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'];
 if (!copied.every(file => existsSync(join(js, file)))) run('bash', [join(root, 'wasm', 'build-npm.sh')], root);
