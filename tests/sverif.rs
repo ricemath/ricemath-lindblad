@@ -235,7 +235,6 @@ fn fresh_oracle_covers_all_functions() {
 }
 
 #[test]
-#[ignore = "F2 (grade C): C fixture replay table covers 17 of 41 functions"]
 fn c_fixture_replay_covers_missing_functions() {
     // Given all 41 reported operations, when the C replay table is read, then every operation has a complete replay entry.
     let replay = include_str!("../capi/tests/replay.rs");
