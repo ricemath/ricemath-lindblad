@@ -2,8 +2,8 @@
 # Copyright 2026 Kevin J. Rice
 """Replay every native fixture row through the public Python bindings with equal bits."""
 
-import inspect
 import importlib
+import inspect
 import os
 import re
 import struct
