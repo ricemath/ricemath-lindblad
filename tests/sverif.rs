@@ -530,7 +530,11 @@ fn qubit_thermal_and_bloch_properties() {
     let (mut xyz, mut back) = ([0.0_f64; 3], common::zeros::<f64>(4));
     bloch_vector(&rho, &mut xyz).unwrap();
     bloch_state(xyz[0], xyz[1], xyz[2], &mut back).unwrap();
-    assert!(back.iter().zip(&rho).all(|(p, q)| near1(cdiff(*p, *q), 0.0)));
+    assert!(
+        back.iter()
+            .zip(&rho)
+            .all(|(p, q)| near1(cdiff(*p, *q), 0.0))
+    );
     bloch_state(0.3, -0.4, 0.5, &mut back).unwrap();
     bloch_vector(&back, &mut xyz).unwrap();
     assert!(near1(xyz[0], 0.3) && near1(xyz[1], -0.4) && near1(xyz[2], 0.5));
@@ -573,7 +577,6 @@ fn error_names_of_spectral_and_qubit_edges() {
 }
 
 #[test]
-#[ignore = "F1 (grade B): fresh oracle rows cover 33 of 41 functions"]
 fn fresh_oracle_covers_all_functions() {
     // Given fresh oracle rows, when their function names are counted, then all 41 operations are covered (F1).
     let mut names: Vec<String> = rows().into_iter().map(|r| r[0].clone()).collect();
