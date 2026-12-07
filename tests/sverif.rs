@@ -431,6 +431,10 @@ fn dynamics_identities<T: Float>() {
     lindblad_rhs(&m, &rho, &mut rhs, &mut w).unwrap();
     near(&[trace_of(2, &rhs).unwrap()], &[Complex::zero()], 64.);
     assert!(hermiticity_defect(2, &rhs).unwrap().to_f64() <= 64. * common::eps::<T>());
+    for row in 0..4 {
+        let action = (0..4).fold(Complex::zero(), |sum, k| sum + s[row * 4 + k] * rho[k]);
+        near(&[action], &[rhs[row]], 64.);
+    }
     let mut heff = common::zeros(4);
     effective_hamiltonian(&m, &mut heff).unwrap();
     for i in 0..2 {

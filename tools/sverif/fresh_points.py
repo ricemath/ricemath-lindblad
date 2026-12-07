@@ -2,6 +2,7 @@
 
 import argparse
 import importlib
+import platform
 import sys
 import types
 from pathlib import Path
@@ -206,6 +207,10 @@ def dynamics_points(
             if time >= 0:
                 add("evolve_adaptive", ints, model + rho + [time])
                 add("no_jump_evolve", ints, model + psi + [time])
+        general = cplx(rng, d * d)
+        add("evolve_exact", ints, model + general + [0.17])
+        add("lindblad_rhs", ints, model + general)
+        add("evolve_rk4", [*ints, 1], model + rho + [0.37])
         add("normalize_ket", [d], psi)
         add("jump_probabilities", ints, model + psi)
         for which in (0, 1):
@@ -282,10 +287,14 @@ def main() -> None:
     ap.add_argument("--check", action="store_true")
     opt = ap.parse_args()
     seen = fixture_keys()
+    scipy_version = (
+        importlib.import_module("scipy").__version__ if SCIPY_NOTE == "present" else SCIPY_NOTE
+    )
     out = [
         (
             f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mp.__version__} "
-            f"numpy {np.__version__} precision 60 upstream {SCIPY_NOTE}"
+            f"numpy {np.__version__} Python {platform.python_version()} precision 60 "
+            f"scipy {scipy_version}"
         ),
         "function\tints\targs\toracle\tupstream\tscale\tk64\tk32\tmethod64\tmethod32\tcontinuous_gap\tdecision_margin",
     ]
