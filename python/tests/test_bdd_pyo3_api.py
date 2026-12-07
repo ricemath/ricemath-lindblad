@@ -24,6 +24,10 @@ NAME = "pyrmlindblad._native_pyo3"
 SO = Path(os.environ.get("RICEMATH_LINDBLAD_PYO3", ROOT / "target/pyo3/release/lib_native_pyo3.so"))
 NAMES = [row.split()[0] + suffix for row in _native.PROTOTYPES for suffix in ("", "_f32")]
 FIELDS = ["status", "kind", "kind_name", "name", "reason", "position"]
+# The error kinds that a call with bad input can raise; the class is the result under test.
+EXPECTED = (ArithmeticError, BufferError, LookupError, TypeError, ValueError, OverflowError)
+# A call that lasts this long (seconds) is long enough to observe a second thread.
+LONG_CALL = 0.2
 
 
 def require(condition: object, message: str = "pyo3 API contract mismatch") -> None:
@@ -73,7 +77,7 @@ def caught(function: object, args: list[object]) -> BaseException:
     """Return the exception that a call raises."""
     try:
         function(*args)
-    except Exception as error:  # noqa: BLE001 - the class is the result under test
+    except EXPECTED as error:
         return error
     pytest.fail(f"{function} raised nothing")
     return AssertionError()
@@ -155,7 +159,7 @@ def test_gil_released_for_pure_math(native: ModuleType) -> None:
             start = time.perf_counter()
             native.evolve_rk4(model, rho0, 1.0, steps, [0j] * 16, [0j] * 4096)
             end = time.perf_counter()
-            if end - start > 0.2:  # noqa: PLR2004 - a call long enough to observe
+            if end - start > LONG_CALL:
                 break
             steps *= 2
     finally:
@@ -173,10 +177,23 @@ def test_init_selects_pyo3_else_ctypes(tmp_path: Path) -> None:
     shutil.copytree(ROOT / "python/pyrmlindblad", package)
     script = "import pyrmlindblad as p; print(p.BACKEND, sorted(p.__all__), p.complex_expm.__module__)"
     env = dict(os.environ, PYTHONPATH=str(tmp_path), PYTHONDONTWRITEBYTECODE="1")
-    run = [sys.executable, "-c", script]
-    before = subprocess.run(run, env=env, capture_output=True, text=True, check=True).stdout  # noqa: S603
+    before = subprocess.run(
+        args=[sys.executable, "-c", script],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=True,
+    ).stdout
     shutil.copy(SO, package / "_native_pyo3.abi3.so")
-    after = subprocess.run(run, env=env, capture_output=True, text=True, check=True).stdout  # noqa: S603
+    after = subprocess.run(
+        args=[sys.executable, "-c", script],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=True,
+    ).stdout
     require(before.startswith("ctypes ") and after.startswith("pyo3 "), before + after)
     require(after.split()[-1] == NAME, after)
     require(before.split(" ", 1)[1].rsplit(" ", 1)[0] == after.split(" ", 1)[1].rsplit(" ", 1)[0])
