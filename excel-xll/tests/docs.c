@@ -18,7 +18,7 @@ static int doc_example(HMODULE dll, char lines[4][256]) {
   XLOPER12 a_cells[2];
   const double rho_values[8] = {0.75, 0, 0, 0, 0, 0, 0.25, 0};
   const double a_values[2] = {-1, 0};
-  XLOPER12 *out = NULL;
+  const XLOPER12 *out = NULL;
   symbol(dll, "xll_destroy", (void *)&destroy, sizeof destroy);
   symbol(dll, "xll_purity_of", (void *)&purity, sizeof purity);
   symbol(dll, "xll_complex_expm", (void *)&expm, sizeof expm);
@@ -41,16 +41,17 @@ static int doc_example(HMODULE dll, char lines[4][256]) {
   return 1;
 }
 /* Given a changed example line, report its number and both texts at the first difference. */
-static int doc_compare(const char *text, char lines[4][256]) {
+static int doc_compare(const char *text, const char *lines) {
   const char *marker = "<!-- expected output of the XLL harness example -->\n```text\n";
   const char *p = strstr(text, marker);
   if (p == NULL) { (void)puts("FAIL: XLL document example marker or text fence missing"); return 1; }
   p += strlen(marker);
   for (size_t i = 0; i < 4; i++) {
+    const char *line = lines + 256 * i;
     const char *end = strchr(p, '\n');
     size_t n = end == NULL ? strlen(p) : (size_t)(end - p);
-    if (end == NULL || n != strlen(lines[i]) || strncmp(p, lines[i], n) != 0) {
-      (void)printf("FAIL: XLL document example line %u\ndocument: %.*s\nUDF: %s\n", (unsigned)(i + 1), (int)n, p, lines[i]);
+    if (end == NULL || n != strlen(line) || strncmp(p, line, n) != 0) {
+      (void)printf("FAIL: XLL document example line %u\ndocument: %.*s\nUDF: %s\n", (unsigned)(i + 1), (int)n, p, line);
       return 1;
     }
     p = end + 1;
@@ -96,5 +97,5 @@ static int xll_docs(HMODULE dll, const char *path) {
   text[used] = '\0';
   failed += doc_functions(text);
   if (!doc_example(dll, lines)) { (void)puts("FAIL: XLL document example UDF result"); return failed + 1; }
-  return failed + doc_compare(text, lines);
+  return failed + doc_compare(text, &lines[0][0]);
 }
