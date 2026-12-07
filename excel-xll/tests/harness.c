@@ -106,6 +106,7 @@ static void test_udfs(HMODULE dll) {
   expect(eff(2.0, &x[0], &x[1], &x[2]), out, 4, "effective bits");
   expect(eff(0.0, &x[0], &x[1], &x[2]), NULL, 0, "effective d=0");
 }
+int xll_docs(HMODULE dll, const char *path);
 int xll_replay(HMODULE dll, const char *path);
 /* Every export of the C header (not the version and error name helpers) must have a UDF row; a missing one is named. */
 static void check_exports(const char *path) {
@@ -151,6 +152,8 @@ static int run(int argc, char **argv) {
   symbol(dll, "xlAutoOpen", (void *)&open_fn, sizeof open_fn);
   if (open_fn == NULL) { return 1; }
   check(open_fn() == 1 && row_count == ROWS, "xlAutoOpen result and row count");
+  failures += xll_docs(dll, "docs/excel-xll.md");
+  if (argc > 2 && strcmp(argv[2], "--docs-only") == 0) { return failures == 0 ? 0 : 1; }
   test_udfs(dll);
   check_exports("capi/include/ricemath_lindblad.h");
   failures += xll_replay(dll, argc > 2 ? argv[2] : "missing-results-file");
