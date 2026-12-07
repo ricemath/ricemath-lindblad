@@ -87,13 +87,10 @@ static int replay_line(HMODULE dll, char **c) {
   const char *id = c[3];
   const char *name = strchr(strchr(id, ':') + 1, ':') + 1;
   size_t len = (size_t)(strchr(name, ':') - name);
-  size_t k = 0;
-  size_t n = hex_list(c[4], NULL);
-  size_t wn = hex_list(c[5], NULL);
+  size_t k = 0, n = hex_list(c[4], NULL), wn = hex_list(c[5], NULL);
   FARPROC proc = NULL;
   char proc_name[96] = "xll_";
-  double *v = calloc(n + 1, sizeof *v);
-  double *w = calloc(wn + 1, sizeof *w);
+  double *v = calloc(n + 1, sizeof *v), *w = calloc(wn + 1, sizeof *w);
   Arg a[10];
   XLOPER12 hold[10] = {{{0}, 0}};
   int ok = 2;
@@ -136,14 +133,9 @@ static void check_coverage(void) {
 }
 /* Every R line of the results file; returns the number of failures. */
 int xll_replay(HMODULE dll, const char *path) {
-  char *text = NULL;
+  char *text = read_results(path);
+  size_t lines = 0, same_n = 0, skipped = 0, diff = 0, claimed = 0;
   failures = 0;
-  text = read_results(path);
-  size_t lines = 0;
-  size_t same_n = 0;
-  size_t skipped = 0;
-  size_t diff = 0;
-  size_t claimed = 0;
   if (text == NULL) { return 1; }
   for (char *line = strtok(text, "\n"); line != NULL; line = strtok(NULL, "\n")) {
     char *c[8] = {NULL};
