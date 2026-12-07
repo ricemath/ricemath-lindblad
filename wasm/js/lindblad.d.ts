@@ -71,4 +71,7 @@ export type LindbladModule = Readonly<{
   version: string; exports: WebAssembly.Exports; functionNames: readonly string[];
   f64: Readonly<Functions>; f32: Readonly<Functions>;
 }>;
-export declare function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<LindbladModule>;
+/** File name of the module that the npm package ships next to lindblad.js. */
+export declare const WASM_FILE: 'lindblad.wasm';
+/** With no argument, loads the packaged lindblad.wasm (node:fs in Node, fetch in a browser). */
+export declare function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<LindbladModule>;
