@@ -8,7 +8,7 @@ Protected production, specification, fixture, oracle and shared-test paths are u
 - Baseline `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: 9 passed, 0 failed, 0 ignored, 0.01 s. No existing ignored test required re-enabling.
 - Added coverage witnesses in tests/sverif.rs. Before ignoring them, `fresh_oracle_covers_all_functions` failed with 8 versus 41 names (F1); `c_fixture_replay_covers_missing_functions` failed with the 19 names previously reported absent from the C replay table (F2). These are coverage failures, not numerical failures.
 - Default isolated Python still cannot import mpmath. The supplied isolated oracle environment imports mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1. No install or network access was needed.
-- `tools/sverif/fresh_points.py --check --upstream-src scipy` now recomputes the stored inputs without writing generated data. The check compares 60-digit route O results to stored 17-digit decimals within 2e-16 scale, and scipy.linalg.expm to route O within 64 binary64 eps scale. Numerical results are recorded below after execution.
+- `tools/sverif/fresh_points.py --check --upstream-src scipy` now recomputes the stored inputs without writing generated data. The check compares 60-digit route O results to stored 17-digit decimals within 2e-16 scale, and scipy.linalg.expm to route O within 64 binary64 eps scale. Output: `check: 36 oracle rows unchanged; 5 route X comparisons`; `regenerated input sequence matches stored rows: False`; `36 rows; scipy: present`. Exit 0; the input mismatch is disclosed, not treated as reproduction success.
 - The generator still produces only 36 rows for eight functions. Its current NumPy random probes differ from the stored artifact's inputs; regeneration is not claimed reproducible. The read-only check evaluates the stored inputs directly through the independent oracle definitions. F1 remains open for coverage and reproducibility.
 - The C replay table in capi/tests/replay.rs has 17 functions in both precisions. Contrary to the earlier report, capi/src/lib.rs also selects fixture rows via `fx`/`fo` and checks C/core parity: `suite` expands for f32/f64; examples include `adaptive_evolve`, `jumps_normalize`, `observe_entropy`, `part4_propagator`, `part4_bloch_state` and `part4_jump_trajectory`. `rows` selects one successful row with `find`; this does not prove replay of every applicable success/error row. The remaining 24 operations therefore have partial rather than absent C evidence (F2).
 - The binding inventory below retains all 41 names. Go replay callers and Python's FUNCTIONS dispatch cover those names in both precisions. This establishes dispatch coverage, not every D5 contract or fresh-point parity.
@@ -40,7 +40,7 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D2.1 | SKIPPED | No fresh generator rows. |
 | D2.2 | SKIPPED | Thermal route O passes; ladder/coherent fresh O/X missing. |
 | D2.3 | SKIPPED | Fresh O passes in both precisions on general matrices; independent X required by dod.md remains missing. |
-| D2.4 | yes | Five stored fresh expm rows replay f64/f32; independent SciPy comparison retried with pinned packages (see final evidence). |
+| D2.4 | SKIPPED | Five stored fresh expm rows replay f64/f32; five independent SciPy comparisons pass. The separate S/Pade route required by dod.md is still missing. |
 | D2.5, D2.6, D2.7, D2.8 | SKIPPED | No fresh propagator/exact/RK4/adaptive/steady rows. |
 | D2.9, D2.10 | SKIPPED | Relaxation/driven closed-form O passes (5/4 points); required independent X model comparisons missing. |
 | D2.11, D2.12 | SKIPPED | No fresh jump/trajectory rows. |
@@ -129,7 +129,9 @@ Python/Go paths identify their dispatch tests. C entries distinguish complete re
 
 ## Final recheck evidence
 
-Pending final focused tests and gate.
+`nice -n 10 cargo test --offline --locked -j 2 --test sverif`: 9 passed, 0 failed, 2 ignored, 0.01 s. `-- --ignored`: 0 passed, 2 failed, 0.00 s; F1 reports 8/41 functions and F2 lists 24 missing complete-replay entries.
+
+An initial gate run encountered the deliberately enabled coverage witnesses. They are now ignored with the open finding IDs; the final prescribed gate is being rerun.
 
 Crate grade: C (F1 B, F2 C; lowest open grade). No numerical defect was found.
 
