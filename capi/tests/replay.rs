@@ -801,6 +801,9 @@ fn replay_f32() {
 }
 #[test]
 fn wrong_core_binding_is_named() {
+    big_stack(wrong_binding);
+}
+fn wrong_binding() {
     let mut table = table64();
     let destroy_c = table.iter().find(|e| e.name == "destroy").unwrap().c;
     table.iter_mut().find(|e| e.name == "create").unwrap().c = destroy_c;
