@@ -1,6 +1,0 @@
-LINDBLAD-XLL-2: cut the row to the line budget
-
-Fold the adapters that return a leading number into one SCALAR macro and
-compact replay.c.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
