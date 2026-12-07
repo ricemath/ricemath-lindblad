@@ -8,8 +8,7 @@ use ricemath_lindblad::operators::{
 };
 use ricemath_lindblad::qubit::{driven_qubit_steady_state as driven, qubit_relaxation as relax};
 use ricemath_lindblad::{Complex, Error, Float, complex_expm};
-/// Largest route O fixture k for these functions; bound is `K * eps * max(1, max |o|)`.
-const K: f64 = 64.0;
+
 fn rows() -> Vec<Vec<String>> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -78,8 +77,114 @@ fn call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
             complex_expm(n, &cm(&a[..2 * n * n]), a[2 * n * n], &mut out, &mut work)?;
             Ok(common::flat(&out))
         }
-        other => panic!("unknown function {other}"),
+        "normalize_ket" => {
+            let mut out = common::zeros(i[0]);
+            let norm = ricemath_lindblad::normalize_ket(i[0], &cm(a), &mut out)?;
+            Ok([vec![norm], common::flat(&out)].concat())
+        }
+        _ => dynamics_call(f, i, a),
     }
+}
+fn dynamics_call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
+    use ricemath_lindblad::rk4::evolve_rk4_driven;
+    use ricemath_lindblad::{
+        apply_jump, effective_hamiltonian, evolve_adaptive, evolve_exact, evolve_rk4,
+        jump_probabilities, jump_trajectory, lindblad_rhs, liouvillian, no_jump_evolve, propagator,
+        steady_state,
+    };
+    let p = common::parts(i, a);
+    let m = p.model()?;
+    let d = i[0];
+    let n = d * d;
+    let r = &p.rest;
+    let cm = common::cm::<T>;
+    let mut out = common::zeros(n);
+    let mut work = common::zeros(4 * n * n + 12 * n);
+    match f {
+        "lindblad_rhs" => lindblad_rhs(&m, &cm(r), &mut out, &mut work)?,
+        "liouvillian" | "propagator" => {
+            out = common::zeros(n * n);
+            if f == "liouvillian" {
+                liouvillian(&m, &mut out, &mut work)?;
+            } else {
+                propagator(&m, r[0], &mut out, &mut work)?;
+            }
+        }
+        "effective_hamiltonian" => effective_hamiltonian(&m, &mut out)?,
+        "steady_state" => steady_state(&m, &mut out, &mut work)?,
+        "evolve_exact" => evolve_exact(&m, &cm(&r[..2 * n]), r[2 * n], &mut out, &mut work)?,
+        "evolve_rk4" => evolve_rk4(&m, &cm(&r[..2 * n]), r[2 * n], i[4], &mut out, &mut work)?,
+        "evolve_adaptive" => {
+            let tol = T::from_f64(if T::MANTISSA_DIGITS == 53 {
+                1e-12
+            } else {
+                1e-5
+            });
+            evolve_adaptive(&m, &cm(&r[..2 * n]), r[2 * n], tol, &mut out, &mut work)?;
+        }
+        "jump_probabilities" => {
+            let mut probabilities = vec![T::ZERO; i[3]];
+            let total = jump_probabilities(&m, &cm(r), &mut probabilities)?;
+            return Ok([vec![total], probabilities].concat());
+        }
+        "apply_jump" => {
+            out = common::zeros(d);
+            apply_jump(&m, i[4], &cm(r), &mut out)?;
+        }
+        "no_jump_evolve" => {
+            out = common::zeros(d);
+            let survival = no_jump_evolve(&m, &cm(&r[..2 * d]), r[2 * d], &mut out, &mut work)?;
+            return Ok([vec![survival], common::flat(&out)].concat());
+        }
+        "jump_trajectory" => {
+            out = common::zeros(d);
+            let count = jump_trajectory(
+                &m,
+                &cm(&r[..2 * d]),
+                r[2 * d],
+                &r[2 * d + 1..],
+                &mut out,
+                &mut work,
+            )?;
+            return Ok([vec![T::from_usize(count)], common::flat(&out)].concat());
+        }
+        "evolve_rk4_driven" => evolve_rk4_driven(
+            &m,
+            &cm(&r[..2 * n]),
+            r[2 * n],
+            &cm(&r[2 * n + 1..=4 * n]),
+            r[4 * n + 1],
+            i[4],
+            &mut out,
+            &mut work,
+        )?,
+        other => return correlation_call(other, i, a),
+    }
+    Ok(common::flat(&out))
+}
+fn correlation_call<T: Float>(f: &str, i: &[usize], values: &[T]) -> Result<Vec<T>, Error> {
+    use ricemath_lindblad::propagate::{correlation_series, two_time_correlation};
+    let p = common::parts(i, values);
+    let m = p.model()?;
+    let n = i[0] * i[0];
+    let r = &p.rest;
+    let cm = common::cm::<T>;
+    let (a, b, rho) = (cm(&r[..2 * n]), cm(&r[2 * n..4 * n]), cm(&r[4 * n..6 * n]));
+    let mut work = common::zeros(4 * n * n + 2 * n);
+    if f == "two_time_correlation" {
+        return Ok(common::flat(&[two_time_correlation(
+            &m,
+            &a,
+            &b,
+            &rho,
+            r[6 * n],
+            &mut work,
+        )?]));
+    }
+    assert_eq!(f, "correlation_series", "unknown function");
+    let mut out = common::zeros(i[4]);
+    correlation_series(&m, &a, &b, &rho, r[6 * n], &mut out, &mut work)?;
+    Ok(common::flat(&out))
 }
 fn replay_fresh<T: Float>() -> usize {
     let all = rows();
@@ -96,39 +201,42 @@ fn replay_fresh<T: Float>() -> usize {
             .iter()
             .map(|v| v.to_f64())
             .collect();
-        let scale = o.iter().fold(1.0_f64, |m, v| m.max(v.abs()));
+        assert_eq!(r.len(), 12, "fresh metadata columns");
+        let scale = common::num(&r[5]);
+        assert!(scale >= o.iter().fold(1.0_f64, |m, v| m.max(v.abs())));
+        let precision = usize::from(T::MANTISSA_DIGITS != 53);
+        let k = common::num(&r[6 + precision]);
+        let method = common::num(&r[8 + precision]);
+        let bound = (k * common::eps::<T>() + method) * scale;
         let err = y
             .iter()
             .zip(&o)
             .fold(0.0_f64, |m, (p, q)| m.max((p - q).abs()));
         assert_eq!(y.len(), o.len(), "{} output length", r[0]);
         assert!(
-            common::within(err, K * common::eps::<T>() * scale),
-            "{} error {err:e}",
+            common::within(err, bound),
+            "{} error {err:e}, bound {bound:e}",
             r[0]
         );
         if r[4] != "-" {
             let x = common::nums(&r[4]);
+            assert_eq!(x.len(), y.len(), "route X length");
             let ex = y
                 .iter()
                 .zip(&x)
                 .fold(0.0_f64, |m, (p, q)| m.max((p - q).abs()));
-            assert!(
-                common::within(ex, K * common::eps::<T>() * scale),
-                "route X {}",
-                r[0]
-            );
+            assert!(common::within(ex, bound), "route X {}", r[0]);
         }
     }
     all.len()
 }
 #[test]
 fn fresh_points_f64() {
-    assert_eq!(replay_fresh::<f64>(), 157);
+    assert_eq!(replay_fresh::<f64>(), rows().len());
 }
 #[test]
 fn fresh_points_f32() {
-    assert_eq!(replay_fresh::<f32>(), 157);
+    assert_eq!(replay_fresh::<f32>(), rows().len());
 }
 fn assert_bad<T>(e: Result<T, Error>, want: &str) {
     assert!(matches!(e.err(), Some(Error::InvalidInput { name, .. }) if name == want));
@@ -248,7 +356,7 @@ fn binding_report_lists_41_functions() {
 }
 
 #[test]
-#[ignore = "F1 (grade B): fresh oracle rows cover 17 of 41 functions"]
+#[ignore = "F1 (grade B): fresh oracle rows cover 33 of 41 functions"]
 fn fresh_oracle_covers_all_functions() {
     // Given fresh oracle rows, when their function names are counted, then all 41 operations are covered (F1).
     let mut names: Vec<String> = rows().into_iter().map(|r| r[0].clone()).collect();
@@ -284,6 +392,7 @@ fn c_fixture_replay_covers_missing_functions() {
 }
 
 #[test]
+<<<<<<< HEAD
 fn fresh_artifact_shape_and_unique_inputs() {
     // Given the stored fresh rows, when their shape is checked, then each has 5 fields, 157 rows, 17 functions and no repeated input.
     let r = rows();
@@ -303,6 +412,325 @@ fn fresh_artifact_shape_and_unique_inputs() {
     keys.sort_unstable();
     keys.dedup();
     assert_eq!(keys.len(), 157, "fresh inputs repeat");
+=======
+fn fresh_dynamics_inventory() {
+    // Given the dynamics scope, when fresh rows are counted, then every named operation has O/X evidence.
+    let all = rows();
+    for name in [
+        "lindblad_rhs",
+        "liouvillian",
+        "effective_hamiltonian",
+        "propagator",
+        "evolve_exact",
+        "evolve_rk4",
+        "evolve_adaptive",
+        "steady_state",
+        "normalize_ket",
+        "jump_probabilities",
+        "apply_jump",
+        "no_jump_evolve",
+        "jump_trajectory",
+        "evolve_rk4_driven",
+        "two_time_correlation",
+        "correlation_series",
+    ] {
+        assert!(
+            all.iter().any(|r| r[0] == name && r[4] != "-"),
+            "missing O/X: {name}"
+        );
+    }
+}
+
+fn near<T: Float>(got: &[Complex<T>], want: &[Complex<T>], k: f64) {
+    assert_eq!(got.len(), want.len());
+    for (a, b) in got.iter().zip(want) {
+        assert!(
+            common::close(a.re, b.re, k) && common::close(a.im, b.im, k),
+            "{a:?} versus {b:?}"
+        );
+    }
+}
+fn dynamics_identities<T: Float>() {
+    use ricemath_lindblad::{Model, effective_hamiltonian, lindblad_rhs, liouvillian};
+    // Given a complex driven dissipative qubit, when the generator and evolution act, then independent algebraic identities hold.
+    let cm = common::cm::<T>;
+    let h = cm(&common::args("-0.25;0;0.125;-0.0625;0.125;0.0625;0.25;0"));
+    let jumps = cm(&common::args("0;0;1;0;0;0;0;0;0;0;0;0;1;0;0;0"));
+    let rates = common::args::<T>("0.75;0.25");
+    let m = Model::new(2, &h, &jumps, &rates).unwrap();
+    let rho = cm(&common::args("0.375;0;0.125;-0.0625;0.125;0.0625;0.625;0"));
+    let mut w = common::zeros(80);
+    let mut rhs = common::zeros(4);
+    let mut s = common::zeros(16);
+    liouvillian(&m, &mut s, &mut w).unwrap();
+    for column in 0..4 {
+        let mut unit = common::zeros(4);
+        unit[column] = Complex::one();
+        lindblad_rhs(&m, &unit, &mut rhs, &mut w).unwrap();
+        for row in 0..4 {
+            near(&[s[row * 4 + column]], &[rhs[row]], 64.);
+        }
+    }
+    lindblad_rhs(&m, &rho, &mut rhs, &mut w).unwrap();
+    near(&[trace_of(2, &rhs).unwrap()], &[Complex::zero()], 64.);
+    assert!(hermiticity_defect(2, &rhs).unwrap().to_f64() <= 64. * common::eps::<T>());
+    for row in 0..4 {
+        let action = (0..4).fold(Complex::zero(), |sum, k| sum + s[row * 4 + k] * rho[k]);
+        near(&[action], &[rhs[row]], 64.);
+    }
+    let mut heff = common::zeros(4);
+    effective_hamiltonian(&m, &mut heff).unwrap();
+    for i in 0..2 {
+        for j in 0..2 {
+            let mut damping = Complex::zero();
+            for k in 0..2 {
+                for q in 0..2 {
+                    damping = damping
+                        + (jumps[k * 4 + q * 2 + i].conj() * jumps[k * 4 + q * 2 + j])
+                            .scale(rates[k]);
+                }
+            }
+            near(
+                &[heff[i * 2 + j] - heff[j * 2 + i].conj()],
+                &[damping.mul_neg_i()],
+                64.,
+            );
+            near(
+                &[(heff[i * 2 + j] + heff[j * 2 + i].conj()).scale(T::HALF)],
+                &[h[i * 2 + j]],
+                64.,
+            );
+        }
+    }
+}
+fn evolution_identities<T: Float>() {
+    use ricemath_lindblad::{
+        Model, evolve_adaptive, evolve_exact, evolve_rk4, lindblad_rhs, propagator, steady_state,
+    };
+    let cm = common::cm::<T>;
+    let h = cm(&common::args("-0.25;0;0.125;-0.0625;0.125;0.0625;0.25;0"));
+    let jumps = cm(&common::args("0;0;1;0;0;0;0;0;0;0;0;0;1;0;0;0"));
+    let rates = common::args::<T>("0.75;0.25");
+    let m = Model::new(2, &h, &jumps, &rates).unwrap();
+    let rho = cm(&common::args("0.375;0;0.125;-0.0625;0.125;0.0625;0.625;0"));
+    let mut w = common::zeros(80);
+    let mut rhs = common::zeros(4);
+    let mut p = common::zeros(16);
+    let mut p2 = common::zeros(16);
+    propagator(&m, T::from_f64(0.25), &mut p, &mut w).unwrap();
+    propagator(&m, T::from_f64(0.5), &mut p2, &mut w).unwrap();
+    for i in 0..4 {
+        for j in 0..4 {
+            let sum = (0..4).fold(Complex::zero(), |v, k| v + p[i * 4 + k] * p[k * 4 + j]);
+            near(&[sum], &[p2[i * 4 + j]], 256.);
+        }
+    }
+    let mut ss = common::zeros(4);
+    steady_state(&m, &mut ss, &mut w).unwrap();
+    lindblad_rhs(&m, &ss, &mut rhs, &mut w).unwrap();
+    near(&rhs, &common::zeros(4), 256.);
+    near(&[trace_of(2, &ss).unwrap()], &[Complex::one()], 64.);
+    assert!(hermiticity_defect(2, &ss).unwrap().to_f64() <= 256. * common::eps::<T>());
+    let mut out = common::zeros(4);
+    evolve_exact(&m, &ss, T::ONE, &mut out, &mut w).unwrap();
+    near(&out, &ss, 256.);
+    evolve_exact(&m, &rho, T::ONE, &mut out, &mut w).unwrap();
+    near(&[trace_of(2, &out).unwrap()], &[Complex::one()], 256.);
+    assert!(out[0].re >= T::ZERO && out[3].re >= T::ZERO);
+    assert!((out[0].re * out[3].re - out[1].norm_sqr()).to_f64() >= -256. * common::eps::<T>());
+    let exact = out.clone();
+    let mut errors = Vec::new();
+    for steps in [2, 4, 8] {
+        evolve_rk4(&m, &rho, T::ONE, steps, &mut out, &mut w).unwrap();
+        near(&[trace_of(2, &out).unwrap()], &[Complex::one()], 256.);
+        errors.push(
+            out.iter()
+                .zip(&exact)
+                .fold(0.0_f64, |v, (a, b)| v.max((*a - *b).abs().to_f64())),
+        );
+    }
+    assert!(
+        errors[0] > 10. * errors[1] && errors[1] > 8. * errors[2],
+        "RK4 convergence {errors:?}"
+    );
+    let (loose, tight) = if T::MANTISSA_DIGITS == 53 {
+        (1e-5, 1e-10)
+    } else {
+        (1e-3, 1e-5)
+    };
+    let a = evolve_adaptive(&m, &rho, T::ONE, T::from_f64(loose), &mut out, &mut w).unwrap();
+    let b = evolve_adaptive(&m, &rho, T::ONE, T::from_f64(tight), &mut out, &mut w).unwrap();
+    assert!(b >= a);
+    let err = out
+        .iter()
+        .zip(&exact)
+        .fold(0.0_f64, |v, (x, y)| v.max((*x - *y).abs().to_f64()));
+    assert!(err <= 8. * tight);
+    near(&[trace_of(2, &out).unwrap()], &[Complex::one()], 256.);
+}
+#[test]
+fn generator_and_evolution_identities() {
+    dynamics_identities::<f64>();
+    dynamics_identities::<f32>();
+    evolution_identities::<f64>();
+    evolution_identities::<f32>();
+}
+
+fn drive_correlation_checks<T: Float>() {
+    use ricemath_lindblad::propagate::{correlation_series, two_time_correlation};
+    use ricemath_lindblad::rk4::evolve_rk4_driven;
+    use ricemath_lindblad::{Model, evolve_rk4};
+    // Given a mixing qubit, when drive reductions and regression identities are evaluated, then independent products and long-delay limits agree.
+    let z = Complex::<T>::zero();
+    let one = Complex::one();
+    let h = [z; 4];
+    let jump = [z, one, z, z];
+    let rates = [T::ONE];
+    let m = Model::new(2, &h, &jump, &rates).unwrap();
+    let drive = [
+        z,
+        Complex::real(T::from_f64(0.125)),
+        Complex::real(T::from_f64(0.125)),
+        z,
+    ];
+    let rho = [Complex::real(T::HALF), z, z, Complex::real(T::HALF)];
+    let mut out = [z; 5];
+    let mut reference = [z; 4];
+    let mut w = [z; 73];
+    evolve_rk4_driven(&m, &h, -T::ONE, &rho, -T::HALF, 16, &mut out, &mut w).unwrap();
+    evolve_rk4(&m, &rho, -T::HALF, 16, &mut reference, &mut w).unwrap();
+    near(&out[..4], &reference, 1.);
+    let combined = Model::new(2, &drive, &jump, &rates).unwrap();
+    evolve_rk4_driven(&m, &drive, T::ZERO, &rho, T::ONE, 16, &mut out, &mut w).unwrap();
+    evolve_rk4(&combined, &rho, T::ONE, 16, &mut reference, &mut w).unwrap();
+    near(&out[..4], &reference, 1024.);
+    near(&[trace_of(2, &out[..4]).unwrap()], &[one], 64.);
+    near(&out[4..], &[z], 0.);
+    assert_bad(
+        evolve_rk4_driven(&m, &drive[..3], T::NAN, &[], T::NAN, 0, &mut [], &mut []),
+        "h1",
+    );
+    assert_bad(
+        evolve_rk4_driven(&m, &drive, T::NAN, &rho, T::ONE, 16, &mut out, &mut w),
+        "omega",
+    );
+    assert_bad(
+        evolve_rk4_driven(&m, &drive, T::ONE, &rho, T::ONE, 16, &mut out, &mut w[..19]),
+        "work",
+    );
+    let a = [one, Complex::real(T::HALF), z, z];
+    let b = [one, z, z, one];
+    let mut series = [z; 4];
+    correlation_series(&m, &a, &b, &rho, T::HALF, &mut series, &mut w).unwrap();
+    near(&series[..1], &[expectation(2, &a, &rho).unwrap()], 64.);
+    for (i, sample) in series.iter().enumerate() {
+        let scalar =
+            two_time_correlation(&m, &a, &b, &rho, T::from_usize(i) * T::HALF, &mut w).unwrap();
+        near(&[*sample], &[scalar], 256.);
+    }
+    let twice = a.map(|v| v.scale(T::TWO));
+    let value = two_time_correlation(&m, &twice, &b, &rho, T::HALF, &mut w).unwrap();
+    near(&[value], &[series[1].scale(T::TWO)], 256.);
+    let value = two_time_correlation(&m, &a, &b, &rho, T::from_f64(32.), &mut w).unwrap();
+    near(&[value], &[one], 512.);
+    correlation_series(&m, &a, &b, &rho, T::ZERO, &mut series, &mut w).unwrap();
+    near(&series, &[series[0]; 4], 0.);
+    assert_bad(
+        two_time_correlation(&m, &a[..3], &[], &[], -T::ONE, &mut []),
+        "a",
+    );
+    assert_bad(
+        two_time_correlation(&m, &a, &b[..3], &[], -T::ONE, &mut []),
+        "b",
+    );
+    assert_bad(
+        two_time_correlation(&m, &a, &b, &rho[..3], -T::ONE, &mut []),
+        "rho",
+    );
+    for time in [-T::ONE, T::NAN, T::INFINITY] {
+        assert_bad(two_time_correlation(&m, &a, &b, &rho, time, &mut w), "tau");
+    }
+    assert_bad(
+        two_time_correlation(&m, &a, &b, &rho, T::ZERO, &mut w[..71]),
+        "work",
+    );
+    assert_bad(
+        correlation_series(&m, &a, &b, &rho, T::ZERO, &mut [], &mut w),
+        "out",
+    );
+}
+#[test]
+fn periodic_drive_and_correlation_identities_and_edges() {
+    drive_correlation_checks::<f64>();
+    drive_correlation_checks::<f32>();
+}
+
+fn survival_checks<T: Float>() {
+    use ricemath_lindblad::{
+        Model, apply_jump, jump_probabilities, jump_trajectory, no_jump_evolve,
+    };
+    // Given an excited damped qubit, when survival is sampled, then its exponential and ensemble projector bounds hold.
+    let z = Complex::<T>::zero();
+    let one = Complex::one();
+    let h = [z; 4];
+    let jumps = [z, one, z, z];
+    let rates = [T::ONE];
+    let m = Model::new(2, &h, &jumps, &rates).unwrap();
+    let psi = [z, one];
+    let mut out = [z; 2];
+    let mut w = [z; 20];
+    let mut previous = T::ONE;
+    for time in [0., 0.125, 0.5, 1., 4.] {
+        let survival = no_jump_evolve(&m, &psi, T::from_f64(time), &mut out, &mut w).unwrap();
+        assert!(survival <= previous);
+        assert!(common::close(survival, T::from_f64(libm::exp(-time)), 128.));
+        previous = survival;
+    }
+    let mut weights = [T::ZERO];
+    let total = jump_probabilities(&m, &psi, &mut weights).unwrap();
+    assert!(common::close(total, T::ONE, 32.));
+    apply_jump(&m, 0, &psi, &mut out).unwrap();
+    near(&out, &[one, z], 32.);
+    // N=128 independent uniform probes: Hoeffding's 99% bound sqrt(ln(200)/(2N)), fixed before sampling.
+    let mut seed = 0x913a_1257_u32;
+    let mut excited = 0.;
+    for _ in 0..128 {
+        let mut uniforms = [T::ZERO; 3];
+        for u in &mut uniforms {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            *u = T::from_f64((f64::from(seed >> 8) + 0.5) / 16_777_216.);
+        }
+        let count = jump_trajectory(&m, &psi, T::ONE, &uniforms, &mut out, &mut w).unwrap();
+        assert!(count <= 1);
+        assert!(common::close(
+            out.iter().fold(T::ZERO, |s, v| s + v.norm_sqr()),
+            T::ONE,
+            128.
+        ));
+        excited += out[1].norm_sqr().to_f64();
+    }
+    assert!((excited / 128. - libm::exp(-1.)).abs() <= libm::sqrt(libm::log(200.) / 256.));
+    // Equal cumulative weights select the second channel (strict >) at an exactly representable half.
+    let reset = [z, one, z, z, z, z, z, one];
+    let equal_rates = [T::HALF, T::HALF];
+    let two = Model::new(2, &h, &reset, &equal_rates).unwrap();
+    let count = jump_trajectory(
+        &two,
+        &psi,
+        T::ONE,
+        &[T::from_f64(0.75), T::HALF, T::from_f64(0.01)],
+        &mut out,
+        &mut w,
+    )
+    .unwrap();
+    assert_eq!(count, 1);
+    near(&out, &psi, 128.);
+}
+#[test]
+fn survival_jump_decisions_and_ensemble() {
+    survival_checks::<f64>();
+    survival_checks::<f32>();
+>>>>>>> origin/dev-001
 }
 
 type M = Vec<(f64, f64)>;
