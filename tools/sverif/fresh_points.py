@@ -5,7 +5,7 @@ import importlib
 import sys
 import types
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeAlias
 
 import numpy as np
 
@@ -23,6 +23,7 @@ except ImportError:
 F = importlib.import_module("formulas")
 
 DATE = "2026-12-06"
+Mat: TypeAlias = Any
 
 
 def f32(x: float) -> float:
