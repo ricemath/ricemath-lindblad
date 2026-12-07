@@ -1166,3 +1166,76 @@ test tests::every_function_gives_the_core_bits ... ok
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
    Doc-tests ricemath_lindblad
+
+running 52 tests
+test src/adaptive.rs - adaptive::evolve_adaptive (line 89) ... ok
+test src/complex.rs - complex::Complex<T>::abs (line 144) ... ok
+test src/complex.rs - complex::Complex<T>::conj (line 103) ... ok
+test src/complex.rs - complex::Complex<T>::div_real (line 185) ... ok
+test src/complex.rs - complex::Complex<T>::max_part (line 229) ... ok
+test src/complex.rs - complex::Complex<T>::is_finite (line 248) ... ok
+test src/complex.rs - complex::Complex<T>::mul_neg_i (line 207) ... ok
+test src/complex.rs - complex::Complex<T>::new (line 27) ... ok
+test src/complex.rs - complex::Complex<T>::norm_sqr (line 125) ... ok
+test src/complex.rs - complex::Complex<T>::one (line 84) ... ok
+test src/complex.rs - complex::Complex<T>::real (line 46) ... ok
+test src/complex.rs - complex::Complex<T>::scale (line 163) ... ok
+test src/complex.rs - complex::Complex<T>::zero (line 65) ... ok
+test src/expm.rs - expm::complex_expm (line 70) ... ok
+test src/generator.rs - generator::lindblad_rhs (line 49) ... ok
+test src/generator.rs - generator::effective_hamiltonian (line 144) ... ok
+test src/generator.rs - generator::liouvillian (line 99) ... ok
+test src/jumps.rs - jumps::apply_jump (line 165) ... ok
+test src/jumps.rs - jumps::jump_probabilities (line 108) ... ok
+test src/jumps.rs - jumps::normalize_ket (line 66) ... ok
+test src/lib.rs - (line 26) ... ok
+test src/model.rs - model::Model<'a,T>::dim (line 91) ... ok
+test src/model.rs - model::Model<'a,T>::hamiltonian (line 144) ... ok
+test src/lib.rs - (line 40) ... ok
+test src/model.rs - model::Model<'a,T>::jump_count (line 116) ... ok
+test src/model.rs - model::Model<'a,T>::jump (line 171) ... ok
+test src/model.rs - model::Model<'a,T>::rate (line 202) ... ok
+test src/observe.rs - observe::expectation (line 59) ... ok
+test src/model.rs - model::Model<'a,T>::new (line 52) ... ok
+test src/observe.rs - observe::hermiticity_defect (line 142) ... ok
+test src/observe.rs - observe::trace_of (line 104) ... ok
+test src/observe.rs - observe::purity_of (line 182) ... ok
+test src/operators.rs - operators::coherent_ket (line 235) ... ok
+test src/operators.rs - operators::create (line 104) ... ok
+test src/operators.rs - operators::destroy (line 65) ... ok
+test src/operators.rs - operators::number_operator (line 143) ... ok
+test src/operators.rs - operators::spin_lower (line 338) ... ok
+test src/operators.rs - operators::spin_raise (line 310) ... ok
+test src/operators.rs - operators::spin_y (line 387) ... ok
+test src/operators.rs - operators::spin_x (line 362) ... ok
+test src/operators.rs - operators::thermal_state (line 183) ... ok
+test src/operators.rs - operators::spin_z (line 286) ... ok
+test src/propagate.rs - propagate::correlation_series (line 169) ... ok
+test src/propagate.rs - propagate::evolve_exact (line 97) ... ok
+test src/propagate.rs - propagate::propagator (line 52) ... ok
+test src/qubit.rs - qubit::driven_qubit_steady_state (line 147) ... ok
+test src/qubit.rs - qubit::qubit_relaxation (line 81) ... ok
+test src/rk4.rs - rk4::evolve_rk4 (line 67) ... ok
+test src/rk4.rs - rk4::evolve_rk4_driven (line 112) ... ok
+test src/steady.rs - steady::steady_state (line 157) ... ok
+test src/trajectory.rs - trajectory::jump_trajectory (line 134) ... ok
+test src/trajectory.rs - trajectory::no_jump_evolve (line 78) ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+all doctests ran in 0.80s; merged doctests compilation took 0.72s
+   Doc-tests ricemath_lindblad_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_lindblad_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-lindblad v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102876-c485447410c04457a30cf8269127a18d/demand-74457a92321d410a8a69d7993ae4d9c2-20261207-140059/work)
