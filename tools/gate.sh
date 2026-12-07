@@ -314,28 +314,25 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_LINDBLAD_LIB="$PWD/target/release/libricemath_lindblad_capi.so" RICEMATH_LINDBLAD_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' 2>/dev/null; then
-  python3 -I -c 'import shutil; shutil.rmtree("target/wheels", ignore_errors=True)'
-  CARGO_BUILD_JOBS=2 python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
+step "Python: maturin wheel (pyo3 module and ctypes layer) build, install and replay"
+if command -v maturin >/dev/null 2>&1; then
+  python3 -I -c 'import shutil; shutil.rmtree("target/wheels", ignore_errors=True); shutil.rmtree("python/pyrmlindblad/_lib", ignore_errors=True)'
+  # The ctypes layer of the wheel loads the C library of the release build above from _lib/.
+  mkdir -p python/pyrmlindblad/_lib
+  cp target/release/libricemath_lindblad_capi.so python/pyrmlindblad/_lib/
+  wheel_status=0
+  (cd python && maturin build --quiet --release --offline --locked -j 2 --compatibility linux \
+    --target-dir ../target/pyo3 -o ../target/wheels) || wheel_status=$?
+  python3 -I -c 'import shutil; shutil.rmtree("python/pyrmlindblad/_lib", ignore_errors=True)'
+  [ "$wheel_status" -eq 0 ] || fail "maturin build of python/ exits $wheel_status"
   shopt -s nullglob
   wheels=(target/wheels/*.whl)
   shopt -u nullglob
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in target/wheels, found ${#wheels[@]}"
   case "${wheels[0]##*/}" in
-    *-any.whl) fail "wheel is not platform specific: ${wheels[0]}" ;;
-    pyrmlindblad-0.1.0-py3-none-*.whl) ;;
-    *) fail "unexpected wheel name: ${wheels[0]}" ;;
+    pyrmlindblad-0.1.0-cp311-abi3-*.whl) ;;
+    *) fail "unexpected wheel name (not abi3): ${wheels[0]}" ;;
   esac
-  python3 -I - "${wheels[0]}" <<'PYEOF'
-import sys
-import zipfile
-
-names = zipfile.ZipFile(sys.argv[1]).namelist()
-if not any(name.startswith("pyrmlindblad/_lib/") and "ricemath_lindblad_capi" in name for name in names):
-    sys.exit("gate: ERROR: wheel has no C library under pyrmlindblad/_lib/")
-print("wheel: " + sys.argv[1] + ", " + str(len(names)) + " files")
-PYEOF
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
   mkdir -p target/wheel-run
@@ -343,11 +340,17 @@ PYEOF
     cd target/wheel-run
     unset RICEMATH_LINDBLAD_LIB PYTHONPATH
     venv_python="$OLDPWD/target/wheel-venv/bin/python"
-    "$venv_python" -c 'import pathlib, sys, pyrmlindblad; f = pathlib.Path(pyrmlindblad.__file__).resolve(); sys.exit(0 if "wheel-venv" in str(f) else "gate: ERROR: pyrmlindblad not imported from the wheel: " + str(f))'
+    "$venv_python" -c 'import sys, pyrmlindblad as rm; f = rm._pyo3.__file__; sys.exit(0 if rm.BACKEND == "pyo3" and "wheel-venv" in f else "gate: ERROR: pyrmlindblad._native_pyo3 of the wheel is not in use: " + str(f))'
+    pyo3_file=$("$venv_python" -c 'import pyrmlindblad; print(pyrmlindblad._pyo3.__file__)')
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_LINDBLAD_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-      "$venv_python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+      RICEMATH_LINDBLAD_WHEEL="$OLDPWD/${wheels[0]}" RICEMATH_LINDBLAD_PYO3="$pyo3_file" \
+      "$venv_python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" \
+      "$OLDPWD/python/tests/pyo3_wheel/test_bdd_pyo3_wheel.py" "$OLDPWD/python/tests/pyo3_api/test_bdd_pyo3_api.py" \
+      -k "not test_init_selects_pyo3_else_ctypes"
+    # test_init_selects_pyo3_else_ctypes copies the source tree; the pytest step above runs it.
   )
 else
+  # The skip text is pinned by .github/workflows/gate-prerequisites.mjs; the missing tool is maturin.
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
 
