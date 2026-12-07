@@ -9,6 +9,13 @@ readme = "README.md"
 keywords = ["quantum", "lindblad", "open-system", "master-equation", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-lindblad-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/docs/metadata.toml", "/docs/sverif/report.md", "/docs/validation-report.json",
+    "/capi/tests/replay.rs",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
