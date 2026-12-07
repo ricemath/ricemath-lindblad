@@ -650,11 +650,16 @@ def dynamics_points(
 
 
 def upstream(fn: str, ints: list[int], args: list[float], src: str | None) -> list[float] | None:
-    """Independent numpy/scipy values; RK4 uses its matrix polynomial, not continuous expm."""
+    """Return route X values: numpy-only spectral/qubit routes, else scipy routes or None."""
     if fn in X_ROUTES:
         return X_ROUTES[fn](ints[0] if ints else 0, args)
     if src is None or SCIPY_NOTE != "present":
         return None
+    return scipy_upstream(fn, ints, args)
+
+
+def scipy_upstream(fn: str, ints: list[int], args: list[float]) -> list[float]:
+    """Independent numpy/scipy values; RK4 uses its matrix polynomial, not continuous expm."""
     if fn in OPS:
         return [float(v) for v in x_ops(fn, ints, args).split(";")]
     if fn == "evolve_rk4_driven":
