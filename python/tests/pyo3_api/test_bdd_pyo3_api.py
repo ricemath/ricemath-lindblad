@@ -18,7 +18,7 @@ from types import ModuleType
 import pytest
 from pyrmlindblad import _functions, _native
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 NAME = "pyrmlindblad._native_pyo3"
 SO = Path(os.environ.get("RICEMATH_LINDBLAD_PYO3", ROOT / "target/pyo3/release/lib_native_pyo3.so"))
 NAMES = [row.split()[0] + suffix for row in _native.PROTOTYPES for suffix in ("", "_f32")]
