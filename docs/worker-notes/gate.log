@@ -1359,3 +1359,471 @@ running 4 tests
 test common::common_replay_helpers_are_used ... ok
 test pure_states_and_workspace_tails ... ok
 test common::common_helpers_are_used ... ok
+test replay_both_precisions ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-lindblad/d7bb0213fd0a29d2/out/fixtures-d7bb0213fd0a29d2)
+
+running 5 tests
+test both_files_hold_the_plan ... ok
+test common::common_helpers_are_used ... ok
+test common::common_replay_helpers_are_used ... ok
+test the_hard_cases_have_rows ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-lindblad/bc953d881e839c0d/out/fn_docs-bc953d881e839c0d)
+
+running 4 tests
+test common::common_helpers_are_used ... ok
+test common::common_replay_helpers_are_used ... ok
+test public_function_sections_and_edge_cases ... ok
+test crate_public_function_docs_pass ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/generator.rs (target/debug/build/ricemath-lindblad/8808626391bcc454/out/generator-8808626391bcc454)
+
+running 8 tests
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test effective_hamiltonian_parts ... ok
+test errors_name_the_first_bad_argument ... ok
+test liouvillian_columns_are_the_right_side_of_the_basis ... ok
+test replay_f32 ... ok
+test right_side_keeps_trace_and_hermiticity ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/jumps.rs (target/debug/build/ricemath-lindblad/a5fe12858f697ab5/out/jumps-a5fe12858f697ab5)
+
+running 9 tests
+test argument_order_and_empty_model ... ok
+test common::common_helpers_are_used ... ok
+test common::common_replay_helpers_are_used ... ok
+test errors_and_empty_model ... ok
+test normalized_kets_are_positive_unit_multiples ... ok
+test rates_quadratic_form_eigenvector_and_precision ... ok
+test replay_f64 ... ok
+test tiny_and_huge_f32_kets ... ok
+test replay_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-lindblad/a07741794cfa0af0/out/lint_standard-a07741794cfa0af0)
+
+running 4 tests
+test checker::self_test_accepts_config_and_rejects_weakened_rules ... ok
+test common::common_helpers_are_used ... ok
+test common::common_replay_helpers_are_used ... ok
+test checker::ruff_execution_failure_cannot_pass_as_an_empty_baseline ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+     Running tests/mutants_1_trajectory_steady.rs (target/debug/build/ricemath-lindblad/7ba4e53f572a83f6/out/mutants_1_trajectory_steady-7ba4e53f572a83f6)
+
+running 9 tests
+test adaptive_relative_scale ... ok
+test adaptive_zero_error_schedule ... ok
+test common::common_helpers_are_used ... ok
+test common::common_replay_helpers_are_used ... ok
+test endpoint_and_channel_equalities ... ok
+test rounded_channel_target_uses_positive_fallback ... ok
+test steady_scaled_pivot_threshold ... ok
+test trajectory_scratch_boundaries ... ok
+test adaptive_underflow_hits_attempt_limit ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+
+     Running tests/mutants_2_operators_expm.rs (target/debug/build/ricemath-lindblad/ea9c053d48b0c37b/out/mutants_2_operators_expm-ea9c053d48b0c37b)
+
+running 5 tests
+test expm_refuses_short_buffers ... ok
+test evolve_exact_refuses_short_work ... ok
+test hermitian_tolerance_scales_with_the_entry_size ... ok
+test operators_clear_the_whole_block ... ok
+test thermal_state_clears_and_checks_room ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_observe_propagate.rs (target/debug/build/ricemath-lindblad/2668ea2aba27f7d2/out/mutants_3_observe_propagate-2668ea2aba27f7d2)
+
+running 6 tests
+test equal_diagonal_gives_the_positive_first_vector ... ok
+test correlation_series_work_boundary ... ok
+test equal_eigenvalues_keep_their_vectors ... ok
+test off_diagonal_at_the_tolerance_is_converged ... ok
+test scale_uses_every_entry ... ok
+test thermal_relaxation_rejects_overflowing_coherence_alone ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_observe_complex.rs (target/debug/build/ricemath-lindblad/b062637f20306093/out/mutants_4_observe_complex-b062637f20306093)
+
+running 5 tests
+test common::common_replay_helpers_are_used ... ok
+test exact_evolution_rejects_short_work_for_two_levels ... ok
+test fidelity_rejects_short_work_for_two_levels ... ok
+test common::common_helpers_are_used ... ok
+test thermal_relaxation_never_returns_a_non_finite_ground_population ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_5_complex.rs (target/debug/build/ricemath-lindblad/9cf9f1ab29eae62c/out/mutants_5_complex-9cf9f1ab29eae62c)
+
+running 5 tests
+test common::common_replay_helpers_are_used ... ok
+test zero_has_positive_zero_bits_in_both_parts ... ok
+test zero_is_the_additive_identity_with_signed_zeros ... ok
+test zero_matches_default_bits ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/observe.rs (target/debug/build/ricemath-lindblad/1f04582561db40ce/out/observe-1f04582561db40ce)
+
+running 8 tests
+test checks_in_argument_order ... ok
+test common::common_replay_helpers_are_used ... ok
+test f32_agrees_with_f64 ... ok
+test common::common_helpers_are_used ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/operators.rs (target/debug/build/ricemath-lindblad/86fc5cf2124a34bc/out/operators-86fc5cf2124a34bc)
+
+running 9 tests
+test checks_precede_writes_and_preserve_tails ... ok
+test common::common_replay_helpers_are_used ... ok
+test float_types_agree ... ok
+test common::common_helpers_are_used ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+test replay_f64 ... ok
+test state_checks_and_tails ... ok
+test replay_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/propagate.rs (target/debug/build/ricemath-lindblad/16a7ec887dabbce9/out/propagate-16a7ec887dabbce9)
+
+running 8 tests
+test checks_precede_writes_and_name_first_bad_argument ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test f32_agrees_with_f64 ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test route_p_f32 ... ok
+test route_p_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/qubit.rs (target/debug/build/ricemath-lindblad/1f700419fc1b72c7/out/qubit-1f700419fc1b72c7)
+
+running 12 tests
+test coherence_modulus_follows_the_decay ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test f32_agrees_with_f64 ... ok
+test long_time_populations_are_the_ground_state ... ok
+test replay_f64 ... ok
+test scaling_the_rates_leaves_the_steady_state ... ok
+test steady_excitation_is_below_one_half_and_rises ... ok
+test trace_is_one_and_matrix_is_hermitian ... ok
+test zero_gamma1_is_invalid_input ... ok
+test zero_time_returns_rho0_by_bits ... ok
+test replay_f32 ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/qubit_thermal.rs (target/debug/build/ricemath-lindblad/c7277b99c3cc9b54/out/qubit_thermal-c7277b99c3cc9b54)
+
+running 4 tests
+test common::common_replay_helpers_are_used ... ok
+test limits_trace_roundtrip_and_tails ... ok
+test replay_both_precisions ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-lindblad/6e78e1dab48ca724/out/replay_guard-6e78e1dab48ca724)
+
+running 13 tests
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test f32_arguments_are_f32_values ... ok
+test helpers_accept_the_f32_oracle ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_result_of_the_wrong_length - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test helpers_accept_the_f64_oracle ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_unscaled_driven_qubit_in_f32 - should panic ... ok
+test replay_rejects_the_unscaled_norm_in_f32 - should panic ... ok
+test variants_are_empty ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/rk4.rs (target/debug/build/ricemath-lindblad/380eb161d0cd798e/out/rk4-380eb161d0cd798e)
+
+running 8 tests
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test fourth_order_convergence ... ok
+test precisions_agree ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test route_p_f32 ... ok
+test route_p_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/spin.rs (target/debug/build/ricemath-lindblad/51230bfd8d60f721/out/spin-51230bfd8d60f721)
+
+running 3 tests
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test replay_commutators_casimir_and_conventions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/steady.rs (target/debug/build/ricemath-lindblad/89458eb8880244bd/out/steady-89458eb8880244bd)
+
+running 7 tests
+test common::common_replay_helpers_are_used ... ok
+test precisions_agree ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test route_p_f32 ... ok
+test route_p_f64 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-lindblad/f217dca05394e41f/out/sverif-f217dca05394e41f)
+
+running 25 tests
+test binding_report_lists_41_functions ... ok
+test c_fixture_replay_covers_missing_functions ... ok
+test coherent_magnitude_boundaries ... ok
+test common::common_replay_helpers_are_used ... ok
+test eigensystem_residuals_and_degeneracy ... ok
+test error_names_of_edges ... ok
+test error_names_of_operators_and_model ... ok
+test common::common_helpers_are_used ... ok
+test error_names_of_spectral_and_qubit_edges ... ok
+test expm_edges_and_errors ... ok
+test fresh_dynamics_inventory ... ok
+test fresh_oracle_covers_all_functions ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test fresh_rows_have_oracle_and_route_x_for_spectral_and_qubit ... ok
+test ladder_identities_d1_to_16 ... ok
+test observe_properties ... ok
+test generator_and_evolution_identities ... ok
+test observer_identities_on_operators ... ok
+test physical_state_identities ... ok
+test qubit_thermal_and_bloch_properties ... ok
+test qutrit_entropy_is_log_dimension ... ok
+test periodic_drive_and_correlation_identities_and_edges ... ok
+test spin_algebra_d1_to_16 ... ok
+test survival_jump_decisions_and_ensemble ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/trajectory.rs (target/debug/build/ricemath-lindblad/ef5e9f43270525a5/out/trajectory-ef5e9f43270525a5)
+
+running 7 tests
+test common::common_helpers_are_used ... ok
+test common::common_replay_helpers_are_used ... ok
+test decay_normalization_closed_system_and_errors ... ok
+test fixture_precision_agrees ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test ensemble_matches_decay_density ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.35s
+
+   Doc-tests ricemath_lindblad
+
+running 52 tests
+test src/adaptive.rs - adaptive::evolve_adaptive (line 89) ... ok
+test src/complex.rs - complex::Complex<T>::abs (line 144) ... ok
+test src/complex.rs - complex::Complex<T>::div_real (line 185) ... ok
+test src/complex.rs - complex::Complex<T>::conj (line 103) ... ok
+test src/complex.rs - complex::Complex<T>::is_finite (line 248) ... ok
+test src/complex.rs - complex::Complex<T>::max_part (line 229) ... ok
+test src/complex.rs - complex::Complex<T>::mul_neg_i (line 207) ... ok
+test src/complex.rs - complex::Complex<T>::new (line 27) ... ok
+test src/complex.rs - complex::Complex<T>::norm_sqr (line 125) ... ok
+test src/complex.rs - complex::Complex<T>::one (line 84) ... ok
+test src/complex.rs - complex::Complex<T>::real (line 46) ... ok
+test src/complex.rs - complex::Complex<T>::scale (line 163) ... ok
+test src/expm.rs - expm::complex_expm (line 70) ... ok
+test src/complex.rs - complex::Complex<T>::zero (line 65) ... ok
+test src/generator.rs - generator::effective_hamiltonian (line 144) ... ok
+test src/generator.rs - generator::lindblad_rhs (line 49) ... ok
+test src/generator.rs - generator::liouvillian (line 99) ... ok
+test src/jumps.rs - jumps::apply_jump (line 165) ... ok
+test src/jumps.rs - jumps::jump_probabilities (line 108) ... ok
+test src/jumps.rs - jumps::normalize_ket (line 66) ... ok
+test src/lib.rs - (line 26) ... ok
+test src/model.rs - model::Model<'a,T>::dim (line 91) ... ok
+test src/model.rs - model::Model<'a,T>::hamiltonian (line 144) ... ok
+test src/model.rs - model::Model<'a,T>::jump (line 171) ... ok
+test src/model.rs - model::Model<'a,T>::jump_count (line 116) ... ok
+test src/lib.rs - (line 40) ... ok
+test src/model.rs - model::Model<'a,T>::new (line 52) ... ok
+test src/observe.rs - observe::expectation (line 59) ... ok
+test src/model.rs - model::Model<'a,T>::rate (line 202) ... ok
+test src/observe.rs - observe::hermiticity_defect (line 142) ... ok
+test src/observe.rs - observe::purity_of (line 182) ... ok
+test src/observe.rs - observe::trace_of (line 104) ... ok
+test src/operators.rs - operators::create (line 104) ... ok
+test src/operators.rs - operators::coherent_ket (line 235) ... ok
+test src/operators.rs - operators::destroy (line 65) ... ok
+test src/operators.rs - operators::number_operator (line 143) ... ok
+test src/operators.rs - operators::spin_lower (line 338) ... ok
+test src/operators.rs - operators::spin_x (line 362) ... ok
+test src/operators.rs - operators::spin_raise (line 310) ... ok
+test src/operators.rs - operators::spin_z (line 286) ... ok
+test src/operators.rs - operators::spin_y (line 387) ... ok
+test src/operators.rs - operators::thermal_state (line 183) ... ok
+test src/propagate.rs - propagate::correlation_series (line 169) ... ok
+test src/propagate.rs - propagate::evolve_exact (line 97) ... ok
+test src/propagate.rs - propagate::propagator (line 52) ... ok
+test src/qubit.rs - qubit::driven_qubit_steady_state (line 147) ... ok
+test src/qubit.rs - qubit::qubit_relaxation (line 81) ... ok
+test src/rk4.rs - rk4::evolve_rk4 (line 67) ... ok
+test src/rk4.rs - rk4::evolve_rk4_driven (line 112) ... ok
+test src/steady.rs - steady::steady_state (line 157) ... ok
+test src/trajectory.rs - trajectory::jump_trajectory (line 134) ... ok
+test src/trajectory.rs - trajectory::no_jump_evolve (line 78) ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+all doctests ran in 0.89s; merged doctests compilation took 0.81s
+
+== validation report is current
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running `target/debug/examples/validation_report`
+values_f32.tsv apply_jump: Report { rows: 18, error_rows: 9, x_rows: 9, worst: 0.6891945926472545 }
+values.tsv apply_jump: Report { rows: 18, error_rows: 9, x_rows: 9, worst: 0.5 }
+values_f32.tsv coherent_ket: Report { rows: 22, error_rows: 3, x_rows: 19, worst: 1.3648196128197014 }
+values.tsv coherent_ket: Report { rows: 22, error_rows: 3, x_rows: 19, worst: 0.875 }
+values_f32.tsv complex_expm: Report { rows: 22, error_rows: 6, x_rows: 16, worst: 118.36002797540277 }
+values.tsv complex_expm: Report { rows: 22, error_rows: 6, x_rows: 16, worst: 170.5 }
+values_f32.tsv create: Report { rows: 8, error_rows: 2, x_rows: 6, worst: 0.28263090662830237 }
+values.tsv create: Report { rows: 8, error_rows: 2, x_rows: 6, worst: 0.0 }
+values_f32.tsv destroy: Report { rows: 8, error_rows: 2, x_rows: 6, worst: 0.28263090662830237 }
+values.tsv destroy: Report { rows: 8, error_rows: 2, x_rows: 6, worst: 0.0 }
+values_f32.tsv driven_qubit_steady_state: Report { rows: 12, error_rows: 4, x_rows: 8, worst: 0.20502085518091917 }
+values.tsv driven_qubit_steady_state: Report { rows: 12, error_rows: 4, x_rows: 8, worst: 0.5 }
+values_f32.tsv effective_hamiltonian: Report { rows: 18, error_rows: 6, x_rows: 12, worst: 0.11649704999082246 }
+values.tsv effective_hamiltonian: Report { rows: 18, error_rows: 6, x_rows: 12, worst: 0.20082693011784689 }
+values_f32.tsv evolve_adaptive: Report { rows: 19, error_rows: 10, x_rows: 9, worst: 3076.383160449979 }
+values.tsv evolve_adaptive: Report { rows: 19, error_rows: 10, x_rows: 9, worst: 1651601581018.5508 }
+values_f32.tsv evolve_exact: Report { rows: 14, error_rows: 8, x_rows: 6, worst: 1599.7478038389236 }
+values.tsv evolve_exact: Report { rows: 14, error_rows: 8, x_rows: 6, worst: 2775.0 }
+values_f32.tsv evolve_rk4: Report { rows: 17, error_rows: 9, x_rows: 4, worst: 1.2639985354617238 }
+values.tsv evolve_rk4: Report { rows: 17, error_rows: 9, x_rows: 4, worst: 2.5 }
+values_f32.tsv expectation: Report { rows: 16, error_rows: 3, x_rows: 13, worst: 0.35100436210632324 }
+values.tsv expectation: Report { rows: 16, error_rows: 3, x_rows: 13, worst: 0.1707432196578279 }
+values_f32.tsv hermiticity_defect: Report { rows: 12, error_rows: 3, x_rows: 9, worst: 0.21041241333646984 }
+values.tsv hermiticity_defect: Report { rows: 12, error_rows: 3, x_rows: 9, worst: 0.0 }
+values_f32.tsv jump_probabilities: Report { rows: 11, error_rows: 7, x_rows: 4, worst: 0.13489683344960213 }
+values.tsv jump_probabilities: Report { rows: 11, error_rows: 7, x_rows: 4, worst: 0.1014107650024545 }
+values_f32.tsv jump_trajectory: Report { rows: 18, error_rows: 12, x_rows: 6, worst: 30.632666848308872 }
+values.tsv jump_trajectory: Report { rows: 18, error_rows: 12, x_rows: 6, worst: 12.53125 }
+values_f32.tsv lindblad_rhs: Report { rows: 23, error_rows: 8, x_rows: 15, worst: 0.31786074103003453 }
+values.tsv lindblad_rhs: Report { rows: 23, error_rows: 8, x_rows: 15, worst: 0.1444393103284541 }
+values_f32.tsv liouvillian: Report { rows: 16, error_rows: 6, x_rows: 10, worst: 0.343277039792899 }
+values.tsv liouvillian: Report { rows: 16, error_rows: 6, x_rows: 10, worst: 0.12777413689725228 }
+values_f32.tsv no_jump_evolve: Report { rows: 14, error_rows: 8, x_rows: 6, worst: 1.6725741401314735 }
+values.tsv no_jump_evolve: Report { rows: 14, error_rows: 8, x_rows: 6, worst: 2.0 }
+values_f32.tsv normalize_ket: Report { rows: 11, error_rows: 4, x_rows: 7, worst: 0.5676893163563689 }
+values.tsv normalize_ket: Report { rows: 11, error_rows: 4, x_rows: 7, worst: 0.968230093513534 }
+values_f32.tsv number_operator: Report { rows: 8, error_rows: 2, x_rows: 6, worst: 0.0 }
+values.tsv number_operator: Report { rows: 8, error_rows: 2, x_rows: 6, worst: 0.0 }
+values_f32.tsv propagator: Report { rows: 13, error_rows: 7, x_rows: 6, worst: 5.472703669220209 }
+values.tsv propagator: Report { rows: 13, error_rows: 7, x_rows: 6, worst: 2.5 }
+values_f32.tsv purity_of: Report { rows: 12, error_rows: 3, x_rows: 9, worst: 0.6295669786632061 }
+values.tsv purity_of: Report { rows: 12, error_rows: 3, x_rows: 9, worst: 0.28232229066843867 }
+values_f32.tsv qubit_relaxation: Report { rows: 13, error_rows: 5, x_rows: 8, worst: 0.28794564958661795 }
+values.tsv qubit_relaxation: Report { rows: 13, error_rows: 5, x_rows: 8, worst: 0.125 }
+values_f32.tsv steady_state: Report { rows: 18, error_rows: 8, x_rows: 10, worst: 0.5118859284557402 }
+values.tsv steady_state: Report { rows: 18, error_rows: 8, x_rows: 10, worst: 1.25 }
+values_f32.tsv thermal_state: Report { rows: 26, error_rows: 3, x_rows: 23, worst: 0.5999560197815299 }
+values.tsv thermal_state: Report { rows: 26, error_rows: 3, x_rows: 23, worst: 0.5 }
+values_f32.tsv trace_of: Report { rows: 12, error_rows: 3, x_rows: 9, worst: 0.387970009753664 }
+values.tsv trace_of: Report { rows: 12, error_rows: 3, x_rows: 9, worst: 0.0 }
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-102876-c485447410c04457a30cf8269127a18d/demand-74457a92321d410a8a69d7993ae4d9c2-20261207-140059/work/target/doc/ricemath_lindblad/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-lindblad-rust/go	4.649s
+?   	github.com/ricemath/ricemath-lindblad-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-lindblad-rust/go	0.007s
+?   	github.com/ricemath/ricemath-lindblad-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+855 checks
+sverif C contract checks passed
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.04s
+types check: 3 value exports, 42 Functions members
+wasm replay: 1109 fixture rows with equal bits
+sverif wasm contract checks passed
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+15 files already formatted
+
+== Python: pyo3 package python/pyo3 builds outside the root workspace
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+.....................................
