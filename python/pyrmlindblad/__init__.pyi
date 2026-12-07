@@ -17,8 +17,10 @@ LibraryNotFoundError = _native.LibraryNotFoundError
 C: TypeAlias = Sequence[complex]
 B: TypeAlias = MutableSequence[complex]
 R: TypeAlias = MutableSequence[float]
+BACKEND: str
 __version__: str
 __all__ = [
+    "BACKEND",
     "InvalidInputError",
     "Kind",
     "LibraryNotFoundError",

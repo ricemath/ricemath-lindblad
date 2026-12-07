@@ -131,6 +131,7 @@ The `int` results count accepted steps (`evolve_adaptive`) or jumps
 | `NullPointerError` | NULL_POINTER | Also a `ValueError`; null ABI argument. |
 | `PanicError` | PANIC | Also an `ArithmeticError`; caught native panic. |
 | `UnknownError` | UNKNOWN_ERROR | Also an `ArithmeticError`; unclassified native failure. |
+| `BACKEND` | Package `__init__` | `"pyo3"` when `pyrmlindblad._native_pyo3` imports (functions and error classes come from it), else `"ctypes"`. |
 | `LibraryNotFoundError` | Shared-library loader | An `OSError`; configured or default library could not load. |
 
 Each native exception carries `status` (packed integer code), `kind` (`Kind`),
