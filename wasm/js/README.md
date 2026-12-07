@@ -31,7 +31,7 @@ try {
 ## Documentation
 
 The functions, the buffer layout and the errors:
-[docs/wasm.md](https://github.com/ricemath/ricemath-lindblad-rust/blob/main/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-lindblad-rust/blob/HEAD/docs/wasm.md).
 
 ## Licence
 
