@@ -41,13 +41,13 @@ static int doc_example(HMODULE dll, char lines[4][256]) {
   return 1;
 }
 /* Given a changed example line, report its number and both texts at the first difference. */
-static int doc_compare(const char *text, const char *lines) {
+static int doc_compare(const char *text, const char *const lines[4]) {
   const char *marker = "<!-- expected output of the XLL harness example -->\n```text\n";
   const char *p = strstr(text, marker);
   if (p == NULL) { (void)puts("FAIL: XLL document example marker or text fence missing"); return 1; }
   p += strlen(marker);
   for (size_t i = 0; i < 4; i++) {
-    const char *line = lines + 256 * i;
+    const char *line = lines[i];
     const char *end = strchr(p, '\n');
     size_t n = end == NULL ? strlen(p) : (size_t)(end - p);
     if (end == NULL || n != strlen(line) || strncmp(p, line, n) != 0) {
@@ -82,6 +82,7 @@ static int doc_functions(const char *text) {
 static int xll_docs(HMODULE dll, const char *path) {
   static char text[65536];
   char lines[4][256] = {{0}};
+  const char *const view[4] = {lines[0], lines[1], lines[2], lines[3]};
   FILE *f = fopen(path, "rb");
   size_t n = 0;
   int failed = 0;
@@ -97,5 +98,5 @@ static int xll_docs(HMODULE dll, const char *path) {
   text[used] = '\0';
   failed += doc_functions(text);
   if (!doc_example(dll, lines)) { (void)puts("FAIL: XLL document example UDF result"); return failed + 1; }
-  return failed + doc_compare(text, &lines[0][0]);
+  return failed + doc_compare(text, view);
 }
