@@ -1917,4 +1917,11 @@ All checks passed!
 ........................................................................ [ 83%]
 ........................................................................ [ 89%]
 ........................................................................ [ 95%]
-....................................................
+.....................................................s......             [100%]
+1208 passed, 4 skipped in 101.59s (0:01:41)
+
+== Python: maturin wheel (pyo3 module and ctypes layer) build, install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
