@@ -2143,3 +2143,12 @@ Excel steps: 44 seconds
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-111232-a72085606c154062a56ed1276771e825/demand-344209729b874959b82b6553b2a807d7-20261208-160011/work/target/xll/wine'
+destroy: a[1,2] = 1.41421356237
+purity: 0.625
+expm: 0.367879441171
+destroy(0): #NUM!
+replay: 1109 lines, 554 equal, 0 differ, 555 skipped (f32 or not registered)
+harness: 0 failure(s), 41 rows
+XLL steps: 224 seconds
+
+GATE GREEN
