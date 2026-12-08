@@ -8,13 +8,13 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-import pyrmlindblad as rm
+import pyrmathlindblad as rm
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 # tools/gate.sh sets this to the built wheel when pytest runs in the venv of the installed wheel.
 WHEEL = os.environ.get("RICEMATH_LINDBLAD_WHEEL", "")
-NAME = "pyrmlindblad._native_pyo3"
+NAME = "pyrmathlindblad._native_pyo3"
 # The runners of the base workflow (cibuildwheel) before the maturin switch.
 BASE_RUNNERS = {"ubuntu-24.04", "ubuntu-24.04-arm", "macos-13", "macos-14", "windows-2022"}
 installed = pytest.mark.skipif(not WHEEL, reason="runs in the wheel step of tools/gate.sh")
@@ -28,7 +28,7 @@ def require(condition: object, message: str = "pyo3 wheel contract mismatch") ->
 
 @installed
 def test_installed_wheel_uses_pyo3() -> None:
-    """Given the installed wheel, when pyrmlindblad imports, then _native_pyo3 is in use."""
+    """Given the installed wheel, when pyrmathlindblad imports, then _native_pyo3 is in use."""
     native = importlib.import_module(NAME)
     require(rm.BACKEND == "pyo3", rm.BACKEND)
     require(native is not None and native.__name__ == NAME)
@@ -68,14 +68,14 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
 @installed
 def test_wheel_holds_both_layers() -> None:
     """Given the built wheel, then it is abi3 and holds the pyo3 module and the ctypes layer."""
-    require(re.fullmatch(r"pyrmlindblad-0\.1\.0-cp311-abi3-.+\.whl", Path(WHEEL).name), WHEEL)
+    require(re.fullmatch(r"pyrmathlindblad-0\.1\.0-cp311-abi3-.+\.whl", Path(WHEEL).name), WHEEL)
     with zipfile.ZipFile(WHEEL) as archive:
         names = set(archive.namelist())
-    require(any(re.fullmatch(r"pyrmlindblad/_native_pyo3\.(abi3\.so|pyd)", n) for n in names))
+    require(any(re.fullmatch(r"pyrmathlindblad/_native_pyo3\.(abi3\.so|pyd)", n) for n in names))
     ctypes_layer = {"__init__.py", "_native.py", "_functions.py", "_errors.py", "__init__.pyi"}
-    require({"pyrmlindblad/" + name for name in ctypes_layer} <= names)
+    require({"pyrmathlindblad/" + name for name in ctypes_layer} <= names)
     require(
-        any(n.startswith("pyrmlindblad/_lib/") and "ricemath_lindblad_capi" in n for n in names),
+        any(n.startswith("pyrmathlindblad/_lib/") and "ricemath_lindblad_capi" in n for n in names),
     )
 
 

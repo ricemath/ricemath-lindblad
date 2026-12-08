@@ -9,10 +9,10 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmlindblad import _errors, _native
+from pyrmathlindblad import _errors, _native
 
 ROOT = Path(__file__).resolve().parents[2]
-NAME = "pyrmlindblad._native_pyo3"
+NAME = "pyrmathlindblad._native_pyo3"
 # The private test hooks of the module; they are not public functions.
 HOOKS = {"status": "_raise_status", "core": "_raise_core", "class": "_class_for_status"}
 CLASSES = [
@@ -34,7 +34,7 @@ def require(condition: object) -> None:
 
 @pytest.fixture(scope="module")
 def native() -> ModuleType:
-    """Load the tools/gate.sh build of python/pyo3 as pyrmlindblad._native_pyo3."""
+    """Load the tools/gate.sh build of python/pyo3 as pyrmathlindblad._native_pyo3."""
     target = ROOT / "target" / "pyo3"
     path = Path(os.environ.get("RICEMATH_LINDBLAD_PYO3", target / "release" / "lib_native_pyo3.so"))
     if not path.exists():

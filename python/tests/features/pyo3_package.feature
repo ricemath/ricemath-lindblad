@@ -1,5 +1,5 @@
 Feature: pyo3 package python/pyo3
-  The Cargo package of the extension module pyrmlindblad._native_pyo3 is outside the root
+  The Cargo package of the extension module pyrmathlindblad._native_pyo3 is outside the root
   workspace. Proved by python/tests/test_bdd_pyo3_package.py (plain pytest; pytest-bdd is not
   used in this project).
 

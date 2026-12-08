@@ -3,9 +3,9 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmlindblad"
+name = "pyrmathlindblad"
 version = "0.1.0"
-description = "Lindblad master equation solvers of the ricemath-lindblad Rust crate, over pyo3 and its C library."
+description = "Lindblad master equation solvers for open quantum systems: evolution, steady states and jump trajectories."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -25,15 +25,18 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-lindblad-rust"
+Homepage = "https://github.com/ricemath/ricemath-lindblad"
+Documentation = "https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-lindblad"
+Issues = "https://github.com/ricemath/ricemath-lindblad/issues"
 
 [tool.maturin]
 # The compiled pyo3 module (abi3, see python/pyo3/Cargo.toml) and the ctypes layer in one wheel.
 bindings = "pyo3"
-module-name = "pyrmlindblad._native_pyo3"
+module-name = "pyrmathlindblad._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-python-packages = ["pyrmlindblad"]
+python-packages = ["pyrmathlindblad"]
 locked = true
-# The C library of capi/ for the ctypes layer: the builder copies it to pyrmlindblad/_lib/ first.
-include = [{ path = "pyrmlindblad/_lib/*", format = "wheel" }]
+# The C library of capi/ for the ctypes layer: the builder copies it to pyrmathlindblad/_lib/ first.
+include = [{ path = "pyrmathlindblad/_lib/*", format = "wheel" }]

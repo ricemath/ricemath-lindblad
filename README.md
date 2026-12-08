@@ -155,8 +155,11 @@ These fixture results do not give a uniform physical accuracy guarantee.
 
 ### Python
 
+The Python package in `python/` (PyPI package `pyrmathlindblad`, `import pyrmathlindblad`) uses standard-library ctypes over the C library.
+See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
+
 The repository of this crate also contains a binding over the C library for Python.
-The package is `pyrmlindblad` (`import pyrmlindblad`). It uses a compiled pyo3 module, with a ctypes fallback.
+The package is `pyrmathlindblad` (`import pyrmathlindblad`). It uses a compiled pyo3 module, with a ctypes fallback.
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C

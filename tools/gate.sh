@@ -198,6 +198,12 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if [ -n "$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' || true)" ]; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -316,21 +322,21 @@ cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixt
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_LINDBLAD_LIB="$PWD/target/release/libricemath_lindblad_capi.so" RICEMATH_LINDBLAD_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: maturin wheel (pyo3 module and ctypes layer) build, install and replay"
 if command -v maturin >/dev/null 2>&1; then
-  python3 -I -c 'import shutil; shutil.rmtree("target/wheels", ignore_errors=True); shutil.rmtree("python/pyrmlindblad/_lib", ignore_errors=True)'
+  python3 -I -c 'import shutil; shutil.rmtree("target/wheels", ignore_errors=True); shutil.rmtree("python/pyrmathlindblad/_lib", ignore_errors=True)'
   # The ctypes layer of the wheel loads the C library of the release build above from _lib/.
-  mkdir -p python/pyrmlindblad/_lib
-  cp target/release/libricemath_lindblad_capi.so python/pyrmlindblad/_lib/
+  mkdir -p python/pyrmathlindblad/_lib
+  cp target/release/libricemath_lindblad_capi.so python/pyrmathlindblad/_lib/
   wheel_status=0
   (cd python && maturin build --quiet --release --offline --locked -j 2 --compatibility linux \
     --target-dir ../target/pyo3 -o ../target/wheels) || wheel_status=$?
-  python3 -I -c 'import shutil; shutil.rmtree("python/pyrmlindblad/_lib", ignore_errors=True)'
+  python3 -I -c 'import shutil; shutil.rmtree("python/pyrmathlindblad/_lib", ignore_errors=True)'
   [ "$wheel_status" -eq 0 ] || fail "maturin build of python/ exits $wheel_status"
   shopt -s nullglob
   wheels=(target/wheels/*.whl)
   shopt -u nullglob
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in target/wheels, found ${#wheels[@]}"
   case "${wheels[0]##*/}" in
-    pyrmlindblad-0.1.0-cp311-abi3-*.whl) ;;
+    pyrmathlindblad-0.1.0-cp311-abi3-*.whl) ;;
     *) fail "unexpected wheel name (not abi3): ${wheels[0]}" ;;
   esac
   python3 -m venv --clear --system-site-packages target/wheel-venv
@@ -340,8 +346,8 @@ if command -v maturin >/dev/null 2>&1; then
     cd target/wheel-run
     unset RICEMATH_LINDBLAD_LIB PYTHONPATH
     venv_python="$OLDPWD/target/wheel-venv/bin/python"
-    "$venv_python" -c 'import sys, pyrmlindblad as rm; f = rm._pyo3.__file__; sys.exit(0 if rm.BACKEND == "pyo3" and "wheel-venv" in f else "gate: ERROR: pyrmlindblad._native_pyo3 of the wheel is not in use: " + str(f))'
-    pyo3_file=$("$venv_python" -c 'import pyrmlindblad; print(pyrmlindblad._pyo3.__file__)')
+    "$venv_python" -c 'import sys, pyrmathlindblad as rm; f = rm._pyo3.__file__; sys.exit(0 if rm.BACKEND == "pyo3" and "wheel-venv" in f else "gate: ERROR: pyrmathlindblad._native_pyo3 of the wheel is not in use: " + str(f))'
+    pyo3_file=$("$venv_python" -c 'import pyrmathlindblad; print(pyrmathlindblad._pyo3.__file__)')
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_LINDBLAD_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       RICEMATH_LINDBLAD_WHEEL="$OLDPWD/${wheels[0]}" RICEMATH_LINDBLAD_PYO3="$pyo3_file" \
       "$venv_python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" \

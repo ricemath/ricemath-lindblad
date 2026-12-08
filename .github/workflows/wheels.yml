@@ -1,4 +1,4 @@
-# Platform wheels of the Python package pyrmlindblad: the compiled pyo3 module (abi3) and the
+# Platform wheels of the Python package pyrmathlindblad: the compiled pyo3 module (abi3) and the
 # ctypes layer over the C library of capi/, built with maturin.
 # Builds and tests only: the wheels are kept as workflow artifacts. No publish step, no secret.
 name: wheels
@@ -48,8 +48,8 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: '11.0'
         run: |
           cargo build --locked --release -p ricemath-lindblad-capi
-          mkdir -p python/pyrmlindblad/_lib
-          cp "target/release/${{ matrix.library }}" python/pyrmlindblad/_lib/
+          mkdir -p python/pyrmathlindblad/_lib
+          cp "target/release/${{ matrix.library }}" python/pyrmathlindblad/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         env:
           MACOSX_DEPLOYMENT_TARGET: '11.0'
@@ -62,15 +62,15 @@ jobs:
           before-script-linux: |
             cd ..
             cargo build --locked --release -p ricemath-lindblad-capi
-            mkdir -p python/pyrmlindblad/_lib
-            cp target/release/libricemath_lindblad_capi.so python/pyrmlindblad/_lib/
+            mkdir -p python/pyrmathlindblad/_lib
+            cp target/release/libricemath_lindblad_capi.so python/pyrmathlindblad/_lib/
       - name: Install the wheel and replay the fixtures through pyo3
         shell: bash
         run: |
           python -m venv wheel-venv
           if [ "$RUNNER_OS" = "Windows" ]; then venv_python=wheel-venv/Scripts/python; else venv_python=wheel-venv/bin/python; fi
           "$venv_python" -m pip install pytest
-          "$venv_python" -m pip install --no-deps --no-index --find-links wheelhouse pyrmlindblad
+          "$venv_python" -m pip install --no-deps --no-index --find-links wheelhouse pyrmathlindblad
           wheel=$(ls wheelhouse/*.whl)
           cd wheelhouse
           RICEMATH_LINDBLAD_RESULTS="$GITHUB_WORKSPACE/target/replay/fixture_results.tsv" \
