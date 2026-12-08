@@ -1857,3 +1857,5 @@ values.tsv trace_of: Report { rows: 12, error_rows: 3, x_rows: 9, worst: 0.0 }
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-lindblad-rust/go	5.635s
+?   	github.com/ricemath/ricemath-lindblad-rust/go/internal/fixture	[no test files]
