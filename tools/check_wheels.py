@@ -5,14 +5,14 @@ Exits 1 and prints each failure on stderr; prints a summary line on success.
 """
 import re
 import sys
+from pathlib import Path
 
-path = sys.argv[1]
-text = open(path, encoding="utf-8").read()
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
 lines = text.splitlines()
 errors = []
 
 # Trigger: py-v* tags and workflow_dispatch only; no v* tag trigger.
-on_block = re.search(r"^on:\n((?:[ \t].*\n?)*)", text, re.M)
+on_block = re.search(r"^on:\n((?:[ \t].*\n?)*)", text, re.MULTILINE)
 on_text = on_block.group(1) if on_block else ""
 if "py-v*" not in on_text:
     errors.append("no py-v* tag trigger")
@@ -47,14 +47,11 @@ else:
     build_jobs = [name for name in jobs if name != "publish"]
     if not build_jobs:
         errors.append("no build job")
-    needs = re.search(r"^    needs:\s*(.+)$", body, re.M)
+    needs = re.search(r"^    needs:\s*(.+)$", body, re.MULTILINE)
     needed = set()
     if needs:
         raw = needs.group(1).strip()
-        if raw.startswith("["):
-            needed = {x.strip() for x in raw.strip("[]").split(",")}
-        else:
-            needed = {raw}
+        needed = {x.strip() for x in raw.strip("[]").split(",")} if raw.startswith("[") else {raw}
     if not set(build_jobs) <= needed:
         errors.append("publish does not need every build job")
     if "startsWith(github.ref, 'refs/tags/py-v')" not in body:
@@ -79,9 +76,8 @@ if any("id-token" in line for line in top):
 # Every uses: line is pinned to a 40-hex commit with a version comment.
 for n, line in enumerate(lines, 1):
     stripped = line.strip()
-    if re.match(r"^(-\s+)?uses:", stripped):
-        if not re.search(r"@[0-9a-f]{40}\s+#\s*\S+", stripped):
-            errors.append(f"line {n} uses: is not pinned to 40 hex with a version comment")
+    if re.match(r"^(-\s+)?uses:", stripped) and not re.search(r"@[0-9a-f]{40}\s+#\s*\S+", stripped):
+        errors.append(f"line {n} uses: is not pinned to 40 hex with a version comment")
 
 if errors:
     for e in errors:
