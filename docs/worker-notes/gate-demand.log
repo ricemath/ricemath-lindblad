@@ -1728,3 +1728,150 @@ test src/jumps.rs - jumps::normalize_ket (line 66) ... ok
 test src/jumps.rs - jumps::apply_jump (line 165) ... ok
 test src/complex.rs - complex::Complex<T>::scale (line 163) ... ok
 test src/lib.rs - (line 26) ... ok
+test src/model.rs - model::Model<'a,T>::hamiltonian (line 144) ... ok
+test src/lib.rs - (line 40) ... ok
+test src/model.rs - model::Model<'a,T>::jump (line 171) ... ok
+test src/generator.rs - generator::liouvillian (line 99) ... ok
+test src/model.rs - model::Model<'a,T>::dim (line 91) ... ok
+test src/observe.rs - observe::expectation (line 59) ... ok
+test src/model.rs - model::Model<'a,T>::new (line 52) ... ok
+test src/model.rs - model::Model<'a,T>::rate (line 202) ... ok
+test src/observe.rs - observe::purity_of (line 182) ... ok
+test src/operators.rs - operators::create (line 104) ... ok
+test src/operators.rs - operators::coherent_ket (line 235) ... ok
+test src/operators.rs - operators::number_operator (line 143) ... ok
+test src/generator.rs - generator::lindblad_rhs (line 49) ... ok
+test src/operators.rs - operators::spin_y (line 387) ... ok
+test src/observe.rs - observe::hermiticity_defect (line 142) ... ok
+test src/operators.rs - operators::destroy (line 65) ... ok
+test src/propagate.rs - propagate::correlation_series (line 169) ... ok
+test src/operators.rs - operators::thermal_state (line 183) ... ok
+test src/model.rs - model::Model<'a,T>::jump_count (line 116) ... ok
+test src/operators.rs - operators::spin_z (line 286) ... ok
+test src/propagate.rs - propagate::propagator (line 52) ... ok
+test src/propagate.rs - propagate::evolve_exact (line 97) ... ok
+test src/qubit.rs - qubit::driven_qubit_steady_state (line 147) ... ok
+test src/rk4.rs - rk4::evolve_rk4 (line 67) ... ok
+test src/qubit.rs - qubit::qubit_relaxation (line 81) ... ok
+test src/observe.rs - observe::trace_of (line 104) ... ok
+test src/steady.rs - steady::steady_state (line 157) ... ok
+test src/rk4.rs - rk4::evolve_rk4_driven (line 112) ... ok
+test src/trajectory.rs - trajectory::jump_trajectory (line 134) ... ok
+test src/trajectory.rs - trajectory::no_jump_evolve (line 78) ... ok
+test src/operators.rs - operators::spin_lower (line 338) ... ok
+test src/operators.rs - operators::spin_raise (line 310) ... ok
+test src/operators.rs - operators::spin_x (line 362) ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+all doctests ran in 0.92s; merged doctests compilation took 0.83s
+
+== validation report is current
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/examples/validation_report`
+values_f32.tsv apply_jump: Report { rows: 18, error_rows: 9, x_rows: 9, worst: 0.6891945926472545 }
+values.tsv apply_jump: Report { rows: 18, error_rows: 9, x_rows: 9, worst: 0.5 }
+values_f32.tsv coherent_ket: Report { rows: 22, error_rows: 3, x_rows: 19, worst: 1.3648196128197014 }
+values.tsv coherent_ket: Report { rows: 22, error_rows: 3, x_rows: 19, worst: 0.875 }
+values_f32.tsv complex_expm: Report { rows: 22, error_rows: 6, x_rows: 16, worst: 118.36002797540277 }
+values.tsv complex_expm: Report { rows: 22, error_rows: 6, x_rows: 16, worst: 170.5 }
+values_f32.tsv create: Report { rows: 8, error_rows: 2, x_rows: 6, worst: 0.28263090662830237 }
+values.tsv create: Report { rows: 8, error_rows: 2, x_rows: 6, worst: 0.0 }
+values_f32.tsv destroy: Report { rows: 8, error_rows: 2, x_rows: 6, worst: 0.28263090662830237 }
+values.tsv destroy: Report { rows: 8, error_rows: 2, x_rows: 6, worst: 0.0 }
+values_f32.tsv driven_qubit_steady_state: Report { rows: 12, error_rows: 4, x_rows: 8, worst: 0.20502085518091917 }
+values.tsv driven_qubit_steady_state: Report { rows: 12, error_rows: 4, x_rows: 8, worst: 0.5 }
+values_f32.tsv effective_hamiltonian: Report { rows: 18, error_rows: 6, x_rows: 12, worst: 0.11649704999082246 }
+values.tsv effective_hamiltonian: Report { rows: 18, error_rows: 6, x_rows: 12, worst: 0.20082693011784689 }
+values_f32.tsv evolve_adaptive: Report { rows: 19, error_rows: 10, x_rows: 9, worst: 3076.383160449979 }
+values.tsv evolve_adaptive: Report { rows: 19, error_rows: 10, x_rows: 9, worst: 1651601581018.5508 }
+values_f32.tsv evolve_exact: Report { rows: 14, error_rows: 8, x_rows: 6, worst: 1599.7478038389236 }
+values.tsv evolve_exact: Report { rows: 14, error_rows: 8, x_rows: 6, worst: 2775.0 }
+values_f32.tsv evolve_rk4: Report { rows: 17, error_rows: 9, x_rows: 4, worst: 1.2639985354617238 }
+values.tsv evolve_rk4: Report { rows: 17, error_rows: 9, x_rows: 4, worst: 2.5 }
+values_f32.tsv expectation: Report { rows: 16, error_rows: 3, x_rows: 13, worst: 0.35100436210632324 }
+values.tsv expectation: Report { rows: 16, error_rows: 3, x_rows: 13, worst: 0.1707432196578279 }
+values_f32.tsv hermiticity_defect: Report { rows: 12, error_rows: 3, x_rows: 9, worst: 0.21041241333646984 }
+values.tsv hermiticity_defect: Report { rows: 12, error_rows: 3, x_rows: 9, worst: 0.0 }
+values_f32.tsv jump_probabilities: Report { rows: 11, error_rows: 7, x_rows: 4, worst: 0.13489683344960213 }
+values.tsv jump_probabilities: Report { rows: 11, error_rows: 7, x_rows: 4, worst: 0.1014107650024545 }
+values_f32.tsv jump_trajectory: Report { rows: 18, error_rows: 12, x_rows: 6, worst: 30.632666848308872 }
+values.tsv jump_trajectory: Report { rows: 18, error_rows: 12, x_rows: 6, worst: 12.53125 }
+values_f32.tsv lindblad_rhs: Report { rows: 23, error_rows: 8, x_rows: 15, worst: 0.31786074103003453 }
+values.tsv lindblad_rhs: Report { rows: 23, error_rows: 8, x_rows: 15, worst: 0.1444393103284541 }
+values_f32.tsv liouvillian: Report { rows: 16, error_rows: 6, x_rows: 10, worst: 0.343277039792899 }
+values.tsv liouvillian: Report { rows: 16, error_rows: 6, x_rows: 10, worst: 0.12777413689725228 }
+values_f32.tsv no_jump_evolve: Report { rows: 14, error_rows: 8, x_rows: 6, worst: 1.6725741401314735 }
+values.tsv no_jump_evolve: Report { rows: 14, error_rows: 8, x_rows: 6, worst: 2.0 }
+values_f32.tsv normalize_ket: Report { rows: 11, error_rows: 4, x_rows: 7, worst: 0.5676893163563689 }
+values.tsv normalize_ket: Report { rows: 11, error_rows: 4, x_rows: 7, worst: 0.968230093513534 }
+values_f32.tsv number_operator: Report { rows: 8, error_rows: 2, x_rows: 6, worst: 0.0 }
+values.tsv number_operator: Report { rows: 8, error_rows: 2, x_rows: 6, worst: 0.0 }
+values_f32.tsv propagator: Report { rows: 13, error_rows: 7, x_rows: 6, worst: 5.472703669220209 }
+values.tsv propagator: Report { rows: 13, error_rows: 7, x_rows: 6, worst: 2.5 }
+values_f32.tsv purity_of: Report { rows: 12, error_rows: 3, x_rows: 9, worst: 0.6295669786632061 }
+values.tsv purity_of: Report { rows: 12, error_rows: 3, x_rows: 9, worst: 0.28232229066843867 }
+values_f32.tsv qubit_relaxation: Report { rows: 13, error_rows: 5, x_rows: 8, worst: 0.28794564958661795 }
+values.tsv qubit_relaxation: Report { rows: 13, error_rows: 5, x_rows: 8, worst: 0.125 }
+values_f32.tsv steady_state: Report { rows: 18, error_rows: 8, x_rows: 10, worst: 0.5118859284557402 }
+values.tsv steady_state: Report { rows: 18, error_rows: 8, x_rows: 10, worst: 1.25 }
+values_f32.tsv thermal_state: Report { rows: 26, error_rows: 3, x_rows: 23, worst: 0.5999560197815299 }
+values.tsv thermal_state: Report { rows: 26, error_rows: 3, x_rows: 23, worst: 0.5 }
+values_f32.tsv trace_of: Report { rows: 12, error_rows: 3, x_rows: 9, worst: 0.387970009753664 }
+values.tsv trace_of: Report { rows: 12, error_rows: 3, x_rows: 9, worst: 0.0 }
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-109892-29ff6062652a4ea09ca69193ff8f2892/demand-1a7f51952ee54c1a9e418ab4d02e2a04-20261208-143830/work/target/doc/ricemath_lindblad/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-lindblad-rust/go	5.241s
+?   	github.com/ricemath/ricemath-lindblad-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-lindblad-rust/go	0.011s
+?   	github.com/ricemath/ricemath-lindblad-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: header is generated
+
+== C library: release build
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+855 checks
+sverif C contract checks passed
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.06s
+types check: 4 value exports, 42 Functions members
+wasm replay: 1109 fixture rows with equal bits
+sverif wasm contract checks passed
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+19 files already formatted
+
+== Python: pyo3 package python/pyo3 builds outside the root workspace
