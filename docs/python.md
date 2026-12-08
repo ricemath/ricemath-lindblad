@@ -9,9 +9,8 @@ and the ctypes layer with the C library of `capi/` in `pyrmathlindblad/_lib/`. T
 uses the compiled module: `import pyrmathlindblad` binds every public function to
 `pyrmathlindblad._native_pyo3`, and `pyrmathlindblad.BACKEND` is `"pyo3"`. Without the compiled
 module (a source checkout on `PYTHONPATH`), the package falls back to ctypes and `BACKEND` is
-`"ctypes"`. Both layers have the same names, signatures, error classes and bits. The owner
-handles publication. The runtime uses only the Python standard library. Tests use pytest, and
-lint checks use ruff.
+`"ctypes"`. Both layers have the same names, signatures, error classes and bits. The runtime uses only the Python standard library. Tests use pytest,
+and lint checks use ruff.
 
 ## Install
 
@@ -23,9 +22,13 @@ pip install pyrmathlindblad
 import pyrmathlindblad
 ```
 
+The package needs Python 3.11 or later. `.github/workflows/wheels.yml` builds the wheels for Linux
+(x86_64, aarch64), macOS (x86_64, arm64) and Windows (x64). A wheel has no runtime dependency.
+
 The ctypes loader tries `RICEMATH_LINDBLAD_LIB` first, then the library in `_lib/` next to
-`_native.py` (an installed wheel), then `target/release/` of a checkout. To build a wheel
-locally, put the C library in `python/pyrmathlindblad/_lib/` (ignored by git) and run maturin:
+`_native.py` (an installed wheel), then `target/release/` of a checkout.
+
+To build from source, install maturin and build a wheel locally. Put the C library in `python/pyrmathlindblad/_lib/` (ignored by git) and run maturin:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-lindblad-capi
