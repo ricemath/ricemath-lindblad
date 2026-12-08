@@ -4,6 +4,9 @@ Not caught before this row: 10. Killed by this row: 0. Listed as equivalent: 10.
 
 The run of `cargo mutants` (27.1.0) on these four files reported 10 MISSED mutants. No test can tell
 any of them from the real code, for the reason given in each row. Lines are those of the head of this row.
+The run on the four files gave 6 MISSED in src/float.rs and src/complex.rs (285 caught, 0 timeout, 17
+unviable) before it reached its time limit; a second run with `--re` on the observe.rs and steady.rs lines
+gave the other 4 MISSED (19 caught). No mutant in this table shows a fault in the real code.
 
 | Location | Mutation | Why it is equivalent |
 |---|---|---|
