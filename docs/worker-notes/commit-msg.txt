@@ -1,0 +1,7 @@
+LINDBLAD-README-FOR-RUST-USERS: README for Rust users, readme_for_users test
+
+Rewrite README.md for crates.io: description first, Install, Example, guides, functions,
+errors, number types, accuracy, Other languages, Citations and licence. Remove publish-state
+text. Add tests/readme_for_users.rs. Update the README heading list in tests/doc_examples.rs.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
