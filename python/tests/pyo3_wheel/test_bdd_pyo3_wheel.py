@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[3]
 WHEEL = os.environ.get("RICEMATH_LINDBLAD_WHEEL", "")
 NAME = "pyrmathlindblad._native_pyo3"
 # The runners of the base workflow (cibuildwheel) before the maturin switch.
-BASE_RUNNERS = {"ubuntu-24.04", "ubuntu-24.04-arm", "macos-13", "macos-14", "windows-2022"}
+BASE_RUNNERS = {"ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2022"}
 installed = pytest.mark.skipif(not WHEEL, reason="runs in the wheel step of tools/gate.sh")
 
 
