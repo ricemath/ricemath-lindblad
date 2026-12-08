@@ -29,6 +29,10 @@ Homepage = "https://github.com/ricemath/ricemath-lindblad"
 Documentation = "https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-lindblad"
 Issues = "https://github.com/ricemath/ricemath-lindblad/issues"
+Install = "https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-lindblad/blob/main/CHANGELOG.md"
 
 [tool.maturin]
 # The compiled pyo3 module (abi3, see python/pyo3/Cargo.toml) and the ctypes layer in one wheel.
