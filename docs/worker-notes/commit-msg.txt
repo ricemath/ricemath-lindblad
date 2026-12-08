@@ -1,0 +1,8 @@
+LINDBLAD-CAPI-MUTANTS-16-ZEROS: list zeros mutant as equivalent, analyze text timeout
+
+The zeros -> [Default::default(); N] mutant is equivalent: Float is sealed
+to f32 and f64, whose Default is +0.0, the same bits as T::ZERO.
+The text `-=` to `/=` mutant makes the boundary loop unbounded; the real
+loop stops at end 0. tools/gate.sh: GATE GREEN.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
