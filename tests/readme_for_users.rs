@@ -52,10 +52,9 @@ fn readme_has_no_repository_work_text() {
 #[test]
 fn readme_other_languages_have_status_and_link() {
     // Given the README, when each language section is read, then it has a status and a link.
-    let Some((_, tail)) = README.split_once("\n## Other languages\n") else {
-        panic!("no Other languages section");
-    };
-    let section = tail.split("\n## ").next().unwrap_or("");
+    let tail = README.split_once("\n## Other languages\n").map(|(_, tail)| tail);
+    assert!(tail.is_some(), "no Other languages section");
+    let section = tail.unwrap_or("").split("\n## ").next().unwrap_or("");
     let headers = [
         ("### Python", "docs/python.md"),
         ("### C", "docs/c-api.md"),
@@ -68,10 +67,9 @@ fn readme_other_languages_have_status_and_link() {
     ];
     let mut last = 0;
     for (header, link) in headers {
-        let start = section
-            .lines()
-            .position(|line| line == header)
-            .unwrap_or_else(|| panic!("missing {header}"));
+        let found = section.lines().position(|line| line == header);
+        assert!(found.is_some(), "missing {header}");
+        let start = found.unwrap_or(0);
         assert!(start >= last, "{header} is out of order");
         last = start;
         let body: Vec<_> = section
