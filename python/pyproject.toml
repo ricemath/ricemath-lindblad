@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathlindblad"
 version = "0.1.0"
-description = "Lindblad master equation solvers of the ricemath-lindblad Rust crate, over pyo3 and its C library."
+description = "Lindblad master equation solvers for open quantum systems: evolution, steady states and jump trajectories."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -25,7 +25,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-lindblad-rust"
+Homepage = "https://github.com/ricemath/ricemath-lindblad"
+Documentation = "https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-lindblad"
+Issues = "https://github.com/ricemath/ricemath-lindblad/issues"
 
 [tool.maturin]
 # The compiled pyo3 module (abi3, see python/pyo3/Cargo.toml) and the ctypes layer in one wheel.
