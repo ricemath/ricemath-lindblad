@@ -1927,3 +1927,25 @@ All checks passed!
 📡 Using build options bindings from pyproject.toml
 📦 Including files matching "pyrmathlindblad/_lib/*"
 📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathlindblad-0.1.0-cp311-abi3-linux_x86_64.whl
+...................                                                      [100%]
+19 passed, 1 deselected in 16.99s
+
+== Perl: perl -c and podchecker (perl/)
+perl/lib/Math/RiceMath/Lindblad/Error.pm syntax OK
+perl/lib/Math/RiceMath/Lindblad/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Lindblad.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/lib/Math/RiceMath/Lindblad/Error.pm source OK
+perl/lib/Math/RiceMath/Lindblad/FFI.pm source OK
+perl/lib/Math/RiceMath/Lindblad.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+
+== Perl: perltidy -st shows no change
