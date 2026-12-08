@@ -213,17 +213,17 @@ fn f32_from_f64_bits(v: f64) -> f32 {
         } else {
             0x0040_0000 | u32::try_from(frac >> 29).unwrap_or(0)
         };
-        return f32::from_bits(sign ^ 0x7f80_0000 ^ payload);
+        return f32::from_bits(sign | 0x7f80_0000 | payload);
     }
     if exp == 0 {
         // Zero or an f64 subnormal: below half of the smallest f32 subnormal, so a signed zero.
         return f32::from_bits(sign);
     }
     // v = m * 2^(e - 52) with m of 53 bits and e the unbiased exponent.
-    let m = (1_u64 << 52) ^ frac;
+    let m = (1_u64 << 52) | frac;
     let e = i64::from(exp) - 1023;
     if e >= 128 {
-        return f32::from_bits(sign ^ 0x7f80_0000);
+        return f32::from_bits(sign | 0x7f80_0000);
     }
     // f32 keeps 24 bits of m (shift 29); a subnormal result drops one more bit per step below 2^-126.
     let (base, shift) = if e >= -126 {
@@ -241,7 +241,7 @@ fn f32_from_f64_bits(v: f64) -> f32 {
         q += 1;
     }
     // A carry out of the significand moves into the exponent field, up to infinity.
-    f32::from_bits(sign ^ u32::try_from(base + q).unwrap_or(0x7f80_0000))
+    f32::from_bits(sign | u32::try_from(base + q).unwrap_or(0x7f80_0000))
 }
 
 impl Float for f32 {
