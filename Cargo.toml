@@ -9,6 +9,19 @@ readme = "README.md"
 keywords = ["quantum", "lindblad", "open-system", "master-equation", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-lindblad-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/docs/metadata.toml", "/docs/sverif/report.md", "/docs/validation-report.json",
+    "/docs/guide/**", "/spec/adaptive.yaml", "/spec/expm.yaml", "/spec/generator.yaml",
+    "/spec/jumps.yaml", "/spec/observe.yaml", "/spec/operators.yaml", "/spec/propagate.yaml",
+    "/spec/qubit.yaml", "/spec/rk4.yaml", "/spec/steady.yaml",
+    "/spec/trajectory.yaml",
+    "/PLAN.md", "/docs/c-api.md", "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md",
+    "/docs/matlab.md", "/docs/python.md", "/docs/wasm.md", "/tools/lint/**",
+    "/.cargo/config.toml",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
@@ -30,6 +43,7 @@ workspace = true
 # Lint standard v1 (ricemath plan file 29, section 1.3). Rows do not weaken these tables.
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

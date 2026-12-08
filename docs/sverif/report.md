@@ -11,6 +11,9 @@ The R2 dynamics row extends only the SVERIF generator, generated fresh data, tes
 - Default isolated Python still cannot import mpmath. The supplied isolated oracle environment imports mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1. No install or network access was needed.
 - `tools/sverif/fresh_points.py --check --upstream-src scipy` now recomputes the stored inputs without writing generated data. The check compares 60-digit route O results to stored 17-digit decimals within 2e-16 scale, and scipy.linalg.expm to route O within 64 binary64 eps scale. Output: `check: 36 oracle rows unchanged; 5 route X comparisons`; `regenerated input sequence matches stored rows: False`; `36 rows; scipy: present`. Exit 0; the input mismatch is disclosed, not treated as reproduction success.
 - The generator still produces only 36 rows for eight functions. Its current NumPy random probes differ from the stored artifact's inputs; regeneration is not claimed reproducible. The read-only check evaluates the stored inputs directly through the independent oracle definitions. F1 remains open for coverage and reproducibility.
+- SVERIF-FIX-R2-3 (spectral and qubit): `tools/sverif/fresh_points.py` now writes 94 rows for 16 functions. New functions: hermitian_eigenvalues, hermitian_eigensystem (spectrum rows; vectors checked by residual), von_neumann_entropy, trace_distance, state_fidelity (noncommuting pairs, rank-deficient pair, identical states), qubit_thermal_relaxation, bloch_vector, bloch_state. Route O is mpmath at 60 digits (`eigh`; the thermal row uses `expm` of a 4 by 4 Lindblad superoperator). Route X is numpy float64 (`eigvalsh`, `eigh` square roots, closed form and Pauli traces); scipy is not installed here, so complex_expm rows keep no route X column in this artifact. The tsv was written by the generator, no value typed by hand.
+- Tests in tests/sverif.rs: `fresh_points_f64`, `fresh_points_f32` replay all 94 rows against route O and route X within 64 eps; `fresh_rows_have_oracle_and_route_x_for_spectral_and_qubit`; D3/D4: `eigensystem_residuals_and_degeneracy` (A v = w v, V^H V = I, repeated eigenvalues), `physical_state_identities` (pure/mixed entropy, distance 0 and 1, fidelity symmetry, Fuchs-van de Graaf), `qutrit_entropy_is_log_dimension`, `qubit_thermal_and_bloch_properties` (trace, nbar 0 reduction, thermal limit, Bloch round trips), `error_names_of_spectral_and_qubit_edges` (named InvalidInput arguments). Each runs in well under 1 s. `fresh_oracle_covers_all_functions` stays ignored: 16 of 41 functions are covered.
+- Merge of R2-3 (spectral and qubit) with R2-1 (dynamics): the generator writes 280 rows (222 dynamics-era rows plus 58 spectral and qubit rows), and `--check --upstream-src scipy` reports byte-identical regeneration. The fresh rows now name all 41 functions, so `fresh_oracle_covers_all_functions` is enabled and passes. This closes the name coverage part of F1 only; the other F1 obligations below stay open.
 - The C replay table in capi/tests/replay.rs has 17 functions in both precisions. Contrary to the earlier report, capi/src/lib.rs also selects fixture rows via `fx`/`fo` and checks C/core parity: `suite` expands for f32/f64; examples include `adaptive_evolve`, `jumps_normalize`, `observe_entropy`, `part4_propagator`, `part4_bloch_state` and `part4_jump_trajectory`. `rows` selects one successful row with `find`; this does not prove replay of every applicable success/error row. The remaining 24 operations therefore have partial rather than absent C evidence (F2).
 - The binding inventory below retains all 41 names. Go replay callers and Python's FUNCTIONS dispatch cover those names in both precisions. This establishes dispatch coverage, not every D5 contract or fresh-point parity.
 - capi/tests/mutants_12_zeros.rs `positioned_codes_keep_exact_kind_names` checks kinds 0 through 5 and unknown 255, including positioned codes. Kinds 4/5 have helper-name witnesses, not induced panic/unknown public-call witnesses; D5.3 remains partial.
@@ -146,7 +149,6 @@ Crate grade: C (F1 B, F2 C; lowest open grade). No numerical defect was found.
 
 SVERIF: C 2026-12-06 e713b2051ddca64147c056f011c0ff413909aca7
 
-<<<<<<< HEAD
 ## R2 dynamics evidence
 
 Given fresh model and ket inputs, when `fresh_points_f64` and `fresh_points_f32` replay the generated file, then 101 rows cover 24 operations, including all 16 dynamics operations. `fresh_dynamics_inventory` failed before the extension with `missing O/X: lindblad_rhs`; it now requires an O/X row for every dynamics name. The 41-function ignore remains because 17 unrelated operations still lack fresh evidence (F1, grade B).
@@ -160,10 +162,11 @@ Each generated row records `scale`, `k64`, `k32`, `method64`, `method32`, `conti
 Given D3/D4 obligations, when `generator_and_evolution_identities`, `periodic_drive_and_correlation_identities_and_edges`, and `survival_jump_decisions_and_ensemble` run, then their named witnesses pass in both precisions. The table above explicitly grades the unproved obligations; a partial witness does not mark a whole D3/D4 row complete. The fixed-seed ensemble uses N=128 projectors per precision and the predeclared Hoeffding 99% bound sqrt(ln(200)/(2N)); no seed or bound was selected from observed results.
 
 Given each new Rust test, when run individually, then it must finish within five seconds; timings and gate outcome are recorded below after verification. No whole-board access, Petri change, production change or new dependency is involved.
-=======
+
 ## SVERIF-FIX-R2-5 binding contract tests
 
 New tests: `capi/tests/sverif.c`, `wasm/tests/sverif.mjs`, `go/sverif_test.go`; the gate runs the C and wasm files and `go test` runs the Go file. Each checks thermal-state trace, purity and diagonal signs in f64 and f32 (single-precision tolerance 1e-6), the invalid-input status and its named field, the null-pointer status (C), numeric detail fields for a wrong length, and that a success after an error returns clean detail. Kinds 4 (panic) and 5 (unknown) have helper-name witnesses only; no public call reaches them, so they stay a defensive-path review. Python declaration/marshalling evidence is the existing `python/tests/test_replay.py` dispatch of all 41 names; no new Python test was added. D5.1 to D5.10 and D5.12 are partial: these tests cover the shared fresh state functions, not all 41 operations. F1/F2 ignores are unchanged.
+<<<<<<< HEAD
 <<<<<<< HEAD
 
 ## SVERIF-FIX-R2-6 support and provenance audit
@@ -176,3 +179,5 @@ Not available and not claimed: upstream text and inventories were not read in th
 =======
 >>>>>>> origin/dev-001
 >>>>>>> origin/dev-001
+=======
+>>>>>>> 91e7d5180b3178a9ad4e2b1a0e638e0e8c554884

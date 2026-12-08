@@ -220,6 +220,7 @@ function assertGateContract(source) {
   assert.deepEqual(skipped.filter((line) => !/SKIPPED: (MATLAB|Excel|XLL):/.test(line)), [
     'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
     'if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"',
+    '  echo "SKIPPED: setuptools or wheel is not installed"',
     '  echo "SKIPPED: Perl: perlcritic is not installed"',
     '  echo "SKIPPED: Perl: perltidy is not installed"',
     '  echo "SKIPPED: Perl: FFI::Platypus 2.00 is not installed"',
