@@ -184,14 +184,12 @@ For the merged artifact, `python3 tools/sverif/fresh_points.py --check --upstrea
 
 ### D1 and D6 inventory
 
-| Item | Evidence | Open |
-|---|---|---|
-| Complex: fields, constructors, operations, operators | public_support_api_usage, f64 and f32 | none for usage |
-| Model: new, dim, jump_count, hamiltonian, jump, rate | public_support_api_usage | out-of-range `jump`/`rate` not probed (F4) |
-| Error: both variants, Display, Error trait, PartialEq, Debug | public_support_api_usage | `non_exhaustive` has no compile-fail witness (F4) |
-| Float: sealed trait | public_support_api_usage and the generic calls of this suite | not every method is called from outside; sealing has no compile-fail witness (F4) |
-| MAX_DIM, MAX_SUPER, VERSION | public_support_api_usage | none |
-| 41 module functions | fresh_points_f64/f32 (calls), public_functions_have_doc_evidence_or_finding (Errors section, example) | F3, F5, F6 |
+- Complex: fields, constructors, operations, operators. Evidence: public_support_api_usage, f64 and f32. Open: none for usage.
+- Model: new, dim, jump_count, hamiltonian, jump, rate. Evidence: public_support_api_usage. Open: out-of-range `jump`/`rate` not probed (F4).
+- Error: both variants, Display, Error trait, PartialEq, Debug. Evidence: public_support_api_usage. Open: `non_exhaustive` has no compile-fail witness (F4).
+- Float: sealed trait. Evidence: public_support_api_usage and the generic calls of this suite. Open: not every method is called from outside; sealing has no compile-fail witness (F4).
+- MAX_DIM, MAX_SUPER, VERSION. Evidence: public_support_api_usage. Open: none.
+- 41 module functions. Evidence: fresh_points_f64/f32 (calls), public_functions_have_doc_evidence_or_finding (Errors section, example). Open: F3, F5, F6.
 
 The documentation test checks that sections are present. It does not judge that units, conventions or precision rules are correct and complete, so D6.1 to D6.5 stay SKIPPED.
 
