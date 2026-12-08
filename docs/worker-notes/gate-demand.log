@@ -2109,3 +2109,7 @@ Excel steps: 26 seconds
 
 == XLL: clang-tidy and cppcheck
 [1/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-109892-29ff6062652a4ea09ca69193ff8f2892/demand-1a7f51952ee54c1a9e418ab4d02e2a04-20261208-143830/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-109892-29ff6062652a4ea09ca69193ff8f2892/demand-1a7f51952ee54c1a9e418ab4d02e2a04-20261208-143830/work/excel-xll/tests/harness.c.
+158764 warnings generated.
+[3/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-109892-29ff6062652a4ea09ca69193ff8f2892/demand-1a7f51952ee54c1a9e418ab4d02e2a04-20261208-143830/work/excel-xll/tests/replay.c.
