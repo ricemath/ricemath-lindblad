@@ -475,3 +475,20 @@ public function rustdoc sections: ok
 
 == cargo clippy -D warnings
    Compiling libm v0.2.16
+    Checking ricemath-lindblad v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-111232-a72085606c154062a56ed1276771e825/demand-344209729b874959b82b6553b2a807d7-20261208-160011/work)
+    Checking ricemath-lindblad-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-111232-a72085606c154062a56ed1276771e825/demand-344209729b874959b82b6553b2a807d7-20261208-160011/work/capi)
+    Checking ricemath-lindblad-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-111232-a72085606c154062a56ed1276771e825/demand-344209729b874959b82b6553b2a807d7-20261208-160011/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.68s
+
+== lint standard v1
+lint standard v1: ok, 0 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-lindblad v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-111232-a72085606c154062a56ed1276771e825/demand-344209729b874959b82b6553b2a807d7-20261208-160011/work)
+   Compiling ricemath-lindblad-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-111232-a72085606c154062a56ed1276771e825/demand-344209729b874959b82b6553b2a807d7-20261208-160011/work/capi)
+    Finished `release` profile [optimized] target(s) in 14.61s
+[1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-111232-a72085606c154062a56ed1276771e825/demand-344209729b874959b82b6553b2a807d7-20261208-160011/work/capi/examples/example.c.
+1756 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-111232-a72085606c154062a56ed1276771e825/demand-344209729b874959b82b6553b2a807d7-20261208-160011/work/capi/tests/smoke.c.
