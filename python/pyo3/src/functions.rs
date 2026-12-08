@@ -1,5 +1,5 @@
-//! The public functions of `pyrmlindblad._native_pyo3`, with the names, parameter names and
-//! f64 / `_f32` forms of the ctypes package (`python/pyrmlindblad/_native.py`).
+//! The public functions of `pyrmathlindblad._native_pyo3`, with the names, parameter names and
+//! f64 / `_f32` forms of the ctypes package (`python/pyrmathlindblad/_native.py`).
 //!
 //! A slice input is read through the buffer protocol (`memoryview(x).tolist()`), else as a
 //! sequence, and each item is converted as the ctypes layer converts it (`complex(item)` or
@@ -26,7 +26,7 @@ enum Ret {
 
 /// The call context: the module (for the exception classes) and the C declaration row.
 struct Ctx<'a, 'py> {
-    /// The module `pyrmlindblad._native_pyo3`.
+    /// The module `pyrmathlindblad._native_pyo3`.
     module: &'a Bound<'py, PyModule>,
     /// The declaration row of `_native.py`, for the argument position of an error.
     row: &'static str,

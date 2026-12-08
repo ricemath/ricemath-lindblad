@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import cast
 
-import pyrmlindblad as rm
+import pyrmathlindblad as rm
 import pytest
 from test_part1 import convert
 
@@ -249,7 +249,7 @@ def test_installed_wheel_replays_through_pyo3() -> None:
     if not os.environ.get("RICEMATH_LINDBLAD_WHEEL"):
         pytest.skip("runs in the wheel step of tools/gate.sh")
     require(rm.BACKEND == "pyo3", rm.BACKEND)
-    native = importlib.import_module("pyrmlindblad._native_pyo3")
+    native = importlib.import_module("pyrmathlindblad._native_pyo3")
     for name in FUNCTIONS:
         require(getattr(rm, name) is getattr(native, name), name)
 

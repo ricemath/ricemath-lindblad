@@ -13,9 +13,9 @@ from operator import itemgetter
 from pathlib import Path
 from typing import cast
 
-import pyrmlindblad as rm
+import pyrmathlindblad as rm
 import pytest
-from pyrmlindblad import _functions, _native
+from pyrmathlindblad import _functions, _native
 
 MIN_VALID = 2
 NAMES = [row.split()[0] for row in _native.PROTOTYPES[17:]]
@@ -52,7 +52,7 @@ ROWS = [
 def test_coverage_and_stubs() -> None:
     """Given replay rows, when counted, then every precision has two valid inputs and a stub."""
     coverage = Counter((r[1], r[3].split(":")[2]) for r in ROWS if r[6] == "0")
-    tree = ast.parse((ROOT / "python/pyrmlindblad/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmathlindblad/__init__.pyi").read_text())
     stubs = {
         n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
