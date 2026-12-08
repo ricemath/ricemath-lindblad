@@ -483,3 +483,27 @@ lint standard v1: self-test ok
 
 == C lint v1
    Compiling libm v0.2.16
+   Compiling ricemath-lindblad v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109892-29ff6062652a4ea09ca69193ff8f2892/demand-1a7f51952ee54c1a9e418ab4d02e2a04-20261208-143830/work)
+   Compiling ricemath-lindblad-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109892-29ff6062652a4ea09ca69193ff8f2892/demand-1a7f51952ee54c1a9e418ab4d02e2a04-20261208-143830/work/capi)
+    Finished `release` profile [optimized] target(s) in 12.54s
+[1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-109892-29ff6062652a4ea09ca69193ff8f2892/demand-1a7f51952ee54c1a9e418ab4d02e2a04-20261208-143830/work/capi/examples/example.c.
+1756 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-109892-29ff6062652a4ea09ca69193ff8f2892/demand-1a7f51952ee54c1a9e418ab4d02e2a04-20261208-143830/work/capi/tests/smoke.c.
+5877 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-109892-29ff6062652a4ea09ca69193ff8f2892/demand-1a7f51952ee54c1a9e418ab4d02e2a04-20261208-143830/work/capi/tests/sverif.c.
+9998 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-lindblad v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109892-29ff6062652a4ea09ca69193ff8f2892/demand-1a7f51952ee54c1a9e418ab4d02e2a04-20261208-143830/work)
+   Compiling ricemath-lindblad-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109892-29ff6062652a4ea09ca69193ff8f2892/demand-1a7f51952ee54c1a9e418ab4d02e2a04-20261208-143830/work/capi)
+   Compiling ricemath-lindblad-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109892-29ff6062652a4ea09ca69193ff8f2892/demand-1a7f51952ee54c1a9e418ab4d02e2a04-20261208-143830/work/wasm)
