@@ -80,7 +80,10 @@ def test_wheel_holds_both_layers() -> None:
 
 
 def test_workflow_builds_without_publish() -> None:
-    """Given wheels.yml, then maturin-action on the base runners; publish only on a py-v tag, trusted publishing, no secret."""
+    """Given wheels.yml, then maturin-action on the base runners; publish only on a py-v tag.
+
+    Trusted publishing, no secret.
+    """
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     require(re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text))
     require("cibuildwheel" not in text)
