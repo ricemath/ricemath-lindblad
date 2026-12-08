@@ -1875,3 +1875,8 @@ All checks passed!
 19 files already formatted
 
 == Python: pyo3 package python/pyo3 builds outside the root workspace
+
+== Python: package tests under pytest (ctypes over the C library)
+.......ss.s............................................................. [  5%]
+........................................................................ [ 11%]
+....
