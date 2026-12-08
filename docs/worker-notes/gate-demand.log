@@ -1903,3 +1903,41 @@ All checks passed!
 📡 Using build options bindings from pyproject.toml
 📦 Including files matching "pyrmathlindblad/_lib/*"
 📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathlindblad-0.1.0-cp311-abi3-linux_x86_64.whl
+...................                                                      [100%]
+19 passed, 1 deselected in 15.79s
+
+== Perl: perl -c and podchecker (perl/)
+perl/lib/Math/RiceMath/Lindblad/Error.pm syntax OK
+perl/lib/Math/RiceMath/Lindblad/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Lindblad.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/lib/Math/RiceMath/Lindblad/Error.pm source OK
+perl/lib/Math/RiceMath/Lindblad/FFI.pm source OK
+perl/lib/Math/RiceMath/Lindblad.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.05s
+perl/t/00-dist.t ... ok
+perl/t/02-part2.t .. ok
+perl/t/03-part3.t .. ok
+All tests successful.
+Files=3, Tests=445,  1 wallclock secs ( 0.07 usr  0.02 sys +  0.75 cusr  0.08 csys =  0.92 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+MATLAB generation: 0 seconds
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 44 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 44 file(s) excluded from analysis
