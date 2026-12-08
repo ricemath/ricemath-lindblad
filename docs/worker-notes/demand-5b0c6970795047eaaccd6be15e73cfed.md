@@ -8,3 +8,4 @@ analyse the text TIMEOUT mutant (line ~79), document in docs/mutants/capi-17-zer
 - 2026-12-08T10:00:15Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: capi/tests/mutants_17_zeros.rs, docs/mutants/capi-17-zeros.md, docs/worker-notes/demand-5b0c6970795047eaaccd6be15e73cfed.md.
 - 2026-12-08T10:01:15Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: capi/tests/mutants_17_zeros.rs, docs/mutants/capi-17-zeros.md, docs/worker-notes/demand-5b0c6970795047eaaccd6be15e73cfed.md.
 - 2026-12-08T10:02:16Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: capi/tests/mutants_17_zeros.rs, docs/mutants/capi-17-zeros.md, docs/worker-notes/demand-5b0c6970795047eaaccd6be15e73cfed.md.
+- 2026-12-08T10:03:16Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: capi/tests/mutants_17_zeros.rs, docs/mutants/capi-17-zeros.md, docs/worker-notes/demand-5b0c6970795047eaaccd6be15e73cfed.md.
