@@ -127,6 +127,26 @@ if errors:
 print("wheels.yml: publish job, trigger and pins checked")
 PYEOF
 
+step "workflow files name no retired macOS runner (standard-library check)"
+python3 -I - <<'PYEOF' || fail "retired macOS runner found in a workflow file"
+import re
+import sys
+from pathlib import Path
+
+# GitHub retired macos-13 and macos-14: a job naming them never gets a runner.
+retired = re.compile(r"\bmacos-1[34]\b")
+bad = []
+for path in sorted(Path(".github/workflows").glob("*.yml")):
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if retired.search(line):
+            bad.append("%s:%d: %s" % (path, n, line.strip()))
+if bad:
+    for b in bad:
+        print("gate: retired runner: " + b, file=sys.stderr)
+    sys.exit(1)
+print("workflow files: no retired macOS runner named")
+PYEOF
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYEOF'
 import json
