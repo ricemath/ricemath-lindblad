@@ -34,7 +34,7 @@ def test_package_builds_outside_the_workspace() -> None:
     members = json.loads((OUT / "root-metadata.json").read_text())["packages"]
     names = {package["name"] for package in members}
     require("ricemath-lindblad" in names)
-    require("pyrmlindblad-native-pyo3" not in names)
+    require("pyrmathlindblad-native-pyo3" not in names)
     require(all("python/pyo3" not in package["manifest_path"] for package in members))
 
 

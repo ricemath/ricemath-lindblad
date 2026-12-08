@@ -16,10 +16,10 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmlindblad import _functions, _native
+from pyrmathlindblad import _functions, _native
 
 ROOT = Path(__file__).resolve().parents[3]
-NAME = "pyrmlindblad._native_pyo3"
+NAME = "pyrmathlindblad._native_pyo3"
 SO = Path(os.environ.get("RICEMATH_LINDBLAD_PYO3", ROOT / "target/pyo3/release/lib_native_pyo3.so"))
 NAMES = [row.split()[0] + suffix for row in _native.PROTOTYPES for suffix in ("", "_f32")]
 FIELDS = ["status", "kind", "kind_name", "name", "reason", "position"]
@@ -37,7 +37,7 @@ def require(condition: object, message: str = "pyo3 API contract mismatch") -> N
 
 @pytest.fixture(scope="module")
 def native() -> ModuleType:
-    """Load the tools/gate.sh build of python/pyo3 as pyrmlindblad._native_pyo3."""
+    """Load the tools/gate.sh build of python/pyo3 as pyrmathlindblad._native_pyo3."""
     if not SO.exists():
         pytest.fail("pyo3 library missing; tools/gate.sh builds it into target/pyo3")
     loader = importlib.machinery.ExtensionFileLoader(NAME, str(SO))
@@ -174,10 +174,10 @@ def test_init_selects_pyo3_else_ctypes(tmp_path: Path) -> None:
     """Given the module present or not, when imported, then the backend follows and names agree."""
     if not SO.exists():
         pytest.fail("pyo3 library missing")
-    package = tmp_path / "pyrmlindblad"
-    shutil.copytree(ROOT / "python/pyrmlindblad", package)
+    package = tmp_path / "pyrmathlindblad"
+    shutil.copytree(ROOT / "python/pyrmathlindblad", package)
     (tmp_path / "probe.py").write_text(
-        "import pyrmlindblad as p\n"
+        "import pyrmathlindblad as p\n"
         "print(p.BACKEND, sorted(p.__all__), p.complex_expm.__module__)\n",
         encoding="utf-8",
     )
@@ -208,7 +208,7 @@ def test_init_selects_pyo3_else_ctypes(tmp_path: Path) -> None:
 
 def test_stubs_match_the_module(native: ModuleType) -> None:
     """Given the stubs, when compared with the module, then every name and signature is there."""
-    tree = ast.parse((ROOT / "python/pyrmlindblad/__init__.pyi").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "python/pyrmathlindblad/__init__.pyi").read_text(encoding="utf-8"))
     stubs = {
         node.name: [a.arg for a in node.args.args]
         for node in tree.body

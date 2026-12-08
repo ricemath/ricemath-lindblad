@@ -143,7 +143,7 @@ See [docs/wasm.md](docs/wasm.md) for building, calling the wrapper, errors and a
 
 ## Python
 
-The Python package in `python/` (PyPI package `pyrmlindblad`, `import pyrmlindblad`) uses standard-library ctypes over the C library.
+The Python package in `python/` (PyPI package `pyrmathlindblad`, `import pyrmathlindblad`) uses standard-library ctypes over the C library.
 See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
 
 - The unpublished MATLAB/Octave functions in `matlab/` bind the C library through one MEX file; see [docs/matlab.md](docs/matlab.md).

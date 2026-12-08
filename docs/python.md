@@ -2,12 +2,12 @@
 
 ## Status
 
-The `pyrmlindblad` package in `python/` is built with maturin as abi3 platform wheels
-(`pyrmlindblad-0.1.0-cp311-abi3-<platform>.whl`, Python 3.11 or later). Each wheel holds two
-layers: the compiled pyo3 module `pyrmlindblad._native_pyo3` (the Cargo package `python/pyo3`)
-and the ctypes layer with the C library of `capi/` in `pyrmlindblad/_lib/`. The installed wheel
-uses the compiled module: `import pyrmlindblad` binds every public function to
-`pyrmlindblad._native_pyo3`, and `pyrmlindblad.BACKEND` is `"pyo3"`. Without the compiled
+The `pyrmathlindblad` package in `python/` is built with maturin as abi3 platform wheels
+(`pyrmathlindblad-0.1.0-cp311-abi3-<platform>.whl`, Python 3.11 or later). Each wheel holds two
+layers: the compiled pyo3 module `pyrmathlindblad._native_pyo3` (the Cargo package `python/pyo3`)
+and the ctypes layer with the C library of `capi/` in `pyrmathlindblad/_lib/`. The installed wheel
+uses the compiled module: `import pyrmathlindblad` binds every public function to
+`pyrmathlindblad._native_pyo3`, and `pyrmathlindblad.BACKEND` is `"pyo3"`. Without the compiled
 module (a source checkout on `PYTHONPATH`), the package falls back to ctypes and `BACKEND` is
 `"ctypes"`. Both layers have the same names, signatures, error classes and bits. The owner
 handles publication. The runtime uses only the Python standard library. Tests use pytest, and
@@ -16,25 +16,25 @@ lint checks use ruff.
 ## Install
 
 ```sh
-pip install pyrmlindblad
+pip install pyrmathlindblad
 ```
 
 ```python
-import pyrmlindblad
+import pyrmathlindblad
 ```
 
 The ctypes loader tries `RICEMATH_LINDBLAD_LIB` first, then the library in `_lib/` next to
 `_native.py` (an installed wheel), then `target/release/` of a checkout. To build a wheel
-locally, put the C library in `python/pyrmlindblad/_lib/` (ignored by git) and run maturin:
+locally, put the C library in `python/pyrmathlindblad/_lib/` (ignored by git) and run maturin:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-lindblad-capi
-mkdir -p python/pyrmlindblad/_lib && cp target/release/libricemath_lindblad_capi.so python/pyrmlindblad/_lib/
+mkdir -p python/pyrmathlindblad/_lib && cp target/release/libricemath_lindblad_capi.so python/pyrmathlindblad/_lib/
 cd python && maturin build --release --offline --locked -o ../target/wheels
 ```
 
 `tools/gate.sh` does the same, installs the wheel in a fresh virtual environment, checks that
-`pyrmlindblad._native_pyo3` is in use and runs the fixture replay through it.
+`pyrmathlindblad._native_pyo3` is in use and runs the fixture replay through it.
 
 ## Call overhead: ctypes vs pyo3
 
@@ -82,7 +82,7 @@ command installs or publishes a package.
 
 ## API
 
-Import with `import pyrmlindblad as rm`. Each numerical function below has
+Import with `import pyrmathlindblad as rm`. Each numerical function below has
 an unsuffixed binary64 form and a `_f32` binary32 form. Both use Python `float`
 and `complex`: the `_f32` form rounds inputs to binary32 and promotes returned
 binary32 values exactly to Python floats. Dimensions, steps and channel indices
@@ -162,7 +162,7 @@ The `int` results count accepted steps (`evolve_adaptive`) or jumps
 | `NullPointerError` | NULL_POINTER | Also a `ValueError`; null ABI argument. |
 | `PanicError` | PANIC | Also an `ArithmeticError`; caught native panic. |
 | `UnknownError` | UNKNOWN_ERROR | Also an `ArithmeticError`; unclassified native failure. |
-| `BACKEND` | Package `__init__` | `"pyo3"` when `pyrmlindblad._native_pyo3` imports (functions and error classes come from it), else `"ctypes"`. |
+| `BACKEND` | Package `__init__` | `"pyo3"` when `pyrmathlindblad._native_pyo3` imports (functions and error classes come from it), else `"ctypes"`. |
 | `LibraryNotFoundError` | Shared-library loader | An `OSError`; configured or default library could not load. |
 
 Each native exception carries `status` (packed integer code), `kind` (`Kind`),

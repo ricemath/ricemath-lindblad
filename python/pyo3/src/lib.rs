@@ -1,6 +1,6 @@
-//! The pyo3 extension module `pyrmlindblad._native_pyo3`: the exception classes.
+//! The pyo3 extension module `pyrmathlindblad._native_pyo3`: the exception classes.
 //!
-//! The classes have the names, bases and fields of `python/pyrmlindblad/_errors.py`, and a
+//! The classes have the names, bases and fields of `python/pyrmathlindblad/_errors.py`, and a
 //! core [`Error`] maps to the class that the ctypes layer raises for the same C status. The
 //! public functions are in [`functions`].
 #![forbid(unsafe_code)]
@@ -13,7 +13,7 @@ use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_lindblad::Error;
 
 /// The dotted module name, also the `__module__` of each class.
-const MODULE: &str = "pyrmlindblad._native_pyo3";
+const MODULE: &str = "pyrmathlindblad._native_pyo3";
 
 /// The status kinds of the C library: `(status, class name, kind name)`.
 const KINDS: [(i32, &str, &str); 5] = [
@@ -138,7 +138,7 @@ fn new_class<'py>(
     py.get_type::<PyType>().call1((name, bases, namespace))
 }
 
-/// The module `pyrmlindblad._native_pyo3`.
+/// The module `pyrmathlindblad._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {

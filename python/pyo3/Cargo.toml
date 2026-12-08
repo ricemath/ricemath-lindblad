@@ -1,11 +1,11 @@
 [package]
-name = "pyrmlindblad-native-pyo3"
+name = "pyrmathlindblad-native-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 publish = false
-description = "pyo3 extension module pyrmlindblad._native_pyo3 over ricemath-lindblad."
+description = "pyo3 extension module pyrmathlindblad._native_pyo3 over ricemath-lindblad."
 
 [lib]
 name = "_native_pyo3"

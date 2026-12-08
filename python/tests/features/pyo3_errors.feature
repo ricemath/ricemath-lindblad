@@ -1,10 +1,10 @@
 Feature: pyo3 exception classes
-  The module pyrmlindblad._native_pyo3 has the exception classes of python/pyrmlindblad/_errors.py.
+  The module pyrmathlindblad._native_pyo3 has the exception classes of python/pyrmathlindblad/_errors.py.
   Proved by python/tests/test_bdd_pyo3_errors.py (plain pytest; pytest-bdd is not used in this
   project).
 
   Scenario: error classes match the ctypes layer
-    Given the built module pyrmlindblad._native_pyo3
+    Given the built module pyrmathlindblad._native_pyo3
     When each exception class of _errors.py is looked up in it
     Then a class with the same name, base class names, fields and status number exists
 

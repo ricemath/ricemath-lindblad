@@ -1,13 +1,13 @@
-Feature: pyo3 wheel of pyrmlindblad
-  The maturin wheel holds the compiled module pyrmlindblad._native_pyo3 (abi3) and the ctypes
+Feature: pyo3 wheel of pyrmathlindblad
+  The maturin wheel holds the compiled module pyrmathlindblad._native_pyo3 (abi3) and the ctypes
   layer. Proved by python/tests/pyo3_wheel/test_bdd_pyo3_wheel.py and python/tests/test_replay.py (plain
   pytest; pytest-bdd is not used in this project). tools/gate.sh runs the installed-wheel
   scenarios in a fresh virtual environment with RICEMATH_LINDBLAD_WHEEL set.
 
   Scenario: installed wheel uses pyo3
     Given the wheel built from the head and installed in a fresh virtual environment
-    When import pyrmlindblad runs
-    Then pyrmlindblad._native_pyo3 is the compiled module in use
+    When import pyrmathlindblad runs
+    Then pyrmathlindblad._native_pyo3 is the compiled module in use
 
   Scenario: replay equal bits through pyo3
     Given the installed wheel
@@ -18,7 +18,7 @@ Feature: pyo3 wheel of pyrmlindblad
     Given python/pyproject.toml
     When it is read
     Then the build backend is maturin with bindings "pyo3", module-name
-      "pyrmlindblad._native_pyo3" and abi3, and the built wheel contains both layers
+      "pyrmathlindblad._native_pyo3" and abi3, and the built wheel contains both layers
 
   Scenario: workflow builds without publish
     Given .github/workflows/wheels.yml
