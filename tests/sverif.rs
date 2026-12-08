@@ -612,27 +612,28 @@ fn c_fixture_replay_covers_missing_functions() {
 }
 
 #[test]
-<<<<<<< HEAD
 fn fresh_artifact_shape_and_unique_inputs() {
-    // Given the stored fresh rows, when their shape is checked, then each has 5 fields, 157 rows, 17 functions and no repeated input.
+    // Given the stored fresh rows, when their shape is checked, then each has 12 fields, 280 rows, 41 functions and no repeated input.
     let r = rows();
-    assert_eq!(r.len(), 157);
+    assert_eq!(r.len(), 280);
     assert!(
         r.iter()
-            .all(|x| x.len() == 5 && x[3].split(';').all(|v| v.parse::<f64>().is_ok()))
+            .all(|x| x.len() == 12 && x[3].split(';').all(|v| v.parse::<f64>().is_ok()))
     );
     let mut names: Vec<&str> = r.iter().map(|x| x[0].as_str()).collect();
     names.sort_unstable();
     names.dedup();
-    assert_eq!(names.len(), 17);
+    assert_eq!(names.len(), 41);
     let mut keys: Vec<(&str, &str, &str)> = r
         .iter()
         .map(|x| (&x[0][..], &x[1][..], &x[2][..]))
         .collect();
     keys.sort_unstable();
     keys.dedup();
-    assert_eq!(keys.len(), 157, "fresh inputs repeat");
-=======
+    assert_eq!(keys.len(), 280, "fresh inputs repeat");
+}
+
+#[test]
 fn fresh_dynamics_inventory() {
     // Given the dynamics scope, when fresh rows are counted, then every named operation has O/X evidence.
     let all = rows();
@@ -950,7 +951,6 @@ fn survival_checks<T: Float>() {
 fn survival_jump_decisions_and_ensemble() {
     survival_checks::<f64>();
     survival_checks::<f32>();
->>>>>>> origin/dev-001
 }
 
 type M = Vec<(f64, f64)>;
