@@ -1208,8 +1208,10 @@ fn support_usage<T: Float>() {
     let (z, one) = (Complex::<T>::zero(), Complex::<T>::one());
     let two = Complex::real(T::from_u32(2));
     let i = Complex::new(T::ZERO, T::from_usize(1));
-    assert!(one + z == one && one - one == z && one * two == two);
-    assert!(two / two == one && -(-one) == one && z == Complex::default());
+    assert!(one + z == one && two - one == one && one * two == two);
+    assert!(
+        two / Complex::real(T::from_u32(2)) == one && -(-one) == one && z == Complex::default()
+    );
     assert!(i.conj() == -i && i.mul_neg_i() == one);
     assert!(two.scale(T::from_f64(0.5)) == one && two.div_real(two.re) == one);
     assert!(two.is_finite() && common::close(two.norm_sqr(), T::from_u32(4), 0.0));
@@ -1236,7 +1238,7 @@ fn public_support_api_usage() {
         reason: "r",
     };
     let none = Error::NoValue { reason: "r" };
-    let as_std: &dyn std::error::Error = &bad;
+    let as_std: &dyn core::error::Error = &bad;
     assert_eq!(as_std.to_string(), "invalid input d: r");
     assert_eq!(none.to_string(), "no value: r");
     assert!(bad != none && format!("{none:?}").contains("NoValue"));
