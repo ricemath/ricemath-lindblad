@@ -166,18 +166,48 @@ Given each new Rust test, when run individually, then it must finish within five
 ## SVERIF-FIX-R2-5 binding contract tests
 
 New tests: `capi/tests/sverif.c`, `wasm/tests/sverif.mjs`, `go/sverif_test.go`; the gate runs the C and wasm files and `go test` runs the Go file. Each checks thermal-state trace, purity and diagonal signs in f64 and f32 (single-precision tolerance 1e-6), the invalid-input status and its named field, the null-pointer status (C), numeric detail fields for a wrong length, and that a success after an error returns clean detail. Kinds 4 (panic) and 5 (unknown) have helper-name witnesses only; no public call reaches them, so they stay a defensive-path review. Python declaration/marshalling evidence is the existing `python/tests/test_replay.py` dispatch of all 41 names; no new Python test was added. D5.1 to D5.10 and D5.12 are partial: these tests cover the shared fresh state functions, not all 41 operations. F1/F2 ignores are unchanged.
-<<<<<<< HEAD
-<<<<<<< HEAD
 
 ## SVERIF-FIX-R2-6 support and provenance audit
 
-Generator rerun (python3 tools/sverif/fresh_points.py, generation only, no typed values): the stored artifact differed from the seeded generator output in 20 lines (random-input rows). The artifact was regenerated; --check now reports 36 oracle rows unchanged and "regenerated input sequence matches stored rows: True". The numpy version behind the old draw is not recorded, so the cause of the earlier difference is not known.
+This section supersedes older statements above about the generator, the artifact and the ignored witnesses.
 
-Limits: --check made 0 route X comparisons because the upstream column is "-" (no --upstream-src given), so the route X bound (64 eps) has no evidence in this run. Fixture-set exclusion is checked by fixture_keys() in the generator. New Rust test fresh_artifact_shape_and_unique_inputs checks 157 rows, 5 fields, 17 functions (counts updated at merge with the wider generator) and unique inputs. fresh_oracle_covers_all_functions stays ignored (F1: 17 of 41).
+### Generator and artifact
 
-Not available and not claimed: upstream text and inventories were not read in this task, so no new citation was written and no upstream crosswalk item is marked passed. The per-item public-API documentation review for D1/D6 is not done here and remains an open finding. No source, spec or doc defect was changed.
-=======
->>>>>>> origin/dev-001
->>>>>>> origin/dev-001
-=======
->>>>>>> 91e7d5180b3178a9ad4e2b1a0e638e0e8c554884
+An earlier run of this row found that the stored artifact of that time (36 rows) differed from the seeded generator output in 20 lines, and regenerated it. The cause is not known.
+
+For the merged artifact, `python3 tools/sverif/fresh_points.py --check --upstream-src scipy` (generation only) recomputes it and compares bytes: `280 rows; reproducible check: True; scipy: present`, exit 0, with mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3. This row did not change the merged artifact and typed no value. The check holds for this command and these package versions: the header records the versions.
+
+- Exclusions: `fresh_inputs_are_excluded_from_both_fixture_sets` compares every fresh input with values.tsv and values_f32.tsv (the only fixture sets in tests/fixtures) on the f32 grid, independently of the generator's `fixture_keys()`.
+- Shape: `fresh_artifact_shape_and_unique_inputs` requires 280 rows, 12 columns, 41 functions and no repeated input.
+- Routes and bounds: `fresh_rows_follow_route_and_bound_policy` requires route O and route X on every row, k in {128, 512}, and a method allowance only for evolve_adaptive. `fresh_points_f64`/`f32` apply the bounds. Route S is not in this artifact (the D2.4, D2.7 and D2.8 gaps, grade C, stay open).
+- Data flow: the generator takes values from mpmath, numpy, scipy and tools/oracle/formulas.py, and reads the two fixture files only to exclude inputs. By reading its source, it does not call the crate.
+
+### D1 and D6 inventory
+
+| Item | Evidence | Open |
+|---|---|---|
+| Complex: fields, constructors, operations, operators | public_support_api_usage, f64 and f32 | none for usage |
+| Model: new, dim, jump_count, hamiltonian, jump, rate | public_support_api_usage | out-of-range `jump`/`rate` not probed (F4) |
+| Error: both variants, Display, Error trait, PartialEq, Debug | public_support_api_usage | `non_exhaustive` has no compile-fail witness (F4) |
+| Float: sealed trait | public_support_api_usage and the generic calls of this suite | not every method is called from outside; sealing has no compile-fail witness (F4) |
+| MAX_DIM, MAX_SUPER, VERSION | public_support_api_usage | none |
+| 41 module functions | fresh_points_f64/f32 (calls), public_functions_have_doc_evidence_or_finding (Errors section, example) | F3, F5, F6 |
+
+The documentation test checks that sections are present. It does not judge that units, conventions or precision rules are correct and complete, so D6.1 to D6.5 stay SKIPPED.
+
+### Findings (for separate rows; no source, spec or doc file was changed)
+
+F3, OPEN, grade C: no example in the doc comment of `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
+
+F4, OPEN, grade C: support API contracts without a witness (see the table).
+
+F5, OPEN, grade C: all 41 `read:` values in spec/ are `none`; no cited text was read for any formula.
+
+F6, OPEN, grade C: src/lib.rs re-exports 25 functions at the crate root. The 16 later functions are reachable by module path only, and the crate doc speaks of release 0.1 only.
+
+F1 name coverage is closed (41 of 41; `fresh_oracle_covers_all_functions` is enabled). The other F1 obligations in the statements table stay open.
+
+### Unavailable evidence
+
+Not read and not claimed: upstream documentation, upstream inventories, books and papers. AGENTS.md section 1 records that QuTiP was not installed and not read. Therefore D1.11 (scoped upstream inventory and exclusion mapping) and the release crosswalk of D1.10/D1.12 remain SKIPPED, not passed. No citation or locator was added.
+

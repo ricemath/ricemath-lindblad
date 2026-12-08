@@ -1138,3 +1138,151 @@ fn observer_identities_on_operators() {
         ));
     }
 }
+
+/// A fresh or fixture input, with its arguments on the f32 grid as bit patterns.
+fn input_key(function: &str, ints: &str, args: &str) -> (String, String, Vec<u32>) {
+    let bits = if args == "-" {
+        vec![]
+    } else {
+        common::args::<f32>(args)
+            .iter()
+            .map(|v| v.to_bits())
+            .collect()
+    };
+    (function.to_owned(), ints.to_owned(), bits)
+}
+
+#[test]
+fn fresh_inputs_are_excluded_from_both_fixture_sets() {
+    // Given both fixture files, when fresh inputs are compared on the f32 grid, then none is shared.
+    let mut seen = std::collections::HashSet::new();
+    for text in [
+        include_str!("fixtures/values.tsv"),
+        include_str!("fixtures/values_f32.tsv"),
+    ] {
+        let mut lines = text
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.is_empty());
+        let header: Vec<&str> = lines.next().expect("header").split('\t').collect();
+        let col = |name: &str| header.iter().position(|h| *h == name).expect("column");
+        let (f, i, a) = (col("function"), col("ints"), col("args"));
+        for line in lines {
+            let row: Vec<&str> = line.split('\t').collect();
+            seen.insert(input_key(row[f], row[i], row[a]));
+        }
+    }
+    assert!(!seen.is_empty());
+    for r in rows() {
+        assert!(
+            !seen.contains(&input_key(&r[0], &r[1], &r[2])),
+            "fixture input reused: {}",
+            r[0]
+        );
+    }
+}
+
+#[test]
+fn fresh_rows_follow_route_and_bound_policy() {
+    // Given the fresh rows, when routes and bound columns are read, then each has O, X and only declared constants.
+    for r in rows() {
+        assert!(r[3] != "-" && r[4] != "-", "missing O or X: {}", r[0]);
+        for k in [&r[6], &r[7]] {
+            assert!(k == "128" || k == "512", "undeclared k: {}", r[0]);
+        }
+        let methods = [common::num(&r[8]), common::num(&r[9])];
+        let want: [f64; 2] = if r[0] == "evolve_adaptive" {
+            [8e-12, 8e-5]
+        } else {
+            [0.0, 0.0]
+        };
+        assert_eq!(
+            methods.map(f64::to_bits),
+            want.map(f64::to_bits),
+            "{}",
+            r[0]
+        );
+    }
+}
+
+fn support_usage<T: Float>() {
+    let (z, one) = (Complex::<T>::zero(), Complex::<T>::one());
+    let two = Complex::real(T::from_u32(2));
+    let i = Complex::new(T::ZERO, T::from_usize(1));
+    assert!(one + z == one && one - one == z && one * two == two);
+    assert!(two / two == one && -(-one) == one && z == Complex::default());
+    assert!(i.conj() == -i && i.mul_neg_i() == one);
+    assert!(two.scale(T::from_f64(0.5)) == one && two.div_real(two.re) == one);
+    assert!(two.is_finite() && common::close(two.norm_sqr(), T::from_u32(4), 0.0));
+    assert!(two.abs() == two.re && two.max_part() == two.re);
+
+    let h = [z; 4];
+    let jumps = [z, one, z, z];
+    let rates = [T::from_u32(2)];
+    let model = ricemath_lindblad::Model::new(2, &h, &jumps, &rates).expect("model");
+    assert_eq!((model.dim(), model.jump_count()), (2, 1));
+    assert!(model.hamiltonian() == h && model.jump(0) == jumps && model.rate(0) == rates[0]);
+}
+
+#[test]
+fn public_support_api_usage() {
+    // Given the public support items, when each is used from outside the crate, then it compiles and behaves.
+    support_usage::<f64>();
+    support_usage::<f32>();
+    assert_eq!(ricemath_lindblad::MAX_DIM, 16);
+    assert_eq!(ricemath_lindblad::MAX_SUPER, 256);
+    assert_eq!(ricemath_lindblad::VERSION, env!("CARGO_PKG_VERSION"));
+    let bad = Error::InvalidInput {
+        name: "d",
+        reason: "r",
+    };
+    let none = Error::NoValue { reason: "r" };
+    let as_std: &dyn std::error::Error = &bad;
+    assert_eq!(as_std.to_string(), "invalid input d: r");
+    assert_eq!(none.to_string(), "no value: r");
+    assert!(bad != none && format!("{none:?}").contains("NoValue"));
+}
+
+#[test]
+fn public_functions_have_doc_evidence_or_finding() {
+    // Given every public module function, when its doc comment is read, then it has Errors and an example, or F3 names it.
+    let sources = [
+        include_str!("../src/adaptive.rs"),
+        include_str!("../src/expm.rs"),
+        include_str!("../src/generator.rs"),
+        include_str!("../src/jumps.rs"),
+        include_str!("../src/observe.rs"),
+        include_str!("../src/operators.rs"),
+        include_str!("../src/propagate.rs"),
+        include_str!("../src/qubit.rs"),
+        include_str!("../src/rk4.rs"),
+        include_str!("../src/steady.rs"),
+        include_str!("../src/trajectory.rs"),
+    ];
+    let report = include_str!("../docs/sverif/report.md");
+    let finding = report
+        .lines()
+        .find(|line| line.starts_with("F3, OPEN, grade C: no example"))
+        .expect("finding F3");
+    let mut total = 0;
+    for source in sources {
+        let mut doc = String::new();
+        for line in source.lines() {
+            if let Some(text) = line.strip_prefix("///") {
+                doc.push_str(text);
+                doc.push('\n');
+            } else if let Some(rest) = line.strip_prefix("pub fn ") {
+                let name = rest.split(['<', '(']).next().unwrap_or("");
+                total += 1;
+                assert!(doc.contains("# Errors"), "no Errors section: {name}");
+                assert!(
+                    doc.contains("```") || finding.contains(&format!("`{name}`")),
+                    "no example and not in F3: {name}"
+                );
+                doc.clear();
+            } else if !line.starts_with("#[") {
+                doc.clear();
+            }
+        }
+    }
+    assert_eq!(total, 41);
+}
