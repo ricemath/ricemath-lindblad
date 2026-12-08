@@ -52,7 +52,9 @@ fn readme_has_no_repository_work_text() {
 #[test]
 fn readme_other_languages_have_status_and_link() {
     // Given the README, when each language section is read, then it has a status and a link.
-    let tail = README.split_once("\n## Other languages\n").map(|(_, tail)| tail);
+    let tail = README
+        .split_once("\n## Other languages\n")
+        .map(|(_, tail)| tail);
     assert!(tail.is_some(), "no Other languages section");
     let section = tail.unwrap_or("").split("\n## ").next().unwrap_or("");
     let headers = [
