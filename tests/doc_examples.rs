@@ -85,15 +85,15 @@ fn readme_sections_and_metadata_obey_package_limits() {
     assert_eq!(
         headings,
         [
-            "## What you can compute",
-            "## Install and evolve a decaying qubit",
-            "## Find a function by quantity",
-            "## Handle errors and prepare inputs",
-            "## Assess accuracy and validation",
-            "## C library",
-            "## JavaScript and WebAssembly",
-            "## Python",
-            "## Check citations and licence",
+            "## Install",
+            "## Example",
+            "## What you can calculate",
+            "## Functions",
+            "## Errors and inputs",
+            "## Number types",
+            "## Accuracy and validation",
+            "## Other languages",
+            "## Citations and licence",
         ]
     );
     let package = include_str!("../Cargo.toml")
