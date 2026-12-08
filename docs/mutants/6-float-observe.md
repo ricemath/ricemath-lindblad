@@ -2,7 +2,7 @@ Mutants not caught before this row: 11; killed by this row: 1; listed as equival
 
 # Mutants in float, observe, complex and steady
 
-Tests: `tests/mutants_6_float_observe.rs`. Production code is unchanged.
+Tests: `tests/mutants_6_float_observe.rs`. Production code is unchanged. A cargo-mutants 27.1.0 run restricted (`--re`) to the 11 listed locations, with the new tests, reports `214:46` as caught and the 10 mutants below as missed.
 
 ## Killed (1)
 
