@@ -1941,3 +1941,18 @@ MATLAB generation: 0 seconds
 == MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
 MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 44 file(s) excluded from analysis
 MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 44 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 44 file(s) excluded from analysis
+MATLAB miss_hit: 4 seconds
+
+== MATLAB: MEX gateway C lint
+4478 warnings generated.
+MATLAB C lint: 8 seconds
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.04s
+MATLAB replay: 1109 rows, 41 functions per precision, 0 differences
+MATLAB build and tests: 14 seconds
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
