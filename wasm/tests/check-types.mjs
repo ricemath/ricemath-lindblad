@@ -15,7 +15,9 @@ const body = types.match(/export interface Functions \{([^}]+)\}/s);
 assert.ok(body, 'Functions interface missing');
 assert.deepEqual(names(body[1], /^  (\w+)\(/gm), Object.keys(m.f64).sort());
 assert.deepEqual(Object.keys(m.f32).sort(), Object.keys(m.f64).sort());
-assert.equal(pkg.private, true);
+// The package is published to npm (wasm/build-npm.sh, .github/workflows/npm.yml): no "private" key.
+assert.equal('private' in pkg, false);
+assert.equal(pkg.name, '@ricemath/lindblad');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 }

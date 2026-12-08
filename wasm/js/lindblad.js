@@ -103,10 +103,31 @@ function pack(names, args) {
   return out;
 }
 
-/** Instantiate caller-supplied bytes or a compiled module; never fetches or imports.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+/** File name of the module that the npm package ships next to this file. */
+export const WASM_FILE = 'lindblad.wasm';
+
+/** Read the packaged module: node:fs in Node (file: URL), fetch in a browser.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
  */
-export async function load(source) {
+async function packaged() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === 'file:') {
+    // Specifiers in variables keep the type check free of @types/node; the wrapper has no dependency.
+    const fsName = 'node:fs/promises', urlName = 'node:url';
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return /** @type {Uint8Array} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) bad(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/** Instantiate caller-supplied bytes or a compiled module; with no argument, the packaged module.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [given]
+ */
+export async function load(given) {
+  const source = given ?? await packaged();
   const instantiated = await WebAssembly.instantiate(source instanceof WebAssembly.Module
     ? source : await WebAssembly.compile(source instanceof ArrayBuffer ? source
       : new Uint8Array(/** @type {ArrayBuffer} */ (source.buffer), source.byteOffset, source.byteLength)));
