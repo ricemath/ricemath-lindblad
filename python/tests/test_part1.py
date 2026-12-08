@@ -10,9 +10,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pyrmlindblad as rm
 import pytest
-import ricemath_lindblad as rm
-from ricemath_lindblad import _functions, _native
+from pyrmlindblad import _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 _COUNTED = "a:0 rho0:4 op:8 rho:14 rho:16"
@@ -28,7 +28,7 @@ def require(condition: object) -> None:
 
 def test_package() -> None:
     """Given exports, when inspected, then stubs, version and loader agree."""
-    tree = ast.parse((ROOT / "python/ricemath_lindblad/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmlindblad/__init__.pyi").read_text())
     names = {
         node.name: [a.arg for a in node.args.args]
         for node in tree.body
@@ -42,7 +42,7 @@ def test_package() -> None:
     env = {**os.environ, "RICEMATH_LINDBLAD_LIB": str(ROOT / "target/absent-library")}
     options = {"env": env, "capture_output": True, "timeout": 5}
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_lindblad"],
+        [sys.executable, "-c", "import pyrmlindblad"],
         check=False,
         **options,
     )

@@ -1,9 +1,18 @@
 {
   "name": "@ricemath/lindblad",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Lindblad master equation (ricemath-lindblad) as a WebAssembly module with a plain JavaScript wrapper",
   "type": "module",
   "main": "./lindblad.js",
   "types": "./lindblad.d.ts",
   "exports": { ".": { "types": "./lindblad.d.ts", "import": "./lindblad.js" } },
+  "files": ["lindblad.js", "lindblad.d.ts", "lindblad.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-lindblad-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }

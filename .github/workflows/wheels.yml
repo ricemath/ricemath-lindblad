@@ -1,0 +1,82 @@
+# Platform wheels of the Python package pyrmlindblad: the compiled pyo3 module (abi3) and the
+# ctypes layer over the C library of capi/, built with maturin.
+# Builds and tests only: the wheels are kept as workflow artifacts. No publish step, no secret.
+name: wheels
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.archs }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            archs: x86_64
+            library: libricemath_lindblad_capi.so
+          - os: ubuntu-24.04-arm
+            archs: aarch64
+            library: libricemath_lindblad_capi.so
+          - os: macos-13
+            archs: x86_64
+            library: libricemath_lindblad_capi.dylib
+          - os: macos-14
+            archs: aarch64
+            library: libricemath_lindblad_capi.dylib
+          - os: windows-2022
+            archs: x64
+            library: ricemath_lindblad_capi.dll
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Native fixture results for the replay test
+        shell: bash
+        run: |
+          mkdir -p target/replay
+          cargo run --locked --release -p ricemath-lindblad-wasm --example fixture_results > target/replay/fixture_results.tsv
+      - name: C library of capi/ for the ctypes layer (macOS and Windows)
+        if: runner.os != 'Linux'
+        shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
+        run: |
+          cargo build --locked --release -p ricemath-lindblad-capi
+          mkdir -p python/pyrmlindblad/_lib
+          cp "target/release/${{ matrix.library }}" python/pyrmlindblad/_lib/
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
+        with:
+          working-directory: python
+          target: ${{ matrix.archs }}
+          manylinux: auto
+          args: --release --locked --out ../wheelhouse
+          # The C library is built in the manylinux container, so its glibc matches the wheel tag.
+          before-script-linux: |
+            cd ..
+            cargo build --locked --release -p ricemath-lindblad-capi
+            mkdir -p python/pyrmlindblad/_lib
+            cp target/release/libricemath_lindblad_capi.so python/pyrmlindblad/_lib/
+      - name: Install the wheel and replay the fixtures through pyo3
+        shell: bash
+        run: |
+          python -m venv wheel-venv
+          if [ "$RUNNER_OS" = "Windows" ]; then venv_python=wheel-venv/Scripts/python; else venv_python=wheel-venv/bin/python; fi
+          "$venv_python" -m pip install pytest
+          "$venv_python" -m pip install --no-deps --no-index --find-links wheelhouse pyrmlindblad
+          wheel=$(ls wheelhouse/*.whl)
+          cd wheelhouse
+          RICEMATH_LINDBLAD_RESULTS="$GITHUB_WORKSPACE/target/replay/fixture_results.tsv" \
+            RICEMATH_LINDBLAD_WHEEL="$GITHUB_WORKSPACE/$wheel" \
+            "../$venv_python" -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.archs }}
+          path: wheelhouse/*.whl

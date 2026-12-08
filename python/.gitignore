@@ -1,0 +1,4 @@
+*.egg-info/
+build/
+# The C library copy that the wheel build puts in the package.
+pyrmlindblad/_lib/

@@ -103,6 +103,64 @@ if errors:
     sys.exit("gate: ERROR: " + "; ".join(errors))
 PYEOF
 
+step "crates.io package: file list and size"
+python3 -I - <<'PYEOF'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+# Extra paths of the Cargo.toml include list that a test or the build reads; a "/" end is a folder.
+EXTRA = (
+    "docs/metadata.toml", "docs/sverif/report.md", "docs/validation-report.json", "docs/guide/",
+    "spec/adaptive.yaml", "spec/expm.yaml", "spec/generator.yaml", "spec/jumps.yaml",
+    "spec/observe.yaml", "spec/operators.yaml", "spec/propagate.yaml", "spec/qubit.yaml",
+    "spec/rk4.yaml", "spec/steady.yaml", "spec/trajectory.yaml", "PLAN.md", "docs/c-api.md",
+    "docs/excel.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md", "docs/python.md",
+    "docs/wasm.md", "tools/lint/", ".cargo/config.toml",
+)
+FILES = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def allowed(path):
+    if path in FILES or path.startswith(FOLDERS):
+        return True
+    return any(path == e or (e.endswith("/") and path.startswith(e)) for e in EXTRA)
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    sys.exit("gate: ERROR: cargo package --list failed: " + run.stderr.strip())
+listed = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+errors = ["package path is not allowed: " + p for p in listed if not allowed(p)]
+errors += ["package misses " + p for p in REQUIRED if p not in listed]
+if errors:
+    sys.exit("gate: ERROR: " + "; ".join(errors))
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in listed:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    sys.exit("gate: ERROR: package archive is " + str(size) + " bytes, limit " + str(LIMIT))
+print("crates.io package: " + str(len(listed)) + " files, archive " + str(size) + " bytes")
+PYEOF
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -236,10 +294,65 @@ diff -u target/wasm/example-expected.txt target/wasm/example.txt
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
+step "Python: pyo3 package python/pyo3 builds outside the root workspace"
+mkdir -p target/pyo3
+build_status=0
+cargo build --offline --locked -j 2 --release --quiet --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 || build_status=$?
+printf '%s\n' "$build_status" > target/pyo3/build-status.txt
+[ "$build_status" -eq 0 ] || fail "cargo build of python/pyo3 exits $build_status"
+cargo metadata --offline --no-deps --format-version 1 > target/pyo3/root-metadata.json
+: > target/pyo3/root-cargo.diff
+: > target/pyo3/root-base.txt
+# The base is the parent of the commit that added python/pyo3/Cargo.toml (a local main
+# branch can be stale, so a merge base with it would show other rows' changes).
+added=$(git log --format=%H --diff-filter=A -- python/pyo3/Cargo.toml 2>/dev/null | tail -n 1 || true)
+if [ -n "$added" ] && base=$(git rev-parse --verify --quiet "$added^"); then
+  git diff -U0 "$base" -- Cargo.toml > target/pyo3/root-cargo.diff
+  printf '%s\n' "$base" > target/pyo3/root-base.txt
+fi
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_LINDBLAD_LIB="$PWD/target/release/libricemath_lindblad_capi.so" RICEMATH_LINDBLAD_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: maturin wheel (pyo3 module and ctypes layer) build, install and replay"
+if command -v maturin >/dev/null 2>&1; then
+  python3 -I -c 'import shutil; shutil.rmtree("target/wheels", ignore_errors=True); shutil.rmtree("python/pyrmlindblad/_lib", ignore_errors=True)'
+  # The ctypes layer of the wheel loads the C library of the release build above from _lib/.
+  mkdir -p python/pyrmlindblad/_lib
+  cp target/release/libricemath_lindblad_capi.so python/pyrmlindblad/_lib/
+  wheel_status=0
+  (cd python && maturin build --quiet --release --offline --locked -j 2 --compatibility linux \
+    --target-dir ../target/pyo3 -o ../target/wheels) || wheel_status=$?
+  python3 -I -c 'import shutil; shutil.rmtree("python/pyrmlindblad/_lib", ignore_errors=True)'
+  [ "$wheel_status" -eq 0 ] || fail "maturin build of python/ exits $wheel_status"
+  shopt -s nullglob
+  wheels=(target/wheels/*.whl)
+  shopt -u nullglob
+  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in target/wheels, found ${#wheels[@]}"
+  case "${wheels[0]##*/}" in
+    pyrmlindblad-0.1.0-cp311-abi3-*.whl) ;;
+    *) fail "unexpected wheel name (not abi3): ${wheels[0]}" ;;
+  esac
+  python3 -m venv --clear --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_LINDBLAD_LIB PYTHONPATH
+    venv_python="$OLDPWD/target/wheel-venv/bin/python"
+    "$venv_python" -c 'import sys, pyrmlindblad as rm; f = rm._pyo3.__file__; sys.exit(0 if rm.BACKEND == "pyo3" and "wheel-venv" in f else "gate: ERROR: pyrmlindblad._native_pyo3 of the wheel is not in use: " + str(f))'
+    pyo3_file=$("$venv_python" -c 'import pyrmlindblad; print(pyrmlindblad._pyo3.__file__)')
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_LINDBLAD_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      RICEMATH_LINDBLAD_WHEEL="$OLDPWD/${wheels[0]}" RICEMATH_LINDBLAD_PYO3="$pyo3_file" \
+      "$venv_python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" \
+      "$OLDPWD/python/tests/pyo3_wheel/test_bdd_pyo3_wheel.py" "$OLDPWD/python/tests/pyo3_api/test_bdd_pyo3_api.py" \
+      -k "not test_init_selects_pyo3_else_ctypes"
+    # test_init_selects_pyo3_else_ctypes copies the source tree; the pytest step above runs it.
+  )
+else
+  # The skip text is pinned by .github/workflows/gate-prerequisites.mjs; the missing tool is maturin.
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
 
 PATH="$PATH:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
