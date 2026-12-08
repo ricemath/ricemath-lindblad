@@ -2132,3 +2132,4 @@ Excel steps: 44 seconds
 == XLL: cross build with -Werror
 
 == XLL: clang-tidy and cppcheck
+[1/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-111232-a72085606c154062a56ed1276771e825/demand-344209729b874959b82b6553b2a807d7-20261208-160011/work/excel-xll/src/xll.c.
