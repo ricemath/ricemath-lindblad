@@ -69,9 +69,9 @@ macro_rules! bloch_staging {
                             assert_eq!(code, 1 | (3 << 8));
                             assert_eq!(capi::rm_lindblad_error_kind(code), 1);
                             assert_eq!(detail.code, code);
+                            let name_ptr = capi::rm_lindblad_error_kind_name(code);
                             // SAFETY: the kind name is a static nul-terminated string.
-                            let kind =
-                                unsafe { CStr::from_ptr(capi::rm_lindblad_error_kind_name(code)) };
+                            let kind = unsafe { CStr::from_ptr(name_ptr) };
                             assert_eq!(kind.to_str(), Ok("invalid_input"));
                             // SAFETY: the detail text fields are nul-terminated after a failed call.
                             let (field, why) = unsafe {
