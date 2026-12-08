@@ -1974,3 +1974,11 @@ MATLAB C lint: 8 seconds
 
 == MATLAB: mkoctfile --mex build and Octave tests
     Finished `release` profile [optimized] target(s) in 0.02s
+MATLAB replay: 1109 rows, 41 functions per precision, 0 differences
+MATLAB build and tests: 17 seconds
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
