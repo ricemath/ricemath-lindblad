@@ -16,6 +16,10 @@ pip install pyrmathlindblad
 - The wheel is one abi3 file for each platform: Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x64).
 - The wheel has no runtime dependency.
 
+See also [Install](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python-install.md),
+[Wheels](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python-wheels.md) and
+[Python notes](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python-notes.md).
+
 ## Example
 
 This example lets an excited qubit decay for one time unit at decay rate one.
