@@ -80,14 +80,18 @@ def test_wheel_holds_both_layers() -> None:
 
 
 def test_workflow_builds_without_publish() -> None:
-    """Given wheels.yml, then maturin-action on the base runners, no publish and no secret."""
+    """Given wheels.yml, then maturin-action on the base runners; publish only on a py-v tag, trusted publishing, no secret."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     require(re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text))
     require("cibuildwheel" not in text)
     require(set(re.findall(r"- os: (\S+)", text)) == BASE_RUNNERS)
     require("secrets." not in text)
-    for word in ("maturin publish", "maturin upload", "twine", "pypi-publish", "command: publish"):
+    for word in ("maturin publish", "maturin upload", "twine", "command: publish"):
         require(word not in text, word)
+    # The only upload is the PyPI trusted publisher, in the publish job gated to py-v tags.
+    require("pypa/gh-action-pypi-publish@" in text)
+    require("refs/tags/py-v" in text)
+    require("tags: ['py-v*']" in text)
 
 
 def test_docs_name_the_compiled_module() -> None:
