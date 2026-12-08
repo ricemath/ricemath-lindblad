@@ -209,3 +209,7 @@ F1 name coverage is closed (41 of 41; `fresh_oracle_covers_all_functions` is ena
 
 Not read and not claimed: upstream documentation, upstream inventories, books and papers. AGENTS.md section 1 records that QuTiP was not installed and not read. Therefore D1.11 (scoped upstream inventory and exclusion mapping) and the release crosswalk of D1.10/D1.12 remain SKIPPED, not passed. No citation or locator was added.
 
+
+### Gate
+
+`bash tools/gate.sh` on this tree exits 0 and ends with `GATE GREEN`, including the XLL harness under wine. This supersedes the D7.4 and D7.6 results in the statements table. All tests of tests/sverif.rs together run in under 1 s (30 passed, 0 ignored).
