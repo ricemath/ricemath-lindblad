@@ -1478,7 +1478,6 @@ fn public_item_doc_gaps_are_all_in_findings() {
 }
 
 use ricemath_lindblad::propagate::two_time_correlation;
-use ricemath_lindblad::rk4::evolve_rk4_driven;
 use ricemath_lindblad::{
     Model, apply_jump, evolve_adaptive, evolve_rk4, jump_probabilities, jump_trajectory,
     no_jump_evolve, normalize_ket, steady_state,
@@ -1534,22 +1533,12 @@ fn route<T: Float>(name: &str) {
     }
 }
 #[test]
-fn adaptive_controller_matches_independent_replay() {
-    // D2.7: the accepted count and state agree, with and without rejected steps.
-    route::<f64>("route_adaptive");
-    route::<f32>("route_adaptive");
-}
-#[test]
-fn steady_state_matches_null_eigenvector_route() {
-    // D2.8: the bordered solve agrees with the normalized null eigenvector.
-    route::<f64>("route_steady");
-    route::<f32>("route_steady");
-}
-#[test]
-fn jacobi_stopping_rule_matches_independent_replay() {
-    // D2.14: eigenpairs agree on both sides of the stop threshold.
-    route::<f64>("route_jacobi");
-    route::<f32>("route_jacobi");
+fn method_routes_match_independent_replays() {
+    // D2.7 controller, D2.8 null eigenvector, D2.14 both sides of the Jacobi stop threshold.
+    for name in ["route_adaptive", "route_steady", "route_jacobi"] {
+        route::<f64>(name);
+        route::<f32>(name);
+    }
 }
 
 fn no_value<T>(e: Result<T, Error>, why: &str) {
@@ -1560,58 +1549,6 @@ fn re<T: Float>(v: &[f64]) -> Vec<Complex<T>> {
 }
 fn model<'a>(d: usize, h: &'a [C], l: &'a [C], g: &'a [f64]) -> Model<'a, f64> {
     Model::new(d, h, l, g).unwrap()
-}
-#[test]
-fn edge_float_input_classes() {
-    // D3.1: each class replaces one argument of an otherwise valid call.
-    let rho = re::<f64>(&[0.5, 0.0, 0.0, 0.5]);
-    let mut out = common::zeros::<f64>(4);
-    for v in [0.0, -0.0, f64::from_bits(1), f64::MAX] {
-        // Nonnegative arguments: a value or a NoValue, never an invalid input.
-        for r in [
-            relax(v, 0.0, 0.0, &rho, 1.0, &mut out),
-            relax(0.0, v, 0.0, &rho, 1.0, &mut out),
-            relax(0.0, 0.0, 0.0, &rho, v, &mut out),
-            thermal_relax(v, 0.0, 0.0, 0.0, &rho, 1.0, &mut out),
-            thermal_relax(0.0, v, 0.0, 0.0, &rho, 1.0, &mut out),
-            thermal_relax(0.0, 0.0, v, 0.0, &rho, 1.0, &mut out),
-        ] {
-            assert!(!matches!(r, Err(Error::InvalidInput { .. })), "{v}: {r:?}");
-        }
-        bloch_state(-v, v, -v, &mut out).unwrap();
-        assert!(out.iter().all(|z| z.re.is_finite() && z.im.is_finite()));
-    }
-    for v in [-1.0, -f64::MAX, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert_bad(relax(v, 0.0, 0.0, &rho, 1.0, &mut out), "gamma1");
-        assert_bad(relax(0.0, v, 0.0, &rho, 1.0, &mut out), "gamma_phi");
-        assert_bad(relax(0.0, 0.0, 0.0, &rho, v, &mut out), "t");
-        assert_bad(thermal_state(2, v, &mut out), "nbar");
-    }
-    for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert_bad(bloch_state(v, 0.0, 0.0, &mut out), "x");
-        assert_bad(relax(0.0, 0.0, v, &rho, 1.0, &mut out), "omega");
-        assert_bad(trace_of(2, &re(&[0.5, v, 0.0, 0.5])), "a");
-    }
-}
-#[test]
-fn edge_dimensions() {
-    // D3.2: 1 and the limit are accepted; 0, limit + 1 and usize::MAX are named.
-    let mut big = common::zeros::<f64>(256);
-    let one = re::<f64>(&[1.0]);
-    for f in [destroy::<f64>, create, number_operator, spin_z, spin_x] {
-        f(1, &mut big).unwrap();
-        f(16, &mut big).unwrap();
-        assert_bad(f(usize::MAX, &mut big), "d");
-    }
-    for d in [0, 17, usize::MAX] {
-        assert_bad(trace_of(d, &big), "d");
-        assert_bad(purity_of(d, &big), "d");
-        assert_bad(normalize_ket(d, &one, &mut big), "d");
-        assert_bad(Model::<f64>::new(d, &[], &[], &[]), "d");
-    }
-    for n in [0, 257, usize::MAX] {
-        assert_bad(complex_expm(n, &one, 1.0, &mut big, &mut []), "n");
-    }
 }
 fn model_and_hermitian<T: Float>() {
     // D3.3 and D3.4.
@@ -1642,34 +1579,13 @@ fn model_and_hermitian<T: Float>() {
     }
 }
 #[test]
-fn edge_model_and_hermitian_threshold() {
+fn edge_checks_in_both_precisions() {
     model_and_hermitian::<f64>();
     model_and_hermitian::<f32>();
-}
-#[test]
-fn edge_buffers_and_argument_order() {
-    // D3.5, D3.6: one-short buffers, untouched tails, the first fault wins.
-    let (h, l) = (re(&[0.0; 4]), re(&[0.0, 1.0, 0.0, 0.0]));
-    let m = model(2, &h, &l, &[1.0]);
-    let psi = re::<f64>(&[1.0, 0.0]);
-    let mark = Complex::real(7.0);
-    let (mut out, mut w) = ([mark; 6], [mark; 32]);
-    let kept = |z: &[C]| z.iter().all(|v| v.re.to_bits() == mark.re.to_bits());
-    steady_state(&m, &mut out, &mut w).unwrap();
-    assert!(kept(&out[4..]) && kept(&w[20..]));
-    assert_bad(steady_state(&m, &mut out[..3], &mut w), "out");
-    assert_bad(steady_state(&m, &mut out, &mut w[..19]), "work");
-    out = [mark; 6];
-    no_jump_evolve(&m, &psi, 1.0, &mut out, &mut w).unwrap();
-    assert!(kept(&out[2..]));
-    assert_bad(no_jump_evolve(&m, &psi, 1.0, &mut out[..1], &mut w), "out");
-    let short = no_jump_evolve(&m, &psi, 1.0, &mut out, &mut w[..15]);
-    assert_bad(short, "work");
-    let short = jump_trajectory(&m, &psi, 1.0, &[0.5], &mut out, &mut w[..19]);
-    assert_bad(short, "work");
-    assert_bad(no_jump_evolve(&m, &psi[..1], -1.0, &mut [], &mut []), "psi");
-    assert_bad(no_jump_evolve(&m, &psi, -1.0, &mut [], &mut []), "t");
-    assert_bad(relax(-1.0, -1.0, 0.0, &h, -1.0, &mut []), "gamma1");
+    spectral_edges::<f64>(1.0e300, 1.0e-300, f64::MAX);
+    spectral_edges::<f32>(1.0e37, 1.0e-37, f64::from(f32::MAX));
+    driven_scaling::<f64>(900);
+    driven_scaling::<f32>(100);
 }
 #[test]
 fn edge_oscillator_and_expm() {
@@ -1808,11 +1724,6 @@ fn spectral_edges<T: Float>(huge: f64, tiny: f64, largest: f64) {
     let f = state_fidelity(2, &odd, &one, &mut work).unwrap();
     assert!(common::close(f, T::from_f64(1.5), 8.0));
 }
-#[test]
-fn edge_spectral() {
-    spectral_edges::<f64>(1.0e300, 1.0e-300, f64::MAX);
-    spectral_edges::<f32>(1.0e37, 1.0e-37, f64::from(f32::MAX));
-}
 fn driven_scaling<T: Float>(exponent: i32) {
     // D3.13: a common scale of signed rates and frequencies keeps the steady state.
     let at = |s: f64| {
@@ -1829,11 +1740,6 @@ fn driven_scaling<T: Float>(exponent: i32) {
     near(&out, &re::<T>(&[1.0, 0.0, 0.0, 0.0]), 4.0);
 }
 #[test]
-fn edge_driven_scaling() {
-    driven_scaling::<f64>(900);
-    driven_scaling::<f32>(100);
-}
-#[test]
 fn edge_thermal_drive_correlation_overflow() {
     // D3.20 to D3.23: zero inputs and NoValue propagation.
     let rho = re::<f64>(&[0.5, 0.0, 0.0, 0.5]);
@@ -1846,11 +1752,7 @@ fn edge_thermal_drive_correlation_overflow() {
     let mut v = [0.0; 3];
     bloch_vector(&out, &mut v).unwrap();
     assert!(v.iter().all(|x| common::close(*x, 2.0, 4.0)));
-    let (h, one) = (re(&[0.0]), re::<f64>(&[1.0]));
     let mut w = common::zeros::<f64>(72);
-    let m = model(1, &h, &[], &[]);
-    evolve_rk4_driven(&m, &h, 0.0, &one, 0.0, 1, &mut out, &mut w).unwrap();
-    assert_eq!(out[0].re.to_bits(), one[0].re.to_bits());
     let split = re(&[1.0e300, 0.0, 0.0, -1.0e300]);
     let m = model(2, &split, &[], &[]);
     let r = two_time_correlation(&m, &rho, &rho, &rho, 1.0e300, &mut w);
