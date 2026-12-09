@@ -17,11 +17,10 @@
 //! [`MAX_DIM`]; the Liouvillian is `d^2 x d^2` for the row-major vectorization
 //! `vec(rho)_{i d + j} = rho_ij`. The functions take output and work slices from the caller.
 //!
-//! The crate has 41 public functions. The 25 of release 0.1 are reachable at the crate root,
-//! for example `ricemath_lindblad::lindblad_rhs`, and by their module paths. The 16 added later
-//! are reachable by module path, for example `ricemath_lindblad::operators::spin_z`. The file
-//! `docs/validation-report.json` in the repository holds the result of the fixture replay of
-//! release 0.1.
+//! The crate has 41 public functions: the 25 of release 0.1 and 16 added later. Each one is
+//! reachable at the crate root, for example `ricemath_lindblad::lindblad_rhs`, and by its
+//! module path. The file `docs/validation-report.json` in the repository holds the result of
+//! the fixture replay of release 0.1.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -103,20 +102,50 @@ pub use float::Float;
 pub use model::Model;
 pub use types::{MAX_DIM, MAX_SUPER};
 
-// Root-level re-exports of the 25 functions of release 0.1.
+// Root-level re-exports of the 41 public functions.
 pub use adaptive::evolve_adaptive;
 pub use expm::complex_expm;
 pub use generator::{effective_hamiltonian, lindblad_rhs, liouvillian};
 pub use jumps::{apply_jump, jump_probabilities, normalize_ket};
-pub use observe::{expectation, hermiticity_defect, purity_of, trace_of};
-pub use operators::{coherent_ket, create, destroy, number_operator, thermal_state};
-pub use propagate::{evolve_exact, propagator};
-pub use qubit::{driven_qubit_steady_state, qubit_relaxation};
-pub use rk4::evolve_rk4;
+pub use observe::expectation;
+pub use observe::hermitian_eigensystem;
+pub use observe::hermitian_eigenvalues;
+pub use observe::hermiticity_defect;
+pub use observe::purity_of;
+pub use observe::state_fidelity;
+pub use observe::trace_distance;
+pub use observe::trace_of;
+pub use observe::von_neumann_entropy;
+pub use operators::coherent_ket;
+pub use operators::create;
+pub use operators::destroy;
+pub use operators::number_operator;
+pub use operators::spin_lower;
+pub use operators::spin_raise;
+pub use operators::spin_x;
+pub use operators::spin_y;
+pub use operators::spin_z;
+pub use operators::thermal_state;
+pub use propagate::{correlation_series, evolve_exact, propagator, two_time_correlation};
+pub use qubit::bloch_state;
+pub use qubit::bloch_vector;
+pub use qubit::driven_qubit_steady_state;
+pub use qubit::qubit_relaxation;
+pub use qubit::qubit_thermal_relaxation;
+pub use rk4::{evolve_rk4, evolve_rk4_driven};
 pub use steady::steady_state;
 pub use trajectory::{jump_trajectory, no_jump_evolve};
 
 /// The crate version, from `Cargo.toml`.
+///
+/// # Examples
+/// ```
+/// assert!(ricemath_lindblad::VERSION.contains('.'));
+/// ```
+///
+/// # Notes
+/// Units: it has no unit; it is a text value. f32: it does not depend on the float type (f32 or f64).
+/// Provenance: no text was read for this item; it is the package version of `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]

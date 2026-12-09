@@ -97,6 +97,22 @@ The source is `docs/validation-report.json`. The ranges are short forms of each 
 | `apply_jump` | Writes normalized post-jump ket (dimensionless) | Model, `which` (channel index), `psi` (dimensionless) | Normalizes `L_which psi`. | d in 1..=MAX_DIM (else InvalidInput d) | 0.500 | 0.689 |
 | `no_jump_evolve` | Writes unnormalized ket; returns squared norm (dimensionless) | Model, `psi` (dimensionless), `t` (`U^-1`) | Survival probability for a normalized start ket. | model as Model::new | 2.000 | 1.673 |
 | `jump_trajectory` | Writes normalized final ket; returns jumps (count) | Model, `psi0`, `t` (`U^-1`), uniforms (dimensionless) | The caller supplies randomness and averages the trajectories. | model as Model::new | 12.531 | 30.633 |
+| `spin_x` | Writes spin matrix `J_x` (hbar) | `d` (level count) | Spin `j = (d-1)/2`; `d = 1` gives zero. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
+| `spin_y` | Writes spin matrix `J_y` (hbar) | `d` (level count) | Spin `j = (d-1)/2`; `d = 1` gives zero. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
+| `spin_z` | Writes spin matrix `J_z` (hbar) | `d` (level count) | Spin `j = (d-1)/2`; `d = 1` gives zero. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
+| `spin_raise` | Writes spin raising matrix (hbar) | `d` (level count) | Spin `j = (d-1)/2`; `d = 1` gives zero. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
+| `spin_lower` | Writes spin lowering matrix (hbar) | `d` (level count) | Spin `j = (d-1)/2`; `d = 1` gives zero. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
+| `hermitian_eigenvalues` | Writes real eigenvalues (input units) | `d`, `a` (matrix units) | Cyclic Jacobi method; Hermitian input. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
+| `hermitian_eigensystem` | Writes eigenvalues (input units) and eigenvectors (dimensionless) | `d`, `a` (matrix units) | Cyclic Jacobi method; Hermitian input. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
+| `von_neumann_entropy` | Returns `-Tr(rho ln rho)` (dimensionless, nats) | `d`, `rho` (dimensionless) | A unit state of dimension one has entropy zero. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
+| `trace_distance` | Returns trace distance (dimensionless) | `d`, `rho`, `sigma` (dimensionless) | Identical states have distance zero. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
+| `state_fidelity` | Returns fidelity (dimensionless) | `d`, `rho`, `sigma` (dimensionless) | Identical normalized states have fidelity one. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
+| `qubit_thermal_relaxation` | Writes qubit `rho(t)` (dimensionless) | `gamma1`, `gamma_phi`, `omega` (`U`), `rho0`, `t` (`U^-1`) | Closed form with thermal relaxation. | rates finite and >= 0 | not measured | not measured |
+| `bloch_vector` | Writes Bloch coordinates (dimensionless) | `rho` (dimensionless qubit state) | Coordinates in `[-1, 1]` for a density matrix. | qubit state of 4 entries | not measured | not measured |
+| `bloch_state` | Writes qubit `rho` (dimensionless) | `x`, `y`, `z` (dimensionless) | Inverse of `bloch_vector`. | finite coordinates | not measured | not measured |
+| `two_time_correlation` | Returns complex two-time correlation (operator units) | Model, `tau` (`U^-1`), operators and `rho` | Quantum regression formula. | model as Model::new | not measured | not measured |
+| `correlation_series` | Writes a series of correlation values (operator units) | Model, `dtau` (`U^-1`), operators and `rho` | Quantum regression formula at equal steps. | model as Model::new | not measured | not measured |
+| `evolve_rk4_driven` | Writes approximate `rho(t)` (dimensionless) | Model, `rho0`, `t` (`U^-1`), `steps` (count), periodic drive | Classical fixed-step Runge-Kutta 4 with a periodic drive. | model as Model::new | not measured | not measured |
 
 ## Errors and inputs
 

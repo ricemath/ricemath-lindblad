@@ -80,6 +80,18 @@ mod private {
 ///     fn is_finite(self) -> bool { true }
 /// }
 /// ```
+///
+/// # Examples
+/// ```
+/// use ricemath_lindblad::Float;
+/// fn half<T: Float>(x: T) -> T { x * T::HALF }
+/// assert_eq!(half(3.0_f32).to_bits(), 1.5_f32.to_bits());
+/// assert_eq!(half(3.0_f64).to_bits(), 1.5_f64.to_bits());
+/// ```
+///
+/// # Notes
+/// Units: none; the trait is a number type, and a value has the unit of its use.
+/// Provenance: no text was read for this item; it is a design choice of `PLAN.md` (C1).
 pub trait Float:
     Copy
     + Debug
