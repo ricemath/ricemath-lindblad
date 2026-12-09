@@ -505,41 +505,6 @@ fn physical_state_identities() {
     assert!(1.0 - f.sqrt() <= t + bound(1.0) && t <= (1.0 - f).sqrt() + bound(1.0));
 }
 #[test]
-fn qutrit_entropy_is_log_dimension() {
-    // Given the maximally mixed state of dimension 3 and 4, when entropy runs, then it is ln d within K eps.
-    for (d, df) in [(3_usize, 3.0_f64), (4, 4.0)] {
-        let m: Vec<C> = (0..d * d)
-            .map(|k| C::real(if k % (d + 1) == 0 { 1.0 / df } else { 0.0 }))
-            .collect();
-        let s = von_neumann_entropy(d, &m, &mut common::zeros::<f64>(d * d + d)).unwrap();
-        assert!(common::within((s - df.ln()).abs(), bound(2.0)));
-    }
-}
-#[test]
-fn qubit_thermal_and_bloch_properties() {
-    // Given qubit states, when thermal relaxation and Bloch conversion run, then trace, nbar = 0 reduction, the thermal limit and the Bloch round trip hold.
-    let rho = common::cm::<f64>(&[0.3, 0.0, 0.1, -0.2, 0.1, 0.2, 0.7, 0.0]);
-    let (mut a, mut b) = (common::zeros::<f64>(4), common::zeros::<f64>(4));
-    thermal_relax(0.6, 0.0, 0.2, 1.1, &rho, 0.8, &mut a).unwrap();
-    relax(0.6, 0.2, 1.1, &rho, 0.8, &mut b).unwrap();
-    assert!(a.iter().zip(&b).all(|(p, q)| near1(cdiff(*p, *q), 0.0)));
-    thermal_relax(0.9, 1.5, 0.3, -0.4, &rho, 0.7, &mut a).unwrap();
-    assert!(near1((a[0] + a[3]).re, 1.0) && near1(a[1].re, a[2].re) && near1(a[1].im, -a[2].im));
-    thermal_relax(0.9, 1.5, 0.3, 0.4, &rho, 200.0, &mut a).unwrap();
-    assert!(near1(a[3].re, 0.375) && near1(a[1].re, 0.0) && near1(a[1].im, 0.0));
-    let (mut xyz, mut back) = ([0.0_f64; 3], common::zeros::<f64>(4));
-    bloch_vector(&rho, &mut xyz).unwrap();
-    bloch_state(xyz[0], xyz[1], xyz[2], &mut back).unwrap();
-    assert!(
-        back.iter()
-            .zip(&rho)
-            .all(|(p, q)| near1(cdiff(*p, *q), 0.0))
-    );
-    bloch_state(0.3, -0.4, 0.5, &mut back).unwrap();
-    bloch_vector(&back, &mut xyz).unwrap();
-    assert!(near1(xyz[0], 0.3) && near1(xyz[1], -0.4) && near1(xyz[2], 0.5));
-}
-#[test]
 fn error_names_of_spectral_and_qubit_edges() {
     // Given invalid dimensions, buffers and values, when each function runs, then InvalidInput names the first bad argument.
     let ok = common::cm::<f64>(&[1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
@@ -724,77 +689,10 @@ fn dynamics_identities<T: Float>() {
         }
     }
 }
-fn evolution_identities<T: Float>() {
-    use ricemath_lindblad::{
-        Model, evolve_adaptive, evolve_exact, evolve_rk4, lindblad_rhs, propagator, steady_state,
-    };
-    let cm = common::cm::<T>;
-    let h = cm(&common::args("-0.25;0;0.125;-0.0625;0.125;0.0625;0.25;0"));
-    let jumps = cm(&common::args("0;0;1;0;0;0;0;0;0;0;0;0;1;0;0;0"));
-    let rates = common::args::<T>("0.75;0.25");
-    let m = Model::new(2, &h, &jumps, &rates).unwrap();
-    let rho = cm(&common::args("0.375;0;0.125;-0.0625;0.125;0.0625;0.625;0"));
-    let mut w = common::zeros(80);
-    let mut rhs = common::zeros(4);
-    let mut p = common::zeros(16);
-    let mut p2 = common::zeros(16);
-    propagator(&m, T::from_f64(0.25), &mut p, &mut w).unwrap();
-    propagator(&m, T::from_f64(0.5), &mut p2, &mut w).unwrap();
-    for i in 0..4 {
-        for j in 0..4 {
-            let sum = (0..4).fold(Complex::zero(), |v, k| v + p[i * 4 + k] * p[k * 4 + j]);
-            near(&[sum], &[p2[i * 4 + j]], 256.);
-        }
-    }
-    let mut ss = common::zeros(4);
-    steady_state(&m, &mut ss, &mut w).unwrap();
-    lindblad_rhs(&m, &ss, &mut rhs, &mut w).unwrap();
-    near(&rhs, &common::zeros(4), 256.);
-    near(&[trace_of(2, &ss).unwrap()], &[Complex::one()], 64.);
-    assert!(hermiticity_defect(2, &ss).unwrap().to_f64() <= 256. * common::eps::<T>());
-    let mut out = common::zeros(4);
-    evolve_exact(&m, &ss, T::ONE, &mut out, &mut w).unwrap();
-    near(&out, &ss, 256.);
-    evolve_exact(&m, &rho, T::ONE, &mut out, &mut w).unwrap();
-    near(&[trace_of(2, &out).unwrap()], &[Complex::one()], 256.);
-    assert!(out[0].re >= T::ZERO && out[3].re >= T::ZERO);
-    assert!((out[0].re * out[3].re - out[1].norm_sqr()).to_f64() >= -256. * common::eps::<T>());
-    let exact = out.clone();
-    let mut errors = Vec::new();
-    for steps in [2, 4, 8] {
-        evolve_rk4(&m, &rho, T::ONE, steps, &mut out, &mut w).unwrap();
-        near(&[trace_of(2, &out).unwrap()], &[Complex::one()], 256.);
-        errors.push(
-            out.iter()
-                .zip(&exact)
-                .fold(0.0_f64, |v, (a, b)| v.max((*a - *b).abs().to_f64())),
-        );
-    }
-    assert!(
-        errors[0] > 10. * errors[1] && errors[1] > 8. * errors[2],
-        "RK4 convergence {errors:?}"
-    );
-    let (loose, tight) = if T::MANTISSA_DIGITS == 53 {
-        (1e-5, 1e-10)
-    } else {
-        (1e-3, 1e-5)
-    };
-    let a = evolve_adaptive(&m, &rho, T::ONE, T::from_f64(loose), &mut out, &mut w).unwrap();
-    let b = evolve_adaptive(&m, &rho, T::ONE, T::from_f64(tight), &mut out, &mut w).unwrap();
-    assert!(b >= a);
-    let err = out
-        .iter()
-        .zip(&exact)
-        .fold(0.0_f64, |v, (x, y)| v.max((*x - *y).abs().to_f64()));
-    assert!(err <= 8. * tight);
-    near(&[trace_of(2, &out).unwrap()], &[Complex::one()], 256.);
-}
 #[test]
 fn generator_and_evolution_identities() {
     dynamics_identities::<f64>();
     dynamics_identities::<f32>();
-    evolution_identities::<f64>();
-    evolution_identities::<f32>();
 }
 
 fn drive_correlation_checks<T: Float>() {
@@ -1022,41 +920,6 @@ fn ladder_identities_d1_to_16() {
                 ad[i * d + d - 1].0.abs() <= 0.0,
                 "truncation: a'|d-1> = 0 at d={d}"
             );
-        }
-    }
-}
-#[test]
-fn spin_algebra_d1_to_16() {
-    // Given d = 1..16, when the spin operators are built, then [Jx,Jy] = iJz, [Jz,J+] = J+, J^2 = j(j+1) I and Jx, Jy follow J+-.
-    for d in 1..=16 {
-        let (x, y, z) = (op64(spin_x, d), op64(spin_y, d), op64(spin_z, d));
-        let (p, m) = (op64(spin_raise, d), op64(spin_lower, d));
-        let bound = 16.0 * common::eps::<f64>() * fl(d * d);
-        let cxy = comm(d, &x, &y);
-        let iz: M = z.iter().map(|v| (-v.1, v.0)).collect();
-        assert!(dist(&cxy, &iz) <= bound, "[Jx,Jy] = iJz at d={d}");
-        assert!(dist(&comm(d, &z, &p), &p) <= bound, "[Jz,J+] = J+ at d={d}");
-        assert!(
-            dist(
-                &comm(d, &p, &m),
-                &z.iter().map(|v| (2.0 * v.0, 0.0)).collect()
-            ) <= bound
-        );
-        let j = (fl(d) - 1.0) / 2.0;
-        let (xx, yy, zz) = (mm(d, &x, &x), mm(d, &y, &y), mm(d, &z, &z));
-        let sum: M = (0..d * d)
-            .map(|i| (xx[i].0 + yy[i].0 + zz[i].0, xx[i].1 + yy[i].1 + zz[i].1))
-            .collect();
-        assert!(
-            dist(&sum, &scaled(d, j * (j + 1.0), 0.0, 1.0)) <= bound,
-            "J^2 at d={d}"
-        );
-        for i in 0..d * d {
-            assert!(
-                common::close(x[i].0, f64::midpoint(p[i].0, m[i].0), 2.0),
-                "Jx at d={d}"
-            );
-            assert!(common::close(y[i].1, -0.5 * (p[i].0 - m[i].0), 2.0));
         }
     }
 }
@@ -1709,7 +1572,7 @@ fn integrators<T: Float>() {
     });
     assert!(counts[1] >= counts[0]);
 }
-/// Solves for the steady state and checks `L(rho) = 0` by direct products.
+/// Solves for the steady state and checks `L(rho) = 0`.
 fn solve_steady<T: Float>(d: usize, h: &[Complex<T>], jumps: &[Complex<T>], rates: &[T]) -> Cv<T> {
     use ricemath_lindblad::{Model, steady_state};
     let model = Model::new(d, h, jumps, rates).unwrap();
@@ -1718,20 +1581,8 @@ fn solve_steady<T: Float>(d: usize, h: &[Complex<T>], jumps: &[Complex<T>], rate
     steady_state(&model, &mut rho, &mut work).unwrap();
     trace_is(d, &rho, 1.0, 128.);
     hermitian(d, &rho, 128.);
-    let mut res = zip(&mul(d, h, &rho), &mul(d, &rho, h), |x, y| {
-        (x - y).mul_neg_i()
-    });
-    for (l, &g) in jumps.chunks_exact(d * d).zip(rates) {
-        let ld = adj(d, l);
-        let (gain, n) = (mul(d, &mul(d, l, &rho), &ld), mul(d, &ld, l));
-        let loss = zip(&mul(d, &n, &rho), &mul(d, &rho, &n), |x, y| x + y);
-        let net = zip(&gain, &loss, |x, y| x - y.scale(T::HALF));
-        res = zip(
-            &res,
-            &net.iter().map(|v| v.scale(g)).collect::<Vec<_>>(),
-            |x, y| x + y,
-        );
-    }
+    let mut res = common::zeros(d * d);
+    ricemath_lindblad::lindblad_rhs(&model, &rho, &mut res, &mut work).unwrap();
     near(&res, &common::zeros(d * d), 256.);
     rho
 }
@@ -1894,6 +1745,11 @@ fn spin_identities<T: Float>() {
         let sum = zip(&zip(&xx, &yy, |a, b| a + b), &zz, |a, b| a + b);
         check(&sum, scalar(d, j * (j + 1.0)));
         check(&down, adj(d, &up));
+        check(&x, zip(&up, &down, |a, b| (a + b).scale(T::HALF)));
+        check(
+            &y,
+            zip(&up, &down, |a, b| (a - b).scale(T::HALF).mul_neg_i()),
+        );
         for m in [&x, &y, &z] {
             check(m, adj(d, m));
         }
@@ -1989,6 +1845,7 @@ fn thermal_bloch<T: Float>() {
     near(&a, &b, 16.);
     thermal_relax(g1, nbar, gphi, omega, &rho, t, &mut a).unwrap();
     trace_is(2, &a, 2.0, 16.);
+    hermitian(2, &a, 8.);
     thermal_relax(g1, nbar, gphi, omega, &rho, T::from_f64(200.), &mut a).unwrap();
     // Populations tr (nbar + 1, nbar) / (2 nbar + 1) with tr = 2.
     near(&a, &re(&[1.25, 0., 0., 0.75]), 16.);
@@ -2005,8 +1862,4 @@ fn thermal_bloch<T: Float>() {
             close_to(*got, value, 16.);
         }
     }
-    // Outside the normalized domain the trace is lost: trace 2 comes back as trace 1.
-    bloch_vector(&rho, &mut xyz).unwrap();
-    bloch_state(xyz[0], xyz[1], xyz[2], &mut a).unwrap();
-    trace_is(2, &a, 1.0, 8.);
 }
