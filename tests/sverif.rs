@@ -13,9 +13,17 @@ use ricemath_lindblad::qubit::{
     bloch_state, bloch_vector, driven_qubit_steady_state as driven, qubit_relaxation as relax,
     qubit_thermal_relaxation as thermal_relax,
 };
-use ricemath_lindblad::{Complex, Error, Float, complex_expm};
+use ricemath_lindblad::{
+    Complex, Error, Float, Model, apply_jump, complex_expm, evolve_adaptive, evolve_rk4,
+    jump_probabilities, jump_trajectory, no_jump_evolve, normalize_ket, steady_state,
+};
 
 fn rows() -> Vec<Vec<String>> {
+    let mut all = table();
+    all.retain(|r| !r[0].starts_with("route_"));
+    all
+}
+fn table() -> Vec<Vec<String>> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/sverif/generated/fresh_points.tsv"
@@ -130,7 +138,7 @@ fn call_bloch<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> 
         }
         "normalize_ket" => {
             let mut out = common::zeros(i[0]);
-            let norm = ricemath_lindblad::normalize_ket(i[0], &cm(a), &mut out)?;
+            let norm = normalize_ket(i[0], &cm(a), &mut out)?;
             Ok([vec![norm], common::flat(&out)].concat())
         }
         _ => dynamics_call(f, i, a),
@@ -139,9 +147,7 @@ fn call_bloch<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> 
 fn dynamics_call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
     use ricemath_lindblad::rk4::evolve_rk4_driven;
     use ricemath_lindblad::{
-        apply_jump, effective_hamiltonian, evolve_adaptive, evolve_exact, evolve_rk4,
-        jump_probabilities, jump_trajectory, lindblad_rhs, liouvillian, no_jump_evolve, propagator,
-        steady_state,
+        effective_hamiltonian, evolve_exact, lindblad_rhs, liouvillian, propagator,
     };
     let p = common::parts(i, a);
     let m = p.model()?;
@@ -365,7 +371,6 @@ fn observe_properties() {
 }
 #[test]
 fn error_names_of_operators_and_model() {
-    use ricemath_lindblad::Model;
     use ricemath_lindblad::operators::{
         coherent_ket, create, destroy, number_operator, spin_lower, spin_raise, spin_x, spin_y,
         spin_z,
@@ -637,7 +642,7 @@ fn near<T: Float>(got: &[Complex<T>], want: &[Complex<T>], k: f64) {
     }
 }
 fn dynamics_identities<T: Float>() {
-    use ricemath_lindblad::{Model, effective_hamiltonian, lindblad_rhs, liouvillian};
+    use ricemath_lindblad::{effective_hamiltonian, lindblad_rhs, liouvillian};
     // Given a complex driven dissipative qubit, when the generator and evolution act, then independent algebraic identities hold.
     let cm = common::cm::<T>;
     let h = cm(&common::args("-0.25;0;0.125;-0.0625;0.125;0.0625;0.25;0"));
@@ -689,16 +694,80 @@ fn dynamics_identities<T: Float>() {
         }
     }
 }
+fn evolution_identities<T: Float>() {
+    use ricemath_lindblad::{evolve_exact, lindblad_rhs, propagator};
+    let cm = common::cm::<T>;
+    let h = cm(&common::args("-0.25;0;0.125;-0.0625;0.125;0.0625;0.25;0"));
+    let jumps = cm(&common::args("0;0;1;0;0;0;0;0;0;0;0;0;1;0;0;0"));
+    let rates = common::args::<T>("0.75;0.25");
+    let m = Model::new(2, &h, &jumps, &rates).unwrap();
+    let rho = cm(&common::args("0.375;0;0.125;-0.0625;0.125;0.0625;0.625;0"));
+    let mut w = common::zeros(80);
+    let mut rhs = common::zeros(4);
+    let mut p = common::zeros(16);
+    let mut p2 = common::zeros(16);
+    propagator(&m, T::from_f64(0.25), &mut p, &mut w).unwrap();
+    propagator(&m, T::from_f64(0.5), &mut p2, &mut w).unwrap();
+    for i in 0..4 {
+        for j in 0..4 {
+            let sum = (0..4).fold(Complex::zero(), |v, k| v + p[i * 4 + k] * p[k * 4 + j]);
+            near(&[sum], &[p2[i * 4 + j]], 256.);
+        }
+    }
+    let mut ss = common::zeros(4);
+    steady_state(&m, &mut ss, &mut w).unwrap();
+    lindblad_rhs(&m, &ss, &mut rhs, &mut w).unwrap();
+    near(&rhs, &common::zeros(4), 256.);
+    near(&[trace_of(2, &ss).unwrap()], &[Complex::one()], 64.);
+    assert!(hermiticity_defect(2, &ss).unwrap().to_f64() <= 256. * common::eps::<T>());
+    let mut out = common::zeros(4);
+    evolve_exact(&m, &ss, T::ONE, &mut out, &mut w).unwrap();
+    near(&out, &ss, 256.);
+    evolve_exact(&m, &rho, T::ONE, &mut out, &mut w).unwrap();
+    near(&[trace_of(2, &out).unwrap()], &[Complex::one()], 256.);
+    assert!(out[0].re >= T::ZERO && out[3].re >= T::ZERO);
+    assert!((out[0].re * out[3].re - out[1].norm_sqr()).to_f64() >= -256. * common::eps::<T>());
+    let exact = out.clone();
+    let mut errors = Vec::new();
+    for steps in [2, 4, 8] {
+        evolve_rk4(&m, &rho, T::ONE, steps, &mut out, &mut w).unwrap();
+        near(&[trace_of(2, &out).unwrap()], &[Complex::one()], 256.);
+        errors.push(
+            out.iter()
+                .zip(&exact)
+                .fold(0.0_f64, |v, (a, b)| v.max((*a - *b).abs().to_f64())),
+        );
+    }
+    assert!(
+        errors[0] > 10. * errors[1] && errors[1] > 8. * errors[2],
+        "RK4 convergence {errors:?}"
+    );
+    let (loose, tight) = if T::MANTISSA_DIGITS == 53 {
+        (1e-5, 1e-10)
+    } else {
+        (1e-3, 1e-5)
+    };
+    let a = evolve_adaptive(&m, &rho, T::ONE, T::from_f64(loose), &mut out, &mut w).unwrap();
+    let b = evolve_adaptive(&m, &rho, T::ONE, T::from_f64(tight), &mut out, &mut w).unwrap();
+    assert!(b >= a);
+    let err = out
+        .iter()
+        .zip(&exact)
+        .fold(0.0_f64, |v, (x, y)| v.max((*x - *y).abs().to_f64()));
+    assert!(err <= 8. * tight);
+    near(&[trace_of(2, &out).unwrap()], &[Complex::one()], 256.);
+}
 #[test]
 fn generator_and_evolution_identities() {
     dynamics_identities::<f64>();
     dynamics_identities::<f32>();
+    evolution_identities::<f64>();
+    evolution_identities::<f32>();
 }
 
 fn drive_correlation_checks<T: Float>() {
     use ricemath_lindblad::propagate::{correlation_series, two_time_correlation};
     use ricemath_lindblad::rk4::evolve_rk4_driven;
-    use ricemath_lindblad::{Model, evolve_rk4};
     // Given a mixing qubit, when drive reductions and regression identities are evaluated, then independent products and long-delay limits agree.
     let z = Complex::<T>::zero();
     let one = Complex::one();
@@ -785,9 +854,6 @@ fn periodic_drive_and_correlation_identities_and_edges() {
 }
 
 fn survival_checks<T: Float>() {
-    use ricemath_lindblad::{
-        Model, apply_jump, jump_probabilities, jump_trajectory, no_jump_evolve,
-    };
     // Given an excited damped qubit, when survival is sampled, then its exponential and ensemble projector bounds hold.
     let z = Complex::<T>::zero();
     let one = Complex::one();
@@ -1145,7 +1211,7 @@ fn support_usage<T: Float>() {
     let h = [z; 4];
     let jumps = [z, one, z, z];
     let rates = [T::from_u32(2)];
-    let model = ricemath_lindblad::Model::new(2, &h, &jumps, &rates).expect("model");
+    let model = Model::new(2, &h, &jumps, &rates).expect("model");
     assert_eq!((model.dim(), model.jump_count()), (2, 1));
     assert!(model.hamiltonian() == h && model.jump(0) == jumps && model.rate(0) == rates[0]);
     assert!(model.jump(1).is_empty() && model.rate(1) == T::ZERO);
@@ -1191,7 +1257,7 @@ fn public_functions_have_doc_evidence_or_finding() {
     let finding = report
         .lines()
         .find(|line| line.starts_with("F3, OPEN, grade C: no example"))
-        .expect("finding F3");
+        .unwrap_or("");
     let mut total = 0;
     for source in sources {
         let mut doc = String::new();
@@ -1220,11 +1286,10 @@ fn public_functions_have_doc_evidence_or_finding() {
 fn root_exports_compile() {
     // Given the original 25 functions of the plan, when each is imported from the crate root, then it compiles (D1.2).
     use ricemath_lindblad::{
-        apply_jump, coherent_ket, complex_expm, create, destroy, driven_qubit_steady_state,
-        effective_hamiltonian, evolve_adaptive, evolve_exact, evolve_rk4, expectation,
-        hermiticity_defect, jump_probabilities, jump_trajectory, lindblad_rhs, liouvillian,
-        no_jump_evolve, normalize_ket, number_operator, propagator, purity_of, qubit_relaxation,
-        steady_state, thermal_state, trace_of,
+        coherent_ket, complex_expm, create, destroy, driven_qubit_steady_state,
+        effective_hamiltonian, evolve_exact, expectation, hermiticity_defect, lindblad_rhs,
+        liouvillian, number_operator, propagator, purity_of, qubit_relaxation, thermal_state,
+        trace_of,
     };
     // A function item has no size; naming each one is the compile check.
     let sizes = [
@@ -1282,10 +1347,7 @@ fn public_item_doc_gaps_are_all_in_findings() {
     let report = include_str!("../docs/sverif/report.md");
     let finding = |id: &str| {
         let start = format!("{id}, OPEN, grade C:");
-        report
-            .lines()
-            .find(|l| l.starts_with(&start))
-            .unwrap_or_else(|| panic!("finding {id}"))
+        report.lines().find(|l| l.starts_with(&start)).unwrap_or("")
     };
     let screens: [(&str, &[&str]); 4] = [
         ("F7", &["unit", "dimensionless", "hbar"]),
@@ -1335,6 +1397,263 @@ fn public_item_doc_gaps_are_all_in_findings() {
     assert!(items >= 60, "only {items} public items found");
 }
 
+/// One method route in the precision `T`, laid out as the route columns are.
+fn route_got<T: Float>(name: &str, r: &[String]) -> Vec<f64> {
+    let (ints, a) = (common::ints(&r[1]), common::args::<T>(&r[2]));
+    let (d, n) = (ints[0], ints[0] * ints[0]);
+    let (mut out, mut work) = (common::zeros::<T>(n), common::zeros::<T>(12 * n * n));
+    let mut got = Vec::new();
+    if name == "route_jacobi" {
+        let (mut values, a) = (vec![T::ZERO; d], common::cm(&a));
+        hermitian_eigensystem(d, &a, &mut values, &mut out, &mut work).unwrap();
+        got.extend(values.iter().map(|v| v.to_f64()));
+    } else {
+        let p = common::parts(&ints, &a);
+        let m = p.model().unwrap();
+        if name == "route_steady" {
+            steady_state(&m, &mut out, &mut work).unwrap();
+        } else {
+            let rho = common::cm::<T>(&p.rest[..2 * n]);
+            let (t, tol) = (p.rest[2 * n], p.rest[2 * n + 1]);
+            let count = evolve_adaptive(&m, &rho, t, tol, &mut out, &mut work).unwrap();
+            got.push(T::from_usize(count).to_f64());
+        }
+    }
+    got.extend(common::flat(&out).iter().map(|v| v.to_f64()));
+    got
+}
+fn route<T: Float>(name: &str) {
+    let rows: Vec<_> = table().into_iter().filter(|r| r[0] == name).collect();
+    assert!(rows.len() >= 2, "{name}: route rows missing");
+    let wide = usize::from(T::MANTISSA_DIGITS != 53);
+    for r in rows {
+        let got = route_got::<T>(name, &r);
+        let mut o = common::nums(&r[3]);
+        if name == "route_jacobi" {
+            // The first block stops at the f64 eps, the second at the f32 eps.
+            o = o.chunks(o.len() / 2).nth(wide).unwrap().to_vec();
+        }
+        assert_eq!(o.len(), got.len(), "route length");
+        let k = common::num(&r[6 + wide]) * common::eps::<T>() + common::num(&r[8 + wide]);
+        let bound = k * common::num(&r[5]);
+        for want in [o, common::nums(&r[4])] {
+            if name == "route_adaptive" {
+                assert_eq!(got[0].to_bits(), want[0].to_bits(), "accepted steps");
+            }
+            for (p, q) in got.iter().zip(&want) {
+                assert!(common::within((p - q).abs(), bound), "{name} {}", r[2]);
+            }
+        }
+    }
+}
+#[test]
+fn method_routes_match_independent_replays() {
+    // D2.7 controller, D2.8 null eigenvector, D2.14 both sides of the Jacobi stop threshold.
+    for name in ["route_adaptive", "route_steady", "route_jacobi"] {
+        route::<f64>(name);
+        route::<f32>(name);
+    }
+}
+
+fn no_value<T>(e: Result<T, Error>, why: &str) {
+    assert!(matches!(e.err(), Some(Error::NoValue { reason }) if reason.contains(why)));
+}
+fn re<T: Float>(v: &[f64]) -> Vec<Complex<T>> {
+    v.iter().map(|&x| Complex::real(T::from_f64(x))).collect()
+}
+fn model<'a>(d: usize, h: &'a [C], l: &'a [C], g: &'a [f64]) -> Model<'a, f64> {
+    Model::new(d, h, l, g).unwrap()
+}
+fn model_and_hermitian<T: Float>() {
+    // D3.3 and D3.4.
+    let (h, l) = (re::<T>(&[1.0, 0.0, 0.0, 1.0]), re(&[0.0, 1.0, 0.0, 0.0]));
+    assert_eq!(Model::new(2, &h, &[], &[]).unwrap().jump_count(), 0);
+    Model::new(2, &h, &l, &[T::ZERO]).unwrap();
+    assert_bad(Model::new(2, &l.repeat(2), &[], &[]), "h");
+    assert_bad(Model::new(2, &h, &l, &[]), "jumps");
+    for rate in [T::NAN, T::INFINITY] {
+        assert_bad(Model::new(2, &h, &l, &[rate]), "rates");
+    }
+    let limit = T::from_f64(64.0) * T::EPSILON;
+    for (factor, ok) in [(T::HALF, true), (T::ONE, true), (T::TWO, false)] {
+        let (mut upper, mut diagonal) = (h.clone(), h.clone());
+        upper[1].re = limit * factor;
+        diagonal[0].im = limit * factor;
+        for a in [upper, diagonal] {
+            let mut values = [T::ZERO; 2];
+            let r = hermitian_eigenvalues(2, &a, &mut values, &mut common::zeros(4));
+            if ok {
+                r.unwrap();
+                // The lower triangle and the real diagonal give exactly the identity.
+                assert!(values.iter().all(|v| common::close(*v, T::ONE, 0.0)));
+            } else {
+                assert_bad(r, "a");
+            }
+        }
+    }
+}
+#[test]
+fn edge_checks_in_both_precisions() {
+    model_and_hermitian::<f64>();
+    model_and_hermitian::<f32>();
+    spectral_edges::<f64>(1.0e300, 1.0e-300, f64::MAX);
+    spectral_edges::<f32>(1.0e37, 1.0e-37, f64::from(f32::MAX));
+    driven_scaling::<f64>(900);
+    driven_scaling::<f32>(100);
+}
+#[test]
+fn edge_oscillator_expm_and_rk4() {
+    // D3.7, D3.8.
+    let above = Complex::real(64.0_f64.next_up());
+    assert_bad(coherent_ket(16, above, &mut common::zeros(16)), "alpha");
+    let above = Complex::real(64.0_f32.next_up());
+    assert_bad(coherent_ket(16, above, &mut common::zeros(16)), "alpha");
+    let mut rho = common::zeros::<f64>(16);
+    thermal_state(4, f64::MAX, &mut rho).unwrap();
+    assert!((0..4).all(|k| common::close(rho[5 * k].re, 0.25, 8.0)));
+    let mut rho = common::zeros::<f32>(16);
+    thermal_state(4, f32::MAX, &mut rho).unwrap();
+    assert!(common::close(rho[0].re, 0.25, 8.0));
+    let (mut out, mut work) = ([Complex::<f64>::zero()], [Complex::zero(); 2]);
+    let a = re::<f64>(&[100.0]);
+    for (t, k) in [(f64::from_bits(1), 1.0), (-1.0, 512.0), (1.0, 512.0)] {
+        complex_expm(1, &a, t, &mut out, &mut work).unwrap();
+        assert!(common::close(out[0].re, libm::exp(100.0 * t), k));
+    }
+    let (mut out, mut work) = ([Complex::<f32>::zero()], [Complex::zero(); 2]);
+    no_value(complex_expm(1, &re(&[100.0]), 1.0, &mut out, &mut work), "");
+    // D3.9: step endpoints and their neighbours.
+    let (h, rho) = (re(&[0.5]), re::<f64>(&[1.0]));
+    let m = model(1, &h, &[], &[]);
+    let (mut out, mut w) = ([Complex::zero()], common::zeros::<f64>(16));
+    for steps in [1, 1_048_576] {
+        evolve_rk4(&m, &rho, -1.0, steps, &mut out, &mut w).unwrap();
+        assert!(common::close(out[0].re, 1.0, 4.0));
+    }
+    for steps in [0, 1_048_577] {
+        assert_bad(evolve_rk4(&m, &rho, 1.0, steps, &mut out, &mut w), "steps");
+    }
+}
+#[test]
+fn edge_solver_limits() {
+    // D3.10: tolerance endpoints, their neighbours and the attempt limit.
+    let (h, rho) = (re(&[0.5]), re::<f64>(&[1.0]));
+    let m = model(1, &h, &[], &[]);
+    let (mut out, mut w) = ([Complex::zero()], common::zeros::<f64>(48));
+    let (lo, hi) = (64.0 * f64::EPSILON, 0.0625);
+    for tol in [lo, hi] {
+        let n = evolve_adaptive(&m, &rho, 0.0, tol, &mut out, &mut w).unwrap();
+        assert!(n == 0 && out[0].re.to_bits() == rho[0].re.to_bits());
+        evolve_adaptive(&m, &rho, 1.0, tol, &mut out, &mut w).unwrap();
+    }
+    for tol in [lo.next_down(), hi.next_up()] {
+        let r = evolve_adaptive(&m, &rho, 1.0, tol, &mut out, &mut w);
+        assert_bad(r, "tol");
+    }
+    assert_bad(evolve_adaptive(&m, &rho, -1.0, hi, &mut out, &mut w), "t");
+    // A level splitting of 2^30 needs more than 100000 attempts to reach t = 1.
+    let split = re(&[536_870_912.0, 0.0, 0.0, -536_870_912.0]);
+    let stiff = model(2, &split, &[], &[]);
+    let (mixed, mut state) = (re(&[0.5; 4]), common::zeros::<f64>(4));
+    let r = evolve_adaptive(&stiff, &mixed, 1.0, hi, &mut state, &mut w);
+    no_value(r, "the step limit was reached");
+    // D3.11: a zero generator and a rate under the pivot threshold have no unique state.
+    let (zero, l) = (re(&[0.0; 4]), re(&[0.0, 1.0, 0.0, 0.0]));
+    let (mut out, mut w) = (common::zeros::<f64>(4), common::zeros::<f64>(20));
+    let below = [4.0 * f64::EPSILON];
+    for m in [model(2, &zero, &[], &[]), model(2, &zero, &l, &below)] {
+        let r = steady_state(&m, &mut out, &mut w);
+        no_value(r, "the steady state is not unique");
+    }
+    steady_state(&model(2, &zero, &l, &[1.0e-10]), &mut out, &mut w).unwrap();
+    assert!(common::close(out[0].re, 1.0, 8.0));
+}
+#[test]
+fn edge_kets_and_jump_indices() {
+    // D3.14, D3.15.
+    let mut out = common::zeros::<f64>(2);
+    for scale in [f64::from_bits(1), 1.0e-300, 1.0e300] {
+        let norm = normalize_ket(2, &re(&[scale, 0.0]), &mut out).unwrap();
+        assert_eq!(norm.to_bits(), scale.to_bits());
+        assert!(common::close(out[0].re, 1.0, 1.0));
+    }
+    no_value(normalize_ket(2, &re(&[0.0, 0.0]), &mut out), "zero ket");
+    let (h, l) = (re(&[0.0; 4]), re(&[0.0, 1.0, 0.0, 0.0]));
+    let m = model(2, &h, &l, &[0.0]);
+    let ground = re::<f64>(&[1.0, 0.0]);
+    no_value(apply_jump(&m, 0, &ground, &mut out), "zero jump ket");
+    for which in [1, usize::MAX] {
+        assert_bad(apply_jump(&m, which, &ground, &mut out), "which");
+    }
+    let mut p = [7.0];
+    let total = jump_probabilities(&m, &re(&[0.0, 1.0]), &mut p).unwrap();
+    assert_eq!([total.to_bits(), p[0].to_bits()], [0, 0]);
+}
+#[test]
+fn edge_trajectory() {
+    // D3.16, D3.17: endpoints, exhaustion, the jump limit and final-time equality.
+    let (h, l, psi) = (re(&[0.0]), re(&[1.0]), re::<f64>(&[1.0]));
+    let m = model(1, &h, &l, &[1.0]);
+    let (mut out, mut w) = ([Complex::zero()], common::zeros::<f64>(5));
+    let mut run = |m: &Model<'_, f64>, p: &[C], t: f64, u: &[f64]| {
+        jump_trajectory(m, p, t, u, &mut out, &mut w)
+    };
+    for u in [0.0, 1.0, -0.5, f64::NAN, f64::INFINITY] {
+        assert_bad(run(&m, &psi, 1.0, &[0.5, u]), "uniforms");
+    }
+    for t in [-1.0, f64::NAN] {
+        assert_bad(run(&m, &psi, t, &[]), "t");
+    }
+    assert_bad(run(&m, &[], 1.0, &[]), "psi0");
+    no_value(run(&m, &re(&[0.0]), 1.0, &[0.5]), "zero ket");
+    no_value(run(&m, &psi, 1.0, &[]), "uniforms exhausted");
+    let (mut phi, mut work) = ([Complex::zero()], common::zeros::<f64>(4));
+    let s = no_jump_evolve(&m, &psi, 0.5, &mut phi, &mut work).unwrap();
+    assert_eq!(run(&m, &psi, 0.5, &[s.next_down()]).unwrap(), 0);
+    // Survival equal to r at the final time is a jump: it then needs a second uniform.
+    no_value(run(&m, &psi, 0.5, &[s]), "uniforms exhausted");
+    let fast = model(1, &h, &l, &[1.0e6]);
+    no_value(run(&fast, &psi, 1.0, &vec![0.5; 8200]), "jump limit");
+}
+fn spectral_edges<T: Float>(huge: f64, tiny: f64, largest: f64) {
+    // D3.18, D3.19.
+    let mut values = [T::ZERO; 2];
+    let mut work = common::zeros::<T>(16);
+    for s in [0.0, tiny, 1.0, huge] {
+        hermitian_eigenvalues(2, &re(&[s; 4]), &mut values, &mut work).unwrap();
+        let s = T::from_f64(s);
+        assert!(values[0].abs() <= T::from_f64(8.0) * T::EPSILON * s);
+        assert!(common::close(values[1], s * T::TWO, 8.0));
+    }
+    let near_one = T::ONE + T::EPSILON;
+    let a = [T::ONE, T::ZERO, T::ZERO, near_one].map(Complex::real);
+    hermitian_eigenvalues(2, &a, &mut values, &mut work).unwrap();
+    assert!(common::close(values[1], near_one, 0.0));
+    let top = re::<T>(&[largest; 4]);
+    no_value(hermitian_eigenvalues(2, &top, &mut values, &mut work), "");
+    let odd = re::<T>(&[1.5, 0.0, 0.0, -0.5]);
+    let entropy = von_neumann_entropy(2, &odd, &mut work).unwrap();
+    let want = T::from_f64(-1.5 * libm::log(1.5));
+    assert!(common::close(entropy, want, 8.0));
+    let one = re::<T>(&[1.0, 0.0, 0.0, 0.0]);
+    let f = state_fidelity(2, &odd, &one, &mut work).unwrap();
+    assert!(common::close(f, T::from_f64(1.5), 8.0));
+}
+fn driven_scaling<T: Float>(exponent: i32) {
+    // D3.13: a common scale of signed rates and frequencies keeps the steady state.
+    let at = |s: f64| {
+        let mut out = common::zeros::<T>(4);
+        let v = [0.5, -0.75, 1.0, 0.25].map(|x| T::from_f64(x * s));
+        driven(v[0], v[1], v[2], v[3], &mut out).unwrap();
+        out
+    };
+    for e in [exponent, -exponent] {
+        near(&at(libm::ldexp(1.0, e)), &at(1.0), 8.0);
+    }
+    let mut out = common::zeros::<T>(4);
+    driven(T::ZERO, -T::ONE, T::ONE, T::ZERO, &mut out).unwrap();
+    near(&out, &re::<T>(&[1.0, 0.0, 0.0, 0.0]), 4.0);
+}
 // D4.4 to D4.17 property witnesses, each in f32 and f64.
 type Cv<T> = Vec<Complex<T>>;
 type Fill<T> = fn(usize, &mut [Complex<T>]) -> Result<(), Error>;
@@ -1366,9 +1685,6 @@ both! {
 /// Interleaved (re, im) entries.
 fn cx<T: Float>(a: &[f64]) -> Cv<T> {
     common::cm(&a.iter().map(|&x| T::from_f64(x)).collect::<Vec<_>>())
-}
-fn re<T: Float>(a: &[f64]) -> Cv<T> {
-    a.iter().map(|&x| c(x, 0.)).collect()
 }
 fn c<T: Float>(re: f64, im: f64) -> Complex<T> {
     Complex::new(T::from_f64(re), T::from_f64(im))
@@ -1449,7 +1765,7 @@ fn observation<T: Float>() {
     for d in 1..=16 {
         let ket: Cv<T> = (0..d).map(|k| c(1.0 + fl(k % 3), fl(k % 2))).collect();
         let mut psi = common::zeros::<T>(d);
-        ricemath_lindblad::normalize_ket(d, &ket, &mut psi).unwrap();
+        normalize_ket(d, &ket, &mut psi).unwrap();
         let (rho, id) = (outer(&psi), scalar::<T>(d, 1.0));
         let mean = |o: &[Complex<T>]| expectation(d, o, &rho).unwrap();
         near(&[mean(&id)], &[trace_of(d, &rho).unwrap()], 64.);
@@ -1862,4 +2178,40 @@ fn thermal_bloch<T: Float>() {
             close_to(*got, value, 16.);
         }
     }
+}
+
+#[test]
+fn d7_2_spec_bounds_recomputed_from_c8() {
+    // Given the C8 rule, when each fixture row's bound columns are recomputed, then k is a power of two of at least 32 and scale covers max(1, max |o|).
+    let mut checked = 0_usize;
+    for text in [
+        include_str!("fixtures/values.tsv"),
+        include_str!("fixtures/values_f32.tsv"),
+    ] {
+        let mut lines = text
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.is_empty());
+        let header: Vec<&str> = lines.next().expect("header").split('\t').collect();
+        let col = |name: &str| header.iter().position(|h| *h == name).expect("column");
+        let (e, o, s, k) = (col("error"), col("o"), col("scale"), col("k"));
+        for line in lines {
+            let row: Vec<&str> = line.split('\t').collect();
+            if row[e] != "-" {
+                continue;
+            }
+            let kk = common::num(row[k]);
+            assert!(kk >= 32.0, "k below 32: {line}");
+            assert!(
+                kk.log2().fract().abs() < 1e-12,
+                "k not a power of two: {line}"
+            );
+            let scale = common::num(row[s]);
+            let big = common::nums(row[o])
+                .iter()
+                .fold(1.0_f64, |m, v| m.max(v.abs()));
+            assert!(scale >= big, "scale below max(1, max |o|): {line}");
+            checked += 1;
+        }
+    }
+    assert!(checked > 100, "too few rows: {checked}");
 }

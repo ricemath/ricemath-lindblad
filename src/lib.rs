@@ -114,6 +114,15 @@ pub use steady::steady_state;
 pub use trajectory::{jump_trajectory, no_jump_evolve};
 
 /// The crate version, from `Cargo.toml`.
+///
+/// # Examples
+/// ```
+/// assert!(ricemath_lindblad::VERSION.contains('.'));
+/// ```
+///
+/// # Notes
+/// Units: it has no unit; it is a text value. f32: it does not depend on the float type (f32 or f64).
+/// Provenance: no text was read for this item; it is the package version of `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]

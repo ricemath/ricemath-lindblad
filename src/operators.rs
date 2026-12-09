@@ -73,6 +73,10 @@ use crate::{Complex, Error, Float, MAX_DIM};
 ///
 /// - [`crate::create`]: the raising operator.
 /// - [`crate::number_operator`]: the occupation observable.
+///
+/// # Notes
+/// f32: the entries are exact in single precision up to the f32 square root.
+/// Provenance: no text was read for this item; it is the standard ladder matrix, with no citation.
 pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_room("out", out.len(), d * d)?;
@@ -112,6 +116,10 @@ pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> 
 ///
 /// - [`crate::destroy`]: the lowering operator.
 /// - [`crate::number_operator`]: the occupation observable.
+///
+/// # Notes
+/// f32: the entries are exact in single precision up to the f32 square root.
+/// Provenance: no text was read for this item; it is the standard ladder matrix, with no citation.
 pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_room("out", out.len(), d * d)?;
@@ -151,6 +159,10 @@ pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 ///
 /// - [`crate::expectation`]: evaluate the occupation in a density matrix.
 /// - [`crate::thermal_state`]: prepare a diagonal oscillator state.
+///
+/// # Notes
+/// f32: the diagonal entries are small integers, exact in single precision.
+/// Provenance: no text was read for this item; it is the standard number matrix, with no citation.
 pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_room("out", out.len(), d * d)?;
@@ -193,6 +205,10 @@ pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(),
 /// - [`crate::coherent_ket`]: a normalized pure state vector.
 /// - [`crate::number_operator`]: the observable for occupation.
 /// - [`crate::trace_of`]: check density-matrix normalization.
+///
+/// # Notes
+/// f32: the same operations in single precision.
+/// Provenance: no text was read for this item; it is the standard thermal distribution, with no citation.
 pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_nonneg("nbar", nbar)?;
@@ -245,6 +261,9 @@ pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Res
 /// - [`crate::thermal_state`]: a mixed oscillator state as a density matrix.
 /// - [`crate::normalize_ket`]: normalize an arbitrary ket.
 /// - [`crate::destroy`]: the annihilation operator in the same basis.
+///
+/// # Notes
+/// Provenance: no text was read for this item; it is the standard coherent state, with no citation.
 pub fn coherent_ket<T: Float>(
     d: usize,
     alpha: Complex<T>,
@@ -291,6 +310,10 @@ pub fn coherent_ket<T: Float>(
 /// ```
 /// # See also
 /// [`spin_raise`], [`spin_lower`], [`spin_x`], [`spin_y`].
+///
+/// # Notes
+/// Units: a dimensionless matrix in units of hbar. f32: the entries are exact for small `d` in single precision.
+/// Provenance: no text was read for this item; it is the standard spin matrix, with no citation.
 pub fn spin_z<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     number_operator(d, out)?;
     let j = T::from_usize(d - 1) * T::HALF;
@@ -315,6 +338,10 @@ pub fn spin_z<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 /// ```
 /// # See also
 /// [`spin_lower`], [`spin_z`].
+///
+/// # Notes
+/// Units: a dimensionless matrix in units of hbar. f32: the same operations in single precision.
+/// Provenance: no text was read for this item; it is the standard spin matrix, with no citation.
 pub fn spin_raise<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_room("out", out.len(), d * d)?;
@@ -343,6 +370,10 @@ pub fn spin_raise<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Erro
 /// ```
 /// # See also
 /// [`spin_raise`], [`spin_z`].
+///
+/// # Notes
+/// Units: a dimensionless matrix in units of hbar. f32: the same operations in single precision.
+/// Provenance: no text was read for this item; it is the standard spin matrix, with no citation.
 pub fn spin_lower<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     spin_raise(d, out)?;
     for k in 0..d - 1 {
@@ -367,6 +398,10 @@ pub fn spin_lower<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Erro
 /// ```
 /// # See also
 /// [`spin_y`], [`spin_z`], [`spin_raise`].
+///
+/// # Notes
+/// Units: a dimensionless matrix in units of hbar. f32: the same operations in single precision.
+/// Provenance: no text was read for this item; it is the standard spin matrix, with no citation.
 pub fn spin_x<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     spin_raise(d, out)?;
     for k in 0..d - 1 {
@@ -392,6 +427,10 @@ pub fn spin_x<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 /// ```
 /// # See also
 /// [`spin_x`], [`spin_z`], [`spin_lower`].
+///
+/// # Notes
+/// Units: a dimensionless matrix in units of hbar. f32: the same operations in single precision.
+/// Provenance: no text was read for this item; it is the standard spin matrix, with no citation.
 pub fn spin_y<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     spin_x(d, out)?;
     for k in 0..d - 1 {

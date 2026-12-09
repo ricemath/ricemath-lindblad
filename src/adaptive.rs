@@ -101,6 +101,9 @@ use crate::model::Model;
 ///
 /// [`crate::evolve_exact`] uses the exponential; [`crate::evolve_rk4`] uses fixed steps.
 /// [`crate::lindblad_rhs`] evaluates the derivative without evolving the state.
+///
+/// # Notes
+/// Provenance: no text was read for this item; it is written from the stated step rule, with no citation.
 pub fn evolve_adaptive<T: Float>(
     model: &Model<'_, T>,
     rho0: &[Complex<T>],
