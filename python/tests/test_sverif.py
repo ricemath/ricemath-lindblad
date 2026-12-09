@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """SVERIF D5.9 to D5.12: ctypes contract checks against the core results of tests/sverif.rs."""
 
@@ -79,6 +80,6 @@ def test_status_to_exception(status: int) -> None:
         _errors.check(status + 256, detail)
     error = raised.value
     require(type(error).__name__ == KINDS[status], status)
-    found = (error.name, error.reason, error.position, error.expected)
+    found = (error.name, error.reason, error.position, vars(error)["expected"])
     require(found == ("d", "why", 0, 9), found)
     require(not hasattr(error, "found"), status)
