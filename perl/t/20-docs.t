@@ -44,6 +44,7 @@ my $actual = do { local $/ = undef; <$run> };
 close $run;
 my @want = split /\n/xms, $expected // q{};
 my @got  = split /\n/xms, $actual;
+
 for my $i ( 0 .. ( @want > @got ? $#want : $#got ) ) {
     is( $got[$i], $want[$i], 'output line ' . ( $i + 1 ) . ' equals the document' );
 }
