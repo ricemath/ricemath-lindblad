@@ -854,18 +854,16 @@ def steady_route(ints: list[int], args: list[float]) -> RouteRow:
 
 
 def jacobi_route(d: int, args: list[float]) -> RouteRow:
-    """D2.14: eigenpairs under the stopping rule, first with the f64 eps, then with the f32 eps."""
+    """D2.14: eigenpairs under the stopping rule, first with the f64 eps, then with the f32 eps.
+
+    X is numpy eigh and covers the eigenvalues only: it has no stopping rule to compare.
+    """
     parts = [jacobi_replay(F.herm(args, d), mp.mpf(2) ** -bits) for bits in (52, 23)]
-    w, u = np.linalg.eigh(F.nherm(args, d))
-    x: list[float] = []
-    for part in parts:
-        flat = np.array([float(z) for z in part[d:]])
-        v = (flat[0::2] + 1j * flat[1::2]).reshape(d, d)
-        # X has arbitrary phases: align each column; a degenerate space keeps the O basis.
-        if np.min(np.diff(w), initial=1.0) > 0.01:
-            v = u * np.exp(1j * np.angle(np.sum(u.conj() * v, axis=0)))
-        x += [float(z) for z in w] + F.nflat(v)
-    return route_row("route_jacobi", [d], args, parts[0] + parts[1], x, ["0.0", "0.0", "1.0"])
+    x = [float(z) for z in np.linalg.eigh(F.nherm(args, d))[0]]
+    scale = max(1.0, *(abs(v) for v in x))
+    assert max(abs(float(v) - w) for v, w in zip(parts[0][:d], x, strict=True)) <= 1e-13 * scale
+    fields = [repr(scale), "512", "512", "0.0", "0.0", "0.0", "1.0"]
+    return "route_jacobi", [d], args, parts[0] + parts[1], x, fields
 
 
 def route_points() -> list[RouteRow]:
