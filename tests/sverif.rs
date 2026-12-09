@@ -1881,8 +1881,9 @@ fn survival_phases_and_no_channels<T: Float>() {
         let t = T::from_f64(time);
         let s = no_jump_evolve(&model, &excited, t, &mut out, &mut work).unwrap();
         close_to(s, libm::exp(-2.5 * time), 64.);
-        // The output ket is normalized and has the phase exp(-i 0.75 t).
-        let phase = c(libm::cos(0.75 * time), -libm::sin(0.75 * time));
+        // The unnormalized output has the modulus sqrt(s) and the phase exp(-i 0.75 t).
+        let m = libm::exp(-1.25 * time);
+        let phase = c(m * libm::cos(0.75 * time), -m * libm::sin(0.75 * time));
         near(&out, &[Complex::zero(), phase], 64.);
     }
     let closed = Model::new(2, &h, &[], &[]).unwrap();
@@ -1922,6 +1923,7 @@ fn driven_ensemble<T: Float>() {
             T::from_f64((f64::from(seed >> 8) + 0.5) / 16_777_216.)
         });
         jump_trajectory(&model, &ground, T::TWO, &uniforms, &mut out, &mut work).unwrap();
+        close_to(out[0].norm_sqr() + out[1].norm_sqr(), 1.0, 128.);
         for (n, m) in mean.iter_mut().enumerate() {
             let p = out[n / 2] * out[n % 2].conj();
             *m = *m + Complex::new(p.re.to_f64(), p.im.to_f64()).div_real(f64::from(samples));
