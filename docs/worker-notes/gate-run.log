@@ -2001,3 +2001,17 @@ sverif C contract checks passed
    Compiling ricemath-lindblad v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117901-b1c727c769d14de7acf6d1f189f2c407/demand-c9ae62fcf89a4d7c8e98c3c65d59b398-20261208-235327/work)
    Compiling ricemath-lindblad-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117901-b1c727c769d14de7acf6d1f189f2c407/demand-c9ae62fcf89a4d7c8e98c3c65d59b398-20261208-235327/work/capi)
    Compiling ricemath-lindblad-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117901-b1c727c769d14de7acf6d1f189f2c407/demand-c9ae62fcf89a4d7c8e98c3c65d59b398-20261208-235327/work/wasm)
+    Finished `release` profile [optimized] target(s) in 12.36s
+types check: 4 value exports, 42 Functions members
+wasm replay: 1109 fixture rows with equal bits
+sverif wasm contract checks passed
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+20 files already formatted
+
+== Python: pyo3 package python/pyo3 builds outside the root workspace
