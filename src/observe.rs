@@ -212,8 +212,20 @@ const NO_SPECTRUM: Error = Error::NoValue {
 /// Checks `d`, Hermitian `a`, `out`, then `work`; overflow or 64-sweep failure gives `NoValue`.
 /// # Examples
 /// The spectrum of the one-dimensional matrix `[2]` is `[2]`.
+/// ```
+/// use ricemath_lindblad::{Complex, observe::hermitian_eigenvalues};
+/// let mut out = [0.0_f64];
+/// hermitian_eigenvalues(1, &[Complex::real(2.0)], &mut out, &mut [Complex::zero()]).unwrap();
+/// assert_eq!(out[0].to_bits(), 2.0_f64.to_bits());
+/// ```
 /// # See also
 /// [`von_neumann_entropy`], [`trace_distance`].
+///
+/// # Notes
+/// Units: the eigenvalues have the unit of `a`. f32: the same algorithm in single
+/// precision; the stop test uses the f32 epsilon.
+/// Provenance: no text was read for this item; the cyclic Jacobi method is written from
+/// its plain definition, with no citation.
 pub fn hermitian_eigenvalues<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -323,8 +335,18 @@ fn jacobi<T: Float>(
 /// Checks `d`, Hermitian `rho`, then workspace. Jacobi failure or overflow gives `NoValue`.
 /// # Examples
 /// A one-dimensional unit state has entropy zero.
+/// ```
+/// use ricemath_lindblad::{Complex, observe::von_neumann_entropy};
+/// let s = von_neumann_entropy(1, &[Complex::one()], &mut [Complex::<f64>::zero(); 2]).unwrap();
+/// assert_eq!(s.to_bits(), 0.0_f64.to_bits());
+/// ```
 /// # See also
 /// [`hermitian_eigenvalues`], [`trace_distance`].
+///
+/// # Notes
+/// Units: dimensionless, in nats (natural logarithm). f32: the same algorithm in single
+/// precision.
+/// Provenance: no text was read for this item; it is the formula above, with no citation.
 pub fn von_neumann_entropy<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -347,8 +369,19 @@ pub fn von_neumann_entropy<T: Float>(
 /// Checks `d`, `rho`, `sigma`, then workspace. Overflow or Jacobi failure gives `NoValue`.
 /// # Examples
 /// Identical states have distance zero.
+/// ```
+/// use ricemath_lindblad::{Complex, observe::trace_distance};
+/// let z = Complex::<f64>::zero();
+/// let rho = [Complex::real(0.5), z, z, Complex::real(0.5)];
+/// let t = trace_distance(2, &rho, &rho, &mut [z; 6]).unwrap();
+/// assert_eq!(t.to_bits(), 0.0_f64.to_bits());
+/// ```
 /// # See also
 /// [`hermitian_eigenvalues`], [`von_neumann_entropy`].
+///
+/// # Notes
+/// Units: dimensionless for dimensionless states. f32: the same algorithm in single precision.
+/// Provenance: no text was read for this item; it is the formula above, with no citation.
 pub fn trace_distance<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -381,8 +414,22 @@ pub fn trace_distance<T: Float>(
 /// Checks `d`, `a`, `values`, `vectors`, then `work`. Spectral overflow or nonconvergence gives `NoValue`.
 /// # Examples
 /// The eigensystem of `[2]` is the eigenvalue `[2]` and vector `[1]`.
+/// ```
+/// use ricemath_lindblad::{Complex, observe::hermitian_eigensystem};
+/// let (mut values, mut vectors) = ([0.0_f64], [Complex::zero()]);
+/// hermitian_eigensystem(1, &[Complex::real(2.0)], &mut values, &mut vectors,
+///     &mut [Complex::zero()]).unwrap();
+/// assert_eq!(values[0].to_bits(), 2.0_f64.to_bits());
+/// assert_eq!(vectors[0].re.to_bits(), 1.0_f64.to_bits());
+/// ```
 /// # See also
 /// [`hermitian_eigenvalues`], [`state_fidelity`].
+///
+/// # Notes
+/// Units: the eigenvalues have the unit of `a`; the eigenvectors are dimensionless.
+/// f32: the same algorithm in single precision; the stop test uses the f32 epsilon.
+/// Provenance: no text was read for this item; the cyclic Jacobi method is written from
+/// its plain definition, with no citation.
 pub fn hermitian_eigensystem<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -423,8 +470,18 @@ pub fn hermitian_eigensystem<T: Float>(
 /// Checks `d`, `rho`, `sigma`, then `work`. Non-finite results or Jacobi failure give `NoValue`.
 /// # Examples
 /// Two identical normalized states have fidelity one.
+/// ```
+/// use ricemath_lindblad::{Complex, observe::state_fidelity};
+/// let rho = [Complex::<f64>::one()];
+/// let f = state_fidelity(1, &rho, &rho, &mut [Complex::zero(); 4]).unwrap();
+/// assert_eq!(f.to_bits(), 1.0_f64.to_bits());
+/// ```
 /// # See also
 /// [`hermitian_eigensystem`], [`trace_distance`].
+///
+/// # Notes
+/// Units: dimensionless for dimensionless states. f32: the same algorithm in single precision.
+/// Provenance: no text was read for this item; it is the formula above, with no citation.
 pub fn state_fidelity<T: Float>(
     d: usize,
     rho: &[Complex<T>],
