@@ -32,7 +32,7 @@ F13, OPEN, grade C: independent method and edge proof missing: D2.7, D2.8, D2.14
 
 F14, OPEN, grade B: input and boundary witnesses missing: D3.1 to D3.4, D3.7, D3.8, D3.13, D3.18, D7.4.
 
-F15, OPEN, grade C: property witnesses missing: D4.4 to D4.17.
+F15, CLOSED (R3-4): D4.4 to D4.17 each have a passing witness in f32 and f64 (tests d4_04 to d4_17 in tests/sverif.rs); no new finding.
 
 F16, OPEN, grade B: binding contract proof missing: D5.1 to D5.12.
 
@@ -80,14 +80,20 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D3.18 | SKIPPED | Repeated spectra pass; near-degeneracy, extreme scaling and nonconvergence missing (F14, grade B). |
 | D3.19, D3.20, D3.21, D3.22, D3.23 | SKIPPED | Drive and correlation errors pass; thresholds, expm failure propagation and overflow witnesses missing (F13, grade C). |
 | D4.1, D4.2, D4.3 | yes | generator_and_evolution_identities (Liouvillian columns, trace, Hermiticity, effective Hamiltonian) and ladder_identities_d1_to_16. |
-| D4.4 | SKIPPED | Thermal trace passes; weight order, vacuum limit and the coherent annihilation identity have no witness (F15, grade C). |
-| D4.5 | partial | observe_properties and observer_identities_on_operators; operator linearity and purity of I/d for each d missing (F15, grade C). |
-| D4.6, D4.7, D4.8, D4.9, D4.10 | SKIPPED | generator_and_evolution_identities passes composition, trace, RK4 order and steady residual; special cases and full grids missing (F15, grade C). |
-| D4.11, D4.12, D4.13 | SKIPPED | survival_jump_decisions_and_ensemble passes; no-channel case, phase identities and more ensemble models missing (F15, grade C). |
-| D4.14 | partial | spin_algebra_d1_to_16 and observer_identities_on_operators pass; the d=2 sign convention C11 is not asserted by itself (F15, grade C). |
-| D4.15 | partial | eigensystem_residuals_and_degeneracy, physical_state_identities, qutrit_entropy_is_log_dimension; distance symmetry not asserted (F15, grade C). |
-| D4.16 | partial | physical_state_identities; unitary invariance not asserted (F15, grade C). |
-| D4.17 | partial | qubit_thermal_and_bloch_properties; trace preservation uses unit trace only (F15, grade C). |
+| D4.4 | yes | d4_04_oscillator_identities: d=1..16; weights nonnegative, normalized, nonincreasing; vacuum at nbar=0; within d/nbar of I/d at nbar=1e6; coherent unit norm, annihilation identity below the last level and the boundary residual. |
+| D4.5 | yes | d4_05_observation_identities: d=1..16; identity expectation, complex linearity, Hermiticity defect, pure purity 1 and purity of I/d. |
+| D4.6 | yes | d4_06_exponential_identities: zero time, inverse, complex diagonal, unitary exp(-iH), 2 by 2 determinant. |
+| D4.7 | yes | d4_07_propagator_identities: a two-jump qutrit; semigroup, trace of every column, fixed steady state, Hermiticity and eigenvalues of states evolved from a pure state. |
+| D4.8 | yes | d4_08_integrator_properties: RK4 error ratios in 12..24 for 4, 8, 16 steps, adaptive tolerance rule, step counts and trace. The reference is the crate closed form qubit_relaxation (no integrator or expm; checked against route O by fresh_points), not a new oracle row. |
+| D4.9 | yes | d4_09_steady_identities: trace, Hermiticity, residual by direct products; thermal oscillator d=2..5 and the driven qubit. |
+| D4.10 | yes | d4_10_qubit_properties: input trace 2, Hermiticity, zero and long time; driven population below one half, growing, even in the drive and scale invariant. |
+| D4.11 | yes | d4_11_jump_identities: positive normalization factor, total rate against weighted L dagger L expectations, complex eigenvalue jump. |
+| D4.12 | yes | d4_12_survival_properties (exponential survival, phase, no channels) with survival_jump_decisions_and_ensemble (nonincreasing survival). |
+| D4.13 | yes | d4_13_trajectory_ensemble: driven damped qubit, 256 deterministic samples, Hoeffding 99.9 percent bound per real component fixed before sampling; normalized outputs. With survival_jump_decisions_and_ensemble this is two models. |
+| D4.14 | yes | d4_14_spin_algebra: d=1..16 in both precisions with the 64 eps j^2 bound, and the exact C11 signs at d=2. |
+| D4.15 | yes | d4_15_spectral_properties: orthonormality, residual and reconstruction with a degenerate case; entropy of pure states and I/d for d=1..16; distance symmetry, zero and unitary invariance. Orthogonal distance 1: d4_16_fidelity_properties. |
+| D4.16 | yes | d4_16_fidelity_properties: symmetry, identical, orthogonal, squared overlap and unitary invariance for noncommuting states. |
+| D4.17 | yes | d4_17_thermal_bloch_properties: nbar=0 reduction, input trace 2, thermal populations, Bloch round trips and the lost trace outside the normalized domain. |
 | D4.18, D4.19 | yes | periodic_drive_and_correlation_identities_and_edges. |
 | D4.20 | yes | fresh_points_f64 and fresh_points_f32 replay all 251 rows (41 functions) against the same O/X within the bound of each precision. |
 | D5.1 | SKIPPED | 41-name dispatch inventory below; support and deferred surface crosswalk missing (F16, grade B). |
