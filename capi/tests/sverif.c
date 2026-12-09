@@ -65,6 +65,18 @@ static int is(const char *a, const char *b)
     /* The core table writes "-" for no field and no reason. */
     return strcmp(a, strcmp(b, "-") == 0 ? "" : b) == 0;
 }
+/* True when every byte still holds the sentinel. */
+static int filled(const void *at, size_t size)
+{
+    const unsigned char *bytes = at;
+    size_t i;
+    for (i = 0; i < size; ++i) {
+        if (bytes[i] != 0xABU) {
+            return 0;
+        }
+    }
+    return 1;
+}
 static int listed(const char *name, const char *list)
 {
     size_t len = strlen(name);
@@ -107,8 +119,8 @@ static RmLindbladComplex *cx(Pool *p, size_t count)
     RmLindbladComplex *at = p->cx + p->cx_used;
     size_t i;
     for (i = 0; i < count; ++i) {
-        at[i].re = (double)next(p->in);
-        at[i].im = (double)next(p->in);
+        at[i].re = next(p->in);
+        at[i].im = next(p->in);
     }
     p->cx_used += count;
     return at;
@@ -118,14 +130,14 @@ static const double *re(Pool *p, size_t count)
     double *at = p->re + p->re_used;
     size_t i;
     for (i = 0; i < count; ++i) {
-        at[i] = (double)next(p->in);
+        at[i] = next(p->in);
     }
     p->re_used += count;
     return at;
 }
 static double one(Pool *p)
 {
-    return (double)next(p->in);
+    return next(p->in);
 }
 static Model model(Pool *p)
 {
@@ -397,45 +409,39 @@ static size_t flatten(const Pool *p, const Result *res, double *got)
     size_t k = 0;
     size_t i;
     if (res->count_head) {
-        got[k++] = (double)p->count;
+        got[k++] = p->count;
     }
     if (res->real_head) {
-        got[k++] = (double)p->head;
+        got[k++] = p->head;
     }
     if (res->complex_head) {
-        got[k++] = (double)p->z.re;
-        got[k++] = (double)p->z.im;
+        got[k++] = p->z.re;
+        got[k++] = p->z.im;
     }
     for (i = 0; i < res->reals; ++i) {
-        got[k++] = (double)p->values[i];
+        got[k++] = p->values[i];
     }
     for (i = 0; i < res->out; ++i) {
-        got[k++] = (double)p->out[i].re;
-        got[k++] = (double)p->out[i].im;
+        got[k++] = p->out[i].re;
+        got[k++] = p->out[i].im;
     }
     return k;
 }
 
 static int untouched(const Pool *p)
 {
-    static unsigned char sentinel[sizeof p->out];
-    (void)memset(sentinel, 0xAB, sizeof sentinel);
-    return memcmp(p->out, sentinel, sizeof p->out) == 0 &&
-           memcmp(p->values, sentinel, sizeof p->values) == 0 &&
-           memcmp(&p->head, sentinel, sizeof p->head) == 0 &&
-           memcmp(&p->z, sentinel, sizeof p->z) == 0 &&
-           memcmp(&p->count, sentinel, sizeof p->count) == 0;
+    return filled(p->out, sizeof p->out) && filled(p->values, sizeof p->values) &&
+           filled(&p->head, sizeof p->head) && filled(&p->z, sizeof p->z) &&
+           filled(&p->count, sizeof p->count);
 }
 
 static void replay(const Row *row, Input *in)
 {
     static Pool pool;
-    static double got[2 * SIZE];
     Result res = {0, 0, 0, 0, 0};
     Result again = {0, 0, 0, 0, 0};
     RmLindbladErrorDetail detail;
     int32_t code;
-    size_t count;
     pool.in = in;
     (void)memset(pool.out, 0xAB, sizeof pool.out);
     (void)memset(pool.values, 0xAB, sizeof pool.values);
@@ -450,7 +456,8 @@ static void replay(const Row *row, Input *in)
         check(untouched(&pool), "outputs are written only on success");
     } else {
         check(detail.set == 0 && detail.field[0] == '\0' && detail.reason[0] == '\0', row->name);
-        count = flatten(&pool, &res, got);
+        static double got[2 * SIZE];
+        size_t count = flatten(&pool, &res, got);
         check(count == row->count && memcmp(got, row->values, count * sizeof got[0]) == 0, row->name);
     }
     check(dispatch(row->name, &pool, &again, NULL) == code, "null detail");
@@ -797,24 +804,18 @@ static size_t flatten_f32(const Pool_f32 *p, const Result *res, double *got)
 
 static int untouched_f32(const Pool_f32 *p)
 {
-    static unsigned char sentinel[sizeof p->out];
-    (void)memset(sentinel, 0xAB, sizeof sentinel);
-    return memcmp(p->out, sentinel, sizeof p->out) == 0 &&
-           memcmp(p->values, sentinel, sizeof p->values) == 0 &&
-           memcmp(&p->head, sentinel, sizeof p->head) == 0 &&
-           memcmp(&p->z, sentinel, sizeof p->z) == 0 &&
-           memcmp(&p->count, sentinel, sizeof p->count) == 0;
+    return filled(p->out, sizeof p->out) && filled(p->values, sizeof p->values) &&
+           filled(&p->head, sizeof p->head) && filled(&p->z, sizeof p->z) &&
+           filled(&p->count, sizeof p->count);
 }
 
 static void replay_f32(const Row *row, Input *in)
 {
     static Pool_f32 pool;
-    static double got[2 * SIZE];
     Result res = {0, 0, 0, 0, 0};
     Result again = {0, 0, 0, 0, 0};
     RmLindbladErrorDetail detail;
     int32_t code;
-    size_t count;
     pool.in = in;
     (void)memset(pool.out, 0xAB, sizeof pool.out);
     (void)memset(pool.values, 0xAB, sizeof pool.values);
@@ -829,7 +830,8 @@ static void replay_f32(const Row *row, Input *in)
         check(untouched_f32(&pool), "outputs are written only on success");
     } else {
         check(detail.set == 0 && detail.field[0] == '\0' && detail.reason[0] == '\0', row->name);
-        count = flatten_f32(&pool, &res, got);
+        static double got[2 * SIZE];
+        size_t count = flatten_f32(&pool, &res, got);
         check(count == row->count && memcmp(got, row->values, count * sizeof got[0]) == 0, row->name);
     }
     check(dispatch_f32(row->name, &pool, &again, NULL) == code, "null detail");
@@ -875,8 +877,12 @@ static void core_parity(void)
     while (fgets(line, (int)sizeof line, file) != NULL) {
         char *at = line;
         const char *precision;
+        char *newline;
         Row row;
-        line[strcspn(line, "\n")] = '\0';
+        newline = strchr(line, '\n');
+        if (newline != NULL) {
+            *newline = '\0';
+        }
         precision = column(&at);
         row.name = column(&at);
         in.len = decode(column(&at), in.data);
@@ -893,7 +899,7 @@ static void core_parity(void)
         ++rows;
     }
     (void)fclose(file);
-    check(rows > 4U * 41U, "core rows");
+    check(rows > 164U, "core rows");
 }
 
 int main(void)
