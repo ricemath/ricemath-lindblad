@@ -1152,9 +1152,34 @@ fn input_key(function: &str, ints: &str, args: &str) -> (String, String, Vec<u32
     (function.to_owned(), ints.to_owned(), bits)
 }
 
+/// Keys of tests/data: its ints also carry lengths, so keep the arguments, else the dimension.
+fn later_fixture_keys() -> std::collections::HashSet<(String, String, Vec<u32>)> {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data");
+    let mut keys = std::collections::HashSet::new();
+    for entry in std::fs::read_dir(dir).expect("tests/data") {
+        let text = std::fs::read_to_string(entry.expect("entry").path()).expect("data file");
+        let mut lines = text
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.is_empty());
+        let header: Vec<&str> = lines.next().expect("header").split('\t').collect();
+        let col = |name: &str| header.iter().position(|h| *h == name).expect("column");
+        let (f, i, a) = (col("function"), col("ints"), col("args"));
+        for line in lines {
+            let row: Vec<&str> = line.split('\t').collect();
+            let first = row[i].split(';').next().unwrap_or("");
+            let (name, mut d, args) = input_key(row[f], first, row[a]);
+            if !args.is_empty() {
+                d.clear();
+            }
+            keys.insert((name, d, args));
+        }
+    }
+    keys
+}
+
 #[test]
-fn fresh_inputs_are_excluded_from_both_fixture_sets() {
-    // Given both fixture files, when fresh inputs are compared on the f32 grid, then none is shared.
+fn fresh_inputs_are_excluded_from_every_fixture_set() {
+    // Given every fixture file, when fresh inputs are compared on the f32 grid, then none is shared.
     let mut seen = std::collections::HashSet::new();
     for text in [
         include_str!("fixtures/values.tsv"),
@@ -1172,7 +1197,18 @@ fn fresh_inputs_are_excluded_from_both_fixture_sets() {
         }
     }
     assert!(!seen.is_empty());
+    let later = later_fixture_keys();
+    assert!(later.len() > 100);
     for r in rows() {
+        let (f, mut d, args) = input_key(&r[0], &r[1], &r[2]);
+        if !args.is_empty() {
+            d.clear();
+        }
+        assert!(
+            !later.contains(&(f, d, args)),
+            "tests/data input reused: {}",
+            r[0]
+        );
         assert!(
             !seen.contains(&input_key(&r[0], &r[1], &r[2])),
             "fixture input reused: {}",
@@ -1186,6 +1222,16 @@ fn fresh_rows_follow_route_and_bound_policy() {
     // Given the fresh rows, when routes and bound columns are read, then each has O, X and only declared constants.
     for r in rows() {
         assert!(r[3] != "-" && r[4] != "-", "missing O or X: {}", r[0]);
+        let (o, x) = (common::nums(&r[3]), common::nums(&r[4]));
+        let scale = common::num(&r[5]);
+        assert_eq!(o.len(), x.len(), "O/X length: {}", r[0]);
+        for (v, w) in o.iter().zip(&x) {
+            assert!(
+                (v - w).abs() <= 512.0 * f64::EPSILON * scale,
+                "O/X: {}",
+                r[0]
+            );
+        }
         for k in [&r[6], &r[7]] {
             assert!(k == "128" || k == "512", "undeclared k: {}", r[0]);
         }
@@ -1202,6 +1248,22 @@ fn fresh_rows_follow_route_and_bound_policy() {
             r[0]
         );
     }
+}
+
+/// Every constant and method of the sealed trait, at exactly representable points.
+fn float_usage<T: Float>() {
+    let (one, two, four) = (T::ONE, T::TWO, T::from_u32(4));
+    assert!(T::ZERO + T::HALF * two == one && T::NAN.is_nan() && !T::INFINITY.is_finite());
+    assert!(one + T::EPSILON > one && T::MAX.is_finite() && T::MIN_POSITIVE > T::ZERO);
+    assert!(T::MANTISSA_DIGITS == 24 || T::MANTISSA_DIGITS == 53);
+    assert!((-two).abs() == two && one.min(two) == one && one.max(two) == two);
+    assert!(four.sqrt() == two && T::from_u32(3).hypot(four) == T::from_u32(5));
+    assert!(T::ZERO.exp() == one && T::ZERO.exp_m1() == T::ZERO);
+    assert!(T::ZERO.sin() == T::ZERO && T::ZERO.cos() == one && one.ln() == T::ZERO);
+    assert!(four.log2() == two && two.powf(two) == four);
+    assert!(four.exponent() == 2 && one.scale_pow2(2) == four);
+    assert!(!one.is_nan() && one.is_finite() && T::from_usize(2) == two);
+    assert!(T::from_f64(0.5) == T::HALF && T::HALF.to_f64().to_bits() == 0.5_f64.to_bits());
 }
 
 fn support_usage<T: Float>() {
@@ -1223,6 +1285,8 @@ fn support_usage<T: Float>() {
     let model = ricemath_lindblad::Model::new(2, &h, &jumps, &rates).expect("model");
     assert_eq!((model.dim(), model.jump_count()), (2, 1));
     assert!(model.hamiltonian() == h && model.jump(0) == jumps && model.rate(0) == rates[0]);
+    assert!(model.jump(1).is_empty() && model.rate(1) == T::ZERO);
+    float_usage::<T>();
 }
 
 #[test]
@@ -1287,4 +1351,88 @@ fn public_functions_have_doc_evidence_or_finding() {
         }
     }
     assert_eq!(total, 41);
+}
+
+#[test]
+fn root_exports_compile() {
+    // Given the original 25 functions of the plan, when each is imported from the crate root, then it compiles (D1.2).
+    #[allow(unused_imports)]
+    use ricemath_lindblad::{
+        apply_jump, coherent_ket, complex_expm, create, destroy, driven_qubit_steady_state,
+        effective_hamiltonian, evolve_adaptive, evolve_exact, evolve_rk4, expectation,
+        hermiticity_defect, jump_probabilities, jump_trajectory, lindblad_rhs, liouvillian,
+        no_jump_evolve, normalize_ket, number_operator, propagator, purity_of, qubit_relaxation,
+        steady_state, thermal_state, trace_of,
+    };
+}
+
+#[test]
+fn public_item_doc_gaps_are_all_in_findings() {
+    // Given each public item's doc comment, when units, f32 rule, provenance and example are screened, then a gap is named in its finding (D6).
+    let sources = [
+        include_str!("../src/lib.rs"),
+        include_str!("../src/types.rs"),
+        include_str!("../src/error.rs"),
+        include_str!("../src/float.rs"),
+        include_str!("../src/complex.rs"),
+        include_str!("../src/model.rs"),
+        include_str!("../src/adaptive.rs"),
+        include_str!("../src/expm.rs"),
+        include_str!("../src/generator.rs"),
+        include_str!("../src/jumps.rs"),
+        include_str!("../src/observe.rs"),
+        include_str!("../src/operators.rs"),
+        include_str!("../src/propagate.rs"),
+        include_str!("../src/qubit.rs"),
+        include_str!("../src/rk4.rs"),
+        include_str!("../src/steady.rs"),
+        include_str!("../src/trajectory.rs"),
+    ];
+    let report = include_str!("../docs/sverif/report.md");
+    let finding = |id: &str| {
+        let start = format!("{id}, OPEN, grade C:");
+        report
+            .lines()
+            .find(|l| l.starts_with(&start))
+            .unwrap_or_else(|| panic!("finding {id}"))
+    };
+    let screens: [(&str, &[&str]); 4] = [
+        ("F7", &["unit", "dimensionless", "hbar"]),
+        ("F8", &["f32", "single precision"]),
+        ("F5", &["Reference", "Citation", "no text"]),
+        ("F9", &["```"]),
+    ];
+    let mut items = 0;
+    for source in sources {
+        let mut doc = String::new();
+        for line in source.lines().map(str::trim) {
+            if let Some(text) = line.strip_prefix("///") {
+                doc.push_str(text);
+                doc.push('\n');
+                continue;
+            }
+            let item = ["pub fn ", "pub struct ", "pub enum ", "pub trait ", "pub const "]
+                .iter()
+                .find_map(|p| line.strip_prefix(p));
+            if let Some(rest) = item {
+                let name = rest.split(['<', '(', ':', ' ']).next().unwrap_or("");
+                // The private `Sealed` supertrait is not part of the public surface.
+                if name != "Sealed" {
+                    items += 1;
+                    for (id, words) in screens {
+                        assert!(
+                            words.iter().any(|w| doc.contains(w))
+                                || finding(id).contains(&format!("`{name}`"))
+                                || finding(id).contains("every public item"),
+                            "{id} does not name {name}"
+                        );
+                    }
+                }
+            }
+            if !line.starts_with("#[") {
+                doc.clear();
+            }
+        }
+    }
+    assert!(items >= 60, "only {items} public items found");
 }
