@@ -1356,7 +1356,6 @@ fn public_functions_have_doc_evidence_or_finding() {
 #[test]
 fn root_exports_compile() {
     // Given the original 25 functions of the plan, when each is imported from the crate root, then it compiles (D1.2).
-    #[expect(unused_imports, reason = "the import alone is the compile check")]
     use ricemath_lindblad::{
         apply_jump, coherent_ket, complex_expm, create, destroy, driven_qubit_steady_state,
         effective_hamiltonian, evolve_adaptive, evolve_exact, evolve_rk4, expectation,
@@ -1364,6 +1363,35 @@ fn root_exports_compile() {
         no_jump_evolve, normalize_ket, number_operator, propagator, purity_of, qubit_relaxation,
         steady_state, thermal_state, trace_of,
     };
+    // A function item has no size; naming each one is the compile check.
+    let sizes = [
+        size_of_val(&apply_jump::<f64>),
+        size_of_val(&coherent_ket::<f64>),
+        size_of_val(&complex_expm::<f64>),
+        size_of_val(&create::<f64>),
+        size_of_val(&destroy::<f64>),
+        size_of_val(&driven_qubit_steady_state::<f64>),
+        size_of_val(&effective_hamiltonian::<f64>),
+        size_of_val(&evolve_adaptive::<f64>),
+        size_of_val(&evolve_exact::<f64>),
+        size_of_val(&evolve_rk4::<f64>),
+        size_of_val(&expectation::<f64>),
+        size_of_val(&hermiticity_defect::<f64>),
+        size_of_val(&jump_probabilities::<f64>),
+        size_of_val(&jump_trajectory::<f64>),
+        size_of_val(&lindblad_rhs::<f64>),
+        size_of_val(&liouvillian::<f64>),
+        size_of_val(&no_jump_evolve::<f64>),
+        size_of_val(&normalize_ket::<f64>),
+        size_of_val(&number_operator::<f64>),
+        size_of_val(&propagator::<f64>),
+        size_of_val(&purity_of::<f64>),
+        size_of_val(&qubit_relaxation::<f64>),
+        size_of_val(&steady_state::<f64>),
+        size_of_val(&thermal_state::<f64>),
+        size_of_val(&trace_of::<f64>),
+    ];
+    assert_eq!(sizes, [0; 25]);
 }
 
 #[test]

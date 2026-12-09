@@ -786,7 +786,10 @@ def main() -> None:
         assert path.read_text() == text, "regeneration differs from stored artifact"
     else:
         path.write_text(text)
-    print(f"{len(out) - 2} rows; reproducible check: {opt.check}; scipy: {SCIPY_NOTE}; O/S pade: {pade}")
+    print(
+        f"{len(out) - 2} rows; reproducible check: {opt.check}; scipy: {SCIPY_NOTE}; "
+        f"O/S pade: {pade}"
+    )
 
 
 if __name__ == "__main__":
