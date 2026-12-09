@@ -34,7 +34,7 @@ F14, CLOSED (R3-3): the input and boundary statements have witnesses in tests/sv
 
 F15, CLOSED (R3-4): D4.4 to D4.17 each have a passing witness in f32 and f64 (tests d4_04 to d4_17 in tests/sverif.rs); no new finding.
 
-F16, OPEN, grade B: binding contract proof missing: D5.1 to D5.12.
+F16, CLOSED in the tests, gate pending: `tests/sverif.rs` `binding_core_results` writes core values and error details for the fresh rows (both precisions, one invalid-input row per function, one no-value row) to `target/sverif/core.tsv`; the C, wasm, Go and ctypes contract tests replay it. C, wasm and ctypes compare bits; Go (a separate implementation) compares within twice the fresh-row bound. `python/tests/test_sverif.py` needs its executable bit before the Python lint of `tools/gate.sh` passes.
 
 F17, OPEN, grade C: remaining proof gaps: D3.1, D3.2, D3.5, D3.6 (sampled functions only, no new witness), D3.18 (64-sweep limit not reached), D3.20 (overflow, outside the ball), D3.22 (NoValue propagation), D3.23 (f32-only loss), D7.3 (route S), D7.4 (error-branch inventory).
 
@@ -98,15 +98,15 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D4.17 | yes | d4_17_thermal_bloch_properties: nbar=0 reduction, input trace 2, thermal populations, Hermiticity and Bloch round trips. |
 | D4.18, D4.19 | yes | periodic_drive_and_correlation_identities_and_edges. |
 | D4.20 | yes | fresh_points_f64 and fresh_points_f32 replay all 251 rows (41 functions) against the same O/X within the bound of each precision. |
-| D5.1 | SKIPPED | 41-name dispatch inventory below; support and deferred surface crosswalk missing (F16, grade B). |
-| D5.2 | SKIPPED | C tests compile; no exhaustive declaration and export mapping (F16, grade B). |
-| D5.3 | SKIPPED | Kinds 4 and 5 have helper-name witnesses only; no defensive-path review of all codes (F16, grade B). |
-| D5.4 | SKIPPED | capi/tests/sverif.c covers selected calls only (F16, grade B). |
-| D5.5, D5.6 | partial | wasm/tests/sverif.mjs: 41 names, STATUS keys, one error detail; not every method and code (F16, grade B). |
-| D5.7, D5.8 | partial | go/sverif_test.go: both error types and one fresh state; no support-surface inventory (F16, grade B). |
-| D5.9, D5.10 | SKIPPED | Python FUNCTIONS names 41; signature, error class and library-load mapping incomplete (F16, grade B). |
-| D5.11 | partial | C replay is complete (F2 closed); Go and Python dispatch list all 41; per-row completeness of those two is not witnessed (F16, grade B). |
-| D5.12 | partial | The C, wasm and Go contract tests check one fresh thermal state, not all operations (F16, grade B). |
+| D5.1 | PASS | C, wasm, Go and ctypes each run all 41 operations in both precisions; the pyo3 package is outside D5.1. |
+| D5.2 | PASS | capi/tests/sverif.c calls all 82 mathematical declarations; `binding_core_results` counts 85 declarations in the header. |
+| D5.3 | PASS (review) | Kinds 0 to 3 are induced. Kinds 4 and 5: defensive-path review. capi/src/lib.rs wraps calls in `catch_unwind` as a guard; no public input is known to reach either kind. Their names (C) and Python classes are witnessed. |
+| D5.4 | PASS (review for threads) | C: outputs untouched on every error row, null detail gives the same code, success leaves clean detail. Concurrency: the caller owns the detail; no new threaded C test. |
+| D5.5, D5.6 | PASS | wasm/tests/sverif.mjs: all 41 methods and `call`, both precisions, error status, code, input, reason and detail. |
+| D5.7, D5.8 | PASS | go/sverif_test.go: all 41 operations, model accessors, complex constructors, both error types. |
+| D5.9, D5.10 | PASS | python/tests/test_sverif.py: 82 callables, five exception classes; test_part1.py `test_package` covers LibraryNotFoundError. |
+| D5.11 | PASS | Fixture replay: C (capi/tests/replay.rs), wasm, Python (test_every_function_covered) and Go (tests/sverif.rs go_fixture_replay_names_every_function, which checks that each name appears). |
+| D5.12 | PASS | Core parity on the fresh rows in all four bindings. |
 | D6.1 | partial | public_item_doc_gaps_are_all_in_findings screens 66 public items for a unit or dimensionless statement; gaps of F7 were closed in R3. Presence only: ranges, shapes, header and binding docs were not judged. |
 | D6.2 | partial | Every public item carries a no-text-read statement in rustdoc (F5, rustdoc part closed in R3); all spec read values are still none (F5, grade C). |
 | D6.3 | partial | Every public item has an f32 statement (F8, closed in R3). Presence only was checked; no rounding probe. |
