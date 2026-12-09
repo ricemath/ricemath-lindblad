@@ -1,4 +1,6 @@
-# npm package @ricemath/lindblad (wasm/js/): build, test, then publish with npm trusted publishing (OIDC).
+# npm package @ricemath/lindblad (wasm/js/): build and test on every run.
+# A tag npm-v<version> publishes, from the GitHub environment `npm`, with npm trusted publishing (OIDC).
+# A manual run (workflow_dispatch) is a dry run: it never publishes.
 # No token secret: the id-token permission lets npm verify this workflow as the trusted publisher.
 name: npm
 on:
@@ -7,12 +9,21 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  id-token: write
 jobs:
-  npm:
+  build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Check the tag matches the package version
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p "require('./wasm/js/package.json').version")
+          if [ "$TAG" != "npm-v$version" ]; then
+            echo "::error::tag $TAG does not match npm-v$version (version in wasm/js/package.json)"
+            exit 1
+          fi
       - name: Install Rust toolchain with the wasm32-unknown-unknown target
         run: |
           rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
@@ -21,8 +32,8 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      - name: npm 11 (trusted publishing needs npm 11.5.1 or later)
-        run: npm install -g npm@11
+      - name: npm 11.5.1 (trusted publishing needs npm 11.5.1 or later)
+        run: npm install -g npm@11.5.1
       - run: bash wasm/build-npm.sh
       - name: Replay the native fixture results through the wrapper
         run: |
@@ -32,6 +43,36 @@ jobs:
           node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm/ricemath_lindblad_wasm.wasm
       - name: Package test (npm pack, install, load() with no argument)
         run: node --test wasm/tests/package.mjs
-      - name: Publish
+      - name: Dry run of the publish (manual run only, nothing is published)
+        if: github.event_name == 'workflow_dispatch'
         working-directory: wasm/js
-        run: npm publish --access public
+        run: npm publish --dry-run --access public
+      - name: Save the package directory for the publish job
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: wasm/js
+  publish:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: npm 11.5.1 (trusted publishing needs npm 11.5.1 or later)
+        run: npm install -g npm@11.5.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          path: wasm/js
+      - name: Publish (tag npm-v* only)
+        if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+        working-directory: wasm/js
+        run: npm publish --provenance --access public
