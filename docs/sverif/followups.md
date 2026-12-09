@@ -1,66 +1,71 @@
-KEY_TAIL: SVERIF-FIX-R2-1-DYNAMICS
-TITLE: Lindblad SVERIF R2: verify fresh generator and evolution results
+KEY_TAIL: SVERIF-FIX-R3-1-RUSTDOC
+TITLE: Lindblad SVERIF R3: complete the public rustdoc
 SIZE: m
 DEPENDS_ON: none
-TEXT: F1; complete D2/D3/D4 evidence for generator, propagator, exact/RK4/adaptive/steady evolution, jumps, trajectories, periodic drive and correlations. Extend the fresh dispatch and use independent oracle methods and predeclared precision-specific bounds. Contributes to turning on fresh_oracle_covers_all_functions in tests/sverif.rs; leave its ignore until all 41 functions are covered. Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md. Limits: tests only.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+TEXT: F3, F5, F7, F8, F9. Add examples, unit and f32 statements and a provenance statement to the listed items. Write no citation locator that was not read. Keep the finding lines in step with the two doc screening tests. Ignored tests it turns on: none.
+Files it may change: src/*.rs (doc comments only), tests/sverif.rs, docs/sverif/report.md
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the listed modules, when tests/sverif.rs replays generated fresh inputs in both precisions, then each operation has independent O/X evidence with recorded scales and method-error distinctions (tests/sverif.rs: fresh_points_f64, fresh_points_f32).
-2. Given their D3 and D4 obligations, when module-specific edge/property tests in tests/sverif.rs run, then named errors, buffers, identities and trajectory decisions have passing witnesses or explicit graded findings.
-3. Given each new test, when it runs individually, then it finishes in under 5 seconds without whole-board reads or Petri changes (tests/sverif.rs).
+1. Given the items of F3 and F9, when `cargo test --offline --doc` runs, then each has a passing example (src/).
+2. Given the items of F5, F7 and F8, when public_item_doc_gaps_are_all_in_findings runs, then no finding needs to name an item (tests/sverif.rs).
 
-KEY_TAIL: SVERIF-FIX-R2-2-OPERATORS
-TITLE: Lindblad SVERIF R2: verify oscillator spin and observer coverage
+KEY_TAIL: SVERIF-FIX-R3-2-CRATE-SURFACE
+TITLE: Lindblad SVERIF R3: crate surface and fixture hashes
 SIZE: m
 DEPENDS_ON: none
-TEXT: F1; complete fresh ladder, coherent, spin and observer O/X probes, D3 boundaries and D4 identities. Contributes to turning on fresh_oracle_covers_all_functions in tests/sverif.rs. Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md. Limits: tests only.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+TEXT: F4, F6, F11, F12. Add compile-fail witnesses, a multi-jump model check and the Complex comparison; re-export the 16 later functions at the root and correct the crate doc; add tests/data hashes to the manifest by its generator; delete the rejected patch file. Ignored tests it turns on: none.
+Files it may change: src/lib.rs, src/float.rs and src/error.rs (doc tests only), tests/sverif.rs, tools/oracle/gen_fixtures.py, tests/fixtures/MANIFEST, tests/sverif.rs.rej, docs/sverif/report.md
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given operators/spin/observe, when the fresh replay tests run in both precisions, then every function has independent O/X rows absent from every applicable fixture set (tests/sverif.rs: fresh_points_f64, fresh_points_f32).
-2. Given d=1 through 16 and coherent magnitude boundaries, when property/edge tests run, then ladder identities, truncation, spin algebra and observer identities satisfy the specified bounds and named failures (tests/sverif.rs).
-3. Given these new tests, when each runs alone, then it finishes in under 5 seconds without whole-board reads or Petri changes (tests/sverif.rs).
+1. Given Float and Error, when `cargo test --offline --doc` runs, then compile_fail witnesses pass (src/).
+2. Given all 41 functions, when root_exports_compile runs, then each is imported from the crate root (tests/sverif.rs).
+3. Given the 12 files of tests/data, when the gate checks fixtures, then each hash matches the generated manifest (tools/gate.sh).
 
-KEY_TAIL: SVERIF-FIX-R2-3-SPECTRAL-QUBIT
-TITLE: Lindblad SVERIF R2: verify spectral and qubit fresh points
+KEY_TAIL: SVERIF-FIX-R3-3-METHODS-EDGES
+TITLE: Lindblad SVERIF R3: independent methods and boundary witnesses
 SIZE: m
 DEPENDS_ON: none
-TEXT: F1; complete entropy/eigensystem/fidelity/qubit/qubit_thermal fresh O/X, precision, D3 edges and D4 properties. Contributes to turning on fresh_oracle_covers_all_functions in tests/sverif.rs. Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md. Limits: tests only.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+TEXT: F13, F14. Add generated independent routes for adaptive, steady and Jacobi results and the missing boundary and error witnesses. If the code is wrong, record a finding. Ignored tests it turns on: none.
+Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md
+Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the spectral and qubit operations, when fresh replay runs, then each has independent oracle and X evidence, including noncommuting fidelity and driven/thermal model comparisons (tests/sverif.rs: fresh_points_f64, fresh_points_f32).
-2. Given their D3/D4 cases, when edge/property tests run, then eigenvector residuals, degeneracy, physical-state identities, Bloch round trips and named failures pass the specified precision rules (tests/sverif.rs).
-3. Given the new tests, when run individually, then each finishes in under 5 seconds without whole-board reads or Petri changes (tests/sverif.rs).
+1. Given D2.7, D2.8 and D2.14, when the replay tests run, then each has a generated independent route (tests/sverif.rs).
+2. Given the D3 statements of F13 and F14, when the edge tests run, then each has a passing witness or a new graded finding (tests/sverif.rs).
+3. Given each new test, when it runs alone, then it finishes in under 5 seconds (tests/sverif.rs).
 
-KEY_TAIL: SVERIF-FIX-R2-4-C-REPLAY
-TITLE: Lindblad SVERIF R2: complete C fixture replay
+KEY_TAIL: SVERIF-FIX-R3-4-PROPERTIES
+TITLE: Lindblad SVERIF R3: remaining property identities
 SIZE: m
 DEPENDS_ON: none
-TEXT: F2, D5.11 and D7.4; replace partial selected/staging coverage of the 24 operations listed in the report with complete applicable success/error row replay in both precisions. Turn on c_fixture_replay_covers_missing_functions in tests/sverif.rs, adapting it to any equivalent complete dispatcher. Files it may change: capi/tests/replay.rs, tests/sverif.rs, docs/sverif/report.md. Limits: tests only.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+TEXT: F15. Add the missing D4.4 to D4.17 identities in both precisions. Ignored tests it turns on: none.
+Files it may change: tests/sverif.rs, docs/sverif/report.md
+Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given all 41 operations and their generated fixture sets, when C replay runs, then every applicable f64/f32 success/error row is dispatched and checked for values and named error details (capi/tests/replay.rs).
-2. Given complete dispatch, when the enabled coverage witness runs, then no operation remains partial and F2 closes with evidence (tests/sverif.rs: c_fixture_replay_covers_missing_functions).
-3. Given the replay tests, when each runs alone, then it finishes in under 5 seconds without whole-board reads or Petri changes (capi/tests/replay.rs).
+1. Given D4.4 to D4.17, when the property tests run in f32 and f64, then each identity has a passing witness or a new graded finding (tests/sverif.rs).
+2. Given each new test, when it runs alone, then it finishes in under 5 seconds (tests/sverif.rs).
 
-KEY_TAIL: SVERIF-FIX-R2-5-BINDING-CONTRACTS
-TITLE: Lindblad SVERIF R2: verify present binding contracts
+KEY_TAIL: SVERIF-FIX-R3-5-BINDINGS
+TITLE: Lindblad SVERIF R3: complete binding contracts
 SIZE: m
 DEPENDS_ON: none
-TEXT: F1; remaining D5.1 to D5.10 and D5.12: verify C/wasm/Go/Python signatures, support APIs, error/detail lifecycle and fresh parity; distinguish helper names for defensive kinds from reachable public failures. No additional ignored test to turn on; retain existing F1/F2 ignores until their own obligations pass. Files it may change: capi/tests/sverif.c, wasm/tests/sverif.mjs, go/sverif_test.go, tests/sverif.rs, docs/sverif/report.md. Limits: tests only.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+TEXT: F16. Prove D5.1 to D5.12 for C, wasm, Go and Python ctypes over all 41 operations. Ignored tests it turns on: none.
+Files it may change: capi/tests/sverif.c, wasm/tests/sverif.mjs, go/sverif_test.go, python/tests/test_sverif.py, tests/sverif.rs, docs/sverif/report.md
+Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given each present binding, when its contract tests run, then all operation signatures, support surfaces and status/detail mappings have witnesses or an explicit defensive-path review (capi/tests/sverif.c, wasm/tests/sverif.mjs, go/sverif_test.go).
-2. Given shared fresh inputs, when binding/core calls run, then output shapes, precision, signs and error details agree, including Python declaration/marshalling evidence in the report (capi/tests/sverif.c, wasm/tests/sverif.mjs, go/sverif_test.go).
-3. Given each new contract test, when it runs, then it finishes in under 5 seconds without whole-board reads or Petri changes (the three contract test files above).
+1. Given each binding, when its contract test runs, then all 41 operations and the error mapping have witnesses or a written defensive-path review (the contract test files above).
+2. Given shared fresh inputs, when binding calls run, then values, shapes and error details agree with the core (the contract test files above).
 
-KEY_TAIL: SVERIF-FIX-R2-6-SUPPORT-PROVENANCE
-TITLE: Lindblad SVERIF R2: finish support and validation audit
+KEY_TAIL: SVERIF-FIX-R3-6-AUDIT
+TITLE: Lindblad SVERIF R3: convention and bound audit
 SIZE: m
 DEPENDS_ON: none
-TEXT: F1; finish remaining D1, D6, D7 obligations and retained D2.4 gaps. Audit support APIs, public docs, citations, scope/upstream crosswalk, bounds and oracle data flow. Reconcile current seeded generator with its stored artifact using generation only; never type oracle values. No additional ignored test to turn on; fresh_oracle_covers_all_functions remains tied to the numerical coverage rows. Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md. Limits: tests and audit evidence only; source/spec/doc defects become separate findings.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+TEXT: F10. Review the convention checklist (D6.5) and recompute the fixture-suite bounds (D7.2). Ignored tests it turns on: none.
+Files it may change: tests/sverif.rs, docs/sverif/report.md
+Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the public support API and D1/D6 inventory, when compile/usage checks and per-item documentation review run, then every item has passing evidence or an explicit graded finding (tests/sverif.rs; docs/sverif/report.md).
-2. Given stored fresh inputs, when the generator reruns, then it reproduces the artifact and all applicable fixture-set exclusions, O/S/X policies and comparison bounds have independent evidence (tests/sverif.rs; tools/sverif/fresh_points.py).
-3. Given missing upstream text or inventories, when availability is checked under provenance rules, then the report records the exact limitation and never invents citations or marks unavailable evidence passed (docs/sverif/report.md).
-4. Given each new Rust test, when it runs alone, then it finishes in under 5 seconds without whole-board reads or Petri changes (tests/sverif.rs).
+1. Given the checklist of D6.5, when the report is read, then each item has evidence or a graded finding (docs/sverif/report.md).
+2. Given the spec bounds, when a test recomputes them, then they agree or a graded finding names the difference (tests/sverif.rs).
