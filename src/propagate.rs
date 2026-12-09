@@ -143,8 +143,21 @@ pub fn evolve_exact<T: Float>(
 /// [`Error::InvalidInput`] for `a`, `b`, `rho`, `tau`, `work`, in order; [`Error::NoValue`] from the propagator.
 /// # Examples
 /// See [`correlation_series`] for workspace setup.
+/// ```
+/// use ricemath_lindblad::{Complex, Model, propagate::two_time_correlation};
+/// let one = [Complex::one()];
+/// let m = Model::new(1, &one, &[], &[]).unwrap();
+/// let c = two_time_correlation(&m, &one, &one, &one, 0.5_f64, &mut [Complex::zero(); 6]).unwrap();
+/// assert!((c.re - 1.0).abs() < 1e-12 && c.im.abs() < 1e-12);
+/// ```
 /// # See also
 /// [`propagator`], [`correlation_series`].
+///
+/// # Notes
+/// Units: `tau` is in the inverse unit of `H` and the rates (`hbar = 1`); the result has
+/// the unit of `a` times `b`. f32: the same algorithm in single precision.
+/// Provenance: no text was read for this item; the quantum regression formula above is
+/// written from its plain definition, with no citation.
 pub fn two_time_correlation<T: Float>(
     model: &Model<'_, T>,
     a: &[Complex<T>],
@@ -175,6 +188,11 @@ pub fn two_time_correlation<T: Float>(
 /// ```
 /// # See also
 /// [`two_time_correlation`], [`propagator`].
+///
+/// # Notes
+/// Units: `dtau` is in the inverse unit of `H` and the rates (`hbar = 1`); each value has
+/// the unit of `a` times `b`. f32: the same algorithm in single precision.
+/// Provenance: no text was read for this item; it is the formula above, with no citation.
 pub fn correlation_series<T: Float>(
     model: &Model<'_, T>,
     a: &[Complex<T>],
