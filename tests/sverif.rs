@@ -1356,7 +1356,7 @@ fn public_functions_have_doc_evidence_or_finding() {
 #[test]
 fn root_exports_compile() {
     // Given the original 25 functions of the plan, when each is imported from the crate root, then it compiles (D1.2).
-    #[allow(unused_imports)]
+    #[expect(unused_imports, reason = "the import alone is the compile check")]
     use ricemath_lindblad::{
         apply_jump, coherent_ket, complex_expm, create, destroy, driven_qubit_steady_state,
         effective_hamiltonian, evolve_adaptive, evolve_exact, evolve_rk4, expectation,
