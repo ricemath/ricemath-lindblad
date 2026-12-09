@@ -12,8 +12,10 @@ import sys
 import threading
 import time
 from array import array
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 import pytest
 from pyrmathlindblad import _functions, _native
@@ -49,14 +51,14 @@ def native() -> ModuleType:
     return module
 
 
-def ctypes_function(name: str) -> object:
+def ctypes_function(name: str) -> Callable[..., Any]:
     """Return the ctypes-layer function of a public name."""
     base = name.removesuffix("_f32")
     row = next(row for row in _native.PROTOTYPES if row.split()[0] == base)
     return _functions.factory(row, name[len(base) :])
 
 
-def shape(function: object) -> list[tuple[str, object, object]]:
+def shape(function: Callable[..., Any]) -> list[tuple[str, object, object]]:
     """Return (name, kind, default) of each parameter."""
     params = inspect.signature(function).parameters.values()
     return [(p.name, p.kind, p.default) for p in params]
@@ -72,7 +74,7 @@ def bad_arguments(name: str) -> list[object]:
     return [values[w.split(":")[1]] for w in words if w.split(":")[1] not in "ovu"]
 
 
-def caught(function: object, args: list[object]) -> BaseException:
+def caught(function: Callable[..., Any], args: list[object]) -> BaseException:
     """Return the exception that a call raises."""
     try:
         function(*args)
@@ -99,7 +101,7 @@ def test_same_error_classes_for_bad_input(native: ModuleType) -> None:
         ours = caught(getattr(native, name), copies)
         require(type(ours).__name__ == type(theirs).__name__, f"{name}: {ours!r} {theirs!r}")
         for field in FIELDS:
-            mine, other = getattr(ours, field, None), getattr(theirs, field, None)
+            mine, other = getattr(ours, field, 0), getattr(theirs, field, 0)
             require(mine == other or int(mine) == int(other), f"{name}.{field}: {mine} {other}")
 
 
@@ -147,6 +149,7 @@ def test_gil_released_for_pure_math(native: ModuleType) -> None:
     model = _functions.Model(4, [0j] * 16, [], [])
     rho0 = [0.25 if i % 5 == 0 else 0j for i in range(16)]
     steps, ticks, stop = 20000, [], threading.Event()
+    start = end = 0.0
 
     def counter() -> None:
         while not stop.is_set():
