@@ -280,3 +280,24 @@ The sections from "Previous recheck evidence" to "Gate" are history, except the 
 - No numerical defect was found. Grade: C, the lowest open grade (A is best).
 
 SVERIF: C 2026-12-08 2bdba071003288384ada5572aaa539ee20999cd1
+
+## Recheck 3 after the six R3 fix rows
+
+- `cargo test --offline --test sverif`: 55 passed, 0 failed, 0 ignored. No `#[ignore]` was left to remove.
+- `python3 -I tools/sverif/fresh_points.py --check --upstream-src scipy`: `261 rows; reproducible check: True; scipy: present; O/S pade: 5` (mpmath 1.3.0 from the default interpreter).
+- D1.11 stays SKIPPED: `python3 -I -c 'import qutip'` fails with ModuleNotFoundError, and no upstream inventory may be fetched.
+- Closed before this row and still closed: F1 to F4, F6 to F9, F11 to F15. F16 stays closed in the tests; its Python executable-bit point is part of the gate.
+- F5 holds: all 41 `read:` values in spec/ are `none`; no source text was read, so no locator may be written.
+- F10 holds in part: F10a (the crate doc has no single statement on physical-state identities versus unchecked matrix inputs) is open, grade C.
+- F17 holds, grade C: D3.1, D3.2, D3.5, D3.6, D3.18, D3.20, D3.22, D3.23, D7.3 and D7.4 have no new witness in this row.
+- No numerical defect was found. Grade: C, the lowest open grade (A is best).
+
+Recheck 4:
+- `cargo test --offline --test sverif`: 55 passed, 0 failed, 0 ignored. No test was ignored, so no finding closes by removing an ignore attribute.
+- F17 stays OPEN, grade C: no fix row added the witnesses for D3.1, D3.2, D3.5, D3.6, D3.18, D3.20, D3.22, D3.23, D7.3 and D7.4.
+- F10a stays OPEN, grade C: the crate doc in src/lib.rs has no physical-state statement.
+- F5 stays OPEN, grade C: all 41 read values in spec/ are still none.
+- D1.11 stays SKIPPED: importing qutip fails with ModuleNotFoundError. mpmath imports, so oracle checks stay possible; no statement was SKIPPED for a missing tool.
+- No code defect was found. Grade: C, the lowest open grade.
+
+SVERIF: C 2026-12-09 f727304deb1da06a541710fb4f6ee6d64710a46d
