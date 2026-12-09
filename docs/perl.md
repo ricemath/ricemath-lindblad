@@ -88,7 +88,8 @@ use 5.020;
 use strict;
 use warnings;
 
-use Math::RiceMath::Lindblad qw(number_operator trace_of thermal_state purity_of bloch_state bloch_vector destroy);
+use Math::RiceMath::Lindblad qw(number_operator trace_of thermal_state purity_of);
+use Math::RiceMath::Lindblad qw(bloch_state bloch_vector destroy);
 
 my @number = map { { re => 0, im => 0 } } 1 .. 9;
 number_operator( 3, \@number );
