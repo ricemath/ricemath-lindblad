@@ -731,7 +731,7 @@ def metadata(fn: str, ints: list[int], args: list[float], o: list[Any]) -> list[
     return [repr(scale), str(k), str(k), repr(method64), repr(method32), repr(gap), repr(margin)]
 
 
-def dopri(rhs: Any, y: Any, size: Any, t: Any, tol: Any) -> tuple[int, int, Any, float]:
+def dopri(rhs: Mat, y: Mat, size: Mat, t: Mat, tol: Mat) -> tuple[int, int, Mat, float]:
     """Replay the tableau and controller of the adaptive spec; also return the decision margin."""
     c = [
         "1/5",
@@ -765,7 +765,7 @@ def dopri(rhs: Any, y: Any, size: Any, t: Any, tol: Any) -> tuple[int, int, Any,
     return accepted, rejected, y, margin
 
 
-def jacobi_replay(a: Any, eps: Any) -> list[Any]:
+def jacobi_replay(a: Mat, eps: Mat) -> list[Mat]:
     """Replay the cyclic Jacobi rule of the entropy spec with full rotation matrices."""
     d = a.rows
     v = mp.eye(d)
@@ -796,16 +796,16 @@ def jacobi_replay(a: Any, eps: Any) -> list[Any]:
     ]
 
 
-RouteRow: TypeAlias = tuple[str, list[int], list[float], list[Any], list[float], list[str]]
+RouteRow: TypeAlias = tuple[str, list[int], list[float], list[Mat], list[float], list[str]]
 
 
 def route_row(
-    fn: str, ints: list[int], args: list[float], o: list[Any], x: list[float], extra: list[str]
+    fn: str, row: tuple[list[int], list[float]], o: list[Mat], x: list[float], extra: list[str]
 ) -> RouteRow:
     """Pack one method route row; extra is method64, method32 and the decision margin."""
     scale = max(1.0, *(float(abs(v)) for v in o))
     assert max(abs(float(v) - w) for v, w in zip(o, x, strict=True)) <= 512 * 2.0**-52 * scale, fn
-    return fn, ints, args, o, x, [repr(scale), "512", "512", *extra[:2], "0.0", extra[2]]
+    return fn, *row, o, x, [repr(scale), "512", "512", *extra[:2], "0.0", extra[2]]
 
 
 def adaptive_route(ints: list[int], args: list[float]) -> RouteRow:
@@ -832,8 +832,7 @@ def adaptive_route(ints: list[int], args: list[float]) -> RouteRow:
     assert margin > 0.01, f"adaptive decision too close: {margin}"
     return route_row(
         "route_adaptive",
-        [*ints, rejected],
-        args,
+        ([*ints, rejected], args),
         [mp.mpf(count), *F.flat(y)],
         [float(xcount), *F.nflat(xy)],
         ["0.0", "1e-05", repr(margin)],
@@ -852,7 +851,7 @@ def steady_route(ints: list[int], args: list[float]) -> RouteRow:
     _, nh, nl, ng, _ = F.nmodel(ints, args)
     null = np.linalg.svd(F.nliou(d, nh, nl, ng))[2][-1].conj().reshape(d, d)
     xrho = F.nflat(null / np.trace(null))
-    return route_row("route_steady", ints, args, F.flat(rho), xrho, ["0.0", "0.0", "1.0"])
+    return route_row("route_steady", (ints, args), F.flat(rho), xrho, ["0.0", "0.0", "1.0"])
 
 
 def jacobi_route(d: int, args: list[float]) -> RouteRow:
@@ -886,8 +885,10 @@ def route_points() -> list[RouteRow]:
     stiff = [0.0] * 8 + [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0] + [64.0]
     rho = [0.0] * 6 + [1.0, 0.0]
     rows.append(adaptive_route([2, 4, 4, 1], [*stiff, *rho, 1.0, 2.0**-10]))
-    for off in (2.0**-60, 2.0**-40, 2.0**-20):
-        rows.append(jacobi_route(2, [1.0, 0.0, off, 0.0, off, 0.0, 1.0, 0.0]))
+    rows.extend(
+        jacobi_route(2, [1.0, 0.0, off, 0.0, off, 0.0, 1.0, 0.0])
+        for off in (2.0**-60, 2.0**-40, 2.0**-20)
+    )
     return rows
 
 

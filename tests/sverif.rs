@@ -1795,14 +1795,13 @@ fn edge_adaptive_attempt_limit() {
     // D3.10.
     use ricemath_lindblad::{Model, evolve_adaptive};
     let hi = 0.0625;
-    // A decay rate of 2^30 holds h near 3 / rate: more than 100000 attempts to t = 1.
-    let zero = re::<f64>(&[0.0; 4]);
-    let l = re::<f64>(&[0.0, 1.0, 0.0, 0.0]);
-    let stiff = Model::new(2, &zero, &l, &[1_073_741_824.0]).unwrap();
-    let excited = re::<f64>(&[0.0, 0.0, 0.0, 1.0]);
+    // A level splitting of 2^30 holds h near 3 / 2^30: more than 100000 attempts to t = 1.
+    let wide_h = re::<f64>(&[536_870_912.0, 0.0, 0.0, -536_870_912.0]);
+    let stiff = Model::new(2, &wide_h, &[], &[]).unwrap();
+    let mixed = re::<f64>(&[0.5, 0.5, 0.5, 0.5]);
     let (mut state, mut work) = (common::zeros::<f64>(4), common::zeros::<f64>(48));
     no_value(
-        evolve_adaptive(&stiff, &excited, 1.0, hi, &mut state, &mut work),
+        evolve_adaptive(&stiff, &mixed, 1.0, hi, &mut state, &mut work),
         "the step limit was reached",
     );
 }
