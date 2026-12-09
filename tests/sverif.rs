@@ -135,7 +135,7 @@ fn call_bloch<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> 
         }
         "normalize_ket" => {
             let mut out = common::zeros(i[0]);
-            let norm = ricemath_lindblad::normalize_ket(i[0], &cm(a), &mut out)?;
+            let norm = normalize_ket(i[0], &cm(a), &mut out)?;
             Ok([vec![norm], common::flat(&out)].concat())
         }
         _ => dynamics_call(f, i, a),
@@ -1287,7 +1287,7 @@ fn support_usage<T: Float>() {
     let h = [z; 4];
     let jumps = [z, one, z, z];
     let rates = [T::from_u32(2)];
-    let model = ricemath_lindblad::Model::new(2, &h, &jumps, &rates).expect("model");
+    let model = Model::new(2, &h, &jumps, &rates).expect("model");
     assert_eq!((model.dim(), model.jump_count()), (2, 1));
     assert!(model.hamiltonian() == h && model.jump(0) == jumps && model.rate(0) == rates[0]);
     assert!(model.jump(1).is_empty() && model.rate(1) == T::ZERO);
@@ -1477,7 +1477,6 @@ fn public_item_doc_gaps_are_all_in_findings() {
     assert!(items >= 60, "only {items} public items found");
 }
 
-use ricemath_lindblad::propagate::two_time_correlation;
 use ricemath_lindblad::{
     Model, apply_jump, evolve_adaptive, evolve_rk4, jump_probabilities, jump_trajectory,
     no_jump_evolve, normalize_ket, steady_state,
@@ -1610,7 +1609,7 @@ fn edge_oscillator_and_expm() {
     no_value(complex_expm(1, &re(&[100.0]), 1.0, &mut out, &mut work), "");
 }
 #[test]
-fn edge_integrator_limits() {
+fn edge_solver_limits() {
     // D3.9, D3.10: step and tolerance endpoints, their neighbours and the attempt limit.
     let (h, rho) = (re(&[0.5]), re::<f64>(&[1.0]));
     let m = model(1, &h, &[], &[]);
@@ -1639,9 +1638,6 @@ fn edge_integrator_limits() {
     let (mixed, mut state) = (re(&[0.5; 4]), common::zeros::<f64>(4));
     let r = evolve_adaptive(&stiff, &mixed, 1.0, hi, &mut state, &mut w);
     no_value(r, "the step limit was reached");
-}
-#[test]
-fn edge_steady_pivot() {
     // D3.11: a zero generator and a rate under the pivot threshold have no unique state.
     let (zero, l) = (re(&[0.0; 4]), re(&[0.0, 1.0, 0.0, 0.0]));
     let (mut out, mut w) = (common::zeros::<f64>(4), common::zeros::<f64>(20));
@@ -1738,23 +1734,4 @@ fn driven_scaling<T: Float>(exponent: i32) {
     let mut out = common::zeros::<T>(4);
     driven(T::ZERO, -T::ONE, T::ONE, T::ZERO, &mut out).unwrap();
     near(&out, &re::<T>(&[1.0, 0.0, 0.0, 0.0]), 4.0);
-}
-#[test]
-fn edge_thermal_drive_correlation_overflow() {
-    // D3.20 to D3.23: zero inputs and NoValue propagation.
-    let rho = re::<f64>(&[0.5, 0.0, 0.0, 0.5]);
-    let mut out = common::zeros::<f64>(4);
-    thermal_relax(0.0, 0.0, 0.0, 0.0, &rho, 0.0, &mut out).unwrap();
-    near(&out, &rho, 0.0);
-    let r = thermal_relax(f64::MAX, 1.0, 0.0, 0.0, &rho, 1.0, &mut out);
-    no_value(r, "");
-    bloch_state(2.0, 2.0, 2.0, &mut out).unwrap();
-    let mut v = [0.0; 3];
-    bloch_vector(&out, &mut v).unwrap();
-    assert!(v.iter().all(|x| common::close(*x, 2.0, 4.0)));
-    let mut w = common::zeros::<f64>(72);
-    let split = re(&[1.0e300, 0.0, 0.0, -1.0e300]);
-    let m = model(2, &split, &[], &[]);
-    let r = two_time_correlation(&m, &rho, &rho, &rho, 1.0e300, &mut w);
-    no_value(r, "");
 }

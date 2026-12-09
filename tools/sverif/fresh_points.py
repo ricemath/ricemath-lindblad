@@ -784,13 +784,7 @@ def jacobi_replay(a: Mat, eps: Mat) -> list[Mat]:
     return [a[i, i].real for i in order] + vectors
 
 
-def route_row(
-    key: tuple[str, list[int], list[float]],
-    o: list[Mat],
-    x: list[float],
-    m32: float = 0.0,
-    margin: float = 1.0,
-) -> tuple:
+def route_row(key: tuple, o: list, x: list, m32: float = 0.0, margin: float = 1.0) -> tuple:
     """Pack one method route row; X may cover only the leading values of O."""
     scale = max(1.0, *(float(abs(v)) for v in o[: len(x)]))
     gap = max(abs(float(v) - w) for v, w in zip(o, x, strict=False))
@@ -830,8 +824,7 @@ def steady_route(ints: list[int], args: list[float]) -> tuple:
     d, h, ls, g, _ = F.model(ints, args)
     values, vectors = mp.eig(F.liou_s(d, h, ls, g))
     first, second = sorted(range(d * d), key=lambda i: abs(values[i]))[:2]
-    assert abs(values[first]) < mp.mpf("1e-45")
-    assert abs(values[second]) > mp.mpf("1e-6")
+    assert abs(values[first]) < 1e-45 < 1e-6 < abs(values[second])
     rho = F.unvec(vectors[:, first], d)
     rho /= sum(rho[i, i] for i in range(d))
     _, nh, nl, ng, _ = F.nmodel(ints, args)
@@ -840,10 +833,7 @@ def steady_route(ints: list[int], args: list[float]) -> tuple:
 
 
 def jacobi_route(d: int, args: list[float]) -> tuple:
-    """D2.14: eigenpairs under the stopping rule, first with the f64 eps, then with the f32 eps.
-
-    X is numpy eigh and covers the eigenvalues only: it has no stopping rule to compare.
-    """
+    """D2.14: eigenpairs at the f64, then the f32 stop; X (eigh) has eigenvalues only."""
     o = [v for bits in (52, 23) for v in jacobi_replay(F.herm(args, d), mp.mpf(2) ** -bits)]
     x = [float(z) for z in np.linalg.eigh(F.nherm(args, d))[0]]
     return route_row(("route_jacobi", [d], args), o, x)

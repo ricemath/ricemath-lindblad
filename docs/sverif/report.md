@@ -36,7 +36,7 @@ F15, OPEN, grade C: property witnesses missing: D4.4 to D4.17.
 
 F16, OPEN, grade B: binding contract proof missing: D5.1 to D5.12.
 
-F17, OPEN, grade C: remaining proof gaps: D3.1, D3.2, D3.5, D3.6 (sampled functions only, no new witness), D3.18 (64-sweep limit not reached), D3.23 (f32-only loss), D7.3 (route S), D7.4 (error-branch inventory).
+F17, OPEN, grade C: remaining proof gaps: D3.1, D3.2, D3.5, D3.6 (sampled functions only, no new witness), D3.18 (64-sweep limit not reached), D3.20 (overflow, outside the ball), D3.22 (NoValue propagation), D3.23 (f32-only loss), D7.3 (route S), D7.4 (error-branch inventory).
 
 ## Statements (recheck 2)
 
@@ -75,12 +75,12 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D3.5, D3.6 | partial | the error_names_* and periodic drive tests reject short buffers for a sample; sentinel tails have no witness and there is no all-function inventory (F17, grade C). |
 | D3.7 | yes | edge_oscillator_and_expm and coherent_magnitude_boundaries: next value above 64 and the largest nbar in both types. |
 | D3.8 | yes | edge_oscillator_and_expm and expm_edges_and_errors: tiny and signed time, f32-only overflow, huge norm. |
-| D3.9, D3.10, D3.11 | yes | edge_integrator_limits and edge_steady_pivot: step and tolerance endpoints, attempt limit, nonunique system and pivot threshold. |
+| D3.9, D3.10, D3.11 | yes | edge_solver_limits: step and tolerance endpoints, attempt limit, nonunique system and pivot threshold. |
 | D3.12 | yes | error_names_of_edges and fresh relaxation rows: zero accepted, negative rates named. |
 | D3.13 | yes | edge_checks_in_both_precisions: signed detuning and drive, scales 2^+-900 (f64) and 2^+-100 (f32). |
 | D3.14, D3.15, D3.16, D3.17 | yes | edge_kets_and_jump_indices, edge_trajectory and survival_jump_decisions_and_ensemble. |
 | D3.18 | partial | edge_checks_in_both_precisions: zero, repeated, near-degenerate, scaled and overflow cases; no input is known that reaches the 64-sweep limit (F17, grade C). |
-| D3.19, D3.20, D3.21, D3.22, D3.23 | partial | edge_checks_in_both_precisions, edge_thermal_drive_correlation_overflow and periodic_drive_and_correlation_identities_and_edges pass; both Error variants have witnesses; D3.23 f32-only loss is not checked throughout the API (F17, grade C). |
+| D3.19, D3.20, D3.21, D3.22, D3.23 | partial | edge_checks_in_both_precisions and periodic_drive_and_correlation_identities_and_edges pass; both Error variants have witnesses; thermal overflow, Bloch points outside the ball, correlation NoValue and f32-only loss throughout the API have no witness (F17, grade C). |
 | D4.1, D4.2, D4.3 | yes | generator_and_evolution_identities (Liouvillian columns, trace, Hermiticity, effective Hamiltonian) and ladder_identities_d1_to_16. |
 | D4.4 | SKIPPED | Thermal trace passes; weight order, vacuum limit and the coherent annihilation identity have no witness (F15, grade C). |
 | D4.5 | partial | observe_properties and observer_identities_on_operators; operator linearity and purity of I/d for each d missing (F15, grade C). |
