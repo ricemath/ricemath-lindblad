@@ -25,6 +25,12 @@ ricemath-lindblad = "0.1"
 
 For `no_std`, add `default-features = false` to the dependency. The default `std` feature is enabled.
 
+For JavaScript, install the WebAssembly package from npm (see [docs/wasm.md](docs/wasm.md)):
+
+```sh
+npm install @ricemath/lindblad
+```
+
 ## Example
 
 This example evolves an excited qubit for one time unit at decay rate one.
@@ -188,6 +194,7 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 The repository of this crate also contains a binding of this crate for WebAssembly and JavaScript.
 The module in `wasm/` has all 41 numerical operations in `f64` and `f32`, with a wrapper for Node and browsers.
+Install with `npm install @ricemath/lindblad`.
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
