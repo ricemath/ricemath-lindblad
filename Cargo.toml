@@ -22,6 +22,9 @@ include = [
     "/docs/matlab.md", "/docs/python.md", "/docs/wasm.md", "/tools/lint/**",
     "/.cargo/config.toml",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_lindblad"
 

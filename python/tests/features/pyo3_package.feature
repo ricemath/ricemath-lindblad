@@ -11,7 +11,7 @@ Feature: pyo3 package python/pyo3
   Scenario: root manifest changes only the exclude
     Given root Cargo.toml at the head
     When it is compared with the base
-    Then the only change is exclude = ["python/pyo3"] in [workspace]
+    Then the only changes are exclude = ["python/pyo3"] in [workspace] and the package version
 
   Scenario: manifest pins pyo3 abi3
     Given python/pyo3/Cargo.toml

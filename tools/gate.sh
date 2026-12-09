@@ -55,6 +55,98 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
+step "Python release workflow: py-v* trigger, publish job, id-token only in publish, pinned uses (standard-library check)"
+python3 -I - <<'PYEOF' || fail "Python release workflow check failed"
+import re
+import sys
+from pathlib import Path
+
+lines = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8").splitlines()
+text = "\n".join(lines) + "\n"
+errors = []
+on_block = re.search(r"^on:\n((?:[ \t].*\n?)*)", text, re.MULTILINE)
+on_text = on_block.group(1) if on_block else ""
+if "py-v*" not in on_text:
+    errors.append("no py-v* tag trigger")
+if re.search(r"(?<![-\w])v\*", on_text):
+    errors.append("a v* tag trigger is present")
+if "workflow_dispatch" not in on_text:
+    errors.append("workflow_dispatch trigger missing")
+jobs, current, in_jobs = {}, None, False
+for line in lines:
+    if re.match(r"^jobs:\s*$", line):
+        in_jobs = True
+        continue
+    if in_jobs and re.match(r"^\S", line):
+        in_jobs = False
+    if in_jobs:
+        m = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", line)
+        if m:
+            current = m.group(1)
+            jobs[current] = []
+        elif current is not None:
+            jobs[current].append(line)
+if "publish" not in jobs:
+    errors.append("no publish job")
+else:
+    body = "\n".join(jobs["publish"])
+    build_jobs = [name for name in jobs if name != "publish"]
+    if not build_jobs:
+        errors.append("no build job")
+    needs = re.search(r"^    needs:\s*(.+)$", body, re.MULTILINE)
+    needed = set()
+    if needs:
+        raw = needs.group(1).strip()
+        needed = {x.strip() for x in raw.strip("[]").split(",")} if raw.startswith("[") else {raw}
+    if not set(build_jobs) <= needed:
+        errors.append("publish does not need every build job")
+    if "startsWith(github.ref, 'refs/tags/py-v')" not in body:
+        errors.append("publish is not limited to refs/tags/py-v")
+    if "name: pypi" not in body or "https://pypi.org/p/pyrmathlindblad" not in body:
+        errors.append("publish environment is not pypi with url https://pypi.org/p/pyrmathlindblad")
+    if "id-token: write" not in body:
+        errors.append("publish has no id-token: write")
+    if "python/pyproject.toml" not in body or "GITHUB_REF_NAME" not in body:
+        errors.append("publish has no version check against the tag")
+    if "pypa/gh-action-pypi-publish@" not in body:
+        errors.append("publish does not use pypa/gh-action-pypi-publish")
+for name, job_lines in jobs.items():
+    if name != "publish" and any("id-token" in line for line in job_lines):
+        errors.append("job " + name + " has id-token")
+top = lines[: lines.index("jobs:")] if "jobs:" in lines else lines
+if any("id-token" in line for line in top):
+    errors.append("top-level permissions have id-token")
+for n, line in enumerate(lines, 1):
+    stripped = line.strip()
+    if re.match(r"^(-\s+)?uses:", stripped) and not re.search(r"@[0-9a-f]{40}\s+#\s*\S+", stripped):
+        errors.append("line %d uses: is not pinned to 40 hex with a version comment" % n)
+if errors:
+    for e in errors:
+        print("gate: wheels.yml: " + e, file=sys.stderr)
+    sys.exit(1)
+print("wheels.yml: publish job, trigger and pins checked")
+PYEOF
+
+step "workflow files name no retired macOS runner (standard-library check)"
+python3 -I - <<'PYEOF' || fail "retired macOS runner found in a workflow file"
+import re
+import sys
+from pathlib import Path
+
+# GitHub retired macos-13 and macos-14: a job naming them never gets a runner.
+retired = re.compile(r"\bmacos-1[34]\b")
+bad = []
+for path in sorted(Path(".github/workflows").glob("*.yml")):
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if retired.search(line):
+            bad.append("%s:%d: %s" % (path, n, line.strip()))
+if bad:
+    for b in bad:
+        print("gate: retired runner: " + b, file=sys.stderr)
+    sys.exit(1)
+print("workflow files: no retired macOS runner named")
+PYEOF
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYEOF'
 import json
@@ -101,6 +193,28 @@ for creator in zenodo.get("creators", []):
         errors.append(".zenodo.json creator orcid is not empty")
 if errors:
     sys.exit("gate: ERROR: " + "; ".join(errors))
+PYEOF
+
+step "Python package version equals the crate version (standard-library check)"
+python3 -I - <<'PYEOF' || fail "python/pyproject.toml version differs from Cargo.toml"
+import re
+import sys
+from pathlib import Path
+
+
+def version(path, table):
+    text = Path(path).read_text(encoding="utf-8")
+    body = re.search(r"^\[" + table + r"\][ \t]*\n((?:(?!\[).*\n?)*)", text, re.M)
+    found = body and re.search(r'^version[ \t]*=[ \t]*"([^"]+)"', body.group(1), re.M)
+    if not found:
+        sys.exit("gate: " + path + ": no version in [" + table + "]")
+    return found.group(1)
+
+
+crate = version("Cargo.toml", "package")
+python = version("python/pyproject.toml", "project")
+if crate != python:
+    sys.exit("gate: python/pyproject.toml has " + python + ", Cargo.toml has " + crate)
 PYEOF
 
 step "crates.io package: file list and size"
@@ -336,7 +450,7 @@ if command -v maturin >/dev/null 2>&1; then
   shopt -u nullglob
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in target/wheels, found ${#wheels[@]}"
   case "${wheels[0]##*/}" in
-    pyrmathlindblad-0.1.0-cp311-abi3-*.whl) ;;
+    pyrmathlindblad-0.1.1-cp311-abi3-*.whl) ;;
     *) fail "unexpected wheel name (not abi3): ${wheels[0]}" ;;
   esac
   python3 -m venv --clear --system-site-packages target/wheel-venv

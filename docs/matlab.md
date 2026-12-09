@@ -31,7 +31,7 @@ Or build and install the package (needs Octave 8.0.0 or later):
 ```matlab
 addpath('matlab/pkg');
 tarball = build_pkg(tempname(), 'target/matlab/ricemath_lindblad_mex.mex');
-pkg install -local ricemath-lindblad-0.1.0.tar.gz
+pkg install -local ricemath-lindblad-0.1.1.tar.gz
 pkg load ricemath-lindblad
 ```
 
@@ -149,7 +149,7 @@ fprintf('error: %s (%s), empty value %d\n', fault.message, fault.kind_name, isem
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
-version 0.1.0
+version 0.1.1
 spin_z diagonal -0.5 0.5
 thermal trace 1
 thermal purity 0.538461538462

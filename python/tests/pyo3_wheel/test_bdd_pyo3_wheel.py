@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[3]
 WHEEL = os.environ.get("RICEMATH_LINDBLAD_WHEEL", "")
 NAME = "pyrmathlindblad._native_pyo3"
 # The runners of the base workflow (cibuildwheel) before the maturin switch.
-BASE_RUNNERS = {"ubuntu-24.04", "ubuntu-24.04-arm", "macos-13", "macos-14", "windows-2022"}
+BASE_RUNNERS = {"ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2022"}
 installed = pytest.mark.skipif(not WHEEL, reason="runs in the wheel step of tools/gate.sh")
 
 
@@ -68,7 +68,7 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
 @installed
 def test_wheel_holds_both_layers() -> None:
     """Given the built wheel, then it is abi3 and holds the pyo3 module and the ctypes layer."""
-    require(re.fullmatch(r"pyrmathlindblad-0\.1\.0-cp311-abi3-.+\.whl", Path(WHEEL).name), WHEEL)
+    require(re.fullmatch(r"pyrmathlindblad-0\.1\.1-cp311-abi3-.+\.whl", Path(WHEEL).name), WHEEL)
     with zipfile.ZipFile(WHEEL) as archive:
         names = set(archive.namelist())
     require(any(re.fullmatch(r"pyrmathlindblad/_native_pyo3\.(abi3\.so|pyd)", n) for n in names))
@@ -80,14 +80,21 @@ def test_wheel_holds_both_layers() -> None:
 
 
 def test_workflow_builds_without_publish() -> None:
-    """Given wheels.yml, then maturin-action on the base runners, no publish and no secret."""
+    """Given wheels.yml, then maturin-action on the base runners; publish only on a py-v tag.
+
+    Trusted publishing, no secret.
+    """
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     require(re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text))
     require("cibuildwheel" not in text)
     require(set(re.findall(r"- os: (\S+)", text)) == BASE_RUNNERS)
     require("secrets." not in text)
-    for word in ("maturin publish", "maturin upload", "twine", "pypi-publish", "command: publish"):
+    for word in ("maturin publish", "maturin upload", "twine", "command: publish"):
         require(word not in text, word)
+    # The only upload is the PyPI trusted publisher, in the publish job gated to py-v tags.
+    require("pypa/gh-action-pypi-publish@" in text)
+    require("refs/tags/py-v" in text)
+    require("tags: ['py-v*']" in text)
 
 
 def test_docs_name_the_compiled_module() -> None:

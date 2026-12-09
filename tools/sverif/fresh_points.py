@@ -447,6 +447,33 @@ def fixture_keys() -> set[tuple[str, str, tuple[float, ...]]]:
     return keys
 
 
+def data_keys() -> set[tuple[str, str, tuple[float, ...]]]:
+    """Return the keys of the later fixture sets in tests/data.
+
+    Their ints column also carries buffer lengths, so an input with arguments is keyed by the
+    arguments alone, and an input without arguments by its dimension.
+    """
+    keys = set()
+    for path in sorted((ROOT / "tests" / "data").glob("*.tsv")):
+        lines = [v for v in path.read_text().splitlines() if v and not v.startswith("#")]
+        header = lines[0].split("\t")
+        for line in lines[1:]:
+            row = dict(zip(header, line.split("\t"), strict=True))
+            args = key_args(row["args"])
+            keys.add((row["function"], "" if args else row["ints"].split(";")[0], args))
+    return keys
+
+
+def pade_check(fn: str, ints: list[int], args: list[float], o: list[Any]) -> int:
+    """Compare route O (Taylor) of complex_expm with route S (Pade); return rows compared."""
+    if fn != "complex_expm":
+        return 0
+    s = F.s_expm("-", ints, args)
+    limit = mp.mpf("1e-40") * max(1, *(abs(v) for v in o))
+    assert max(abs(v - w) for v, w in zip(o, s, strict=True)) <= limit, "O/S: complex_expm"
+    return 1
+
+
 def key_args(field: str) -> tuple[float, ...]:
     """Round serialized inputs to the shared f32 grid."""
     if field == "-":
@@ -711,6 +738,8 @@ def main() -> None:
     ap.add_argument("--check", action="store_true")
     opt = ap.parse_args()
     seen = fixture_keys()
+    later = data_keys()
+    pade = 0
     scipy_version = (
         importlib.import_module("scipy").__version__ if SCIPY_NOTE == "present" else SCIPY_NOTE
     )
@@ -729,6 +758,9 @@ def main() -> None:
     for fn, ints, args, o in points():
         int_field = ";".join(map(str, ints)) or "-"
         assert (fn, int_field, tuple(args)) not in seen, f"fixture input reused: {fn}"
+        if (fn, "" if args else int_field, tuple(args)) in later:
+            continue
+        pade += pade_check(fn, ints, args, o)
         x = upstream(fn, ints, args, opt.upstream_src)
         fields = metadata(fn, ints, args, o)
         if x is not None:
@@ -754,7 +786,10 @@ def main() -> None:
         assert path.read_text() == text, "regeneration differs from stored artifact"
     else:
         path.write_text(text)
-    print(f"{len(out) - 2} rows; reproducible check: {opt.check}; scipy: {SCIPY_NOTE}")
+    print(
+        f"{len(out) - 2} rows; reproducible check: {opt.check}; scipy: {SCIPY_NOTE}; "
+        f"O/S pade: {pade}"
+    )
 
 
 if __name__ == "__main__":
