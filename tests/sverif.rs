@@ -1580,3 +1580,358 @@ fn jacobi_stopping_rule_matches_independent_replay() {
     jacobi_replay::<f64>();
     jacobi_replay::<f32>();
 }
+
+fn no_value<T: std::fmt::Debug>(e: Result<T, Error>, why: &str) {
+    assert!(
+        matches!(&e, Err(Error::NoValue { reason }) if *reason == why),
+        "want NoValue {why}: {e:?}"
+    );
+}
+fn overflows<T: std::fmt::Debug>(e: Result<T, Error>) {
+    assert!(matches!(e, Err(Error::NoValue { .. })), "{e:?}");
+}
+fn re<T: Float>(v: &[f64]) -> Vec<Complex<T>> {
+    v.iter().map(|&x| Complex::real(T::from_f64(x))).collect()
+}
+fn bits(z: &[Complex<f64>]) -> Vec<(u64, u64)> {
+    z.iter().map(|v| (v.re.to_bits(), v.im.to_bits())).collect()
+}
+#[test]
+fn edge_float_input_classes() {
+    // D3.1: each class replaces one argument of an otherwise valid call.
+    let rho = re::<f64>(&[0.5, 0.0, 0.0, 0.5]);
+    let mut out = common::zeros::<f64>(4);
+    let tiny = f64::from_bits(1);
+    for v in [0.0, -0.0, tiny, f64::MAX] {
+        // Nonnegative arguments: a value or a NoValue, never an invalid input.
+        for r in [
+            relax(v, 0.0, 0.0, &rho, 1.0, &mut out),
+            relax(0.0, v, 0.0, &rho, 1.0, &mut out),
+            relax(0.0, 0.0, 0.0, &rho, v, &mut out),
+            thermal_relax(v, 0.0, 0.0, 0.0, &rho, 1.0, &mut out),
+            thermal_relax(0.0, v, 0.0, 0.0, &rho, 1.0, &mut out),
+            thermal_relax(0.0, 0.0, v, 0.0, &rho, 1.0, &mut out),
+            thermal_relax(0.0, 0.0, 0.0, 0.0, &rho, v, &mut out),
+        ] {
+            assert!(!matches!(r, Err(Error::InvalidInput { .. })), "{v}: {r:?}");
+        }
+    }
+    for v in [-1.0, -f64::MAX, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert_bad(relax(v, 0.0, 0.0, &rho, 1.0, &mut out), "gamma1");
+        assert_bad(relax(0.0, v, 0.0, &rho, 1.0, &mut out), "gamma_phi");
+        assert_bad(relax(0.0, 0.0, 0.0, &rho, v, &mut out), "t");
+        assert_bad(thermal_relax(0.0, v, 0.0, 0.0, &rho, 1.0, &mut out), "nbar");
+        assert_bad(thermal_state(2, v, &mut out), "nbar");
+    }
+    for v in [-f64::MAX, -1.0, -tiny, -0.0, tiny, f64::MAX] {
+        bloch_state(v, 0.0, 0.0, &mut out).unwrap();
+        assert!(out.iter().all(|z| z.re.is_finite() && z.im.is_finite()));
+    }
+    for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert_bad(bloch_state(v, 0.0, 0.0, &mut out), "x");
+        assert_bad(relax(0.0, 0.0, v, &rho, 1.0, &mut out), "omega");
+        let mut bad = rho.clone();
+        bad[1].im = v;
+        assert_bad(trace_of(2, &bad), "a");
+    }
+}
+#[test]
+fn edge_dimensions() {
+    // D3.2: 1 and the limit are accepted; 0, limit + 1 and usize::MAX are named.
+    use ricemath_lindblad::{Model, normalize_ket};
+    let mut big = common::zeros::<f64>(256);
+    let one = re::<f64>(&[1.0]);
+    for f in [destroy::<f64>, create, number_operator, spin_z, spin_x] {
+        f(1, &mut big).unwrap();
+        f(16, &mut big).unwrap();
+        for d in [0, 17, usize::MAX] {
+            assert_bad(f(d, &mut big), "d");
+        }
+    }
+    for d in [0, 17, usize::MAX] {
+        assert_bad(trace_of(d, &big), "d");
+        assert_bad(purity_of(d, &big), "d");
+        assert_bad(normalize_ket(d, &one, &mut [Complex::zero()]), "d");
+        assert_bad(Model::<f64>::new(d, &[], &[], &[]), "d");
+    }
+    for n in [0, 257, usize::MAX] {
+        assert_bad(complex_expm(n, &one, 1.0, &mut big, &mut []), "n");
+    }
+}
+fn model_and_hermitian<T: Float>() {
+    // D3.3 and D3.4.
+    use ricemath_lindblad::Model;
+    let h = re::<T>(&[1.0, 0.0, 0.0, 1.0]);
+    let l = re::<T>(&[0.0, 1.0, 0.0, 0.0]);
+    let none: [T; 0] = [];
+    assert_eq!(Model::new(2, &h, &[], &none).unwrap().jump_count(), 0);
+    Model::new(2, &h, &l, &[T::ZERO]).unwrap();
+    assert_bad(Model::new(2, &h[..3], &[], &none), "h");
+    assert_bad(Model::new(2, &[&h[..], &h[..]].concat(), &[], &none), "h");
+    assert_bad(Model::new(2, &h, &l[..3], &[T::ONE]), "jumps");
+    assert_bad(Model::new(2, &h, &l, &none), "jumps");
+    for rate in [-T::ONE, T::NAN, T::INFINITY] {
+        assert_bad(Model::new(2, &h, &l, &[rate]), "rates");
+    }
+    let limit = T::from_f64(64.0) * T::EPSILON;
+    for (factor, ok) in [(T::HALF, true), (T::ONE, true), (T::TWO, false)] {
+        let mut upper = h.clone();
+        upper[1].re = limit * factor;
+        let mut diagonal = h.clone();
+        diagonal[0].im = limit * factor;
+        for a in [upper, diagonal] {
+            let mut values = [T::ZERO; 2];
+            let r = hermitian_eigenvalues(2, &a, &mut values, &mut common::zeros(4));
+            if ok {
+                r.unwrap();
+                // The lower triangle and the real diagonal give exactly the identity.
+                assert!(values.iter().all(|v| common::close(*v, T::ONE, 0.0)));
+            } else {
+                assert_bad(r, "a");
+            }
+        }
+    }
+}
+#[test]
+fn edge_model_and_hermitian_threshold() {
+    model_and_hermitian::<f64>();
+    model_and_hermitian::<f32>();
+}
+#[test]
+fn edge_buffers_and_argument_order() {
+    // D3.5, D3.6: one-short buffers, untouched tails, the first fault wins.
+    use ricemath_lindblad::{Model, jump_trajectory, no_jump_evolve, steady_state};
+    let h = re::<f64>(&[0.0; 4]);
+    let l = re::<f64>(&[0.0, 1.0, 0.0, 0.0]);
+    let m = Model::new(2, &h, &l, &[1.0]).unwrap();
+    let psi = re::<f64>(&[1.0, 0.0]);
+    let mark = Complex::real(7.0);
+    let (mut out, mut w) = ([mark; 6], [mark; 32]);
+    steady_state(&m, &mut out, &mut w).unwrap();
+    assert_eq!(bits(&out[4..]), bits(&[mark; 2]));
+    assert_eq!(bits(&w[20..]), bits(&[mark; 12]));
+    assert_bad(steady_state(&m, &mut out[..3], &mut w), "out");
+    assert_bad(steady_state(&m, &mut out, &mut w[..19]), "work");
+    out = [mark; 6];
+    no_jump_evolve(&m, &psi, 1.0, &mut out, &mut w).unwrap();
+    assert_eq!(bits(&out[2..]), bits(&[mark; 4]));
+    assert_bad(no_jump_evolve(&m, &psi, 1.0, &mut out[..1], &mut w), "out");
+    let short = no_jump_evolve(&m, &psi, 1.0, &mut out, &mut w[..15]);
+    assert_bad(short, "work");
+    let short = jump_trajectory(&m, &psi, 1.0, &[0.5], &mut out, &mut w[..19]);
+    assert_bad(short, "work");
+    assert_bad(no_jump_evolve(&m, &psi[..1], -1.0, &mut [], &mut []), "psi");
+    assert_bad(no_jump_evolve(&m, &psi, -1.0, &mut [], &mut []), "t");
+    assert_bad(relax(-1.0, -1.0, 0.0, &h, -1.0, &mut []), "gamma1");
+}
+#[test]
+fn edge_oscillator_and_expm() {
+    // D3.7, D3.8.
+    let above = Complex::real(64.0_f64.next_up());
+    assert_bad(coherent_ket(16, above, &mut common::zeros(16)), "alpha");
+    let above = Complex::real(64.0_f32.next_up());
+    assert_bad(coherent_ket(16, above, &mut common::zeros(16)), "alpha");
+    for nbar in [1.0e30, f64::MAX] {
+        let mut rho = common::zeros::<f64>(16);
+        thermal_state(4, nbar, &mut rho).unwrap();
+        assert!((0..4).all(|k| common::close(rho[5 * k].re, 0.25, 8.0)));
+    }
+    let mut rho = common::zeros::<f32>(16);
+    thermal_state(4, f32::MAX, &mut rho).unwrap();
+    assert!(common::close(rho[0].re, 0.25, 8.0));
+    let (mut out, mut work) = ([Complex::<f64>::zero()], [Complex::zero(); 2]);
+    let a = re::<f64>(&[100.0]);
+    complex_expm(1, &a, f64::from_bits(1), &mut out, &mut work).unwrap();
+    assert!(common::close(out[0].re, 1.0, 1.0));
+    complex_expm(1, &a, -1.0, &mut out, &mut work).unwrap();
+    assert!(common::close(out[0].re, libm::exp(-100.0), 512.0));
+    complex_expm(1, &a, 1.0, &mut out, &mut work).unwrap();
+    assert!(out[0].re.is_finite() && out[0].re > 1.0e43);
+    let (mut out, mut work) = ([Complex::<f32>::zero()], [Complex::zero(); 2]);
+    overflows(complex_expm(1, &re(&[100.0]), 1.0, &mut out, &mut work));
+}
+#[test]
+fn edge_rk4_and_adaptive_limits() {
+    // D3.9, D3.10.
+    use ricemath_lindblad::{Model, evolve_adaptive, evolve_rk4};
+    let h = re::<f64>(&[0.5]);
+    let m = Model::new(1, &h, &[], &[]).unwrap();
+    let rho = re::<f64>(&[1.0]);
+    let mut out = [Complex::zero()];
+    let mut w = common::zeros::<f64>(16);
+    for steps in [1, 1_048_576] {
+        evolve_rk4(&m, &rho, -1.0, steps, &mut out, &mut w).unwrap();
+        assert!(common::close(out[0].re, 1.0, 4.0));
+    }
+    for steps in [0, 1_048_577] {
+        let r = evolve_rk4(&m, &rho, 1.0, steps, &mut out, &mut w);
+        assert_bad(r, "steps");
+    }
+    let (lo, hi) = (64.0 * f64::EPSILON, 0.0625);
+    for tol in [lo, hi] {
+        let n = evolve_adaptive(&m, &rho, 0.0, tol, &mut out, &mut w).unwrap();
+        assert_eq!(n, 0);
+        assert_eq!(bits(&out), bits(&rho));
+        evolve_adaptive(&m, &rho, 1.0, tol, &mut out, &mut w).unwrap();
+    }
+    for tol in [lo.next_down(), hi.next_up()] {
+        let r = evolve_adaptive(&m, &rho, 1.0, tol, &mut out, &mut w);
+        assert_bad(r, "tol");
+    }
+    assert_bad(evolve_adaptive(&m, &rho, -1.0, hi, &mut out, &mut w), "t");
+    // A decay rate of 2^30 holds h near 3 / rate: more than 100000 attempts to t = 1.
+    let zero = re::<f64>(&[0.0; 4]);
+    let l = re::<f64>(&[0.0, 1.0, 0.0, 0.0]);
+    let stiff = Model::new(2, &zero, &l, &[1_073_741_824.0]).unwrap();
+    let excited = re::<f64>(&[0.0, 0.0, 0.0, 1.0]);
+    let (mut state, mut work) = (common::zeros::<f64>(4), common::zeros::<f64>(48));
+    no_value(
+        evolve_adaptive(&stiff, &excited, 1.0, hi, &mut state, &mut work),
+        "the step limit was reached",
+    );
+}
+#[test]
+fn edge_steady_pivot() {
+    // D3.11: a zero generator and a rate under the pivot threshold have no unique state.
+    use ricemath_lindblad::{Model, steady_state};
+    let zero = re::<f64>(&[0.0; 4]);
+    let l = re::<f64>(&[0.0, 1.0, 0.0, 0.0]);
+    let (mut out, mut w) = (common::zeros::<f64>(4), common::zeros::<f64>(20));
+    let why = "the steady state is not unique";
+    let none = Model::new(2, &zero, &[], &[]).unwrap();
+    no_value(steady_state(&none, &mut out, &mut w), why);
+    let below = Model::new(2, &zero, &l, &[4.0 * f64::EPSILON]).unwrap();
+    no_value(steady_state(&below, &mut out, &mut w), why);
+    let above = Model::new(2, &zero, &l, &[1.0e-10]).unwrap();
+    steady_state(&above, &mut out, &mut w).unwrap();
+    assert!(common::close(out[0].re, 1.0, 8.0));
+}
+#[test]
+fn edge_kets_and_jump_indices() {
+    // D3.14, D3.15.
+    use ricemath_lindblad::{Model, apply_jump, jump_probabilities, normalize_ket};
+    let mut out = common::zeros::<f64>(2);
+    for scale in [f64::from_bits(1), 1.0e-300, 1.0e300] {
+        let norm = normalize_ket(2, &re(&[scale, 0.0]), &mut out).unwrap();
+        assert_eq!(norm.to_bits(), scale.to_bits());
+        assert!(common::close(out[0].re, 1.0, 1.0));
+    }
+    no_value(normalize_ket(2, &re(&[0.0, 0.0]), &mut out), "zero ket");
+    let h = re::<f64>(&[0.0; 4]);
+    let l = re::<f64>(&[0.0, 1.0, 0.0, 0.0]);
+    let m = Model::new(2, &h, &l, &[0.0]).unwrap();
+    let ground = re::<f64>(&[1.0, 0.0]);
+    no_value(apply_jump(&m, 0, &ground, &mut out), "zero jump ket");
+    for which in [1, usize::MAX] {
+        assert_bad(apply_jump(&m, which, &ground, &mut out), "which");
+    }
+    let mut p = [7.0];
+    let total = jump_probabilities(&m, &re(&[0.0, 1.0]), &mut p).unwrap();
+    assert_eq!([total.to_bits(), p[0].to_bits()], [0, 0]);
+}
+#[test]
+fn edge_trajectory() {
+    // D3.16, D3.17: endpoints, exhaustion, the jump limit and final-time equality.
+    use ricemath_lindblad::{Model, jump_trajectory, no_jump_evolve};
+    let h = re::<f64>(&[0.0]);
+    let l = re::<f64>(&[1.0]);
+    let m = Model::new(1, &h, &l, &[1.0]).unwrap();
+    let psi = re::<f64>(&[1.0]);
+    let (mut out, mut w) = ([Complex::zero()], common::zeros::<f64>(5));
+    let mut run = |model: &Model<'_, f64>, p: &[Complex<f64>], t: f64, u: &[f64]| {
+        jump_trajectory(model, p, t, u, &mut out, &mut w)
+    };
+    for u in [0.0, 1.0, -0.5, f64::NAN, f64::INFINITY] {
+        assert_bad(run(&m, &psi, 1.0, &[0.5, u]), "uniforms");
+    }
+    for t in [-1.0, f64::NAN] {
+        assert_bad(run(&m, &psi, t, &[]), "t");
+    }
+    assert_bad(run(&m, &[], 1.0, &[]), "psi0");
+    no_value(run(&m, &re(&[0.0]), 1.0, &[0.5]), "zero ket");
+    no_value(run(&m, &psi, 1.0, &[]), "uniforms exhausted");
+    let (mut phi, mut work) = ([Complex::zero()], common::zeros::<f64>(4));
+    let s = no_jump_evolve(&m, &psi, 0.5, &mut phi, &mut work).unwrap();
+    assert_eq!(run(&m, &psi, 0.5, &[s.next_down()]).unwrap(), 0);
+    // Survival equal to r at the final time is a jump: it then needs a second uniform.
+    no_value(run(&m, &psi, 0.5, &[s]), "uniforms exhausted");
+    let fast = Model::new(1, &h, &l, &[1.0e6]).unwrap();
+    no_value(run(&fast, &psi, 1.0, &vec![0.5; 8200]), "jump limit");
+}
+fn spectral_edges<T: Float>(huge: f64, tiny: f64, largest: f64) {
+    // D3.18, D3.19.
+    let mut values = [T::ZERO; 2];
+    let mut work = common::zeros::<T>(16);
+    for s in [0.0, tiny, 1.0, huge] {
+        hermitian_eigenvalues(2, &re(&[s; 4]), &mut values, &mut work).unwrap();
+        let s = T::from_f64(s);
+        assert!(values[0].abs() <= T::from_f64(8.0) * T::EPSILON * s);
+        assert!(common::close(values[1], s * T::TWO, 8.0));
+    }
+    let near_one = T::ONE + T::EPSILON;
+    let a = [T::ONE, T::ZERO, T::ZERO, near_one].map(Complex::real);
+    hermitian_eigenvalues(2, &a, &mut values, &mut work).unwrap();
+    assert!(common::close(values[1], near_one, 0.0));
+    let top = re::<T>(&[largest; 4]);
+    overflows(hermitian_eigenvalues(2, &top, &mut values, &mut work));
+    let odd = re::<T>(&[1.5, 0.0, 0.0, -0.5]);
+    let entropy = von_neumann_entropy(2, &odd, &mut work).unwrap();
+    let want = T::from_f64(-1.5 * libm::log(1.5));
+    assert!(common::close(entropy, want, 8.0));
+    let one = re::<T>(&[1.0, 0.0, 0.0, 0.0]);
+    let f = state_fidelity(2, &odd, &one, &mut work).unwrap();
+    assert!(common::close(f, T::from_f64(1.5), 8.0));
+}
+#[test]
+fn edge_spectral() {
+    spectral_edges::<f64>(1.0e300, 1.0e-300, f64::MAX);
+    spectral_edges::<f32>(1.0e37, 1.0e-37, f64::from(f32::MAX));
+}
+fn driven_scaling<T: Float>(scales: [f64; 2]) {
+    // D3.13: a common scale of all rates and frequencies keeps the steady state.
+    let at = |s: f64| {
+        let mut out = common::zeros::<T>(4);
+        let v = [0.5, -0.75, 1.0, 0.25].map(|x| T::from_f64(x * s));
+        driven(v[0], v[1], v[2], v[3], &mut out).unwrap();
+        out
+    };
+    let base = at(1.0);
+    for s in scales {
+        near(&at(s), &base, 8.0);
+    }
+    let mut out = common::zeros::<T>(4);
+    driven(T::ZERO, -T::ONE, T::ONE, T::ZERO, &mut out).unwrap();
+    near(&out, &re::<T>(&[1.0, 0.0, 0.0, 0.0]), 4.0);
+    assert_bad(driven(T::ONE, T::ONE, T::ZERO, T::ZERO, &mut out), "gamma1");
+}
+#[test]
+fn edge_driven_scaling() {
+    driven_scaling::<f64>([libm::ldexp(1.0, 900), libm::ldexp(1.0, -900)]);
+    driven_scaling::<f32>([libm::ldexp(1.0, 100), libm::ldexp(1.0, -100)]);
+}
+#[test]
+fn edge_thermal_drive_correlation_overflow() {
+    // D3.20 to D3.23: zero inputs and NoValue propagation.
+    use ricemath_lindblad::Model;
+    use ricemath_lindblad::propagate::two_time_correlation;
+    use ricemath_lindblad::rk4::evolve_rk4_driven;
+    let rho = re::<f64>(&[0.5, 0.0, 0.0, 0.5]);
+    let mut out = common::zeros::<f64>(4);
+    thermal_relax(0.0, 0.0, 0.0, 0.0, &rho, 0.0, &mut out).unwrap();
+    assert_eq!(bits(&out), bits(&rho));
+    overflows(thermal_relax(f64::MAX, 1.0, 0.0, 0.0, &rho, 1.0, &mut out));
+    bloch_state(2.0, 2.0, 2.0, &mut out).unwrap();
+    let mut v = [0.0; 3];
+    bloch_vector(&out, &mut v).unwrap();
+    assert!(v.iter().all(|x| common::close(*x, 2.0, 4.0)));
+    let h = re::<f64>(&[0.0]);
+    let m = Model::new(1, &h, &[], &[]).unwrap();
+    let one = re::<f64>(&[1.0]);
+    let mut w = common::zeros::<f64>(8);
+    evolve_rk4_driven(&m, &h, 0.0, &one, 0.0, 1, &mut out, &mut w).unwrap();
+    assert_eq!(bits(&out[..1]), bits(&one));
+    let wide_h = re::<f64>(&[1.0e300, 0.0, 0.0, -1.0e300]);
+    let m = Model::new(2, &wide_h, &[], &[]).unwrap();
+    let mut w = common::zeros::<f64>(72);
+    overflows(two_time_correlation(&m, &rho, &rho, &rho, 1.0e300, &mut w));
+}
