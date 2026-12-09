@@ -1,8 +1,0 @@
-LINDBLAD-CAPI-MUTANTS-18-ZEROS: eigensystem zero-staging tests and equivalent-mutant note
-
-Add capi/tests/mutants_18_zeros.rs, which checks the zeros-staged values output
-of rm_lindblad_hermitian_eigensystem (f64 and f32) against core bits and errors.
-Add docs/mutants/capi-18-zeros.md: the zeros Default mutant is equivalent, and
-the text TIMEOUT mutant has no loop limit (real code is correct, not changed).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

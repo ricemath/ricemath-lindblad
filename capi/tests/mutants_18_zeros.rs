@@ -72,9 +72,14 @@ macro_rules! eigensystem_staging {
                         Ok(()) => {
                             assert_eq!(code, 0);
                             assert_eq!(detail.code, 0);
-                            let got: Vec<_> = vectors.iter().map(|z| (z.re.to_bits(), z.im.to_bits())).collect();
-                            let want: Vec<_> =
-                                want_vectors.iter().map(|z| (z.re.to_bits(), z.im.to_bits())).collect();
+                            let got: Vec<_> = vectors
+                                .iter()
+                                .map(|z| (z.re.to_bits(), z.im.to_bits()))
+                                .collect();
+                            let want: Vec<_> = want_vectors
+                                .iter()
+                                .map(|z| (z.re.to_bits(), z.im.to_bits()))
+                                .collect();
                             assert_eq!(got, want, "vectors of {a:?}");
                         }
                         Err(Error::InvalidInput { name, reason }) => {
@@ -108,7 +113,11 @@ macro_rules! eigensystem_staging {
     };
 }
 
-eigensystem_staging!(zero_staging_eigensystem_f64, f64, rm_lindblad_hermitian_eigensystem);
+eigensystem_staging!(
+    zero_staging_eigensystem_f64,
+    f64,
+    rm_lindblad_hermitian_eigensystem
+);
 eigensystem_staging!(
     zero_staging_eigensystem_f32,
     f32,
