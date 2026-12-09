@@ -1906,3 +1906,55 @@ values.tsv trace_of: Report { rows: 12, error_rows: 3, x_rows: 9, worst: 0.0 }
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-lindblad-rust/go	5.117s
+?   	github.com/ricemath/ricemath-lindblad-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-lindblad-rust/go	0.015s
+?   	github.com/ricemath/ricemath-lindblad-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+855 checks
+sverif C contract checks passed
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.05s
+types check: 4 value exports, 42 Functions members
+wasm replay: 1109 fixture rows with equal bits
+sverif wasm contract checks passed
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+20 files already formatted
+
+== Python: pyo3 package python/pyo3 builds outside the root workspace
+
+== Python: package tests under pytest (ctypes over the C library)
+.......ss.s.....F....................................................... [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 29%]
+........................................................................ [ 35%]
+........................................................................ [ 41%]
+........................................................................ [ 47%]
+........................................................................ [ 53%]
+........................................................................ [ 59%]
+........................................................................ [ 65%]
+......................................................................
