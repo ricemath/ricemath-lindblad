@@ -64,6 +64,10 @@ use crate::model::Model;
 ///
 /// [`crate::liouvillian`] represents the same derivative as a matrix;
 /// [`crate::evolve_adaptive`] integrates it with step-size control.
+///
+/// # Notes
+/// f32: the same operations in single precision.
+/// Provenance: no text was read for this item; it is the master equation of [`crate::Model`], with no citation.
 pub fn lindblad_rhs<T: Float>(
     model: &Model<'_, T>,
     rho: &[Complex<T>],
@@ -112,6 +116,10 @@ pub fn lindblad_rhs<T: Float>(
 ///
 /// [`crate::lindblad_rhs`] acts directly on a state; [`crate::propagator`] exponentiates
 /// the Liouvillian for a specified time.
+///
+/// # Notes
+/// f32: the same operations in single precision.
+/// Provenance: no text was read for this item; it is the master equation of [`crate::Model`], with no citation.
 pub fn liouvillian<T: Float>(
     model: &Model<'_, T>,
     out: &mut [Complex<T>],
@@ -156,6 +164,10 @@ pub fn liouvillian<T: Float>(
 ///
 /// [`crate::no_jump_evolve`] evolves with this Hamiltonian; [`crate::liouvillian`]
 /// includes the jump terms for density-matrix evolution.
+///
+/// # Notes
+/// f32: the same operations in single precision.
+/// Provenance: no text was read for this item; it is the master equation of [`crate::Model`], with no citation.
 pub fn effective_hamiltonian<T: Float>(
     model: &Model<'_, T>,
     out: &mut [Complex<T>],
