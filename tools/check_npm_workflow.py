@@ -1,109 +1,58 @@
 """Check the npm release workflow (standard library only, no network).
 
 Rules for .github/workflows/npm.yml:
-  1. A step that runs `npm publish` without `--dry-run` must be guarded by
+  1. A step that runs `npm publish` without `--dry-run` needs the guards
      `github.ref_type == 'tag'` and `startsWith(github.ref_name, 'npm-v')`.
   2. The job that publishes must name `environment: npm`.
   3. The tag pattern must be `npm-v*`.
-  4. The workflow must check that the tag is `npm-v` + the version in wasm/js/package.json.
-  5. Every `uses:` line must pin an action by a 40-character commit sha.
+  4. The workflow must check the tag against the version in wasm/js/package.json.
+  5. Action pins (rule 5) are checked by tools/check_action_pins.py, reused here.
 
 Usage:
   python3 -I tools/check_npm_workflow.py FILE     check one workflow file
   python3 -I tools/check_npm_workflow.py --self-test
 """
 
+import os
 import pathlib
 import re
 import sys
 import tempfile
 
-JOB_HEADER = re.compile(r"^  ([A-Za-z_][A-Za-z0-9_-]*):\s*$")
-STEP_START = re.compile(r"^      - ")
-PUBLISH = re.compile(r"\bnpm publish\b")
-ENVIRONMENT_NPM = re.compile(r"^\s+environment:\s*npm\s*$")
-TAG_PATTERN = re.compile(r"\btags:.*['\"]?npm-v\*['\"]?")
-VERSION_CHECK = "npm-v$version"
-USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)")
-FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
-TAG_GUARD = ("github.ref_type == 'tag'", "startsWith(github.ref_name, 'npm-v')")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from check_action_pins import check_text as check_pins  # noqa: E402
 
-
-def _job_bounds(lines: list[str], index: int) -> tuple[int, int]:
-    """Return (header line index, end index) of the job that holds line `index`."""
-    start = 0
-    for number in range(index, -1, -1):
-        if JOB_HEADER.match(lines[number]):
-            start = number
-            break
-    end = len(lines)
-    for number in range(start + 1, len(lines)):
-        if JOB_HEADER.match(lines[number]):
-            end = number
-            break
-    return start, end
-
-
-def _guard_text(lines: list[str], index: int) -> str:
-    """Return the `if:` lines of the job and of the step that holds line `index`."""
-    job_start, _ = _job_bounds(lines, index)
-    first_step = index
-    for number in range(job_start + 1, index + 1):
-        if STEP_START.match(lines[number]):
-            first_step = number
-            break
-    step_start = job_start
-    for number in range(index, job_start, -1):
-        if STEP_START.match(lines[number]):
-            step_start = number
-            break
-    guards = []
-    for number in range(job_start + 1, index + 1):
-        is_job_level = number < first_step
-        is_this_step = number >= step_start
-        if "if:" in lines[number] and (is_job_level or is_this_step):
-            guards.append(lines[number])
-    return "\n".join(guards)
+JOB = re.compile(r"^  [A-Za-z_][\w-]*:\s*$")
+STEP = re.compile(r"^      - ")
+GUARDS = ("github.ref_type == 'tag'", "startsWith(github.ref_name, 'npm-v')")
 
 
 def check_text(name: str, text: str) -> list[str]:
     """Return the error strings for the text of one workflow file."""
-    errors: list[str] = []
+    errors = list(check_pins(name, text))
     lines = text.splitlines()
-
-    tag_lines = [n for n, line in enumerate(lines, 1) if "tags:" in line]
-    if not any(TAG_PATTERN.search(lines[n - 1]) for n in tag_lines):
-        at = tag_lines[0] if tag_lines else 1
-        errors.append(f"{name}:{at}: tag pattern is not npm-v* (rule: tag pattern)")
-
-    if VERSION_CHECK not in text or "package.json" not in text:
-        errors.append(f"{name}:1: tag/version check is missing (rule: tag/version check)")
-
+    tags = [n for n, line in enumerate(lines, 1) if "tags:" in line]
+    if not any("'npm-v*'" in lines[n - 1] or '"npm-v*"' in lines[n - 1] for n in tags):
+        errors.append(f"{name}:{(tags or [1])[0]}: tag pattern is not npm-v* (rule 3)")
+    if "npm-v$version" not in text or "package.json" not in text:
+        errors.append(f"{name}:1: tag/version check is missing (rule 4)")
     for index, line in enumerate(lines):
-        if PUBLISH.search(line) and "--dry-run" not in line:
-            guard = _guard_text(lines, index)
-            if not all(part in guard for part in TAG_GUARD):
-                errors.append(
-                    f"{name}:{index + 1}: npm publish without --dry-run can run on "
-                    "workflow_dispatch (rule: publish only on npm-v tag)"
-                )
-            job_start, job_end = _job_bounds(lines, index)
-            block = lines[job_start:job_end]
-            if not any(ENVIRONMENT_NPM.match(item) for item in block):
-                errors.append(
-                    f"{name}:{index + 1}: publish job has no environment: npm "
-                    "(rule: environment npm)"
-                )
-
-        match = USES.match(line)
-        if match:
-            ref = match.group(1)
-            sha = ref.rpartition("@")[2]
-            if "@" not in ref or not FULL_SHA.match(sha):
-                errors.append(
-                    f"{name}:{index + 1}: action is not pinned by a 40-character sha "
-                    "(rule: sha pin)"
-                )
+        if "npm publish" not in line or "--dry-run" in line:
+            continue
+        job = max(n for n in range(index + 1) if n == 0 or JOB.match(lines[n]))
+        steps = [n for n in range(job, index + 1) if STEP.match(lines[n])]
+        first = steps[0] if steps else index
+        this = steps[-1] if steps else index
+        # Guards that apply: job-level `if:` (before the first step) and the step's own `if:`.
+        guard = "\n".join(
+            lines[n] for n in range(job, index + 1)
+            if "if:" in lines[n] and (n < first or n >= this)
+        )
+        if not all(g in guard for g in GUARDS):
+            errors.append(f"{name}:{index + 1}: npm publish without --dry-run can run on workflow_dispatch (rule 1)")
+        end = next((n for n in range(job + 1, len(lines)) if JOB.match(lines[n])), len(lines))
+        if "environment: npm" not in [l.strip() for l in lines[job:end]]:
+            errors.append(f"{name}:{index + 1}: publish job has no environment: npm (rule 2)")
     return errors
 
 
@@ -135,54 +84,34 @@ jobs:
         run: npm publish --provenance --access public
 """
 
+CASES = {
+    "publish on dispatch": ("        if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", "", "publish only on npm-v tag"),
+    "no environment": ("    environment: npm\n", "", "environment: npm"),
+    "wrong tag pattern": ("tags: ['npm-v*']", "tags: ['v*']", "tag pattern"),
+    "no version check": ("npm-v$version", "x$version", "tag/version check"),
+    "unpinned action": ("11bd71901bbe5b1630ceea73d27597364c9af683", "v4", "40-character"),
+}
+
 
 def self_test() -> int:
-    """Check each failure case and the good file. Return 0 when all cases pass."""
-    failures = []
-    if check_text("good.yml", GOOD):
-        failures.append("good file was refused")
-
-    cases = {
-        "publish on dispatch": GOOD.replace(
-            "        if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"
-            "        run: npm publish --provenance",
-            "        run: npm publish --provenance",
-        ),
-        "no environment": GOOD.replace("    environment: npm\n", ""),
-        "wrong tag pattern": GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"),
-        "no version check": GOOD.replace("npm-v$version", "x$version").replace(
-            "package.json", "pkg.json"
-        ),
-        "unpinned action": GOOD.replace(
-            "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-            "actions/checkout@v4",
-        ),
-    }
-    expected_rule = {
-        "publish on dispatch": "publish only on npm-v tag",
-        "no environment": "environment npm",
-        "wrong tag pattern": "tag pattern",
-        "no version check": "tag/version check",
-        "unpinned action": "sha pin",
-    }
-    for label, bad in cases.items():
-        errors = check_text("bad.yml", bad)
-        if not any(expected_rule[label] in error for error in errors):
-            failures.append(f"{label}: expected rule '{expected_rule[label]}', got {errors}")
-
+    """Check the good file and each failure case. Return 0 when all pass."""
+    failures = [f"good file refused: {check_text('good.yml', GOOD)}"] if check_text("good.yml", GOOD) else []
+    for label, (old, new, rule) in CASES.items():
+        bad = GOOD.replace(old, new, 1)
+        if bad == GOOD and label != "publish on dispatch":
+            failures.append(f"{label}: case did not change the file")
+        if not any(rule in e for e in check_text("bad.yml", bad)):
+            failures.append(f"{label}: expected '{rule}' in {check_text('bad.yml', bad)}")
     with tempfile.TemporaryDirectory() as directory:
         path = pathlib.Path(directory) / "bad.yml"
-        path.write_text(cases["publish on dispatch"], encoding="utf-8")
-        errors = check_text(str(path), path.read_text(encoding="utf-8"))
-        if not any(f"{path}:" in error for error in errors):
-            failures.append("error does not name the file")
-
+        path.write_text(GOOD.replace(*CASES["publish on dispatch"][:2], 1), encoding="utf-8")
+        if not any(f"{path}:" in e for e in check_text(str(path), path.read_text(encoding="utf-8"))):
+            failures.append("error does not name the file and line")
     for failure in failures:
         print(f"self-test FAILED: {failure}", file=sys.stderr)
-    if failures:
-        return 1
-    print("npm workflow self-test: all cases pass")
-    return 0
+    if not failures:
+        print("npm workflow self-test: all cases pass")
+    return 1 if failures else 0
 
 
 def main(argv: list[str]) -> int:
@@ -192,14 +121,12 @@ def main(argv: list[str]) -> int:
     if len(argv) != 1:
         print("usage: check_npm_workflow.py FILE | --self-test", file=sys.stderr)
         return 2
-    path = pathlib.Path(argv[0])
-    errors = check_text(str(path), path.read_text(encoding="utf-8"))
+    errors = check_text(argv[0], pathlib.Path(argv[0]).read_text(encoding="utf-8"))
     for error in errors:
         print(error, file=sys.stderr)
-    if errors:
-        return 1
-    print(f"npm workflow check passed: {path}")
-    return 0
+    if not errors:
+        print(f"npm workflow check passed: {argv[0]}")
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":
