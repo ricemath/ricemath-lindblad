@@ -6,7 +6,7 @@ use warnings;
 
 use Test2::V0;
 use Carp           qw(croak);
-use Cwd           qw(getcwd);
+use Cwd            qw(getcwd);
 use File::Basename qw(dirname);
 use File::Spec;
 use File::Temp qw(tempdir);
