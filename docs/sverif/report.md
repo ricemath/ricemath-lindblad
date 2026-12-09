@@ -189,15 +189,13 @@ The artifact held 280 rows. 29 of them reused an input of a later fixture set in
 
 ### Scope crosswalk (PLAN.md)
 
-| Item | PLAN.md reason | Present state |
-|---|---|---|
-| Sparse storage, sparse Liouvillians | adjustment 3: dense only, d <= 16 | excluded |
-| Iterative steady-state and large-system solvers | adjustment 3 | excluded |
-| Liouvillian spectrum | adjustment 7: needs a general eigen solver | excluded |
-| Bloch-Redfield, non-Markovian equations | adjustment 7 | excluded |
-| General time-dependent Hamiltonians | adjustment 7 | excluded; a periodic drive was added later (spec/driven.yaml, evolve_rk4_driven) |
-| Two-time correlations | adjustment 7 (not in 0.1) | added later (spec/correlation.yaml) |
-| C ABI, Python and other languages | "Later, not in 0.1" in PLAN.md | obsolete as a present-state statement: the bindings exist and D5 applies to them |
+- Sparse storage, sparse Liouvillians. PLAN.md: adjustment 3: dense only, d <= 16. Now: excluded.
+- Iterative steady-state and large-system solvers. PLAN.md: adjustment 3. Now: excluded.
+- Liouvillian spectrum. PLAN.md: adjustment 7: needs a general eigen solver. Now: excluded.
+- Bloch-Redfield, non-Markovian equations. PLAN.md: adjustment 7. Now: excluded.
+- General time-dependent Hamiltonians. PLAN.md: adjustment 7. Now: excluded; a periodic drive was added later (spec/driven.yaml, evolve_rk4_driven).
+- Two-time correlations. PLAN.md: adjustment 7 (not in 0.1). Now: added later (spec/correlation.yaml).
+- C ABI, Python and other languages. PLAN.md: "Later, not in 0.1" in PLAN.md. Now: obsolete as a present-state statement: the bindings exist and D5 applies to them.
 
 ### Support inventory (D1)
 

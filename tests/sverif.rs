@@ -1411,9 +1411,16 @@ fn public_item_doc_gaps_are_all_in_findings() {
                 doc.push('\n');
                 continue;
             }
-            let item = ["pub const fn ", "pub fn ", "pub struct ", "pub enum ", "pub trait ", "pub const "]
-                .iter()
-                .find_map(|p| line.strip_prefix(p));
+            let item = [
+                "pub const fn ",
+                "pub fn ",
+                "pub struct ",
+                "pub enum ",
+                "pub trait ",
+                "pub const ",
+            ]
+            .iter()
+            .find_map(|p| line.strip_prefix(p));
             if let Some(rest) = item {
                 let name = rest.split(['<', '(', ':', ' ']).next().unwrap_or("");
                 // The private `Sealed` supertrait is not part of the public surface.
