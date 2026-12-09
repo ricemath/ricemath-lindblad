@@ -746,9 +746,10 @@ def dopri(rhs: Mat, y: Mat, size: Mat, t: Mat, tol: Mat) -> tuple[int, int, Mat,
         last = h >= t - tau
         h = t - tau if last else h
         k = [rhs(y)]
-        for row in (*M.DP_A[1:], M.DP_B):
-            y5 = y + h * mix(row, k)
-            k.append(rhs(y5))
+        for row in M.DP_A[1:]:
+            k.append(rhs(y + h * mix(row, k)))
+        y5 = y + h * mix(M.DP_B, k)
+        k.append(rhs(y5))
         r = size(h * mix(M.DP_E, k)) / (tol * max(1, size(y)))
         margin = min(margin, float(abs(r - 1)))
         if r <= 1:
