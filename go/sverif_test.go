@@ -162,7 +162,7 @@ func observeOps[T Float](ops map[string]goOp[T]) {
 	}
 	ops["hermitian_eigensystem"] = func(in *replayIn[T]) ([]T, error) {
 		d := in.int()
-		values, vectors := make([]T, d), zeros[T](d*d)
+		values, vectors := make([]T, d, d+2*d*d), zeros[T](d*d)
 		err := HermitianEigensystem(d, in.rest(), values, vectors, work[T](d))
 		return append(values, flat(vectors)...), err
 	}
