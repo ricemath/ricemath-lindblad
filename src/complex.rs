@@ -9,6 +9,18 @@ use core::ops::{Add, Div, Mul, Neg, Sub};
 use crate::float::Float;
 
 /// A complex number `re + i im`.
+///
+/// # Examples
+/// ```
+/// use ricemath_lindblad::Complex;
+/// let z = Complex::new(1.0_f64, 2.0) * Complex::new(3.0, 4.0);
+/// assert_eq!((z.re.to_bits(), z.im.to_bits()), ((-5.0_f64).to_bits(), 10.0_f64.to_bits()));
+/// ```
+///
+/// # Notes
+/// Units: each part has the unit of its use; the type attaches no unit.
+/// f32: `Complex<f32>` runs the same operations in single precision.
+/// Provenance: no text was read for this item; it is a design choice of `PLAN.md` (C2).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Complex<T> {
     /// The real part.
@@ -32,6 +44,11 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::real`].
+    ///
+    /// # Notes
+    /// Units: each part keeps the unit of its input; no unit is attached.
+    /// f32: the same operation in single precision.
+    /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
     #[must_use]
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
@@ -51,6 +68,11 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::new`].
+    ///
+    /// # Notes
+    /// Units: each part keeps the unit of its input; no unit is attached.
+    /// f32: the same operation in single precision.
+    /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
     #[must_use]
     pub fn real(re: T) -> Self {
         Self { re, im: T::ZERO }
@@ -70,6 +92,11 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::one`].
+    ///
+    /// # Notes
+    /// Units: dimensionless; zero has the unit of its use.
+    /// f32: the same value in single precision.
+    /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
     #[must_use]
     pub fn zero() -> Self {
         Self::real(T::ZERO)
@@ -89,6 +116,11 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::zero`].
+    ///
+    /// # Notes
+    /// Units: dimensionless.
+    /// f32: the same value in single precision.
+    /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
     #[must_use]
     pub fn one() -> Self {
         Self::real(T::ONE)
@@ -108,6 +140,11 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::norm_sqr`].
+    ///
+    /// # Notes
+    /// Units: the result has the unit of `self`.
+    /// f32: the same operation in single precision; it is exact.
+    /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
     #[must_use]
     pub fn conj(self) -> Self {
         Self {
@@ -130,6 +167,11 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::abs`].
+    ///
+    /// # Notes
+    /// Units: the square of the unit of `self`.
+    /// f32: the same operations in single precision; overflow starts near `2^64` in f32.
+    /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
     #[must_use]
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
@@ -149,6 +191,11 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::norm_sqr`].
+    ///
+    /// # Notes
+    /// Units: the unit of `self`.
+    /// f32: the same operation in single precision, through the f32 `hypot`.
+    /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
     #[must_use]
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
@@ -168,6 +215,11 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::div_real`].
+    ///
+    /// # Notes
+    /// Units: the unit of `self` times the unit of `s`.
+    /// f32: the same operations in single precision.
+    /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
     #[must_use]
     pub fn scale(self, s: T) -> Self {
         Self {

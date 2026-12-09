@@ -11,6 +11,17 @@ use crate::float::Float;
 use crate::matrix::get;
 
 /// Why a function gave no value.
+///
+/// # Examples
+/// ```
+/// use ricemath_lindblad::{Complex, Error, purity_of};
+/// let err = purity_of::<f64>(0, &[Complex::zero()]).unwrap_err();
+/// assert!(matches!(err, Error::InvalidInput { name: "d", .. }));
+/// ```
+///
+/// # Notes
+/// Units: none; an error carries only text. f32: f32 and f64 functions give the same errors.
+/// Provenance: no text was read for this item; it is a design choice of `PLAN.md` (C3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {
