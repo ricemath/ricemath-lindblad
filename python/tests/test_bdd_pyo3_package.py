@@ -58,7 +58,16 @@ def test_root_manifest_changes_only_the_exclude() -> None:
         if line[:1] in "+-" and not line.startswith(("+++", "---"))
     ]
     version = tomllib.loads(text)["package"]["version"]
-    allowed = {f"+{EXCLUDE_LINE}", f"-{EXCLUDE_LINE}", f'+version = "{version}"'}
+    # The repository line may change when the GitHub repository is renamed (decision D60).
+    repository = 'repository = "https://github.com/ricemath/ricemath-lindblad"'
+    old_repository = 'repository = "https://github.com/ricemath/ricemath-lindblad-rust"'
+    allowed = {
+        f"+{EXCLUDE_LINE}",
+        f"-{EXCLUDE_LINE}",
+        f'+version = "{version}"',
+        f"+{repository}",
+        f"-{old_repository}",
+    }
     old_version = re.compile(r'-version = "\d+\.\d+\.\d+"')
     require(all(line in allowed or old_version.fullmatch(line) for line in changed))
 
