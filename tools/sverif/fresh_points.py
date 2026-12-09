@@ -825,7 +825,8 @@ def steady_route(ints: list[int], args: list[float]) -> tuple:
     d, h, ls, g, _ = F.model(ints, args)
     values, vectors = mp.eig(F.liou_s(d, h, ls, g))
     first, second = sorted(range(d * d), key=lambda i: abs(values[i]))[:2]
-    assert abs(values[first]) < 1e-45 and abs(values[second]) > 1e-6
+    assert abs(values[first]) < 1e-45
+    assert abs(values[second]) > 1e-6
     rho = F.unvec(vectors[:, first], d)
     rho /= sum(rho[i, i] for i in range(d))
     _, nh, nl, ng, _ = F.nmodel(ints, args)
