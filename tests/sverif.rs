@@ -16,6 +16,18 @@ use ricemath_lindblad::qubit::{
 use ricemath_lindblad::{Complex, Error, Float, complex_expm};
 
 fn rows() -> Vec<Vec<String>> {
+    let mut all = table();
+    all.retain(|r| !r[0].starts_with("route_"));
+    all
+}
+/// The method route rows `route_<name>` of the table.
+fn route_rows(name: &str) -> Vec<Vec<String>> {
+    let mut all = table();
+    all.retain(|r| r[0] == name);
+    assert!(all.len() >= 2, "{name}: route rows missing");
+    all
+}
+fn table() -> Vec<Vec<String>> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/sverif/generated/fresh_points.tsv"
@@ -1470,4 +1482,101 @@ fn public_item_doc_gaps_are_all_in_findings() {
         }
     }
     assert!(items >= 60, "only {items} public items found");
+}
+
+fn worst(got: &[f64], want: &[f64]) -> f64 {
+    assert_eq!(got.len(), want.len(), "route length");
+    got.iter()
+        .zip(want)
+        .fold(0.0_f64, |m, (p, q)| m.max((p - q).abs()))
+}
+fn wide<T: Float>(z: &[Complex<T>]) -> Vec<f64> {
+    common::flat(z).iter().map(|v| v.to_f64()).collect()
+}
+/// Bound of a route row in the precision `T`.
+fn route_bound<T: Float>(r: &[String]) -> f64 {
+    let p = usize::from(T::MANTISSA_DIGITS != 53);
+    (common::num(&r[6 + p]) * common::eps::<T>() + common::num(&r[8 + p])) * common::num(&r[5])
+}
+fn adaptive_replay<T: Float>() {
+    for r in route_rows("route_adaptive") {
+        let ints = common::ints(&r[1]);
+        let a = common::args::<T>(&r[2]);
+        let p = common::parts(&ints, &a);
+        let m = p.model().unwrap();
+        let n = ints[0] * ints[0];
+        let (mut out, mut work) = (common::zeros::<T>(n), common::zeros::<T>(12 * n));
+        let (t, tol) = (p.rest[2 * n], p.rest[2 * n + 1]);
+        let rho = common::cm::<T>(&p.rest[..2 * n]);
+        let count = ricemath_lindblad::evolve_adaptive(&m, &rho, t, tol, &mut out, &mut work);
+        let (o, x) = (common::nums(&r[3]), common::nums(&r[4]));
+        for want in [o, x] {
+            assert_eq!(
+                T::from_usize(count.unwrap()).to_f64().to_bits(),
+                want[0].to_bits(),
+                "accepted steps"
+            );
+            assert!(common::within(
+                worst(&wide(&out), &want[1..]),
+                route_bound::<T>(&r)
+            ));
+        }
+    }
+}
+#[test]
+fn adaptive_controller_matches_independent_replay() {
+    // D2.7: given generated tableau and controller replays, the accepted count and state agree.
+    adaptive_replay::<f64>();
+    adaptive_replay::<f32>();
+}
+fn steady_replay<T: Float>() {
+    for r in route_rows("route_steady") {
+        let ints = common::ints(&r[1]);
+        let a = common::args::<T>(&r[2]);
+        let m = common::parts(&ints, &a);
+        let n = ints[0] * ints[0];
+        let (mut out, mut work) = (common::zeros::<T>(n), common::zeros::<T>(n * n + n));
+        ricemath_lindblad::steady_state(&m.model().unwrap(), &mut out, &mut work).unwrap();
+        for want in [common::nums(&r[3]), common::nums(&r[4])] {
+            assert!(common::within(
+                worst(&wide(&out), &want),
+                route_bound::<T>(&r)
+            ));
+        }
+    }
+}
+#[test]
+fn steady_state_matches_null_eigenvector_route() {
+    // D2.8: given generated normalized null eigenvectors, the bordered solve agrees.
+    steady_replay::<f64>();
+    steady_replay::<f32>();
+}
+fn jacobi_replay<T: Float>() {
+    for r in route_rows("route_jacobi") {
+        let d = common::ints(&r[1])[0];
+        let a = common::cm::<T>(&common::args::<T>(&r[2]));
+        let (mut values, mut vectors) = (vec![T::ZERO; d], common::zeros::<T>(d * d));
+        let mut work = common::zeros::<T>(d * d);
+        hermitian_eigensystem(d, &a, &mut values, &mut vectors, &mut work).unwrap();
+        let got: Vec<f64> = values.iter().map(|v| v.to_f64()).collect();
+        let o = common::nums(&r[3]);
+        let half = d + 2 * d * d;
+        assert_eq!(o.len(), 2 * half);
+        // The first block stops at the f64 eps, the second at the f32 eps.
+        let own = &o[if T::MANTISSA_DIGITS == 53 { 0 } else { half }..][..half];
+        let bound = route_bound::<T>(&r);
+        assert!(common::within(worst(&got, &own[..d]), bound), "{}", r[2]);
+        assert!(common::within(worst(&got, &common::nums(&r[4])), bound));
+        assert!(
+            common::within(worst(&wide(&vectors), &own[d..]), bound),
+            "{}",
+            r[2]
+        );
+    }
+}
+#[test]
+fn jacobi_stopping_rule_matches_independent_replay() {
+    // D2.14: given generated Jacobi replays, including both sides of the stop threshold, eigenpairs agree.
+    jacobi_replay::<f64>();
+    jacobi_replay::<f32>();
 }
