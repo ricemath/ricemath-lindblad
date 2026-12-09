@@ -292,4 +292,12 @@ SVERIF: C 2026-12-08 2bdba071003288384ada5572aaa539ee20999cd1
 - F17 holds, grade C: D3.1, D3.2, D3.5, D3.6, D3.18, D3.20, D3.22, D3.23, D7.3 and D7.4 have no new witness in this row.
 - No numerical defect was found. Grade: C, the lowest open grade (A is best).
 
-SVERIF: C 2026-12-09 a3efea3d589ced9cd121c96581fd2e7056707eb6
+Recheck 4:
+- `cargo test --offline --test sverif`: 55 passed, 0 failed, 0 ignored. No test was ignored, so no finding closes by removing an ignore attribute.
+- F17 stays OPEN, grade C: no fix row added the witnesses for D3.1, D3.2, D3.5, D3.6, D3.18, D3.20, D3.22, D3.23, D7.3 and D7.4.
+- F10a stays OPEN, grade C: the crate doc in src/lib.rs has no physical-state statement.
+- F5 stays OPEN, grade C: all 41 read values in spec/ are still none.
+- D1.11 stays SKIPPED: importing qutip fails with ModuleNotFoundError. mpmath imports, so oracle checks stay possible; no statement was SKIPPED for a missing tool.
+- No code defect was found. Grade: C, the lowest open grade.
+
+SVERIF: C 2026-12-09 f727304deb1da06a541710fb4f6ee6d64710a46d
