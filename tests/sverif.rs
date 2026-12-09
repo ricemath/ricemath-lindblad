@@ -1598,7 +1598,7 @@ fn edge_oscillator_expm_and_rk4() {
     // D3.9: step endpoints and their neighbours.
     let (h, rho) = (re(&[0.5]), re::<f64>(&[1.0]));
     let m = model(1, &h, &[], &[]);
-    let (mut out, mut w) = ([Complex::zero()], common::zeros::<f64>(4));
+    let (mut out, mut w) = ([Complex::zero()], common::zeros::<f64>(16));
     for steps in [1, 1_048_576] {
         evolve_rk4(&m, &rho, -1.0, steps, &mut out, &mut w).unwrap();
         assert!(common::close(out[0].re, 1.0, 4.0));
