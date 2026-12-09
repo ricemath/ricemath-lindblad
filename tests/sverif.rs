@@ -1581,14 +1581,14 @@ fn jacobi_stopping_rule_matches_independent_replay() {
     jacobi_replay::<f32>();
 }
 
-fn no_value<T: std::fmt::Debug>(e: Result<T, Error>, why: &str) {
+fn no_value<T>(e: Result<T, Error>, why: &str) {
     assert!(
-        matches!(&e, Err(Error::NoValue { reason }) if *reason == why),
-        "want NoValue {why}: {e:?}"
+        matches!(e.err(), Some(Error::NoValue { reason }) if reason == why),
+        "want NoValue: {why}"
     );
 }
-fn overflows<T: std::fmt::Debug>(e: Result<T, Error>) {
-    assert!(matches!(e, Err(Error::NoValue { .. })), "{e:?}");
+fn overflows<T>(e: Result<T, Error>) {
+    assert!(matches!(e.err(), Some(Error::NoValue { .. })));
 }
 fn re<T: Float>(v: &[f64]) -> Vec<Complex<T>> {
     v.iter().map(|&x| Complex::real(T::from_f64(x))).collect()
