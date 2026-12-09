@@ -109,9 +109,9 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D6.2 | no | No public item carries a citation or no-text-read statement in rustdoc; all spec read values are none (F5, grade C). |
 | D6.3 | no | Items with no f32 or single-precision statement are F8. For the others, presence only was checked; no rounding probe. |
 | D6.4 | no | Items without a rustdoc code block are F9 (functions also F3). Binding examples run in the gate but are not mapped item by item. |
-| D6.5 | SKIPPED | The crate doc states hbar = 1; the full convention checklist was not reviewed (F10, grade C). |
+| D6.5 | partial | Checklist reviewed with locators; the physical-state versus unchecked-input distinction is only in per-function notes (F10a, grade C). |
 | D7.1 | partial | check_fixtures matches the five MANIFEST files. tests/data (12 files) has no MANIFEST hash (F11, grade C). The fresh generator takes no value from the crate. |
-| D7.2 | partial | fresh_rows_follow_route_and_bound_policy pins k and the method allowance; replay uses (k*eps+method)*scale. Spec bounds of the fixture suites were not recomputed (F10, grade C). |
+| D7.2 | partial | fresh_rows_follow_route_and_bound_policy pins k and the method allowance; replay uses (k*eps+method)*scale. d7_2_spec_bounds_recomputed_from_c8 recomputes k and scale of both fixture files; the 8x mirror-error part is not recomputed (F10). |
 | D7.3 | partial | fresh_rows_follow_route_and_bound_policy: every row has O and X, within 512 binary64 eps*scale (no X dropped). Route S is present for complex_expm only (F13, grade C). |
 | D7.4 | partial | All 41 functions run; no test is ignored. cargo llvm-cov on this test file: 167 of 167 functions, 1640 of 1676 lines; the error-branch inventory is incomplete (F14, grade B). |
 | D7.5 | yes | fresh_inputs_are_excluded_from_every_fixture_set covers tests/fixtures and tests/data; O is independent of the crate; trajectory margins and bounds are recorded in each row. |
@@ -239,7 +239,18 @@ F8, OPEN, grade C: no f32 rule found for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Err
 
 F9, OPEN, grade C: no rustdoc code block for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Float`, `Complex`, `Model`, `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
 
-F10, OPEN, grade C: audit not done: convention checklist (D6.5), recomputation of fixture-suite bounds (D7.2).
+F10, PARTIAL, grade C (R3-6): D6.5 checklist reviewed, one item has a graded gap; D7.2 bounds recomputed for the fixture suites by a test.
+
+D6.5 checklist evidence:
+- hbar = 1: src/lib.rs line 7 and src/model.rs line 18 (evidence).
+- inverse Hamiltonian/rate time units: src/model.rs lines 18 and 39 (evidence).
+- ground/excited ordering: src/qubit.rs lines 53 to 58, the qubit matrix is `(ground, conj(coherence); coherence, excited)` (evidence).
+- Fock index: src/operators.rs lines 2 and 17, index `n` is the Fock state `|n>` (evidence).
+- ascending spin magnetic order: spec/spin.yaml summary, `m = k - j` ascending (evidence).
+- dephasing convention: src/generator.rs line 101 (sigma_z at rate 1 gives coherence decay rate 2) and src/qubit.rs lines 184 and 185 (evidence). No sign cross-check against R:thermal_bloch_properties was added by this row.
+- physical-state identities versus unchecked matrix inputs: not found as one statement in the crate doc. Finding F10a, grade C: the distinction is only in the per-function range notes (spec/entropy.yaml, spec/fidelity.yaml). No source was changed (limits: tests only).
+
+D7.2: test `d7_2_spec_bounds_recomputed_from_c8` in tests/sverif.rs reads both fixture files and recomputes the C8 rule for every value row: k is a power of two and at least 32, and scale is at least max(1, max |o|). It passes. The spec bound policy for the fresh rows is pinned by `fresh_rows_follow_route_and_bound_policy`. The largest k values (up to 2^44) are in the files as generated; no difference from the spec was found, so no finding. The "8 times the largest mirror error" part of C8 needs the float mirror in tools/oracle and was not recomputed.
 
 F11, OPEN, grade C: the 12 files of tests/data are not in tests/fixtures/MANIFEST, so no hash check protects them.
 
