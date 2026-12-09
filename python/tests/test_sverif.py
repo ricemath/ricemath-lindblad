@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """SVERIF D5.9 to D5.12: ctypes contract checks against the core results of tests/sverif.rs."""
 
@@ -12,6 +11,9 @@ from test_replay import FUNCTIONS, Row, arguments, decode_bits, require
 ROOT = Path(__file__).resolve().parents[2]
 KINDS = {1: "InvalidInputError", 2: "NoValueError", 3: "NullPointerError", 4: "PanicError"}
 KINDS[5] = "UnknownError"
+OPERATIONS = 41
+# A value row and an error row for each operation in two precisions.
+WITNESSES = 4 * OPERATIONS
 
 
 def run(precision: str, name: str, encoded: str) -> tuple[int, str, str, list[float]]:
@@ -54,20 +56,21 @@ def test_core_parity() -> None:
         expected = [value.hex() for value in decode_bits(values)]
         require([float(value).hex() for value in got[3]] == expected, (precision, name))
         witnessed.add((precision, name, kind == "0"))
-    require(len(witnessed) == 4 * len(FUNCTIONS) == 164, len(witnessed))
+    require(len(witnessed) == WITNESSES, len(witnessed))
 
 
 def test_declared_surface() -> None:
     """Given the declarations, when listed, then 41 operations exist in both precisions."""
     names = [declaration.split()[0] for declaration in _native.PROTOTYPES]
-    require(sorted(names) == sorted(FUNCTIONS) and len(set(names)) == len(FUNCTIONS) == 41, names)
+    require(sorted(names) == sorted(FUNCTIONS), names)
+    require(len(set(names)) == OPERATIONS, names)
     for name in names:
         require(callable(getattr(rm, name)) and callable(getattr(rm, name + "_f32")), name)
     require([kind.value for kind in rm.Kind] == list(range(6)), list(rm.Kind))
     require(bool(rm.__version__) and issubclass(rm.LibraryNotFoundError, OSError), rm.__version__)
 
 
-@pytest.mark.parametrize("status", [1, 2, 3, 4, 5])
+@pytest.mark.parametrize("status", list(KINDS))
 def test_status_to_exception(status: int) -> None:
     """Given each C status, also panic and unknown, when checked, then its class is raised."""
     detail = _native.Detail()
@@ -76,5 +79,6 @@ def test_status_to_exception(status: int) -> None:
         _errors.check(status + 256, detail)
     error = raised.value
     require(type(error).__name__ == KINDS[status], status)
-    require((error.name, error.reason, error.position, error.expected) == ("d", "why", 0, 9), status)
+    found = (error.name, error.reason, error.position, error.expected)
+    require(found == ("d", "why", 0, 9), found)
     require(not hasattr(error, "found"), status)
