@@ -322,7 +322,7 @@ impl<T: Float> Complex<T> {
     /// [`Self::new`].
     ///
     /// # Notes
-    /// Units: none; the result is a `bool`.
+    /// Units: the result has no unit; it is a `bool`.
     /// f32: the same test on f32 parts.
     /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
     #[must_use]
