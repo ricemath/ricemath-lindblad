@@ -16,3 +16,4 @@ No source changes. Why: finish the row, do not redo it.
 - 2026-12-09T02:45:38Z launcher: no commit for 60 s; 758 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-ac7acdbb8fbb4d1688abca4180104dd8.md.
 - 2026-12-09T02:46:39Z launcher: no commit for 60 s; 820 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-ac7acdbb8fbb4d1688abca4180104dd8.md.
 - 2026-12-09T02:47:39Z launcher: no commit for 60 s; 880 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-ac7acdbb8fbb4d1688abca4180104dd8.md.
+- gate: exit 0, GATE GREEN; sverif 32 pass, 0 ignored; generator check reproduces 251 rows. Done.
