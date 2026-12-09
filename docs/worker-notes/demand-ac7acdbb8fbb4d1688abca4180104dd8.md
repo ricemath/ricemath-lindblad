@@ -1,0 +1,4 @@
+# Notes: LINDBLAD-SVERIF-4-RECHECK-2 (second attempt)
+Plan: the earlier run committed report.md and followups.md but stopped during the gate.
+Verify that text against the evidence, run the sverif tests and the gate, fix what is wrong.
+No source changes. Why: finish the row, do not redo it.
