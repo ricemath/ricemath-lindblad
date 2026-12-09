@@ -73,9 +73,9 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D3.3 | yes | edge_checks_in_both_precisions: shapes, rates, empty and zero-rate models. |
 | D3.4 | yes | edge_checks_in_both_precisions: half, equal and twice 64 eps m on an upper entry and an imaginary diagonal. |
 | D3.5, D3.6 | partial | the error_names_* and periodic drive tests reject short buffers for a sample; sentinel tails have no witness and there is no all-function inventory (F17, grade C). |
-| D3.7 | yes | edge_oscillator_and_expm and coherent_magnitude_boundaries: next value above 64 and the largest nbar in both types. |
-| D3.8 | yes | edge_oscillator_and_expm and expm_edges_and_errors: tiny and signed time, f32-only overflow, huge norm. |
-| D3.9, D3.10, D3.11 | yes | edge_solver_limits: step and tolerance endpoints, attempt limit, nonunique system and pivot threshold. |
+| D3.7 | yes | edge_oscillator_expm_and_rk4 and coherent_magnitude_boundaries: next value above 64 and the largest nbar in both types. |
+| D3.8 | yes | edge_oscillator_expm_and_rk4 and expm_edges_and_errors: tiny and signed time, f32-only overflow, huge norm. |
+| D3.9, D3.10, D3.11 | yes | edge_oscillator_expm_and_rk4 (D3.9) and edge_solver_limits: step and tolerance endpoints, attempt limit, nonunique system and pivot threshold. |
 | D3.12 | yes | error_names_of_edges and fresh relaxation rows: zero accepted, negative rates named. |
 | D3.13 | yes | edge_checks_in_both_precisions: signed detuning and drive, scales 2^+-900 (f64) and 2^+-100 (f32). |
 | D3.14, D3.15, D3.16, D3.17 | yes | edge_kets_and_jump_indices, edge_trajectory and survival_jump_decisions_and_ensemble. |

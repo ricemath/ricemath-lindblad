@@ -1575,7 +1575,7 @@ fn edge_checks_in_both_precisions() {
     driven_scaling::<f32>(100);
 }
 #[test]
-fn edge_oscillator_and_expm() {
+fn edge_oscillator_expm_and_rk4() {
     // D3.7, D3.8.
     let above = Complex::real(64.0_f64.next_up());
     assert_bad(coherent_ket(16, above, &mut common::zeros(16)), "alpha");
@@ -1595,13 +1595,10 @@ fn edge_oscillator_and_expm() {
     }
     let (mut out, mut work) = ([Complex::<f32>::zero()], [Complex::zero(); 2]);
     no_value(complex_expm(1, &re(&[100.0]), 1.0, &mut out, &mut work), "");
-}
-#[test]
-fn edge_solver_limits() {
-    // D3.9, D3.10: step and tolerance endpoints, their neighbours and the attempt limit.
+    // D3.9: step endpoints and their neighbours.
     let (h, rho) = (re(&[0.5]), re::<f64>(&[1.0]));
     let m = model(1, &h, &[], &[]);
-    let (mut out, mut w) = ([Complex::zero()], common::zeros::<f64>(48));
+    let (mut out, mut w) = ([Complex::zero()], common::zeros::<f64>(4));
     for steps in [1, 1_048_576] {
         evolve_rk4(&m, &rho, -1.0, steps, &mut out, &mut w).unwrap();
         assert!(common::close(out[0].re, 1.0, 4.0));
@@ -1609,6 +1606,13 @@ fn edge_solver_limits() {
     for steps in [0, 1_048_577] {
         assert_bad(evolve_rk4(&m, &rho, 1.0, steps, &mut out, &mut w), "steps");
     }
+}
+#[test]
+fn edge_solver_limits() {
+    // D3.10: tolerance endpoints, their neighbours and the attempt limit.
+    let (h, rho) = (re(&[0.5]), re::<f64>(&[1.0]));
+    let m = model(1, &h, &[], &[]);
+    let (mut out, mut w) = ([Complex::zero()], common::zeros::<f64>(48));
     let (lo, hi) = (64.0 * f64::EPSILON, 0.0625);
     for tol in [lo, hi] {
         let n = evolve_adaptive(&m, &rho, 0.0, tol, &mut out, &mut w).unwrap();
