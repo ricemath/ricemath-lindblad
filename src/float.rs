@@ -17,6 +17,70 @@ mod private {
 ///
 /// The trait is sealed: other crates cannot implement it.
 ///
+/// This type has every public supertrait and item of `Float`. It does not compile, because
+/// it cannot implement the private supertrait:
+///
+/// ```compile_fail,E0277
+/// use ricemath_lindblad::Float;
+/// #[derive(Clone, Copy, Debug, Default, PartialEq, PartialOrd)]
+/// struct Mine;
+/// impl std::fmt::Display for Mine {
+///     fn fmt(&self, _: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { Ok(()) }
+/// }
+/// impl std::ops::Add for Mine {
+///     type Output = Self;
+///     fn add(self, _: Self) -> Self { self }
+/// }
+/// impl std::ops::Sub for Mine {
+///     type Output = Self;
+///     fn sub(self, _: Self) -> Self { self }
+/// }
+/// impl std::ops::Mul for Mine {
+///     type Output = Self;
+///     fn mul(self, _: Self) -> Self { self }
+/// }
+/// impl std::ops::Div for Mine {
+///     type Output = Self;
+///     fn div(self, _: Self) -> Self { self }
+/// }
+/// impl std::ops::Neg for Mine {
+///     type Output = Self;
+///     fn neg(self) -> Self { self }
+/// }
+/// impl Float for Mine {
+///     const ZERO: Self = Mine;
+///     const ONE: Self = Mine;
+///     const TWO: Self = Mine;
+///     const HALF: Self = Mine;
+///     const NAN: Self = Mine;
+///     const INFINITY: Self = Mine;
+///     const EPSILON: Self = Mine;
+///     const MAX: Self = Mine;
+///     const MIN_POSITIVE: Self = Mine;
+///     const MANTISSA_DIGITS: u32 = 0;
+///     fn from_f64(_: f64) -> Self { Mine }
+///     fn from_u32(_: u32) -> Self { Mine }
+///     fn from_usize(_: usize) -> Self { Mine }
+///     fn to_f64(self) -> f64 { 0.0 }
+///     fn abs(self) -> Self { self }
+///     fn sqrt(self) -> Self { self }
+///     fn exp(self) -> Self { self }
+///     fn exp_m1(self) -> Self { self }
+///     fn sin(self) -> Self { self }
+///     fn cos(self) -> Self { self }
+///     fn ln(self) -> Self { self }
+///     fn log2(self) -> Self { self }
+///     fn min(self, _: Self) -> Self { self }
+///     fn max(self, _: Self) -> Self { self }
+///     fn hypot(self, _: Self) -> Self { self }
+///     fn powf(self, _: Self) -> Self { self }
+///     fn exponent(self) -> i32 { 0 }
+///     fn scale_pow2(self, _: i32) -> Self { self }
+///     fn is_nan(self) -> bool { false }
+///     fn is_finite(self) -> bool { true }
+/// }
+/// ```
+///
 /// # Examples
 /// ```
 /// use ricemath_lindblad::Float;
