@@ -23,6 +23,7 @@ except ImportError:
     for name in ("scipy", "scipy.linalg", "scipy.optimize"):
         sys.modules[name] = types.ModuleType(name)
 F = importlib.import_module("formulas")
+M = importlib.import_module("mirror")
 
 DATE = "2026-12-06"
 Mat: TypeAlias = Any
@@ -733,86 +734,74 @@ def metadata(fn: str, ints: list[int], args: list[float], o: list[Any]) -> list[
 
 def dopri(rhs: Mat, y: Mat, size: Mat, t: Mat, tol: Mat) -> tuple[int, int, Mat, float]:
     """Replay the tableau and controller of the adaptive spec; also return the decision margin."""
-    c = [
-        "1/5",
-        "3/40 9/40",
-        "44/45 -56/15 32/9",
-        "19372/6561 -25360/2187 64448/6561 -212/729",
-        "9017/3168 -355/33 46732/5247 49/176 -5103/18656",
-        "35/384 0 500/1113 125/192 -2187/6784 11/84",
-        "71/57600 0 -71/16695 71/1920 -17253/339200 22/525 -1/40",
-    ]
     num = type(t)
-    pairs = [[(p + "/1").split("/") for p in r.split()] for r in c]
-    tab = [[num(int(p[0])) / int(p[1]) for p in r] for r in pairs]
+
+    def mix(row: list[tuple[int, int]], k: list[Mat]) -> Mat:
+        terms = (num(p) / q * v for (p, q), v in zip(row, k, strict=True))
+        return sum(terms, next(terms))
+
     h, tau, accepted, rejected, margin = t / 64, num(0), 0, 0, 1.0
     while tau < t:
         last = h >= t - tau
         h = t - tau if last else h
         k = [rhs(y)]
-        y5 = y
-        for row in tab[:6]:
-            y5 = y + h * sum((a * v for a, v in zip(row[1:], k[1:], strict=True)), row[0] * k[0])
+        for row in (*M.DP_A[1:], M.DP_B):
+            y5 = y + h * mix(row, k)
             k.append(rhs(y5))
-        err = h * sum((e * v for e, v in zip(tab[6][1:], k[1:], strict=True)), tab[6][0] * k[0])
-        r = size(err) / (tol * max(1, size(y)))
+        r = size(h * mix(M.DP_E, k)) / (tol * max(1, size(y)))
         margin = min(margin, float(abs(r - 1)))
         if r <= 1:
             y, tau, accepted = y5, t if last else tau + h, accepted + 1
         else:
             rejected += 1
-        fac = num(5) if r == 0 else min(5, max(num(1) / 5, num(9) / 10 * r ** (-num(1) / 5)))
-        h *= fac
+        h *= num(5) if r == 0 else min(5, max(num(1) / 5, num(9) / 10 * r ** (-num(1) / 5)))
     return accepted, rejected, y, margin
 
 
 def jacobi_replay(a: Mat, eps: Mat) -> list[Mat]:
     """Replay the cyclic Jacobi rule of the entropy spec with full rotation matrices."""
-    d = a.rows
-    v = mp.eye(d)
-    norm = mp.sqrt(sum(abs(a[i, j]) ** 2 for i in range(d) for j in range(d)))
+    d, v, norm = a.rows, mp.eye(a.rows), F.fro(a)
     for _sweep in range(65):
-        off = mp.sqrt(sum(abs(a[i, j]) ** 2 for i in range(d) for j in range(d) if i != j))
-        if off <= eps * norm:
+        off = [a[i, j] for i in range(d) for j in range(d) if i != j]
+        if mp.sqrt(sum(abs(z) ** 2 for z in off)) <= eps * norm:
             break
-        for p in range(d):
-            for q in range(p + 1, d):
-                b = abs(a[p, q])
-                if b == 0:
-                    continue
-                z = (a[q, q].real - a[p, p].real) / (2 * b)
-                t = mp.mpf(1) if z == 0 else mp.sign(z) / (abs(z) + mp.hypot(1, z))
-                c = 1 / mp.hypot(1, t)
-                j = mp.eye(d)
-                j[p, p] = j[q, q] = c
-                j[p, q] = t * c * a[p, q] / b
-                j[q, p] = -mp.conj(j[p, q])
-                a, v = j.H * a * j, v * j
-                a[p, q] = a[q, p] = 0
+        for p, q in ((p, q) for p in range(d) for q in range(p + 1, d)):
+            b = abs(a[p, q])
+            if b == 0:
+                continue
+            z = (a[q, q].real - a[p, p].real) / (2 * b)
+            t = mp.mpf(1) if z == 0 else mp.sign(z) / (abs(z) + mp.hypot(1, z))
+            j = mp.eye(d)
+            j[p, p] = j[q, q] = 1 / mp.hypot(1, t)
+            j[p, q] = t * j[p, p] * a[p, q] / b
+            j[q, p] = -mp.conj(j[p, q])
+            a, v = j.H * a * j, v * j
+            a[p, q] = a[q, p] = 0
     else:
         raise AssertionError
     order = sorted(range(d), key=lambda i: a[i, i].real)
-    return [a[i, i].real for i in order] + [
-        part for r in range(d) for i in order for part in (v[r, i].real, v[r, i].imag)
-    ]
-
-
-RouteRow: TypeAlias = tuple[str, list[int], list[float], list[Mat], list[float], list[str]]
+    vectors = [part for r in range(d) for i in order for part in (v[r, i].real, v[r, i].imag)]
+    return [a[i, i].real for i in order] + vectors
 
 
 def route_row(
-    fn: str, row: tuple[list[int], list[float]], o: list[Mat], x: list[float], extra: list[str]
-) -> RouteRow:
-    """Pack one method route row; extra is method64, method32 and the decision margin."""
-    scale = max(1.0, *(float(abs(v)) for v in o))
-    assert max(abs(float(v) - w) for v, w in zip(o, x, strict=True)) <= 512 * 2.0**-52 * scale, fn
-    return fn, *row, o, x, [repr(scale), "512", "512", *extra[:2], "0.0", extra[2]]
+    key: tuple[str, list[int], list[float]],
+    o: list[Mat],
+    x: list[float],
+    m32: float = 0.0,
+    margin: float = 1.0,
+) -> tuple:
+    """Pack one method route row; X may cover only the leading values of O."""
+    scale = max(1.0, *(float(abs(v)) for v in o[: len(x)]))
+    gap = max(abs(float(v) - w) for v, w in zip(o, x, strict=False))
+    assert gap <= 512 * 2.0**-52 * scale, key[0]
+    return *key, o, x, [repr(scale), "512", "512", "0.0", repr(m32), "0.0", repr(margin)]
 
 
-def adaptive_route(ints: list[int], args: list[float]) -> RouteRow:
+def adaptive_route(ints: list[int], args: list[float]) -> tuple:
     """D2.7: accepted count and state; O is 60-digit commutators, X is numpy Kronecker."""
     d, h, ls, g, rest = F.model(ints, args)
-    t, tol = rest[-2], rest[-1]
+    t, tol = rest[-2:]
     count, rejected, y, margin = dopri(
         lambda m: F.rhs_o(h, ls, g, m),
         F.mat(rest, d),
@@ -831,44 +820,36 @@ def adaptive_route(ints: list[int], args: list[float]) -> RouteRow:
     )
     assert xcount == count, "adaptive O/X counts differ"
     assert margin > 0.01, f"adaptive decision too close: {margin}"
-    return route_row(
-        "route_adaptive",
-        ([*ints, rejected], args),
-        [mp.mpf(count), *F.flat(y)],
-        [float(xcount), *F.nflat(xy)],
-        ["0.0", "1e-05", repr(margin)],
-    )
+    key = "route_adaptive", [*ints, rejected], args
+    o, x = [mp.mpf(count), *F.flat(y)], [float(xcount), *F.nflat(xy)]
+    return route_row(key, o, x, 1e-05, margin)
 
 
-def steady_route(ints: list[int], args: list[float]) -> RouteRow:
+def steady_route(ints: list[int], args: list[float]) -> tuple:
     """D2.8: normalized null eigenvector; O is a 60-digit eigensolve, X a numpy SVD."""
     d, h, ls, g, _ = F.model(ints, args)
     values, vectors = mp.eig(F.liou_s(d, h, ls, g))
-    order = sorted(range(d * d), key=lambda i: abs(values[i]))
-    assert abs(values[order[0]]) < mp.mpf("1e-45")
-    assert abs(values[order[1]]) > mp.mpf("1e-6")
-    rho = F.unvec(vectors[:, order[0]], d)
+    first, second = sorted(range(d * d), key=lambda i: abs(values[i]))[:2]
+    assert abs(values[first]) < mp.mpf("1e-45")
+    assert abs(values[second]) > mp.mpf("1e-6")
+    rho = F.unvec(vectors[:, first], d)
     rho /= sum(rho[i, i] for i in range(d))
     _, nh, nl, ng, _ = F.nmodel(ints, args)
     null = np.linalg.svd(F.nliou(d, nh, nl, ng))[2][-1].conj().reshape(d, d)
-    xrho = F.nflat(null / np.trace(null))
-    return route_row("route_steady", (ints, args), F.flat(rho), xrho, ["0.0", "0.0", "1.0"])
+    return route_row(("route_steady", ints, args), F.flat(rho), F.nflat(null / np.trace(null)))
 
 
-def jacobi_route(d: int, args: list[float]) -> RouteRow:
+def jacobi_route(d: int, args: list[float]) -> tuple:
     """D2.14: eigenpairs under the stopping rule, first with the f64 eps, then with the f32 eps.
 
     X is numpy eigh and covers the eigenvalues only: it has no stopping rule to compare.
     """
-    parts = [jacobi_replay(F.herm(args, d), mp.mpf(2) ** -bits) for bits in (52, 23)]
+    o = [v for bits in (52, 23) for v in jacobi_replay(F.herm(args, d), mp.mpf(2) ** -bits)]
     x = [float(z) for z in np.linalg.eigh(F.nherm(args, d))[0]]
-    scale = max(1.0, *(abs(v) for v in x))
-    assert max(abs(float(v) - w) for v, w in zip(parts[0][:d], x, strict=True)) <= 1e-13 * scale
-    fields = [repr(scale), "512", "512", "0.0", "0.0", "0.0", "1.0"]
-    return "route_jacobi", [d], args, parts[0] + parts[1], x, fields
+    return route_row(("route_jacobi", [d], args), o, x)
 
 
-def route_points() -> list[RouteRow]:
+def route_points() -> list[tuple]:
     """Independent method routes for adaptive, steady and Jacobi results."""
     rng = np.random.default_rng(20261209)
     rows = []
@@ -876,12 +857,16 @@ def route_points() -> list[RouteRow]:
         z = np.array(cplx(rng, d * d)).reshape(-1, 2)
         matrix = (z[:, 0] + 1j * z[:, 1]).reshape(d, d)
         h = F.nflat((matrix + matrix.conj().T) / 4)
-        model = [f32(v) for v in [*h, *cplx(rng, 2 * d * d, 0.6), 0.71, 0.33]]
+        model = [f32(v) for v in (*h, *cplx(rng, 2 * d * d, 0.6), 0.71, 0.33)]
         ints = [d, d * d, 2 * d * d, 2]
         rho = [1.0] + [0.0] * (2 * d * d - 1)
-        rows.append(adaptive_route(ints, [*model, *rho, time, 2.0**-10]))
-        rows.append(steady_route(ints, model))
-        rows.append(jacobi_route(d + 1, herm(rng, d + 1)))
+        rows.extend(
+            (
+                adaptive_route(ints, [*model, *rho, time, 2.0**-10]),
+                steady_route(ints, model),
+                jacobi_route(d + 1, herm(rng, d + 1)),
+            )
+        )
     # A fast decay from the excited level: the controller must reject steps here.
     stiff = [0.0] * 8 + [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0] + [64.0]
     rho = [0.0] * 6 + [1.0, 0.0]
