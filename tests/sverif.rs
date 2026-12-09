@@ -1355,19 +1355,25 @@ fn public_functions_have_doc_evidence_or_finding() {
 
 #[test]
 fn root_exports_compile() {
-    // Given the original 25 functions of the plan, when each is imported from the crate root, then it compiles (D1.2).
+    // Given all 41 public functions, when each is imported from the crate root, then it compiles (D1.2).
     use ricemath_lindblad::{
-        apply_jump, coherent_ket, complex_expm, create, destroy, driven_qubit_steady_state,
-        effective_hamiltonian, evolve_adaptive, evolve_exact, evolve_rk4, expectation,
-        hermiticity_defect, jump_probabilities, jump_trajectory, lindblad_rhs, liouvillian,
-        no_jump_evolve, normalize_ket, number_operator, propagator, purity_of, qubit_relaxation,
-        steady_state, thermal_state, trace_of,
+        apply_jump, bloch_state, bloch_vector, coherent_ket, complex_expm, correlation_series,
+        create, destroy, driven_qubit_steady_state, effective_hamiltonian, evolve_adaptive,
+        evolve_exact, evolve_rk4, evolve_rk4_driven, expectation, hermitian_eigensystem,
+        hermitian_eigenvalues, hermiticity_defect, jump_probabilities, jump_trajectory,
+        lindblad_rhs, liouvillian, no_jump_evolve, normalize_ket, number_operator, propagator,
+        purity_of, qubit_relaxation, qubit_thermal_relaxation, spin_lower, spin_raise, spin_x,
+        spin_y, spin_z, state_fidelity, steady_state, thermal_state, trace_distance, trace_of,
+        two_time_correlation, von_neumann_entropy,
     };
     // A function item has no size; naming each one is the compile check.
     let sizes = [
         size_of_val(&apply_jump::<f64>),
+        size_of_val(&bloch_state::<f64>),
+        size_of_val(&bloch_vector::<f64>),
         size_of_val(&coherent_ket::<f64>),
         size_of_val(&complex_expm::<f64>),
+        size_of_val(&correlation_series::<f64>),
         size_of_val(&create::<f64>),
         size_of_val(&destroy::<f64>),
         size_of_val(&driven_qubit_steady_state::<f64>),
@@ -1375,7 +1381,10 @@ fn root_exports_compile() {
         size_of_val(&evolve_adaptive::<f64>),
         size_of_val(&evolve_exact::<f64>),
         size_of_val(&evolve_rk4::<f64>),
+        size_of_val(&evolve_rk4_driven::<f64>),
         size_of_val(&expectation::<f64>),
+        size_of_val(&hermitian_eigensystem::<f64>),
+        size_of_val(&hermitian_eigenvalues::<f64>),
         size_of_val(&hermiticity_defect::<f64>),
         size_of_val(&jump_probabilities::<f64>),
         size_of_val(&jump_trajectory::<f64>),
@@ -1387,11 +1396,21 @@ fn root_exports_compile() {
         size_of_val(&propagator::<f64>),
         size_of_val(&purity_of::<f64>),
         size_of_val(&qubit_relaxation::<f64>),
+        size_of_val(&qubit_thermal_relaxation::<f64>),
+        size_of_val(&spin_lower::<f64>),
+        size_of_val(&spin_raise::<f64>),
+        size_of_val(&spin_x::<f64>),
+        size_of_val(&spin_y::<f64>),
+        size_of_val(&spin_z::<f64>),
+        size_of_val(&state_fidelity::<f64>),
         size_of_val(&steady_state::<f64>),
         size_of_val(&thermal_state::<f64>),
+        size_of_val(&trace_distance::<f64>),
         size_of_val(&trace_of::<f64>),
+        size_of_val(&two_time_correlation::<f64>),
+        size_of_val(&von_neumann_entropy::<f64>),
     ];
-    assert_eq!(sizes, [0; 25]);
+    assert_eq!(sizes, [0; 41]);
 }
 
 #[test]
@@ -1470,4 +1489,130 @@ fn public_item_doc_gaps_are_all_in_findings() {
         }
     }
     assert!(items >= 60, "only {items} public items found");
+}
+
+fn multi_jump_accessors<T: Float>() {
+    use ricemath_lindblad::Model;
+    // Three channels of a qutrit; every entry of every block is different.
+    let block = |first: u32| -> Vec<Complex<T>> {
+        (first..first + 9)
+            .map(|k| Complex::new(T::from_u32(k), T::from_u32(k + 100)))
+            .collect()
+    };
+    let mut h = common::zeros::<T>(9);
+    for (k, z) in h.iter_mut().step_by(4).enumerate() {
+        *z = Complex::real(T::from_usize(k + 1));
+    }
+    let jumps = [block(1), block(10), block(19)].concat();
+    let rates = [T::from_f64(0.5), T::ZERO, T::TWO];
+    let model = Model::new(3, &h, &jumps, &rates).expect("model");
+    let bits = |v: &[Complex<T>]| -> Vec<(u64, u64)> {
+        v.iter()
+            .map(|z| (z.re.to_f64().to_bits(), z.im.to_f64().to_bits()))
+            .collect()
+    };
+    assert_eq!((model.dim(), model.jump_count()), (3, 3));
+    assert_eq!(bits(model.hamiltonian()), bits(&h));
+    for (k, (first, rate)) in [1, 10, 19].into_iter().zip(rates).enumerate() {
+        assert_eq!(bits(model.jump(k)), bits(&block(first)), "jump {k}");
+        assert_eq!(
+            model.rate(k).to_f64().to_bits(),
+            rate.to_f64().to_bits(),
+            "rate {k}"
+        );
+    }
+    assert!(model.jump(3).is_empty());
+    assert_eq!(model.rate(3).to_f64().to_bits(), 0);
+}
+
+#[test]
+fn multi_jump_model_accessors() {
+    // Given a model with three jump operators, when each accessor is read, then it gives its own block and rate (D1.5).
+    multi_jump_accessors::<f64>();
+    multi_jump_accessors::<f32>();
+}
+
+/// Compares `Complex` with a reference made with integer arithmetic, for one pair `p`, `q`.
+fn complex_pair<T: Float>(p: (i32, i32), q: (i32, i32)) {
+    let make =
+        |z: (i32, i32)| Complex::new(T::from_f64(f64::from(z.0)), T::from_f64(f64::from(z.1)));
+    let (x, y) = (make(p), make(q));
+    let close = |got: T, want: f64, tol: f64, what: &str| {
+        assert!(
+            (got.to_f64() - want).abs() <= tol,
+            "{what} {p:?} {q:?}: {got} not {want}"
+        );
+    };
+    let exact = |got: Complex<T>, want: (i32, i32), what: &str| {
+        close(got.re, f64::from(want.0), 0.0, what);
+        close(got.im, f64::from(want.1), 0.0, what);
+    };
+    let (a, b, c, d) = (p.0, p.1, q.0, q.1);
+    exact(x + y, (a + c, b + d), "add");
+    exact(x - y, (a - c, b - d), "sub");
+    exact(x * y, (a * c - b * d, a * d + b * c), "mul");
+    exact(-x, (-a, -b), "neg");
+    exact(x.conj(), (a, -b), "conj");
+    exact(x.mul_neg_i(), (b, -a), "mul_neg_i");
+    exact(x.scale(y.re), (a * c, b * c), "scale");
+    let norm = a * a + b * b;
+    close(x.norm_sqr(), f64::from(norm), 0.0, "norm_sqr");
+    close(
+        x.max_part(),
+        f64::from(a.abs().max(b.abs())),
+        0.0,
+        "max_part",
+    );
+    let eps = T::EPSILON.to_f64();
+    let modulus = f64::from(norm).sqrt();
+    close(x.abs(), modulus, 4.0 * eps * modulus, "abs");
+    let den = c * c + d * d;
+    if den != 0 {
+        let re = f64::from(a * c + b * d) / f64::from(den);
+        let im = f64::from(b * c - a * d) / f64::from(den);
+        let tol = 8.0 * eps * re.hypot(im);
+        let z = x / y;
+        close(z.re, re, tol, "div re");
+        close(z.im, im, tol, "div im");
+    }
+    if c != 0 {
+        let z = x.div_real(y.re);
+        let (re, im) = (f64::from(a) / f64::from(c), f64::from(b) / f64::from(c));
+        close(z.re, re, 2.0 * eps * re.abs(), "div_real re");
+        close(z.im, im, 2.0 * eps * im.abs(), "div_real im");
+    }
+}
+
+#[test]
+fn complex_arithmetic_matches_integer_reference() {
+    // Given small integer operands, when Complex computes, then it agrees with integer arithmetic (D1.4).
+    let parts = [-7, -3, 0, 1, 2, 5];
+    let all: Vec<(i32, i32)> = parts
+        .iter()
+        .flat_map(|&re| parts.iter().map(move |&im| (re, im)))
+        .collect();
+    for &p in &all {
+        for &q in &all {
+            complex_pair::<f64>(p, q);
+            complex_pair::<f32>(p, q);
+        }
+    }
+}
+
+#[test]
+fn manifest_lists_every_data_file() {
+    // Given the files of tests/data, when the MANIFEST is read, then it names each of them (D7.1).
+    let manifest = include_str!("fixtures/MANIFEST");
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data");
+    let mut files = 0;
+    for entry in std::fs::read_dir(dir).expect("tests/data") {
+        let name = entry.expect("entry").file_name();
+        let line_end = format!("  tests/data/{}", name.to_string_lossy());
+        assert!(
+            manifest.lines().any(|l| l.ends_with(&line_end)),
+            "{line_end}"
+        );
+        files += 1;
+    }
+    assert_eq!(files, 12);
 }
