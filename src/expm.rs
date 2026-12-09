@@ -82,6 +82,9 @@ use crate::types::MAX_SUPER;
 ///
 /// [`crate::propagator`] builds the model propagator; [`crate::evolve_exact`] applies it
 /// to a density matrix; [`crate::no_jump_evolve`] evolves a ket with the effective Hamiltonian.
+///
+/// # Notes
+/// Provenance: no text was read for this item; it is written from the stated method, with no citation.
 pub fn complex_expm<T: Float>(
     n: usize,
     a: &[Complex<T>],

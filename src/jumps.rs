@@ -76,6 +76,9 @@ use crate::types::MAX_DIM;
 ///
 /// [`crate::apply_jump`] applies and normalizes a selected jump;
 /// [`crate::jump_probabilities`] computes rates without normalizing its input.
+///
+/// # Notes
+/// Provenance: no text was read for this item; it is written from the stated formula, with no citation.
 pub fn normalize_ket<T: Float>(
     d: usize,
     psi: &[Complex<T>],
@@ -121,6 +124,10 @@ pub fn normalize_ket<T: Float>(
 ///
 /// [`crate::normalize_ket`] normalizes the input; [`crate::apply_jump`] applies a selected
 /// jump; [`crate::jump_trajectory`] samples a path from caller-supplied uniforms.
+///
+/// # Notes
+/// f32: the same sums in single precision; errors scale with the f32 epsilon.
+/// Provenance: no text was read for this item; it is written from the stated formula, with no citation.
 pub fn jump_probabilities<T: Float>(
     model: &Model<'_, T>,
     psi: &[Complex<T>],
@@ -178,6 +185,10 @@ pub fn jump_probabilities<T: Float>(
 ///
 /// [`crate::jump_probabilities`] computes selection rates; [`crate::normalize_ket`]
 /// normalizes without applying an operator; [`crate::no_jump_evolve`] evolves between jumps.
+///
+/// # Notes
+/// f32: the same operations in single precision.
+/// Provenance: no text was read for this item; it is written from the stated formula, with no citation.
 pub fn apply_jump<T: Float>(
     model: &Model<'_, T>,
     which: usize,
