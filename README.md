@@ -146,6 +146,7 @@ See [docs/wasm.md](docs/wasm.md) for building, calling the wrapper, errors and a
 The unpublished `ricemath_lindblad` package in `python/` uses standard-library ctypes over the C library.
 See [docs/python.md](docs/python.md) for setup, the API, threads and a checked example.
 
+- The unpublished Perl module `Math::RiceMath::Lindblad` in `perl/` binds the C library through FFI::Platypus; see [docs/perl.md](docs/perl.md).
 - The unpublished MATLAB/Octave functions in `matlab/` bind the C library through one MEX file; see [docs/matlab.md](docs/matlab.md).
 
 ## Check citations and licence
