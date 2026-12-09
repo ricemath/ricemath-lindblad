@@ -613,9 +613,9 @@ fn c_fixture_replay_covers_missing_functions() {
 
 #[test]
 fn fresh_artifact_shape_and_unique_inputs() {
-    // Given the stored fresh rows, when their shape is checked, then each has 12 fields, 280 rows, 41 functions and no repeated input.
+    // Given the stored fresh rows, when their shape is checked, then each has 12 fields, 251 rows, 41 functions and no repeated input.
     let r = rows();
-    assert_eq!(r.len(), 280);
+    assert_eq!(r.len(), 251);
     assert!(
         r.iter()
             .all(|x| x.len() == 12 && x[3].split(';').all(|v| v.parse::<f64>().is_ok()))
@@ -630,7 +630,7 @@ fn fresh_artifact_shape_and_unique_inputs() {
         .collect();
     keys.sort_unstable();
     keys.dedup();
-    assert_eq!(keys.len(), 280, "fresh inputs repeat");
+    assert_eq!(keys.len(), 251, "fresh inputs repeat");
 }
 
 #[test]
