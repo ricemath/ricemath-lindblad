@@ -883,7 +883,7 @@ def route_points() -> list[RouteRow]:
     # A fast decay from the excited level: the controller must reject steps here.
     stiff = [0.0] * 8 + [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0] + [64.0]
     rho = [0.0] * 6 + [1.0, 0.0]
-    rows.append(adaptive_route([2, 4, 4, 1], [*stiff, *rho, 4.0, 2.0**-10]))
+    rows.append(adaptive_route([2, 4, 4, 1], [*stiff, *rho, 1.0, 2.0**-10]))
     for off in (2.0**-60, 2.0**-40, 2.0**-20):
         rows.append(jacobi_route(2, [1.0, 0.0, off, 0.0, off, 0.0, 1.0, 0.0]))
     return rows

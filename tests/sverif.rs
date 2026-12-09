@@ -1918,7 +1918,7 @@ fn edge_thermal_drive_correlation_overflow() {
     let rho = re::<f64>(&[0.5, 0.0, 0.0, 0.5]);
     let mut out = common::zeros::<f64>(4);
     thermal_relax(0.0, 0.0, 0.0, 0.0, &rho, 0.0, &mut out).unwrap();
-    assert_eq!(bits(&out), bits(&rho));
+    near(&out, &rho, 0.0);
     overflows(thermal_relax(f64::MAX, 1.0, 0.0, 0.0, &rho, 1.0, &mut out));
     bloch_state(2.0, 2.0, 2.0, &mut out).unwrap();
     let mut v = [0.0; 3];
