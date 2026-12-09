@@ -1679,3 +1679,23 @@ fn binding_core_results() {
         .count();
     assert_eq!(declared, 85, "D5.2 header surface");
 }
+#[test]
+fn go_fixture_replay_names_every_function() {
+    // Given the 41 functions, when the Go fixture replay tests are read, then each function is named.
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("go");
+    let text: String = std::fs::read_dir(dir)
+        .expect("go directory")
+        .map(|entry| entry.expect("go entry").path())
+        .filter(|path| {
+            let name = path.to_string_lossy();
+            name.ends_with("_test.go") && !name.ends_with("sverif_test.go")
+        })
+        .map(|path| std::fs::read_to_string(path).expect("go test file"))
+        .collect();
+    let missing: std::collections::BTreeSet<String> = rows()
+        .into_iter()
+        .map(|r| r[0].clone())
+        .filter(|name| !text.contains(&format!("\"{name}\"")))
+        .collect();
+    assert!(missing.is_empty(), "no Go fixture replay for {missing:?}");
+}
