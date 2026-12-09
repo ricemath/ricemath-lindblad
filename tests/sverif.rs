@@ -2179,3 +2179,39 @@ fn thermal_bloch<T: Float>() {
         }
     }
 }
+
+#[test]
+fn d7_2_spec_bounds_recomputed_from_c8() {
+    // Given the C8 rule, when each fixture row's bound columns are recomputed, then k is a power of two of at least 32 and scale covers max(1, max |o|).
+    let mut checked = 0_usize;
+    for text in [
+        include_str!("fixtures/values.tsv"),
+        include_str!("fixtures/values_f32.tsv"),
+    ] {
+        let mut lines = text
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.is_empty());
+        let header: Vec<&str> = lines.next().expect("header").split('\t').collect();
+        let col = |name: &str| header.iter().position(|h| *h == name).expect("column");
+        let (e, o, s, k) = (col("error"), col("o"), col("scale"), col("k"));
+        for line in lines {
+            let row: Vec<&str> = line.split('\t').collect();
+            if row[e] != "-" {
+                continue;
+            }
+            let kk = common::num(row[k]);
+            assert!(kk >= 32.0, "k below 32: {line}");
+            assert!(
+                kk.log2().fract().abs() < 1e-12,
+                "k not a power of two: {line}"
+            );
+            let scale = common::num(row[s]);
+            let big = common::nums(row[o])
+                .iter()
+                .fold(1.0_f64, |m, v| m.max(v.abs()));
+            assert!(scale >= big, "scale below max(1, max |o|): {line}");
+            checked += 1;
+        }
+    }
+    assert!(checked > 100, "too few rows: {checked}");
+}
