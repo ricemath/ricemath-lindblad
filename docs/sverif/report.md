@@ -219,15 +219,15 @@ Complex, Model, Error, Float, MAX_DIM, MAX_SUPER and VERSION: public_support_api
 
 The lists in F5 and F7 to F9 come from a word screen of each doc comment (public_item_doc_gaps_are_all_in_findings): F7 unit, dimensionless or hbar; F8 f32 or single precision; F9 a code block. A listed item can have a statement in other words, and an unlisted item can have an incomplete one.
 
-F3, OPEN, grade C: no example in the doc comment of `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
+F3, CLOSED in R3: the nine functions that had no example (`hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`) now have a doc test; `cargo test --offline --doc` passes (68 tests).
 
 F4, OPEN, grade C: no compile-fail witness for the sealing of `Float` or the non_exhaustive `Error`; `Complex` arithmetic not compared with fresh O; `Model` accessors not compared on a multi-jump model.
 
-F5, OPEN, grade C: every public item lacks a citation or no-text-read statement in rustdoc, and all 41 `read:` values in spec/ are `none`.
+F5, OPEN, grade C: all 41 `read:` values in spec/ are `none`. The rustdoc part is closed in R3: each public item now carries a "no text was read" provenance statement, and no citation locator was written.
 
 F6, OPEN, grade C: src/lib.rs re-exports 25 functions at the crate root. The 16 later functions are reachable by module path only, and the crate doc speaks of release 0.1 only.
 
-F7, OPEN, grade C: no unit or dimensionless statement found for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Float`, `Complex`, `new`, `real`, `zero`, `one`, `conj`, `norm_sqr`, `abs`, `scale`, `div_real`, `mul_neg_i`, `max_part`, `is_finite`, `jump`, `hermitian_eigenvalues`, `trace_distance`, `hermitian_eigensystem`, `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `propagator`, `evolve_exact`, `two_time_correlation`, `correlation_series`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
+F7, CLOSED in R3: each of the 34 public items that had no unit or dimensionless statement now has one in a "Notes" section of its doc comment. Presence only: the statements were not checked against the code item by item.
 
 F8, OPEN, grade C: no f32 rule found for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Complex`, `new`, `real`, `zero`, `one`, `conj`, `norm_sqr`, `abs`, `scale`, `div_real`, `mul_neg_i`, `max_part`, `is_finite`, `Model`, `new`, `dim`, `jump_count`, `hamiltonian`, `jump`, `rate`, `lindblad_rhs`, `liouvillian`, `effective_hamiltonian`, `jump_probabilities`, `apply_jump`, `expectation`, `trace_of`, `hermiticity_defect`, `purity_of`, `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `destroy`, `create`, `number_operator`, `thermal_state`, `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `propagator`, `evolve_exact`, `two_time_correlation`, `correlation_series`, `qubit_relaxation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`, `evolve_rk4`, `evolve_rk4_driven`, `no_jump_evolve`, `jump_trajectory`.
 
