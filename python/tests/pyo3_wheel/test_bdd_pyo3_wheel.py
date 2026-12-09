@@ -68,7 +68,7 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
 @installed
 def test_wheel_holds_both_layers() -> None:
     """Given the built wheel, then it is abi3 and holds the pyo3 module and the ctypes layer."""
-    require(re.fullmatch(r"pyrmathlindblad-0\.1\.0-cp311-abi3-.+\.whl", Path(WHEEL).name), WHEEL)
+    require(re.fullmatch(r"pyrmathlindblad-0\.1\.1-cp311-abi3-.+\.whl", Path(WHEEL).name), WHEEL)
     with zipfile.ZipFile(WHEEL) as archive:
         names = set(archive.namelist())
     require(any(re.fullmatch(r"pyrmathlindblad/_native_pyo3\.(abi3\.so|pyd)", n) for n in names))
