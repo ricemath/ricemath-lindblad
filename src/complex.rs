@@ -242,6 +242,11 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::scale`].
+    ///
+    /// # Notes
+    /// Units: the unit of `self` divided by the unit of `s`.
+    /// f32: the same operations in single precision.
+    /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
     #[must_use]
     pub fn div_real(self, s: T) -> Self {
         Self {
@@ -264,6 +269,11 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::conj`].
+    ///
+    /// # Notes
+    /// Units: the unit of `self`.
+    /// f32: the same operation in single precision; it is exact.
+    /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
     #[must_use]
     pub fn mul_neg_i(self) -> Self {
         Self {
@@ -286,6 +296,11 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::abs`].
+    ///
+    /// # Notes
+    /// Units: the unit of `self`.
+    /// f32: the same operation in single precision; it is exact.
+    /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
     #[must_use]
     pub fn max_part(self) -> T {
         self.re.abs().max(self.im.abs())
@@ -305,6 +320,11 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::new`].
+    ///
+    /// # Notes
+    /// Units: none; the result is a `bool`.
+    /// f32: the same test on f32 parts.
+    /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
     #[must_use]
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()

@@ -1,0 +1,5 @@
+LINDBLAD-SVERIF-FIX-R3-1-RUSTDOC: complete public rustdoc (F3, F5, F7, F8, F9)
+
+Add examples, unit, f32 and no-text-read provenance statements to the public items.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
