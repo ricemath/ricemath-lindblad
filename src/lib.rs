@@ -5,20 +5,22 @@
 //! `gamma_k`; the master equation is
 //! `d rho / dt = -i [H, rho] + sum_k gamma_k (L_k rho L_k^dagger - (1/2) {L_k^dagger L_k, rho})`
 //! with `hbar = 1`. The crate gives the right side of the equation, the Liouvillian matrix
-//! and the effective Hamiltonian; ladder operators and oscillator states; expectation values;
-//! the exponential of a complex matrix; time evolution by the exact propagator, by fixed-step
-//! Runge-Kutta 4 and by the adaptive Dormand-Prince 5(4) pair; the steady state; closed forms
-//! for one qubit; and quantum jump trajectories from caller-supplied uniform numbers. Every
-//! function returns a value or an [`Error`]. The functions are generic over the sealed trait
-//! [`Float`].
+//! and the effective Hamiltonian; ladder operators, spin operators and oscillator states;
+//! expectation values, Hermitian eigenvalues and eigenvectors, entropy, fidelity and trace
+//! distance; the exponential of a complex matrix; time evolution by the exact propagator, by
+//! fixed-step Runge-Kutta 4 (also with a periodic drive) and by the adaptive Dormand-Prince
+//! 5(4) pair; two-time correlations; the steady state; closed forms for one qubit; and quantum
+//! jump trajectories from caller-supplied uniform numbers. Every function returns a value or
+//! an [`Error`]. The functions are generic over the sealed trait [`Float`].
 //!
 //! Matrices are row-major caller slices of [`Complex`] entries, `d x d` with `d` up to
 //! [`MAX_DIM`]; the Liouvillian is `d^2 x d^2` for the row-major vectorization
 //! `vec(rho)_{i d + j} = rho_ij`. The functions take output and work slices from the caller.
 //!
-//! All functions of release 0.1 are written. Each one is reachable at the crate root, for
-//! example `ricemath_lindblad::lindblad_rhs`, and by its module path. The file
-//! `docs/validation-report.json` in the repository holds the result of the fixture replay.
+//! The crate has 41 public functions: the 25 of release 0.1 and 16 added later. Each one is
+//! reachable at the crate root, for example `ricemath_lindblad::lindblad_rhs`, and by its
+//! module path. The file `docs/validation-report.json` in the repository holds the result of
+//! the fixture replay of release 0.1.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -100,16 +102,25 @@ pub use float::Float;
 pub use model::Model;
 pub use types::{MAX_DIM, MAX_SUPER};
 
-// Root-level re-exports of the 25 functions of release 0.1.
+// Root-level re-exports of the 41 public functions.
 pub use adaptive::evolve_adaptive;
 pub use expm::complex_expm;
 pub use generator::{effective_hamiltonian, lindblad_rhs, liouvillian};
 pub use jumps::{apply_jump, jump_probabilities, normalize_ket};
-pub use observe::{expectation, hermiticity_defect, purity_of, trace_of};
-pub use operators::{coherent_ket, create, destroy, number_operator, thermal_state};
-pub use propagate::{evolve_exact, propagator};
-pub use qubit::{driven_qubit_steady_state, qubit_relaxation};
-pub use rk4::evolve_rk4;
+pub use observe::{
+    expectation, hermitian_eigensystem, hermitian_eigenvalues, hermiticity_defect, purity_of,
+    state_fidelity, trace_distance, trace_of, von_neumann_entropy,
+};
+pub use operators::{
+    coherent_ket, create, destroy, number_operator, spin_lower, spin_raise, spin_x, spin_y, spin_z,
+    thermal_state,
+};
+pub use propagate::{correlation_series, evolve_exact, propagator, two_time_correlation};
+pub use qubit::{
+    bloch_state, bloch_vector, driven_qubit_steady_state, qubit_relaxation,
+    qubit_thermal_relaxation,
+};
+pub use rk4::{evolve_rk4, evolve_rk4_driven};
 pub use steady::steady_state;
 pub use trajectory::{jump_trajectory, no_jump_evolve};
 
