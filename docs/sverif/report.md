@@ -1,8 +1,8 @@
-# SVERIF recheck 2: dynamics evidence against docs/sverif/dod.md
+# SVERIF recheck 2: evidence against docs/sverif/dod.md
 
-Base: e713b2051ddca64147c056f011c0ff413909aca7. Rechecked after the two fix rows.
-Production, specification, original fixtures, tools/oracle and shared-test paths are unchanged.
-The R2 dynamics row extends only the SVERIF generator, generated fresh data, tests and this report.
+Base: 2bdba071003288384ada5572aaa539ee20999cd1. Rechecked after the six R2 fix rows.
+This recheck changes only this report and docs/sverif/followups.md (and its worker notes).
+Current results: the findings, the statement table and "Recheck 2 after the six R2 fix rows".
 
 ## Previous recheck evidence and limitations
 
@@ -22,74 +22,92 @@ The R2 dynamics row extends only the SVERIF generator, generated fresh data, tes
 
 ## Findings
 
-F1, OPEN, grade B: incomplete independent verification. Fresh tests now exercise 24 functions, including all 16 dynamics operations; 17 functions lack fresh SVERIF rows. Error/edge/property/support/documentation obligations below remain partial. The generator/input mismatch also needs reconciliation by a generator-produced artifact. Ignored failing witness: `fresh_oracle_covers_all_functions` (tests/sverif.rs). The fix added `error_names_of_operators_and_model`, which passes, but does not close every D3 statement.
+F1, CLOSED (recheck 2): its witness `fresh_oracle_covers_all_functions` is enabled and passes. 251 fresh rows name all 41 functions, `fresh_points_f64` and `fresh_points_f32` replay them, and the generator check reproduces the artifact. The proof gaps that F1 also held are now F13 to F16.
 
-F2, CLOSED (R2-4): C fixture replay is complete for all 41 functions in both precisions (capi/tests/replay.rs); witness `c_fixture_replay_covers_missing_functions` is enabled and passes. Earlier text: incomplete C fixture replay. Corrected the earlier claim that 19 functions had no fixture-row witnesses: selected witnesses exist in capi/src/lib.rs. Full success/error replay is established for 17 functions in capi/tests/replay.rs; the other 24 require complete replay. Ignored failing witness: `c_fixture_replay_covers_missing_functions` (tests/sverif.rs), which requires every partial-table operation to have a complete replay entry. A repaired implementation may use a different complete dispatcher, with this witness updated accordingly. No C implementation defect is claimed.
+F2, CLOSED (recheck 2): `c_fixture_replay_covers_missing_functions` is enabled and passes; capi/tests/replay.rs replays all 41 functions.
 
-Closed evidence gaps within F1: the oracle packages are now callable; the stored expm inputs can be checked against SciPy. These do not close F1 as a whole. No pre-existing finding is closed as a whole.
+F3 to F12 are under "Findings (open)" below. None of F3 to F16 has an ignored test: each is a gap in proof, documentation or files, not a failing check.
 
-## Statements (updated by R2 dynamics and R2-6)
+F13, OPEN, grade C: independent method and edge proof missing: D2.7, D2.8, D2.14, D3.5, D3.6, D3.9 to D3.11, D3.14 to D3.17, D3.19 to D3.23, D7.3.
+
+F14, OPEN, grade B: input and boundary witnesses missing: D3.1 to D3.4, D3.7, D3.8, D3.13, D3.18, D7.4.
+
+F15, OPEN, grade C: property witnesses missing: D4.4 to D4.17.
+
+F16, OPEN, grade B: binding contract proof missing: D5.1 to D5.12.
+
+## Statements (recheck 2)
 
 Each old SKIPPED/no statement was reconsidered against the fixes, focused tests and available tools. SKIPPED means the full stated obligation is still unproved; partial successes are named explicitly. A passing existing fixture test is not a substitute for the fresh or exhaustive check required by dod.md.
 
 | Id | Result | Evidence / remaining proof |
 |---|---|---|
 | D1.1 | yes | fresh_points_f64/f32 call all 41 functions under their module or root path in both precisions, so argument and return types compile. Lifetimes are not checked separately. |
-| D1.2, D1.3, D1.4, D1.5 | SKIPPED | Fixes add no exhaustive root/Float/Complex/Model surface checks. |
+| D1.2 | yes | root_exports_compile imports the 25 original functions from the crate root. |
+| D1.3 | partial | public_support_api_usage uses every listed constant and method in f32 and f64. Sealing has no compile-fail witness (F4, grade C). |
+| D1.4 | yes | public_support_api_usage uses the fields, methods and operators in f32 and f64. |
+| D1.5 | partial | public_support_api_usage checks a one-jump model; no multi-jump accessor comparison (F4, grade C). |
 | D1.6 | partial | Both variants, Display, core::error::Error, PartialEq and Debug used. non_exhaustive has no compile-fail witness (F4, grade C). |
 | D1.7 | yes | MAX_DIM and MAX_SUPER asserted; generator_and_evolution_identities checks every Liouvillian column against its matrix unit (row-major vec); fresh two-jump models check consecutive jump blocks. |
 | D1.8 | yes | Gate check_specs: 17 specs, 41 functions, 41 implemented; prior placeholder check retained. |
-| D1.9 | partial | Gate builds with and without std; src/lib.rs has forbid(unsafe_code); Cargo.toml [dependencies] holds libm only. Allocation and math call paths were not audited line by line (F10, grade C). |
+| D1.9 | yes | A search of src/ finds no Vec, Box, String, format!, alloc or std path; math goes through src/float.rs to libm; the gate builds without std and for the microcontroller; forbid(unsafe_code); libm is the one dependency. |
 | D1.10 | yes | Scope crosswalk below, from PLAN.md in this repository. |
 | D1.12 | yes | Scope crosswalk below, binding row. |
 | D1.11 | SKIPPED | No upstream inventory is available under the provenance rules; see Unavailable evidence. |
 | D2.1 | yes | fresh_points_f64/f32: RHS, Liouvillian and effective Hamiltonian on fresh complex d=2/3 multichannel models; independent 60-digit O and numpy X. |
-| D2.2 | SKIPPED | Thermal route O passes; ladder/coherent fresh O/X missing. |
+| D2.2 | yes | fresh_points_f64/f32: destroy, create, number_operator, thermal_state and coherent_ket rows with O and X. |
 | D2.3 | yes | Fresh O/X replay passes in both precisions on general complex matrices. |
 | D2.4 | yes | Five complex_expm rows, including a Jordan block: route O (mpmath Taylor) against route S (mpmath Pade, tools/oracle/formulas.py s_expm) within 1e-40*scale in the generator, and against route X (scipy.linalg.expm) in the stored columns; fresh_points_f64/f32 replay them. |
 | D2.5 | yes | fresh_points_f64/f32: Taylor O versus scipy/Kronecker X on density and general complex inputs, with zero/positive/negative times. |
 | D2.6 | yes | fresh_points_f64/f32: commutator discrete RK4 O versus independent matrix-polynomial X, including one step; continuous expm discrepancy recorded separately. |
-| D2.7 | SKIPPED | fresh_points_f64/f32 verifies adaptive accuracy against continuous O/X with 8*tol allowance; generator_and_evolution_identities verifies tighter-tolerance step counts/accuracy. Grade C: independent tableau/controller path replay remains unproved. |
-| D2.8 | SKIPPED | fresh_points_f64/f32: bordered mpmath solve O versus numpy solve X for unique steady states. Grade C: independent normalized null-eigenvector S calculation remains unproved. |
+| D2.7 | SKIPPED | Adaptive accuracy passes against continuous O/X; no independent tableau and controller replay exists (F13, grade C). |
+| D2.8 | SKIPPED | Bordered solve O and X pass; no independent null-eigenvector route S exists (F13, grade C). |
 | D2.9, D2.10 | yes | Fresh relaxation/driven closed-form O (5/4 points) now has independent X model comparisons in both precisions. |
 | D2.11, D2.12 | yes | fresh_points_f64/f32: normalization, rates, selected jumps, survival and zero/one/multiple-jump trajectories; O Taylor/bisection versus X scipy/Brent. Minimum decision margins exceed 0.01. |
-| D2.13, D2.14, D2.15, D2.16, D2.17, D2.18 | SKIPPED | Driven RK4 and both correlations have fresh independent O/X replay; spin/spectral/fidelity/thermal-qubit remain outside this dynamics row (F1, grade B). |
-| D3.1, D3.2 | SKIPPED | Existing finite/nonfinite/dimension probes pass; exhaustive argument grid and extreme counts missing. |
-| D3.3 | SKIPPED | Model shape/negative-rate/zero-rate checks pass; nonfinite/Hermiticity/empty-channel grid incomplete. |
-| D3.4 | SKIPPED | Fix adds no fresh C7 threshold and lower-triangle probes. |
-| D3.5, D3.6 | SKIPPED | Named generator, drive, correlation and trajectory short-buffer failures pass; drive/probability tails have witnesses. Grade C: complete all-function tails and invalid-pair inventory remains. |
-| D3.7 | SKIPPED | Thermal extremes and coherent magnitude 64/65 checked; zero alpha and immediately-above-64 boundary missing. |
-| D3.8 | SKIPPED | expm_edges_and_errors passes identity, signed time, overflow and NaN probes; fresh tiny-time and f32-only overflow with finite f64 reference remain missing. |
-| D3.9, D3.10, D3.11 | SKIPPED | Fresh O/X covers signed and zero time; generator_and_evolution_identities checks adaptive accuracy/step counts. Grade C: dedicated tolerance endpoints, maximum-step/attempt exhaustion, nonunique steady and pivot-threshold boundary witnesses remain outside this fresh suite. |
+| D2.13 | yes | fresh_points_f64/f32: fresh rows for the five spin functions. |
+| D2.14 | partial | fresh_points_f64/f32 and eigensystem_residuals_and_degeneracy pass; the Jacobi stopping rule is not replayed independently (F13, grade C). |
+| D2.15, D2.16, D2.17, D2.18 | yes | fresh_points_f64/f32: fidelity (with a rank-deficient pair), thermal qubit, Bloch, driven RK4 and both correlations, each with O and X. |
+| D3.1, D3.2 | SKIPPED | Probes pass; exhaustive argument grid and extreme counts missing (F14, grade B). |
+| D3.3 | SKIPPED | Nonfinite, Hermiticity and empty-channel grid incomplete (F14, grade B). |
+| D3.4 | SKIPPED | No fresh C7 threshold or lower-triangle probes (F14, grade B). |
+| D3.5, D3.6 | SKIPPED | Named short-buffer failures pass; all-function tails and invalid-pair inventory missing (F13, grade C). |
+| D3.7 | SKIPPED | coherent_magnitude_boundaries proves zero alpha and 64, and 65 is rejected. The next value above 64 and large nbar have no witness (F14, grade B). |
+| D3.8 | SKIPPED | Fresh tiny-time and f32-only overflow witnesses missing (F14, grade B). |
+| D3.9, D3.10, D3.11 | SKIPPED | Tolerance endpoints, attempt exhaustion, nonunique steady state and pivot threshold have no witness here (F13, grade C). |
 | D3.12 | yes | error_names_of_edges and fresh relaxation rows: zero accepted, negative rates named. |
-| D3.13 | SKIPPED | Driven gamma1=0 rejection and zero-drive fresh result pass; signed drive and shared extreme-scale fresh probes remain missing. |
-| D3.14, D3.15, D3.16, D3.17, D3.18 | SKIPPED | survival_jump_decisions_and_ensemble proves strict equal cumulative threshold; fresh O/X covers normalization, selected jumps and zero/one/multiple-jump paths with recorded margins. Grade C: zero/tiny/huge ket, zero rates, invalid indices/uniforms, exhausted uniforms, exact final-time equality and 4096-jump boundary inventory still lacks fresh dedicated witnesses. Spectral D3.18 outside scope. |
-| D3.19, D3.20, D3.21, D3.22, D3.23 | SKIPPED | periodic_drive_and_correlation_identities_and_edges proves signed/zero-frequency drive, short h1/omega/work precedence, malformed correlation a/b/rho ordering, delay errors, empty series and short work. Grade C: drive C7 threshold, expm failure propagation, exhaustive nonfinite/short-buffer pairs and precision-specific overflow witnesses remain. D3.19/20 outside scope. |
-| D4.1, D4.2, D4.3 | SKIPPED | generator_and_evolution_identities proves every Liouvillian column, trace/Hermiticity of RHS and both effective-Hamiltonian identities in both precisions. General S*vec(rho) contraction also checked; ladder D4.3 outside scope. |
-| D4.4 | SKIPPED | Thermal O rows pass; coherent truncation and complete oscillator properties not proved. |
-| D4.5 | SKIPPED | observe_properties passes Tr(I rho), defect and purity(I); full linearity/normalized-state identities missing. |
-| D4.6, D4.7, D4.8, D4.9, D4.10 | SKIPPED | generator_and_evolution_identities proves semigroup composition, fixed steady state, trace/positivity of forward output, fourth-order RK4 ratios, adaptive accuracy/step-count ordering, and steady residual/trace/Hermiticity. Grade C: independent thermal/driven steady special cases and exhaustive time/dimension grids absent; D4.6/10 outside this row. |
-| D4.11, D4.12, D4.13 | SKIPPED | survival_jump_decisions_and_ensemble proves jump rate/image, exponential monotone survival, normalized trajectory projectors and N=128 ensemble agreement under a predeclared 99% Hoeffding bound; no-channel boundary remains unproved in the fresh suite. Grade C: general eigenket-phase/direction identities and broader ensemble models still unproved. |
-| D4.14, D4.15, D4.16, D4.17, D4.18, D4.19 | SKIPPED | periodic_drive_and_correlation_identities_and_edges proves D4.18 reductions/trace and D4.19 zero-delay product, linearity, scalar/series equality, zero spacing and mixing limit. D4.14–17 outside this dynamics row (F1, grade B). |
-| D4.20 | SKIPPED | fresh_points_f64/f32 independently meet predeclared bounds against the same O/X on 101 common-input rows (hence cross-precision differences satisfy their summed bounds); 24/41 functions covered. Direct precision comparison and broader coverage remain F1, grade B. |
-| D5.1 | SKIPPED | 41-name C/Go/Python dispatch inventory below; complete wasm/support/deferred surface crosswalk missing. |
-| D5.2 | SKIPPED | C tests compile; exhaustive declaration/signature/export mapping not independently proved. |
-| D5.3 | SKIPPED | All six helper kind names checked; complete detail mapping and defensive path review still missing. |
-| D5.4 | SKIPPED | Selected inline C parity/detail/null witnesses exist; full lifecycle/numeric-field contract audit missing. |
-| D5.5, D5.6 | SKIPPED | Existing wasm tests run in gate; full API/error mapping review not supplied by fix rows. |
-| D5.7, D5.8 | SKIPPED | Go dispatch covers 41; support/model/complex and error Is/As inventory remains incomplete. |
-| D5.9, D5.10 | SKIPPED | Python FUNCTIONS names 41; complete signature/return/support/error/library-load mapping still incomplete. |
-| D5.11 | partial | F2 closed: complete C fixture replay covers 41/41. Go/Python dispatch lists all 41. |
-| D5.12 | SKIPPED | Fresh binding/core parity across every binding still absent. |
+| D3.13 | SKIPPED | Signed drive and extreme-scale probes missing (F14, grade B). |
+| D3.14, D3.15, D3.16, D3.17 | SKIPPED | Zero, tiny and huge kets, invalid uniforms, final-time equality and the 4096-jump boundary missing (F13, grade C). |
+| D3.18 | SKIPPED | Repeated spectra pass; near-degeneracy, extreme scaling and nonconvergence missing (F14, grade B). |
+| D3.19, D3.20, D3.21, D3.22, D3.23 | SKIPPED | Drive and correlation errors pass; thresholds, expm failure propagation and overflow witnesses missing (F13, grade C). |
+| D4.1, D4.2, D4.3 | yes | generator_and_evolution_identities (Liouvillian columns, trace, Hermiticity, effective Hamiltonian) and ladder_identities_d1_to_16. |
+| D4.4 | SKIPPED | Thermal trace passes; weight order, vacuum limit and the coherent annihilation identity have no witness (F15, grade C). |
+| D4.5 | partial | observe_properties and observer_identities_on_operators; operator linearity and purity of I/d for each d missing (F15, grade C). |
+| D4.6, D4.7, D4.8, D4.9, D4.10 | SKIPPED | generator_and_evolution_identities passes composition, trace, RK4 order and steady residual; special cases and full grids missing (F15, grade C). |
+| D4.11, D4.12, D4.13 | SKIPPED | survival_jump_decisions_and_ensemble passes; no-channel case, phase identities and more ensemble models missing (F15, grade C). |
+| D4.14 | partial | spin_algebra_d1_to_16 and observer_identities_on_operators pass; the d=2 sign convention C11 is not asserted by itself (F15, grade C). |
+| D4.15 | partial | eigensystem_residuals_and_degeneracy, physical_state_identities, qutrit_entropy_is_log_dimension; distance symmetry not asserted (F15, grade C). |
+| D4.16 | partial | physical_state_identities; unitary invariance not asserted (F15, grade C). |
+| D4.17 | partial | qubit_thermal_and_bloch_properties; trace preservation uses unit trace only (F15, grade C). |
+| D4.18, D4.19 | yes | periodic_drive_and_correlation_identities_and_edges. |
+| D4.20 | yes | fresh_points_f64 and fresh_points_f32 replay all 251 rows (41 functions) against the same O/X within the bound of each precision. |
+| D5.1 | SKIPPED | 41-name dispatch inventory below; support and deferred surface crosswalk missing (F16, grade B). |
+| D5.2 | SKIPPED | C tests compile; no exhaustive declaration and export mapping (F16, grade B). |
+| D5.3 | SKIPPED | Kinds 4 and 5 have helper-name witnesses only; no defensive-path review of all codes (F16, grade B). |
+| D5.4 | SKIPPED | capi/tests/sverif.c covers selected calls only (F16, grade B). |
+| D5.5, D5.6 | partial | wasm/tests/sverif.mjs: 41 names, STATUS keys, one error detail; not every method and code (F16, grade B). |
+| D5.7, D5.8 | partial | go/sverif_test.go: both error types and one fresh state; no support-surface inventory (F16, grade B). |
+| D5.9, D5.10 | SKIPPED | Python FUNCTIONS names 41; signature, error class and library-load mapping incomplete (F16, grade B). |
+| D5.11 | partial | C replay is complete (F2 closed); Go and Python dispatch list all 41; per-row completeness of those two is not witnessed (F16, grade B). |
+| D5.12 | partial | The C, wasm and Go contract tests check one fresh thermal state, not all operations (F16, grade B). |
 | D6.1 | partial | public_item_doc_gaps_are_all_in_findings screens 66 public items for a unit or dimensionless statement; gaps are F7. Presence only: ranges, shapes, header and binding docs were not judged. |
 | D6.2 | no | No public item carries a citation or no-text-read statement in rustdoc; all spec read values are none (F5, grade C). |
 | D6.3 | no | Items with no f32 or single-precision statement are F8. For the others, presence only was checked; no rounding probe. |
 | D6.4 | no | Items without a rustdoc code block are F9 (functions also F3). Binding examples run in the gate but are not mapped item by item. |
-| D6.5 | SKIPPED | The crate doc states hbar = 1. The full convention checklist was not reviewed (F10, grade C). |
+| D6.5 | SKIPPED | The crate doc states hbar = 1; the full convention checklist was not reviewed (F10, grade C). |
 | D7.1 | partial | check_fixtures matches the five MANIFEST files. tests/data (12 files) has no MANIFEST hash (F11, grade C). The fresh generator takes no value from the crate. |
 | D7.2 | partial | fresh_rows_follow_route_and_bound_policy pins k and the method allowance; replay uses (k*eps+method)*scale. Spec bounds of the fixture suites were not recomputed (F10, grade C). |
-| D7.3 | partial | fresh_rows_follow_route_and_bound_policy: every row has O and X, within 512 binary64 eps*scale (no X dropped). Route S is present for complex_expm only (D2.7, D2.8 stay open). |
-| D7.4 | partial | All 41 functions have executed witnesses and no test in tests/sverif.rs is ignored. Error-branch inventory is incomplete (D3 rows). |
+| D7.3 | partial | fresh_rows_follow_route_and_bound_policy: every row has O and X, within 512 binary64 eps*scale (no X dropped). Route S is present for complex_expm only (F13, grade C). |
+| D7.4 | partial | All 41 functions run; no test is ignored. cargo llvm-cov on this test file: 167 of 167 functions, 1640 of 1676 lines; the error-branch inventory is incomplete (F14, grade B). |
 | D7.5 | yes | fresh_inputs_are_excluded_from_every_fixture_set covers tests/fixtures and tests/data; O is independent of the crate; trajectory margins and bounds are recorded in each row. |
 | D7.6 | yes | See the Gate section. |
 
@@ -99,47 +117,47 @@ Python/Go paths identify their dispatch tests. C entries distinguish complete re
 
 | Function | Python | Go | C |
 |---|---|---|---|
-| complex_expm | python/tests/test_replay.py | go/expm_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
+| complex_expm | python/tests/test_replay.py | go/expm_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | lindblad_rhs | python/tests/test_replay.py | go/generator_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | liouvillian | python/tests/test_replay.py | go/generator_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | effective_hamiltonian | python/tests/test_replay.py | go/generator_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
-| evolve_adaptive | python/tests/test_replay.py | go/generator_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| normalize_ket | python/tests/test_replay.py | go/generator_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| jump_probabilities | python/tests/test_replay.py | go/generator_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| apply_jump | python/tests/test_replay.py | go/generator_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
+| evolve_adaptive | python/tests/test_replay.py | go/generator_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| normalize_ket | python/tests/test_replay.py | go/generator_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| jump_probabilities | python/tests/test_replay.py | go/generator_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| apply_jump | python/tests/test_replay.py | go/generator_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | expectation | python/tests/test_replay.py | go/observe_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | trace_of | python/tests/test_replay.py | go/observe_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
-| hermiticity_defect | python/tests/test_replay.py | go/observe_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
+| hermiticity_defect | python/tests/test_replay.py | go/observe_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | purity_of | python/tests/test_replay.py | go/observe_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
-| hermitian_eigenvalues | python/tests/test_replay.py | go/observe_test.go (entropy data) | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| von_neumann_entropy | python/tests/test_replay.py | go/observe_test.go (entropy data) | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| trace_distance | python/tests/test_replay.py | go/observe_test.go (fidelity data) | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| hermitian_eigensystem | python/tests/test_replay.py | go/observe_test.go (entropy data) | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| state_fidelity | python/tests/test_replay.py | go/observe_test.go (fidelity data) | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
+| hermitian_eigenvalues | python/tests/test_replay.py | go/observe_test.go (entropy data) | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| von_neumann_entropy | python/tests/test_replay.py | go/observe_test.go (entropy data) | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| trace_distance | python/tests/test_replay.py | go/observe_test.go (fidelity data) | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| hermitian_eigensystem | python/tests/test_replay.py | go/observe_test.go (entropy data) | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| state_fidelity | python/tests/test_replay.py | go/observe_test.go (fidelity data) | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | destroy | python/tests/test_replay.py | go/operators_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | create | python/tests/test_replay.py | go/operators_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | number_operator | python/tests/test_replay.py | go/operators_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | thermal_state | python/tests/test_replay.py | go/operators_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
-| coherent_ket | python/tests/test_replay.py | go/operators_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
+| coherent_ket | python/tests/test_replay.py | go/operators_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | spin_z | python/tests/test_replay.py | go/operators_test.go (spin data) | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | spin_raise | python/tests/test_replay.py | go/operators_test.go (spin data) | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | spin_lower | python/tests/test_replay.py | go/operators_test.go (spin data) | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | spin_x | python/tests/test_replay.py | go/operators_test.go (spin data) | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | spin_y | python/tests/test_replay.py | go/operators_test.go (spin data) | capi/tests/replay.rs (all fixture rows, f64 and f32) |
-| propagator | python/tests/test_replay.py | go/propagate_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
+| propagator | python/tests/test_replay.py | go/propagate_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | evolve_exact | python/tests/test_replay.py | go/propagate_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 | two_time_correlation | python/tests/test_replay.py | go/propagate_test.go (correlation data) | capi/tests/replay.rs (all fixture rows, f64 and f32) |
-| correlation_series | python/tests/test_replay.py | go/propagate_test.go (correlation data) | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| evolve_rk4 | python/tests/test_replay.py | go/rk4_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| evolve_rk4_driven | python/tests/test_replay.py | go/rk4_test.go (driven data) | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| steady_state | python/tests/test_replay.py | go/steady_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| no_jump_evolve | python/tests/test_replay.py | go/trajectory_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| jump_trajectory | python/tests/test_replay.py | go/trajectory_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| qubit_relaxation | python/tests/test_replay.py | go/qubit_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| driven_qubit_steady_state | python/tests/test_replay.py | go/qubit_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| qubit_thermal_relaxation | python/tests/test_replay.py | go/qubit_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| bloch_vector | python/tests/test_replay.py | go/qubit_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
-| bloch_state | python/tests/test_replay.py | go/qubit_test.go | capi/src/lib.rs (selected fixture/staging witnesses; incomplete replay: grade C) |
+| correlation_series | python/tests/test_replay.py | go/propagate_test.go (correlation data) | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| evolve_rk4 | python/tests/test_replay.py | go/rk4_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| evolve_rk4_driven | python/tests/test_replay.py | go/rk4_test.go (driven data) | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| steady_state | python/tests/test_replay.py | go/steady_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| no_jump_evolve | python/tests/test_replay.py | go/trajectory_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| jump_trajectory | python/tests/test_replay.py | go/trajectory_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| qubit_relaxation | python/tests/test_replay.py | go/qubit_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| driven_qubit_steady_state | python/tests/test_replay.py | go/qubit_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| qubit_thermal_relaxation | python/tests/test_replay.py | go/qubit_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| bloch_vector | python/tests/test_replay.py | go/qubit_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
+| bloch_state | python/tests/test_replay.py | go/qubit_test.go | capi/tests/replay.rs (all fixture rows, f64 and f32) |
 
 ## Final recheck evidence
 
@@ -150,10 +168,6 @@ An initial gate run encountered the deliberately enabled coverage witnesses. The
 Every preceding gate check passes: std/no_std Rust tests and docs, microcontroller build, Go static/race/cross-build checks, C header/symbol checks and 855 smoke checks, 1,109 wasm replay rows, 1,180 Python tests, 445 Perl checks, 1,109 MATLAB replay rows and 20 Excel tests. XLL cross-build and static analysis pass before the Wine failure. The XLL runtime test remains unexecuted; `GATE GREEN` has not been observed.
 
 `git diff --check` and the base-path comparison pass. Only tests/sverif.rs, tools/sverif/fresh_points.py, this report, the follow-ups and the required worker note differ from the recorded base; generated data is unchanged.
-
-Crate grade: C (F1 B, F2 C; lowest open grade). No numerical defect was found.
-
-SVERIF: C 2026-12-06 e713b2051ddca64147c056f011c0ff413909aca7
 
 ## R2 dynamics evidence
 
@@ -201,7 +215,7 @@ The artifact held 280 rows. 29 of them reused an input of a later fixture set in
 
 Complex, Model, Error, Float, MAX_DIM, MAX_SUPER and VERSION: public_support_api_usage, f64 and f32. The 25 root functions: root_exports_compile. The 41 functions: fresh_points_f64/f32 and public_functions_have_doc_evidence_or_finding.
 
-### Findings (for separate rows; no source, spec or doc file was changed)
+### Findings (open)
 
 The lists in F5 and F7 to F9 come from a word screen of each doc comment (public_item_doc_gaps_are_all_in_findings): F7 unit, dimensionless or hbar; F8 f32 or single precision; F9 a code block. A listed item can have a statement in other words, and an unlisted item can have an incomplete one.
 
@@ -219,13 +233,11 @@ F8, OPEN, grade C: no f32 rule found for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Err
 
 F9, OPEN, grade C: no rustdoc code block for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Float`, `Complex`, `Model`, `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
 
-F10, OPEN, grade C: audit not done: allocation and math call paths (D1.9), convention checklist (D6.5), recomputation of fixture-suite bounds (D7.2).
+F10, OPEN, grade C: audit not done: convention checklist (D6.5), recomputation of fixture-suite bounds (D7.2).
 
 F11, OPEN, grade C: the 12 files of tests/data are not in tests/fixtures/MANIFEST, so no hash check protects them.
 
 F12, OPEN, grade C: tests/sverif.rs.rej, a rejected patch from an earlier merge, is committed. It is outside the paths of this row and was left in place.
-
-F1 name coverage is closed (41 of 41). The other F1 obligations in the statements table stay open.
 
 ### Unavailable evidence
 
@@ -234,3 +246,17 @@ Not read and not claimed: upstream documentation, upstream inventories, books an
 ### Gate
 
 `bash tools/gate.sh` on this tree exits 0 and ends with `GATE GREEN`, including the XLL harness under wine. All 32 tests of tests/sverif.rs together run in 0.21 s, none ignored, so each is under 5 s.
+
+## Recheck 2 after the six R2 fix rows
+
+The sections from "Previous recheck evidence" to "Gate" are history, except the statement table, the findings and the binding table.
+
+- `cargo test --offline --test sverif`: 32 passed, 0 failed, 0 ignored. No `#[ignore]` was left to remove.
+- `python3 -I tools/sverif/fresh_points.py --check --upstream-src scipy`: `251 rows; reproducible check: True; scipy: present; O/S pade: 5` (mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3).
+- `cargo llvm-cov --offline --test sverif --summary-only`: functions 100.00%, lines 97.85%.
+- D1.11 stays SKIPPED: `python3 -I -c 'import qutip'` fails with ModuleNotFoundError, and no upstream inventory may be fetched. dod.md accepts this record, so it is not a finding.
+- `cargo public-api` is not installed. No result above needs it.
+- F5 holds (41 `read: none` in spec/), F6 holds (25 root re-exports of functions), F11 holds (tests/fixtures/MANIFEST names no tests/data file), F12 holds (the file is tracked).
+- No numerical defect was found. Grade: C, the lowest open grade (A is best).
+
+SVERIF: C 2026-12-08 2bdba071003288384ada5572aaa539ee20999cd1
