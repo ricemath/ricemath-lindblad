@@ -1355,25 +1355,19 @@ fn public_functions_have_doc_evidence_or_finding() {
 
 #[test]
 fn root_exports_compile() {
-    // Given all 41 public functions, when each is imported from the crate root, then it compiles (D1.2).
+    // Given the original 25 functions of the plan, when each is imported from the crate root, then it compiles (D1.2).
     use ricemath_lindblad::{
-        apply_jump, bloch_state, bloch_vector, coherent_ket, complex_expm, correlation_series,
-        create, destroy, driven_qubit_steady_state, effective_hamiltonian, evolve_adaptive,
-        evolve_exact, evolve_rk4, evolve_rk4_driven, expectation, hermitian_eigensystem,
-        hermitian_eigenvalues, hermiticity_defect, jump_probabilities, jump_trajectory,
-        lindblad_rhs, liouvillian, no_jump_evolve, normalize_ket, number_operator, propagator,
-        purity_of, qubit_relaxation, qubit_thermal_relaxation, spin_lower, spin_raise, spin_x,
-        spin_y, spin_z, state_fidelity, steady_state, thermal_state, trace_distance, trace_of,
-        two_time_correlation, von_neumann_entropy,
+        apply_jump, coherent_ket, complex_expm, create, destroy, driven_qubit_steady_state,
+        effective_hamiltonian, evolve_adaptive, evolve_exact, evolve_rk4, expectation,
+        hermiticity_defect, jump_probabilities, jump_trajectory, lindblad_rhs, liouvillian,
+        no_jump_evolve, normalize_ket, number_operator, propagator, purity_of, qubit_relaxation,
+        steady_state, thermal_state, trace_of,
     };
     // A function item has no size; naming each one is the compile check.
     let sizes = [
         size_of_val(&apply_jump::<f64>),
-        size_of_val(&bloch_state::<f64>),
-        size_of_val(&bloch_vector::<f64>),
         size_of_val(&coherent_ket::<f64>),
         size_of_val(&complex_expm::<f64>),
-        size_of_val(&correlation_series::<f64>),
         size_of_val(&create::<f64>),
         size_of_val(&destroy::<f64>),
         size_of_val(&driven_qubit_steady_state::<f64>),
@@ -1381,10 +1375,7 @@ fn root_exports_compile() {
         size_of_val(&evolve_adaptive::<f64>),
         size_of_val(&evolve_exact::<f64>),
         size_of_val(&evolve_rk4::<f64>),
-        size_of_val(&evolve_rk4_driven::<f64>),
         size_of_val(&expectation::<f64>),
-        size_of_val(&hermitian_eigensystem::<f64>),
-        size_of_val(&hermitian_eigenvalues::<f64>),
         size_of_val(&hermiticity_defect::<f64>),
         size_of_val(&jump_probabilities::<f64>),
         size_of_val(&jump_trajectory::<f64>),
@@ -1396,21 +1387,11 @@ fn root_exports_compile() {
         size_of_val(&propagator::<f64>),
         size_of_val(&purity_of::<f64>),
         size_of_val(&qubit_relaxation::<f64>),
-        size_of_val(&qubit_thermal_relaxation::<f64>),
-        size_of_val(&spin_lower::<f64>),
-        size_of_val(&spin_raise::<f64>),
-        size_of_val(&spin_x::<f64>),
-        size_of_val(&spin_y::<f64>),
-        size_of_val(&spin_z::<f64>),
-        size_of_val(&state_fidelity::<f64>),
         size_of_val(&steady_state::<f64>),
         size_of_val(&thermal_state::<f64>),
-        size_of_val(&trace_distance::<f64>),
         size_of_val(&trace_of::<f64>),
-        size_of_val(&two_time_correlation::<f64>),
-        size_of_val(&von_neumann_entropy::<f64>),
     ];
-    assert_eq!(sizes, [0; 41]);
+    assert_eq!(sizes, [0; 25]);
 }
 
 #[test]

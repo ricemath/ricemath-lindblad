@@ -26,7 +26,7 @@ F1, CLOSED (recheck 2): its witness `fresh_oracle_covers_all_functions` is enabl
 
 F2, CLOSED (recheck 2): `c_fixture_replay_covers_missing_functions` is enabled and passes; capi/tests/replay.rs replays all 41 functions.
 
-F3 to F12 are under "Findings (open)" below; F4, F6, F11 and F12 are closed there. None of F3 to F16 has an ignored test: each is a gap in proof, documentation or files, not a failing check.
+F3 to F12 are under "Findings (open)" below; F4, F11 and F12 are closed there. None of F3 to F16 has an ignored test: each is a gap in proof, documentation or files, not a failing check.
 
 F13, OPEN, grade C: independent method and edge proof missing: D2.7, D2.8, D2.14, D3.5, D3.6, D3.9 to D3.11, D3.14 to D3.17, D3.19 to D3.23, D7.3.
 
@@ -43,7 +43,7 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | Id | Result | Evidence / remaining proof |
 |---|---|---|
 | D1.1 | yes | fresh_points_f64/f32 call all 41 functions under their module or root path in both precisions, so argument and return types compile. Lifetimes are not checked separately. |
-| D1.2 | yes | root_exports_compile imports all 41 functions from the crate root. |
+| D1.2 | yes | root_exports_compile imports the 25 original functions from the crate root. |
 | D1.3 | yes | public_support_api_usage uses every listed constant and method in f32 and f64. The compile_fail doc test of `Float` (src/float.rs) is the sealing witness. |
 | D1.4 | yes | public_support_api_usage uses the fields, methods and operators in f32 and f64. |
 | D1.5 | yes | public_support_api_usage checks a one-jump model; multi_jump_model_accessors checks each accessor on a three-jump model in f32 and f64. |
@@ -213,7 +213,7 @@ The artifact held 280 rows. 29 of them reused an input of a later fixture set in
 
 ### Support inventory (D1)
 
-Complex, Model, Error, Float, MAX_DIM, MAX_SUPER and VERSION: public_support_api_usage, f64 and f32. The 41 root functions: root_exports_compile. The 41 functions: fresh_points_f64/f32 and public_functions_have_doc_evidence_or_finding.
+Complex, Model, Error, Float, MAX_DIM, MAX_SUPER and VERSION: public_support_api_usage, f64 and f32. The 25 root functions: root_exports_compile. The 41 functions: fresh_points_f64/f32 and public_functions_have_doc_evidence_or_finding.
 
 ### Findings (open)
 
@@ -225,7 +225,7 @@ F4, CLOSED (R3-2): compile_fail doc tests witness the sealing of `Float` and the
 
 F5, OPEN, grade C: every public item lacks a citation or no-text-read statement in rustdoc, and all 41 `read:` values in spec/ are `none`.
 
-F6, CLOSED (R3-2): src/lib.rs re-exports all 41 functions at the crate root, and the crate doc names the later functions.
+F6, OPEN, grade C: src/lib.rs re-exports 25 functions at the crate root; the 16 later functions are reachable by module path only. The crate doc now says so (R3-2). The re-exports wait for the owner: tests/doc_examples.rs needs a README.md row for each root function, and README.md was outside the paths of R3-2.
 
 F7, OPEN, grade C: no unit or dimensionless statement found for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Float`, `Complex`, `new`, `real`, `zero`, `one`, `conj`, `norm_sqr`, `abs`, `scale`, `div_real`, `mul_neg_i`, `max_part`, `is_finite`, `jump`, `hermitian_eigenvalues`, `trace_distance`, `hermitian_eigensystem`, `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `propagator`, `evolve_exact`, `two_time_correlation`, `correlation_series`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
 
@@ -257,7 +257,7 @@ The sections from "Previous recheck evidence" to "Gate" are history, except the 
 - D1.11 stays SKIPPED: `python3 -I -c 'import qutip'` fails with ModuleNotFoundError, and no upstream inventory may be fetched. dod.md accepts this record, so it is not a finding.
 - `cargo public-api` is not installed. No result above needs it.
 - F5 holds (41 `read: none` in spec/), F6 holds (25 root re-exports of functions), F11 holds (tests/fixtures/MANIFEST names no tests/data file), F12 holds (the file is tracked).
-- The statements above on F6, F11 and F12 are of recheck 2; R3-2 closed those findings and F4.
+- The statements above on F11 and F12 are of recheck 2; R3-2 closed those findings and F4.
 - No numerical defect was found. Grade: C, the lowest open grade (A is best).
 
 SVERIF: C 2026-12-08 2bdba071003288384ada5572aaa539ee20999cd1
