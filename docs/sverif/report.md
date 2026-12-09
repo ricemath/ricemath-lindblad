@@ -26,7 +26,7 @@ F1, CLOSED (recheck 2): its witness `fresh_oracle_covers_all_functions` is enabl
 
 F2, CLOSED (recheck 2): `c_fixture_replay_covers_missing_functions` is enabled and passes; capi/tests/replay.rs replays all 41 functions.
 
-F3 to F12 are under "Findings (open)" below. None of F3 to F16 has an ignored test: each is a gap in proof, documentation or files, not a failing check.
+F3 to F12 are under "Findings (open)" below; F4, F6, F11 and F12 are closed there. None of F3 to F16 has an ignored test: each is a gap in proof, documentation or files, not a failing check.
 
 F13, OPEN, grade C: independent method and edge proof missing: D2.7, D2.8, D2.14, D3.5, D3.6, D3.9 to D3.11, D3.14 to D3.17, D3.19 to D3.23, D7.3.
 
@@ -43,11 +43,11 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | Id | Result | Evidence / remaining proof |
 |---|---|---|
 | D1.1 | yes | fresh_points_f64/f32 call all 41 functions under their module or root path in both precisions, so argument and return types compile. Lifetimes are not checked separately. |
-| D1.2 | yes | root_exports_compile imports the 25 original functions from the crate root. |
-| D1.3 | partial | public_support_api_usage uses every listed constant and method in f32 and f64. Sealing has no compile-fail witness (F4, grade C). |
+| D1.2 | yes | root_exports_compile imports all 41 functions from the crate root. |
+| D1.3 | yes | public_support_api_usage uses every listed constant and method in f32 and f64. The compile_fail doc test of `Float` (src/float.rs) is the sealing witness. |
 | D1.4 | yes | public_support_api_usage uses the fields, methods and operators in f32 and f64. |
-| D1.5 | partial | public_support_api_usage checks a one-jump model; no multi-jump accessor comparison (F4, grade C). |
-| D1.6 | partial | Both variants, Display, core::error::Error, PartialEq and Debug used. non_exhaustive has no compile-fail witness (F4, grade C). |
+| D1.5 | yes | public_support_api_usage checks a one-jump model; multi_jump_model_accessors checks each accessor on a three-jump model in f32 and f64. |
+| D1.6 | yes | Both variants, Display, core::error::Error, PartialEq and Debug used. The compile_fail doc test of `Error` (src/error.rs) is the non_exhaustive witness. |
 | D1.7 | yes | MAX_DIM and MAX_SUPER asserted; generator_and_evolution_identities checks every Liouvillian column against its matrix unit (row-major vec); fresh two-jump models check consecutive jump blocks. |
 | D1.8 | yes | Gate check_specs: 17 specs, 41 functions, 41 implemented; prior placeholder check retained. |
 | D1.9 | yes | A search of src/ finds no Vec, Box, String, format!, alloc or std path; math goes through src/float.rs to libm; the gate builds without std and for the microcontroller; forbid(unsafe_code); libm is the one dependency. |
@@ -104,7 +104,7 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D6.3 | no | Items with no f32 or single-precision statement are F8. For the others, presence only was checked; no rounding probe. |
 | D6.4 | no | Items without a rustdoc code block are F9 (functions also F3). Binding examples run in the gate but are not mapped item by item. |
 | D6.5 | SKIPPED | The crate doc states hbar = 1; the full convention checklist was not reviewed (F10, grade C). |
-| D7.1 | partial | check_fixtures matches the five MANIFEST files. tests/data (12 files) has no MANIFEST hash (F11, grade C). The fresh generator takes no value from the crate. |
+| D7.1 | yes | check_fixtures matches the 17 MANIFEST files, the 12 of tests/data included; manifest_lists_every_data_file checks that each is listed. The fresh generator takes no value from the crate. |
 | D7.2 | partial | fresh_rows_follow_route_and_bound_policy pins k and the method allowance; replay uses (k*eps+method)*scale. Spec bounds of the fixture suites were not recomputed (F10, grade C). |
 | D7.3 | partial | fresh_rows_follow_route_and_bound_policy: every row has O and X, within 512 binary64 eps*scale (no X dropped). Route S is present for complex_expm only (F13, grade C). |
 | D7.4 | partial | All 41 functions run; no test is ignored. cargo llvm-cov on this test file: 167 of 167 functions, 1640 of 1676 lines; the error-branch inventory is incomplete (F14, grade B). |
@@ -213,7 +213,7 @@ The artifact held 280 rows. 29 of them reused an input of a later fixture set in
 
 ### Support inventory (D1)
 
-Complex, Model, Error, Float, MAX_DIM, MAX_SUPER and VERSION: public_support_api_usage, f64 and f32. The 25 root functions: root_exports_compile. The 41 functions: fresh_points_f64/f32 and public_functions_have_doc_evidence_or_finding.
+Complex, Model, Error, Float, MAX_DIM, MAX_SUPER and VERSION: public_support_api_usage, f64 and f32. The 41 root functions: root_exports_compile. The 41 functions: fresh_points_f64/f32 and public_functions_have_doc_evidence_or_finding.
 
 ### Findings (open)
 
@@ -221,23 +221,23 @@ The lists in F5 and F7 to F9 come from a word screen of each doc comment (public
 
 F3, OPEN, grade C: no example in the doc comment of `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
 
-F4, OPEN, grade C: no compile-fail witness for the sealing of `Float` or the non_exhaustive `Error`; `Complex` arithmetic not compared with fresh O; `Model` accessors not compared on a multi-jump model.
+F4, CLOSED (R3-2): compile_fail doc tests witness the sealing of `Float` and the non_exhaustive `Error` (each compiled, so failed, when the property was removed for a trial run). multi_jump_model_accessors covers `Model`. complex_arithmetic_matches_integer_reference compares `Complex` with a reference made with integer arithmetic; it is not a route O (mpmath) fresh point.
 
 F5, OPEN, grade C: every public item lacks a citation or no-text-read statement in rustdoc, and all 41 `read:` values in spec/ are `none`.
 
-F6, OPEN, grade C: src/lib.rs re-exports 25 functions at the crate root. The 16 later functions are reachable by module path only, and the crate doc speaks of release 0.1 only.
+F6, CLOSED (R3-2): src/lib.rs re-exports all 41 functions at the crate root, and the crate doc names the later functions.
 
 F7, OPEN, grade C: no unit or dimensionless statement found for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Float`, `Complex`, `new`, `real`, `zero`, `one`, `conj`, `norm_sqr`, `abs`, `scale`, `div_real`, `mul_neg_i`, `max_part`, `is_finite`, `jump`, `hermitian_eigenvalues`, `trace_distance`, `hermitian_eigensystem`, `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `propagator`, `evolve_exact`, `two_time_correlation`, `correlation_series`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
 
 F8, OPEN, grade C: no f32 rule found for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Complex`, `new`, `real`, `zero`, `one`, `conj`, `norm_sqr`, `abs`, `scale`, `div_real`, `mul_neg_i`, `max_part`, `is_finite`, `Model`, `new`, `dim`, `jump_count`, `hamiltonian`, `jump`, `rate`, `lindblad_rhs`, `liouvillian`, `effective_hamiltonian`, `jump_probabilities`, `apply_jump`, `expectation`, `trace_of`, `hermiticity_defect`, `purity_of`, `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `destroy`, `create`, `number_operator`, `thermal_state`, `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `propagator`, `evolve_exact`, `two_time_correlation`, `correlation_series`, `qubit_relaxation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`, `evolve_rk4`, `evolve_rk4_driven`, `no_jump_evolve`, `jump_trajectory`.
 
-F9, OPEN, grade C: no rustdoc code block for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Float`, `Complex`, `Model`, `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
+F9, OPEN, grade C: no rustdoc code block for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Complex`, `Model`, `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
 
 F10, OPEN, grade C: audit not done: convention checklist (D6.5), recomputation of fixture-suite bounds (D7.2).
 
-F11, OPEN, grade C: the 12 files of tests/data are not in tests/fixtures/MANIFEST, so no hash check protects them.
+F11, CLOSED (R3-2): tools/oracle/gen_fixtures.py writes the sha256 of each tests/data/*.tsv file into tests/fixtures/MANIFEST. The hashes were written with `--manifest-only` from the committed files; the data files and the fixtures were not generated again.
 
-F12, OPEN, grade C: tests/sverif.rs.rej, a rejected patch from an earlier merge, is committed. It is outside the paths of this row and was left in place.
+F12, CLOSED (R3-2): tests/sverif.rs.rej is deleted.
 
 ### Unavailable evidence
 
@@ -257,6 +257,7 @@ The sections from "Previous recheck evidence" to "Gate" are history, except the 
 - D1.11 stays SKIPPED: `python3 -I -c 'import qutip'` fails with ModuleNotFoundError, and no upstream inventory may be fetched. dod.md accepts this record, so it is not a finding.
 - `cargo public-api` is not installed. No result above needs it.
 - F5 holds (41 `read: none` in spec/), F6 holds (25 root re-exports of functions), F11 holds (tests/fixtures/MANIFEST names no tests/data file), F12 holds (the file is tracked).
+- The statements above on F6, F11 and F12 are of recheck 2; R3-2 closed those findings and F4.
 - No numerical defect was found. Grade: C, the lowest open grade (A is best).
 
 SVERIF: C 2026-12-08 2bdba071003288384ada5572aaa539ee20999cd1
