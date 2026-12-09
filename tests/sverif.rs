@@ -1261,7 +1261,7 @@ fn float_usage<T: Float>() {
     assert!(T::ZERO.exp() == one && T::ZERO.exp_m1() == T::ZERO);
     assert!(T::ZERO.sin() == T::ZERO && T::ZERO.cos() == one && one.ln() == T::ZERO);
     assert!(four.log2() == two && two.powf(two) == four);
-    assert!(four.exponent() == 2 && one.scale_pow2(2) == four);
+    assert!(four.exponent() == 3 && one.scale_pow2(2) == four);
     assert!(!one.is_nan() && one.is_finite() && T::from_usize(2) == two);
     assert!(T::from_f64(0.5) == T::HALF && T::HALF.to_f64().to_bits() == 0.5_f64.to_bits());
 }

@@ -28,24 +28,25 @@ F2, CLOSED (R2-4): C fixture replay is complete for all 41 functions in both pre
 
 Closed evidence gaps within F1: the oracle packages are now callable; the stored expm inputs can be checked against SciPy. These do not close F1 as a whole. No pre-existing finding is closed as a whole.
 
-## Statements (updated by R2 dynamics)
+## Statements (updated by R2 dynamics and R2-6)
 
 Each old SKIPPED/no statement was reconsidered against the fixes, focused tests and available tools. SKIPPED means the full stated obligation is still unproved; partial successes are named explicitly. A passing existing fixture test is not a substitute for the fresh or exhaustive check required by dod.md.
 
 | Id | Result | Evidence / remaining proof |
 |---|---|---|
-| D1.1 | SKIPPED | Fresh generic calls cover 24/41 functions; the global coverage ignore remains (F1). |
+| D1.1 | yes | fresh_points_f64/f32 call all 41 functions under their module or root path in both precisions, so argument and return types compile. Lifetimes are not checked separately. |
 | D1.2, D1.3, D1.4, D1.5 | SKIPPED | Fixes add no exhaustive root/Float/Complex/Model surface checks. |
-| D1.6 | SKIPPED | InvalidInput/NoValue witnesses pass; exhaustive public variant/trait inventory still missing. |
-| D1.7 | SKIPPED | Thermal/trace dimensions 0/16/17 tested; complete layout/MAX_SUPER examples missing. |
+| D1.6 | partial | Both variants, Display, core::error::Error, PartialEq and Debug used. non_exhaustive has no compile-fail witness (F4, grade C). |
+| D1.7 | yes | MAX_DIM and MAX_SUPER asserted; generator_and_evolution_identities checks every Liouvillian column against its matrix unit (row-major vec); fresh two-jump models check consecutive jump blocks. |
 | D1.8 | yes | Gate check_specs: 17 specs, 41 functions, 41 implemented; prior placeholder check retained. |
-| D1.9 | SKIPPED | Build/gate evidence alone does not audit every allocation/math/dependency call path. |
-| D1.10, D1.12 | SKIPPED | PLAN scope/binding rows read; release crosswalk remains unwritten. |
-| D1.11 | SKIPPED | Numerical packages available; scoped upstream inventory/exclusion mapping and QuTiP inventory still missing. |
+| D1.9 | partial | Gate builds with and without std; src/lib.rs has forbid(unsafe_code); Cargo.toml [dependencies] holds libm only. Allocation and math call paths were not audited line by line (F10, grade C). |
+| D1.10 | yes | Scope crosswalk below, from PLAN.md in this repository. |
+| D1.12 | yes | Scope crosswalk below, binding row. |
+| D1.11 | SKIPPED | No upstream inventory is available under the provenance rules; see Unavailable evidence. |
 | D2.1 | yes | fresh_points_f64/f32: RHS, Liouvillian and effective Hamiltonian on fresh complex d=2/3 multichannel models; independent 60-digit O and numpy X. |
 | D2.2 | SKIPPED | Thermal route O passes; ladder/coherent fresh O/X missing. |
 | D2.3 | yes | Fresh O/X replay passes in both precisions on general complex matrices. |
-| D2.4 | SKIPPED | Five stored fresh expm rows replay f64/f32; five independent SciPy comparisons pass. The separate S/Pade route required by dod.md is still missing. |
+| D2.4 | yes | Five complex_expm rows, including a Jordan block: route O (mpmath Taylor) against route S (mpmath Pade, tools/oracle/formulas.py s_expm) within 1e-40*scale in the generator, and against route X (scipy.linalg.expm) in the stored columns; fresh_points_f64/f32 replay them. |
 | D2.5 | yes | fresh_points_f64/f32: Taylor O versus scipy/Kronecker X on density and general complex inputs, with zero/positive/negative times. |
 | D2.6 | yes | fresh_points_f64/f32: commutator discrete RK4 O versus independent matrix-polynomial X, including one step; continuous expm discrepancy recorded separately. |
 | D2.7 | SKIPPED | fresh_points_f64/f32 verifies adaptive accuracy against continuous O/X with 8*tol allowance; generator_and_evolution_identities verifies tighter-tolerance step counts/accuracy. Grade C: independent tableau/controller path replay remains unproved. |
@@ -80,12 +81,17 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D5.9, D5.10 | SKIPPED | Python FUNCTIONS names 41; complete signature/return/support/error/library-load mapping still incomplete. |
 | D5.11 | partial | F2 closed: complete C fixture replay covers 41/41. Go/Python dispatch lists all 41. |
 | D5.12 | SKIPPED | Fresh binding/core parity across every binding still absent. |
-| D6.1, D6.2, D6.3, D6.4, D6.5 | SKIPPED | Doc-section checker/examples do not prove per-item units, citations, precision rules, examples and conventions. No source text newly read. |
-| D7.1 | SKIPPED | check_fixtures: five manifest files match; exhaustive independent oracle data-flow audit remains missing. |
-| D7.2, D7.3 | SKIPPED | Eight-function 64-eps replay read; all spec bounds, O/S and excluded-X accounting remain incomplete. |
-| D7.4 | no | F1/F2 coverage witnesses fail when enabled; named ignores preserve those open findings. |
-| D7.5 | SKIPPED | R2 generation is exactly reproducible (--check); inputs excluded from original two fixture sets, decision margins recorded, predeclared method/rounding bounds tested. Grade C: exclusion against all later fixture sets and full property-bound audit remain. |
-| D7.6 | no | Prescribed gate exits 1 at the final XLL Wine harness: `wineserver: mkdir …: Read-only file system`. All preceding checks pass; no GATE GREEN is claimed. |
+| D6.1 | partial | public_item_doc_gaps_are_all_in_findings screens 66 public items for a unit or dimensionless statement; gaps are F7. Presence only: ranges, shapes, header and binding docs were not judged. |
+| D6.2 | no | No public item carries a citation or no-text-read statement in rustdoc; all spec read values are none (F5, grade C). |
+| D6.3 | no | Items with no f32 or single-precision statement are F8. For the others, presence only was checked; no rounding probe. |
+| D6.4 | no | Items without a rustdoc code block are F9 (functions also F3). Binding examples run in the gate but are not mapped item by item. |
+| D6.5 | SKIPPED | The crate doc states hbar = 1. The full convention checklist was not reviewed (F10, grade C). |
+| D7.1 | partial | check_fixtures matches the five MANIFEST files. tests/data (12 files) has no MANIFEST hash (F11, grade C). The fresh generator takes no value from the crate. |
+| D7.2 | partial | fresh_rows_follow_route_and_bound_policy pins k and the method allowance; replay uses (k*eps+method)*scale. Spec bounds of the fixture suites were not recomputed (F10, grade C). |
+| D7.3 | partial | fresh_rows_follow_route_and_bound_policy: every row has O and X, within 512 binary64 eps*scale (no X dropped). Route S is present for complex_expm only (D2.7, D2.8 stay open). |
+| D7.4 | partial | All 41 functions have executed witnesses and no test in tests/sverif.rs is ignored. Error-branch inventory is incomplete (D3 rows). |
+| D7.5 | yes | fresh_inputs_are_excluded_from_every_fixture_set covers tests/fixtures and tests/data; O is independent of the crate; trajectory margins and bounds are recorded in each row. |
+| D7.6 | GATE | See the Gate section. |
 
 ## SVERIF-FIX-2 binding replay coverage
 
@@ -169,47 +175,64 @@ New tests: `capi/tests/sverif.c`, `wasm/tests/sverif.mjs`, `go/sverif_test.go`; 
 
 ## SVERIF-FIX-R2-6 support and provenance audit
 
-This section supersedes older statements above about the generator, the artifact and the ignored witnesses.
+This section supersedes older text above about the generator, the artifact and the ignored witnesses. The statements table holds the current D1, D2.4, D6 and D7 results.
 
 ### Generator and artifact
 
-An earlier run of this row found that the stored artifact of that time (36 rows) differed from the seeded generator output in 20 lines, and regenerated it. The cause is not known.
+The artifact held 280 rows. 29 of them reused an input of a later fixture set in tests/data (spin matrices, and one point each of trace_distance, state_fidelity, bloch_vector and bloch_state). The generator now skips such inputs. The artifact was written again by the generator: 251 rows, a diff of 29 removed lines and no changed or added line. No value was typed.
 
-For the merged artifact, `python3 tools/sverif/fresh_points.py --check --upstream-src scipy` (generation only) recomputes it and compares bytes: `280 rows; reproducible check: True; scipy: present`, exit 0, with mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3. This row did not change the merged artifact and typed no value. The check holds for this command and these package versions: the header records the versions.
+`python3 tools/sverif/fresh_points.py --check --upstream-src scipy` gives `251 rows; reproducible check: True; scipy: present; O/S pade: 5`, with mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3. The check holds for these package versions: the header records them. The gate does not run it.
 
-- Exclusions: `fresh_inputs_are_excluded_from_both_fixture_sets` compares every fresh input with values.tsv and values_f32.tsv (the only fixture sets in tests/fixtures) on the f32 grid, independently of the generator's `fixture_keys()`.
-- Shape: `fresh_artifact_shape_and_unique_inputs` requires 280 rows, 12 columns, 41 functions and no repeated input.
-- Routes and bounds: `fresh_rows_follow_route_and_bound_policy` requires route O and route X on every row, k in {128, 512}, and a method allowance only for evolve_adaptive. `fresh_points_f64`/`f32` apply the bounds. Route S is not in this artifact (the D2.4, D2.7 and D2.8 gaps, grade C, stay open).
-- Data flow: the generator takes values from mpmath, numpy, scipy and tools/oracle/formulas.py, and reads the two fixture files only to exclude inputs. By reading its source, it does not call the crate.
+- Exclusions: fresh_inputs_are_excluded_from_every_fixture_set, independent of the generator's own key code. For tests/data, an input with arguments is matched on function and arguments, and an input without arguments on function and dimension.
+- Shape: fresh_artifact_shape_and_unique_inputs requires 251 rows, 12 columns, 41 functions and no repeated input.
+- Data flow: values come from mpmath, numpy, scipy and tools/oracle/formulas.py. The fixture files are read only to exclude inputs. By reading its source, the generator does not call the crate.
 
-### D1 and D6 inventory
+### Scope crosswalk (PLAN.md)
 
-- Complex: fields, constructors, operations, operators. Evidence: public_support_api_usage, f64 and f32. Open: none for usage.
-- Model: new, dim, jump_count, hamiltonian, jump, rate. Evidence: public_support_api_usage. Open: out-of-range `jump`/`rate` not probed (F4).
-- Error: both variants, Display, Error trait, PartialEq, Debug. Evidence: public_support_api_usage. Open: `non_exhaustive` has no compile-fail witness (F4).
-- Float: sealed trait. Evidence: public_support_api_usage and the generic calls of this suite. Open: not every method is called from outside; sealing has no compile-fail witness (F4).
-- MAX_DIM, MAX_SUPER, VERSION. Evidence: public_support_api_usage. Open: none.
-- 41 module functions. Evidence: fresh_points_f64/f32 (calls), public_functions_have_doc_evidence_or_finding (Errors section, example). Open: F3, F5, F6.
+| Item | PLAN.md reason | Present state |
+|---|---|---|
+| Sparse storage, sparse Liouvillians | adjustment 3: dense only, d <= 16 | excluded |
+| Iterative steady-state and large-system solvers | adjustment 3 | excluded |
+| Liouvillian spectrum | adjustment 7: needs a general eigen solver | excluded |
+| Bloch-Redfield, non-Markovian equations | adjustment 7 | excluded |
+| General time-dependent Hamiltonians | adjustment 7 | excluded; a periodic drive was added later (spec/driven.yaml, evolve_rk4_driven) |
+| Two-time correlations | adjustment 7 (not in 0.1) | added later (spec/correlation.yaml) |
+| C ABI, Python and other languages | "Later, not in 0.1" in PLAN.md | obsolete as a present-state statement: the bindings exist and D5 applies to them |
 
-The documentation test checks that sections are present. It does not judge that units, conventions or precision rules are correct and complete, so D6.1 to D6.5 stay SKIPPED.
+### Support inventory (D1)
+
+Complex, Model, Error, Float, MAX_DIM, MAX_SUPER and VERSION: public_support_api_usage, f64 and f32. The 25 root functions: root_exports_compile. The 41 functions: fresh_points_f64/f32 and public_functions_have_doc_evidence_or_finding.
 
 ### Findings (for separate rows; no source, spec or doc file was changed)
 
+The lists in F5 and F7 to F9 come from a word screen of each doc comment (public_item_doc_gaps_are_all_in_findings): F7 unit, dimensionless or hbar; F8 f32 or single precision; F9 a code block. A listed item can have a statement in other words, and an unlisted item can have an incomplete one.
+
 F3, OPEN, grade C: no example in the doc comment of `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
 
-F4, OPEN, grade C: support API contracts without a witness (see the table).
+F4, OPEN, grade C: no compile-fail witness for the sealing of `Float` or the non_exhaustive `Error`; `Complex` arithmetic not compared with fresh O; `Model` accessors not compared on a multi-jump model.
 
-F5, OPEN, grade C: all 41 `read:` values in spec/ are `none`; no cited text was read for any formula.
+F5, OPEN, grade C: every public item lacks a citation or no-text-read statement in rustdoc, and all 41 `read:` values in spec/ are `none`.
 
 F6, OPEN, grade C: src/lib.rs re-exports 25 functions at the crate root. The 16 later functions are reachable by module path only, and the crate doc speaks of release 0.1 only.
 
-F1 name coverage is closed (41 of 41; `fresh_oracle_covers_all_functions` is enabled). The other F1 obligations in the statements table stay open.
+F7, OPEN, grade C: no unit or dimensionless statement found for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Float`, `Complex`, `new`, `real`, `zero`, `one`, `conj`, `norm_sqr`, `abs`, `scale`, `div_real`, `mul_neg_i`, `max_part`, `is_finite`, `jump`, `hermitian_eigenvalues`, `trace_distance`, `hermitian_eigensystem`, `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `propagator`, `evolve_exact`, `two_time_correlation`, `correlation_series`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
+
+F8, OPEN, grade C: no f32 rule found for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Complex`, `new`, `real`, `zero`, `one`, `conj`, `norm_sqr`, `abs`, `scale`, `div_real`, `mul_neg_i`, `max_part`, `is_finite`, `Model`, `new`, `dim`, `jump_count`, `hamiltonian`, `jump`, `rate`, `lindblad_rhs`, `liouvillian`, `effective_hamiltonian`, `jump_probabilities`, `apply_jump`, `expectation`, `trace_of`, `hermiticity_defect`, `purity_of`, `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `destroy`, `create`, `number_operator`, `thermal_state`, `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `propagator`, `evolve_exact`, `two_time_correlation`, `correlation_series`, `qubit_relaxation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`, `evolve_rk4`, `evolve_rk4_driven`, `no_jump_evolve`, `jump_trajectory`.
+
+F9, OPEN, grade C: no rustdoc code block for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Float`, `Complex`, `Model`, `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
+
+F10, OPEN, grade C: audit not done: allocation and math call paths (D1.9), convention checklist (D6.5), recomputation of fixture-suite bounds (D7.2).
+
+F11, OPEN, grade C: the 12 files of tests/data are not in tests/fixtures/MANIFEST, so no hash check protects them.
+
+F12, OPEN, grade C: tests/sverif.rs.rej, a rejected patch from an earlier merge, is committed. It is outside the paths of this row and was left in place.
+
+F1 name coverage is closed (41 of 41). The other F1 obligations in the statements table stay open.
 
 ### Unavailable evidence
 
-Not read and not claimed: upstream documentation, upstream inventories, books and papers. AGENTS.md section 1 records that QuTiP was not installed and not read. Therefore D1.11 (scoped upstream inventory and exclusion mapping) and the release crosswalk of D1.10/D1.12 remain SKIPPED, not passed. No citation or locator was added.
-
+Not read and not claimed: upstream documentation, upstream inventories, books and papers. AGENTS.md section 1 records that QuTiP was not installed and not read. Therefore D1.11 (scoped upstream inventory and exclusion mapping) remains SKIPPED, not passed. No citation or locator was added.
 
 ### Gate
 
-`bash tools/gate.sh` on this tree exits 0 and ends with `GATE GREEN`, including the XLL harness under wine. This supersedes the D7.4 and D7.6 results in the statements table. All tests of tests/sverif.rs together run in under 1 s (30 passed, 0 ignored).
+GATELINE
