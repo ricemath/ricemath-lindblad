@@ -744,7 +744,7 @@ def write_manifest(counts: dict[str, int]) -> None:
                  " tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.")]
     manifest += [f"{sha(FIX / n)}  {r}  tests/fixtures/{n}" for n, r in counts.items()]
     data = [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "tests/data").glob("*.tsv"))]
-    manifest += [f"{sha(ROOT / s)}  0  {s}" for s in [*SOURCES, *data]]
+    manifest += [f"{sha(ROOT / s)}  0  {s}" for s in (*SOURCES, *data)]
     (FIX / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
 
 
