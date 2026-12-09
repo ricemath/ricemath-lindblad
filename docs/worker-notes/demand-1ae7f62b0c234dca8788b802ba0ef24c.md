@@ -1,0 +1,3 @@
+# Worker notes: demand-1ae7f62b0c234dca8788b802ba0ef24c
+
+- 2026-12-09T14:38:09Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/perl.md, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
