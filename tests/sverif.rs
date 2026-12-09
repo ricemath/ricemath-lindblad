@@ -1419,10 +1419,7 @@ fn public_item_doc_gaps_are_all_in_findings() {
     let report = include_str!("../docs/sverif/report.md");
     let finding = |id: &str| {
         let start = format!("{id}, OPEN, grade C:");
-        report
-            .lines()
-            .find(|l| l.starts_with(&start))
-            .unwrap_or("")
+        report.lines().find(|l| l.starts_with(&start)).unwrap_or("")
     };
     let screens: [(&str, &[&str]); 4] = [
         ("F7", &["unit", "dimensionless", "hbar"]),
