@@ -63,6 +63,11 @@ use crate::model::Model;
 ///
 /// # See also
 /// [`evolve_exact`], [`crate::liouvillian`], [`crate::complex_expm`].
+///
+/// # Notes
+/// Units: `t` is in the inverse unit of `H` and the rates (`hbar = 1`); the entries are
+/// dimensionless. f32: the same algorithm in single precision.
+/// Provenance: no text was read for this item; it is the formula above, with no citation.
 pub fn propagator<T: Float>(
     model: &Model<'_, T>,
     t: T,
@@ -111,6 +116,11 @@ pub fn propagator<T: Float>(
 ///
 /// # See also
 /// [`propagator`], [`crate::evolve_rk4`], [`crate::evolve_adaptive`].
+///
+/// # Notes
+/// Units: `t` is in the inverse unit of `H` and the rates (`hbar = 1`); `out` has the unit
+/// of `rho0`. f32: the same algorithm in single precision.
+/// Provenance: no text was read for this item; it is the formula above, with no citation.
 pub fn evolve_exact<T: Float>(
     model: &Model<'_, T>,
     rho0: &[Complex<T>],

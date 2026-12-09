@@ -68,6 +68,10 @@ use crate::types::MAX_DIM;
 /// # See also
 ///
 /// [`crate::trace_of`] checks normalization; [`crate::purity_of`] measures mixedness.
+///
+/// # Notes
+/// f32: the same sums in single precision; errors scale with the f32 epsilon.
+/// Provenance: no text was read for this item; it is the formula above, with no citation.
 pub fn expectation<T: Float>(
     d: usize,
     op: &[Complex<T>],
@@ -112,6 +116,10 @@ pub fn expectation<T: Float>(
 /// # See also
 ///
 /// [`crate::hermiticity_defect`] checks Hermiticity; [`crate::purity_of`] computes purity.
+///
+/// # Notes
+/// f32: the same sum in single precision; errors scale with the f32 epsilon.
+/// Provenance: no text was read for this item; it is the formula above, with no citation.
 pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_values("a", a, d * d)?;
@@ -150,6 +158,10 @@ pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Erro
 /// # See also
 ///
 /// [`crate::trace_of`] checks normalization; [`crate::purity_of`] measures mixedness.
+///
+/// # Notes
+/// f32: the same operations in single precision.
+/// Provenance: no text was read for this item; it is the formula above, with no citation.
 pub fn hermiticity_defect<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_values("a", a, d * d)?;
@@ -191,6 +203,10 @@ pub fn hermiticity_defect<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Err
 ///
 /// [`crate::trace_of`] checks normalization; [`crate::hermiticity_defect`] measures
 /// Hermiticity drift before interpreting purity as a state diagnostic.
+///
+/// # Notes
+/// f32: the same sum in single precision; errors scale with the f32 epsilon.
+/// Provenance: no text was read for this item; it is the formula above, with no citation.
 pub fn purity_of<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_values("rho", rho, d * d)?;
