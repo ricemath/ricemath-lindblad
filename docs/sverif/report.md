@@ -105,10 +105,10 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D5.9, D5.10 | SKIPPED | Python FUNCTIONS names 41; signature, error class and library-load mapping incomplete (F16, grade B). |
 | D5.11 | partial | C replay is complete (F2 closed); Go and Python dispatch list all 41; per-row completeness of those two is not witnessed (F16, grade B). |
 | D5.12 | partial | The C, wasm and Go contract tests check one fresh thermal state, not all operations (F16, grade B). |
-| D6.1 | partial | public_item_doc_gaps_are_all_in_findings screens 66 public items for a unit or dimensionless statement; gaps are F7. Presence only: ranges, shapes, header and binding docs were not judged. |
-| D6.2 | no | No public item carries a citation or no-text-read statement in rustdoc; all spec read values are none (F5, grade C). |
-| D6.3 | no | Items with no f32 or single-precision statement are F8. For the others, presence only was checked; no rounding probe. |
-| D6.4 | no | Items without a rustdoc code block are F9 (functions also F3). Binding examples run in the gate but are not mapped item by item. |
+| D6.1 | partial | public_item_doc_gaps_are_all_in_findings screens 66 public items for a unit or dimensionless statement; gaps of F7 were closed in R3. Presence only: ranges, shapes, header and binding docs were not judged. |
+| D6.2 | partial | Every public item carries a no-text-read statement in rustdoc (F5, rustdoc part closed in R3); all spec read values are still none (F5, grade C). |
+| D6.3 | partial | Every public item has an f32 statement (F8, closed in R3). Presence only was checked; no rounding probe. |
+| D6.4 | partial | Every public item has a rustdoc code block (F9 and F3, closed in R3). Binding examples run in the gate but are not mapped item by item. |
 | D6.5 | partial | Checklist reviewed with locators; the physical-state versus unchecked-input distinction is only in per-function notes (F10a, grade C). |
 | D7.1 | partial | check_fixtures matches the five MANIFEST files. tests/data (12 files) has no MANIFEST hash (F11, grade C). The fresh generator takes no value from the crate. |
 | D7.2 | partial | fresh_rows_follow_route_and_bound_policy pins k and the method allowance; replay uses (k*eps+method)*scale. d7_2_spec_bounds_recomputed_from_c8 recomputes k and scale of both fixture files; the 8x mirror-error part is not recomputed (F10). |
@@ -221,23 +221,23 @@ The artifact held 280 rows. 29 of them reused an input of a later fixture set in
 
 Complex, Model, Error, Float, MAX_DIM, MAX_SUPER and VERSION: public_support_api_usage, f64 and f32. The 25 root functions: root_exports_compile. The 41 functions: fresh_points_f64/f32 and public_functions_have_doc_evidence_or_finding.
 
-### Findings (open)
+### Findings (open and closed)
 
-The lists in F5 and F7 to F9 come from a word screen of each doc comment (public_item_doc_gaps_are_all_in_findings): F7 unit, dimensionless or hbar; F8 f32 or single precision; F9 a code block. A listed item can have a statement in other words, and an unlisted item can have an incomplete one.
+The screen of each doc comment (public_item_doc_gaps_are_all_in_findings) now finds no gap, so no finding names an item: F7 unit, dimensionless or hbar; F8 f32 or single precision; F5 a reference, citation or no-text statement; F9 a code block. A word screen checks presence only: an item can have a statement that is incomplete.
 
-F3, OPEN, grade C: no example in the doc comment of `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
+F3, CLOSED in R3: the nine functions that had no example (`hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`) now have a doc test; `cargo test --offline --doc` passes (68 tests).
 
 F4, OPEN, grade C: no compile-fail witness for the sealing of `Float` or the non_exhaustive `Error`; `Complex` arithmetic not compared with fresh O; `Model` accessors not compared on a multi-jump model.
 
-F5, OPEN, grade C: every public item lacks a citation or no-text-read statement in rustdoc, and all 41 `read:` values in spec/ are `none`.
+F5, OPEN, grade C: all 41 `read:` values in spec/ are `none`. The rustdoc part is closed in R3: each public item now carries a "no text was read" provenance statement, and no citation locator was written.
 
 F6, OPEN, grade C: src/lib.rs re-exports 25 functions at the crate root. The 16 later functions are reachable by module path only, and the crate doc speaks of release 0.1 only.
 
-F7, OPEN, grade C: no unit or dimensionless statement found for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Float`, `Complex`, `new`, `real`, `zero`, `one`, `conj`, `norm_sqr`, `abs`, `scale`, `div_real`, `mul_neg_i`, `max_part`, `is_finite`, `jump`, `hermitian_eigenvalues`, `trace_distance`, `hermitian_eigensystem`, `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `propagator`, `evolve_exact`, `two_time_correlation`, `correlation_series`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
+F7, CLOSED in R3: each of the 34 public items that had no unit or dimensionless statement now has one in a "Notes" section of its doc comment. Presence only: the statements were not checked against the code item by item.
 
-F8, OPEN, grade C: no f32 rule found for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Complex`, `new`, `real`, `zero`, `one`, `conj`, `norm_sqr`, `abs`, `scale`, `div_real`, `mul_neg_i`, `max_part`, `is_finite`, `Model`, `new`, `dim`, `jump_count`, `hamiltonian`, `jump`, `rate`, `lindblad_rhs`, `liouvillian`, `effective_hamiltonian`, `jump_probabilities`, `apply_jump`, `expectation`, `trace_of`, `hermiticity_defect`, `purity_of`, `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `destroy`, `create`, `number_operator`, `thermal_state`, `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `propagator`, `evolve_exact`, `two_time_correlation`, `correlation_series`, `qubit_relaxation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`, `evolve_rk4`, `evolve_rk4_driven`, `no_jump_evolve`, `jump_trajectory`.
+F8, CLOSED in R3: each of the 58 public items that had no f32 rule now has an f32 statement in a "Notes" section of its doc comment. Presence only: no rounding probe was run for the new statements.
 
-F9, OPEN, grade C: no rustdoc code block for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Float`, `Complex`, `Model`, `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
+F9, CLOSED in R3: the 16 public items that had no rustdoc code block (`VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Float`, `Complex`, `Model` and the nine functions of F3) now have a passing doc test.
 
 F10, PARTIAL, grade C (R3-6): D6.5 checklist reviewed, one item has a graded gap; D7.2 bounds recomputed for the fixture suites by a test.
 

@@ -92,6 +92,10 @@ use crate::types::MAX_DIM;
 /// - [`crate::jump_trajectory`]: a complete normalized trajectory with jumps.
 /// - [`crate::effective_hamiltonian`]: build the Hamiltonian governing no-jump motion.
 /// - [`crate::normalize_ket`]: normalize the conditional state afterwards.
+///
+/// # Notes
+/// f32: the same operations in single precision.
+/// Provenance: no text was read for this item; it is written from the stated formula, with no citation.
 pub fn no_jump_evolve<T: Float>(
     model: &Model<'_, T>,
     psi: &[Complex<T>],
@@ -149,6 +153,10 @@ pub fn no_jump_evolve<T: Float>(
 /// - [`crate::jump_probabilities`]: instantaneous channel weights.
 /// - [`crate::apply_jump`]: apply a selected jump and normalize.
 /// - [`crate::evolve_exact`]: deterministic density-matrix evolution.
+///
+/// # Notes
+/// f32: the same operations in single precision.
+/// Provenance: no text was read for this item; it is written from the stated formula, with no citation.
 pub fn jump_trajectory<T: Float>(
     model: &Model<'_, T>,
     psi0: &[Complex<T>],

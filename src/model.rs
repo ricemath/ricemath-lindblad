@@ -18,6 +18,19 @@ use crate::types::MAX_DIM;
 /// with `hbar = 1`: the time unit is the inverse of the unit of `H` and of the rates.
 ///
 /// The functions read only the lower triangle and the real diagonal of `H` (design point C7).
+///
+/// # Examples
+/// ```
+/// use ricemath_lindblad::{Complex, Model};
+/// let h = [Complex::<f32>::zero(); 4];
+/// let model = Model::new(2, &h, &[], &[]).unwrap();
+/// assert_eq!((model.dim(), model.jump_count()), (2, 0));
+/// ```
+///
+/// # Notes
+/// f32: a `Model<f32>` holds f32 slices and the functions compute in single precision.
+/// Provenance: no text was read for this item; the equation is written from the standard
+/// Lindblad form, with no citation.
 #[derive(Clone, Copy, Debug)]
 pub struct Model<'a, T> {
     d: usize,
@@ -63,6 +76,10 @@ impl<'a, T: Float> Model<'a, T> {
     ///
     /// [`Self::hamiltonian`] returns the original Hamiltonian; [`Self::jump`] returns one
     /// operator block; [`crate::lindblad_rhs`] evaluates the model derivative.
+    ///
+    /// # Notes
+    /// f32: the same checks in single precision; the Hermiticity bound uses the f32 epsilon.
+    /// Provenance: no text was read for this item; it is a design choice of `PLAN.md` (C6).
     pub fn new(
         d: usize,
         h: &'a [Complex<T>],
@@ -98,6 +115,10 @@ impl<'a, T: Float> Model<'a, T> {
     /// # See also
     ///
     /// [`Self::jump_count`] counts channels; [`Self::new`] validates the dimension.
+    ///
+    /// # Notes
+    /// f32: the same count for f32 and f64.
+    /// Provenance: no text was read for this item; it returns a stored value, with no citation.
     #[must_use]
     pub fn dim(&self) -> usize {
         self.d
@@ -125,6 +146,10 @@ impl<'a, T: Float> Model<'a, T> {
     /// # See also
     ///
     /// [`Self::jump`] gets an operator; [`Self::rate`] gets its coefficient.
+    ///
+    /// # Notes
+    /// f32: the same count for f32 and f64.
+    /// Provenance: no text was read for this item; it returns a stored value, with no citation.
     #[must_use]
     pub fn jump_count(&self) -> usize {
         self.rates.len()
@@ -152,6 +177,10 @@ impl<'a, T: Float> Model<'a, T> {
     /// # See also
     ///
     /// [`crate::effective_hamiltonian`] includes the imaginary loss term; [`Self::jump`] gets one operator.
+    ///
+    /// # Notes
+    /// f32: a `Model<f32>` returns its f32 entries unchanged.
+    /// Provenance: no text was read for this item; it returns a stored slice, with no citation.
     #[must_use]
     pub fn hamiltonian(&self) -> &'a [Complex<T>] {
         self.h
@@ -182,6 +211,11 @@ impl<'a, T: Float> Model<'a, T> {
     ///
     /// [`Self::jump_count`] bounds the channel index; [`Self::rate`] returns its coefficient;
     /// [`crate::apply_jump`] applies the operator and normalizes the result.
+    ///
+    /// # Notes
+    /// Units: the entries are dimensionless operator elements; the rate carries the unit.
+    /// f32: a `Model<f32>` returns its f32 entries unchanged.
+    /// Provenance: no text was read for this item; it returns a stored slice, with no citation.
     #[must_use]
     pub fn jump(&self, k: usize) -> &'a [Complex<T>] {
         let dd = self.d * self.d;
@@ -212,6 +246,10 @@ impl<'a, T: Float> Model<'a, T> {
     ///
     /// [`Self::jump`] returns the corresponding operator; [`Self::jump_count`] bounds the index;
     /// [`crate::jump_probabilities`] includes the state-dependent operator norm.
+    ///
+    /// # Notes
+    /// f32: a `Model<f32>` returns its f32 rate unchanged.
+    /// Provenance: no text was read for this item; it returns a stored value, with no citation.
     #[must_use]
     pub fn rate(&self, k: usize) -> T {
         get(self.rates, k)
