@@ -743,7 +743,8 @@ def dopri(rhs: Mat, y: Mat, size: Mat, t: Mat, tol: Mat) -> tuple[int, int, Mat,
         "71/57600 0 -71/16695 71/1920 -17253/339200 22/525 -1/40",
     ]
     num = type(t)
-    tab = [[num(int(p.split("/")[0])) / int((p + "/1").split("/")[1]) for p in r.split()] for r in c]
+    pairs = [[(p + "/1").split("/") for p in r.split()] for r in c]
+    tab = [[num(int(p[0])) / int(p[1]) for p in r] for r in pairs]
     h, tau, accepted, rejected, margin = t / 64, num(0), 0, 0, 1.0
     while tau < t:
         last = h >= t - tau
