@@ -2056,3 +2056,43 @@ perl/t/02-part2.t syntax OK
 perl/t/03-part3.t syntax OK
 
 == Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/lib/Math/RiceMath/Lindblad/Error.pm source OK
+perl/lib/Math/RiceMath/Lindblad/FFI.pm source OK
+perl/lib/Math/RiceMath/Lindblad.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t ... ok
+perl/t/02-part2.t .. ok
+perl/t/03-part3.t .. ok
+All tests successful.
+Files=3, Tests=445,  0 wallclock secs ( 0.08 usr  0.01 sys +  0.71 cusr  0.08 csys =  0.88 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+MATLAB generation: 1 seconds
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 44 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 44 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 44 file(s) excluded from analysis
+MATLAB miss_hit: 3 seconds
+
+== MATLAB: MEX gateway C lint
+4478 warnings generated.
+MATLAB C lint: 5 seconds
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
+MATLAB replay: 1109 rows, 41 functions per precision, 0 differences
+MATLAB build and tests: 10 seconds
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
