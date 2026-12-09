@@ -1284,18 +1284,25 @@ fn public_functions_have_doc_evidence_or_finding() {
 
 #[test]
 fn root_exports_compile() {
-    // Given the original 25 functions of the plan, when each is imported from the crate root, then it compiles (D1.2).
+    // Given all 41 public functions, when each is imported from the crate root, then it compiles (D1.2).
     use ricemath_lindblad::{
-        coherent_ket, complex_expm, create, destroy, driven_qubit_steady_state,
-        effective_hamiltonian, evolve_exact, expectation, hermiticity_defect, lindblad_rhs,
-        liouvillian, number_operator, propagator, purity_of, qubit_relaxation, thermal_state,
-        trace_of,
+        apply_jump, bloch_state, bloch_vector, coherent_ket, complex_expm, correlation_series,
+        create, destroy, driven_qubit_steady_state, effective_hamiltonian, evolve_adaptive,
+        evolve_exact, evolve_rk4, evolve_rk4_driven, expectation, hermitian_eigensystem,
+        hermitian_eigenvalues, hermiticity_defect, jump_probabilities, jump_trajectory,
+        lindblad_rhs, liouvillian, no_jump_evolve, normalize_ket, number_operator, propagator,
+        purity_of, qubit_relaxation, qubit_thermal_relaxation, spin_lower, spin_raise, spin_x,
+        spin_y, spin_z, state_fidelity, steady_state, thermal_state, trace_distance, trace_of,
+        two_time_correlation, von_neumann_entropy,
     };
     // A function item has no size; naming each one is the compile check.
     let sizes = [
         size_of_val(&apply_jump::<f64>),
+        size_of_val(&bloch_state::<f64>),
+        size_of_val(&bloch_vector::<f64>),
         size_of_val(&coherent_ket::<f64>),
         size_of_val(&complex_expm::<f64>),
+        size_of_val(&correlation_series::<f64>),
         size_of_val(&create::<f64>),
         size_of_val(&destroy::<f64>),
         size_of_val(&driven_qubit_steady_state::<f64>),
@@ -1303,7 +1310,10 @@ fn root_exports_compile() {
         size_of_val(&evolve_adaptive::<f64>),
         size_of_val(&evolve_exact::<f64>),
         size_of_val(&evolve_rk4::<f64>),
+        size_of_val(&evolve_rk4_driven::<f64>),
         size_of_val(&expectation::<f64>),
+        size_of_val(&hermitian_eigensystem::<f64>),
+        size_of_val(&hermitian_eigenvalues::<f64>),
         size_of_val(&hermiticity_defect::<f64>),
         size_of_val(&jump_probabilities::<f64>),
         size_of_val(&jump_trajectory::<f64>),
@@ -1315,11 +1325,21 @@ fn root_exports_compile() {
         size_of_val(&propagator::<f64>),
         size_of_val(&purity_of::<f64>),
         size_of_val(&qubit_relaxation::<f64>),
+        size_of_val(&qubit_thermal_relaxation::<f64>),
+        size_of_val(&spin_lower::<f64>),
+        size_of_val(&spin_raise::<f64>),
+        size_of_val(&spin_x::<f64>),
+        size_of_val(&spin_y::<f64>),
+        size_of_val(&spin_z::<f64>),
+        size_of_val(&state_fidelity::<f64>),
         size_of_val(&steady_state::<f64>),
         size_of_val(&thermal_state::<f64>),
+        size_of_val(&trace_distance::<f64>),
         size_of_val(&trace_of::<f64>),
+        size_of_val(&two_time_correlation::<f64>),
+        size_of_val(&von_neumann_entropy::<f64>),
     ];
-    assert_eq!(sizes, [0; 25]);
+    assert_eq!(sizes, [0; 41]);
 }
 
 #[test]
@@ -1395,6 +1415,234 @@ fn public_item_doc_gaps_are_all_in_findings() {
         }
     }
     assert!(items >= 60, "only {items} public items found");
+}
+
+fn hex(values: &[f64]) -> String {
+    let words: Vec<String> = values
+        .iter()
+        .map(|v| format!("{:016x}", v.to_bits()))
+        .collect();
+    if words.is_empty() {
+        "-".to_owned()
+    } else {
+        words.join(";")
+    }
+}
+/// Core result in the binding output order: returned scalar first, then the buffers.
+fn core_values<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
+    let cm = common::cm::<T>;
+    if f == "hermitian_eigensystem" {
+        let d = i[0];
+        let (mut values, mut vectors) = (vec![T::ZERO; d], common::zeros(d * d));
+        let mut work = common::zeros(d * d);
+        hermitian_eigensystem(d, &cm(a), &mut values, &mut vectors, &mut work)?;
+        return Ok([values, common::flat(&vectors)].concat());
+    }
+    if f == "evolve_adaptive" {
+        let p = common::parts(i, a);
+        let n = i[0] * i[0];
+        let m = p.model()?;
+        let mut out = common::zeros(n);
+        let mut work = common::zeros(4 * n * n + 12 * n);
+        let tol = T::from_f64(adaptive_tol::<T>());
+        let (rho, t) = (cm(&p.rest[..2 * n]), p.rest[2 * n]);
+        let steps = evolve_adaptive(&m, &rho, t, tol, &mut out, &mut work)?;
+        return Ok([vec![T::from_usize(steps)], common::flat(&out)].concat());
+    }
+    call(f, i, a)
+}
+fn adaptive_tol<T: Float>() -> f64 {
+    if T::MANTISSA_DIGITS == 53 {
+        1e-12
+    } else {
+        1e-5
+    }
+}
+/// The argument list of one operation in the binding transport layout (counted buffers).
+fn transport<T: Float>(f: &str, i: &[usize], a: &[T]) -> Vec<f64> {
+    let a: Vec<f64> = a.iter().map(|v| v.to_f64()).collect();
+    let count = |v: usize| f64::from(u32::try_from(v).expect("count"));
+    let counted = |s: &[f64]| [&[count(s.len() / 2)], s].concat();
+    let model_functions = [
+        "lindblad_rhs",
+        "liouvillian",
+        "effective_hamiltonian",
+        "evolve_adaptive",
+        "jump_probabilities",
+        "apply_jump",
+        "propagator",
+        "evolve_exact",
+        "two_time_correlation",
+        "correlation_series",
+        "evolve_rk4",
+        "evolve_rk4_driven",
+        "steady_state",
+        "no_jump_evolve",
+        "jump_trajectory",
+    ];
+    if !model_functions.contains(&f) {
+        let d = i.first().map_or(0, |&d| d);
+        let n = 2 * d * d;
+        return match f {
+            "complex_expm" => [vec![count(d)], counted(&a[..n]), vec![a[n]]].concat(),
+            "expectation" | "trace_distance" | "state_fidelity" => {
+                [vec![count(d)], counted(&a[..n]), a[n..].to_vec()].concat()
+            }
+            "qubit_relaxation" => [a[..3].to_vec(), counted(&a[3..11]), vec![a[11]]].concat(),
+            "qubit_thermal_relaxation" => {
+                [a[..4].to_vec(), counted(&a[4..12]), vec![a[12]]].concat()
+            }
+            "driven_qubit_steady_state" | "bloch_vector" | "bloch_state" => a,
+            _ => [vec![count(d)], a].concat(),
+        };
+    }
+    let (d, h, jumps, rates) = (i[0], 2 * i[1], 2 * i[2], i[3]);
+    let (n, at) = (2 * d * d, h + jumps + rates);
+    let mut out = [
+        vec![count(d)],
+        counted(&a[..h]),
+        counted(&a[h..h + jumps]),
+        vec![count(rates)],
+        a[h + jumps..at].to_vec(),
+    ]
+    .concat();
+    let r = &a[at..];
+    let tail = match f {
+        "evolve_adaptive" => [counted(&r[..n]), vec![r[n], adaptive_tol::<T>()]].concat(),
+        "apply_jump" => [&[count(i[4])], r].concat(),
+        "evolve_exact" => [counted(&r[..n]), vec![r[n]]].concat(),
+        "evolve_rk4" => [counted(&r[..n]), vec![r[n], count(i[4])]].concat(),
+        "no_jump_evolve" => [counted(&r[..2 * d]), vec![r[2 * d]]].concat(),
+        "jump_trajectory" => [counted(&r[..2 * d]), r[2 * d..].to_vec()].concat(),
+        "evolve_rk4_driven" => [
+            counted(&r[..n]),
+            vec![r[n]],
+            counted(&r[n + 1..=2 * n]),
+            vec![r[2 * n + 1], count(i[4])],
+        ]
+        .concat(),
+        "two_time_correlation" | "correlation_series" => {
+            let mut t = [
+                counted(&r[..n]),
+                counted(&r[n..2 * n]),
+                counted(&r[2 * n..3 * n]),
+            ]
+            .concat();
+            t.push(r[3 * n]);
+            if f == "correlation_series" {
+                t.push(count(i[4]));
+            }
+            t
+        }
+        _ => r.to_vec(),
+    };
+    out.extend(tail);
+    out
+}
+fn core_line<T: Float>(f: &str, args: &[f64], got: Result<Vec<T>, Error>, bound: f64) -> String {
+    let precision = if T::MANTISSA_DIGITS == 53 {
+        "f64"
+    } else {
+        "f32"
+    };
+    let (kind, field, reason, values) = match got {
+        Ok(v) => (0, "-", "-", v.iter().map(|v| v.to_f64()).collect()),
+        Err(Error::InvalidInput { name, reason }) => (1, name, reason, Vec::new()),
+        Err(Error::NoValue { reason }) => (2, "-", reason, Vec::new()),
+        Err(other) => panic!("unmapped core error {other:?}"),
+    };
+    format!(
+        "{precision}\t{f}\t{}\t{kind}\t{field}\t{reason}\t{}\t{}\n",
+        hex(args),
+        hex(&values),
+        hex(&[bound])
+    )
+}
+/// One success row per fresh row, one invalid-input row per function and one no-value row.
+fn core_rows<T: Float>(text: &mut String) -> std::collections::BTreeSet<String> {
+    let mut seen = std::collections::BTreeSet::new();
+    for r in rows() {
+        let f = r[0].as_str();
+        let mut ints = if r[1] == "-" {
+            vec![]
+        } else {
+            common::ints(&r[1])
+        };
+        let mut a = common::args::<T>(&r[2]);
+        let precision = usize::from(T::MANTISSA_DIGITS != 53);
+        let k = common::num(&r[6 + precision]);
+        let method = common::num(&r[8 + precision]);
+        let bound = (k * common::eps::<T>() + method) * common::num(&r[5]);
+        let mut args = transport(f, &ints, &a);
+        let got = core_values(f, &ints, &a);
+        assert!(got.is_ok(), "{f}: {:?}", got.err());
+        text.push_str(&core_line(f, &args, got, bound));
+        if seen.insert(f.to_owned()) {
+            // A zero dimension, or NaN in the first real of a function with no dimension.
+            if ints.is_empty() || f.starts_with("qubit") || f.starts_with("driven") {
+                a[0] = T::from_f64(f64::NAN);
+                args[0] = f64::NAN;
+            } else {
+                ints[0] = 0;
+                args[0] = 0.0;
+            }
+            let got = core_values(f, &ints, &a);
+            assert!(got.is_err(), "{f}: invalid input accepted");
+            text.push_str(&core_line(f, &args, got, bound));
+        }
+    }
+    // A closed system with H = 0 has no unique steady state.
+    let (ints, a) = ([2, 4, 0, 0], [T::ZERO; 8]);
+    let got = core_values("steady_state", &ints, &a);
+    assert!(
+        matches!(got, Err(Error::NoValue { .. })),
+        "no-value witness"
+    );
+    text.push_str(&core_line(
+        "steady_state",
+        &transport("steady_state", &ints, &a),
+        got,
+        0.0,
+    ));
+    seen
+}
+#[test]
+fn binding_core_results() {
+    // Given the shared fresh inputs, when the core runs them, then the binding contract tests get its values, shapes and error details.
+    let mut text = String::new();
+    assert_eq!(core_rows::<f64>(&mut text).len(), 41);
+    assert_eq!(core_rows::<f32>(&mut text).len(), 41);
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/sverif");
+    std::fs::create_dir_all(&dir).expect("target/sverif");
+    let part = dir.join(format!("core.{}.part", std::process::id()));
+    std::fs::write(&part, text).expect("write core results");
+    std::fs::rename(&part, dir.join("core.tsv")).expect("rename core results");
+    let header = include_str!("../capi/include/ricemath_lindblad.h");
+    let declared = header
+        .lines()
+        .filter(|l| l.contains("rm_lindblad_") && l.trim_end().ends_with(");"))
+        .count();
+    assert_eq!(declared, 85, "D5.2 header surface");
+}
+#[test]
+fn go_fixture_replay_names_every_function() {
+    // Given the 41 functions, when the Go fixture replay tests are read, then each function is named.
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("go");
+    let text: String = std::fs::read_dir(dir)
+        .expect("go directory")
+        .map(|entry| entry.expect("go entry").path())
+        .filter(|path| {
+            let name = path.to_string_lossy();
+            name.ends_with("_test.go") && !name.ends_with("sverif_test.go")
+        })
+        .map(|path| std::fs::read_to_string(path).expect("go test file"))
+        .collect();
+    let missing: std::collections::BTreeSet<String> = rows()
+        .into_iter()
+        .map(|r| r[0].clone())
+        .filter(|name| !text.contains(&format!("\"{name}\"")))
+        .collect();
+    assert!(missing.is_empty(), "no Go fixture replay for {missing:?}");
 }
 
 /// One method route in the precision `T`, laid out as the route columns are.
@@ -2214,4 +2462,130 @@ fn d7_2_spec_bounds_recomputed_from_c8() {
         }
     }
     assert!(checked > 100, "too few rows: {checked}");
+}
+
+fn multi_jump_accessors<T: Float>() {
+    use ricemath_lindblad::Model;
+    // Three channels of a qutrit; every entry of every block is different.
+    let block = |first: u32| -> Vec<Complex<T>> {
+        (first..first + 9)
+            .map(|k| Complex::new(T::from_u32(k), T::from_u32(k + 100)))
+            .collect()
+    };
+    let mut h = common::zeros::<T>(9);
+    for (k, z) in h.iter_mut().step_by(4).enumerate() {
+        *z = Complex::real(T::from_usize(k + 1));
+    }
+    let jumps = [block(1), block(10), block(19)].concat();
+    let rates = [T::from_f64(0.5), T::ZERO, T::TWO];
+    let model = Model::new(3, &h, &jumps, &rates).expect("model");
+    let bits = |v: &[Complex<T>]| -> Vec<(u64, u64)> {
+        v.iter()
+            .map(|z| (z.re.to_f64().to_bits(), z.im.to_f64().to_bits()))
+            .collect()
+    };
+    assert_eq!((model.dim(), model.jump_count()), (3, 3));
+    assert_eq!(bits(model.hamiltonian()), bits(&h));
+    for (k, (first, rate)) in [1, 10, 19].into_iter().zip(rates).enumerate() {
+        assert_eq!(bits(model.jump(k)), bits(&block(first)), "jump {k}");
+        assert_eq!(
+            model.rate(k).to_f64().to_bits(),
+            rate.to_f64().to_bits(),
+            "rate {k}"
+        );
+    }
+    assert_eq!(bits(model.jump(3)), bits(&[]));
+    assert_eq!(model.rate(3).to_f64().to_bits(), 0);
+}
+
+#[test]
+fn multi_jump_model_accessors() {
+    // Given a model with three jump operators, when each accessor is read, then it gives its own block and rate (D1.5).
+    multi_jump_accessors::<f64>();
+    multi_jump_accessors::<f32>();
+}
+
+/// Compares `Complex` with a reference made with integer arithmetic, for one pair `p`, `q`.
+fn complex_pair<T: Float>(p: (i32, i32), q: (i32, i32)) {
+    let make =
+        |z: (i32, i32)| Complex::new(T::from_f64(f64::from(z.0)), T::from_f64(f64::from(z.1)));
+    let (x, y) = (make(p), make(q));
+    let close = |got: T, want: f64, tol: f64, what: &str| {
+        assert!(
+            (got.to_f64() - want).abs() <= tol,
+            "{what} {p:?} {q:?}: {got} not {want}"
+        );
+    };
+    let exact = |got: Complex<T>, want: (i32, i32), what: &str| {
+        close(got.re, f64::from(want.0), 0.0, what);
+        close(got.im, f64::from(want.1), 0.0, what);
+    };
+    let (a, b, c, d) = (p.0, p.1, q.0, q.1);
+    exact(x + y, (a + c, b + d), "add");
+    exact(x - y, (a - c, b - d), "sub");
+    exact(x * y, (a * c - b * d, a * d + b * c), "mul");
+    exact(-x, (-a, -b), "neg");
+    exact(x.conj(), (a, -b), "conj");
+    exact(x.mul_neg_i(), (b, -a), "mul_neg_i");
+    exact(x.scale(y.re), (a * c, b * c), "scale");
+    let norm = a * a + b * b;
+    close(x.norm_sqr(), f64::from(norm), 0.0, "norm_sqr");
+    close(
+        x.max_part(),
+        f64::from(a.abs().max(b.abs())),
+        0.0,
+        "max_part",
+    );
+    let eps = T::EPSILON.to_f64();
+    let modulus = f64::from(norm).sqrt();
+    close(x.abs(), modulus, 4.0 * eps * modulus, "abs");
+    let den = c * c + d * d;
+    if den != 0 {
+        let re = f64::from(a * c + b * d) / f64::from(den);
+        let im = f64::from(b * c - a * d) / f64::from(den);
+        let tol = 8.0 * eps * re.hypot(im);
+        let z = x / y;
+        close(z.re, re, tol, "div re");
+        close(z.im, im, tol, "div im");
+    }
+    if c != 0 {
+        let z = x.div_real(y.re);
+        let (re, im) = (f64::from(a) / f64::from(c), f64::from(b) / f64::from(c));
+        close(z.re, re, 2.0 * eps * re.abs(), "div_real re");
+        close(z.im, im, 2.0 * eps * im.abs(), "div_real im");
+    }
+}
+
+#[test]
+fn complex_arithmetic_matches_integer_reference() {
+    // Given small integer operands, when Complex computes, then it agrees with integer arithmetic (D1.4).
+    let parts = [-7, -3, 0, 1, 2, 5];
+    let all: Vec<(i32, i32)> = parts
+        .iter()
+        .flat_map(|&re| parts.iter().map(move |&im| (re, im)))
+        .collect();
+    for &p in &all {
+        for &q in &all {
+            complex_pair::<f64>(p, q);
+            complex_pair::<f32>(p, q);
+        }
+    }
+}
+
+#[test]
+fn manifest_lists_every_data_file() {
+    // Given the files of tests/data, when the MANIFEST is read, then it names each of them (D7.1).
+    let manifest = include_str!("fixtures/MANIFEST");
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data");
+    let mut files = 0;
+    for entry in std::fs::read_dir(dir).expect("tests/data") {
+        let name = entry.expect("entry").file_name();
+        let line_end = format!("  tests/data/{}", name.to_string_lossy());
+        assert!(
+            manifest.lines().any(|l| l.ends_with(&line_end)),
+            "{line_end}"
+        );
+        files += 1;
+    }
+    assert_eq!(files, 12);
 }

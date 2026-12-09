@@ -12,6 +12,19 @@ use crate::matrix::get;
 
 /// Why a function gave no value.
 ///
+/// The enum is `non_exhaustive`: a `match` in another crate needs a wildcard arm. This one
+/// names both variants and does not compile:
+///
+/// ```compile_fail,E0004
+/// use ricemath_lindblad::Error;
+/// fn code(e: Error) -> u8 {
+///     match e {
+///         Error::InvalidInput { .. } => 1,
+///         Error::NoValue { .. } => 2,
+///     }
+/// }
+/// ```
+///
 /// # Examples
 /// ```
 /// use ricemath_lindblad::{Complex, Error, purity_of};

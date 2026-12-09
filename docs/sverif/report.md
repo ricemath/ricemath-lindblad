@@ -26,7 +26,7 @@ F1, CLOSED (recheck 2): its witness `fresh_oracle_covers_all_functions` is enabl
 
 F2, CLOSED (recheck 2): `c_fixture_replay_covers_missing_functions` is enabled and passes; capi/tests/replay.rs replays all 41 functions.
 
-F3 to F12 are under "Findings (open)" below. None of F3 to F16 has an ignored test: each is a gap in proof, documentation or files, not a failing check.
+F3 to F12 are under "Findings (open)" below; F4, F11 and F12 are closed there. None of F3 to F16 has an ignored test: each is a gap in proof, documentation or files, not a failing check.
 
 F13, CLOSED (R3-3): D2.7, D2.8 and D2.14 have generated method routes; the other D3 statements of F13 have witnesses in tests/sverif.rs (`edge_*`). D3.5, D3.6 and what is not exhaustive are F17.
 
@@ -34,7 +34,7 @@ F14, CLOSED (R3-3): the input and boundary statements have witnesses in tests/sv
 
 F15, CLOSED (R3-4): D4.4 to D4.17 each have a passing witness in f32 and f64 (tests d4_04 to d4_17 in tests/sverif.rs); no new finding.
 
-F16, OPEN, grade B: binding contract proof missing: D5.1 to D5.12.
+F16, CLOSED in the tests, gate pending: `tests/sverif.rs` `binding_core_results` writes core values and error details for the fresh rows (both precisions, one invalid-input row per function, one no-value row) to `target/sverif/core.tsv`; the C, wasm, Go and ctypes contract tests replay it. C, wasm and ctypes compare bits; Go (a separate implementation) compares within twice the fresh-row bound. `python/tests/test_sverif.py` needs its executable bit before the Python lint of `tools/gate.sh` passes.
 
 F17, OPEN, grade C: remaining proof gaps: D3.1, D3.2, D3.5, D3.6 (sampled functions only, no new witness), D3.18 (64-sweep limit not reached), D3.20 (overflow, outside the ball), D3.22 (NoValue propagation), D3.23 (f32-only loss), D7.3 (route S), D7.4 (error-branch inventory).
 
@@ -46,10 +46,10 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 |---|---|---|
 | D1.1 | yes | fresh_points_f64/f32 call all 41 functions under their module or root path in both precisions, so argument and return types compile. Lifetimes are not checked separately. |
 | D1.2 | yes | root_exports_compile imports the 25 original functions from the crate root. |
-| D1.3 | partial | public_support_api_usage uses every listed constant and method in f32 and f64. Sealing has no compile-fail witness (F4, grade C). |
+| D1.3 | yes | public_support_api_usage uses every listed constant and method in f32 and f64. The compile_fail doc test of `Float` (src/float.rs) is the sealing witness. |
 | D1.4 | yes | public_support_api_usage uses the fields, methods and operators in f32 and f64. |
-| D1.5 | partial | public_support_api_usage checks a one-jump model; no multi-jump accessor comparison (F4, grade C). |
-| D1.6 | partial | Both variants, Display, core::error::Error, PartialEq and Debug used. non_exhaustive has no compile-fail witness (F4, grade C). |
+| D1.5 | yes | public_support_api_usage checks a one-jump model; multi_jump_model_accessors checks each accessor on a three-jump model in f32 and f64. |
+| D1.6 | yes | Both variants, Display, core::error::Error, PartialEq and Debug used. The compile_fail doc test of `Error` (src/error.rs) is the non_exhaustive witness. |
 | D1.7 | yes | MAX_DIM and MAX_SUPER asserted; generator_and_evolution_identities checks every Liouvillian column against its matrix unit (row-major vec); fresh two-jump models check consecutive jump blocks. |
 | D1.8 | yes | Gate check_specs: 17 specs, 41 functions, 41 implemented; prior placeholder check retained. |
 | D1.9 | yes | A search of src/ finds no Vec, Box, String, format!, alloc or std path; math goes through src/float.rs to libm; the gate builds without std and for the microcontroller; forbid(unsafe_code); libm is the one dependency. |
@@ -98,21 +98,21 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D4.17 | yes | d4_17_thermal_bloch_properties: nbar=0 reduction, input trace 2, thermal populations, Hermiticity and Bloch round trips. |
 | D4.18, D4.19 | yes | periodic_drive_and_correlation_identities_and_edges. |
 | D4.20 | yes | fresh_points_f64 and fresh_points_f32 replay all 251 rows (41 functions) against the same O/X within the bound of each precision. |
-| D5.1 | SKIPPED | 41-name dispatch inventory below; support and deferred surface crosswalk missing (F16, grade B). |
-| D5.2 | SKIPPED | C tests compile; no exhaustive declaration and export mapping (F16, grade B). |
-| D5.3 | SKIPPED | Kinds 4 and 5 have helper-name witnesses only; no defensive-path review of all codes (F16, grade B). |
-| D5.4 | SKIPPED | capi/tests/sverif.c covers selected calls only (F16, grade B). |
-| D5.5, D5.6 | partial | wasm/tests/sverif.mjs: 41 names, STATUS keys, one error detail; not every method and code (F16, grade B). |
-| D5.7, D5.8 | partial | go/sverif_test.go: both error types and one fresh state; no support-surface inventory (F16, grade B). |
-| D5.9, D5.10 | SKIPPED | Python FUNCTIONS names 41; signature, error class and library-load mapping incomplete (F16, grade B). |
-| D5.11 | partial | C replay is complete (F2 closed); Go and Python dispatch list all 41; per-row completeness of those two is not witnessed (F16, grade B). |
-| D5.12 | partial | The C, wasm and Go contract tests check one fresh thermal state, not all operations (F16, grade B). |
+| D5.1 | PASS | C, wasm, Go and ctypes each run all 41 operations in both precisions; the pyo3 package is outside D5.1. |
+| D5.2 | PASS | capi/tests/sverif.c calls all 82 mathematical declarations; `binding_core_results` counts 85 declarations in the header. |
+| D5.3 | PASS (review) | Kinds 0 to 3 are induced. Kinds 4 and 5: defensive-path review. capi/src/lib.rs wraps calls in `catch_unwind` as a guard; no public input is known to reach either kind. Their names (C) and Python classes are witnessed. |
+| D5.4 | PASS (review for threads) | C: outputs untouched on every error row, null detail gives the same code, success leaves clean detail. Concurrency: the caller owns the detail; no new threaded C test. |
+| D5.5, D5.6 | PASS | wasm/tests/sverif.mjs: all 41 methods and `call`, both precisions, error status, code, input, reason and detail. |
+| D5.7, D5.8 | PASS | go/sverif_test.go: all 41 operations, model accessors, complex constructors, both error types. |
+| D5.9, D5.10 | PASS | python/tests/test_sverif.py: 82 callables, five exception classes; test_part1.py `test_package` covers LibraryNotFoundError. |
+| D5.11 | PASS | Fixture replay: C (capi/tests/replay.rs), wasm, Python (test_every_function_covered) and Go (tests/sverif.rs go_fixture_replay_names_every_function, which checks that each name appears). |
+| D5.12 | PASS | Core parity on the fresh rows in all four bindings. |
 | D6.1 | partial | public_item_doc_gaps_are_all_in_findings screens 66 public items for a unit or dimensionless statement; gaps of F7 were closed in R3. Presence only: ranges, shapes, header and binding docs were not judged. |
 | D6.2 | partial | Every public item carries a no-text-read statement in rustdoc (F5, rustdoc part closed in R3); all spec read values are still none (F5, grade C). |
 | D6.3 | partial | Every public item has an f32 statement (F8, closed in R3). Presence only was checked; no rounding probe. |
 | D6.4 | partial | Every public item has a rustdoc code block (F9 and F3, closed in R3). Binding examples run in the gate but are not mapped item by item. |
 | D6.5 | partial | Checklist reviewed with locators; the physical-state versus unchecked-input distinction is only in per-function notes (F10a, grade C). |
-| D7.1 | partial | check_fixtures matches the five MANIFEST files. tests/data (12 files) has no MANIFEST hash (F11, grade C). The fresh generator takes no value from the crate. |
+| D7.1 | yes | check_fixtures matches the 17 MANIFEST files, the 12 of tests/data included; manifest_lists_every_data_file checks that each is listed. The fresh generator takes no value from the crate. |
 | D7.2 | partial | fresh_rows_follow_route_and_bound_policy pins k and the method allowance; replay uses (k*eps+method)*scale. d7_2_spec_bounds_recomputed_from_c8 recomputes k and scale of both fixture files; the 8x mirror-error part is not recomputed (F10). |
 | D7.3 | partial | fresh_rows_follow_route_and_bound_policy: every row has O and X, within 512 binary64 eps*scale (no X dropped). Route S is present for complex_expm and, as the route_steady rows, for steady_state; the other functions have none (F17, grade C). |
 | D7.4 | partial | All 41 functions run; no test is ignored. cargo llvm-cov on this test file: 167 of 167 functions, 1640 of 1676 lines; the error-branch inventory is incomplete (F17, grade C); the coverage counts date from recheck 2. |
@@ -229,11 +229,11 @@ The screen of each doc comment (public_item_doc_gaps_are_all_in_findings) now fi
 
 F3, CLOSED in R3: the nine functions that had no example (`hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`) now have a doc test; `cargo test --offline --doc` passes (68 tests).
 
-F4, OPEN, grade C: no compile-fail witness for the sealing of `Float` or the non_exhaustive `Error`; `Complex` arithmetic not compared with fresh O; `Model` accessors not compared on a multi-jump model.
+F4, CLOSED (R3-2): compile_fail doc tests witness the sealing of `Float` and the non_exhaustive `Error` (each compiled, so failed, when the property was removed for a trial run). multi_jump_model_accessors covers `Model`. complex_arithmetic_matches_integer_reference compares `Complex` with a reference made with integer arithmetic; it is not a route O (mpmath) fresh point.
 
 F5, OPEN, grade C: all 41 `read:` values in spec/ are `none`. The rustdoc part is closed in R3: each public item now carries a "no text was read" provenance statement, and no citation locator was written.
 
-F6, OPEN, grade C: src/lib.rs re-exports 25 functions at the crate root. The 16 later functions are reachable by module path only, and the crate doc speaks of release 0.1 only.
+F6, CLOSED in R3-2: src/lib.rs re-exports all 41 functions at the crate root; the 16 later functions have a README.md function-index row each, and `root_exports_compile` imports all 41 from the root. The crate doc says so.
 
 F7, CLOSED in R3: each of the 34 public items that had no unit or dimensionless statement now has one in a "Notes" section of its doc comment. Presence only: the statements were not checked against the code item by item.
 
@@ -254,9 +254,9 @@ D6.5 checklist evidence:
 
 D7.2: test `d7_2_spec_bounds_recomputed_from_c8` in tests/sverif.rs reads both fixture files and recomputes the C8 rule for every value row: k is a power of two and at least 32, and scale is at least max(1, max |o|). It passes. The spec bound policy for the fresh rows is pinned by `fresh_rows_follow_route_and_bound_policy`. The largest k values (up to 2^44) are in the files as generated; no difference from the spec was found, so no finding. The "8 times the largest mirror error" part of C8 needs the float mirror in tools/oracle and was not recomputed.
 
-F11, OPEN, grade C: the 12 files of tests/data are not in tests/fixtures/MANIFEST, so no hash check protects them.
+F11, CLOSED (R3-2): tools/oracle/gen_fixtures.py writes the sha256 of each tests/data/*.tsv file into tests/fixtures/MANIFEST. The hashes were written with `--manifest-only` from the committed files; the data files and the fixtures were not generated again.
 
-F12, OPEN, grade C: tests/sverif.rs.rej, a rejected patch from an earlier merge, is committed. It is outside the paths of this row and was left in place.
+F12, CLOSED (R3-2): tests/sverif.rs.rej is deleted.
 
 ### Unavailable evidence
 
@@ -275,7 +275,8 @@ The sections from "Previous recheck evidence" to "Gate" are history, except the 
 - `cargo llvm-cov --offline --test sverif --summary-only`: functions 100.00%, lines 97.85%.
 - D1.11 stays SKIPPED: `python3 -I -c 'import qutip'` fails with ModuleNotFoundError, and no upstream inventory may be fetched. dod.md accepts this record, so it is not a finding.
 - `cargo public-api` is not installed. No result above needs it.
-- F5 holds (41 `read: none` in spec/), F6 holds (25 root re-exports of functions), F11 holds (tests/fixtures/MANIFEST names no tests/data file), F12 holds (the file is tracked).
+- F5 holds (41 `read: none` in spec/), F6 held (25 root re-exports of functions; closed in R3-2), F11 holds (tests/fixtures/MANIFEST names no tests/data file), F12 holds (the file is tracked).
+- The statements above on F11 and F12 are of recheck 2; R3-2 closed those findings and F4.
 - No numerical defect was found. Grade: C, the lowest open grade (A is best).
 
 SVERIF: C 2026-12-08 2bdba071003288384ada5572aaa539ee20999cd1
