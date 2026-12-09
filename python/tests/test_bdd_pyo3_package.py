@@ -39,7 +39,10 @@ def test_package_builds_outside_the_workspace() -> None:
 
 
 def test_root_manifest_changes_only_the_exclude() -> None:
-    """Given root Cargo.toml, when compared with the base, then only the exclude line differs."""
+    """Given root Cargo.toml, when compared with the base, then only the exclude line differs.
+
+    The package version line may differ too: each release changes it.
+    """
     text = (ROOT / "Cargo.toml").read_text()
     workspace = tomllib.loads(text)["workspace"]
     require(workspace["exclude"] == ["python/pyo3"])
@@ -50,11 +53,14 @@ def test_root_manifest_changes_only_the_exclude() -> None:
         pytest.skip("no main branch in this clone to compare with")
     diff = (OUT / "root-cargo.diff").read_text()
     changed = [
-        line[1:]
+        line
         for line in diff.splitlines()
         if line[:1] in "+-" and not line.startswith(("+++", "---"))
     ]
-    require(set(changed) <= {EXCLUDE_LINE})
+    version = tomllib.loads(text)["package"]["version"]
+    allowed = {f"+{EXCLUDE_LINE}", f"-{EXCLUDE_LINE}", f'+version = "{version}"'}
+    old_version = re.compile(r'-version = "\d+\.\d+\.\d+"')
+    require(all(line in allowed or old_version.fullmatch(line) for line in changed))
 
 
 def test_manifest_pins_pyo3_abi3() -> None:

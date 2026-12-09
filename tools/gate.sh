@@ -195,6 +195,28 @@ if errors:
     sys.exit("gate: ERROR: " + "; ".join(errors))
 PYEOF
 
+step "Python package version equals the crate version (standard-library check)"
+python3 -I - <<'PYEOF' || fail "python/pyproject.toml version differs from Cargo.toml"
+import re
+import sys
+from pathlib import Path
+
+
+def version(path, table):
+    text = Path(path).read_text(encoding="utf-8")
+    body = re.search(r"^\[" + table + r"\][ \t]*\n((?:(?!\[).*\n?)*)", text, re.M)
+    found = body and re.search(r'^version[ \t]*=[ \t]*"([^"]+)"', body.group(1), re.M)
+    if not found:
+        sys.exit("gate: " + path + ": no version in [" + table + "]")
+    return found.group(1)
+
+
+crate = version("Cargo.toml", "package")
+python = version("python/pyproject.toml", "project")
+if crate != python:
+    sys.exit("gate: python/pyproject.toml has " + python + ", Cargo.toml has " + crate)
+PYEOF
+
 step "crates.io package: file list and size"
 python3 -I - <<'PYEOF'
 import os
@@ -428,7 +450,7 @@ if command -v maturin >/dev/null 2>&1; then
   shopt -u nullglob
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in target/wheels, found ${#wheels[@]}"
   case "${wheels[0]##*/}" in
-    pyrmathlindblad-0.1.0-cp311-abi3-*.whl) ;;
+    pyrmathlindblad-0.1.1-cp311-abi3-*.whl) ;;
     *) fail "unexpected wheel name (not abi3): ${wheels[0]}" ;;
   esac
   python3 -m venv --clear --system-site-packages target/wheel-venv

@@ -191,7 +191,7 @@ static void metadata(void)
     static const int32_t codes[] = {0, 257, 2, 515, 4, 5, 255};
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error", "unknown"};
     size_t index;
-    CHECK(strcmp(rm_lindblad_version(), "0.1.0") == 0);
+    CHECK(strcmp(rm_lindblad_version(), "0.1.1") == 0);
     for (index = 0; index < sizeof codes / sizeof codes[0]; ++index) {
         CHECK(rm_lindblad_error_kind(codes[index]) == (codes[index] & 255));
         CHECK(strcmp(rm_lindblad_error_kind_name(codes[index]), names[index]) == 0);

@@ -3,7 +3,7 @@
 ## Status
 
 The `pyrmathlindblad` package in `python/` is built with maturin as abi3 platform wheels
-(`pyrmathlindblad-0.1.0-cp311-abi3-<platform>.whl`, Python 3.11 or later). Each wheel holds two
+(`pyrmathlindblad-0.1.1-cp311-abi3-<platform>.whl`, Python 3.11 or later). Each wheel holds two
 layers: the compiled pyo3 module `pyrmathlindblad._native_pyo3` (the Cargo package `python/pyo3`)
 and the ctypes layer with the C library of `capi/` in `pyrmathlindblad/_lib/`. The installed wheel
 uses the compiled module: `import pyrmathlindblad` binds every public function to
