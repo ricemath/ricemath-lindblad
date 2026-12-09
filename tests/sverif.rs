@@ -1417,6 +1417,234 @@ fn public_item_doc_gaps_are_all_in_findings() {
     assert!(items >= 60, "only {items} public items found");
 }
 
+fn hex(values: &[f64]) -> String {
+    let words: Vec<String> = values
+        .iter()
+        .map(|v| format!("{:016x}", v.to_bits()))
+        .collect();
+    if words.is_empty() {
+        "-".to_owned()
+    } else {
+        words.join(";")
+    }
+}
+/// Core result in the binding output order: returned scalar first, then the buffers.
+fn core_values<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
+    let cm = common::cm::<T>;
+    if f == "hermitian_eigensystem" {
+        let d = i[0];
+        let (mut values, mut vectors) = (vec![T::ZERO; d], common::zeros(d * d));
+        let mut work = common::zeros(d * d);
+        hermitian_eigensystem(d, &cm(a), &mut values, &mut vectors, &mut work)?;
+        return Ok([values, common::flat(&vectors)].concat());
+    }
+    if f == "evolve_adaptive" {
+        let p = common::parts(i, a);
+        let n = i[0] * i[0];
+        let m = p.model()?;
+        let mut out = common::zeros(n);
+        let mut work = common::zeros(4 * n * n + 12 * n);
+        let tol = T::from_f64(adaptive_tol::<T>());
+        let (rho, t) = (cm(&p.rest[..2 * n]), p.rest[2 * n]);
+        let steps = evolve_adaptive(&m, &rho, t, tol, &mut out, &mut work)?;
+        return Ok([vec![T::from_usize(steps)], common::flat(&out)].concat());
+    }
+    call(f, i, a)
+}
+fn adaptive_tol<T: Float>() -> f64 {
+    if T::MANTISSA_DIGITS == 53 {
+        1e-12
+    } else {
+        1e-5
+    }
+}
+/// The argument list of one operation in the binding transport layout (counted buffers).
+fn transport<T: Float>(f: &str, i: &[usize], a: &[T]) -> Vec<f64> {
+    let a: Vec<f64> = a.iter().map(|v| v.to_f64()).collect();
+    let count = |v: usize| f64::from(u32::try_from(v).expect("count"));
+    let counted = |s: &[f64]| [&[count(s.len() / 2)], s].concat();
+    let model_functions = [
+        "lindblad_rhs",
+        "liouvillian",
+        "effective_hamiltonian",
+        "evolve_adaptive",
+        "jump_probabilities",
+        "apply_jump",
+        "propagator",
+        "evolve_exact",
+        "two_time_correlation",
+        "correlation_series",
+        "evolve_rk4",
+        "evolve_rk4_driven",
+        "steady_state",
+        "no_jump_evolve",
+        "jump_trajectory",
+    ];
+    if !model_functions.contains(&f) {
+        let d = i.first().map_or(0, |&d| d);
+        let n = 2 * d * d;
+        return match f {
+            "complex_expm" => [vec![count(d)], counted(&a[..n]), vec![a[n]]].concat(),
+            "expectation" | "trace_distance" | "state_fidelity" => {
+                [vec![count(d)], counted(&a[..n]), a[n..].to_vec()].concat()
+            }
+            "qubit_relaxation" => [a[..3].to_vec(), counted(&a[3..11]), vec![a[11]]].concat(),
+            "qubit_thermal_relaxation" => {
+                [a[..4].to_vec(), counted(&a[4..12]), vec![a[12]]].concat()
+            }
+            "driven_qubit_steady_state" | "bloch_vector" | "bloch_state" => a,
+            _ => [vec![count(d)], a].concat(),
+        };
+    }
+    let (d, h, jumps, rates) = (i[0], 2 * i[1], 2 * i[2], i[3]);
+    let (n, at) = (2 * d * d, h + jumps + rates);
+    let mut out = [
+        vec![count(d)],
+        counted(&a[..h]),
+        counted(&a[h..h + jumps]),
+        vec![count(rates)],
+        a[h + jumps..at].to_vec(),
+    ]
+    .concat();
+    let r = &a[at..];
+    let tail = match f {
+        "evolve_adaptive" => [counted(&r[..n]), vec![r[n], adaptive_tol::<T>()]].concat(),
+        "apply_jump" => [&[count(i[4])], r].concat(),
+        "evolve_exact" => [counted(&r[..n]), vec![r[n]]].concat(),
+        "evolve_rk4" => [counted(&r[..n]), vec![r[n], count(i[4])]].concat(),
+        "no_jump_evolve" => [counted(&r[..2 * d]), vec![r[2 * d]]].concat(),
+        "jump_trajectory" => [counted(&r[..2 * d]), r[2 * d..].to_vec()].concat(),
+        "evolve_rk4_driven" => [
+            counted(&r[..n]),
+            vec![r[n]],
+            counted(&r[n + 1..=2 * n]),
+            vec![r[2 * n + 1], count(i[4])],
+        ]
+        .concat(),
+        "two_time_correlation" | "correlation_series" => {
+            let mut t = [
+                counted(&r[..n]),
+                counted(&r[n..2 * n]),
+                counted(&r[2 * n..3 * n]),
+            ]
+            .concat();
+            t.push(r[3 * n]);
+            if f == "correlation_series" {
+                t.push(count(i[4]));
+            }
+            t
+        }
+        _ => r.to_vec(),
+    };
+    out.extend(tail);
+    out
+}
+fn core_line<T: Float>(f: &str, args: &[f64], got: Result<Vec<T>, Error>, bound: f64) -> String {
+    let precision = if T::MANTISSA_DIGITS == 53 {
+        "f64"
+    } else {
+        "f32"
+    };
+    let (kind, field, reason, values) = match got {
+        Ok(v) => (0, "-", "-", v.iter().map(|v| v.to_f64()).collect()),
+        Err(Error::InvalidInput { name, reason }) => (1, name, reason, Vec::new()),
+        Err(Error::NoValue { reason }) => (2, "-", reason, Vec::new()),
+        Err(other) => panic!("unmapped core error {other:?}"),
+    };
+    format!(
+        "{precision}\t{f}\t{}\t{kind}\t{field}\t{reason}\t{}\t{}\n",
+        hex(args),
+        hex(&values),
+        hex(&[bound])
+    )
+}
+/// One success row per fresh row, one invalid-input row per function and one no-value row.
+fn core_rows<T: Float>(text: &mut String) -> std::collections::BTreeSet<String> {
+    let mut seen = std::collections::BTreeSet::new();
+    for r in rows() {
+        let f = r[0].as_str();
+        let mut ints = if r[1] == "-" {
+            vec![]
+        } else {
+            common::ints(&r[1])
+        };
+        let mut a = common::args::<T>(&r[2]);
+        let precision = usize::from(T::MANTISSA_DIGITS != 53);
+        let k = common::num(&r[6 + precision]);
+        let method = common::num(&r[8 + precision]);
+        let bound = (k * common::eps::<T>() + method) * common::num(&r[5]);
+        let mut args = transport(f, &ints, &a);
+        let got = core_values(f, &ints, &a);
+        assert!(got.is_ok(), "{f}: {:?}", got.err());
+        text.push_str(&core_line(f, &args, got, bound));
+        if seen.insert(f.to_owned()) {
+            // A zero dimension, or NaN in the first real of a function with no dimension.
+            if ints.is_empty() || f.starts_with("qubit") || f.starts_with("driven") {
+                a[0] = T::from_f64(f64::NAN);
+                args[0] = f64::NAN;
+            } else {
+                ints[0] = 0;
+                args[0] = 0.0;
+            }
+            let got = core_values(f, &ints, &a);
+            assert!(got.is_err(), "{f}: invalid input accepted");
+            text.push_str(&core_line(f, &args, got, bound));
+        }
+    }
+    // A closed system with H = 0 has no unique steady state.
+    let (ints, a) = ([2, 4, 0, 0], [T::ZERO; 8]);
+    let got = core_values("steady_state", &ints, &a);
+    assert!(
+        matches!(got, Err(Error::NoValue { .. })),
+        "no-value witness"
+    );
+    text.push_str(&core_line(
+        "steady_state",
+        &transport("steady_state", &ints, &a),
+        got,
+        0.0,
+    ));
+    seen
+}
+#[test]
+fn binding_core_results() {
+    // Given the shared fresh inputs, when the core runs them, then the binding contract tests get its values, shapes and error details.
+    let mut text = String::new();
+    assert_eq!(core_rows::<f64>(&mut text).len(), 41);
+    assert_eq!(core_rows::<f32>(&mut text).len(), 41);
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/sverif");
+    std::fs::create_dir_all(&dir).expect("target/sverif");
+    let part = dir.join(format!("core.{}.part", std::process::id()));
+    std::fs::write(&part, text).expect("write core results");
+    std::fs::rename(&part, dir.join("core.tsv")).expect("rename core results");
+    let header = include_str!("../capi/include/ricemath_lindblad.h");
+    let declared = header
+        .lines()
+        .filter(|l| l.contains("rm_lindblad_") && l.trim_end().ends_with(");"))
+        .count();
+    assert_eq!(declared, 85, "D5.2 header surface");
+}
+#[test]
+fn go_fixture_replay_names_every_function() {
+    // Given the 41 functions, when the Go fixture replay tests are read, then each function is named.
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("go");
+    let text: String = std::fs::read_dir(dir)
+        .expect("go directory")
+        .map(|entry| entry.expect("go entry").path())
+        .filter(|path| {
+            let name = path.to_string_lossy();
+            name.ends_with("_test.go") && !name.ends_with("sverif_test.go")
+        })
+        .map(|path| std::fs::read_to_string(path).expect("go test file"))
+        .collect();
+    let missing: std::collections::BTreeSet<String> = rows()
+        .into_iter()
+        .map(|r| r[0].clone())
+        .filter(|name| !text.contains(&format!("\"{name}\"")))
+        .collect();
+    assert!(missing.is_empty(), "no Go fixture replay for {missing:?}");
+}
+
 /// One method route in the precision `T`, laid out as the route columns are.
 fn route_got<T: Float>(name: &str, r: &[String]) -> Vec<f64> {
     let (ints, a) = (common::ints(&r[1]), common::args::<T>(&r[2]));
