@@ -2041,3 +2041,18 @@ All checks passed!
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options bindings from pyproject.toml
+📦 Including files matching "pyrmathlindblad/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathlindblad-0.1.1-cp311-abi3-linux_x86_64.whl
+...................                                                      [100%]
+19 passed, 1 deselected in 10.74s
+
+== Perl: perl -c and podchecker (perl/)
+perl/lib/Math/RiceMath/Lindblad/Error.pm syntax OK
+perl/lib/Math/RiceMath/Lindblad/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Lindblad.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
