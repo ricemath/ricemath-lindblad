@@ -131,5 +131,5 @@ trace of N (d=3): 3.000000 0.000000
 thermal purity (nbar=1): 0.555556
 bloch vector: 0.000000 0.000000 1.000000
 destroy(3)[0][1]: 1.000000
-caught InvalidInput
+caught invalid_input
 ```
