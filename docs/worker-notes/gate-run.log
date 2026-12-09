@@ -1980,3 +1980,24 @@ ok  	github.com/ricemath/ricemath-lindblad-rust/go	0.005s
 ?   	github.com/ricemath/ricemath-lindblad-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+855 checks
+sverif C contract checks passed
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-lindblad v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117901-b1c727c769d14de7acf6d1f189f2c407/demand-c9ae62fcf89a4d7c8e98c3c65d59b398-20261208-235327/work)
+   Compiling ricemath-lindblad-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117901-b1c727c769d14de7acf6d1f189f2c407/demand-c9ae62fcf89a4d7c8e98c3c65d59b398-20261208-235327/work/capi)
+   Compiling ricemath-lindblad-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117901-b1c727c769d14de7acf6d1f189f2c407/demand-c9ae62fcf89a4d7c8e98c3c65d59b398-20261208-235327/work/wasm)
