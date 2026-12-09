@@ -85,7 +85,7 @@ jobs:
 """
 
 CASES = {
-    "publish on dispatch": ("        if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", "", "publish only on npm-v tag"),
+    "publish on dispatch": ("        if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", "", "(rule 1)"),
     "no environment": ("    environment: npm\n", "", "environment: npm"),
     "wrong tag pattern": ("tags: ['npm-v*']", "tags: ['v*']", "tag pattern"),
     "no version check": ("npm-v$version", "x$version", "tag/version check"),
