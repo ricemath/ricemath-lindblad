@@ -6,6 +6,7 @@ import platform
 import sys
 import types
 from functools import partial
+from itertools import combinations
 from pathlib import Path
 from typing import Any, TypeAlias
 
@@ -765,7 +766,7 @@ def jacobi_replay(a: Mat, eps: Mat) -> list[Mat]:
         off = [a[i, j] for i in range(d) for j in range(d) if i != j]
         if mp.sqrt(sum(abs(z) ** 2 for z in off)) <= eps * norm:
             break
-        for p, q in ((p, q) for p in range(d) for q in range(p + 1, d)):
+        for p, q in combinations(range(d), 2):
             b = abs(a[p, q])
             if b == 0:
                 continue
@@ -824,7 +825,7 @@ def steady_route(ints: list[int], args: list[float]) -> tuple:
     d, h, ls, g, _ = F.model(ints, args)
     values, vectors = mp.eig(F.liou_s(d, h, ls, g))
     first, second = sorted(range(d * d), key=lambda i: abs(values[i]))[:2]
-    assert abs(values[first]) < 1e-45 < 1e-6 < abs(values[second])
+    assert abs(values[first]) < 1e-45 and abs(values[second]) > 1e-6
     rho = F.unvec(vectors[:, first], d)
     rho /= sum(rho[i, i] for i in range(d))
     _, nh, nl, ng, _ = F.nmodel(ints, args)
