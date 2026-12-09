@@ -13,7 +13,10 @@ use ricemath_lindblad::qubit::{
     bloch_state, bloch_vector, driven_qubit_steady_state as driven, qubit_relaxation as relax,
     qubit_thermal_relaxation as thermal_relax,
 };
-use ricemath_lindblad::{Complex, Error, Float, complex_expm};
+use ricemath_lindblad::{
+    Complex, Error, Float, Model, apply_jump, complex_expm, evolve_adaptive, evolve_rk4,
+    jump_probabilities, jump_trajectory, no_jump_evolve, normalize_ket, steady_state,
+};
 
 fn rows() -> Vec<Vec<String>> {
     let mut all = table();
@@ -144,9 +147,7 @@ fn call_bloch<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> 
 fn dynamics_call<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
     use ricemath_lindblad::rk4::evolve_rk4_driven;
     use ricemath_lindblad::{
-        apply_jump, effective_hamiltonian, evolve_adaptive, evolve_exact, evolve_rk4,
-        jump_probabilities, jump_trajectory, lindblad_rhs, liouvillian, no_jump_evolve, propagator,
-        steady_state,
+        effective_hamiltonian, evolve_exact, lindblad_rhs, liouvillian, propagator,
     };
     let p = common::parts(i, a);
     let m = p.model()?;
@@ -370,7 +371,6 @@ fn observe_properties() {
 }
 #[test]
 fn error_names_of_operators_and_model() {
-    use ricemath_lindblad::Model;
     use ricemath_lindblad::operators::{
         coherent_ket, create, destroy, number_operator, spin_lower, spin_raise, spin_x, spin_y,
         spin_z,
@@ -677,7 +677,7 @@ fn near<T: Float>(got: &[Complex<T>], want: &[Complex<T>], k: f64) {
     }
 }
 fn dynamics_identities<T: Float>() {
-    use ricemath_lindblad::{Model, effective_hamiltonian, lindblad_rhs, liouvillian};
+    use ricemath_lindblad::{effective_hamiltonian, lindblad_rhs, liouvillian};
     // Given a complex driven dissipative qubit, when the generator and evolution act, then independent algebraic identities hold.
     let cm = common::cm::<T>;
     let h = cm(&common::args("-0.25;0;0.125;-0.0625;0.125;0.0625;0.25;0"));
@@ -730,9 +730,7 @@ fn dynamics_identities<T: Float>() {
     }
 }
 fn evolution_identities<T: Float>() {
-    use ricemath_lindblad::{
-        Model, evolve_adaptive, evolve_exact, evolve_rk4, lindblad_rhs, propagator, steady_state,
-    };
+    use ricemath_lindblad::{evolve_exact, lindblad_rhs, propagator};
     let cm = common::cm::<T>;
     let h = cm(&common::args("-0.25;0;0.125;-0.0625;0.125;0.0625;0.25;0"));
     let jumps = cm(&common::args("0;0;1;0;0;0;0;0;0;0;0;0;1;0;0;0"));
@@ -805,7 +803,6 @@ fn generator_and_evolution_identities() {
 fn drive_correlation_checks<T: Float>() {
     use ricemath_lindblad::propagate::{correlation_series, two_time_correlation};
     use ricemath_lindblad::rk4::evolve_rk4_driven;
-    use ricemath_lindblad::{Model, evolve_rk4};
     // Given a mixing qubit, when drive reductions and regression identities are evaluated, then independent products and long-delay limits agree.
     let z = Complex::<T>::zero();
     let one = Complex::one();
@@ -892,9 +889,6 @@ fn periodic_drive_and_correlation_identities_and_edges() {
 }
 
 fn survival_checks<T: Float>() {
-    use ricemath_lindblad::{
-        Model, apply_jump, jump_probabilities, jump_trajectory, no_jump_evolve,
-    };
     // Given an excited damped qubit, when survival is sampled, then its exponential and ensemble projector bounds hold.
     let z = Complex::<T>::zero();
     let one = Complex::one();
@@ -1362,11 +1356,10 @@ fn public_functions_have_doc_evidence_or_finding() {
 fn root_exports_compile() {
     // Given the original 25 functions of the plan, when each is imported from the crate root, then it compiles (D1.2).
     use ricemath_lindblad::{
-        apply_jump, coherent_ket, complex_expm, create, destroy, driven_qubit_steady_state,
-        effective_hamiltonian, evolve_adaptive, evolve_exact, evolve_rk4, expectation,
-        hermiticity_defect, jump_probabilities, jump_trajectory, lindblad_rhs, liouvillian,
-        no_jump_evolve, normalize_ket, number_operator, propagator, purity_of, qubit_relaxation,
-        steady_state, thermal_state, trace_of,
+        coherent_ket, complex_expm, create, destroy, driven_qubit_steady_state,
+        effective_hamiltonian, evolve_exact, expectation, hermiticity_defect, lindblad_rhs,
+        liouvillian, number_operator, propagator, purity_of, qubit_relaxation, thermal_state,
+        trace_of,
     };
     // A function item has no size; naming each one is the compile check.
     let sizes = [
@@ -1476,11 +1469,6 @@ fn public_item_doc_gaps_are_all_in_findings() {
     }
     assert!(items >= 60, "only {items} public items found");
 }
-
-use ricemath_lindblad::{
-    Model, apply_jump, evolve_adaptive, evolve_rk4, jump_probabilities, jump_trajectory,
-    no_jump_evolve, normalize_ket, steady_state,
-};
 
 /// One method route in the precision `T`, laid out as the route columns are.
 fn route_got<T: Float>(name: &str, r: &[String]) -> Vec<f64> {
