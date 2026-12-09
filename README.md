@@ -194,7 +194,8 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 The repository of this crate also contains a binding of this crate for WebAssembly and JavaScript.
 The module in `wasm/` has all 41 numerical operations in `f64` and `f32`, with a wrapper for Node and browsers.
-Install with `npm install @ricemath/lindblad`. See [docs/wasm.md](docs/wasm.md).
+Install with `npm install @ricemath/lindblad`.
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
