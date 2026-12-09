@@ -1,0 +1,3 @@
+- Plan: add .github/workflows/npm.yml fixes (tag/dry-run/environment npm, pinned npm 11.5.1), add tools/check_npm_workflow.py with --self-test, call it from tools/gate.sh, run actionlint and gate.
+- Started: reading workflow, gate.sh, AGENTS.md.
+- Checker and gate call already present; running self-test and gate.
