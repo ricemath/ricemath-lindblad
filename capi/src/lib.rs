@@ -256,7 +256,7 @@ impl<T: Float, const N: usize> Buf<T, N> {
     fn m(&mut self) -> &mut [Complex<T>] { self.v.get_mut(..self.n).unwrap_or(&mut []) }
 }
 #[rustfmt::skip]
-fn zeros<T: Float, const N: usize>() -> [T; N] { [Default::default(); N] }
+fn zeros<T: Float, const N: usize>() -> [T; N] { [T::ZERO; N] }
 #[rustfmt::skip]
 unsafe fn load<T: Float, const N: usize>(p: *const RmLindbladComplex<T>, len: usize, name: &'static str) -> Result<Buf<T, N>, Error> {
     if len > N { return Err(Error::InvalidInput { name, reason: "is too long" }); }
