@@ -28,13 +28,15 @@ F2, CLOSED (recheck 2): `c_fixture_replay_covers_missing_functions` is enabled a
 
 F3 to F12 are under "Findings (open)" below. None of F3 to F16 has an ignored test: each is a gap in proof, documentation or files, not a failing check.
 
-F13, OPEN, grade C: independent method and edge proof missing: D2.7, D2.8, D2.14, D3.5, D3.6, D3.9 to D3.11, D3.14 to D3.17, D3.19 to D3.23, D7.3.
+F13, CLOSED (R3-3): D2.7, D2.8 and D2.14 have generated method routes; the other D3 statements of F13 have witnesses in tests/sverif.rs (`edge_*`). D3.5, D3.6 and what is not exhaustive are F17.
 
-F14, OPEN, grade B: input and boundary witnesses missing: D3.1 to D3.4, D3.7, D3.8, D3.13, D3.18, D7.4.
+F14, CLOSED (R3-3): the input and boundary statements have witnesses in tests/sverif.rs (`edge_*`). D3.1, D3.2 and what is not exhaustive are F17. No code defect was found.
 
 F15, CLOSED (R3-4): D4.4 to D4.17 each have a passing witness in f32 and f64 (tests d4_04 to d4_17 in tests/sverif.rs); no new finding.
 
 F16, OPEN, grade B: binding contract proof missing: D5.1 to D5.12.
+
+F17, OPEN, grade C: remaining proof gaps: D3.1, D3.2, D3.5, D3.6 (sampled functions only, no new witness), D3.18 (64-sweep limit not reached), D3.20 (overflow, outside the ball), D3.22 (NoValue propagation), D3.23 (f32-only loss), D7.3 (route S), D7.4 (error-branch inventory).
 
 ## Statements (recheck 2)
 
@@ -60,25 +62,25 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D2.4 | yes | Five complex_expm rows, including a Jordan block: route O (mpmath Taylor) against route S (mpmath Pade, tools/oracle/formulas.py s_expm) within 1e-40*scale in the generator, and against route X (scipy.linalg.expm) in the stored columns; fresh_points_f64/f32 replay them. |
 | D2.5 | yes | fresh_points_f64/f32: Taylor O versus scipy/Kronecker X on density and general complex inputs, with zero/positive/negative times. |
 | D2.6 | yes | fresh_points_f64/f32: commutator discrete RK4 O versus independent matrix-polynomial X, including one step; continuous expm discrepancy recorded separately. |
-| D2.7 | SKIPPED | Adaptive accuracy passes against continuous O/X; no independent tableau and controller replay exists (F13, grade C). |
-| D2.8 | SKIPPED | Bordered solve O and X pass; no independent null-eigenvector route S exists (F13, grade C). |
+| D2.7 | yes | method_routes_match_independent_replays: generated tableau and controller replay (60-digit O, numpy X); accepted count and state, including rejected steps, in both types. |
+| D2.8 | yes | method_routes_match_independent_replays: generated normalized null eigenvector (O mpmath eig, X numpy SVD). |
 | D2.9, D2.10 | yes | Fresh relaxation/driven closed-form O (5/4 points) now has independent X model comparisons in both precisions. |
 | D2.11, D2.12 | yes | fresh_points_f64/f32: normalization, rates, selected jumps, survival and zero/one/multiple-jump trajectories; O Taylor/bisection versus X scipy/Brent. Minimum decision margins exceed 0.01. |
 | D2.13 | yes | fresh_points_f64/f32: fresh rows for the five spin functions. |
-| D2.14 | partial | fresh_points_f64/f32 and eigensystem_residuals_and_degeneracy pass; the Jacobi stopping rule is not replayed independently (F13, grade C). |
+| D2.14 | yes | method_routes_match_independent_replays: generated replay of the stop rule with each eps, both sides of the threshold; X (eigh) covers eigenvalues only. |
 | D2.15, D2.16, D2.17, D2.18 | yes | fresh_points_f64/f32: fidelity (with a rank-deficient pair), thermal qubit, Bloch, driven RK4 and both correlations, each with O and X. |
-| D3.1, D3.2 | SKIPPED | Probes pass; exhaustive argument grid and extreme counts missing (F14, grade B). |
-| D3.3 | SKIPPED | Nonfinite, Hermiticity and empty-channel grid incomplete (F14, grade B). |
-| D3.4 | SKIPPED | No fresh C7 threshold or lower-triangle probes (F14, grade B). |
-| D3.5, D3.6 | SKIPPED | Named short-buffer failures pass; all-function tails and invalid-pair inventory missing (F13, grade C). |
-| D3.7 | SKIPPED | coherent_magnitude_boundaries proves zero alpha and 64, and 65 is rejected. The next value above 64 and large nbar have no witness (F14, grade B). |
-| D3.8 | SKIPPED | Fresh tiny-time and f32-only overflow witnesses missing (F14, grade B). |
-| D3.9, D3.10, D3.11 | SKIPPED | Tolerance endpoints, attempt exhaustion, nonunique steady state and pivot threshold have no witness here (F13, grade C). |
+| D3.1, D3.2 | partial | the error_names_* tests and expm_edges_and_errors cover a sample of arguments and functions, not all 41; subnormal, largest-finite and usize::MAX inputs have no witness (F17, grade C). |
+| D3.3 | yes | edge_checks_in_both_precisions: shapes, rates, empty and zero-rate models. |
+| D3.4 | yes | edge_checks_in_both_precisions: half, equal and twice 64 eps m on an upper entry and an imaginary diagonal. |
+| D3.5, D3.6 | partial | the error_names_* and periodic drive tests reject short buffers for a sample; sentinel tails have no witness and there is no all-function inventory (F17, grade C). |
+| D3.7 | yes | edge_oscillator_expm_and_rk4 and coherent_magnitude_boundaries: next value above 64 and the largest nbar in both types. |
+| D3.8 | yes | edge_oscillator_expm_and_rk4 and expm_edges_and_errors: tiny and signed time, f32-only overflow, huge norm. |
+| D3.9, D3.10, D3.11 | yes | edge_oscillator_expm_and_rk4 (D3.9) and edge_solver_limits: step and tolerance endpoints, attempt limit, nonunique system and pivot threshold. |
 | D3.12 | yes | error_names_of_edges and fresh relaxation rows: zero accepted, negative rates named. |
-| D3.13 | SKIPPED | Signed drive and extreme-scale probes missing (F14, grade B). |
-| D3.14, D3.15, D3.16, D3.17 | SKIPPED | Zero, tiny and huge kets, invalid uniforms, final-time equality and the 4096-jump boundary missing (F13, grade C). |
-| D3.18 | SKIPPED | Repeated spectra pass; near-degeneracy, extreme scaling and nonconvergence missing (F14, grade B). |
-| D3.19, D3.20, D3.21, D3.22, D3.23 | SKIPPED | Drive and correlation errors pass; thresholds, expm failure propagation and overflow witnesses missing (F13, grade C). |
+| D3.13 | yes | edge_checks_in_both_precisions: signed detuning and drive, scales 2^+-900 (f64) and 2^+-100 (f32). |
+| D3.14, D3.15, D3.16, D3.17 | yes | edge_kets_and_jump_indices, edge_trajectory and survival_jump_decisions_and_ensemble. |
+| D3.18 | partial | edge_checks_in_both_precisions: zero, repeated, near-degenerate, scaled and overflow cases; no input is known that reaches the 64-sweep limit (F17, grade C). |
+| D3.19, D3.20, D3.21, D3.22, D3.23 | partial | edge_checks_in_both_precisions and periodic_drive_and_correlation_identities_and_edges pass; both Error variants have witnesses; thermal overflow, Bloch points outside the ball, correlation NoValue and f32-only loss throughout the API have no witness (F17, grade C). |
 | D4.1, D4.2, D4.3 | yes | generator_and_evolution_identities (Liouvillian columns, trace, Hermiticity, effective Hamiltonian) and ladder_identities_d1_to_16. |
 | D4.4 | yes | d4_04_oscillator_identities: d=1..16; weights nonnegative, normalized, nonincreasing; vacuum at nbar=0; within d/nbar of I/d at nbar=1e6; coherent unit norm, annihilation identity below the last level and the boundary residual. |
 | D4.5 | yes | d4_05_observation_identities: d=1..16; identity expectation, complex linearity, Hermiticity defect, pure purity 1 and purity of I/d. |
@@ -112,8 +114,8 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D6.5 | partial | Checklist reviewed with locators; the physical-state versus unchecked-input distinction is only in per-function notes (F10a, grade C). |
 | D7.1 | partial | check_fixtures matches the five MANIFEST files. tests/data (12 files) has no MANIFEST hash (F11, grade C). The fresh generator takes no value from the crate. |
 | D7.2 | partial | fresh_rows_follow_route_and_bound_policy pins k and the method allowance; replay uses (k*eps+method)*scale. d7_2_spec_bounds_recomputed_from_c8 recomputes k and scale of both fixture files; the 8x mirror-error part is not recomputed (F10). |
-| D7.3 | partial | fresh_rows_follow_route_and_bound_policy: every row has O and X, within 512 binary64 eps*scale (no X dropped). Route S is present for complex_expm only (F13, grade C). |
-| D7.4 | partial | All 41 functions run; no test is ignored. cargo llvm-cov on this test file: 167 of 167 functions, 1640 of 1676 lines; the error-branch inventory is incomplete (F14, grade B). |
+| D7.3 | partial | fresh_rows_follow_route_and_bound_policy: every row has O and X, within 512 binary64 eps*scale (no X dropped). Route S is present for complex_expm and, as the route_steady rows, for steady_state; the other functions have none (F17, grade C). |
+| D7.4 | partial | All 41 functions run; no test is ignored. cargo llvm-cov on this test file: 167 of 167 functions, 1640 of 1676 lines; the error-branch inventory is incomplete (F17, grade C); the coverage counts date from recheck 2. |
 | D7.5 | yes | fresh_inputs_are_excluded_from_every_fixture_set covers tests/fixtures and tests/data; O is independent of the crate; trajectory margins and bounds are recorded in each row. |
 | D7.6 | yes | See the Gate section. |
 
