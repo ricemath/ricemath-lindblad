@@ -19,12 +19,12 @@ function test_pkg()
     mkdir(prefix);
     tarball = build_pkg(out_dir, mex_file);
     assert(exist(tarball, 'file') == 2);
-    assert(strcmp(tarball, fullfile(out_dir, 'ricemath-lindblad-0.1.0.tar.gz')));
+    assert(strcmp(tarball, fullfile(out_dir, 'ricemath-lindblad-0.1.1.tar.gz')));
     pkg('prefix', prefix, prefix);
     pkg('local_list', list_file);
     evalc('pkg(''install'', ''-local'', tarball)');
     evalc('pkg(''load'', ''ricemath-lindblad'')');
-    assert(strcmp(ricemath.lindblad.version(), '0.1.0'));
+    assert(strcmp(ricemath.lindblad.version(), '0.1.1'));
     evalc('pkg(''unload'', ''ricemath-lindblad'')');
     evalc('pkg(''uninstall'', ''ricemath-lindblad'')');
     after = dir_listing(root);
