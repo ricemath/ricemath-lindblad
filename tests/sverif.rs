@@ -1471,3 +1471,664 @@ fn public_item_doc_gaps_are_all_in_findings() {
     }
     assert!(items >= 60, "only {items} public items found");
 }
+
+// D4.4 to D4.17 property witnesses, each in f32 and f64.
+type Cv<T> = Vec<Complex<T>>;
+fn cx<T: Float>(a: &[f64]) -> Cv<T> {
+    common::cm(&a.iter().map(|&x| T::from_f64(x)).collect::<Vec<_>>())
+}
+fn c<T: Float>(re: f64, im: f64) -> Complex<T> {
+    Complex::new(T::from_f64(re), T::from_f64(im))
+}
+fn mul<T: Float>(d: usize, a: &[Complex<T>], b: &[Complex<T>]) -> Cv<T> {
+    (0..d * d)
+        .map(|n| {
+            (0..d).fold(Complex::zero(), |s, k| {
+                s + a[n / d * d + k] * b[k * d + n % d]
+            })
+        })
+        .collect()
+}
+fn adj<T: Float>(d: usize, a: &[Complex<T>]) -> Cv<T> {
+    (0..d * d).map(|n| a[n % d * d + n / d].conj()).collect()
+}
+fn scalar<T: Float>(d: usize, v: f64) -> Cv<T> {
+    (0..d * d)
+        .map(|n| c(if n / d == n % d { v } else { 0.0 }, 0.0))
+        .collect()
+}
+fn close_to<T: Float>(a: T, b: f64, k: f64) {
+    assert!(common::close(a, T::from_f64(b), k), "{a:?} versus {b}");
+}
+fn thermal_weights<T: Float>(d: usize) {
+    let mut rho = common::zeros::<T>(d * d);
+    for nbar in [0.0, 0.25, 3.0, 1e6] {
+        thermal_state(d, T::from_f64(nbar), &mut rho).unwrap();
+        close_to(trace_of(d, &rho).unwrap().re, 1.0, 64.);
+        let w: Vec<T> = (0..d).map(|n| rho[n * d + n].re).collect();
+        assert!(w.iter().all(|&p| p >= T::ZERO));
+        assert!(w.windows(2).all(|p| p[1] <= p[0]));
+        if nbar <= 0.0 {
+            close_to(w[0], 1.0, 0.);
+            assert!(rho[1..].iter().all(|z| z.norm_sqr() <= T::ZERO));
+        }
+        if nbar >= 1e6 {
+            // Large occupation: toward I/d, with a deviation below d / nbar.
+            let slack = fl(d) / nbar + 64. * common::eps::<T>();
+            assert!(w.iter().all(|p| (p.to_f64() - 1.0 / fl(d)).abs() <= slack));
+        }
+    }
+}
+fn coherent_annihilation<T: Float>(d: usize) {
+    let alpha = c::<T>(0.75, -0.5);
+    let (mut psi, mut a) = (common::zeros::<T>(d), common::zeros::<T>(d * d));
+    coherent_ket(d, alpha, &mut psi).unwrap();
+    destroy(d, &mut a).unwrap();
+    close_to(psi.iter().fold(T::ZERO, |s, z| s + z.norm_sqr()), 1.0, 64.);
+    let lowered: Cv<T> = (0..d)
+        .map(|r| (0..d).fold(Complex::zero(), |s, k| s + a[r * d + k] * psi[k]))
+        .collect();
+    for n in 0..d - 1 {
+        near(&[lowered[n]], &[alpha * psi[n]], 64.);
+    }
+    // Truncation boundary: (a psi)[d-1] = 0, so the residual there is -alpha psi[d-1].
+    assert!(lowered[d - 1].norm_sqr() <= T::ZERO);
+}
+#[test]
+fn d4_04_oscillator_identities() {
+    for d in 1..=16 {
+        thermal_weights::<f64>(d);
+        thermal_weights::<f32>(d);
+        coherent_annihilation::<f64>(d);
+        coherent_annihilation::<f32>(d);
+    }
+}
+fn observation<T: Float>(d: usize) {
+    let ket: Cv<T> = (0..d).map(|k| c(1.0 + fl(k % 3), fl(k % 2))).collect();
+    let mut psi = common::zeros::<T>(d);
+    ricemath_lindblad::normalize_ket(d, &ket, &mut psi).unwrap();
+    let rho: Cv<T> = (0..d * d).map(|n| psi[n / d] * psi[n % d].conj()).collect();
+    let id = scalar::<T>(d, 1.0);
+    let trace = trace_of(d, &rho).unwrap();
+    near(&[expectation(d, &id, &rho).unwrap()], &[trace], 64.);
+    close_to(purity_of(d, &rho).unwrap(), 1.0, 128.);
+    let mixed = scalar::<T>(d, 1.0 / fl(d));
+    close_to(purity_of(d, &mixed).unwrap(), 1.0 / fl(d), 64.);
+    assert!(hermiticity_defect(d, &rho).unwrap().to_f64() <= 8. * common::eps::<T>());
+    let a: Cv<T> = (0..d * d)
+        .map(|n| c(fl(n % 5) * 0.25, fl(n % 3) * 0.125))
+        .collect();
+    let (s, t) = (c::<T>(0.5, -1.0), c::<T>(-0.25, 0.75));
+    let sum: Cv<T> = a.iter().zip(&id).map(|(&x, &y)| s * x + t * y).collect();
+    let want = s * expectation(d, &a, &rho).unwrap() + t * expectation(d, &id, &rho).unwrap();
+    near(&[expectation(d, &sum, &rho).unwrap()], &[want], 256.);
+}
+#[test]
+fn d4_05_observation_identities() {
+    for d in 1..=16 {
+        observation::<f64>(d);
+        observation::<f32>(d);
+    }
+}
+fn expm_of<T: Float>(n: usize, a: &[Complex<T>], t: f64) -> Cv<T> {
+    let (mut out, mut work) = (common::zeros(n * n), common::zeros(2 * n * n));
+    complex_expm(n, a, T::from_f64(t), &mut out, &mut work).unwrap();
+    out
+}
+/// A fixed Hermitian 3 by 3 matrix.
+fn herm3<T: Float>() -> Cv<T> {
+    cx(&[
+        0.5, 0., 0.25, -0.5, 0., 0.125, 0.25, 0.5, -0.25, 0., 0.5, 0.25, 0., -0.125, 0.5, -0.25,
+        0.75, 0.,
+    ])
+}
+/// `exp(-i herm3)`.
+fn unitary3<T: Float>() -> Cv<T> {
+    let generator: Cv<T> = herm3().into_iter().map(Complex::mul_neg_i).collect();
+    expm_of(3, &generator, 1.0)
+}
+fn exponential<T: Float>() {
+    let a = cx::<T>(&[0.25, 0.5, -0.5, 0.125, 0.75, 0., -0.125, -0.25]);
+    near(&expm_of(2, &a, 0.0), &scalar(2, 1.0), 0.);
+    let product = mul(2, &expm_of(2, &a, 0.75), &expm_of(2, &a, -0.75));
+    near(&product, &scalar(2, 1.0), 128.);
+    let e = expm_of(2, &a, 1.0);
+    // Tr A = 0.125 + 0.25 i.
+    let m = libm::exp(0.125);
+    let want = c::<T>(m * libm::cos(0.25), m * libm::sin(0.25));
+    near(&[e[0] * e[3] - e[1] * e[2]], &[want], 128.);
+    let diag = cx::<T>(&[0.5, 0.25, 0., 0., 0., 0., -1.5, 0.]);
+    let m = libm::exp(0.5);
+    let want = cx::<T>(&[
+        m * libm::cos(0.25),
+        m * libm::sin(0.25),
+        0.,
+        0.,
+        0.,
+        0.,
+        libm::exp(-1.5),
+        0.,
+    ]);
+    near(&expm_of(2, &diag, 1.0), &want, 64.);
+    let u = unitary3::<T>();
+    near(&mul(3, &adj(3, &u), &u), &scalar(3, 1.0), 128.);
+}
+#[test]
+fn d4_06_exponential_identities() {
+    exponential::<f64>();
+    exponential::<f32>();
+}
+fn symmetrized<T: Float>(d: usize, a: &[Complex<T>]) -> Cv<T> {
+    a.iter()
+        .zip(adj(d, a))
+        .map(|(&x, y)| (x + y).scale(T::HALF))
+        .collect()
+}
+fn ladder<T: Float>(d: usize) -> (Cv<T>, Cv<T>, Cv<T>) {
+    let mut a = common::zeros(d * d);
+    let mut up = common::zeros(d * d);
+    let mut n = common::zeros(d * d);
+    destroy(d, &mut a).unwrap();
+    create(d, &mut up).unwrap();
+    number_operator(d, &mut n).unwrap();
+    (a, up, n)
+}
+fn propagation<T: Float>() {
+    use ricemath_lindblad::{Model, evolve_exact, propagator, steady_state};
+    let (a, _, n) = ladder::<T>(3);
+    let (h, jumps) = (herm3::<T>(), [a, n].concat());
+    let rates = [T::ONE, T::HALF];
+    let model = Model::new(3, &h, &jumps, &rates).unwrap();
+    let mut work = common::zeros::<T>(600);
+    let [p1, p2, p3] = [0.25, 0.5, 0.75].map(|t| {
+        let mut p = common::zeros(81);
+        propagator(&model, T::from_f64(t), &mut p, &mut work).unwrap();
+        p
+    });
+    near(&mul(9, &p1, &p2), &p3, 512.);
+    for column in 0..9 {
+        let trace = (0..3).fold(Complex::zero(), |s, i| s + p3[i * 4 * 9 + column]);
+        near(
+            &[trace],
+            &[c(if column % 4 == 0 { 1.0 } else { 0.0 }, 0.)],
+            256.,
+        );
+    }
+    let (mut ss, mut out) = (common::zeros(9), common::zeros(9));
+    steady_state(&model, &mut ss, &mut work).unwrap();
+    evolve_exact(&model, &ss, T::TWO, &mut out, &mut work).unwrap();
+    near(&out, &ss, 512.);
+    let mut pure = common::zeros::<T>(9);
+    pure[8] = Complex::one();
+    for time in [0.125, 1.0, 4.0] {
+        evolve_exact(&model, &pure, T::from_f64(time), &mut out, &mut work).unwrap();
+        assert!(hermiticity_defect(3, &out).unwrap().to_f64() <= 512. * common::eps::<T>());
+        let mut w = [T::ZERO; 3];
+        let sym = symmetrized(3, &out);
+        hermitian_eigenvalues(3, &sym, &mut w, &mut common::zeros(9)).unwrap();
+        assert!(w[0].to_f64() >= -512. * common::eps::<T>());
+        close_to(trace_of(3, &out).unwrap().re, 1.0, 512.);
+    }
+}
+#[test]
+fn d4_07_propagator_identities() {
+    propagation::<f64>();
+    propagation::<f32>();
+}
+fn integrators<T: Float>() {
+    use ricemath_lindblad::{Model, evolve_adaptive, evolve_rk4};
+    // Reference: the closed form of qubit_relaxation (no matrix exponential, no integrator).
+    let (g1, gphi, omega) = (0.75, 0.25, 1.5);
+    let h = cx::<T>(&[-0.5 * omega, 0., 0., 0., 0., 0., 0.5 * omega, 0.]);
+    let jumps = cx::<T>(&[
+        0., 0., 1., 0., 0., 0., 0., 0., -1., 0., 0., 0., 0., 0., 1., 0.,
+    ]);
+    let rates = [T::from_f64(g1), T::from_f64(0.5 * gphi)];
+    let model = Model::new(2, &h, &jumps, &rates).unwrap();
+    let rho = cx::<T>(&[0.375, 0., 0.25, -0.125, 0.25, 0.125, 0.625, 0.]);
+    let (mut exact, mut out) = (common::zeros(4), common::zeros(4));
+    let (gp, om) = (T::from_f64(gphi), T::from_f64(omega));
+    relax(rates[0], gp, om, &rho, T::ONE, &mut exact).unwrap();
+    let mut work = common::zeros(80);
+    let worst = |x: &[Complex<T>]| {
+        x.iter()
+            .zip(&exact)
+            .fold(0.0_f64, |m, (p, q)| m.max((*p - *q).abs().to_f64()))
+    };
+    let errors = [4, 8, 16].map(|steps| {
+        evolve_rk4(&model, &rho, T::ONE, steps, &mut out, &mut work).unwrap();
+        close_to(trace_of(2, &out).unwrap().re, 1.0, 128.);
+        worst(&out)
+    });
+    for pair in errors.windows(2) {
+        let ratio = pair[0] / pair[1];
+        assert!((12.0..24.0).contains(&ratio), "RK4 errors {errors:?}");
+    }
+    let tols = if T::MANTISSA_DIGITS == 53 {
+        [1e-5, 1e-10]
+    } else {
+        [1e-3, 1e-5]
+    };
+    let counts = tols.map(|tol| {
+        let t = T::from_f64(tol);
+        let n = evolve_adaptive(&model, &rho, T::ONE, t, &mut out, &mut work).unwrap();
+        assert!(worst(&out) <= 8. * tol);
+        close_to(trace_of(2, &out).unwrap().re, 1.0, 128.);
+        n
+    });
+    assert!(counts[1] >= counts[0]);
+}
+#[test]
+fn d4_08_integrator_properties() {
+    integrators::<f64>();
+    integrators::<f32>();
+}
+/// `L(rho)` by direct products, without the crate generator.
+fn residual<T: Float>(
+    d: usize,
+    h: &[Complex<T>],
+    jumps: &[Complex<T>],
+    rates: &[T],
+    rho: &[Complex<T>],
+) -> Cv<T> {
+    let (left, right) = (mul(d, h, rho), mul(d, rho, h));
+    let mut out: Cv<T> = left
+        .iter()
+        .zip(&right)
+        .map(|(&x, &y)| (x - y).mul_neg_i())
+        .collect();
+    for (l, &g) in jumps.chunks_exact(d * d).zip(rates) {
+        let ld = adj(d, l);
+        let gain = mul(d, &mul(d, l, rho), &ld);
+        let n = mul(d, &ld, l);
+        let (x, y) = (mul(d, &n, rho), mul(d, rho, &n));
+        for k in 0..d * d {
+            out[k] = out[k] + (gain[k] - (x[k] + y[k]).scale(T::HALF)).scale(g);
+        }
+    }
+    out
+}
+fn solve_steady<T: Float>(d: usize, h: &[Complex<T>], jumps: &[Complex<T>], rates: &[T]) -> Cv<T> {
+    use ricemath_lindblad::{Model, steady_state};
+    let model = Model::new(d, h, jumps, rates).unwrap();
+    let mut out = common::zeros(d * d);
+    let mut work = common::zeros(d * d * d * d + d * d);
+    steady_state(&model, &mut out, &mut work).unwrap();
+    close_to(trace_of(d, &out).unwrap().re, 1.0, 128.);
+    assert!(hermiticity_defect(d, &out).unwrap().to_f64() <= 128. * common::eps::<T>());
+    near(
+        &residual(d, h, jumps, rates, &out),
+        &common::zeros(d * d),
+        256.,
+    );
+    out
+}
+fn steady_cases<T: Float>() {
+    // Thermal oscillator: detailed balance holds in the truncated space.
+    for d in 2..=5 {
+        let (a, up, n) = ladder::<T>(d);
+        let nbar = 0.5;
+        let rates = [T::from_f64(1.0 + nbar), T::from_f64(nbar)];
+        let out = solve_steady(d, &n, &[a, up].concat(), &rates);
+        let mut want = common::zeros(d * d);
+        thermal_state(d, T::from_f64(nbar), &mut want).unwrap();
+        near(&out, &want, 256.);
+    }
+    let (rabi, delta, g1, gphi) = (0.75, -0.5, 1.0, 0.25);
+    let h = cx::<T>(&[
+        -0.5 * delta,
+        0.,
+        0.5 * rabi,
+        0.,
+        0.5 * rabi,
+        0.,
+        0.5 * delta,
+        0.,
+    ]);
+    let jumps = cx::<T>(&[
+        0., 0., 1., 0., 0., 0., 0., 0., -1., 0., 0., 0., 0., 0., 1., 0.,
+    ]);
+    let out = solve_steady(2, &h, &jumps, &[T::from_f64(g1), T::from_f64(0.5 * gphi)]);
+    let mut want = common::zeros(4);
+    let [a, b, g, p] = [rabi, delta, g1, gphi].map(T::from_f64);
+    driven(a, b, g, p, &mut want).unwrap();
+    near(&out, &want, 256.);
+}
+#[test]
+fn d4_09_steady_identities() {
+    steady_cases::<f64>();
+    steady_cases::<f32>();
+}
+fn driven_population<T: Float>(rabi: f64, scale: f64) -> T {
+    let mut out = common::zeros::<T>(4);
+    let [a, b, g, p] = [rabi, 0.5, 1.0, 0.25].map(|v| T::from_f64(v * scale));
+    driven(a, b, g, p, &mut out).unwrap();
+    out[3].re
+}
+fn qubit_closed_forms<T: Float>() {
+    // Trace 2, so that trace preservation is not the unit-trace special case.
+    let rho = cx::<T>(&[0.75, 0., 0.25, -0.5, 0.25, 0.5, 1.25, 0.]);
+    let [g1, gphi, omega] = [0.75, 0.25, 1.5].map(T::from_f64);
+    let mut out = common::zeros(4);
+    relax(g1, gphi, omega, &rho, T::ZERO, &mut out).unwrap();
+    near(&out, &rho, 4.);
+    relax(g1, gphi, omega, &rho, T::from_f64(0.75), &mut out).unwrap();
+    close_to(trace_of(2, &out).unwrap().re, 2.0, 16.);
+    assert!(hermiticity_defect(2, &out).unwrap().to_f64() <= 8. * common::eps::<T>());
+    relax(g1, gphi, omega, &rho, T::from_f64(200.), &mut out).unwrap();
+    near(&out, &cx(&[2., 0., 0., 0., 0., 0., 0., 0.]), 16.);
+    let mut previous = T::ZERO;
+    for rabi in [0.25, 1.0, 4.0, 16.0] {
+        let p = driven_population::<T>(rabi, 1.0);
+        assert!(p > previous && p < T::HALF);
+        close_to(driven_population::<T>(-rabi, 1.0), p.to_f64(), 4.);
+        for scale in [0.125, 3.0, 1024.0] {
+            close_to(driven_population::<T>(rabi, scale), p.to_f64(), 16.);
+        }
+        previous = p;
+    }
+}
+#[test]
+fn d4_10_qubit_properties() {
+    qubit_closed_forms::<f64>();
+    qubit_closed_forms::<f32>();
+}
+fn jump_identities<T: Float>() {
+    use ricemath_lindblad::{Model, apply_jump, jump_probabilities, normalize_ket};
+    let raw = cx::<T>(&[3., 0., 0., 4.]);
+    let mut psi = common::zeros::<T>(2);
+    let norm = normalize_ket(2, &raw, &mut psi).unwrap();
+    assert!(norm > T::ZERO);
+    close_to(norm, 5.0, 8.);
+    near(&[psi[0].scale(norm), psi[1].scale(norm)], &raw, 16.);
+    // Jump 0 is diag(i, 2): e0 is an eigenket with a complex eigenvalue. Jump 1 is sigma_-.
+    let jumps = cx::<T>(&[
+        0., 1., 0., 0., 0., 0., 2., 0., 0., 0., 1., 0., 0., 0., 0., 0.,
+    ]);
+    let (h, rates) = (common::zeros::<T>(4), [T::from_f64(0.5), T::TWO]);
+    let model = Model::new(2, &h, &jumps, &rates).unwrap();
+    let mut weights = [T::ZERO; 2];
+    let total = jump_probabilities(&model, &psi, &mut weights).unwrap();
+    let rho: Cv<T> = (0..4).map(|n| psi[n / 2] * psi[n % 2].conj()).collect();
+    let mut want = T::ZERO;
+    for (l, &g) in jumps.chunks_exact(4).zip(&rates) {
+        let ldl = mul(2, &adj(2, l), l);
+        want = want + g * expectation(2, &ldl, &rho).unwrap().re;
+    }
+    close_to(total, want.to_f64(), 32.);
+    close_to(weights[0] + weights[1], total.to_f64(), 8.);
+    let e0 = [Complex::<T>::one(), Complex::zero()];
+    let mut out = [Complex::zero(); 2];
+    apply_jump(&model, 0, &e0, &mut out).unwrap();
+    // Same ray, but the components differ by the phase i.
+    near(&out, &[c(0., 1.), Complex::zero()], 8.);
+}
+#[test]
+fn d4_11_jump_identities() {
+    jump_identities::<f64>();
+    jump_identities::<f32>();
+}
+fn survival_phases_and_no_channels<T: Float>() {
+    use ricemath_lindblad::{Model, jump_trajectory, no_jump_evolve};
+    let h = cx::<T>(&[-0.75, 0., 0., 0., 0., 0., 0.75, 0.]);
+    let jump = cx::<T>(&[0., 0., 1., 0., 0., 0., 0., 0.]);
+    let rates = [T::from_f64(2.5)];
+    let model = Model::new(2, &h, &jump, &rates).unwrap();
+    let excited = [Complex::<T>::zero(), Complex::one()];
+    let mut out = [Complex::zero(); 2];
+    let mut work = common::zeros::<T>(20);
+    for time in [0.25, 1.0, 2.0] {
+        let t = T::from_f64(time);
+        let s = no_jump_evolve(&model, &excited, t, &mut out, &mut work).unwrap();
+        close_to(s, libm::exp(-2.5 * time), 64.);
+        // The output ket is normalized and has the phase exp(-i 0.75 t).
+        let phase = c(libm::cos(0.75 * time), -libm::sin(0.75 * time));
+        near(&out, &[Complex::zero(), phase], 64.);
+    }
+    let closed = Model::new(2, &h, &[], &[]).unwrap();
+    let uniforms = [T::from_f64(0.5), T::from_f64(0.25), T::from_f64(0.75)];
+    let t = T::from_f64(3.0);
+    let count = jump_trajectory(&closed, &excited, t, &uniforms, &mut out, &mut work).unwrap();
+    assert_eq!(count, 0);
+    let phase = c(libm::cos(2.25), -libm::sin(2.25));
+    near(&out, &[Complex::zero(), phase], 64.);
+}
+#[test]
+fn d4_12_survival_properties() {
+    survival_phases_and_no_channels::<f64>();
+    survival_phases_and_no_channels::<f32>();
+}
+fn driven_ensemble<T: Float>() {
+    use ricemath_lindblad::{Model, evolve_exact, jump_trajectory};
+    // N = 256 and the Hoeffding 99.9 % half width sqrt(ln(2000)/(2N)) for a term of range
+    // 1 are fixed from theory, before sampling.
+    let samples = 256_u32;
+    let bound = libm::sqrt(libm::log(2000.) / (2. * f64::from(samples)));
+    let h = cx::<T>(&[0., 0., 0.75, 0., 0.75, 0., 0., 0.]);
+    let jump = cx::<T>(&[0., 0., 1., 0., 0., 0., 0., 0.]);
+    let rates = [T::ONE];
+    let model = Model::new(2, &h, &jump, &rates).unwrap();
+    let ground = [Complex::<T>::one(), Complex::zero()];
+    let mut work = common::zeros::<T>(80);
+    let mut exact = common::zeros::<T>(4);
+    let rho = cx::<T>(&[1., 0., 0., 0., 0., 0., 0., 0.]);
+    evolve_exact(&model, &rho, T::TWO, &mut exact, &mut work).unwrap();
+    let mut mean = [Complex::<f64>::zero(); 4];
+    let mut seed = 0x2f6e_2b11_u32;
+    let mut out = [Complex::zero(); 2];
+    for _ in 0..samples {
+        let uniforms: [T; 32] = core::array::from_fn(|_| {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            T::from_f64((f64::from(seed >> 8) + 0.5) / 16_777_216.)
+        });
+        jump_trajectory(&model, &ground, T::TWO, &uniforms, &mut out, &mut work).unwrap();
+        for (n, m) in mean.iter_mut().enumerate() {
+            let p = out[n / 2] * out[n % 2].conj();
+            *m = *m + Complex::new(p.re.to_f64(), p.im.to_f64()).div_real(f64::from(samples));
+        }
+    }
+    for (m, e) in mean.iter().zip(&exact) {
+        assert!((m.re - e.re.to_f64()).abs() <= bound, "{m:?} versus {e:?}");
+        assert!((m.im - e.im.to_f64()).abs() <= bound, "{m:?} versus {e:?}");
+    }
+}
+#[test]
+fn d4_13_trajectory_ensemble() {
+    driven_ensemble::<f64>();
+    driven_ensemble::<f32>();
+}
+fn spin_matrix<T: Float>(f: fn(usize, &mut [Complex<T>]) -> Result<(), Error>, d: usize) -> Cv<T> {
+    let mut out = common::zeros(d * d);
+    f(d, &mut out).unwrap();
+    out
+}
+fn spin_identities<T: Float>(d: usize) {
+    let [z, up, down, x, y] = [spin_z, spin_raise, spin_lower, spin_x, spin_y]
+        .map(|f: fn(usize, &mut [Complex<T>]) -> Result<(), Error>| spin_matrix(f, d));
+    let j = (fl(d) - 1.0) * 0.5;
+    // Bound 64 eps j^2; exact at j = 0.
+    let limit = 64. * common::eps::<T>() * j * j;
+    let check = |a: &[Complex<T>], b: Cv<T>| {
+        for (p, q) in a.iter().zip(b) {
+            assert!((*p - q).abs().to_f64() <= limit, "d = {d}: {p:?} {q:?}");
+        }
+    };
+    let comm = |a: &[Complex<T>], b: &[Complex<T>]| -> Cv<T> {
+        let (p, q) = (mul(d, a, b), mul(d, b, a));
+        p.iter().zip(q).map(|(&u, v)| u - v).collect()
+    };
+    check(&comm(&z, &up), up.clone());
+    check(
+        &comm(&up, &down),
+        z.iter().map(|v| v.scale(T::TWO)).collect(),
+    );
+    check(
+        &comm(&x, &y),
+        z.iter().map(|&v| c::<T>(0., 1.) * v).collect(),
+    );
+    let [xx, yy, zz] = [&x, &y, &z].map(|m| mul(d, m, m));
+    let sum: Cv<T> = (0..d * d).map(|k| xx[k] + yy[k] + zz[k]).collect();
+    check(&sum, scalar(d, j * (j + 1.0)));
+    check(&down, adj(d, &up));
+    for m in [&x, &y, &z] {
+        check(m, adj(d, m));
+    }
+}
+fn spin_qubit_signs<T: Float>() {
+    // C11: basis (g, e), sigma_z = |e><e| - |g><g|, sigma_- = |g><e|.
+    near(
+        &spin_matrix::<T>(spin_z, 2),
+        &cx(&[-0.5, 0., 0., 0., 0., 0., 0.5, 0.]),
+        0.,
+    );
+    near(
+        &spin_matrix::<T>(spin_raise, 2),
+        &cx(&[0., 0., 0., 0., 1., 0., 0., 0.]),
+        0.,
+    );
+    near(
+        &spin_matrix::<T>(spin_lower, 2),
+        &cx(&[0., 0., 1., 0., 0., 0., 0., 0.]),
+        0.,
+    );
+    near(
+        &spin_matrix::<T>(spin_x, 2),
+        &cx(&[0., 0., 0.5, 0., 0.5, 0., 0., 0.]),
+        0.,
+    );
+    near(
+        &spin_matrix::<T>(spin_y, 2),
+        &cx(&[0., 0., 0., 0.5, 0., -0.5, 0., 0.]),
+        0.,
+    );
+}
+#[test]
+fn d4_14_spin_algebra() {
+    for d in 1..=16 {
+        spin_identities::<f64>(d);
+        spin_identities::<f32>(d);
+    }
+    spin_qubit_signs::<f64>();
+    spin_qubit_signs::<f32>();
+}
+fn conjugated<T: Float>(a: &[Complex<T>]) -> Cv<T> {
+    let u = unitary3::<T>();
+    symmetrized(3, &mul(3, &mul(3, &u, a), &adj(3, &u)))
+}
+/// Two noncommuting full-rank qutrit states.
+fn mixed_pair<T: Float>() -> (Cv<T>, Cv<T>) {
+    let rho = cx(&[
+        0.5, 0., 0.125, -0.0625, 0., 0., 0.125, 0.0625, 0.3125, 0., 0.0625, 0., 0., 0., 0.0625, 0.,
+        0.1875, 0.,
+    ]);
+    let sigma = cx(&[
+        0.25, 0., 0., 0., 0.125, 0.125, 0., 0., 0.25, 0., 0., 0., 0.125, -0.125, 0., 0., 0.5, 0.,
+    ]);
+    (rho, sigma)
+}
+fn entropy_of<T: Float>(d: usize, a: &[Complex<T>]) -> T {
+    von_neumann_entropy(d, a, &mut common::zeros(d * d + d)).unwrap()
+}
+fn distance<T: Float>(d: usize, a: &[Complex<T>], b: &[Complex<T>]) -> T {
+    trace_distance(d, a, b, &mut common::zeros(4 * d * d)).unwrap()
+}
+fn fidelity<T: Float>(d: usize, a: &[Complex<T>], b: &[Complex<T>]) -> T {
+    state_fidelity(d, a, b, &mut common::zeros(4 * d * d)).unwrap()
+}
+fn spectrum<T: Float>(a: &[Complex<T>]) {
+    let (mut w, mut v) = ([T::ZERO; 3], common::zeros::<T>(9));
+    hermitian_eigensystem(3, a, &mut w, &mut v, &mut common::zeros(9)).unwrap();
+    near(&mul(3, &adj(3, &v), &v), &scalar(3, 1.0), 64.);
+    let scaled: Cv<T> = (0..9).map(|k| v[k].scale(w[k % 3])).collect();
+    near(&mul(3, a, &v), &scaled, 64.);
+    near(&mul(3, &scaled, &adj(3, &v)), a, 64.);
+}
+fn information<T: Float>() {
+    let (rho, sigma) = mixed_pair::<T>();
+    spectrum(&herm3::<T>());
+    spectrum(&rho);
+    // A degenerate pair of eigenvalues after a rotation.
+    spectrum(&conjugated(&cx::<T>(&[
+        1., 0., 0., 0., 0., 0., 0., 0., 1., 0., 0., 0., 0., 0., 0., 0., 2., 0.,
+    ])));
+    for d in 1..=16 {
+        let mixed = scalar::<T>(d, 1.0 / fl(d));
+        close_to(entropy_of(d, &mixed), libm::log(fl(d)), 64.);
+        let mut pure = common::zeros::<T>(d * d);
+        pure[d * d - 1] = Complex::one();
+        close_to(entropy_of(d, &pure), 0.0, 8.);
+    }
+    let t = distance(3, &rho, &sigma);
+    assert!(t > T::ZERO);
+    close_to(distance(3, &sigma, &rho), t.to_f64(), 64.);
+    close_to(distance(3, &rho, &rho), 0.0, 8.);
+    let (ur, us) = (conjugated(&rho), conjugated(&sigma));
+    close_to(distance(3, &ur, &us), t.to_f64(), 64.);
+    close_to(entropy_of(3, &ur), entropy_of(3, &rho).to_f64(), 64.);
+}
+#[test]
+fn d4_15_spectral_properties() {
+    information::<f64>();
+    information::<f32>();
+}
+fn fidelity_identities<T: Float>() {
+    let (rho, sigma) = mixed_pair::<T>();
+    let f = fidelity(3, &rho, &sigma);
+    close_to(fidelity(3, &sigma, &rho), f.to_f64(), 128.);
+    close_to(fidelity(3, &rho, &rho), 1.0, 128.);
+    let rotated = fidelity(3, &conjugated(&rho), &conjugated(&sigma));
+    close_to(rotated, f.to_f64(), 128.);
+    // Pure states: psi = (1, i, 0)/sqrt 2 and phi = e0 have |<psi|phi>|^2 = 1/2; e2 is
+    // orthogonal to both.
+    let psi = cx::<T>(&[
+        0.5, 0., 0., -0.5, 0., 0., 0., 0.5, 0.5, 0., 0., 0., 0., 0., 0., 0., 0., 0.,
+    ]);
+    let mut phi = common::zeros::<T>(9);
+    phi[0] = Complex::one();
+    let mut third = common::zeros::<T>(9);
+    third[8] = Complex::one();
+    close_to(fidelity(3, &psi, &phi), 0.5, 128.);
+    close_to(fidelity(3, &phi, &third), 0.0, 8.);
+    close_to(fidelity(3, &psi, &third), 0.0, 8.);
+    close_to(distance(3, &phi, &third), 1.0, 16.);
+}
+#[test]
+fn d4_16_fidelity_properties() {
+    fidelity_identities::<f64>();
+    fidelity_identities::<f32>();
+}
+fn thermal_bloch<T: Float>() {
+    let rho = cx::<T>(&[0.75, 0., 0.25, -0.5, 0.25, 0.5, 1.25, 0.]);
+    let [g1, nbar, gphi, omega, t] = [0.75, 1.5, 0.25, 1.5, 0.75].map(T::from_f64);
+    let (mut a, mut b) = (common::zeros(4), common::zeros(4));
+    thermal_relax(g1, T::ZERO, gphi, omega, &rho, t, &mut a).unwrap();
+    relax(g1, gphi, omega, &rho, t, &mut b).unwrap();
+    near(&a, &b, 16.);
+    thermal_relax(g1, nbar, gphi, omega, &rho, t, &mut a).unwrap();
+    close_to(trace_of(2, &a).unwrap().re, 2.0, 16.);
+    thermal_relax(g1, nbar, gphi, omega, &rho, T::from_f64(200.), &mut a).unwrap();
+    // Populations tr (nbar + 1, nbar) / (2 nbar + 1) with tr = 2.
+    near(&a, &cx(&[1.25, 0., 0., 0., 0., 0., 0.75, 0.]), 16.);
+    let unit = cx::<T>(&[0.3125, 0., 0.125, -0.25, 0.125, 0.25, 0.6875, 0.]);
+    let mut xyz = [T::ZERO; 3];
+    bloch_vector(&unit, &mut xyz).unwrap();
+    bloch_state(xyz[0], xyz[1], xyz[2], &mut a).unwrap();
+    near(&a, &unit, 8.);
+    for want in [[0.25, -0.5, 0.75], [3.0, 4.0, -5.0], [0.0, 0.0, 0.0]] {
+        let [x, y, z] = want.map(T::from_f64);
+        bloch_state(x, y, z, &mut a).unwrap();
+        bloch_vector(&a, &mut xyz).unwrap();
+        for (got, value) in xyz.iter().zip(want) {
+            close_to(*got, value, 16.);
+        }
+    }
+    // Outside the normalized domain the trace is lost: trace 2 comes back as trace 1.
+    bloch_vector(&rho, &mut xyz).unwrap();
+    bloch_state(xyz[0], xyz[1], xyz[2], &mut a).unwrap();
+    close_to(trace_of(2, &a).unwrap().re, 1.0, 8.);
+}
+#[test]
+fn d4_17_thermal_bloch_properties() {
+    thermal_bloch::<f64>();
+    thermal_bloch::<f32>();
+}
