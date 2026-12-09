@@ -55,7 +55,7 @@ def test_core_parity() -> None:
         require(got[:3] == (int(kind), field, reason), (precision, name, got[:3]))
         # Bit comparison keeps signed zeros and component signs.
         expected = [value.hex() for value in decode_bits(values)]
-        require([value.hex() for value in got[3]] == expected, (precision, name))
+        require([float(value).hex() for value in got[3]] == expected, (precision, name))
         witnessed.add((precision, name, kind == "0"))
     require(len(witnessed) == WITNESSES, len(witnessed))
 
