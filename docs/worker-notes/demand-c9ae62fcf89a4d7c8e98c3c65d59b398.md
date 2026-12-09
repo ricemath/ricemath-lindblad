@@ -1,0 +1,1 @@
+- Bloat fix: trimmed tools/check_npm_workflow.py under 150 lines; workflow and gate wiring already present. Next: self-test, check, gate.

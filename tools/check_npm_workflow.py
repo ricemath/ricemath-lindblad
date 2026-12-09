@@ -17,7 +17,6 @@ import importlib
 import pathlib
 import re
 import sys
-import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 check_pins = importlib.import_module("check_action_pins").check_text
@@ -33,21 +32,18 @@ def check_text(name: str, text: str) -> list[str]:
     lines = text.splitlines()
     tags = [n for n, line in enumerate(lines, 1) if "tags:" in line]
     if not any("npm-v*" in lines[n - 1] for n in tags):
-        at = (tags or [1])[0]
-        errors.append(f"{name}:{at}: tag pattern is not npm-v* (rule 3)")
+        errors.append(f"{name}:{(tags or [1])[0]}: tag pattern is not npm-v* (rule 3)")
     if "npm-v$version" not in text or "package.json" not in text:
         errors.append(f"{name}:1: tag/version check is missing (rule 4)")
     for index, line in enumerate(lines):
         if "npm publish" not in line or "--dry-run" in line:
             continue
         job = max(n for n in range(index + 1) if n == 0 or JOB.match(lines[n]))
-        steps = [n for n in range(job, index + 1) if STEP.match(lines[n])]
-        first = steps[0] if steps else index
-        this = steps[-1] if steps else index
+        steps = [n for n in range(job, index + 1) if STEP.match(lines[n])] or [index]
         # Guards that apply: the job-level `if:` and the step's own `if:`.
         guard = "\n".join(
             lines[n] for n in range(job, index + 1)
-            if "if:" in lines[n] and (n < first or n >= this)
+            if "if:" in lines[n] and (n < steps[0] or n >= steps[-1])
         )
         if not all(g in guard for g in GUARDS):
             errors.append(
@@ -102,9 +98,7 @@ CASES = {
     "wrong tag pattern": ("tags: ['npm-v*']", "tags: ['v*']", "tag pattern"),
     "no version check": ("npm-v$version", "x$version", "tag/version check"),
     "unpinned action": (
-        "11bd71901bbe5b1630ceea73d27597364c9af683",
-        "v4",
-        "40-character",
+        "11bd71901bbe5b1630ceea73d27597364c9af683", "v4", "40-character",
     ),
 }
 
@@ -112,8 +106,9 @@ CASES = {
 def self_test() -> int:
     """Check the good file and each failure case. Return 0 when all pass."""
     failures = []
-    if check_text("good.yml", GOOD):
-        failures.append(f"good file refused: {check_text('good.yml', GOOD)}")
+    good_errors = check_text("good.yml", GOOD)
+    if good_errors:
+        failures.append(f"good file refused: {good_errors}")
     for label, (old, new, rule) in CASES.items():
         bad = GOOD.replace(old, new, 1)
         if bad == GOOD:
@@ -121,12 +116,10 @@ def self_test() -> int:
         errors = check_text("bad.yml", bad)
         if not any(rule in e for e in errors):
             failures.append(f"{label}: expected '{rule}' in {errors}")
-    with tempfile.TemporaryDirectory() as directory:
-        path = pathlib.Path(directory) / "bad.yml"
-        path.write_text(GOOD.replace(PUBLISH_GUARD, "", 1), encoding="utf-8")
-        errors = check_text(str(path), path.read_text(encoding="utf-8"))
-        if not any(f"{path}:" in e for e in errors):
-            failures.append("error does not name the file and line")
+    # The file and line must be named: `name:LINE: ...`.
+    missing = GOOD.replace(PUBLISH_GUARD, "", 1)
+    if not any(re.match(r"bad\.yml:\d+: ", e) for e in check_text("bad.yml", missing)):
+        failures.append("error does not name the file and line")
     for failure in failures:
         print(f"self-test FAILED: {failure}", file=sys.stderr)
     if not failures:
@@ -141,8 +134,7 @@ def main(argv: list[str]) -> int:
     if len(argv) != 1:
         print("usage: check_npm_workflow.py FILE | --self-test", file=sys.stderr)
         return 2
-    path = pathlib.Path(argv[0])
-    errors = check_text(argv[0], path.read_text(encoding="utf-8"))
+    errors = check_text(argv[0], pathlib.Path(argv[0]).read_text(encoding="utf-8"))
     for error in errors:
         print(error, file=sys.stderr)
     if not errors:
