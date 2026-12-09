@@ -26,13 +26,17 @@ my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my $source = read_text($script);
 
 # Given the document, when its perl block is read, then it equals the script.
-my ($block) = $doc =~ /^```perl\n(use\ 5.*?)```\n/xms;
+my ($block) = $doc =~ /^```perl\n(package\ main;.*?)```\n/xms;
 is( $block, $source, 'the perl block equals perl/examples/example.pl' );
 
 # Given the marker, when the example runs, then its output equals the text block line by line.
-my $marker = qr/<!--\ expected\ output\ of\ perl\/examples\/example\.pl\ -->\n\n/xms;
-my $fence  = qr/```text\n(.*?)```/xms;
-my ($expected) = $doc =~ /$marker$fence/xms;
+my $marker = "<!-- expected output of perl/examples/example.pl -->\n\n```text\n";
+my $start  = index $doc, $marker;
+my $expected;
+if ( $start >= 0 ) {
+    my $from = $start + length $marker;
+    $expected = substr $doc, $from, index( $doc, '```', $from ) - $from;
+}
 ok( defined $expected, 'the document has the expected output block' );
 my $libdir = File::Spec->catdir( $root, 'perl', 'lib' );
 open my $run, '-|', $^X, "-I$libdir", $script;

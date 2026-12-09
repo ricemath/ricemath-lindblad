@@ -84,6 +84,8 @@ The reason is required.
 ## Example
 
 ```perl
+package main;
+
 use 5.020;
 use strict;
 use warnings;
@@ -118,6 +120,8 @@ if ( !$ok ) {
         printf "caught %s\n", $error->kind_name;
     }
 }
+
+1;
 ```
 
 <!-- expected output of perl/examples/example.pl -->
