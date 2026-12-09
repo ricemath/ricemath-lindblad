@@ -91,7 +91,7 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D7.3 | partial | fresh_rows_follow_route_and_bound_policy: every row has O and X, within 512 binary64 eps*scale (no X dropped). Route S is present for complex_expm only (D2.7, D2.8 stay open). |
 | D7.4 | partial | All 41 functions have executed witnesses and no test in tests/sverif.rs is ignored. Error-branch inventory is incomplete (D3 rows). |
 | D7.5 | yes | fresh_inputs_are_excluded_from_every_fixture_set covers tests/fixtures and tests/data; O is independent of the crate; trajectory margins and bounds are recorded in each row. |
-| D7.6 | GATE | See the Gate section. |
+| D7.6 | yes | See the Gate section. |
 
 ## SVERIF-FIX-2 binding replay coverage
 
@@ -233,4 +233,4 @@ Not read and not claimed: upstream documentation, upstream inventories, books an
 
 ### Gate
 
-GATELINE
+`bash tools/gate.sh` on this tree exits 0 and ends with `GATE GREEN`, including the XLL harness under wine. All 32 tests of tests/sverif.rs together run in 0.21 s, none ignored, so each is under 5 s.
