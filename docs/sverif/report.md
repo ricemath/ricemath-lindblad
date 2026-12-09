@@ -1,8 +1,8 @@
 # SVERIF recheck 2: evidence against docs/sverif/dod.md
 
-Base: e713b2051ddca64147c056f011c0ff413909aca7. Rechecked after the two fix rows.
-Production, specification, original fixtures, tools/oracle and shared-test paths are unchanged.
-The R2 dynamics row extends only the SVERIF generator, generated fresh data, tests and this report.
+Base: 2bdba071003288384ada5572aaa539ee20999cd1. Rechecked after the six R2 fix rows.
+This recheck changes only this report and docs/sverif/followups.md (and its worker notes).
+Current results: the findings, the statement table and "Recheck 2 after the six R2 fix rows".
 
 ## Previous recheck evidence and limitations
 
