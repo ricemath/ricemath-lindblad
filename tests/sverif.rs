@@ -1751,9 +1751,9 @@ fn edge_oscillator_and_expm() {
     overflows(complex_expm(1, &re(&[100.0]), 1.0, &mut out, &mut work));
 }
 #[test]
-fn edge_rk4_and_adaptive_limits() {
-    // D3.9, D3.10.
-    use ricemath_lindblad::{Model, evolve_adaptive, evolve_rk4};
+fn edge_rk4_limits() {
+    // D3.9.
+    use ricemath_lindblad::{Model, evolve_rk4};
     let h = re::<f64>(&[0.5]);
     let m = Model::new(1, &h, &[], &[]).unwrap();
     let rho = re::<f64>(&[1.0]);
@@ -1767,6 +1767,16 @@ fn edge_rk4_and_adaptive_limits() {
         let r = evolve_rk4(&m, &rho, 1.0, steps, &mut out, &mut w);
         assert_bad(r, "steps");
     }
+}
+#[test]
+fn edge_adaptive_tolerances() {
+    // D3.10: endpoints and neighbours.
+    use ricemath_lindblad::{Model, evolve_adaptive};
+    let h = re::<f64>(&[0.5]);
+    let m = Model::new(1, &h, &[], &[]).unwrap();
+    let rho = re::<f64>(&[1.0]);
+    let mut out = [Complex::zero()];
+    let mut w = common::zeros::<f64>(16);
     let (lo, hi) = (64.0 * f64::EPSILON, 0.0625);
     for tol in [lo, hi] {
         let n = evolve_adaptive(&m, &rho, 0.0, tol, &mut out, &mut w).unwrap();
@@ -1779,6 +1789,12 @@ fn edge_rk4_and_adaptive_limits() {
         assert_bad(r, "tol");
     }
     assert_bad(evolve_adaptive(&m, &rho, -1.0, hi, &mut out, &mut w), "t");
+}
+#[test]
+fn edge_adaptive_attempt_limit() {
+    // D3.10.
+    use ricemath_lindblad::{Model, evolve_adaptive};
+    let hi = 0.0625;
     // A decay rate of 2^30 holds h near 3 / rate: more than 100000 attempts to t = 1.
     let zero = re::<f64>(&[0.0; 4]);
     let l = re::<f64>(&[0.0, 1.0, 0.0, 0.0]);

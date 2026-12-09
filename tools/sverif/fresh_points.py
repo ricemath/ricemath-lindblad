@@ -789,7 +789,7 @@ def jacobi_replay(a: Any, eps: Any) -> list[Any]:
                 a, v = j.H * a * j, v * j
                 a[p, q] = a[q, p] = 0
     else:
-        raise AssertionError("no convergence")
+        raise AssertionError
     order = sorted(range(d), key=lambda i: a[i, i].real)
     return [a[i, i].real for i in order] + [
         part for r in range(d) for i in order for part in (v[r, i].real, v[r, i].imag)
@@ -828,7 +828,8 @@ def adaptive_route(ints: list[int], args: list[float]) -> RouteRow:
         float(t),
         float(tol),
     )
-    assert xcount == count and margin > 0.01, f"adaptive decision too close: {margin}"
+    assert xcount == count, "adaptive O/X counts differ"
+    assert margin > 0.01, f"adaptive decision too close: {margin}"
     return route_row(
         "route_adaptive",
         [*ints, rejected],
@@ -844,7 +845,8 @@ def steady_route(ints: list[int], args: list[float]) -> RouteRow:
     d, h, ls, g, _ = F.model(ints, args)
     values, vectors = mp.eig(F.liou_s(d, h, ls, g))
     order = sorted(range(d * d), key=lambda i: abs(values[i]))
-    assert abs(values[order[0]]) < mp.mpf("1e-45") and abs(values[order[1]]) > mp.mpf("1e-6")
+    assert abs(values[order[0]]) < mp.mpf("1e-45")
+    assert abs(values[order[1]]) > mp.mpf("1e-6")
     rho = F.unvec(vectors[:, order[0]], d)
     rho /= sum(rho[i, i] for i in range(d))
     _, nh, nl, ng, _ = F.nmodel(ints, args)
