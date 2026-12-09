@@ -55,6 +55,10 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
+step "action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
+
 step "Python release workflow: py-v* trigger, publish job, id-token only in publish, pinned uses (standard-library check)"
 python3 -I - <<'PYEOF' || fail "Python release workflow check failed"
 import re

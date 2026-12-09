@@ -81,6 +81,10 @@ use crate::model::Model;
 /// - [`crate::evolve_adaptive`]: choose step sizes from an error tolerance.
 /// - [`crate::evolve_exact`]: propagate with the matrix exponential.
 /// - [`crate::lindblad_rhs`]: evaluate the derivative used by each stage.
+///
+/// # Notes
+/// f32: the same steps in single precision; errors scale with the f32 epsilon.
+/// Provenance: no text was read for this item; it is written from the stated step rule, with no citation.
 pub fn evolve_rk4<T: Float>(
     model: &Model<'_, T>,
     rho0: &[Complex<T>],
@@ -120,6 +124,10 @@ pub fn evolve_rk4<T: Float>(
 /// # See also
 ///
 /// [`evolve_rk4`] evolves an autonomous Hamiltonian.
+///
+/// # Notes
+/// f32: the same steps in single precision; errors scale with the f32 epsilon.
+/// Provenance: no text was read for this item; it is written from the stated step rule, with no citation.
 pub fn evolve_rk4_driven<T: Float>(
     model: &Model<'_, T>,
     h1: &[Complex<T>],

@@ -12,7 +12,7 @@ Current results: the findings, the statement table and "Recheck 2 after the six 
 - `tools/sverif/fresh_points.py --check --upstream-src scipy` now recomputes the stored inputs without writing generated data. The check compares 60-digit route O results to stored 17-digit decimals within 2e-16 scale, and scipy.linalg.expm to route O within 64 binary64 eps scale. Output: `check: 36 oracle rows unchanged; 5 route X comparisons`; `regenerated input sequence matches stored rows: False`; `36 rows; scipy: present`. Exit 0; the input mismatch is disclosed, not treated as reproduction success.
 - The generator still produces only 36 rows for eight functions. Its current NumPy random probes differ from the stored artifact's inputs; regeneration is not claimed reproducible. The read-only check evaluates the stored inputs directly through the independent oracle definitions. F1 remains open for coverage and reproducibility.
 - SVERIF-FIX-R2-3 (spectral and qubit): `tools/sverif/fresh_points.py` now writes 94 rows for 16 functions. New functions: hermitian_eigenvalues, hermitian_eigensystem (spectrum rows; vectors checked by residual), von_neumann_entropy, trace_distance, state_fidelity (noncommuting pairs, rank-deficient pair, identical states), qubit_thermal_relaxation, bloch_vector, bloch_state. Route O is mpmath at 60 digits (`eigh`; the thermal row uses `expm` of a 4 by 4 Lindblad superoperator). Route X is numpy float64 (`eigvalsh`, `eigh` square roots, closed form and Pauli traces); scipy is not installed here, so complex_expm rows keep no route X column in this artifact. The tsv was written by the generator, no value typed by hand.
-- Tests in tests/sverif.rs: `fresh_points_f64`, `fresh_points_f32` replay all 94 rows against route O and route X within 64 eps; `fresh_rows_have_oracle_and_route_x_for_spectral_and_qubit`; D3/D4: `eigensystem_residuals_and_degeneracy` (A v = w v, V^H V = I, repeated eigenvalues), `physical_state_identities` (pure/mixed entropy, distance 0 and 1, fidelity symmetry, Fuchs-van de Graaf), `qutrit_entropy_is_log_dimension`, `qubit_thermal_and_bloch_properties` (trace, nbar 0 reduction, thermal limit, Bloch round trips), `error_names_of_spectral_and_qubit_edges` (named InvalidInput arguments). Each runs in well under 1 s. `fresh_oracle_covers_all_functions` stays ignored: 16 of 41 functions are covered.
+- Tests in tests/sverif.rs: `fresh_points_f64`, `fresh_points_f32` replay all 94 rows against route O and route X within 64 eps; `fresh_rows_have_oracle_and_route_x_for_spectral_and_qubit`; D3/D4: `eigensystem_residuals_and_degeneracy` (A v = w v, V^H V = I, repeated eigenvalues), `physical_state_identities` (pure/mixed entropy, distance 0 and 1, fidelity symmetry, Fuchs-van de Graaf), `d4_15_spectral_properties`, `d4_17_thermal_bloch_properties` (trace, nbar 0 reduction, thermal limit, Bloch round trips), `error_names_of_spectral_and_qubit_edges` (named InvalidInput arguments). Each runs in well under 1 s. `fresh_oracle_covers_all_functions` stays ignored: 16 of 41 functions are covered.
 - Merge of R2-3 (spectral and qubit) with R2-1 (dynamics): the generator writes 280 rows (222 dynamics-era rows plus 58 spectral and qubit rows), and `--check --upstream-src scipy` reports byte-identical regeneration. The fresh rows now name all 41 functions, so `fresh_oracle_covers_all_functions` is enabled and passes. This closes the name coverage part of F1 only; the other F1 obligations below stay open.
 - The C replay table in capi/tests/replay.rs has 17 functions in both precisions. Contrary to the earlier report, capi/src/lib.rs also selects fixture rows via `fx`/`fo` and checks C/core parity: `suite` expands for f32/f64; examples include `adaptive_evolve`, `jumps_normalize`, `observe_entropy`, `part4_propagator`, `part4_bloch_state` and `part4_jump_trajectory`. `rows` selects one successful row with `find`; this does not prove replay of every applicable success/error row. The remaining 24 operations therefore have partial rather than absent C evidence (F2).
 - The binding inventory below retains all 41 names. Go replay callers and Python's FUNCTIONS dispatch cover those names in both precisions. This establishes dispatch coverage, not every D5 contract or fresh-point parity.
@@ -32,7 +32,7 @@ F13, CLOSED (R3-3): D2.7, D2.8 and D2.14 have generated method routes; the other
 
 F14, CLOSED (R3-3): the input and boundary statements have witnesses in tests/sverif.rs (`edge_*`). D3.1, D3.2 and what is not exhaustive are F17. No code defect was found.
 
-F15, OPEN, grade C: property witnesses missing: D4.4 to D4.17.
+F15, CLOSED (R3-4): D4.4 to D4.17 each have a passing witness in f32 and f64 (tests d4_04 to d4_17 in tests/sverif.rs); no new finding.
 
 F16, OPEN, grade B: binding contract proof missing: D5.1 to D5.12.
 
@@ -82,14 +82,20 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D3.18 | partial | edge_checks_in_both_precisions: zero, repeated, near-degenerate, scaled and overflow cases; no input is known that reaches the 64-sweep limit (F17, grade C). |
 | D3.19, D3.20, D3.21, D3.22, D3.23 | partial | edge_checks_in_both_precisions and periodic_drive_and_correlation_identities_and_edges pass; both Error variants have witnesses; thermal overflow, Bloch points outside the ball, correlation NoValue and f32-only loss throughout the API have no witness (F17, grade C). |
 | D4.1, D4.2, D4.3 | yes | generator_and_evolution_identities (Liouvillian columns, trace, Hermiticity, effective Hamiltonian) and ladder_identities_d1_to_16. |
-| D4.4 | SKIPPED | Thermal trace passes; weight order, vacuum limit and the coherent annihilation identity have no witness (F15, grade C). |
-| D4.5 | partial | observe_properties and observer_identities_on_operators; operator linearity and purity of I/d for each d missing (F15, grade C). |
-| D4.6, D4.7, D4.8, D4.9, D4.10 | SKIPPED | generator_and_evolution_identities passes composition, trace, RK4 order and steady residual; special cases and full grids missing (F15, grade C). |
-| D4.11, D4.12, D4.13 | SKIPPED | survival_jump_decisions_and_ensemble passes; no-channel case, phase identities and more ensemble models missing (F15, grade C). |
-| D4.14 | partial | spin_algebra_d1_to_16 and observer_identities_on_operators pass; the d=2 sign convention C11 is not asserted by itself (F15, grade C). |
-| D4.15 | partial | eigensystem_residuals_and_degeneracy, physical_state_identities, qutrit_entropy_is_log_dimension; distance symmetry not asserted (F15, grade C). |
-| D4.16 | partial | physical_state_identities; unitary invariance not asserted (F15, grade C). |
-| D4.17 | partial | qubit_thermal_and_bloch_properties; trace preservation uses unit trace only (F15, grade C). |
+| D4.4 | yes | d4_04_oscillator_identities: d=1..16; weights nonnegative, normalized, nonincreasing; vacuum at nbar=0; within d/nbar of I/d at nbar=1e6; coherent unit norm, annihilation identity below the last level and the boundary residual. |
+| D4.5 | yes | d4_05_observation_identities: d=1..16; identity expectation, complex linearity, Hermiticity defect, pure purity 1 and purity of I/d. |
+| D4.6 | yes | d4_06_exponential_identities: zero time, inverse, complex diagonal, unitary exp(-iH), 2 by 2 determinant. |
+| D4.7 | yes | d4_07_propagator_identities: a two-jump qutrit; semigroup, trace of every column, fixed steady state, Hermiticity and eigenvalues of states evolved from a pure state. |
+| D4.8 | yes | d4_08_integrator_properties: RK4 error ratios in 12..24 for 4, 8, 16 steps, adaptive tolerance rule, step counts and trace. The reference is the crate closed form qubit_relaxation (no integrator or expm; checked against route O by fresh_points), not a new oracle row. |
+| D4.9 | yes | d4_09_steady_identities: trace, Hermiticity, L(rho_ss) residual by lindblad_rhs; thermal oscillator d=2..5 and the driven qubit. |
+| D4.10 | yes | d4_10_qubit_properties: input trace 2, Hermiticity, zero and long time; driven population below one half, growing, even in the drive and scale invariant. |
+| D4.11 | yes | d4_11_jump_identities: positive normalization factor, total rate against weighted L dagger L expectations, complex eigenvalue jump. |
+| D4.12 | yes | d4_12_survival_properties (exponential survival, phase, no channels) with survival_jump_decisions_and_ensemble (nonincreasing survival). |
+| D4.13 | yes | d4_13_trajectory_ensemble: driven damped qubit, 256 deterministic samples, Hoeffding 99.9 percent bound per real component fixed before sampling; normalized outputs. With survival_jump_decisions_and_ensemble this is two models. |
+| D4.14 | yes | d4_14_spin_algebra: d=1..16 in both precisions with the 64 eps j^2 bound, and the exact C11 signs at d=2. |
+| D4.15 | yes | d4_15_spectral_properties: orthonormality, residual and reconstruction with a degenerate case; entropy of pure states and I/d for d=1..16; distance symmetry, zero and unitary invariance. Orthogonal distance 1: d4_16_fidelity_properties. |
+| D4.16 | yes | d4_16_fidelity_properties: symmetry, identical, orthogonal, squared overlap and unitary invariance for noncommuting states. |
+| D4.17 | yes | d4_17_thermal_bloch_properties: nbar=0 reduction, input trace 2, thermal populations, Hermiticity and Bloch round trips. |
 | D4.18, D4.19 | yes | periodic_drive_and_correlation_identities_and_edges. |
 | D4.20 | yes | fresh_points_f64 and fresh_points_f32 replay all 251 rows (41 functions) against the same O/X within the bound of each precision. |
 | D5.1 | SKIPPED | 41-name dispatch inventory below; support and deferred surface crosswalk missing (F16, grade B). |
@@ -101,10 +107,10 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D5.9, D5.10 | SKIPPED | Python FUNCTIONS names 41; signature, error class and library-load mapping incomplete (F16, grade B). |
 | D5.11 | partial | C replay is complete (F2 closed); Go and Python dispatch list all 41; per-row completeness of those two is not witnessed (F16, grade B). |
 | D5.12 | partial | The C, wasm and Go contract tests check one fresh thermal state, not all operations (F16, grade B). |
-| D6.1 | partial | public_item_doc_gaps_are_all_in_findings screens 66 public items for a unit or dimensionless statement; gaps are F7. Presence only: ranges, shapes, header and binding docs were not judged. |
-| D6.2 | no | No public item carries a citation or no-text-read statement in rustdoc; all spec read values are none (F5, grade C). |
-| D6.3 | no | Items with no f32 or single-precision statement are F8. For the others, presence only was checked; no rounding probe. |
-| D6.4 | no | Items without a rustdoc code block are F9 (functions also F3). Binding examples run in the gate but are not mapped item by item. |
+| D6.1 | partial | public_item_doc_gaps_are_all_in_findings screens 66 public items for a unit or dimensionless statement; gaps of F7 were closed in R3. Presence only: ranges, shapes, header and binding docs were not judged. |
+| D6.2 | partial | Every public item carries a no-text-read statement in rustdoc (F5, rustdoc part closed in R3); all spec read values are still none (F5, grade C). |
+| D6.3 | partial | Every public item has an f32 statement (F8, closed in R3). Presence only was checked; no rounding probe. |
+| D6.4 | partial | Every public item has a rustdoc code block (F9 and F3, closed in R3). Binding examples run in the gate but are not mapped item by item. |
 | D6.5 | SKIPPED | The crate doc states hbar = 1; the full convention checklist was not reviewed (F10, grade C). |
 | D7.1 | partial | check_fixtures matches the five MANIFEST files. tests/data (12 files) has no MANIFEST hash (F11, grade C). The fresh generator takes no value from the crate. |
 | D7.2 | partial | fresh_rows_follow_route_and_bound_policy pins k and the method allowance; replay uses (k*eps+method)*scale. Spec bounds of the fixture suites were not recomputed (F10, grade C). |
@@ -217,23 +223,23 @@ The artifact held 280 rows. 29 of them reused an input of a later fixture set in
 
 Complex, Model, Error, Float, MAX_DIM, MAX_SUPER and VERSION: public_support_api_usage, f64 and f32. The 25 root functions: root_exports_compile. The 41 functions: fresh_points_f64/f32 and public_functions_have_doc_evidence_or_finding.
 
-### Findings (open)
+### Findings (open and closed)
 
-The lists in F5 and F7 to F9 come from a word screen of each doc comment (public_item_doc_gaps_are_all_in_findings): F7 unit, dimensionless or hbar; F8 f32 or single precision; F9 a code block. A listed item can have a statement in other words, and an unlisted item can have an incomplete one.
+The screen of each doc comment (public_item_doc_gaps_are_all_in_findings) now finds no gap, so no finding names an item: F7 unit, dimensionless or hbar; F8 f32 or single precision; F5 a reference, citation or no-text statement; F9 a code block. A word screen checks presence only: an item can have a statement that is incomplete.
 
-F3, OPEN, grade C: no example in the doc comment of `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
+F3, CLOSED in R3: the nine functions that had no example (`hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`) now have a doc test; `cargo test --offline --doc` passes (68 tests).
 
 F4, OPEN, grade C: no compile-fail witness for the sealing of `Float` or the non_exhaustive `Error`; `Complex` arithmetic not compared with fresh O; `Model` accessors not compared on a multi-jump model.
 
-F5, OPEN, grade C: every public item lacks a citation or no-text-read statement in rustdoc, and all 41 `read:` values in spec/ are `none`.
+F5, OPEN, grade C: all 41 `read:` values in spec/ are `none`. The rustdoc part is closed in R3: each public item now carries a "no text was read" provenance statement, and no citation locator was written.
 
 F6, OPEN, grade C: src/lib.rs re-exports 25 functions at the crate root. The 16 later functions are reachable by module path only, and the crate doc speaks of release 0.1 only.
 
-F7, OPEN, grade C: no unit or dimensionless statement found for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Float`, `Complex`, `new`, `real`, `zero`, `one`, `conj`, `norm_sqr`, `abs`, `scale`, `div_real`, `mul_neg_i`, `max_part`, `is_finite`, `jump`, `hermitian_eigenvalues`, `trace_distance`, `hermitian_eigensystem`, `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `propagator`, `evolve_exact`, `two_time_correlation`, `correlation_series`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
+F7, CLOSED in R3: each of the 34 public items that had no unit or dimensionless statement now has one in a "Notes" section of its doc comment. Presence only: the statements were not checked against the code item by item.
 
-F8, OPEN, grade C: no f32 rule found for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Complex`, `new`, `real`, `zero`, `one`, `conj`, `norm_sqr`, `abs`, `scale`, `div_real`, `mul_neg_i`, `max_part`, `is_finite`, `Model`, `new`, `dim`, `jump_count`, `hamiltonian`, `jump`, `rate`, `lindblad_rhs`, `liouvillian`, `effective_hamiltonian`, `jump_probabilities`, `apply_jump`, `expectation`, `trace_of`, `hermiticity_defect`, `purity_of`, `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `destroy`, `create`, `number_operator`, `thermal_state`, `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `propagator`, `evolve_exact`, `two_time_correlation`, `correlation_series`, `qubit_relaxation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`, `evolve_rk4`, `evolve_rk4_driven`, `no_jump_evolve`, `jump_trajectory`.
+F8, CLOSED in R3: each of the 58 public items that had no f32 rule now has an f32 statement in a "Notes" section of its doc comment. Presence only: no rounding probe was run for the new statements.
 
-F9, OPEN, grade C: no rustdoc code block for `VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Float`, `Complex`, `Model`, `hermitian_eigenvalues`, `von_neumann_entropy`, `trace_distance`, `hermitian_eigensystem`, `state_fidelity`, `two_time_correlation`, `qubit_thermal_relaxation`, `bloch_vector`, `bloch_state`.
+F9, CLOSED in R3: the 16 public items that had no rustdoc code block (`VERSION`, `MAX_DIM`, `MAX_SUPER`, `Error`, `Float`, `Complex`, `Model` and the nine functions of F3) now have a passing doc test.
 
 F10, OPEN, grade C: audit not done: convention checklist (D6.5), recomputation of fixture-suite bounds (D7.2).
 

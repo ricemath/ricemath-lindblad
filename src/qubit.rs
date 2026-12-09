@@ -92,6 +92,10 @@ fn write_qubit<T: Float>(out: &mut [Complex<T>], ground: T, coherence: Complex<T
 ///
 /// - [`crate::driven_qubit_steady_state`]: the stationary state with a drive.
 /// - [`crate::evolve_exact`]: exponential propagation for a general model.
+///
+/// # Notes
+/// f32: the same closed form in single precision; errors scale with the f32 epsilon.
+/// Provenance: no text was read for this item; it is the closed form above, with no citation.
 pub fn qubit_relaxation<T: Float>(
     gamma1: T,
     gamma_phi: T,
@@ -157,6 +161,9 @@ pub fn qubit_relaxation<T: Float>(
 ///
 /// - [`crate::steady_state`]: solve a general model by elimination.
 /// - [`crate::qubit_relaxation`]: free-qubit evolution from an initial state.
+///
+/// # Notes
+/// Provenance: no text was read for this item; it is the closed form above, with no citation.
 pub fn driven_qubit_steady_state<T: Float>(
     omega_rabi: T,
     detuning: T,
@@ -209,8 +216,23 @@ pub fn driven_qubit_steady_state<T: Float>(
 /// Nonfinite combined rate or result gives `NoValue`.
 /// # Examples
 /// `qubit_thermal_relaxation(1.0, 0.5, 0.0, 0.0, &rho, 40.0, &mut out)?;`
+/// ```
+/// use ricemath_lindblad::{Complex, qubit::qubit_thermal_relaxation};
+/// let z = Complex::<f64>::zero();
+/// let rho = [Complex::one(), z, z, z];
+/// let mut out = [z; 4];
+/// qubit_thermal_relaxation(1.0, 0.0, 0.0, 0.0, &rho, 0.0, &mut out).unwrap();
+/// // At zero time the state is unchanged.
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(out[3].re.to_bits(), 0.0_f64.to_bits());
+/// ```
 /// # See also
 /// [`qubit_relaxation`], [`bloch_vector`]
+///
+/// # Notes
+/// Units: `gamma1`, `gamma_phi` and `omega` are in inverse time units and `t` in the matching
+/// time unit (`hbar = 1`); `nbar` is dimensionless. f32: the same closed form in single precision.
+/// Provenance: no text was read for this item; it is the closed form above, with no citation.
 pub fn qubit_thermal_relaxation<T: Float>(
     gamma1: T,
     nbar: T,
@@ -256,8 +278,22 @@ pub fn qubit_thermal_relaxation<T: Float>(
 /// Checks finite Hermitian rho of length four, then out length >=3 (`InvalidInput`).
 /// # Examples
 /// `bloch_vector(&rho, &mut xyz)?;`
+/// ```
+/// use ricemath_lindblad::{Complex, qubit::bloch_vector};
+/// let z = Complex::<f64>::zero();
+/// let rho = [Complex::one(), z, z, z];
+/// let mut xyz = [0.0_f64; 3];
+/// bloch_vector(&rho, &mut xyz).unwrap();
+/// // The ground state is at the south pole.
+/// assert_eq!(xyz[2].to_bits(), (-1.0_f64).to_bits());
+/// ```
 /// # See also
 /// [`bloch_state`]
+///
+/// # Notes
+/// Units: dimensionless coordinates in `[-1, 1]` for a density matrix. f32: the same
+/// operations in single precision.
+/// Provenance: no text was read for this item; it is the formula above, with no citation.
 pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), Error> {
     check_hermitian("rho", 2, rho)?;
     check_room("out", out.len(), 3)?;
@@ -275,8 +311,21 @@ pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), E
 /// Checks finite coordinates, then out length >=4 (`InvalidInput`), in argument order.
 /// # Examples
 /// `bloch_state(0.0, 0.0, -1.0, &mut rho)?;`
+/// ```
+/// use ricemath_lindblad::{Complex, qubit::bloch_state};
+/// let mut rho = [Complex::<f64>::zero(); 4];
+/// bloch_state(0.0, 0.0, -1.0, &mut rho).unwrap();
+/// // The south pole is the ground state.
+/// assert_eq!(rho[0].re.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(rho[3].re.to_bits(), 0.0_f64.to_bits());
+/// ```
 /// # See also
 /// [`bloch_vector`]
+///
+/// # Notes
+/// Units: `x`, `y` and `z` are dimensionless Bloch coordinates. f32: the same operations in
+/// single precision.
+/// Provenance: no text was read for this item; it is the formula above, with no citation.
 pub fn bloch_state<T: Float>(x: T, y: T, z: T, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_finite("x", x)?;
     check_finite("y", y)?;
