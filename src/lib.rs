@@ -121,7 +121,7 @@ pub use trajectory::{jump_trajectory, no_jump_evolve};
 /// ```
 ///
 /// # Notes
-/// Units: none; it is a text value. f32: it does not depend on the float type (f32 or f64).
+/// Units: it has no unit; it is a text value. f32: it does not depend on the float type (f32 or f64).
 /// Provenance: no text was read for this item; it is the package version of `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 

@@ -20,7 +20,7 @@ use crate::matrix::get;
 /// ```
 ///
 /// # Notes
-/// Units: none; an error carries only text. f32: f32 and f64 functions give the same errors.
+/// Units: it has no unit; an error carries only text. f32: f32 and f64 functions give the same errors.
 /// Provenance: no text was read for this item; it is a design choice of `PLAN.md` (C3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
