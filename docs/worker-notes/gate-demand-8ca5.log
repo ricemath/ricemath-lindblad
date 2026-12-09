@@ -2012,4 +2012,46 @@ All checks passed!
 ........................................................................ [ 83%]
 ........................................................................ [ 89%]
 ........................................................................ [ 95%]
-....................................................
+.....................................................s......             [100%]
+=================================== FAILURES ===================================
+_________________ test_root_manifest_changes_only_the_exclude __________________
+
+    def test_root_manifest_changes_only_the_exclude() -> None:
+        """Given root Cargo.toml, when compared with the base, then only the exclude line differs.
+    
+        The package version line may differ too: each release changes it.
+        """
+        text = (ROOT / "Cargo.toml").read_text()
+        workspace = tomllib.loads(text)["workspace"]
+        require(workspace["exclude"] == ["python/pyo3"])
+        require(text.count(EXCLUDE_LINE) == 1)
+        base = OUT / "root-base.txt"
+        require(base.is_file())
+        if not base.read_text().strip():
+            pytest.skip("no main branch in this clone to compare with")
+        diff = (OUT / "root-cargo.diff").read_text()
+        changed = [
+            line
+            for line in diff.splitlines()
+            if line[:1] in "+-" and not line.startswith(("+++", "---"))
+        ]
+        version = tomllib.loads(text)["package"]["version"]
+        allowed = {f"+{EXCLUDE_LINE}", f"-{EXCLUDE_LINE}", f'+version = "{version}"'}
+        old_version = re.compile(r'-version = "\d+\.\d+\.\d+"')
+>       require(all(line in allowed or old_version.fullmatch(line) for line in changed))
+
+python/tests/test_bdd_pyo3_package.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+
+    def require(condition: object) -> None:
+        """Report an observable contract violation without optimized-away assertions."""
+        if not condition:
+>           pytest.fail("pyo3 package contract mismatch")
+E           Failed: pyo3 package contract mismatch
+
+python/tests/test_bdd_pyo3_package.py:22: Failed
+=========================== short test summary info ============================
+FAILED python/tests/test_bdd_pyo3_package.py::test_root_manifest_changes_only_the_exclude
+1 failed, 1207 passed, 4 skipped in 63.00s (0:01:02)
