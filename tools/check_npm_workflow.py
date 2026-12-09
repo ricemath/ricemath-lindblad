@@ -127,7 +127,6 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: npm publish --dry-run --access public
   publish:
-    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
     runs-on: ubuntu-24.04
     environment: npm
     steps:
