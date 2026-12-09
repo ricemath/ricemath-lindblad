@@ -14,6 +14,17 @@ record of the C library `capi/` (see `docs/c-api.md`).
 | 4 | Gate step: types check and fixture replay | done |
 | 5 | This document in full, and the example | done |
 
+## Install from npm
+
+The module and the wrapper are on npm as `@ricemath/lindblad`:
+
+```sh
+npm install @ricemath/lindblad
+```
+
+Use Node 22 or later. The package is an ES module only. The npm page is
+https://www.npmjs.com/package/@ricemath/lindblad. The text below tells how to build from source.
+
 ## Build
 
 The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
@@ -54,8 +65,9 @@ listed below; [example.mjs](../wasm/js/example.mjs) shows values and error handl
   values in that range; core input limits still apply (for example, `d <= 16`).
 - A panic traps as a `WebAssembly.RuntimeError`. Ordinary input and numerical
   errors throw `LindbladError` with status, code, input and reason.
-- The JavaScript package is private (`private: true`), has no dependencies and is
-  not published. Use the wrapper and module built from the same checkout.
+- The JavaScript package is `@ricemath/lindblad` and has no dependencies.
+  `wasm/build-npm.sh` puts the module next to the wrapper, and `load()` with no
+  argument loads it; `.github/workflows/npm.yml` publishes it on an `npm-v*` tag.
 
 ## Tests and proof of equal bits
 
@@ -80,7 +92,7 @@ Node rejects imports, missing function coverage in either precision, duplicate r
 count differences and any status, detail-field or bit difference. It prints at most twenty
 fixture differences. Three named wrapper members are compared with `call` in both precisions.
 The type check compares runtime value exports and `Functions` members with declarations,
-and requires a private package without dependencies.
+and requires a package with no `private` key and no dependencies.
 
 ## Module ABI
 

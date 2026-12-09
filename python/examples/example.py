@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_lindblad as rm
+import pyrmathlindblad as rm
 
 ladder = [0j] * 9
 rm.destroy_f32(3, ladder)

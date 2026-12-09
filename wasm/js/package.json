@@ -1,9 +1,21 @@
 {
   "name": "@ricemath/lindblad",
-  "private": true,
+  "version": "0.1.1",
+  "description": "Lindblad master equation (ricemath-lindblad) as a WebAssembly module with a plain JavaScript wrapper",
   "type": "module",
   "main": "./lindblad.js",
   "types": "./lindblad.d.ts",
   "exports": { ".": { "types": "./lindblad.d.ts", "import": "./lindblad.js" } },
+  "files": ["lindblad.js", "lindblad.d.ts", "lindblad.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-lindblad.git",
+    "directory": "wasm/js"
+  },
+  "homepage": "https://github.com/ricemath/ricemath-lindblad/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-lindblad/issues" },
+  "keywords": ["quantum", "lindblad", "open-system", "master-equation", "no-std", "webassembly", "wasm"],
+  "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }

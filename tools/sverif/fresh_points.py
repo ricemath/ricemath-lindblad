@@ -5,6 +5,8 @@ import importlib
 import platform
 import sys
 import types
+from functools import partial
+from itertools import combinations
 from pathlib import Path
 from typing import Any, TypeAlias
 
@@ -22,6 +24,7 @@ except ImportError:
     for name in ("scipy", "scipy.linalg", "scipy.optimize"):
         sys.modules[name] = types.ModuleType(name)
 F = importlib.import_module("formulas")
+M = importlib.import_module("mirror")
 
 DATE = "2026-12-06"
 Mat: TypeAlias = Any
@@ -35,6 +38,114 @@ def f32(x: float) -> float:
 def cplx(rng: np.random.Generator, n: int, scale: float = 1.0) -> list[float]:
     """Draw finite complex entries for numerical probes."""
     return [f32(rng.uniform(-scale, scale)) for _ in range(2 * n)]
+
+
+def herm(
+    rng: np.random.Generator,
+    d: int,
+    lo: float = 0.15,
+    hi: float = 0.4,
+    off: float = 0.03,
+) -> list[float]:
+    """Return a diagonally dominant, hence positive, Hermitian f32 matrix."""
+    diag = [f32(rng.uniform(lo, hi)) for _ in range(d)]
+    m = [[(0.0, 0.0)] * d for _ in range(d)]
+    for i in range(d):
+        m[i][i] = (diag[i], 0.0)
+        for j in range(i):
+            re, im = f32(rng.uniform(-off, off)), f32(rng.uniform(-off, off))
+            m[i][j], m[j][i] = (re, im), (re, -im)
+    return [v for row in m for z in row for v in z]
+
+
+MpMatrix = Any
+
+
+def mat(d: int, a: list[float]) -> MpMatrix:
+    """Build an mpmath complex matrix from row-major (re, im) pairs."""
+    return mp.matrix(
+        [
+            [mp.mpc(a[2 * (i * d + j)], a[2 * (i * d + j) + 1]) for j in range(d)]
+            for i in range(d)
+        ]
+    )
+
+
+def o_spectral(kind: str, _v: str, ints: list[int], a: list[float]) -> list[Any]:
+    """Route O: 60-digit eigenvalues, entropy, trace distance or Uhlmann fidelity."""
+    d, n = ints[0], 2 * ints[0] ** 2
+    if kind == "tdist":
+        a = [x - y for x, y in zip(a[:n], a[n:], strict=True)]
+    w, u = mp.eigh(mat(d, a[:n]))
+    spec = [w[i] for i in range(d)]
+    if kind == "eig":
+        return spec
+    if kind == "entropy":
+        return [sum((-v * mp.log(v) for v in spec if v > 0), mp.mpf(0))]
+    if kind == "tdist":
+        return [sum((abs(v) for v in spec), mp.mpf(0)) / 2]
+    root = u * mp.diag([mp.sqrt(max(v, 0)) for v in spec]) * u.H
+    m = root * mat(d, a[n:]) * root
+    mu = mp.eigh((m + m.H) / 2, eigvals_only=True)
+    return [sum((mp.sqrt(max(mu[i], 0)) for i in range(d)), mp.mpf(0)) ** 2]
+
+
+def o_thermal_relax(_v: str, _i: list[int], a: list[float]) -> list[Any]:
+    """Route O: exp(L t), 4 by 4 Lindblad superoperator, with sigma_z diag(-1, 1)."""
+    g1, nb, gp, om, t = (
+        mp.mpf(a[0]),
+        mp.mpf(a[1]),
+        mp.mpf(a[2]),
+        mp.mpf(a[3]),
+        mp.mpf(a[12]),
+    )
+    z, lo, up = (
+        mp.diag([-1, 1]),
+        mp.matrix([[0, 1], [0, 0]]),
+        mp.matrix([[0, 0], [1, 0]]),
+    )
+    jumps = [(g1 * (nb + 1), lo), (g1 * nb, up), (gp / 2, z)]
+    liou = mp.zeros(4, 4)
+    for col in range(4):
+        x = mp.zeros(2, 2)
+        x[col // 2, col % 2] = 1
+        h = om / 2 * z
+        y = -1j * (h * x - x * h)
+        for rate, op in jumps:
+            y += rate * (op * x * op.H - (op.H * op * x + x * op.H * op) / 2)
+        for row in range(4):
+            liou[row, col] = y[row // 2, row % 2]
+    v0 = mp.matrix([mp.mpc(a[4 + 2 * k], a[5 + 2 * k]) for k in range(4)])
+    v = mp.expm(liou * t) * v0
+    return [c for k in range(4) for c in (v[k].real, v[k].imag)]
+
+
+def o_bloch(kind: str, _v: str, _i: list[int], a: list[float]) -> list[Any]:
+    """Route O: Bloch vector (2 Re rho10, 2 Im rho10, rho11 - rho00), or its inverse."""
+    if kind == "vec":
+        return [2 * mp.mpf(a[4]), 2 * mp.mpf(a[5]), mp.mpf(a[6]) - mp.mpf(a[0])]
+    x, y, z = (mp.mpf(v) for v in a)
+    return [(1 - z) / 2, 0, x / 2, -y / 2, x / 2, y / 2, (1 + z) / 2, 0]
+
+
+ORACLES = {
+    "qubit_relaxation": F.o_relax,
+    "driven_qubit_steady_state": F.o_driven,
+    "thermal_state": F.o_thermal,
+    "expectation": F.o_expect,
+    "trace_of": F.o_trace,
+    "hermiticity_defect": F.o_hdefect,
+    "purity_of": F.o_purity,
+    "complex_expm": F.o_expm,
+    "hermitian_eigenvalues": partial(o_spectral, "eig"),
+    "hermitian_eigensystem": partial(o_spectral, "eig"),
+    "von_neumann_entropy": partial(o_spectral, "entropy"),
+    "trace_distance": partial(o_spectral, "tdist"),
+    "state_fidelity": partial(o_spectral, "fid"),
+    "qubit_thermal_relaxation": o_thermal_relax,
+    "bloch_vector": partial(o_bloch, "vec"),
+    "bloch_state": partial(o_bloch, "state"),
+}
 
 
 def points() -> list[tuple[str, list[int], list[float], list[Any]]]:
@@ -65,9 +176,98 @@ def points() -> list[tuple[str, list[int], list[float], list[Any]]]:
                      (3, cplx(rng, 9), 1.25), (4, cplx(rng, 16, 2.0), 1.0)):
         a = [*mm, f32(t)]
         rows.append(("complex_expm", [n], a, F.o_expm("-", [n], a)))
+    rows.extend(spectral_points(np.random.default_rng(20261207)))
     rows.extend(dynamics_points(rng))
     rows.extend(op_points())
     return rows
+
+
+def spectral_points(
+    rng: np.random.Generator,
+) -> list[tuple[str, list[int], list[float], list[Any]]]:
+    """Return spectral and qubit rows: D3 edges and random noncommuting probes."""
+    rows: list[tuple[str, list[int], list[float], list[Any]]] = []
+
+    def add(fn: str, ints: list[int], a: list[float]) -> None:
+        rows.append((fn, ints, a, ORACLES[fn]("-", ints, a)))
+
+    def diag(*v: float) -> list[float]:
+        d = len(v)
+        return [
+            f32(v[i]) if i == j and k == 0 else 0.0
+            for i in range(d)
+            for j in range(d)
+            for k in (0, 1)
+        ]
+
+    degenerate = [
+        float(v) for v in (2, 0, 1, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0)
+    ]
+    complex_deg = [
+        float(v) for v in (2, 0, 0, 1, 0, 0, 0, -1, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0)
+    ]
+    spectra = [
+        (1, diag(0.75)),
+        (2, herm(rng, 2)),
+        (3, herm(rng, 3)),
+        (4, herm(rng, 4)),
+        (3, degenerate),
+        (3, complex_deg),
+        (4, diag(0.25, 0.25, 0.25, 0.25)),
+        (2, diag(f32(1 - 1e-6), f32(1e-6))),
+        (3, diag(0.5, 0.5, 0.0)),
+    ]
+    for fn in ("hermitian_eigenvalues", "hermitian_eigensystem", "von_neumann_entropy"):
+        for d, m in spectra:
+            add(fn, [d], m)
+    plus = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    half = [0.5, 0.0, 0.5, 0.0, 0.5, 0.0, 0.5, 0.0]
+    m3 = herm(rng, 3)
+    pairs = [
+        (2, plus, half),
+        (2, herm(rng, 2), herm(rng, 2)),
+        (3, herm(rng, 3), herm(rng, 3)),
+        (4, herm(rng, 4), herm(rng, 4)),
+        (3, diag(0.5, 0.5, 0.0), diag(0.0, 0.5, 0.5)),
+        (1, diag(1.0), diag(1.0)),
+        (3, m3, m3),
+    ]
+    for fn in ("trace_distance", "state_fidelity"):
+        for d, r, s in pairs:
+            add(fn, [d], r + s)
+    qrho = [f32(v) for v in (0.31, 0.0, 0.07, -0.11, 0.07, 0.11, 0.69, 0.0)]
+    for g1, nb, gp, om, t in (
+        (0.37, 0.6, 0.21, 1.3, 0.9),
+        (0.0, 1.5, 0.45, -2.1, 1.7),
+        (0.6, 0.0, 0.0, 0.7, 1e-6),
+        (1.1, 3.0, 0.3, 4.2, 35.0),
+        (0.5, 0.25, 0.0, 0.0, 0.0),
+        (0.8, 2.0, 0.1, 1.9, 0.4),
+    ):
+        add(
+            "qubit_thermal_relaxation",
+            [],
+            [f32(g1), f32(nb), f32(gp), f32(om), *qrho, f32(t)],
+        )
+    for rho in (
+        qrho,
+        [1.0, *[0.0] * 7],
+        [0.0] * 6 + [1.0, 0.0],
+        half,
+        [0.5, 0.0, 0.0, 0.5, 0.0, -0.5, 0.5, 0.0],
+    ):
+        add("bloch_vector", [], rho)
+    for x, y, z in (
+        (0.0, 0.0, -1.0),
+        (0.0, 0.0, 1.0),
+        (0.6, -0.48, 0.3),
+        (1.0, 0.0, 0.0),
+        (0.0, -1.0, 0.0),
+        (0.25, 0.125, -0.5),
+    ):
+        add("bloch_state", [], [f32(x), f32(y), f32(z)])
+    return rows
+
 
 
 def zmat(d: int) -> Mat:
@@ -233,7 +433,7 @@ def op_points() -> list[tuple[str, list[int], list[float], list[Any]]]:
 
 
 def fixture_keys() -> set[tuple[str, str, tuple[float, ...]]]:
-    """Return the set of (function, ints, args) of tests/fixtures/ rows, rounded to f32."""
+    """Return the set of (function, ints, args) of fixture rows, rounded to f32."""
     keys = set()
     for name in ("values.tsv", "values_f32.tsv"):
         header = None
@@ -249,11 +449,107 @@ def fixture_keys() -> set[tuple[str, str, tuple[float, ...]]]:
     return keys
 
 
+def data_keys() -> set[tuple[str, str, tuple[float, ...]]]:
+    """Return the keys of the later fixture sets in tests/data.
+
+    Their ints column also carries buffer lengths, so an input with arguments is keyed by the
+    arguments alone, and an input without arguments by its dimension.
+    """
+    keys = set()
+    for path in sorted((ROOT / "tests" / "data").glob("*.tsv")):
+        lines = [v for v in path.read_text().splitlines() if v and not v.startswith("#")]
+        header = lines[0].split("\t")
+        for line in lines[1:]:
+            row = dict(zip(header, line.split("\t"), strict=True))
+            args = key_args(row["args"])
+            keys.add((row["function"], "" if args else row["ints"].split(";")[0], args))
+    return keys
+
+
+def pade_check(fn: str, ints: list[int], args: list[float], o: list[Any]) -> int:
+    """Compare route O (Taylor) of complex_expm with route S (Pade); return rows compared."""
+    if fn != "complex_expm":
+        return 0
+    s = F.s_expm("-", ints, args)
+    limit = mp.mpf("1e-40") * max(1, *(abs(v) for v in o))
+    assert max(abs(v - w) for v, w in zip(o, s, strict=True)) <= limit, "O/S: complex_expm"
+    return 1
+
+
 def key_args(field: str) -> tuple[float, ...]:
     """Round serialized inputs to the shared f32 grid."""
     if field == "-":
         return ()
     return tuple(float(np.float32(float(v))) for v in field.split(";"))
+
+
+def np_mat(d: int, a: list[float]) -> np.ndarray:
+    """Build a numpy complex matrix from row-major (re, im) pairs."""
+    z = np.array(a[: 2 * d * d])
+    return (z[0::2] + 1j * z[1::2]).reshape(d, d)
+
+
+def x_spectral(kind: str, d: int, a: list[float]) -> list[float]:
+    """Route X: numpy eigenvalues, entropy, trace distance or fidelity."""
+    n = 2 * d * d
+    rho = np_mat(d, a[:n])
+    w, u = np.linalg.eigh(rho)
+    if kind == "eig":
+        return [float(v) for v in w]
+    if kind == "entropy":
+        return [float(-sum(v * np.log(v) for v in w if v > 0))]
+    sigma = np_mat(d, a[n:])
+    if kind == "tdist":
+        return [float(np.abs(np.linalg.eigvalsh(rho - sigma)).sum() / 2)]
+    root = (u * np.sqrt(np.maximum(w, 0))) @ u.conj().T
+    mu = np.linalg.eigvalsh(root @ sigma @ root)
+    return [float(np.sqrt(np.maximum(mu, 0)).sum() ** 2)]
+
+
+def x_thermal(_d: int, a: list[float]) -> list[float]:
+    """Route X: closed-form float64 qubit thermal relaxation."""
+    g1, nb, gp, om, t = a[0], a[1], a[2], a[3], a[12]
+    rate, q = g1 * (2 * nb + 1), nb / (2 * nb + 1)
+    r00, r11, r10 = a[4], a[10], complex(a[8], a[9])
+    tr = r00 + r11
+    decay = float(np.exp(-rate * t))
+    r00n = r00 * decay + tr * (1 - q) * (1 - decay)
+    r11n = r11 * decay + tr * q * (1 - decay)
+    c = r10 * np.exp(-1j * om * t) * np.exp(-(rate / 2 + gp) * t)
+    return [
+        r00n,
+        0.0,
+        float(c.real),
+        float(-c.imag),
+        float(c.real),
+        float(c.imag),
+        r11n,
+        0.0,
+    ]
+
+
+SIGMA = (np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]]), np.diag([-1, 1]))
+
+
+def x_bloch(kind: str, _d: int, a: list[float]) -> list[float]:
+    """Route X: Bloch vector by Pauli traces, or the state from the Pauli sum."""
+    if kind == "vec":
+        r = np_mat(2, a)
+        return [float(np.trace(r @ s).real) for s in SIGMA]
+    r = (np.eye(2) + sum(c * s for c, s in zip(a, SIGMA, strict=True))) / 2
+    return [float(v) for z in r.reshape(-1) for v in (z.real, z.imag)]
+
+
+X_ROUTES = {
+    "hermitian_eigenvalues": partial(x_spectral, "eig"),
+    "hermitian_eigensystem": partial(x_spectral, "eig"),
+    "von_neumann_entropy": partial(x_spectral, "entropy"),
+    "trace_distance": partial(x_spectral, "tdist"),
+    "state_fidelity": partial(x_spectral, "fid"),
+    "qubit_thermal_relaxation": x_thermal,
+    "bloch_vector": partial(x_bloch, "vec"),
+    "bloch_state": partial(x_bloch, "state"),
+}
 
 
 def driven_oracle(ints: list[int], args: list[float], *, route_x: bool = False) -> list[Any]:
@@ -383,9 +679,16 @@ def dynamics_points(
 
 
 def upstream(fn: str, ints: list[int], args: list[float], src: str | None) -> list[float] | None:
-    """Independent numpy/scipy values; RK4 uses its matrix polynomial, not continuous expm."""
+    """Return route X values: numpy-only spectral/qubit routes, else scipy routes or None."""
+    if fn in X_ROUTES:
+        return X_ROUTES[fn](ints[0] if ints else 0, args)
     if src is None or SCIPY_NOTE != "present":
         return None
+    return scipy_upstream(fn, ints, args)
+
+
+def scipy_upstream(fn: str, ints: list[int], args: list[float]) -> list[float]:
+    """Independent numpy/scipy values; RK4 uses its matrix polynomial, not continuous expm."""
     if fn in OPS:
         return [float(v) for v in x_ops(fn, ints, args).split(";")]
     if fn == "evolve_rk4_driven":
@@ -430,6 +733,144 @@ def metadata(fn: str, ints: list[int], args: list[float], o: list[Any]) -> list[
     return [repr(scale), str(k), str(k), repr(method64), repr(method32), repr(gap), repr(margin)]
 
 
+def dopri(rhs: Mat, y: Mat, size: Mat, t: Mat, tol: Mat) -> tuple[int, int, Mat, float]:
+    """Replay the tableau and controller of the adaptive spec; also return the decision margin."""
+    num = type(t)
+
+    def mix(row: list[tuple[int, int]], k: list[Mat]) -> Mat:
+        terms = (num(p) / q * v for (p, q), v in zip(row, k, strict=True))
+        return sum(terms, next(terms))
+
+    h, tau, accepted, rejected, margin = t / 64, num(0), 0, 0, 1.0
+    while tau < t:
+        last = h >= t - tau
+        h = t - tau if last else h
+        k = [rhs(y)]
+        for row in M.DP_A[1:]:
+            k.append(rhs(y + h * mix(row, k)))
+        y5 = y + h * mix(M.DP_B, k)
+        k.append(rhs(y5))
+        r = size(h * mix(M.DP_E, k)) / (tol * max(1, size(y)))
+        margin = min(margin, float(abs(r - 1)))
+        if r <= 1:
+            y, tau, accepted = y5, t if last else tau + h, accepted + 1
+        else:
+            rejected += 1
+        h *= num(5) if r == 0 else min(5, max(num(1) / 5, num(9) / 10 * r ** (-num(1) / 5)))
+    return accepted, rejected, y, margin
+
+
+def jacobi_replay(a: Mat, eps: Mat) -> list[Mat]:
+    """Replay the cyclic Jacobi rule of the entropy spec with full rotation matrices."""
+    d, v, norm = a.rows, mp.eye(a.rows), F.fro(a)
+    for _sweep in range(65):
+        off = [a[i, j] for i in range(d) for j in range(d) if i != j]
+        if mp.sqrt(sum(abs(z) ** 2 for z in off)) <= eps * norm:
+            break
+        for p, q in combinations(range(d), 2):
+            b = abs(a[p, q])
+            if b == 0:
+                continue
+            z = (a[q, q].real - a[p, p].real) / (2 * b)
+            t = mp.mpf(1) if z == 0 else mp.sign(z) / (abs(z) + mp.hypot(1, z))
+            j = mp.eye(d)
+            j[p, p] = j[q, q] = 1 / mp.hypot(1, t)
+            j[p, q] = t * j[p, p] * a[p, q] / b
+            j[q, p] = -mp.conj(j[p, q])
+            a, v = j.H * a * j, v * j
+            a[p, q] = a[q, p] = 0
+    else:
+        raise AssertionError
+    order = sorted(range(d), key=lambda i: a[i, i].real)
+    vectors = [part for r in range(d) for i in order for part in (v[r, i].real, v[r, i].imag)]
+    return [a[i, i].real for i in order] + vectors
+
+
+def route_row(key: tuple, o: list, x: list, m32: float = 0.0, margin: float = 1.0) -> tuple:
+    """Pack one method route row; X may cover only the leading values of O."""
+    scale = max(1.0, *(float(abs(v)) for v in o[: len(x)]))
+    gap = max(abs(float(v) - w) for v, w in zip(o, x, strict=False))
+    assert gap <= 512 * 2.0**-52 * scale, key[0]
+    return *key, o, x, [repr(scale), "512", "512", "0.0", repr(m32), "0.0", repr(margin)]
+
+
+def adaptive_route(ints: list[int], args: list[float]) -> tuple:
+    """D2.7: accepted count and state; O is 60-digit commutators, X is numpy Kronecker."""
+    d, h, ls, g, rest = F.model(ints, args)
+    t, tol = rest[-2:]
+    count, rejected, y, margin = dopri(
+        lambda m: F.rhs_o(h, ls, g, m),
+        F.mat(rest, d),
+        lambda m: max(abs(m[i, j]) for i in range(d) for j in range(d)),
+        mp.mpf(t),
+        mp.mpf(tol),
+    )
+    _, nh, nl, ng, nr = F.nmodel(ints, args)
+    liou = F.nliou(d, nh, nl, ng)
+    xcount, _, xy, _ = dopri(
+        lambda v: liou @ v,
+        F.nmat(nr, d).reshape(-1),
+        lambda v: float(np.max(np.abs(v))),
+        float(t),
+        float(tol),
+    )
+    assert xcount == count, "adaptive O/X counts differ"
+    assert margin > 0.01, f"adaptive decision too close: {margin}"
+    key = "route_adaptive", [*ints, rejected], args
+    o, x = [mp.mpf(count), *F.flat(y)], [float(xcount), *F.nflat(xy)]
+    return route_row(key, o, x, 1e-05, margin)
+
+
+def steady_route(ints: list[int], args: list[float]) -> tuple:
+    """D2.8: normalized null eigenvector; O is a 60-digit eigensolve, X a numpy SVD."""
+    d, h, ls, g, _ = F.model(ints, args)
+    values, vectors = mp.eig(F.liou_s(d, h, ls, g))
+    first, second = sorted(range(d * d), key=lambda i: abs(values[i]))[:2]
+    assert abs(values[first]) < 1e-45
+    assert abs(values[second]) > 1e-6
+    rho = F.unvec(vectors[:, first], d)
+    rho /= sum(rho[i, i] for i in range(d))
+    _, nh, nl, ng, _ = F.nmodel(ints, args)
+    null = np.linalg.svd(F.nliou(d, nh, nl, ng))[2][-1].conj().reshape(d, d)
+    return route_row(("route_steady", ints, args), F.flat(rho), F.nflat(null / np.trace(null)))
+
+
+def jacobi_route(d: int, args: list[float]) -> tuple:
+    """D2.14: eigenpairs at the f64, then the f32 stop; X (eigh) has eigenvalues only."""
+    o = [v for bits in (52, 23) for v in jacobi_replay(F.herm(args, d), mp.mpf(2) ** -bits)]
+    x = [float(z) for z in np.linalg.eigh(F.nherm(args, d))[0]]
+    return route_row(("route_jacobi", [d], args), o, x)
+
+
+def route_points() -> list[tuple]:
+    """Independent method routes for adaptive, steady and Jacobi results."""
+    rng = np.random.default_rng(20261209)
+    rows = []
+    for d, time in ((2, 2.5), (3, 4.0)):
+        z = np.array(cplx(rng, d * d)).reshape(-1, 2)
+        matrix = (z[:, 0] + 1j * z[:, 1]).reshape(d, d)
+        h = F.nflat((matrix + matrix.conj().T) / 4)
+        model = [f32(v) for v in (*h, *cplx(rng, 2 * d * d, 0.6), 0.71, 0.33)]
+        ints = [d, d * d, 2 * d * d, 2]
+        rho = [1.0] + [0.0] * (2 * d * d - 1)
+        rows.extend(
+            (
+                adaptive_route(ints, [*model, *rho, time, 2.0**-10]),
+                steady_route(ints, model),
+                jacobi_route(d + 1, herm(rng, d + 1)),
+            )
+        )
+    # A fast decay from the excited level: the controller must reject steps here.
+    stiff = [0.0] * 8 + [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0] + [64.0]
+    rho = [0.0] * 6 + [1.0, 0.0]
+    rows.append(adaptive_route([2, 4, 4, 1], [*stiff, *rho, 1.0, 2.0**-10]))
+    rows.extend(
+        jacobi_route(2, [1.0, 0.0, off, 0.0, off, 0.0, 1.0, 0.0])
+        for off in (2.0**-60, 2.0**-40, 2.0**-20)
+    )
+    return rows
+
+
 def main() -> None:
     """Generate or check all values, scales and bounds reproducibly."""
     ap = argparse.ArgumentParser()
@@ -437,6 +878,8 @@ def main() -> None:
     ap.add_argument("--check", action="store_true")
     opt = ap.parse_args()
     seen = fixture_keys()
+    later = data_keys()
+    pade = 0
     scipy_version = (
         importlib.import_module("scipy").__version__ if SCIPY_NOTE == "present" else SCIPY_NOTE
     )
@@ -455,6 +898,9 @@ def main() -> None:
     for fn, ints, args, o in points():
         int_field = ";".join(map(str, ints)) or "-"
         assert (fn, int_field, tuple(args)) not in seen, f"fixture input reused: {fn}"
+        if (fn, "" if args else int_field, tuple(args)) in later:
+            continue
+        pade += pade_check(fn, ints, args, o)
         x = upstream(fn, ints, args, opt.upstream_src)
         fields = metadata(fn, ints, args, o)
         if x is not None:
@@ -474,13 +920,19 @@ def main() -> None:
                 ]
             )
         )
+    for fn, ints, args, o, x, fields in route_points():
+        head = [fn, ";".join(map(str, ints)), ";".join(repr(v) for v in args)]
+        out.append("\t".join([*head, serial(o), serial(x), *fields]))
     path = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     text = "\n".join(out) + "\n"
     if opt.check:
         assert path.read_text() == text, "regeneration differs from stored artifact"
     else:
         path.write_text(text)
-    print(f"{len(out) - 2} rows; reproducible check: {opt.check}; scipy: {SCIPY_NOTE}")
+    print(
+        f"{len(out) - 2} rows; reproducible check: {opt.check}; scipy: {SCIPY_NOTE}; "
+        f"O/S pade: {pade}"
+    )
 
 
 if __name__ == "__main__":

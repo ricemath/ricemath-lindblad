@@ -172,6 +172,9 @@ fn back_substitute<T: Float>(matrix: &[Complex<T>], right: &mut [Complex<T>], n:
 /// - [`crate::driven_qubit_steady_state`]: the analytic driven-qubit solution.
 /// - [`crate::lindblad_rhs`]: check that the computed state's derivative vanishes.
 /// - [`crate::thermal_state`]: a reference state for a thermal oscillator.
+///
+/// # Notes
+/// Provenance: no text was read for this item; it is written from the stated method, with no citation.
 pub fn steady_state<T: Float>(
     model: &Model<'_, T>,
     out: &mut [Complex<T>],

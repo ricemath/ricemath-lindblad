@@ -2,16 +2,65 @@
 
 ## Status
 
-The `ricemath_lindblad` package in `python/` is not published. There is no wheel.
-It binds the local C library; the owner handles publication. The runtime uses
-only the Python standard library. Tests use pytest, and lint checks use ruff.
+The `pyrmathlindblad` package in `python/` is built with maturin as abi3 platform wheels
+(`pyrmathlindblad-0.1.1-cp311-abi3-<platform>.whl`, Python 3.11 or later). Each wheel holds two
+layers: the compiled pyo3 module `pyrmathlindblad._native_pyo3` (the Cargo package `python/pyo3`)
+and the ctypes layer with the C library of `capi/` in `pyrmathlindblad/_lib/`. The installed wheel
+uses the compiled module: `import pyrmathlindblad` binds every public function to
+`pyrmathlindblad._native_pyo3`, and `pyrmathlindblad.BACKEND` is `"pyo3"`. Without the compiled
+module (a source checkout on `PYTHONPATH`), the package falls back to ctypes and `BACKEND` is
+`"ctypes"`. Both layers have the same names, signatures, error classes and bits. The runtime uses only the Python standard library. Tests use pytest,
+and lint checks use ruff.
+
+## Install
+
+```sh
+pip install pyrmathlindblad
+```
+
+```python
+import pyrmathlindblad
+```
+
+The package needs Python 3.11 or later. `.github/workflows/wheels.yml` builds the wheels for Linux
+(x86_64, aarch64), macOS (x86_64, arm64) and Windows (x64). A wheel has no runtime dependency.
+
+The ctypes loader tries `RICEMATH_LINDBLAD_LIB` first, then the library in `_lib/` next to
+`_native.py` (an installed wheel), then `target/release/` of a checkout.
+
+To build from source, install maturin and build a wheel locally. Put the C library in `python/pyrmathlindblad/_lib/` (ignored by git) and run maturin:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-lindblad-capi
+mkdir -p python/pyrmathlindblad/_lib && cp target/release/libricemath_lindblad_capi.so python/pyrmathlindblad/_lib/
+cd python && maturin build --release --offline --locked -o ../target/wheels
+```
+
+`tools/gate.sh` does the same, installs the wheel in a fresh virtual environment, checks that
+`pyrmathlindblad._native_pyo3` is in use and runs the fixture replay through it.
+
+## Call overhead: ctypes vs pyo3
+
+The ctypes layer converts each Python sequence to a new native array and back on every call;
+the pyo3 module reads the sequence directly in Rust. For small inputs the call overhead is most
+of the time. Measured on one Linux x86_64 host with Python 3.14, the installed wheel, the best
+of five `timeit` runs:
+
+| call | ctypes | pyo3 |
+| --- | --- | --- |
+| `trace_of(2, rho)` (2x2) | 57.0 us | 5.0 us |
+| `destroy(4, out)` (4x4 output) | 66.8 us | 9.6 us |
+
+For large inputs (for example `evolve_rk4` with many steps) the Rust computation dominates and
+the two layers take about the same time. The results are bit for bit the same.
 
 ## Why ctypes
 
-`ctypes` calls the existing C ABI without a Python extension build or NumPy.
-The numerical methods remain in the Rust core, including its `libm` math.
-The wrapper converts Python sequences to per-call native arrays and copies
-successful results back into caller-supplied mutable sequences.
+`ctypes` calls the existing C ABI without a Python extension build or NumPy. It stays in the
+wheel as the fallback layer of a source checkout. The numerical methods remain in the Rust core,
+including its `libm` math, for both layers. The ctypes wrapper converts Python sequences to
+per-call native arrays and copies successful results back into caller-supplied mutable
+sequences.
 
 ## Setup
 
@@ -36,7 +85,7 @@ command installs or publishes a package.
 
 ## API
 
-Import with `import ricemath_lindblad as rm`. Each numerical function below has
+Import with `import pyrmathlindblad as rm`. Each numerical function below has
 an unsuffixed binary64 form and a `_f32` binary32 form. Both use Python `float`
 and `complex`: the `_f32` form rounds inputs to binary32 and promotes returned
 binary32 values exactly to Python floats. Dimensions, steps and channel indices
@@ -116,6 +165,7 @@ The `int` results count accepted steps (`evolve_adaptive`) or jumps
 | `NullPointerError` | NULL_POINTER | Also a `ValueError`; null ABI argument. |
 | `PanicError` | PANIC | Also an `ArithmeticError`; caught native panic. |
 | `UnknownError` | UNKNOWN_ERROR | Also an `ArithmeticError`; unclassified native failure. |
+| `BACKEND` | Package `__init__` | `"pyo3"` when `pyrmathlindblad._native_pyo3` imports (functions and error classes come from it), else `"ctypes"`. |
 | `LibraryNotFoundError` | Shared-library loader | An `OSError`; configured or default library could not load. |
 
 Each native exception carries `status` (packed integer code), `kind` (`Kind`),

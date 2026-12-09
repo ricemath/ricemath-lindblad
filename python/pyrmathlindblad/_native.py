@@ -17,8 +17,8 @@ C32 = type("C32", (ct.Structure,), {"_fields_": [("re", ct.c_float), ("im", ct.c
 _DETAIL_NAMES = "code set expected found index expected_value found_value field reason"
 _DETAIL_TYPES = [ct.c_int32, ct.c_uint32] + [ct.c_uint64] * 3 + [ct.c_double] * 2
 _DETAIL_TYPES += [ct.c_char * 32, ct.c_char * 128]
-Detail = type("Detail", (ct.Structure,), {})
-Detail._fields_ = list(zip(_DETAIL_NAMES.split(), _DETAIL_TYPES, strict=True))
+_DETAIL_FIELDS = list(zip(_DETAIL_NAMES.split(), _DETAIL_TYPES, strict=True))
+Detail = type("Detail", (ct.Structure,), {"_fields_": _DETAIL_FIELDS})
 # Uppercase pointer kinds carry an adjacent size_t length; M expands the model.
 _DECLARATIONS = (
     "complex_expm n:s a:I t:r out:O work:O|lindblad_rhs model:M rho:I out:O work:O|"
@@ -62,20 +62,40 @@ def fields(row: str) -> list[tuple[str, str]]:
         lambda m: f"{m[1]}:{m[2].lower()} {m[1]}_len:s",
         row.replace("model:M", "d:s h:I jumps:I rates:V"),
     )
-    return [tuple(word.split(":")) for word in expanded.split()[1:]]
+    return [(word.split(":")[0], word.split(":")[1]) for word in expanded.split()[1:]]
+
+
+def candidates() -> tuple[Path, Path]:
+    """Return the installed-wheel library in _lib/, then the repository target/release library."""
+    names = {"darwin": "libricemath_lindblad_capi.dylib", "win32": "ricemath_lindblad_capi.dll"}
+    filename = names.get(sys.platform, "libricemath_lindblad_capi.so")
+    here = Path(__file__).resolve().parent
+    return here / "_lib" / filename, here.parents[1] / "target" / "release" / filename
 
 
 def load() -> ct.CDLL:
-    """Load an explicit path, or the platform library under target/release."""
-    suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
-    folder = Path(__file__).resolve().parents[2] / "target/release"
-    fallback = folder / ("libricemath_lindblad_capi" + suffix)
-    selected = os.environ.get("RICEMATH_LINDBLAD_LIB", str(fallback))
-    try:
-        lib = ct.CDLL(selected)
-    except OSError as exc:
-        message = f"RICEMATH_LINDBLAD_LIB={selected}; repository library={fallback}: {exc}"
-        raise LibraryNotFoundError(message) from exc
+    """Load RICEMATH_LINDBLAD_LIB, else the _lib/ copy of a wheel, else target/release."""
+    explicit = os.environ.get("RICEMATH_LINDBLAD_LIB")
+    packaged, fallback = candidates()
+    if explicit:
+        order = [explicit]
+    else:
+        order = [str(path) for path in (packaged, fallback) if path.is_file()] or [str(fallback)]
+    errors = []
+    lib = None
+    for selected in order:
+        try:
+            lib = ct.CDLL(selected)
+        except OSError as exc:
+            errors.append(f"{selected}: {exc}")
+        else:
+            break
+    if lib is None:
+        message = (
+            f"RICEMATH_LINDBLAD_LIB={explicit or '(unset)'}; installed library={packaged}; "
+            f"repository library={fallback}: " + "; ".join(errors)
+        )
+        raise LibraryNotFoundError(message)
     for row in PROTOTYPES:
         for suffix, real, comp in [("", ct.c_double, Complex), ("_f32", ct.c_float, C32)]:
             kinds = {
@@ -87,13 +107,17 @@ def load() -> ct.CDLL:
                 "v": ct.POINTER(real),
                 "u": ct.POINTER(ct.c_size_t),
             }
-            function = getattr(lib, "rm_lindblad_" + row.split()[0] + suffix)
-            function.argtypes = [kinds[kind] for _, kind in fields(row)] + [ct.POINTER(Detail)]
-            function.restype = ct.c_int32
+            args = [kinds[kind] for _, kind in fields(row)] + [ct.POINTER(Detail)]
+            bind(lib, row.split()[0] + suffix, args, ct.c_int32)
     for name, (args, result) in FIXED.items():
-        function = getattr(lib, "rm_lindblad_" + name)
-        function.argtypes, function.restype = args, result
+        bind(lib, name, args, result)
     return lib
+
+
+def bind(lib: ct.CDLL, name: str, args: list, result: type | None) -> None:
+    """Replace lib.rm_lindblad_<name> with a typed ctypes prototype of the same symbol."""
+    symbol = "rm_lindblad_" + name
+    setattr(lib, symbol, ct.CFUNCTYPE(result, *args)((symbol, lib)))
 
 
 LIB = load()
