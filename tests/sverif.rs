@@ -1521,7 +1521,7 @@ fn multi_jump_accessors<T: Float>() {
             "rate {k}"
         );
     }
-    assert!(model.jump(3).is_empty());
+    assert_eq!(bits(model.jump(3)), bits(&[]));
     assert_eq!(model.rate(3).to_f64().to_bits(), 0);
 }
 
