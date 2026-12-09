@@ -409,7 +409,7 @@ static size_t flatten(const Pool *p, const Result *res, double *got)
     size_t k = 0;
     size_t i;
     if (res->count_head) {
-        got[k++] = p->count;
+        got[k++] = (double)p->count;
     }
     if (res->real_head) {
         got[k++] = p->head;
