@@ -60,10 +60,12 @@ jobs:
           args: --release --locked --out ../wheelhouse
           # The C library is built in the manylinux container, so its glibc matches the wheel tag.
           before-script-linux: |
-            cd ..
-            cargo build --locked --release -p ricemath-lindblad-capi
-            mkdir -p python/pyrmathlindblad/_lib
-            cp target/release/libricemath_lindblad_capi.so python/pyrmathlindblad/_lib/
+            (
+              cd ..
+              cargo build --locked --release -p ricemath-lindblad-capi
+              mkdir -p python/pyrmathlindblad/_lib
+              cp target/release/libricemath_lindblad_capi.so python/pyrmathlindblad/_lib/
+            )
       - name: Install the wheel and replay the fixtures through pyo3
         shell: bash
         run: |
