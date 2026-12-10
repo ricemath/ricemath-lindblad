@@ -78,6 +78,7 @@ BAD = """jobs:
 
 
 def self_test() -> list[str]:
+    """Return the error strings of the built-in good and bad samples."""
     errors = []
     if check_text("good", GOOD):
         errors.append("self-test: the subshell form was rejected")
@@ -87,6 +88,7 @@ def self_test() -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Run the self-test or check the workflow files named in argv; return the exit code."""
     if argv == ["--self-test"]:
         errors = self_test()
     else:

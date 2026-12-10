@@ -1,0 +1,2 @@
+- Plan: wrap before-script-linux cd in subshell; add tools/check_before_script_cd.py gate check; fix ruff baseline issue (D103).
+- Fixed D103 (docstrings on self_test, main) in tools/check_before_script_cd.py; wheels.yml already has subshell; running lint + gate.
