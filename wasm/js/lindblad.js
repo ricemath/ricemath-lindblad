@@ -128,9 +128,16 @@ async function packaged() {
  */
 export async function load(given) {
   const source = given ?? await packaged();
-  const instantiated = await WebAssembly.instantiate(source instanceof WebAssembly.Module
-    ? source : await WebAssembly.compile(source instanceof ArrayBuffer ? source
-      : new Uint8Array(/** @type {ArrayBuffer} */ (source.buffer), source.byteOffset, source.byteLength)));
+  /** @type {WebAssembly.Module} */
+  let module;
+  if (/** @type {unknown} */ (source) instanceof WebAssembly.Module) {
+    module = /** @type {WebAssembly.Module} */ (source);
+  } else {
+    const raw = /** @type {{buffer?: ArrayBuffer, byteOffset?: number, byteLength?: number}} */ (source);
+    module = await WebAssembly.compile(source instanceof ArrayBuffer ? source
+      : new Uint8Array(/** @type {ArrayBuffer} */ (raw.buffer), raw.byteOffset, raw.byteLength));
+  }
+  const instantiated = await WebAssembly.instantiate(module);
   const exports = instantiated.exports;
   const memory = /** @type {WebAssembly.Memory} */ (exports['memory']);
   /** @param {string} name @param {...number} args @returns {number} */
