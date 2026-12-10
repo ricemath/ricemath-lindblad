@@ -1,2 +1,3 @@
 - Plan: wrap before-script-linux cd in subshell; add tools/check_before_script_cd.py gate check; fix ruff baseline issue (D103).
 - Fixed D103 (docstrings on self_test, main) in tools/check_before_script_cd.py; wheels.yml already has subshell; running lint + gate.
+- 2026-12-10T04:58:45Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-8d54a8e359ac4afa85a114be41ea4da0.md, tools/check_before_script_cd.py.
