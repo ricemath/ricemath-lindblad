@@ -3,7 +3,6 @@ package lindblad
 import (
 	"io/fs"
 	"math"
-	"os"
 	"regexp"
 	"slices"
 	"strings"

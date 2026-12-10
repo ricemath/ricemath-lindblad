@@ -3,7 +3,6 @@ package lindblad
 import (
 	"errors"
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
