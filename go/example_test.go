@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	lindblad "github.com/ricemath/ricemath-lindblad-rust/go"
+	lindblad "ricemath.com/lindblad"
 )
 
 // ExampleComplexExpm uses the first successful complex_expm row of values.tsv.

@@ -3,7 +3,6 @@ package lindblad
 import (
 	"io/fs"
 	"math"
-	"os"
 	"regexp"
 	"slices"
 	"strings"
@@ -137,7 +136,7 @@ func TestJumpTrajectoryFixturePrecisionAgrees(t *testing.T) {
 
 // publicRustFunctions returns the top-level pub fn names of one source file before #[cfg(test)].
 func publicRustFunctions(t *testing.T, file string) []string {
-	src, err := fs.ReadFile(os.DirFS("../src"), file+".rs")
+	src, err := fs.ReadFile(repoDir(t, "src"), file+".rs")
 	require(t, err == nil)
 	text, _, _ := strings.Cut(string(src), "#[cfg(test)]")
 	found := regexp.MustCompile(`(?m)^pub fn (\w+)`).FindAllStringSubmatch(text, -1)

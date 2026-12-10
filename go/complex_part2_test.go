@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-lindblad-rust/go/internal/fixture"
+	"ricemath.com/lindblad/internal/fixture"
 )
 
 func require(t *testing.T, ok bool) {
@@ -82,7 +82,7 @@ func TestModelFixtureReplay(t *testing.T) {
 
 func replayModels[T Float](t *testing.T, file string) {
 	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/" + file)
+	table, err := fixture.Read("testdata/fixtures/" + file)
 	require(t, err == nil)
 	count, rejected := 0, 0
 	for _, row := range table.Rows {
