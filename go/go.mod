@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-lindblad-rust/go
+module ricemath.com/lindblad
 
 go 1.24

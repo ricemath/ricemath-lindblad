@@ -5,14 +5,14 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-lindblad-rust/go/internal/fixture"
+	"ricemath.com/lindblad/internal/fixture"
 )
 
 func le[T Float](x T, bound float64) bool { return float64(x) <= bound }
 
 // tableReplay replays a tests/data table: errors by kind and name, values by routes O and X.
 func tableReplay[T Float](t *testing.T, file string, call func(string, []int, []T) ([]T, error)) replayReport {
-	table := must(fixture.Read("../tests/data/" + file))
+	table := must(fixture.Read(repoPath(t, "tests/data/"+file)))
 	var r replayReport
 	for _, row := range table.Rows {
 		col := func(name string) string { return row[table.Col(name)] }

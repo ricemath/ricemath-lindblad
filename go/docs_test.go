@@ -45,7 +45,7 @@ func docOutputDifference(doc, want string) string {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := readDocFile(t, "example_test.go")
 	examples := regexp.MustCompile(`(?s)func (Example\w*)\(\) \{\n(.*?)\n\}`).FindAllStringSubmatch(source, -1)
 	outputs := make([]string, 0, 2)
@@ -78,7 +78,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	file, err := parser.ParseFile(token.NewFileSet(), "trajectory_test.go", nil, 0)
 	if err != nil {
 		t.Fatal(err)
