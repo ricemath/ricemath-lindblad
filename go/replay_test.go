@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-lindblad-rust/go/internal/fixture"
+	"ricemath.com/lindblad/internal/fixture"
 )
 
 // Numeric fields accept nan, inf, -inf and round-trip decimals; '-' is an empty list.
@@ -130,7 +130,7 @@ func replayError(want string, err error) bool {
 // Errors must match kind and input name. All failures are reported together.
 func replay[T Float](t interface{ Errorf(string, ...any) }, function string, f func(string, []int, []T) ([]T, error)) replayReport {
 	file := choose(is32[T](), "values_f32.tsv", "values.tsv")
-	table, err := fixture.Read("../tests/fixtures/" + file)
+	table, err := fixture.Read("testdata/fixtures/" + file)
 	if err != nil {
 		panic(err)
 	}

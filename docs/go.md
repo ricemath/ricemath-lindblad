@@ -15,17 +15,17 @@
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-lindblad-rust/go`; the package is `lindblad`. It uses the Go standard library only, with no third-party module.
+Use Go 1.24 or newer. The module path is `ricemath.com/lindblad`; the package is `lindblad`. It uses the Go standard library only, with no third-party module.
 
 Use a local clone because the module is not published. In your own module, add the following lines to `go.mod`, replacing the local path with your clone:
 
 ```go
-require github.com/ricemath/ricemath-lindblad-rust/go v0.0.0
+require ricemath.com/lindblad v0.0.0
 
-replace github.com/ricemath/ricemath-lindblad-rust/go => ../ricemath-lindblad-rust/go
+replace ricemath.com/lindblad => ../ricemath-lindblad-rust/go
 ```
 
-Import `github.com/ricemath/ricemath-lindblad-rust/go` as `lindblad`.
+Import `ricemath.com/lindblad` as `lindblad`.
 
 Allocate the output and workspace slices before calling a function. Check its error before using its result. `NewModel` borrows its input slices; keep those slices unchanged while using the model. See the comments in `go/*.go` for each function's checks and required workspace length.
 

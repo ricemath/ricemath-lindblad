@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-lindblad-rust/go/internal/fixture"
+	"ricemath.com/lindblad/internal/fixture"
 )
 
 func rk4Row[T Float](_ string, i []int, a []T) ([]T, error) {
@@ -67,8 +67,8 @@ func drivenReplay[T Float](t *testing.T, file string) {
 }
 
 func TestEvolveRk4DrivenReplayBothPrecisions(t *testing.T) {
-	drivenReplay[float64](t, "../tests/data/driven.tsv")
-	drivenReplay[float32](t, "../tests/data/driven_f32.tsv")
+	drivenReplay[float64](t, repoPath(t, "tests/data/driven.tsv"))
+	drivenReplay[float32](t, repoPath(t, "tests/data/driven_f32.tsv"))
 }
 
 func drivenProperties[T Float](t *testing.T) []T {
