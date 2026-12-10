@@ -2,6 +2,7 @@ package lindblad
 
 import (
 	"bytes"
+	"io/fs"
 	"os"
 	"testing"
 )
@@ -11,7 +12,7 @@ var licenceNames = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 // TestLicenceFilesExist checks that each licence file is in the module folder and is not empty.
 func TestLicenceFilesExist(t *testing.T) {
 	for _, name := range licenceNames {
-		data, err := os.ReadFile(name)
+		data, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
@@ -26,7 +27,7 @@ func TestLicenceFilesExist(t *testing.T) {
 func TestLicenceFilesEqualRoot(t *testing.T) {
 	for _, name := range licenceNames {
 		root := repoFile(t, name)
-		copyData, err := os.ReadFile(name)
+		copyData, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
