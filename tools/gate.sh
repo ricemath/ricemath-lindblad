@@ -59,6 +59,10 @@ step "action pins: no known-bad publish pin, every uses: line has a full commit 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "wheels workflow: before-script-linux changes the directory only in a subshell (standard-library check)"
+python3 -I tools/check_before_script_cd.py --self-test || fail "before-script-linux cd check self-test failed"
+python3 -I tools/check_before_script_cd.py .github/workflows/wheels.yml || fail "before-script-linux changes the directory outside a subshell"
+
 step "npm release workflow: dry run on manual run, publish only on npm-v tag from environment npm (standard-library check)"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
