@@ -44,4 +44,67 @@ assert.throws(() => m.f64.call('no_such_function', []), error => error instanceo
 assert.throws(() => m.f64.traceOf(3, rho64.slice(0, 16)), error => error instanceof LindbladError && (error.status & 255) === STATUS.INVALID_INPUT);
 // A success after an error returns a clean result.
 assert.equal(m.f64.traceOf(3, rho64).re, tr.re);
+// D5.5, D5.6, D5.11, D5.12: all 41 members and error details against the core results of tests/sverif.rs.
+// Layout letters: i integer, r real, z complex, c counted complex, v rest complex, u rest real, m model.
+const LAYOUT = { complex_expm: 'icr', lindblad_rhs: 'mv', liouvillian: 'm', effective_hamiltonian: 'm',
+  evolve_adaptive: 'mcrr', normalize_ket: 'iv', jump_probabilities: 'mv', apply_jump: 'miv', expectation: 'icv',
+  trace_of: 'iv', hermiticity_defect: 'iv', purity_of: 'iv', hermitian_eigenvalues: 'iv',
+  von_neumann_entropy: 'iv', trace_distance: 'icv', hermitian_eigensystem: 'iv', state_fidelity: 'icv',
+  destroy: 'i', create: 'i', number_operator: 'i', thermal_state: 'ir', coherent_ket: 'iz', spin_z: 'i',
+  spin_raise: 'i', spin_lower: 'i', spin_x: 'i', spin_y: 'i', propagator: 'mr', evolve_exact: 'mcr',
+  two_time_correlation: 'mcccr', correlation_series: 'mcccri', evolve_rk4: 'mcri', evolve_rk4_driven: 'mcrcri',
+  steady_state: 'm', no_jump_evolve: 'mcr', jump_trajectory: 'mcru', qubit_relaxation: 'rrrcr',
+  driven_qubit_steady_state: 'rrrr', qubit_thermal_relaxation: 'rrrrcr', bloch_vector: 'v', bloch_state: 'rrr' };
+assert.deepEqual([...m.functionNames].sort(), Object.keys(LAYOUT).sort());
+
+const decode = text => text === '-' ? [] : text.split(';').map(word => Buffer.from(word, 'hex').readDoubleBE(0));
+function memberArgs(layout, data) {
+  let at = 0;
+  const take = count => data.slice(at, at += count);
+  const one = kind => {
+    if (kind === 'i' || kind === 'r') return take(1)[0];
+    if (kind === 'z') { const [re, im] = take(2); return { re, im }; }
+    if (kind === 'c') return take(2 * take(1)[0]);
+    if (kind === 'm') {
+      const d = take(1)[0], h = one('c'), jumps = one('c'), rates = take(take(1)[0]);
+      return { d, h, jumps, rates };
+    }
+    return take(data.length - at);
+  };
+  return [...layout].map(one);
+}
+const flatten = result => {
+  if (typeof result === 'number') return [result];
+  if (ArrayBuffer.isView(result)) return [...result];
+  if ('re' in result) return [result.re, result.im];
+  if ('values' in result) return [...result.values, ...result.vectors];
+  const [head] = Object.keys(result).filter(key => key !== 'out');
+  return [result[head], ...result.out];
+};
+const rows = readFileSync('target/sverif/core.tsv', 'utf8').trimEnd().split('\n').map(line => line.split('\t'));
+const witnessed = new Set();
+for (const [precision, name, args, kind, field, reason, values] of rows) {
+  const member = name.replace(/_(\w)/g, (_, c) => c.toUpperCase());
+  const input = decode(args);
+  const calls = [() => m[precision].call(name, input), () => m[precision][member](...memberArgs(LAYOUT[name], input))];
+  for (const run of calls) {
+    if (kind === '0') {
+      assert.deepEqual(flatten(run()), decode(values), `${precision} ${name}`);
+    } else {
+      assert.throws(run, error => {
+        assert.ok(error instanceof LindbladError, name);
+        assert.equal(error.status & 255, Number(kind), name);
+        assert.equal(error.code, kind === '1' ? 'invalid_input' : 'no_value', name);
+        assert.equal(error.input, field === '-' ? '' : field, name);
+        assert.equal(error.reason, reason, name);
+        assert.equal(error.detail.code, error.status, name);
+        assert.equal(error.detail.field, error.input, name);
+        return true;
+      }, `${precision} ${name}`);
+    }
+  }
+  witnessed.add(`${precision} ${name} ${kind === '0' ? 'value' : 'error'}`);
+}
+assert.equal(witnessed.size, 164, 'a value and an error witness for 41 functions in 2 precisions');
+assert.deepEqual(Object.values(STATUS), [0, 1, 2, 3, 4, 5, 100]);
 console.log('sverif wasm contract checks passed');

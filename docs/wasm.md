@@ -14,6 +14,17 @@ record of the C library `capi/` (see `docs/c-api.md`).
 | 4 | Gate step: types check and fixture replay | done |
 | 5 | This document in full, and the example | done |
 
+## Install from npm
+
+The module and the wrapper are on npm as `@ricemath/lindblad`:
+
+```sh
+npm install @ricemath/lindblad
+```
+
+Use Node 22 or later. The package is an ES module only. The npm page is
+https://www.npmjs.com/package/@ricemath/lindblad. The text below tells how to build from source.
+
 ## Build
 
 The owner installs the target once with `rustup target add wasm32-unknown-unknown`.

@@ -5,6 +5,7 @@ Run from the repository root with the oracle Python (mpmath, numpy, scipy):
     nice -n 10 <python> -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
 
 Writes tests/fixtures/values.tsv, tests/fixtures/values_f32.tsv and tests/fixtures/MANIFEST.
+The MANIFEST also holds the sha256 of each tests/data/*.tsv file; --manifest-only writes only it.
 Stops (exit 1) when routes O and S differ, when the float mirror of a stated method gives no
 value where the oracle has one (or a value where the oracle has none), or when a decision of a
 jump trajectory is too near its edge.
@@ -736,11 +737,44 @@ def check_tableau() -> None:
         raise SystemExit(msg)
 
 
+def write_manifest(counts: dict[str, int]) -> None:
+    """Write the MANIFEST: the fixtures, the generator sources and the files of tests/data."""
+    manifest = [("# sha256 of each fixture file, generator source and tests/data file; rows = data"
+                 " rows (0 for a source or tests/data file). Written by"
+                 " tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.")]
+    manifest += [f"{sha(FIX / n)}  {r}  tests/fixtures/{n}" for n, r in counts.items()]
+    data = [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "tests/data").glob("*.tsv"))]
+    manifest += [f"{sha(ROOT / s)}  0  {s}" for s in (*SOURCES, *data)]
+    (FIX / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
+
+
+def listed_counts() -> dict[str, int]:
+    """Row counts of the fixtures in the MANIFEST; stop when a fixture differs from its hash."""
+    counts = {}
+    for line in (FIX / "MANIFEST").read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            continue
+        digest, rows, rel = line.split(None, 2)
+        if rel.startswith("tests/fixtures/"):
+            if sha(ROOT / rel) != digest:
+                msg = f"{rel} differs from MANIFEST: run the full generator"
+                raise SystemExit(msg)
+            counts[rel.removeprefix("tests/fixtures/")] = int(rows)
+    return counts
+
+
 def main() -> int:
     """Build the rows, run the routes, write the files."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--date", help="write the fixtures and the MANIFEST")
+    mode.add_argument("--manifest-only", action="store_true",
+                      help="write the MANIFEST again; the fixtures stay as they are")
+    args = parser.parse_args()
+    if args.manifest_only:
+        write_manifest(listed_counts())
+        return 0
+    date = args.date
     check_tableau()
     generator_cases()
     operator_cases()
@@ -766,12 +800,7 @@ def main() -> int:
         lines += [row_text(c, ty) for c in CASES]
         (FIX / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
         counts[name] = len(CASES)
-    manifest = [("# sha256 of each fixture file and of the generator sources; rows = data rows"
-                 " (0 for a source file). Written by tools/oracle/gen_fixtures.py; checked by"
-                 " tools/check_fixtures.py.")]
-    manifest += [f"{sha(FIX / n)}  {r}  tests/fixtures/{n}" for n, r in counts.items()]
-    manifest += [f"{sha(ROOT / s)}  0  {s}" for s in SOURCES]
-    (FIX / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
+    write_manifest(counts)
     print(f"wrote {len(CASES)} rows per file; O-S {stats.os_diff:.3g};"
           f" x dropped {stats.x_dropped}")
     return 0

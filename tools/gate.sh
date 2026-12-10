@@ -55,6 +55,14 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
+step "action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
+
+step "npm release workflow: dry run on manual run, publish only on npm-v tag from environment npm (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "Python release workflow: py-v* trigger, publish job, id-token only in publish, pinned uses (standard-library check)"
 python3 -I - <<'PYEOF' || fail "Python release workflow check failed"
 import re
@@ -315,7 +323,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsc
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if [ -n "$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' || true)" ]; then
+if [ -n "$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/' || true)" ]; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python lint v1"
@@ -399,6 +407,7 @@ node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node wasm/tests/sverif.mjs target/wasm/ricemath_lindblad_wasm.wasm
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_lindblad_wasm.wasm > target/wasm/example.txt

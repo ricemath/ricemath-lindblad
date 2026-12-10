@@ -52,12 +52,31 @@ test('package.json: no private key, version of the root Cargo.toml, files list',
   assert.equal(pkg.publishConfig.access, 'public');
 });
 
+test('package.json: repository, homepage, bugs and keywords name the GitHub repository of the root Cargo.toml', () => {
+  const rootCargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const repo = rootCargo.match(/^repository\s*=\s*"([^"]+)"/m);
+  assert.ok(repo, 'root Cargo.toml has no repository field');
+  assert.equal(pkg.repository?.url, `git+${repo[1]}.git`, 'package.json field repository.url');
+  assert.equal(pkg.repository?.directory, 'wasm/js', 'package.json field repository.directory');
+  assert.ok(String(pkg.homepage ?? '').startsWith(repo[1]), 'package.json field homepage');
+  assert.ok(String(pkg.bugs?.url ?? '').startsWith(repo[1]), 'package.json field bugs.url');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'package.json field keywords');
+  assert.ok(pkg.keywords.includes('webassembly') && pkg.keywords.includes('wasm'), 'package.json field keywords');
+});
+
 test('npm pack tarball installs offline; load() and load(bytes) give the recorded results', async () => {
   const work = mkdtempSync(join(tmpdir(), 'lindblad-npm-'));
   try {
     const [packed] = JSON.parse(run('npm', ['pack', '--json', '--pack-destination', work], js));
     const listed = packed.files.map(file => file.path).sort();
     assert.deepEqual(listed, [...pkg.files, 'package.json'].sort(), 'tarball holds only the "files" list');
+    const extracted = join(work, 'extracted');
+    mkdirSync(extracted);
+    run('tar', ['-xzf', join(work, packed.filename), '-C', extracted], work);
+    for (const file of listed) {
+      const bytes = readFileSync(join(extracted, 'package', file));
+      assert.equal(bytes.includes('ricemath-lindblad-rust'), false, `tarball file ${file} names ricemath-lindblad-rust`);
+    }
     const app = join(work, 'app');
     mkdirSync(app);
     writeFileSync(join(app, 'package.json'), '{"name":"app","private":true,"type":"module"}\n');

@@ -1,0 +1,36 @@
+package main;
+
+use 5.020;
+use strict;
+use warnings;
+
+use Test2::V0;
+use Carp           qw(croak);
+use Cwd            qw(getcwd);
+use File::Basename qw(dirname);
+use File::Spec;
+use File::Temp qw(tempdir);
+
+my $dist = File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), '..' ) );
+
+# Given make is missing, when the test starts, then it skips with a reason.
+my $make = $ENV{MAKE} // 'make';
+my $have = grep { -x File::Spec->catfile( $_, $make ) } File::Spec->path;
+skip_all('make is not installed') if !$have;
+
+# Given a temporary copy of perl/ outside the tree, when the dist is built, then every step works.
+my $tmp  = tempdir( CLEANUP => 1 );
+my $copy = File::Spec->catdir( $tmp, 'perl' );
+is( system( 'cp', '-R', $dist, $copy ), 0, 'copy perl/ outside the tree' );
+my $start = getcwd();
+chdir $copy or croak "chdir: $!";
+for my $step ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist' ] ) {
+    is( system( @{$step} ), 0, "@{$step} works" );
+}
+chdir $start or croak "chdir: $!";
+my @tarballs = glob File::Spec->catfile( $copy, '*.tar.gz' );
+is( scalar @tarballs, 1, 'make dist wrote one tarball' );
+
+done_testing;
+
+1;

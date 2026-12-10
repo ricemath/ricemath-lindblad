@@ -1,6 +1,18 @@
-# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source file). Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.
+# sha256 of each fixture file, generator source and tests/data file; rows = data rows (0 for a source or tests/data file). Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.
 07f9a9f599da4b1a05338db9dc30e73e5e8597f72fa8f5d867dd93d9a59fd194  381  tests/fixtures/values.tsv
 5390b6f53ed6a6abecc9de00267509fb27ecc12d7a5fb55a4fba2cd0bf0f1098  381  tests/fixtures/values_f32.tsv
 8c0556bb7debdcef9bea501ec46ac606a0a344cb95397eed4cd71dc645b8ec81  0  tools/oracle/formulas.py
 1d71e1e67169ba72bbf7d7612a24fcde9d95f210c3f188b8a0593c13c9a43691  0  tools/oracle/mirror.py
-e6786ae9a2636ffa7d4427f996ac214fb2a33f4a1405a241426b22f585884fc2  0  tools/oracle/gen_fixtures.py
+e950408fb0f63455f8723da9013f286d6331c05ad9dd1e9bf6384ef9401dc354  0  tools/oracle/gen_fixtures.py
+9e010f4f431f84fa80b60e00e8e57a4988f597c9dfdd63beb77f44a7c4e5c1a1  0  tests/data/correlation.tsv
+9e010f4f431f84fa80b60e00e8e57a4988f597c9dfdd63beb77f44a7c4e5c1a1  0  tests/data/correlation_f32.tsv
+68c04247f18fbf562e5e70e8318cac797826c7e1cb1ff4f9dfb04d75aa46a842  0  tests/data/driven.tsv
+68c04247f18fbf562e5e70e8318cac797826c7e1cb1ff4f9dfb04d75aa46a842  0  tests/data/driven_f32.tsv
+0b2560537b79e173734c3699058e974ecf37f7855882549c7e22e51279a07825  0  tests/data/entropy.tsv
+46ad57e92eeb0997ff648777e95bf18306c729769008724eabbd393339bcacdb  0  tests/data/entropy_f32.tsv
+d7e9021959d16e5c8dc8734d90b3f96928806c2fd41e1cccf041195b631f9d9d  0  tests/data/fidelity.tsv
+d7e9021959d16e5c8dc8734d90b3f96928806c2fd41e1cccf041195b631f9d9d  0  tests/data/fidelity_f32.tsv
+89abec9814198140b3a377ffe55ab8c0e63c70c4b6a11e8fe023a9a3b43eb6ab  0  tests/data/qubit_thermal.tsv
+ddd5b3aa82a088f3768e085a5f6c0d7e4e4ace9ba9c9d03cefdaf1b37644eef9  0  tests/data/qubit_thermal_f32.tsv
+d84fb863ce48c6a969d0507e52ac0dccc28f2c47e9d66d25f5cacdff0874048b  0  tests/data/spin.tsv
+d84fb863ce48c6a969d0507e52ac0dccc28f2c47e9d66d25f5cacdff0874048b  0  tests/data/spin_f32.tsv
