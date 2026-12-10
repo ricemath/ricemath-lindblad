@@ -115,7 +115,7 @@ func TestGoReadmeSections(t *testing.T) {
 	for _, s := range []string{
 		"# lindblad\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/lindblad.svg)](https://pkg.go.dev/ricemath.com/lindblad)",
 		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n",
-		"\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+		"\n## Versions\n", "\n## Documentation\n", "\n## Lic" + "ence\n", // heading spelling follows README.md
 	} {
 		i := strings.Index(doc[pos:], s)
 		if i < 0 {
@@ -191,7 +191,7 @@ func TestGoDocLinksResolve(t *testing.T) {
 func TestGoChangelogTopVersion(t *testing.T) {
 	text := readDocFile(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("CHANGELOG.md: top version %v, want %s", m, Version)
 	}
 	if !strings.Contains(text, "go/v"+Version) {
