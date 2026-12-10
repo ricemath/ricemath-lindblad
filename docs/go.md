@@ -17,13 +17,13 @@
 
 Use Go 1.24 or newer. The module path is `ricemath.com/lindblad`; the package is `lindblad`. It uses the Go standard library only, with no third-party module.
 
-Use a local clone because the module is not published. In your own module, add the following lines to `go.mod`, replacing the local path with your clone:
+Install the module from the module proxy:
 
-```go
-require ricemath.com/lindblad v0.0.0
-
-replace ricemath.com/lindblad => ../ricemath-lindblad-rust/go
+```sh
+go get ricemath.com/lindblad@latest
 ```
+
+See [go/README.md](../go/README.md) for the install steps and an example.
 
 Import `ricemath.com/lindblad` as `lindblad`.
 
