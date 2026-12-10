@@ -340,10 +340,7 @@ func coreParity[T Float](t *testing.T, precision string, lines []string) {
 }
 
 func TestSverifCoreParity(t *testing.T) {
-	text, err := repoFile(t, "target/sverif/core.tsv"), error(nil)
-	if err != nil {
-		t.Fatal("run cargo test --test sverif first: ", err)
-	}
+	text := repoFile(t, "target/sverif/core.tsv")
 	lines := strings.Split(strings.TrimSpace(string(text)), "\n")
 	t.Run("f64", func(t *testing.T) { coreParity[float64](t, "f64", lines) })
 	t.Run("f32", func(t *testing.T) { coreParity[float32](t, "f32", lines) })
