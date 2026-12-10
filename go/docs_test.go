@@ -202,7 +202,7 @@ func TestGoChangelogTopVersion(t *testing.T) {
 func TestGoFilesHaveNoReplaceLine(t *testing.T) {
 	bad := "github.com/ricemath/ricemath-lindblad-rust" + "/go"
 	err := filepath.WalkDir(".", func(path string, d os.DirEntry, err error) error {
-		if err != nil || d.IsDir() || path == "docs_test.go" || !(strings.HasSuffix(path, ".md") || strings.HasSuffix(path, ".go") || path == "go.mod") {
+		if err != nil || d.IsDir() || path == "docs_test.go" || (!strings.HasSuffix(path, ".md") && !strings.HasSuffix(path, ".go") && path != "go.mod") {
 			return err
 		}
 		text := readDocFile(t, path)
