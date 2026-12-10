@@ -202,7 +202,8 @@ Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 ### Go
 
 The repository of this crate also contains a complete port for Go in `go/` (package `lindblad`, standard library only).
-Install with `go get ricemath.com/lindblad@latest`. See https://pkg.go.dev/ricemath.com/lindblad and [docs/go.md](docs/go.md).
+Install with `go get ricemath.com/lindblad@latest`. Reference: https://pkg.go.dev/ricemath.com/lindblad
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
 
 ### Perl
 
