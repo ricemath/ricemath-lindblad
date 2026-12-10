@@ -54,7 +54,7 @@ func observeReplay[T Float](t *testing.T) {
 	}
 	for _, family := range []string{"entropy", "fidelity"} {
 		suffix := choose(is32[T](), "_f32.tsv", ".tsv")
-		table := must(fixture.Read(repoPath(t, "tests/data/"+family + suffix)))
+		table := must(fixture.Read(repoPath(t, "tests/data/"+family+suffix)))
 		r := replayReport{}
 		for _, row := range table.Rows {
 			col := func(name string) string { return row[table.Col(name)] }
