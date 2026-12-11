@@ -1,8 +1,8 @@
 //! Tests for the mutation audit of `src/observe.rs`: the Jacobi sweep on a 3 x 3 matrix and the
 //! fidelity of two states whose roots do not commute.
 
-use ricemath_lindblad::observe::{hermitian_eigensystem, state_fidelity};
 use ricemath_lindblad::Complex;
+use ricemath_lindblad::observe::{hermitian_eigensystem, state_fidelity};
 
 fn c(re: f64, im: f64) -> Complex<f64> {
     Complex { re, im }
