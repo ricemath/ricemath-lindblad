@@ -67,8 +67,8 @@ fn fidelity_3x3_is_symmetric_and_in_range() {
     let f_ba = state_fidelity(3, &b, &a, &mut work).unwrap_or(f64::NAN);
     assert!((f_ab - f_ba).abs() < 1e-12, "{f_ab} {f_ba}");
     assert!(f_ab > 0.0 && f_ab <= 1.0 + 1e-12);
-    let f_aa = state_fidelity(3, &a, &a, &mut work).unwrap_or(f64::NAN);
-    assert!((f_aa - f_a_norm(&a)).abs() < 1e-12);
+    let f_self = state_fidelity(3, &a, &a, &mut work).unwrap_or(f64::NAN);
+    assert!((f_self - f_a_norm(&a)).abs() < 1e-12);
 }
 
 /// F(a, a) = (tr a)^2 for a positive matrix; here tr a = 1.
