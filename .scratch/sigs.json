@@ -1,0 +1,350 @@
+{
+"evolve_adaptive": [
+[
+"src/adaptive.rs",
+"pub fn evolve_adaptive<T: Float>( model: &Model<'_, T>, rho0: &[Complex<T>], t: T, tol: T, out: &mut [Complex<T>], work: &mut [Complex<T>], ) -> Result<usize, Error>"
+]
+],
+"propagator": [
+[
+"src/propagate.rs",
+"pub fn propagator<T: Float>( model: &Model<'_, T>, t: T, out: &mut [Complex<T>], work: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"evolve_exact": [
+[
+"src/propagate.rs",
+"pub fn evolve_exact<T: Float>( model: &Model<'_, T>, rho0: &[Complex<T>], t: T, out: &mut [Complex<T>], work: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"two_time_correlation": [
+[
+"src/propagate.rs",
+"pub fn two_time_correlation<T: Float>( model: &Model<'_, T>, a: &[Complex<T>], b: &[Complex<T>], rho: &[Complex<T>], tau: T, work: &mut [Complex<T>], ) -> Result<Complex<T>, Error>"
+]
+],
+"correlation_series": [
+[
+"src/propagate.rs",
+"pub fn correlation_series<T: Float>( model: &Model<'_, T>, a: &[Complex<T>], b: &[Complex<T>], rho: &[Complex<T>], dtau: T, out: &mut [Complex<T>], work: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"steady_state": [
+[
+"src/steady.rs",
+"pub fn steady_state<T: Float>( model: &Model<'_, T>, out: &mut [Complex<T>], work: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"evolve_rk4": [
+[
+"src/rk4.rs",
+"pub fn evolve_rk4<T: Float>( model: &Model<'_, T>, rho0: &[Complex<T>], t: T, steps: usize, out: &mut [Complex<T>], work: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"evolve_rk4_driven": [
+[
+"src/rk4.rs",
+"pub fn evolve_rk4_driven<T: Float>( model: &Model<'_, T>, h1: &[Complex<T>], omega: T, rho0: &[Complex<T>], t: T, steps: usize, out: &mut [Complex<T>], work: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"complex_expm": [
+[
+"src/expm.rs",
+"pub fn complex_expm<T: Float>( n: usize, a: &[Complex<T>], t: T, out: &mut [Complex<T>], work: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"no_jump_evolve": [
+[
+"src/trajectory.rs",
+"pub fn no_jump_evolve<T: Float>( model: &Model<'_, T>, psi: &[Complex<T>], t: T, out: &mut [Complex<T>], work: &mut [Complex<T>], ) -> Result<T, Error>"
+]
+],
+"jump_trajectory": [
+[
+"src/trajectory.rs",
+"pub fn jump_trajectory<T: Float>( model: &Model<'_, T>, psi0: &[Complex<T>], t: T, uniforms: &[T], out: &mut [Complex<T>], work: &mut [Complex<T>], ) -> Result<usize, Error>"
+]
+],
+"normalize_ket": [
+[
+"src/jumps.rs",
+"pub fn normalize_ket<T: Float>( d: usize, psi: &[Complex<T>], out: &mut [Complex<T>], ) -> Result<T, Error>"
+]
+],
+"jump_probabilities": [
+[
+"src/jumps.rs",
+"pub fn jump_probabilities<T: Float>( model: &Model<'_, T>, psi: &[Complex<T>], out: &mut [T], ) -> Result<T, Error>"
+]
+],
+"apply_jump": [
+[
+"src/jumps.rs",
+"pub fn apply_jump<T: Float>( model: &Model<'_, T>, which: usize, psi: &[Complex<T>], out: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"new": [
+[
+"src/model.rs",
+"pub fn new( d: usize, h: &'a [Complex<T>], jumps: &'a [Complex<T>], rates: &'a [T], ) -> Result<Self, Error>"
+]
+],
+"dim": [
+[
+"src/model.rs",
+"pub fn dim(&self) -> usize"
+]
+],
+"jump_count": [
+[
+"src/model.rs",
+"pub fn jump_count(&self) -> usize"
+]
+],
+"hamiltonian": [
+[
+"src/model.rs",
+"pub fn hamiltonian(&self) -> &'a [Complex<T>]"
+]
+],
+"jump": [
+[
+"src/model.rs",
+"pub fn jump(&self, k: usize) -> &'a [Complex<T>]"
+]
+],
+"rate": [
+[
+"src/model.rs",
+"pub fn rate(&self, k: usize) -> T"
+]
+],
+"real": [
+[
+"src/complex.rs",
+"pub fn real(re: T) -> Self"
+]
+],
+"zero": [
+[
+"src/complex.rs",
+"pub fn zero() -> Self"
+]
+],
+"one": [
+[
+"src/complex.rs",
+"pub fn one() -> Self"
+]
+],
+"conj": [
+[
+"src/complex.rs",
+"pub fn conj(self) -> Self"
+]
+],
+"norm_sqr": [
+[
+"src/complex.rs",
+"pub fn norm_sqr(self) -> T"
+]
+],
+"abs": [
+[
+"src/complex.rs",
+"pub fn abs(self) -> T"
+]
+],
+"scale": [
+[
+"src/complex.rs",
+"pub fn scale(self, s: T) -> Self"
+]
+],
+"div_real": [
+[
+"src/complex.rs",
+"pub fn div_real(self, s: T) -> Self"
+]
+],
+"mul_neg_i": [
+[
+"src/complex.rs",
+"pub fn mul_neg_i(self) -> Self"
+]
+],
+"max_part": [
+[
+"src/complex.rs",
+"pub fn max_part(self) -> T"
+]
+],
+"is_finite": [
+[
+"src/complex.rs",
+"pub fn is_finite(self) -> bool"
+]
+],
+"destroy": [
+[
+"src/operators.rs",
+"pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>"
+]
+],
+"create": [
+[
+"src/operators.rs",
+"pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>"
+]
+],
+"number_operator": [
+[
+"src/operators.rs",
+"pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>"
+]
+],
+"thermal_state": [
+[
+"src/operators.rs",
+"pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Result<(), Error>"
+]
+],
+"coherent_ket": [
+[
+"src/operators.rs",
+"pub fn coherent_ket<T: Float>( d: usize, alpha: Complex<T>, out: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"spin_z": [
+[
+"src/operators.rs",
+"pub fn spin_z<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>"
+]
+],
+"spin_raise": [
+[
+"src/operators.rs",
+"pub fn spin_raise<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>"
+]
+],
+"spin_lower": [
+[
+"src/operators.rs",
+"pub fn spin_lower<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>"
+]
+],
+"spin_x": [
+[
+"src/operators.rs",
+"pub fn spin_x<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>"
+]
+],
+"spin_y": [
+[
+"src/operators.rs",
+"pub fn spin_y<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>"
+]
+],
+"qubit_relaxation": [
+[
+"src/qubit.rs",
+"pub fn qubit_relaxation<T: Float>( gamma1: T, gamma_phi: T, omega: T, rho0: &[Complex<T>], t: T, out: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"driven_qubit_steady_state": [
+[
+"src/qubit.rs",
+"pub fn driven_qubit_steady_state<T: Float>( omega_rabi: T, detuning: T, gamma1: T, gamma_phi: T, out: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"qubit_thermal_relaxation": [
+[
+"src/qubit.rs",
+"pub fn qubit_thermal_relaxation<T: Float>( gamma1: T, nbar: T, gamma_phi: T, omega: T, rho0: &[Complex<T>], t: T, out: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"bloch_vector": [
+[
+"src/qubit.rs",
+"pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), Error>"
+]
+],
+"bloch_state": [
+[
+"src/qubit.rs",
+"pub fn bloch_state<T: Float>(x: T, y: T, z: T, out: &mut [Complex<T>]) -> Result<(), Error>"
+]
+],
+"lindblad_rhs": [
+[
+"src/generator.rs",
+"pub fn lindblad_rhs<T: Float>( model: &Model<'_, T>, rho: &[Complex<T>], out: &mut [Complex<T>], work: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"liouvillian": [
+[
+"src/generator.rs",
+"pub fn liouvillian<T: Float>( model: &Model<'_, T>, out: &mut [Complex<T>], work: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"effective_hamiltonian": [
+[
+"src/generator.rs",
+"pub fn effective_hamiltonian<T: Float>( model: &Model<'_, T>, out: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"expectation": [
+[
+"src/observe.rs",
+"pub fn expectation<T: Float>( d: usize, op: &[Complex<T>], rho: &[Complex<T>], ) -> Result<Complex<T>, Error>"
+]
+],
+"trace_of": [
+[
+"src/observe.rs",
+"pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Error>"
+]
+],
+"hermiticity_defect": [
+[
+"src/observe.rs",
+"pub fn hermiticity_defect<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error>"
+]
+],
+"purity_of": [
+[
+"src/observe.rs",
+"pub fn purity_of<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error>"
+]
+],
+"hermitian_eigenvalues": [
+[
+"src/observe.rs",
+"pub fn hermitian_eigenvalues<T: Float>( d: usize, a: &[Complex<T>], out: &mut [T], work: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"von_neumann_entropy": [
+[
+"src/observe.rs",
+"pub fn von_neumann_entropy<T: Float>( d: usize, rho: &[Complex<T>], work: &mut [Complex<T>], ) -> Result<T, Error>"
+]
+],
+"trace_distance": [
+[
+"src/observe.rs",
+"pub fn trace_distance<T: Float>( d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>], ) -> Result<T, Error>"
+]
+],
+"hermitian_eigensystem": [
+[
+"src/observe.rs",
+"pub fn hermitian_eigensystem<T: Float>( d: usize, a: &[Complex<T>], values: &mut [T], vectors: &mut [Complex<T>], work: &mut [Complex<T>], ) -> Result<(), Error>"
+]
+],
+"state_fidelity": [
+[
+"src/observe.rs",
+"pub fn state_fidelity<T: Float>( d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>], ) -> Result<T, Error>"
+]
+]
+}
