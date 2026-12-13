@@ -134,7 +134,8 @@ export async function load(given) {
     module = /** @type {WebAssembly.Module} */ (source);
   } else {
     const raw = /** @type {{buffer?: ArrayBuffer, byteOffset?: number, byteLength?: number}} */ (source);
-    module = await WebAssembly.compile(source instanceof ArrayBuffer ? source
+    module = await WebAssembly.compile(/** @type {unknown} */ (source) instanceof ArrayBuffer
+      ? /** @type {ArrayBuffer} */ (source)
       : new Uint8Array(/** @type {ArrayBuffer} */ (raw.buffer), raw.byteOffset, raw.byteLength));
   }
   const instantiated = await WebAssembly.instantiate(module);
