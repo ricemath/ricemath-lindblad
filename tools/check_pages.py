@@ -1,7 +1,9 @@
-#!/usr/bin/env python3
-"""Check the user pages of the library: docs/pages/functions.md and the pages that copy it.
+"""Check the user pages of the library.
 
-Standard library only. Use `--self-test` to run the built-in cases."""
+It reads docs/pages/functions.md and the pages that copy it. Standard library only.
+Use `--self-test` to run the built-in cases.
+"""
+
 import re
 import sys
 from pathlib import Path
@@ -21,119 +23,145 @@ LANGUAGES = (
 )
 FOOTER = (
     "---\n"
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
     "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]"
-    f"({B}LICENSE-MIT) or the [Apache Licence 2.0]({B}LICENSE-APACHE), at your option.\n\n"
+    f"({B}LICENSE-MIT) or the [Apache Licence 2.0]({B}LICENSE-APACHE), "
+    "at your option.\n\n"
     "<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
-BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
-          "route O", "route X", "not yet published", "names no overlap"]
+BANNED = [
+    "factory-progress",
+    "dev-0",
+    "PLAN.md",
+    "mutants",
+    "lint standard",
+    "fixture",
+    "route O",
+    "route X",
+    "not yet published",
+    "names no overlap",
+]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
-NOT_IN = re.compile(r"^Not in this language: (.*)$", re.M)
+M = re.MULTILINE
+MS = re.MULTILINE | re.DOTALL
+NOT_IN = re.compile(r"^Not in this language: (.*)$", M)
 
 
-def norm(name):
-    return name.replace("_", "").lower()
+def norm(name: str) -> str:
+    """Return a name in lower case, without `_`, `()` and the path before it."""
+    last = re.split(r"::|\.", name.strip().strip("`"))[-1]
+    return last.replace("()", "").replace("_", "").lower()
 
 
-def root_functions(lib):
-    names = []
-    for m in re.finditer(r"^pub use ([^;]*);", lib, re.M):
-        body = m.group(1)
-        body = body[body.index("{") + 1:body.rindex("}")] if "{" in body else body.split("::")[-1]
+def root_functions(lib: str) -> list[str]:
+    """Return the function names of the `pub use` lines of the crate root."""
+    names: list[str] = []
+    for found in re.finditer(r"^pub use ([^;]*);", lib, M):
+        body = found.group(1)
+        inner = body[body.index("{") + 1 : body.rindex("}")] if "{" in body else ""
+        body = inner or body.rsplit("::", 1)[-1]
         names += [n.strip() for n in body.split(",")]
     return [n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
 
 
-def sections(text):
-    """Map each `###` header to its 'In plain words' paragraph (None when missing)."""
-    out = {}
-    for m in re.finditer(r"^### (.+?)\n(.*?)(?=^#{1,3} |\Z)", text, re.M | re.S):
-        p = re.search(r"^\*\*In plain words:\*\*[ ]*(.*?)(?:\n\n|\Z)", m.group(2), re.M | re.S)
-        out[m.group(1).strip().strip("`")] = p.group(0).strip() if p else None
+def sections(text: str) -> dict[str, str | None]:
+    """Map each `###` header to its "In plain words" paragraph, or None."""
+    out: dict[str, str | None] = {}
+    plain = r"^\*\*In plain words:\*\*[ ]*(.*?)(?:\n\n|\Z)"
+    for found in re.finditer(r"^### (.+?)\n(.*?)(?=^#{1,3} |\Z)", text, MS):
+        para = re.search(plain, found.group(2), MS)
+        out[found.group(1).strip()] = para.group(0).strip() if para else None
     return out
 
 
-def check_functions(text, names):
-    errs, secs = [], sections(text)
-    have = {norm(k.split("::")[-1]): v for k, v in secs.items()}
-    for n in names:
-        if norm(n) not in secs and norm(n) not in have:
-            errs.append(f"no ### header for {n}")
-        elif not have.get(norm(n)):
-            errs.append(f"no In plain words paragraph for {n}")
+def check_functions(text: str, names: list[str]) -> list[str]:
+    """Check that each root function has a header and a plain-words paragraph."""
+    errs: list[str] = []
+    have = {norm(k): v for k, v in sections(text).items()}
+    for name in names:
+        if norm(name) not in have:
+            errs.append(f"no ### header for {name}")
+        elif not have[norm(name)]:
+            errs.append(f"no In plain words paragraph for {name}")
     return errs
 
 
-def check_page(name, text, ref):
-    errs = []
+def page_sections(text: str) -> dict[str, str | None]:
+    """Map the normalised header names of a page to their paragraphs (also without `New`)."""
+    out: dict[str, str | None] = {}
+    for head, para in sections(text).items():
+        key = norm(head)
+        out[key] = para
+        if key.startswith("new"):
+            out.setdefault(key[3:], para)
+    return out
+
+
+def check_page(name: str, text: str, ref: dict[str, str | None]) -> list[str]:
+    """Check one page. A page without the user-page line has no fault."""
     if MARK not in text:
-        return errs
-    exempt = name.endswith(("functions.md", "under-construction.md"))
+        return []
+    errs: list[str] = []
     if LANGUAGES not in text:
         errs.append("Languages line missing or changed")
     if FOOTER not in text:
         errs.append("footer missing or changed")
-    if not exempt and "## Release notes" not in text:
+    own = name.endswith(("functions.md", "under-construction.md"))
+    if not own and "## Release notes" not in text:
         errs.append("## Release notes missing")
-    body = text.split("\n## Technical notes")[0]
-    for b in BANNED:
-        if b in body:
-            errs.append(f"banned text: {b}")
-    skip = {norm(n) for m in NOT_IN.finditer(text) for n in re.split(r"[,\s]+", m.group(1)) if n}
+    body = text.partition("\n## Technical notes")[0]
+    errs += [f"banned text: {b}" for b in BANNED if b in body]
     if name.endswith("under-construction.md"):
         return errs
-    secs = {}
-    for k, v in sections(text).items():
-        secs[norm(re.sub(r"^New", "", k.split("::")[-1].split(".")[-1].rstrip("()")))] = v
-    for k, v in ref.items():
-        key = norm(k.split("::")[-1])
-        got = {norm(h): p for h, p in sections(text).items()}
-        got.update(secs)
-        if key in got and got[key] != v and got[key] is not None:
-            errs.append(f"plain words of {k} differ from functions.md")
-        elif key not in got and key not in skip and not k.startswith("Model") and ref.get(k):
-            if any(key == norm(x) for x in skip):
-                continue
-            if text.count(f"### ") and any(norm(h) == key for h in got):
-                continue
-            errs.append(f"function {k} is not documented and not listed in Not in this language")
+    skip = {norm(n) for m in NOT_IN.finditer(text) for n in re.split(r"[,\s]+", m.group(1)) if n}
+    got = page_sections(text)
+    for fname, para in ref.items():
+        key = norm(fname)
+        if key in got and got[key] != para:
+            errs.append(f"plain words of {fname} differ from functions.md")
+        elif key not in got and key not in skip:
+            errs.append(f"function {fname} is not documented and not in Not in this language")
     return errs
 
 
-def run(root):
-    root = Path(root)
+def run(root: Path) -> list[str]:
+    """Check functions.md against the crate root and each user page of the repository."""
     names = root_functions((root / "src/lib.rs").read_text())
-    fpath = root / "docs/pages/functions.md"
-    ftext = fpath.read_text()
-    errs = [f"{fpath}: {e}" for e in check_functions(ftext, names)]
-    ref = {k: v for k, v in sections(ftext).items() if v}
-    pages = [root / p for p in PAGES] + sorted(root.glob("docs/*.md")) + sorted(root.glob("docs/pages/*.md"))
-    for p in pages:
-        if p.exists():
-            errs += [f"{p.relative_to(root)}: {e}" for e in check_page(str(p), p.read_text(), ref)]
+    ftext = (root / "docs/pages/functions.md").read_text()
+    errs = [f"docs/pages/functions.md: {e}" for e in check_functions(ftext, names)]
+    ref: dict[str, str | None] = {
+        k: v for k, v in sections(ftext).items() if v and not k.startswith("Model")
+    }
+    pages = [root / p for p in PAGES]
+    pages += sorted(root.glob("docs/*.md")) + sorted(root.glob("docs/pages/*.md"))
+    for page in pages:
+        if page.exists():
+            rel = str(page.relative_to(root))
+            errs += [f"{rel}: {e}" for e in check_page(rel, page.read_text(), ref)]
     return errs
 
 
-def self_test():
+def self_test() -> None:
+    """Run the cases: a good page, and each fault that the check must find."""
     para = "**In plain words:** Tells a thing."
     good = f"# t\n\n{LANGUAGES}\n\n### rafter_length\n\n{para}\n\n**Inputs:** x\n\n{FOOTER}\n"
     ref = sections(good)
     assert not check_functions(good, ["rafter_length"])
     assert check_functions(good.replace("### rafter_length", "### other"), ["rafter_length"])
     assert check_functions(good.replace(para, "nothing"), ["rafter_length"])
-    page = "# p\n\n" + LANGUAGES + "\n\n### RafterLength\n\n" + para + "\n\n## Release notes\n\n" + FOOTER + "\n"
-    assert not check_page("p.md", page, ref), check_page("p.md", page, ref)
-    go = page.replace("RafterLength", "NewRafterLength")
-    assert not check_page("p.md", go, ref)
+    page = f"# p\n\n{LANGUAGES}\n\n### RafterLength\n\n{para}\n\n## Release notes\n\n{FOOTER}\n"
+    assert not check_page("p.md", page, ref)
+    assert not check_page("p.md", page.replace("RafterLength", "NewRafterLength"), ref)
     assert check_page("p.md", page.replace("Tells a thing.", "Tells more."), ref)
     assert check_page("p.md", page.replace(FOOTER, MARK), ref)
     assert check_page("p.md", page.replace(LANGUAGES, "x"), ref)
     assert check_page("p.md", page.replace("## Release notes\n", ""), ref)
     assert check_page("p.md", page.replace("## Release", "mutants\n\n## Release"), ref)
-    assert not check_page("p.md", page.replace("## Release notes", "## Release notes\n\n## Technical notes\n\nmutants"), ref)
-    missing = page.replace("### RafterLength\n\n" + para, "")
+    tech = page.replace("## Release notes", "## Release notes\n\n## Technical notes\n\nmutants")
+    assert not check_page("p.md", tech, ref)
+    missing = page.replace(f"### RafterLength\n\n{para}", "")
     assert check_page("p.md", missing, ref)
     assert not check_page("p.md", missing + "Not in this language: rafter_length\n", ref)
     assert not check_page("p.md", "no marker here", ref)
