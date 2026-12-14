@@ -57,7 +57,7 @@ if ( -f $cargo_file ) {
 is( scalar @Math::RiceMath::Lindblad::EXPORT_OK, 82, 'all functions export both precisions' );
 
 # Given the repository workflow, when its release policy is read, then CPAN upload is tag-only.
-my $workflow = File::Spec->catfile( $dist, '..', '..', '.github', 'workflows', 'cpan.yml' );
+my $workflow = File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );
 ok( -f $workflow, 'CPAN workflow exists' );
 my $workflow_text = read_text($workflow);
 like( $workflow_text, qr/tags:\s*\[['"]v\*['"],\s*['"]perl-v\*['"]\]/xms,
