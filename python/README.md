@@ -158,7 +158,7 @@ Correct the named field before you call the function again.
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
 print(model.d, len(model.rates))
 ```
 
@@ -199,8 +199,8 @@ Output entries have unit 1/time.
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
-rho = [0j, 0j, 0j, 1+0j]
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
+rho = [0j, 0j, 0j, 1 + 0j]
 out = [0j] * 4
 work = [0j] * 8
 rm.lindblad_rhs(model, rho, out, work)
@@ -243,7 +243,7 @@ Output entries have unit 1/time.
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
 out = [0j] * 16
 work = [0j] * 4
 rm.liouvillian(model, out, work)
@@ -285,7 +285,7 @@ Output entries have unit rad/time.
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
 out = [0j] * 4
 rm.effective_hamiltonian(model, out)
 print([f"{z:.6f}" for z in out])
@@ -484,7 +484,7 @@ The output has no unit.
 import pyrmathlindblad as rm
 
 out = [0j] * 2
-rm.coherent_ket(2, 0.5+0.25j, out)
+rm.coherent_ket(2, 0.5 + 0.25j, out)
 print([f"{z:.6f}" for z in out])
 ```
 
@@ -721,7 +721,7 @@ The output matrix has no unit.
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
 out = [0j] * 16
 work = [0j] * 48
 rm.propagator(model, 1.0, out, work)
@@ -767,8 +767,8 @@ The output has no unit.
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
-rho = [0j, 0j, 0j, 1+0j]
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
+rho = [0j, 0j, 0j, 1 + 0j]
 out = [0j] * 4
 work = [0j] * 64
 rm.evolve_exact(model, rho, 1.0, out, work)
@@ -814,8 +814,8 @@ The output has no unit.
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
-rho = [0j, 0j, 0j, 1+0j]
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
+rho = [0j, 0j, 0j, 1 + 0j]
 out = [0j] * 4
 work = [0j] * 20
 rm.evolve_rk4(model, rho, 1.0, 32, out, work)
@@ -863,11 +863,11 @@ The output has no unit.
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
-rho = [0j, 0j, 0j, 1+0j]
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
+rho = [0j, 0j, 0j, 1 + 0j]
 out = [0j] * 4
 work = [0j] * 20
-rm.evolve_rk4_driven(model, [0j, 0.25+0j, 0.25+0j, 0j], 1.0, rho, 1.0, 32, out, work)
+rm.evolve_rk4_driven(model, [0j, 0.25 + 0j, 0.25 + 0j, 0j], 1.0, rho, 1.0, 32, out, work)
 print([f"{z:.6f}" for z in out])
 ```
 
@@ -911,8 +911,8 @@ The output has no unit.
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
-rho = [0j, 0j, 0j, 1+0j]
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
+rho = [0j, 0j, 0j, 1 + 0j]
 out = [0j] * 4
 work = [0j] * 48
 result = rm.evolve_adaptive(model, rho, 1.0, 1e-5, out, work)
@@ -961,7 +961,7 @@ import pyrmathlindblad as rm
 
 out = [0j] * 4
 work = [0j] * 8
-rm.complex_expm(2, [0j, 0j, 0j, 1+0j], 1.0, out, work)
+rm.complex_expm(2, [0j, 0j, 0j, 1 + 0j], 1.0, out, work)
 print([f"{z:.6f}" for z in out])
 ```
 
@@ -1002,7 +1002,7 @@ The output has no unit.
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
 out = [0j] * 4
 work = [0j] * 20
 rm.steady_state(model, out, work)
@@ -1089,7 +1089,7 @@ The output has no unit.
 ```python
 import pyrmathlindblad as rm
 
-rho = [0j, 0j, 0j, 1+0j]
+rho = [0j, 0j, 0j, 1 + 0j]
 out = [0j] * 4
 rm.qubit_relaxation(1.0, 0.1, 1.0, rho, 1.0, out)
 print([f"{z:.6f}" for z in out])
@@ -1135,7 +1135,7 @@ The output has no unit.
 ```python
 import pyrmathlindblad as rm
 
-rho = [0j, 0j, 0j, 1+0j]
+rho = [0j, 0j, 0j, 1 + 0j]
 out = [0j] * 4
 rm.qubit_thermal_relaxation(1.0, 0.5, 0.1, 1.0, rho, 1.0, out)
 print([f"{z:.6f}" for z in out])
@@ -1175,7 +1175,7 @@ The output has no unit.
 ```python
 import pyrmathlindblad as rm
 
-rho = [0j, 0j, 0j, 1+0j]
+rho = [0j, 0j, 0j, 1 + 0j]
 out = [0.0] * 3
 rm.bloch_vector(rho, out)
 print([round(x, 6) for x in out])
@@ -1261,10 +1261,10 @@ The vector and return value have no unit. The return value is a probability when
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
 out = [0j] * 2
 work = [0j] * 16
-result = rm.no_jump_evolve(model, [0j, 1+0j], 1.0, out, work)
+result = rm.no_jump_evolve(model, [0j, 1 + 0j], 1.0, out, work)
 print(f"{result:.6f}")
 print([f"{z:.6f}" for z in out])
 ```
@@ -1310,10 +1310,10 @@ The output has no unit.
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
 out = [0j] * 2
 work = [0j] * 20
-result = rm.jump_trajectory(model, [0j, 1+0j], 1.0, [0.8, 0.5, 0.5, 0.5], out, work)
+result = rm.jump_trajectory(model, [0j, 1 + 0j], 1.0, [0.8, 0.5, 0.5, 0.5], out, work)
 print(result)
 print([f"{z:.6f}" for z in out])
 ```
@@ -1355,9 +1355,9 @@ The return value and each output entry have unit 1/time. These are rates, not no
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
 out = [0.0] * 1
-result = rm.jump_probabilities(model, [0j, 1+0j], out)
+result = rm.jump_probabilities(model, [0j, 1 + 0j], out)
 print(f"{result:.6f}")
 print([round(x, 6) for x in out])
 ```
@@ -1401,9 +1401,9 @@ The output has no unit.
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
 out = [0j] * 2
-rm.apply_jump(model, 0, [0j, 1+0j], out)
+rm.apply_jump(model, 0, [0j, 1 + 0j], out)
 print([f"{z:.6f}" for z in out])
 ```
 
@@ -1444,7 +1444,7 @@ The output and old length have no unit for a state vector.
 import pyrmathlindblad as rm
 
 out = [0j] * 2
-result = rm.normalize_ket(2, [3+0j, 4+0j], out)
+result = rm.normalize_ket(2, [3 + 0j, 4 + 0j], out)
 print(f"{result:.6f}")
 print([f"{z:.6f}" for z in out])
 ```
@@ -1485,8 +1485,8 @@ The result has the unit of `op`.
 ```python
 import pyrmathlindblad as rm
 
-rho = [0j, 0j, 0j, 1+0j]
-result = rm.expectation(2, [0j, 0j, 0j, 1+0j], rho)
+rho = [0j, 0j, 0j, 1 + 0j]
+result = rm.expectation(2, [0j, 0j, 0j, 1 + 0j], rho)
 print(f"{result:.6f}")
 ```
 
@@ -1524,7 +1524,7 @@ The result has the unit of `a`.
 ```python
 import pyrmathlindblad as rm
 
-result = rm.trace_of(2, [0j, 0j, 0j, 1+0j])
+result = rm.trace_of(2, [0j, 0j, 0j, 1 + 0j])
 print(f"{result:.6f}")
 ```
 
@@ -1562,7 +1562,7 @@ The result has the unit of `a`.
 ```python
 import pyrmathlindblad as rm
 
-result = rm.hermiticity_defect(2, [0j, 0j, 0j, 1+0j])
+result = rm.hermiticity_defect(2, [0j, 0j, 0j, 1 + 0j])
 print(f"{result:.6f}")
 ```
 
@@ -1600,7 +1600,7 @@ The result has no unit.
 ```python
 import pyrmathlindblad as rm
 
-rho = [0j, 0j, 0j, 1+0j]
+rho = [0j, 0j, 0j, 1 + 0j]
 result = rm.purity_of(2, rho)
 print(f"{result:.6f}")
 ```
@@ -1644,7 +1644,7 @@ import pyrmathlindblad as rm
 
 out = [0.0] * 2
 work = [0j] * 4
-rm.hermitian_eigenvalues(2, [0j, 0j, 0j, 1+0j], out, work)
+rm.hermitian_eigenvalues(2, [0j, 0j, 0j, 1 + 0j], out, work)
 print([round(x, 6) for x in out])
 ```
 
@@ -1689,7 +1689,7 @@ import pyrmathlindblad as rm
 values = [0.0] * 2
 vectors = [0j] * 4
 work = [0j] * 4
-rm.hermitian_eigensystem(2, [0j, 0j, 0j, 1+0j], values, vectors, work)
+rm.hermitian_eigensystem(2, [0j, 0j, 0j, 1 + 0j], values, vectors, work)
 print([round(x, 6) for x in values])
 print([f"{z:.6f}" for z in vectors])
 ```
@@ -1731,7 +1731,7 @@ The result uses nats, based on the natural logarithm.
 ```python
 import pyrmathlindblad as rm
 
-rho = [0j, 0j, 0j, 1+0j]
+rho = [0j, 0j, 0j, 1 + 0j]
 work = [0j] * 6
 result = rm.von_neumann_entropy(2, rho, work)
 print(f"{result:.6f}")
@@ -1774,9 +1774,9 @@ The result has no unit.
 ```python
 import pyrmathlindblad as rm
 
-rho = [0j, 0j, 0j, 1+0j]
+rho = [0j, 0j, 0j, 1 + 0j]
 work = [0j] * 6
-result = rm.trace_distance(2, rho, [1+0j, 0j, 0j, 0j], work)
+result = rm.trace_distance(2, rho, [1 + 0j, 0j, 0j, 0j], work)
 print(f"{result:.6f}")
 ```
 
@@ -1817,9 +1817,9 @@ The result has no unit.
 ```python
 import pyrmathlindblad as rm
 
-rho = [0j, 0j, 0j, 1+0j]
+rho = [0j, 0j, 0j, 1 + 0j]
 work = [0j] * 16
-result = rm.state_fidelity(2, rho, [1+0j, 0j, 0j, 0j], work)
+result = rm.state_fidelity(2, rho, [1 + 0j, 0j, 0j, 0j], work)
 print(f"{result:.6f}")
 ```
 
@@ -1863,10 +1863,10 @@ Each result has the product of the units of `a` and `b`.
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
-rho = [0j, 0j, 0j, 1+0j]
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
+rho = [0j, 0j, 0j, 1 + 0j]
 work = [0j] * 72
-result = rm.two_time_correlation(model, [0j, 0j, 1+0j, 0j], [0j, 1+0j, 0j, 0j], rho, 1.0, work)
+result = rm.two_time_correlation(model, [0j, 0j, 1 + 0j, 0j], [0j, 1 + 0j, 0j, 0j], rho, 1.0, work)
 print(f"{result:.6f}")
 ```
 
@@ -1911,11 +1911,11 @@ Each result has the product of the units of `a` and `b`.
 ```python
 import pyrmathlindblad as rm
 
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
-rho = [0j, 0j, 0j, 1+0j]
+model = rm.Model(2, [0j, 0j, 0j, 1 + 0j], [0j, 1 + 0j, 0j, 0j], [1.0])
+rho = [0j, 0j, 0j, 1 + 0j]
 out = [0j] * 3
 work = [0j] * 72
-rm.correlation_series(model, [0j, 0j, 1+0j, 0j], [0j, 1+0j, 0j, 0j], rho, 0.5, out, work)
+rm.correlation_series(model, [0j, 0j, 1 + 0j, 0j], [0j, 1 + 0j, 0j, 0j], rho, 0.5, out, work)
 print([f"{z:.6f}" for z in out])
 ```
 
@@ -2002,7 +2002,7 @@ For a calculation with 32-bit numbers:
 import pyrmathlindblad as rm
 
 out = [0j] * 4
-rm.qubit_relaxation_f32(1.0, 0.0, 0.0, [0j, 0j, 0j, 1+0j], 1.0, out)
+rm.qubit_relaxation_f32(1.0, 0.0, 0.0, [0j, 0j, 0j, 1 + 0j], 1.0, out)
 print(f"excited population (f32): {out[3].real:.6f}")
 ```
 
