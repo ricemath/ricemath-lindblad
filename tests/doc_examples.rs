@@ -24,54 +24,36 @@ fn readme_function_index_covers_root_exports() {
             continue;
         }
         for name in exports.trim_matches(['{', '}']).split(", ") {
-            assert_eq!(readme.matches(&format!("| `{name}` | ")).count(), 1);
+            assert_eq!(
+                readme.matches(&format!("| [`{name}`](#{name}) | ")).count(),
+                1
+            );
         }
     }
 }
 
 #[test]
-fn readme_quick_start_block_1() -> Result<(), ricemath_lindblad::Error> {
-    use ricemath_lindblad::{Complex, Model, evolve_exact};
-    let z = Complex::<f64>::zero();
-    let h = [z; 4];
-    let lower = [z, Complex::one(), z, z];
-    let model = Model::new(2, &h, &lower, &[1.0])?;
-    let rho0 = [z, z, z, Complex::one()];
-    let (mut rho, mut work) = ([z; 4], [z; 64]);
-    evolve_exact(&model, &rho0, 1.0, &mut rho, &mut work)?;
-    assert!(
-        rho.get(3)
-            .is_some_and(|ee| (ee.re - (-1.0_f64).exp()).abs() < 1e-12)
-    );
-    Ok::<(), ricemath_lindblad::Error>(())
-}
-
-#[test]
 fn readme_rust_blocks_match_executable_tests() {
-    // Given README code, when examples change, then the executable copy must change with it.
-    assert_block_matches(include_str!("../README.md"), "readme_quick_start");
-}
-
-fn assert_block_matches(page: &str, name: &str) {
-    let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
-    assert_eq!(blocks.len(), 1, "{name}");
-    let body = include_str!("doc_examples.rs")
-        .split_once(&format!("fn {name}_block_1()"))
-        .and_then(|(_, text)| text.split_once("{\n"))
-        .and_then(|(_, text)| text.split_once("\n}"))
-        .map(|(text, _)| text);
-    let block = blocks.first().and_then(|text| text.split("```").next());
-    assert!(body.is_some() && block.is_some(), "{name}");
-    let tokens = |text: &str| {
-        text.chars()
-            .filter(|c| !c.is_whitespace())
-            .collect::<String>()
-    };
-    assert_eq!(
-        tokens(body.unwrap_or("")),
-        tokens(block.unwrap_or("")),
-        "{name}"
-    );
+    // Given README code, when each example runs, then it prints the block that follows it.
+    let page = include_str!("../README.md");
+    let mut pairs = Vec::new();
+    let mut rest = page;
+    while let Some((_, tail)) = rest.split_once("```rust\n") {
+        let Some((_, after)) = tail.split_once("```\n") else {
+            break;
+        };
+        let expected = after
+            .split_once("```text\n")
+            .and_then(|(_, text)| text.split_once("```"))
+            .map(|(text, _)| text);
+        pairs.push(expected);
+        rest = after;
+    }
+    assert_eq!(pairs.len(), EXAMPLES.len());
+    for (i, (example, expected)) in EXAMPLES.iter().zip(pairs).enumerate() {
+        let printed = example().unwrap_or_default();
+        assert_eq!(Some(printed.as_str()), expected, "example {i}");
+    }
 }
 
 #[test]
@@ -86,14 +68,14 @@ fn readme_sections_and_metadata_obey_package_limits() {
         headings,
         [
             "## Install",
-            "## Example",
-            "## What you can calculate",
+            "## Quick start",
             "## Functions",
-            "## Errors and inputs",
+            "## Errors",
             "## Number types",
-            "## Accuracy and validation",
-            "## Other languages",
-            "## Citations and licence",
+            "## Accuracy",
+            "## Sources",
+            "## Release notes",
+            "## Help",
         ]
     );
     let package = include_str!("../Cargo.toml")
@@ -1114,11 +1096,3 @@ const EXAMPLES: &[fn() -> ExampleResult] = &[
     example_48,
 ];
 // END README EXAMPLES
-
-#[test]
-fn dump_examples() -> Result<(), Box<dyn core::error::Error>> {
-    for (i, example) in EXAMPLES.iter().enumerate() {
-        println!("@@{i}\n{}", example()?);
-    }
-    Ok(())
-}
