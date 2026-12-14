@@ -170,9 +170,11 @@ fn kernels_agree_bit_for_bit() {
         (a, s, v)
     };
     force_scalar_kernel(false);
-    let name = batch_kernel();
     #[cfg(all(feature = "simd", target_arch = "x86_64", feature = "std"))]
-    assert_eq!(name == "avx2", std::is_x86_feature_detected!("avx2"));
+    assert_eq!(
+        batch_kernel() == "avx2",
+        std::is_x86_feature_detected!("avx2")
+    );
     let auto = run();
     force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");

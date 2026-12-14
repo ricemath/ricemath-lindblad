@@ -2,6 +2,7 @@
 
 use core::sync::atomic::{AtomicBool, Ordering};
 
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
 use crate::float::Float;
 
 /// The most lanes in one chunk.
