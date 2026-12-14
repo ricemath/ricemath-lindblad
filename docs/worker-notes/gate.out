@@ -729,3 +729,646 @@ test endpoint_and_channel_equalities ... ok
 test common::common_replay_helpers_are_used ... ok
 test common::common_helpers_are_used ... ok
 test adaptive_relative_scale ... ok
+test adaptive_underflow_hits_attempt_limit ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+     Running tests/mutants_2_operators_expm.rs (target/debug/build/ricemath-lindblad/b316bac07e60642f/out/mutants_2_operators_expm-b316bac07e60642f)
+
+running 5 tests
+test expm_refuses_short_buffers ... ok
+test evolve_exact_refuses_short_work ... ok
+test operators_clear_the_whole_block ... ok
+test hermitian_tolerance_scales_with_the_entry_size ... ok
+test thermal_state_clears_and_checks_room ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_observe_propagate.rs (target/debug/build/ricemath-lindblad/12ceb587bd65b8ec/out/mutants_3_observe_propagate-12ceb587bd65b8ec)
+
+running 6 tests
+test equal_diagonal_gives_the_positive_first_vector ... ok
+test correlation_series_work_boundary ... ok
+test equal_eigenvalues_keep_their_vectors ... ok
+test scale_uses_every_entry ... ok
+test off_diagonal_at_the_tolerance_is_converged ... ok
+test thermal_relaxation_rejects_overflowing_coherence_alone ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_observe_complex.rs (target/debug/build/ricemath-lindblad/732fb83d5a00478e/out/mutants_4_observe_complex-732fb83d5a00478e)
+
+running 5 tests
+test fidelity_rejects_short_work_for_two_levels ... ok
+test exact_evolution_rejects_short_work_for_two_levels ... ok
+test common::common_replay_helpers_are_used ... ok
+test thermal_relaxation_never_returns_a_non_finite_ground_population ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_5_complex.rs (target/debug/build/ricemath-lindblad/6299589d4b7cce3d/out/mutants_5_complex-6299589d4b7cce3d)
+
+running 5 tests
+test zero_has_positive_zero_bits_in_both_parts ... ok
+test zero_is_the_additive_identity_with_signed_zeros ... ok
+test zero_matches_default_bits ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_6_float_observe.rs (target/debug/build/ricemath-lindblad/bed6e9dfa93f818e/out/mutants_6_float_observe-bed6e9dfa93f818e)
+
+running 4 tests
+test infinities_keep_their_sign ... ok
+test nan_payload_keeps_top_fraction_bits ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_9_float_observe.rs (target/debug/build/ricemath-lindblad/e6e696764716a4e9/out/mutants_9_float_observe-e6e696764716a4e9)
+
+running 2 tests
+test eigensystem_3x3_residual_is_small ... ok
+test fidelity_3x3_is_symmetric_and_in_range ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/observe.rs (target/debug/build/ricemath-lindblad/e8188d387268ecd6/out/observe-e8188d387268ecd6)
+
+running 8 tests
+test checks_in_argument_order ... ok
+test f32_agrees_with_f64 ... ok
+test properties_f64 ... ok
+test properties_f32 ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/operators.rs (target/debug/build/ricemath-lindblad/51642133a541fb01/out/operators-51642133a541fb01)
+
+running 9 tests
+test checks_precede_writes_and_preserve_tails ... ok
+test state_checks_and_tails ... ok
+test float_types_agree ... ok
+test properties_f64 ... ok
+test properties_f32 ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/propagate.rs (target/debug/build/ricemath-lindblad/d24a500bc26286b8/out/propagate-d24a500bc26286b8)
+
+running 8 tests
+test checks_precede_writes_and_name_first_bad_argument ... ok
+test route_p_f32 ... ok
+test f32_agrees_with_f64 ... ok
+test route_p_f64 ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/qubit.rs (target/debug/build/ricemath-lindblad/2c15c388747d5ad4/out/qubit-2c15c388747d5ad4)
+
+running 12 tests
+test coherence_modulus_follows_the_decay ... ok
+test long_time_populations_are_the_ground_state ... ok
+test f32_agrees_with_f64 ... ok
+test steady_excitation_is_below_one_half_and_rises ... ok
+test scaling_the_rates_leaves_the_steady_state ... ok
+test zero_gamma1_is_invalid_input ... ok
+test zero_time_returns_rho0_by_bits ... ok
+test trace_is_one_and_matrix_is_hermitian ... ok
+test replay_f64 ... ok
+test common::common_replay_helpers_are_used ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/qubit_thermal.rs (target/debug/build/ricemath-lindblad/003334efdd653b33/out/qubit_thermal-003334efdd653b33)
+
+running 4 tests
+test limits_trace_roundtrip_and_tails ... ok
+test replay_both_precisions ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-lindblad/0a4159f283344efe/out/readme_for_users-0a4159f283344efe)
+
+running 4 tests
+test readme_starts_with_crate_name_and_description ... ok
+test readme_install_example_and_citations_are_in_order ... ok
+test readme_other_languages_have_status_and_link ... ok
+test readme_has_no_repository_work_text ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-lindblad/07669cd35e9c9ce1/out/replay_guard-07669cd35e9c9ce1)
+
+running 13 tests
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test f32_arguments_are_f32_values ... ok
+test replay_rejects_the_unscaled_driven_qubit_in_f32 - should panic ... ok
+test replay_rejects_the_unscaled_norm_in_f32 - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test variants_are_empty ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_result_of_the_wrong_length - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test helpers_accept_the_f64_oracle ... ok
+test helpers_accept_the_f32_oracle ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/rk4.rs (target/debug/build/ricemath-lindblad/2e99640743cad3fd/out/rk4-2e99640743cad3fd)
+
+running 8 tests
+test fourth_order_convergence ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test precisions_agree ... ok
+test route_p_f32 ... ok
+test route_p_f64 ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/spin.rs (target/debug/build/ricemath-lindblad/bf08978dab13e66a/out/spin-bf08978dab13e66a)
+
+running 3 tests
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test replay_commutators_casimir_and_conventions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/steady.rs (target/debug/build/ricemath-lindblad/0058e9632cd60aaa/out/steady-0058e9632cd60aaa)
+
+running 7 tests
+test precisions_agree ... ok
+test route_p_f64 ... ok
+test route_p_f32 ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-lindblad/42773f8ee5ea6278/out/sverif-42773f8ee5ea6278)
+
+running 55 tests
+test coherent_magnitude_boundaries ... ok
+test binding_report_lists_41_functions ... ok
+test c_fixture_replay_covers_missing_functions ... ok
+test d4_06_exponential_identities ... ok
+test d4_04_oscillator_identities ... ok
+test complex_arithmetic_matches_integer_reference ... ok
+test d4_10_qubit_properties ... ok
+test d4_11_jump_identities ... ok
+test d4_12_survival_properties ... ok
+test d4_05_observation_identities ... ok
+test common::common_replay_helpers_are_used ... ok
+test d4_09_steady_identities ... ok
+test d4_08_integrator_properties ... ok
+test d4_17_thermal_bloch_properties ... ok
+test d4_16_fidelity_properties ... ok
+test common::common_helpers_are_used ... ok
+test edge_checks_in_both_precisions ... ok
+test edge_kets_and_jump_indices ... ok
+test d4_15_spectral_properties ... ok
+test d7_2_spec_bounds_recomputed_from_c8 ... ok
+test eigensystem_residuals_and_degeneracy ... ok
+test error_names_of_edges ... ok
+test error_names_of_operators_and_model ... ok
+test error_names_of_spectral_and_qubit_edges ... ok
+test expm_edges_and_errors ... ok
+test fresh_artifact_shape_and_unique_inputs ... ok
+test fresh_dynamics_inventory ... ok
+test d4_07_propagator_identities ... ok
+test fresh_oracle_covers_all_functions ... ok
+test d4_14_spin_algebra ... ok
+test fresh_inputs_are_excluded_from_every_fixture_set ... ok
+test fresh_rows_follow_route_and_bound_policy ... ok
+test fresh_rows_have_oracle_and_route_x_for_spectral_and_qubit ... ok
+test generator_and_evolution_identities ... ok
+test fresh_points_f32 ... ok
+test ladder_identities_d1_to_16 ... ok
+test manifest_lists_every_data_file ... ok
+test go_fixture_replay_names_every_function ... ok
+test multi_jump_model_accessors ... ok
+test observe_properties ... ok
+test observer_identities_on_operators ... ok
+test periodic_drive_and_correlation_identities_and_edges ... ok
+test physical_state_identities ... ok
+test public_functions_have_doc_evidence_or_finding ... ok
+test method_routes_match_independent_replays ... ok
+test public_support_api_usage ... ok
+test root_exports_compile ... ok
+test public_item_doc_gaps_are_all_in_findings ... ok
+test fresh_points_f64 ... ok
+test binding_core_results ... ok
+test survival_jump_decisions_and_ensemble ... ok
+test d4_13_trajectory_ensemble ... ok
+test edge_trajectory ... ok
+test edge_oscillator_expm_and_rk4 ... ok
+test edge_solver_limits ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s
+
+     Running tests/trajectory.rs (target/debug/build/ricemath-lindblad/726a4e1587422af3/out/trajectory-726a4e1587422af3)
+
+running 7 tests
+test common::common_replay_helpers_are_used ... ok
+test decay_normalization_closed_system_and_errors ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test fixture_precision_agrees ... ok
+test replay_f64 ... ok
+test ensemble_matches_decay_density ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+
+     Running tests/version_tree.rs (target/debug/build/ricemath-lindblad/23c28dcc46db55a2/out/version_tree-23c28dcc46db55a2)
+
+running 2 tests
+test every_manifest_and_lock_entry_states_the_crate_version ... ok
+gate: python/pyproject.toml has 9.9.9, Cargo.toml has 0.1.1
+gate: python/pyproject.toml: no version in [project]
+test gate_check_fails_when_the_python_version_differs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-lindblad-capi/053dd29eb9d5585c/out/ricemath_lindblad_capi-053dd29eb9d5585c)
+
+running 99 tests
+test tests::c32::generator_liouvillian ... ok
+test tests::c32::generator_effective_hamiltonian ... ok
+test tests::c32::jumps_normalize ... ok
+test tests::c32::observe_eigenvalues ... ok
+test tests::c32::generator_rhs ... ok
+test tests::c32::observe_defect ... ok
+test tests::c32::observe_entropy ... ok
+test tests::c32::observe_eigensystem ... ok
+test tests::c32::jumps_probabilities ... ok
+test tests::c32::observe_fidelity ... ok
+test tests::c32::observe_expectation ... ok
+test tests::c32::observe_trace ... ok
+test tests::c32::observe_trace_distance ... ok
+test tests::c32::observe_purity ... ok
+test tests::c32::jumps_apply ... ok
+test tests::c32::part4_driven_qubit_steady_state ... ok
+test tests::c32::part4_bloch_state ... ok
+test tests::c32::part4_bloch_vector ... ok
+test tests::c32::part4_evolve_rk4 ... ok
+test tests::c32::part4_correlation_series ... ok
+test tests::c32::part4_jump_trajectory ... ok
+test tests::c32::part4_no_jump_evolve ... ok
+test tests::c32::part4_propagate_failure ... ok
+test tests::c32::adaptive_evolve ... ok
+test tests::c32::part4_evolve_exact ... ok
+test tests::c32::part4_qubit_relaxation ... ok
+test tests::c32::part4_propagator ... ok
+test tests::c32::part4_rk4_failure ... ok
+test tests::c32::part4_qubit_thermal_relaxation ... ok
+test tests::c32::part4_trajectory_failure ... ok
+test tests::c32::part4_steady_failure ... ok
+test tests::c32::part4_steady_state ... ok
+test tests::c64::generator_effective_hamiltonian ... ok
+test tests::c32::part4_two_time_correlation ... ok
+test tests::c64::generator_liouvillian ... ok
+test tests::c64::observe_defect ... ok
+test tests::c64::generator_rhs ... ok
+test tests::c64::observe_eigensystem ... ok
+test tests::c64::jumps_apply ... ok
+test tests::c64::jumps_normalize ... ok
+test tests::c64::observe_eigenvalues ... ok
+test tests::c64::observe_entropy ... ok
+test tests::c64::observe_expectation ... ok
+test tests::c64::jumps_probabilities ... ok
+test tests::c64::observe_purity ... ok
+test tests::c64::observe_fidelity ... ok
+test tests::c64::adaptive_evolve ... ok
+test tests::c64::observe_trace ... ok
+test tests::c64::observe_trace_distance ... ok
+test tests::c32::part4_evolve_rk4_driven ... ok
+test tests::c64::part4_bloch_state ... ok
+test tests::c64::part4_bloch_vector ... ok
+test tests::c64::part4_driven_qubit_steady_state ... ok
+test tests::c64::part4_evolve_rk4 ... ok
+test tests::c64::part4_correlation_series ... ok
+test tests::c64::part4_no_jump_evolve ... ok
+test tests::c64::part4_jump_trajectory ... ok
+test tests::c64::part4_evolve_exact ... ok
+test tests::c64::part4_propagate_failure ... ok
+test tests::c64::part4_qubit_relaxation ... ok
+test tests::c64::part4_propagator ... ok
+test tests::c64::part4_qubit_thermal_relaxation ... ok
+test tests::c64::part4_steady_failure ... ok
+test tests::c64::part4_rk4_failure ... ok
+test tests::caught_panic ... ok
+test tests::c64::part4_steady_state ... ok
+test tests::c64::part4_trajectory_failure ... ok
+test tests::layouts_and_metadata ... ok
+test tests::mapping_and_text ... ok
+test tests::expm_f32 ... ok
+test tests::expm_f64 ... ok
+test tests::operators32::invalid_state_arguments ... ok
+test tests::c64::part4_two_time_correlation ... ok
+test tests::operators32::create ... ok
+test tests::operators32::coherent_ket ... ok
+test tests::operators32::spin_lower ... ok
+test tests::c64::part4_evolve_rk4_driven ... ok
+test tests::operators32::destroy ... ok
+test tests::operators32::spin_raise ... ok
+test tests::operators32::spin_x ... ok
+test tests::operators32::number_operator ... ok
+test tests::operators32::spin_z ... ok
+test tests::operators32::spin_y ... ok
+test tests::operators64::invalid_state_arguments ... ok
+test tests::operators64::destroy ... ok
+test tests::operators64::coherent_ket ... ok
+test tests::operators64::spin_lower ... ok
+test tests::operators64::create ... ok
+test tests::operators64::number_operator ... ok
+test tests::operators64::spin_x ... ok
+test tests::operators64::spin_raise ... ok
+test tests::text_truncates_at_utf8_boundaries_and_keeps_the_final_nul ... ok
+test tests::operators64::spin_y ... ok
+test tests::operators64::spin_z ... ok
+test tests::zeros_match_default_by_bits_for_every_float_type ... ok
+test tests::operators64::thermal_state ... ok
+test tests::operators32::thermal_state ... ok
+test tests::c32::part4_large_buffers ... ok
+test tests::c64::part4_large_buffers ... ok
+
+test result: ok. 99 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/mutants_10_zeros.rs (target/debug/build/ricemath-lindblad-capi/6a826ebdf51b3e62/out/mutants_10_zeros-6a826ebdf51b3e62)
+
+running 2 tests
+test jump_staging_boundaries_f32 ... ok
+test jump_staging_boundaries_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_11_zeros.rs (target/debug/build/ricemath-lindblad-capi/30f146eb346bbd77/out/mutants_11_zeros-30f146eb346bbd77)
+
+running 2 tests
+test scalar_eigenvalue_staging_f64 ... ok
+test scalar_eigenvalue_staging_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_12_zeros.rs (target/debug/build/ricemath-lindblad-capi/c79e23c9a74f4b04/out/mutants_12_zeros-c79e23c9a74f4b04)
+
+running 3 tests
+test positioned_codes_keep_exact_kind_names ... ok
+test bloch_staging_boundaries_f32 ... ok
+test bloch_staging_boundaries_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_13_zeros.rs (target/debug/build/ricemath-lindblad-capi/8114bcdbb414ea4c/out/mutants_13_zeros-8114bcdbb414ea4c)
+
+running 3 tests
+test all_kind_names_preserve_nul_and_ignore_position_bits ... ok
+test jump_staging_f32 ... ok
+test jump_staging_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_14_zeros.rs (target/debug/build/ricemath-lindblad-capi/2e5cf066db3a47b8/out/mutants_14_zeros-2e5cf066db3a47b8)
+
+running 2 tests
+test invalid_bloch_staging_f32 ... ok
+test invalid_bloch_staging_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_15_zeros.rs (target/debug/build/ricemath-lindblad-capi/87095038b3af382c/out/mutants_15_zeros-87095038b3af382c)
+
+running 2 tests
+test zero_eigenvalue_staging_f64 ... ok
+test zero_eigenvalue_staging_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_17_zeros.rs (target/debug/build/ricemath-lindblad-capi/66d18bf906c8dabf/out/mutants_17_zeros-66d18bf906c8dabf)
+
+running 2 tests
+test zero_staging_bloch_vector_f64 ... ok
+test zero_staging_bloch_vector_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_18_zeros.rs (target/debug/build/ricemath-lindblad-capi/d8dc525178d83c4f/out/mutants_18_zeros-d8dc525178d83c4f)
+
+running 2 tests
+test zero_staging_eigensystem_f32 ... ok
+test zero_staging_eigensystem_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_19_zeros.rs (target/debug/build/ricemath-lindblad-capi/40c915dafcfe4b49/out/mutants_19_zeros-40c915dafcfe4b49)
+
+running 1 test
+test kind_and_name_match_for_each_code ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_zeros.rs (target/debug/build/ricemath-lindblad-capi/0e67eb423859c79b/out/mutants_1_zeros-0e67eb423859c79b)
+
+running 3 tests
+test real_staging_matches_core_f32 ... ok
+test full_codes_decode_to_exact_kinds_and_names ... ok
+test real_staging_matches_core_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_zeros.rs (target/debug/build/ricemath-lindblad-capi/ca5aa1b846a096f0/out/mutants_2_zeros-ca5aa1b846a096f0)
+
+running 2 tests
+test eigenvalue_staging_f32 ... ok
+test eigenvalue_staging_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_zeros.rs (target/debug/build/ricemath-lindblad-capi/d3c5665d0553705b/out/mutants_3_zeros-d3c5665d0553705b)
+
+running 2 tests
+test zero_jump_staging_f32 ... ok
+test zero_jump_staging_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_zeros.rs (target/debug/build/ricemath-lindblad-capi/b103fe6128721da3/out/mutants_5_zeros-b103fe6128721da3)
+
+running 3 tests
+test every_kind_preserves_its_exact_name_with_position_bits ... ok
+test bloch_zero_staging_f64 ... ok
+test bloch_zero_staging_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_zeros.rs (target/debug/build/ricemath-lindblad-capi/336806bab6db88ad/out/mutants_6_zeros-336806bab6db88ad)
+
+running 2 tests
+test empty_jump_staging_f32 ... ok
+test empty_jump_staging_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_zeros.rs (target/debug/build/ricemath-lindblad-capi/7672d67dbb97dac5/out/mutants_7_zeros-7672d67dbb97dac5)
+
+running 2 tests
+test zero_eigensystem_f32 ... ok
+test zero_eigensystem_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_zeros.rs (target/debug/build/ricemath-lindblad-capi/1e39985a38c8bd41/out/mutants_9_zeros-1e39985a38c8bd41)
+
+running 2 tests
+test transverse_bloch_staging_f32 ... ok
+test transverse_bloch_staging_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-lindblad-capi/ac01b88cbaf4c3fc/out/replay-ac01b88cbaf4c3fc)
+
+running 4 tests
+test replay::threads_repeat_the_serial_run ... ok
+test replay::wrong_core_binding_is_named ... ok
+test replay::replay_f32 ... ok
+test replay::replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-lindblad-wasm/c19582b7b45c2779/out/ricemath_lindblad_wasm-c19582b7b45c2779)
+
+running 7 tests
+test tests::a_wrong_call_gives_100_and_no_result ... ok
+test tests::core_errors_give_the_c_code_and_the_field ... ok
+test tests::remaining_modules_map_core_errors ... ok
+test tests::state_and_exports_follow_the_call ... ok
+test tests::remaining_wrong_counts_clear_run_results ... ok
+test tests::names_cover_the_c_exports ... ok
+test tests::every_function_gives_the_core_bits ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_lindblad
+
+running 68 tests
+test src/complex.rs - complex::Complex<T>::div_real (line 237) ... ok
+test src/complex.rs - complex::Complex<T>::mul_neg_i (line 264) ... ok
+test src/complex.rs - complex::Complex<T>::abs (line 186) ... ok
+test src/complex.rs - complex::Complex<T>::conj (line 135) ... ok
+test src/complex.rs - complex::Complex (line 14) ... ok
+test src/complex.rs - complex::Complex<T>::is_finite (line 315) ... ok
+test src/adaptive.rs - adaptive::evolve_adaptive (line 89) ... ok
+test src/complex.rs - complex::Complex<T>::max_part (line 291) ... ok
+test src/complex.rs - complex::Complex<T>::new (line 39) ... ok
+test src/complex.rs - complex::Complex<T>::norm_sqr (line 162) ... ok
+test src/complex.rs - complex::Complex<T>::one (line 111) ... ok
+test src/complex.rs - complex::Complex<T>::real (line 63) ... ok
+test src/complex.rs - complex::Complex<T>::scale (line 210) ... ok
+test src/complex.rs - complex::Complex<T>::zero (line 87) ... ok
+test src/expm.rs - expm::complex_expm (line 70) ... ok
+test src/error.rs - error::Error (line 29) ... ok
+test src/float.rs - float::Float (line 85) ... ok
+test src/jumps.rs - jumps::apply_jump (line 172) ... ok
+test src/jumps.rs - jumps::normalize_ket (line 66) ... ok
+test src/generator.rs - generator::effective_hamiltonian (line 152) ... ok
+test src/generator.rs - generator::liouvillian (line 103) ... ok
+test src/generator.rs - generator::lindblad_rhs (line 49) ... ok
+test src/jumps.rs - jumps::jump_probabilities (line 111) ... ok
+test src/lib.rs - (line 28) ... ok
+test src/model.rs - model::Model<'a,T>::dim (line 108) ... ok
+test src/model.rs - model::Model<'a,T>::jump_count (line 137) ... ok
+test src/model.rs - model::Model (line 23) ... ok
+test src/model.rs - model::Model<'a,T>::jump (line 200) ... ok
+test src/model.rs - model::Model<'a,T>::hamiltonian (line 169) ... ok
+test src/model.rs - model::Model<'a,T>::new (line 65) ... ok
+test src/lib.rs - VERSION (line 142) ... ok
+test src/model.rs - model::Model<'a,T>::rate (line 236) ... ok
+test src/observe.rs - observe::expectation (line 59) ... ok
+test src/observe.rs - observe::hermitian_eigensystem (line 433) ... ok
+test src/observe.rs - observe::hermitian_eigenvalues (line 231) ... ok
+test src/observe.rs - observe::hermiticity_defect (line 150) ... ok
+test src/lib.rs - (line 42) ... ok
+test src/observe.rs - observe::purity_of (line 194) ... ok
+test src/observe.rs - observe::state_fidelity (line 489) ... ok
+test src/observe.rs - observe::trace_distance (line 388) ... ok
+test src/observe.rs - observe::trace_of (line 108) ... ok
+test src/operators.rs - operators::create (line 108) ... ok
+test src/observe.rs - observe::von_neumann_entropy (line 354) ... ok
+test src/operators.rs - operators::coherent_ket (line 251) ... ok
+test src/operators.rs - operators::number_operator (line 151) ... ok
+test src/operators.rs - operators::destroy (line 65) ... ok
+test src/operators.rs - operators::spin_raise (line 333) ... ok
+test src/operators.rs - operators::spin_lower (line 365) ... ok
+test src/operators.rs - operators::spin_x (line 393) ... ok
+test src/operators.rs - operators::spin_z (line 305) ... ok
+test src/operators.rs - operators::thermal_state (line 195) ... ok
+test src/operators.rs - operators::spin_y (line 422) ... ok
+test src/propagate.rs - propagate::correlation_series (line 192) ... ok
+test src/propagate.rs - propagate::evolve_exact (line 102) ... ok
+test src/propagate.rs - propagate::two_time_correlation (line 156) ... ok
+test src/propagate.rs - propagate::propagator (line 52) ... ok
+test src/qubit.rs - qubit::bloch_vector (line 281) ... ok
+test src/qubit.rs - qubit::qubit_relaxation (line 81) ... ok
+test src/qubit.rs - qubit::bloch_state (line 314) ... ok
+test src/qubit.rs - qubit::qubit_thermal_relaxation (line 219) ... ok
+test src/qubit.rs - qubit::driven_qubit_steady_state (line 151) ... ok
+test src/rk4.rs - rk4::evolve_rk4 (line 67) ... ok
+test src/rk4.rs - rk4::evolve_rk4_driven (line 116) ... ok
+test src/steady.rs - steady::steady_state (line 157) ... ok
+test src/trajectory.rs - trajectory::no_jump_evolve (line 78) ... ok
+test src/trajectory.rs - trajectory::jump_trajectory (line 138) ... ok
+test src/types.rs - types::MAX_DIM (line 11) ... ok
+test src/types.rs - types::MAX_SUPER (line 24) ... ok
+
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 2 tests
+test src/error.rs - error::Error (line 18) - compile fail ... ok
+test src/float.rs - float::Float (line 23) - compile fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+all doctests ran in 0.86s; merged doctests compilation took 0.79s
+   Doc-tests ricemath_lindblad_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_lindblad_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-lindblad v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124217-d00aa86ab564494499895c285819c8b7/demand-b776fcb5115b49da9f95939c86e12f10-20261213-205214/work)
