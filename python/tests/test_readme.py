@@ -52,7 +52,7 @@ def test_example_runs_and_prints_the_documented_output(
 @pytest.mark.parametrize("page", ["```python\npass\n```", "```python\npass\n```\n```sh\nx\n```"])
 def test_examples_require_output(page: str) -> None:
     """Given an example without output, when parsed, then the check rejects it."""
-    with pytest.raises(AssertionError):
+    with pytest.raises(pytest.fail.Exception, match="missing output block"):
         example_pairs(page)
 
 
@@ -68,7 +68,7 @@ def test_pyproject_uses_the_readme_file_and_has_the_urls() -> None:
 
 
 def test_every_link_is_absolute() -> None:
-    """Check that every link target starts with https."""
+    """Given each link, when read, then it is absolute or points within the page."""
     targets = re.findall(r"\]\(([^)]*)\)", README)
     require(targets, "readme check")
     require(all(target.startswith(("https://", "#")) for target in targets), "readme check")
@@ -106,7 +106,7 @@ def test_function_sections_match_stubs_and_plain_words() -> None:
     stub = ast.parse((PYTHON_DIR / "pyrmathlindblad/__init__.pyi").read_text())
     guide = (PYTHON_DIR.parent / "docs/pages/functions.md").read_text()
     sections = dict(
-        re.findall(r"^### (\w+)\n(.*?)(?=^### |^## |\Z)", README, re.MULTILINE | re.DOTALL)
+        re.findall(r"^### (\w+)\n(.*?)(?=^### |^## |\Z)", README, re.MULTILINE | re.DOTALL),
     )
     for node in stub.body:
         if not isinstance(node, ast.FunctionDef) or node.name.endswith("_f32"):

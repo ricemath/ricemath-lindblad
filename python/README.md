@@ -6,7 +6,7 @@ This library helps you work out how a small quantum system changes when it is no
 
 It is for Python users who do physics, engineering and quantum optics calculations.
 It evolves density matrices, finds steady states and simulates quantum jump trajectories.
-All formulas use `hbar = 1`. Choose one time unit for the whole calculation.
+All formulas use `hbar = 1`, where hbar is the reduced Planck constant. Choose one time unit for the whole calculation.
 Use its inverse for rates and angular frequencies.
 
 - **State:** the full description of a quantum system at one time, kept as a matrix (the density matrix).
@@ -149,6 +149,12 @@ The signatures use the aliases from the type stubs:
 `Sequence` and `MutableSequence` come from `collections.abc`.
 A Python list works for all three aliases.
 For error classes shared by every call, see [Errors](#errors).
+Angular frequency uses radians (rad) per time unit.
+A conjugate transpose turns rows into columns and reverses the imaginary parts.
+For Hermitian inputs, the calls use the lower triangle and real diagonal.
+Small rounding differences between the two triangles are accepted.
+The check allows a difference of at most `64*epsilon*m`.
+Here `m` is the largest absolute real or imaginary input part.
 
 ### Model
 
@@ -210,7 +216,7 @@ Also available as `complex_expm_f32`, with the same arguments and result type.
 | `out` | `B` | none | Output buffer | At least `n*n` entries |
 | `work` | `B` | none | Temporary space | At least `2*n*n` complex entries |
 
-**Result:** `None`; no unit. `out` holds exp(t a).
+**Result:** Returns `None`. Output unit: no unit. `out` holds exp(t a).
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 `NoValueError` (also `ArithmeticError`): The matrix norm or exponential overflows. Reduce the magnitude of `t*a`.
@@ -254,7 +260,7 @@ Also available as `lindblad_rhs_f32`, with the same arguments and result type.
 | `out` | `B` | 1 per time | Output buffer | At least `d*d` entries |
 | `work` | `B` | none | Temporary space | At least `2*d*d` complex entries |
 
-**Result:** `None`; 1 per unit time. `out` holds the rate of change of `rho`, per unit time.
+**Result:** Returns `None`. Output unit: 1 per unit time. `out` holds the rate of change of `rho`, per unit time.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 This includes invalid fields in `model`.
@@ -299,7 +305,7 @@ Also available as `liouvillian_f32`, with the same arguments and result type.
 | `out` | `B` | 1 per time | Output buffer | At least `d**4` entries |
 | `work` | `B` | none | Temporary space | At least `d*d` complex entries |
 
-**Result:** `None`; 1 per unit time. The Liouvillian matrix, row by row, for the row-by-row layout of the state.
+**Result:** Returns `None`. Output unit: 1 per unit time. The Liouvillian matrix, row by row, for the row-by-row layout of the state.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 This includes invalid fields in `model`.
@@ -342,7 +348,7 @@ Also available as `effective_hamiltonian_f32`, with the same arguments and resul
 | `model` | `Model` | none | System inputs; `d = model.d` | Must meet the Model table |
 | `out` | `B` | 1 per time | Output buffer | At least `d*d` entries |
 
-**Result:** `None`; 1 per unit time. The effective energy matrix (not Hermitian when a rate is above 0).
+**Result:** Returns `None`. Output unit: 1 per unit time. The effective energy matrix (not Hermitian when a rate is above 0).
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 This includes invalid fields in `model`.
@@ -523,7 +529,7 @@ Also available as `apply_jump_f32`, with the same arguments and result type.
 | `psi` | `C` | none | State vector | Exactly `d` finite complex entries |
 | `out` | `B` | none | Output buffer | At least `d` entries |
 
-**Result:** `None`; no unit. `out` holds the new vector with length 1.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the new vector with length 1.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 This includes invalid fields in `model`.
@@ -567,7 +573,7 @@ Also available as `expectation_f32`, with the same arguments and result type.
 | `op` | `C` | measurement unit | Measurement matrix | Exactly `d*d` finite entries |
 | `rho` | `C` | none | State matrix | Exactly `d*d` finite entries |
 
-**Result:** `complex`; the unit of `op`. One complex number, Tr(op rho). For a Hermitian `op` the imaginary part is near 0.
+**Result:** `complex`; the unit of `op` times the unit of `rho` (normally none). One complex number, Tr(op rho). For a Hermitian `op` the imaginary part is near 0.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 Python argument and conversion errors also apply; see [Errors](#errors).
@@ -725,13 +731,13 @@ Also available as `hermitian_eigenvalues_f32`, with the same arguments and resul
 |---|---|---|---|---|
 | `d` | `int` | count | Matrix dimension | Integer from 1 to 16 |
 | `a` | `C` | chosen matrix unit | Matrix | Exactly `d*d` finite entries; Hermitian |
-| `out` | `R` | none | Output buffer | At least `d` entries |
+| `out` | `R` | unit of `a` | Output buffer | At least `d` entries |
 | `work` | `B` | none | Temporary space | At least `d*d` complex entries |
 
-**Result:** `None`; the unit of `a` (eigenvectors have no unit). `out` holds the eigenvalues in rising order.
+**Result:** Returns `None`. Output unit: the unit of `a` (eigenvectors have no unit). `out` holds the eigenvalues in rising order.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
-`NoValueError` (also `ArithmeticError`): The Jacobi eigenvalue method does not converge. Check the matrix scale and try a better scaled input.
+`NoValueError` (also `ArithmeticError`): The eigenvalue calculation overflows or does not converge within 64 sweeps. Use a smaller matrix scale.
 Python argument and conversion errors also apply; see [Errors](#errors).
 
 **Example:**
@@ -775,7 +781,7 @@ Also available as `von_neumann_entropy_f32`, with the same arguments and result 
 **Result:** `float`; natural entropy units. A real number from 0 to ln(d), in natural units.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
-`NoValueError` (also `ArithmeticError`): The Jacobi eigenvalue method does not converge. Check the matrix scale and try a better scaled input.
+`NoValueError` (also `ArithmeticError`): The eigenvalue calculation overflows or does not converge within 64 sweeps. Use a smaller matrix scale.
 Python argument and conversion errors also apply; see [Errors](#errors).
 
 **Example:**
@@ -818,7 +824,7 @@ Also available as `trace_distance_f32`, with the same arguments and result type.
 **Result:** `float`; no unit. A real number from 0 to 1 for true states.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
-`NoValueError` (also `ArithmeticError`): The Jacobi eigenvalue method does not converge. Check the matrix scale and try a better scaled input.
+`NoValueError` (also `ArithmeticError`): The eigenvalue calculation overflows or does not converge within 64 sweeps. Use a smaller matrix scale.
 Python argument and conversion errors also apply; see [Errors](#errors).
 
 **Example:**
@@ -856,14 +862,14 @@ Also available as `hermitian_eigensystem_f32`, with the same arguments and resul
 |---|---|---|---|---|
 | `d` | `int` | count | Matrix dimension | Integer from 1 to 16 |
 | `a` | `C` | chosen matrix unit | Matrix | Exactly `d*d` finite entries; Hermitian |
-| `values` | `R` | none | Eigenvalues, smallest first | At least `d` entries |
+| `values` | `R` | unit of `a` | Eigenvalues, smallest first | At least `d` entries |
 | `vectors` | `B` | none | Eigenvectors in columns | At least `d*d` entries |
 | `work` | `B` | none | Temporary space | At least `d*d` complex entries |
 
-**Result:** `None`; the unit of `a` (eigenvectors have no unit). `values` in rising order; column k of `vectors` belongs to value k.
+**Result:** Returns `None`. Output unit: the unit of `a` (eigenvectors have no unit). `values` in rising order; column k of `vectors` belongs to value k.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
-`NoValueError` (also `ArithmeticError`): The Jacobi eigenvalue method does not converge. Check the matrix scale and try a better scaled input.
+`NoValueError` (also `ArithmeticError`): The eigenvalue calculation overflows or does not converge within 64 sweeps. Use a smaller matrix scale.
 Python argument and conversion errors also apply; see [Errors](#errors).
 
 **Example:**
@@ -911,7 +917,7 @@ Also available as `state_fidelity_f32`, with the same arguments and result type.
 **Result:** `float`; no unit. A real number from 0 to 1 for true states (the squared Uhlmann fidelity).
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
-`NoValueError` (also `ArithmeticError`): The Jacobi eigenvalue method does not converge. Check the matrix scale and try a better scaled input.
+`NoValueError` (also `ArithmeticError`): The eigenvalue calculation overflows or does not converge within 64 sweeps. Use a smaller matrix scale.
 Python argument and conversion errors also apply; see [Errors](#errors).
 
 **Example:**
@@ -950,7 +956,7 @@ Also available as `destroy_f32`, with the same arguments and result type.
 | `d` | `int` | count | Matrix dimension | Integer from 1 to 16 |
 | `out` | `B` | none | Output buffer | At least `d*d` entries |
 
-**Result:** `None`; no unit. `out` holds the matrix, row by row.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the matrix, row by row.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 Python argument and conversion errors also apply; see [Errors](#errors).
@@ -990,7 +996,7 @@ Also available as `create_f32`, with the same arguments and result type.
 | `d` | `int` | count | Matrix dimension | Integer from 1 to 16 |
 | `out` | `B` | none | Output buffer | At least `d*d` entries |
 
-**Result:** `None`; no unit. `out` holds the matrix, row by row.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the matrix, row by row.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 Python argument and conversion errors also apply; see [Errors](#errors).
@@ -1030,7 +1036,7 @@ Also available as `number_operator_f32`, with the same arguments and result type
 | `d` | `int` | count | Matrix dimension | Integer from 1 to 16 |
 | `out` | `B` | none | Output buffer | At least `d*d` entries |
 
-**Result:** `None`; no unit. `out` holds the matrix, row by row.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the matrix, row by row.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 Python argument and conversion errors also apply; see [Errors](#errors).
@@ -1071,7 +1077,7 @@ Also available as `thermal_state_f32`, with the same arguments and result type.
 | `nbar` | `float` | none | Mean number of bath quanta | Finite and at least 0 |
 | `out` | `B` | none | Output buffer | At least `d*d` entries |
 
-**Result:** `None`; no unit. `out` holds a diagonal matrix with trace 1.
+**Result:** Returns `None`. Output unit: no unit. `out` holds a diagonal matrix with trace 1.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 Python argument and conversion errors also apply; see [Errors](#errors).
@@ -1112,7 +1118,7 @@ Also available as `coherent_ket_f32`, with the same arguments and result type.
 | `alpha` | `complex` | none | Coherent amplitude | Finite; absolute value at most 64 |
 | `out` | `B` | none | Output buffer | At least `d` entries |
 
-**Result:** `None`; no unit. `out` holds a vector with length 1.
+**Result:** Returns `None`. Output unit: no unit. `out` holds a vector with length 1.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 Python argument and conversion errors also apply; see [Errors](#errors).
@@ -1152,7 +1158,7 @@ Also available as `spin_z_f32`, with the same arguments and result type.
 | `d` | `int` | count | Matrix dimension | Integer from 1 to 16 |
 | `out` | `B` | none | Output buffer | At least `d*d` entries |
 
-**Result:** `None`; no unit. `out` holds the matrix, row by row.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the matrix, row by row.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 Python argument and conversion errors also apply; see [Errors](#errors).
@@ -1192,7 +1198,7 @@ Also available as `spin_raise_f32`, with the same arguments and result type.
 | `d` | `int` | count | Matrix dimension | Integer from 1 to 16 |
 | `out` | `B` | none | Output buffer | At least `d*d` entries |
 
-**Result:** `None`; no unit. `out` holds the matrix, row by row.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the matrix, row by row.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 Python argument and conversion errors also apply; see [Errors](#errors).
@@ -1232,7 +1238,7 @@ Also available as `spin_lower_f32`, with the same arguments and result type.
 | `d` | `int` | count | Matrix dimension | Integer from 1 to 16 |
 | `out` | `B` | none | Output buffer | At least `d*d` entries |
 
-**Result:** `None`; no unit. `out` holds the matrix, row by row.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the matrix, row by row.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 Python argument and conversion errors also apply; see [Errors](#errors).
@@ -1272,7 +1278,7 @@ Also available as `spin_x_f32`, with the same arguments and result type.
 | `d` | `int` | count | Matrix dimension | Integer from 1 to 16 |
 | `out` | `B` | none | Output buffer | At least `d*d` entries |
 
-**Result:** `None`; no unit. `out` holds the matrix, row by row.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the matrix, row by row.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 Python argument and conversion errors also apply; see [Errors](#errors).
@@ -1312,7 +1318,7 @@ Also available as `spin_y_f32`, with the same arguments and result type.
 | `d` | `int` | count | Matrix dimension | Integer from 1 to 16 |
 | `out` | `B` | none | Output buffer | At least `d*d` entries |
 
-**Result:** `None`; no unit. `out` holds the matrix, row by row.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the matrix, row by row.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 Python argument and conversion errors also apply; see [Errors](#errors).
@@ -1354,7 +1360,7 @@ Also available as `propagator_f32`, with the same arguments and result type.
 | `out` | `B` | none | Output buffer | At least `d**4` entries |
 | `work` | `B` | none | Temporary space | At least `3*d**4` complex entries |
 
-**Result:** `None`; no unit. The matrix exp(S t) of the Liouvillian S.
+**Result:** Returns `None`. Output unit: no unit. The matrix exp(S t) of the Liouvillian S.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 This includes invalid fields in `model`.
@@ -1401,7 +1407,7 @@ Also available as `evolve_exact_f32`, with the same arguments and result type.
 | `out` | `B` | none | Output buffer | At least `d*d` entries |
 | `work` | `B` | none | Temporary space | At least `4*d**4` complex entries |
 
-**Result:** `None`; no unit. `out` holds the state at time t.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the state at time t.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 This includes invalid fields in `model`.
@@ -1500,7 +1506,7 @@ Also available as `correlation_series_f32`, with the same arguments and result t
 | `out` | `B` | none | Output buffer | 1 to 65536 entries; length sets the sample count |
 | `work` | `B` | none | Temporary space | At least `4*d**4 + 2*d*d` complex entries |
 
-**Result:** `None`; the product of the units of `a` and `b`. `out[m]` holds C(m times dtau).
+**Result:** Returns `None`. Output unit: the product of the units of `a` and `b`. `out[m]` holds C(m times dtau).
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 This includes invalid fields in `model`.
@@ -1550,7 +1556,7 @@ Also available as `evolve_rk4_f32`, with the same arguments and result type.
 | `out` | `B` | none | Output buffer | At least `d*d` entries |
 | `work` | `B` | none | Temporary space | At least `5*d*d` complex entries |
 
-**Result:** `None`; no unit. `out` holds the state at time t.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the state at time t.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 This includes invalid fields in `model`.
@@ -1600,7 +1606,7 @@ Also available as `evolve_rk4_driven_f32`, with the same arguments and result ty
 | `out` | `B` | none | Output buffer | At least `d*d` entries |
 | `work` | `B` | none | Temporary space | At least `5*d*d` complex entries |
 
-**Result:** `None`; no unit. `out` holds the state at time t.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the state at time t.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 This includes invalid fields in `model`.
@@ -1646,7 +1652,7 @@ Also available as `steady_state_f32`, with the same arguments and result type.
 | `out` | `B` | none | Output buffer | At least `d*d` entries |
 | `work` | `B` | none | Temporary space | At least `d**4 + d*d` complex entries |
 
-**Result:** `None`; no unit. `out` holds the steady state, with trace 1.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the steady state, with trace 1.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 This includes invalid fields in `model`.
@@ -1792,7 +1798,7 @@ Also available as `qubit_relaxation_f32`, with the same arguments and result typ
 | `t` | `float` | time | Evolution interval | Finite and at least 0 |
 | `out` | `B` | none | Output buffer | At least `4` entries |
 
-**Result:** `None`; no unit. `out` holds the state at time t.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the state at time t.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 Python argument and conversion errors also apply; see [Errors](#errors).
@@ -1836,7 +1842,7 @@ Also available as `driven_qubit_steady_state_f32`, with the same arguments and r
 | `gamma_phi` | `float` | 1 per time | Phase decay rate | Finite and at least 0 |
 | `out` | `B` | none | Output buffer | At least `4` entries |
 
-**Result:** `None`; no unit. `out` holds the steady state.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the steady state.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 Python argument and conversion errors also apply; see [Errors](#errors).
@@ -1881,7 +1887,7 @@ Also available as `qubit_thermal_relaxation_f32`, with the same arguments and re
 | `t` | `float` | time | Evolution interval | Finite and at least 0 |
 | `out` | `B` | none | Output buffer | At least `4` entries |
 
-**Result:** `None`; no unit. `out` holds the state at time t.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the state at time t.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 `NoValueError` (also `ArithmeticError`): The combined rate or a result is not finite. Reduce the rates, bath occupation or time.
@@ -1923,7 +1929,7 @@ Also available as `bloch_vector_f32`, with the same arguments and result type.
 | `rho` | `C` | none | State matrix | Exactly `4` finite entries; Hermitian |
 | `out` | `R` | none | Output buffer | At least `3` entries |
 
-**Result:** `None`; no unit. `out` holds x, y and z.
+**Result:** Returns `None`. Output unit: no unit. `out` holds x, y and z.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 Python argument and conversion errors also apply; see [Errors](#errors).
@@ -1966,7 +1972,7 @@ Also available as `bloch_state_f32`, with the same arguments and result type.
 | `z` | `float` | none | Bloch coordinate | Finite; use `x*x+y*y+z*z <= 1` for a physical state |
 | `out` | `B` | none | Output buffer | At least `4` entries |
 
-**Result:** `None`; no unit. `out` holds the state.
+**Result:** Returns `None`. Output unit: no unit. `out` holds the state.
 
 **Errors:** `InvalidInputError` (also `ValueError`) for an input outside the table limits. Correct the named input or enlarge the named buffer.
 Python argument and conversion errors also apply; see [Errors](#errors).
