@@ -7,3 +7,4 @@ Files: src/batch.rs, src/batch/kernel.rs, tests/batch.rs, lib.rs export, spec/ba
 - 2026-12-14T20:27:12Z launcher: no commit for 61 s; 499 s elapsed. Files changed so far: docs/worker-notes/demand-571e8c2e6880410c8bee9b5eec7c77ef.md, src/batch.rs, src/batch/kernel.rs, src/lib.rs, tests/batch.rs.
 - 2026-12-14T20:28:16Z launcher: no commit for 60 s; 562 s elapsed. Files changed so far: docs/worker-notes/demand-571e8c2e6880410c8bee9b5eec7c77ef.md, src/batch.rs, src/batch/kernel.rs, src/lib.rs, tests/batch.rs.
 - 2026-12-14T20:29:19Z launcher: no commit for 60 s; 626 s elapsed. Files changed so far: docs/worker-notes/demand-571e8c2e6880410c8bee9b5eec7c77ef.md, src/batch.rs, src/batch/kernel.rs, src/lib.rs, tests/batch.rs.
+- 2026-12-14T20:30:22Z launcher: no commit for 60 s; 688 s elapsed. Files changed so far: docs/worker-notes/demand-571e8c2e6880410c8bee9b5eec7c77ef.md, src/batch.rs, src/batch/kernel.rs, src/lib.rs, tests/batch.rs.
