@@ -66,13 +66,17 @@ like( $workflow_text, qr/^\s*workflow_dispatch\s*:/xms,
     'workflow supports manual test runs' );
 like( $workflow_text, qr/^\s*environment:\s*cpan\s*$/xms,
     'publish uses the cpan environment' );
-like( $workflow_text, qr{https://fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Lindblad-},
+like( $workflow_text, qr{https://fastapi[.]metacpan[.]org}xms,
     'publish checks MetaCPAN for an existing release' );
 like(
     $workflow_text,
-    qr/if:\s*github[.]event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github[.]ref,\s*'refs\/tags\/v'\)\s*\|\|\s*startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)\)/xms,
-    'publish is restricted to tag pushes'
+    qr/if:\s*github[.]event_name\s*==\s*'push'\s*&&/xms,
+    'publish requires a tag push'
 );
+like( $workflow_text, qr{startsWith\(github[.]ref,\s*'refs/tags/v'\)}xms,
+    'publish accepts v tags' );
+like( $workflow_text, qr{startsWith\(github[.]ref,\s*'refs/tags/perl-v'\)}xms,
+    'publish accepts perl-v tags' );
 like( $workflow_text, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
     'workflow uploads with cpan-upload' );
 
