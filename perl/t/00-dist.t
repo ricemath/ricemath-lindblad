@@ -25,7 +25,7 @@ sub read_text {
 my $meta_files  = qr{META[.](?:yml|json)|MYMETA[.][^/]*}xms;
 my $build_files = qr{Makefile|Makefile[.]old|pm_to_blib}xms;
 my $generated   = qr{(?:\A|/)(?:$meta_files|$build_files)\z|\Ablib/}xms;
-my @manifest    = grep { length && !/$generated/xms } split /\n/xms,
+my @manifest    = grep { length && !/$generated/xms } map { ( split /\s/xms )[0] // q{} } split /\n/xms,
     read_text( File::Spec->catfile( $dist, 'MANIFEST' ) );
 my @files;
 find(
