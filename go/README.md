@@ -115,6 +115,8 @@ Words to know:
 
 Each function has one section. Matrices are slices of `Complex[T]`, stored row by row. You give the output slice and the work slice. The length of a slice is a count of complex entries.
 
+Not in this language: lindblad_rhs. The Go name of this function is `RHS`.
+
 | Function | What it does |
 |---|---|
 | [`NewModel`](#newmodel) | Packs the energy matrix, the loss channels and their rates into one checked object. |
