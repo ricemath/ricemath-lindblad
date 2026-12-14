@@ -1,0 +1,505 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++ fails before a build
+ok 1 - missing tool c++ fails before a build
+  ---
+  duration_ms: 24.373976
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before a build
+ok 2 - missing tool cargo fails before a build
+  ---
+  duration_ms: 11.320262
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before a build
+ok 3 - missing tool cc fails before a build
+  ---
+  duration_ms: 12.174443
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before a build
+ok 4 - missing tool clang-tidy fails before a build
+  ---
+  duration_ms: 12.203255
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before a build
+ok 5 - missing tool cppcheck fails before a build
+  ---
+  duration_ms: 15.995837
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before a build
+ok 6 - missing tool g++ fails before a build
+  ---
+  duration_ms: 12.842953
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before a build
+ok 7 - missing tool gcc fails before a build
+  ---
+  duration_ms: 18.302514
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before a build
+ok 8 - missing tool go fails before a build
+  ---
+  duration_ms: 13.557092
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before a build
+ok 9 - missing tool gofumpt fails before a build
+  ---
+  duration_ms: 10.477495
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before a build
+ok 10 - missing tool goimports fails before a build
+  ---
+  duration_ms: 12.598418
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before a build
+ok 11 - missing tool golangci-lint fails before a build
+  ---
+  duration_ms: 12.049909
+  type: 'test'
+  ...
+# Subtest: missing tool nm fails before a build
+ok 12 - missing tool nm fails before a build
+  ---
+  duration_ms: 12.53376
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before a build
+ok 13 - missing tool node fails before a build
+  ---
+  duration_ms: 11.690189
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before a build
+ok 14 - missing tool python3 fails before a build
+  ---
+  duration_ms: 10.719633
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before a build
+ok 15 - missing tool ruff fails before a build
+  ---
+  duration_ms: 12.393148
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before a build
+ok 16 - missing tool rustup fails before a build
+  ---
+  duration_ms: 13.022893
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before a build
+ok 17 - missing tool staticcheck fails before a build
+  ---
+  duration_ms: 11.899504
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before a build
+ok 18 - missing tool tsc fails before a build
+  ---
+  duration_ms: 12.072082
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf fails before a build
+ok 19 - missing Rust target thumbv7em-none-eabihf fails before a build
+  ---
+  duration_ms: 20.032003
+  type: 'test'
+  ...
+# Subtest: missing Rust target wasm32-unknown-unknown fails before a build
+ok 20 - missing Rust target wasm32-unknown-unknown fails before a build
+  ---
+  duration_ms: 23.106414
+  type: 'test'
+  ...
+# Subtest: missing pytest fails before a build
+ok 21 - missing pytest fails before a build
+  ---
+  duration_ms: 14.814062
+  type: 'test'
+  ...
+# Subtest: Rust target discovery failure is diagnosed
+ok 22 - Rust target discovery failure is diagnosed
+  ---
+  duration_ms: 19.0809
+  type: 'test'
+  ...
+# Subtest: Excel optional tools skip without relaxing mandatory prerequisites
+ok 23 - Excel optional tools skip without relaxing mandatory prerequisites
+  ---
+  duration_ms: 93.200285
+  type: 'test'
+  ...
+# Subtest: Excel rejects malformed exception: // eslint-disable-next-line
+ok 24 - Excel rejects malformed exception: // eslint-disable-next-line
+  ---
+  duration_ms: 95.560787
+  type: 'test'
+  ...
+# Subtest: Excel rejects malformed exception: // eslint-disable-next-line no-console
+ok 25 - Excel rejects malformed exception: // eslint-disable-next-line no-console
+  ---
+  duration_ms: 95.107468
+  type: 'test'
+  ...
+# Subtest: Excel skip cannot be moved to a mandatory step
+ok 26 - Excel skip cannot be moved to a mandatory step
+  ---
+  duration_ms: 5.62688
+  type: 'test'
+  ...
+# Subtest: named steps do not skip a missing tool or Rust target
+ok 27 - named steps do not skip a missing tool or Rust target
+  ---
+  duration_ms: 88.257312
+  type: 'test'
+  ...
+# Subtest: a folder with no workflow passes the pin step
+ok 28 - a folder with no workflow passes the pin step
+  ---
+  duration_ms: 7.186176
+  type: 'test'
+  ...
+# Subtest: this repository workflow passes the pin step
+ok 29 - this repository workflow passes the pin step
+  ---
+  duration_ms: 38.526035
+  type: 'test'
+  ...
+# Subtest: an unpinned uses line fails the pin step
+ok 30 - an unpinned uses line fails the pin step
+  ---
+  duration_ms: 7.799204
+  type: 'test'
+  ...
+# Subtest: a pinned uses line passes the pin step
+ok 31 - a pinned uses line passes the pin step
+  ---
+  duration_ms: 9.730111
+  type: 'test'
+  ...
+# Subtest: a full hash without a tag fails the pin step
+ok 32 - a full hash without a tag fails the pin step
+  ---
+  duration_ms: 7.551323
+  type: 'test'
+  ...
+# Subtest: one unpinned line fails when another line is pinned
+ok 33 - one unpinned line fails when another line is pinned
+  ---
+  duration_ms: 7.713131
+  type: 'test'
+  ...
+# Subtest: an unpinned yaml file is outside the yml pin check
+ok 34 - an unpinned yaml file is outside the yml pin check
+  ---
+  duration_ms: 7.359646
+  type: 'test'
+  ...
+# Subtest: the real release files pass the release step
+ok 35 - the real release files pass the release step
+  ---
+  duration_ms: 88.351914
+  type: 'test'
+  ...
+# Subtest: a filled doi in .zenodo.json fails the release step
+ok 36 - a filled doi in .zenodo.json fails the release step
+  ---
+  duration_ms: 59.628621
+  type: 'test'
+  ...
+# Subtest: a filled doi in CITATION.cff fails the release step
+ok 37 - a filled doi in CITATION.cff fails the release step
+  ---
+  duration_ms: 45.58379
+  type: 'test'
+  ...
+# Subtest: setup installs every tool that the gate uses, with a fixed version
+ok 38 - setup installs every tool that the gate uses, with a fixed version
+  ---
+  duration_ms: 0.710583
+  type: 'test'
+  ...
+# Subtest: release workflow installs pinned tools and runs the prerequisite tests and gate
+ok 39 - release workflow installs pinned tools and runs the prerequisite tests and gate
+  ---
+  duration_ms: 0.599286
+  type: 'test'
+  ...
+# Subtest: representative MATLAB gate passes the prerequisite contract
+ok 40 - representative MATLAB gate passes the prerequisite contract
+  ---
+  duration_ms: 71.65376
+  type: 'test'
+  ...
+# Subtest: rejects echo "SKIPPED: unrelated tool"
+ok 41 - rejects echo "SKIPPED: unrelated tool"
+  ---
+  duration_ms: 3.104075
+  type: 'test'
+  ...
+# Subtest: rejects echo "SKIPPED: MATLAB: unknown tool is not installed"
+ok 42 - rejects echo "SKIPPED: MATLAB: unknown tool is not installed"
+  ---
+  duration_ms: 1.91327
+  type: 'test'
+  ...
+# Subtest: rejects echo "SKIPPED: MATLAB: generation is unavailable"
+ok 43 - rejects echo "SKIPPED: MATLAB: generation is unavailable"
+  ---
+  duration_ms: 1.456827
+  type: 'test'
+  ...
+# Subtest: removing an existing optional skip fails the contract
+ok 44 - removing an existing optional skip fails the contract
+  ---
+  duration_ms: 1.065148
+  type: 'test'
+  ...
+# Subtest: a missing mandatory tool check cannot pass the prerequisite proof
+ok 45 - a missing mandatory tool check cannot pass the prerequisite proof
+  ---
+  duration_ms: 22.385105
+  type: 'test'
+  ...
+# Subtest: MATLAB contract requires python3 -I tools/matlab/gen_mex.py --check
+ok 46 - MATLAB contract requires python3 -I tools/matlab/gen_mex.py --check
+  ---
+  duration_ms: 49.583741
+  type: 'test'
+  ...
+# Subtest: MATLAB contract requires "$tool" --ci matlab/
+ok 47 - MATLAB contract requires "$tool" --ci matlab/
+  ---
+  duration_ms: 43.92412
+  type: 'test'
+  ...
+# Subtest: MATLAB contract requires gcc -std=c99 -c matlab/src/mex_core.c -o /dev/null
+ok 48 - MATLAB contract requires gcc -std=c99 -c matlab/src/mex_core.c -o /dev/null
+  ---
+  duration_ms: 61.157972
+  type: 'test'
+  ...
+# Subtest: MATLAB contract requires clang-tidy matlab/src/mex_core.c
+ok 49 - MATLAB contract requires clang-tidy matlab/src/mex_core.c
+  ---
+  duration_ms: 56.224475
+  type: 'test'
+  ...
+# Subtest: MATLAB contract requires cppcheck matlab/src/mex_core.c
+ok 50 - MATLAB contract requires cppcheck matlab/src/mex_core.c
+  ---
+  duration_ms: 69.923387
+  type: 'test'
+  ...
+# Subtest: MATLAB contract requires cargo build --offline --locked $J --release -p ricemath-lindblad-capi
+ok 51 - MATLAB contract requires cargo build --offline --locked $J --release -p ricemath-lindblad-capi
+  ---
+  duration_ms: 59.443221
+  type: 'test'
+  ...
+# Subtest: MATLAB contract requires mkoctfile --mex matlab/src/mex_core.c
+ok 52 - MATLAB contract requires mkoctfile --mex matlab/src/mex_core.c
+  ---
+  duration_ms: 55.349442
+  type: 'test'
+  ...
+# Subtest: MATLAB contract requires cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results
+ok 53 - MATLAB contract requires cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results
+  ---
+  duration_ms: 50.917372
+  type: 'test'
+  ...
+# Subtest: MATLAB contract requires octave --eval "exit(run_tests())"
+ok 54 - MATLAB contract requires octave --eval "exit(run_tests())"
+  ---
+  duration_ms: 62.369181
+  type: 'test'
+  ...
+# Subtest: MATLAB generation cannot be conditional on optional tooling
+ok 55 - MATLAB generation cannot be conditional on optional tooling
+  ---
+  duration_ms: 84.164246
+  type: 'test'
+  ...
+# Subtest: an allowed MATLAB skip cannot be moved into generation
+ok 56 - an allowed MATLAB skip cannot be moved into generation
+  ---
+  duration_ms: 3.609918
+  type: 'test'
+  ...
+# Subtest: MATLAB handles missing mh_style without skipping generation
+ok 57 - MATLAB handles missing mh_style without skipping generation
+  ---
+  duration_ms: 91.647057
+  type: 'test'
+  ...
+# Subtest: MATLAB handles missing mh_lint without skipping generation
+ok 58 - MATLAB handles missing mh_lint without skipping generation
+  ---
+  duration_ms: 86.123065
+  type: 'test'
+  ...
+# Subtest: MATLAB handles missing mh_metric without skipping generation
+ok 59 - MATLAB handles missing mh_metric without skipping generation
+  ---
+  duration_ms: 87.97435
+  type: 'test'
+  ...
+# Subtest: MATLAB handles missing mkoctfile without skipping generation
+ok 60 - MATLAB handles missing mkoctfile without skipping generation
+  ---
+  duration_ms: 48.004837
+  type: 'test'
+  ...
+# Subtest: MATLAB handles missing octave without skipping generation
+ok 61 - MATLAB handles missing octave without skipping generation
+  ---
+  duration_ms: 77.947861
+  type: 'test'
+  ...
+# Subtest: MATLAB handles missing clang-tidy without skipping generation
+ok 62 - MATLAB handles missing clang-tidy without skipping generation
+  ---
+  duration_ms: 85.363225
+  type: 'test'
+  ...
+# Subtest: MATLAB handles missing cppcheck without skipping generation
+ok 63 - MATLAB handles missing cppcheck without skipping generation
+  ---
+  duration_ms: 78.317514
+  type: 'test'
+  ...
+# Subtest: older miss_hit tools use --brief
+ok 64 - older miss_hit tools use --brief
+  ---
+  duration_ms: 111.511405
+  type: 'test'
+  ...
+# Subtest: MATLAB propagates python3 failure
+ok 65 - MATLAB propagates python3 failure
+  ---
+  duration_ms: 12.385552
+  type: 'test'
+  ...
+# Subtest: MATLAB propagates mh_style failure
+ok 66 - MATLAB propagates mh_style failure
+  ---
+  duration_ms: 29.354281
+  type: 'test'
+  ...
+# Subtest: MATLAB propagates mh_lint failure
+ok 67 - MATLAB propagates mh_lint failure
+  ---
+  duration_ms: 41.382491
+  type: 'test'
+  ...
+# Subtest: MATLAB propagates mh_metric failure
+ok 68 - MATLAB propagates mh_metric failure
+  ---
+  duration_ms: 58.035203
+  type: 'test'
+  ...
+# Subtest: MATLAB propagates gcc failure
+ok 69 - MATLAB propagates gcc failure
+  ---
+  duration_ms: 56.210621
+  type: 'test'
+  ...
+# Subtest: MATLAB propagates clang-tidy failure
+ok 70 - MATLAB propagates clang-tidy failure
+  ---
+  duration_ms: 65.474419
+  type: 'test'
+  ...
+# Subtest: MATLAB propagates cppcheck failure
+ok 71 - MATLAB propagates cppcheck failure
+  ---
+  duration_ms: 71.377905
+  type: 'test'
+  ...
+# Subtest: MATLAB propagates cargo failure
+ok 72 - MATLAB propagates cargo failure
+  ---
+  duration_ms: 90.986234
+  type: 'test'
+  ...
+# Subtest: MATLAB propagates mkoctfile failure
+ok 73 - MATLAB propagates mkoctfile failure
+  ---
+  duration_ms: 49.168341
+  type: 'test'
+  ...
+# Subtest: MATLAB propagates octave failure
+ok 74 - MATLAB propagates octave failure
+  ---
+  duration_ms: 97.838738
+  type: 'test'
+  ...
+1..74
+# tests 74
+# suites 0
+# pass 74
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3172.526622
+
+== workflow actions are pinned by full commit hash
+
+== action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)
+
+== wheels workflow: before-script-linux changes the directory only in a subshell (standard-library check)
+
+== npm release workflow: dry run on manual run, publish only on npm-v tag from environment npm (standard-library check)
+npm workflow self-test: all cases pass
+npm workflow check passed: .github/workflows/npm.yml
+
+== Python release workflow: py-v* trigger, publish job, id-token only in publish, pinned uses (standard-library check)
+wheels.yml: publish job, trigger and pins checked
+
+== workflow files name no retired macOS runner (standard-library check)
+workflow files: no retired macOS runner named
+
+== release files: CITATION.cff and .zenodo.json
+
+== Python package version equals the crate version (standard-library check)
+
+== crates.io package: file list and size
+crates.io package: 123 files, archive 787851 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 17 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 17 specs, 41 functions, 41 implemented, all consistent
+
+== user pages: plain words, Languages line, footer (standard-library check)
+self-test ok
+pages ok
+
+== public function rustdoc sections (standard-library check)
+public function rustdoc sections: ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
+
+== lint standard v1
+lint standard v1: ok, 0 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized] target(s) in 0.08s
