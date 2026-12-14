@@ -32,6 +32,23 @@ static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 
 /// Forces the scalar kernel (`true`) or lets the run-time check choose (`false`). A test hook:
 /// every kernel gives the same bits.
+///
+/// # Usage
+///
+/// Call it in a test to compare the kernels. It sets a flag for the whole process.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_lindblad::batch::{batch_kernel, force_scalar_kernel};
+/// force_scalar_kernel(true);
+/// assert_eq!(batch_kernel(), "scalar");
+/// force_scalar_kernel(false);
+/// ```
+///
+/// # See also
+///
+/// [`batch_kernel`]
 pub fn force_scalar_kernel(on: bool) {
     FORCE_SCALAR.store(on, Ordering::Relaxed);
 }
