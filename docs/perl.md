@@ -162,7 +162,7 @@ A complex buffer is an array reference. Each entry is a number (the real part) o
 | `out` | array reference | none | room for `d*d` results | finite numbers only |
 | `work` | array reference | none | scratch space of complex numbers (at least the size the function needs; a shorter slice gives an error) | finite numbers only |
 
-- **Result:** `out` holds the rate of change of `rho`, per unit time. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the rate of change of `rho`, per unit time. In Perl: Write the Lindblad right side. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: An input has a NaN or infinite entry, or `out` or `work` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -200,7 +200,7 @@ printf "%.4f %.4f\n", $out[0]{re}, $out[3]{re};
 | `out` | array reference | none | room for `d^2 * d^2` complex numbers | finite numbers only |
 | `work` | array reference | none | scratch space | finite numbers only |
 
-- **Result:** The Liouvillian matrix, row by row, for the row-by-row layout of the state. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** The Liouvillian matrix, row by row, for the row-by-row layout of the state. In Perl: Write the Liouvillian. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `out` or `work` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -236,7 +236,7 @@ printf "%.4f %.4f %.4f\n", $out[0]{re}, $out[5]{re}, $out[15]{re};
 | `model` | hash reference | none | the model | finite numbers only |
 | `out` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 
-- **Result:** The effective energy matrix (not Hermitian when a rate is above 0). The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** The effective energy matrix (not Hermitian when a rate is above 0). In Perl: Write the effective Hamiltonian. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -268,10 +268,10 @@ printf "%.4f %.4f\n", $out[3]{re}, $out[3]{im};
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 
-- **Result:** `out` holds the matrix, row by row. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the matrix, row by row. In Perl: Write the oscillator annihilation operator. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16, or `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -302,10 +302,10 @@ printf "%.4f\n", $out[1]{re};
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 
-- **Result:** `out` holds the matrix, row by row. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the matrix, row by row. In Perl: Write the oscillator creation operator. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16, or `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -336,10 +336,10 @@ printf "%.4f\n", $out[3]{re};
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 
-- **Result:** `out` holds the matrix, row by row. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the matrix, row by row. In Perl: Write the oscillator number operator. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16, or `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -370,11 +370,11 @@ printf "%.4f\n", $out[8]{re};
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `nbar` | number | none (mean count) | the mean number of quanta (no unit) | finite, at least 0 |
 | `out` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 
-- **Result:** `out` holds a diagonal matrix with trace 1. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds a diagonal matrix with trace 1. In Perl: Write a normalized truncated thermal state. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16, `nbar` is negative or not finite, or `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -405,11 +405,11 @@ printf "%.4f %.4f\n", $out[0]{re}, $out[3]{re};
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `alpha` | number or `{re, im}` hash | none | a complex number | finite, with size at most 64 |
 | `out` | array reference | none | room for `d` complex numbers | finite numbers only |
 
-- **Result:** `out` holds a vector with length 1. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds a vector with length 1. In Perl: Write a normalized truncated coherent ket; alpha is a complex number or re/im hash. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16, `alpha` is not finite or larger than 64, or `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -440,10 +440,10 @@ printf "%.4f %.4f %.4f\n", $out[0]{re}, $out[1]{re}, $out[2]{re};
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 
-- **Result:** `out` holds the matrix, row by row. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the matrix, row by row. In Perl: Write J_z in ascending magnetic order. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16, or `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -474,10 +474,10 @@ printf "%.4f\n", $out[0]{re};
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 
-- **Result:** `out` holds the matrix, row by row. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the matrix, row by row. In Perl: Write J_+ in ascending magnetic order. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16, or `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -508,10 +508,10 @@ printf "%.4f\n", $out[1]{re};
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 
-- **Result:** `out` holds the matrix, row by row. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the matrix, row by row. In Perl: Write J_- in ascending magnetic order. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16, or `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -542,10 +542,10 @@ printf "%.4f\n", $out[2]{re};
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 
-- **Result:** `out` holds the matrix, row by row. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the matrix, row by row. In Perl: Write J_x in ascending magnetic order. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16, or `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -576,10 +576,10 @@ printf "%.4f\n", $out[1]{re};
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 
-- **Result:** `out` holds the matrix, row by row. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the matrix, row by row. In Perl: Write J_y in ascending magnetic order. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16, or `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -610,11 +610,11 @@ printf "%.4f\n", $out[1]{im};
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `op` | array reference | none | the measurement matrix | `d*d` complex numbers |
 | `rho` | array reference | none | the state | `d*d` complex numbers |
 
-- **Result:** One complex number, Tr(op rho). For a Hermitian `op` the imaginary part is near 0. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** One complex number, Tr(op rho). For a Hermitian `op` the imaginary part is near 0. In Perl: Return Tr(op rho). Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16, or an entry is NaN or infinite. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -646,10 +646,10 @@ printf "%.4f %.4f\n", $v->{re}, $v->{im};
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `a` | array reference | none | a matrix | `d*d` complex numbers |
 
-- **Result:** One complex number. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** One complex number. In Perl: Return the complex trace. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16, or an entry is NaN or infinite. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -680,10 +680,10 @@ printf "%.4f %.4f\n", $v->{re}, $v->{im};
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `a` | array reference | none | a matrix | `d*d` complex numbers |
 
-- **Result:** A real number at least 0; 0 means Hermitian. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** A real number at least 0; 0 means Hermitian. In Perl: Return the Hermiticity defect. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16, or an entry is NaN or infinite. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -714,10 +714,10 @@ printf "%.4f\n", $v;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `rho` | array reference | none | the state | `d*d` complex numbers |
 
-- **Result:** A real number, 1/d to 1 for a true state. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** A real number, 1/d to 1 for a true state. In Perl: Return the purity. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16, or an entry is NaN or infinite. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -748,12 +748,12 @@ printf "%.4f\n", $v;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `a` | array reference | none | a Hermitian matrix | `d*d` complex numbers |
 | `out` | array reference | none | room for `d` real numbers | finite numbers only |
 | `work` | array reference | none | scratch space of `d*d` complex numbers | finite numbers only |
 
-- **Result:** `out` holds the eigenvalues in rising order. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the eigenvalues in rising order. In Perl: Write ascending eigenvalues. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16; `a` is not Hermitian or has a NaN or infinite entry; a slice is too short; the method does not converge. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -786,13 +786,13 @@ printf "%.4f %.4f\n", $out[0], $out[1];
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `a` | array reference | none | a Hermitian matrix | `d*d` complex numbers |
 | `values` | array reference | none | room for `d` real numbers | finite numbers only |
 | `vectors` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 | `work` | array reference | none | scratch space of `d*d` complex numbers | finite numbers only |
 
-- **Result:** `values` in rising order; column k of `vectors` belongs to value k. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `values` in rising order; column k of `vectors` belongs to value k. In Perl: Write eigenvalues and eigenvector columns. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: The same causes as `hermitian_eigenvalues`, or `vectors` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -826,11 +826,11 @@ printf "%.4f %.4f %.4f %.4f\n", $values[0], $values[1], $vectors[0]{re}, $vector
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `rho` | array reference | none | the state | Hermitian, `d*d` complex numbers |
 | `work` | array reference | none | scratch space of `d*d + d` complex numbers | finite numbers only |
 
-- **Result:** A real number from 0 to ln(d), in natural units. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** A real number from 0 to ln(d), in natural units. In Perl: Return the entropy. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16; `rho` is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -862,11 +862,11 @@ printf "%.4f\n", $v;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `rho` | array reference | none |  | `sigma`: two Hermitian states, `d*d` complex numbers each |
 | `work` | array reference | none | scratch space of `d*d + d` complex numbers | finite numbers only |
 
-- **Result:** A real number from 0 to 1 for true states. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** A real number from 0 to 1 for true states. In Perl: Return trace distance. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -899,11 +899,11 @@ printf "%.4f\n", $v;
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `rho` | array reference | none |  | `sigma`: two Hermitian states, `d*d` complex numbers each |
 | `work` | array reference | none | scratch space of `4*d*d` complex numbers | finite numbers only |
 
-- **Result:** A real number from 0 to 1 for true states (the squared Uhlmann fidelity). The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** A real number from 0 to 1 for true states (the squared Uhlmann fidelity). In Perl: Return state fidelity. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -942,7 +942,7 @@ printf "%.4f\n", $v;
 | `out` | array reference | none | room for `n*n` complex numbers | finite numbers only |
 | `work` | array reference | none | scratch space (at least the size the function needs; a shorter slice gives an error) | finite numbers only |
 
-- **Result:** `out` holds exp(t a). The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds exp(t a). In Perl: Write exp(t A). Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `n` is 0 or above 256; `a` or `t` is not finite; a slice is too short; the size of t a or of the result overflows. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -980,7 +980,7 @@ printf "%.4f %.4f %.4f\n", $out[0]{re}, $out[1]{re}, $out[3]{re};
 | `out` | array reference | none | room for `d^2 * d^2` complex numbers | finite numbers only |
 | `work` | array reference | none | scratch space | finite numbers only |
 
-- **Result:** The matrix exp(S t) of the Liouvillian S. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** The matrix exp(S t) of the Liouvillian S. In Perl: Write the exact propagator. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `t` is not finite; a slice is too short; the result overflows. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1019,7 +1019,7 @@ printf "%.4f %.4f\n", $out[0]{re}, $out[15]{re};
 | `out` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 | `work` | array reference | none | scratch space | finite numbers only |
 
-- **Result:** `out` holds the state at time t. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the state at time t. In Perl: Write the exactly evolved state. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `rho0` or `t` is not finite; a slice is too short; the result overflows. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1060,7 +1060,7 @@ printf "%.4f %.4f\n", $out[0]{re}, $out[3]{re};
 | `out` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 | `work` | array reference | none | scratch space of `5*d*d` complex numbers | finite numbers only |
 
-- **Result:** `out` holds the state at time t. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the state at time t. In Perl: Write the state after fixed-step RK4 evolution. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `rho0` or `t` is not finite; `steps` is 0 or above 1048576; a slice is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1103,7 +1103,7 @@ printf "%.4f %.4f\n", $out[0]{re}, $out[3]{re};
 | `out` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 | `work` | array reference | none | scratch space of `5*d*d` complex numbers | finite numbers only |
 
-- **Result:** `out` holds the state at time t. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the state at time t. In Perl: Write the state after driven fixed-step RK4 evolution. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `h1` is not Hermitian; `omega`, `rho0` or `t` is not finite; `steps` is out of range; a slice is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1145,7 +1145,7 @@ printf "%.4f %.4f\n", $out[0]{re}, $out[3]{re};
 | `out` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 | `work` | array reference | none | scratch space | finite numbers only |
 
-- **Result:** `out` holds the state at time t. The function returns the number of accepted steps. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the state at time t. The function returns the number of accepted steps. In Perl: Write the evolved state; return the accepted step count. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `t` is negative; `tol` is out of range; `rho0` is not finite; a slice is too short; the method needs more than 100000 attempts. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1183,7 +1183,7 @@ printf "%.4f %d\n", $out[3]{re}, $steps;
 | `out` | array reference | none | room for `d*d` complex numbers | finite numbers only |
 | `work` | array reference | none | scratch space | finite numbers only |
 
-- **Result:** `out` holds the steady state, with trace 1. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the steady state, with trace 1. In Perl: Write the unique steady state. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: A slice is too short, or the steady state is not unique (for example a model with no loss). The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1222,7 +1222,7 @@ printf "%.4f %.4f\n", $out[0]{re}, $out[3]{re};
 | `tau` | number | time | the delay | finite, at least 0 |
 | `work` | array reference | none | scratch space of `4*d^4 + 2*d^2` complex numbers | finite numbers only |
 
-- **Result:** One complex number, C(tau). The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** One complex number, C(tau). In Perl: Return the complex two-time correlation. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: An input is not finite; `tau` is negative; `work` is too short; the exponential overflows. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1264,7 +1264,7 @@ printf "%.4f %.4f\n", $v->{re}, $v->{im};
 | `out` | array reference | none | room for one complex number for each delay | it must hold at least 1 |
 | `work` | array reference | none | scratch space of `4*d^4 + 2*d^2` complex numbers | finite numbers only |
 
-- **Result:** `out[m]` holds C(m times dtau). The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out[m]` holds C(m times dtau). In Perl: Write equally spaced correlation samples; out length sets the sample count. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: An input is not finite; `dtau` is negative; `out` is empty; `work` is too short; the exponential overflows. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1307,7 +1307,7 @@ printf "%.4f %.4f %.4f\n", $out[0]{re}, $out[1]{re}, $out[2]{re};
 | `t` | number | time | time | finite, at least 0 |
 | `out` | array reference | none | room for 4 complex numbers | finite numbers only |
 
-- **Result:** `out` holds the state at time t. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the state at time t. In Perl: Write the relaxed qubit state. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: A rate is negative, `omega` or `t` is not finite or negative, `rho0` is not Hermitian, or `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1347,7 +1347,7 @@ printf "%.4f %.4f\n", $out[0]{re}, $out[3]{re};
 | `t` | number | time | time | finite, at least 0 |
 | `out` | array reference | none | room for 4 complex numbers | finite numbers only |
 
-- **Result:** `out` holds the state at time t. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the state at time t. In Perl: Write the thermally relaxed qubit state. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: A rate or `nbar` is negative; `omega` or `t` is not finite; `rho0` is not Hermitian; `out` is too short; a result is not finite. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1385,7 +1385,7 @@ printf "%.4f %.4f\n", $out[0]{re}, $out[3]{re};
 | `gamma_phi` | number | 1 per time | dephasing rate | at least 0 |
 | `out` | array reference | none | room for 4 complex numbers | finite numbers only |
 
-- **Result:** `out` holds the steady state. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the steady state. In Perl: Write the driven qubit steady state. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `gamma1` is 0 or negative; `gamma_phi` is negative; an input is not finite; `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1419,7 +1419,7 @@ printf "%.4f %.4f\n", $out[0]{re}, $out[3]{re};
 | `rho` | array reference | none | the state | 4 complex numbers, Hermitian |
 | `out` | array reference | none | room for 3 real numbers | finite numbers only |
 
-- **Result:** `out` holds x, y and z. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds x, y and z. In Perl: Write the three real Bloch coordinates. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `rho` is not Hermitian or not finite, or `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1454,7 +1454,7 @@ printf "%.4f %.4f %.4f\n", $out[0], $out[1], $out[2];
 | `x` | number | none |  | `y`, `z`: the coordinates, finite |
 | `out` | array reference | none | room for 4 complex numbers | finite numbers only |
 
-- **Result:** `out` holds the state. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the state. In Perl: Write the qubit density matrix. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: A coordinate is not finite, or `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1485,11 +1485,11 @@ printf "%.4f %.4f\n", $out[0]{re}, $out[3]{re};
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | integer | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | integer | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `psi` | array reference | none | a vector | `d` complex numbers, finite |
 | `out` | array reference | none | room for `d` complex numbers | finite numbers only |
 
-- **Result:** `out` holds the scaled vector. The function returns the old length. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the scaled vector. The function returns the old length. In Perl: Write the normalized ket; return its original norm. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `d` is out of range; `psi` is not finite; `out` is too short; `psi` is the zero vector. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1525,7 +1525,7 @@ printf "%.4f %.4f %.4f\n", $norm, $out[0]{re}, $out[1]{im};
 | `psi` | array reference | none | a state vector | `d` complex numbers |
 | `out` | array reference | none | room for one real number for each jump matrix | finite numbers only |
 
-- **Result:** `out[k]` is the rate of channel k, in 1 per unit time. The function returns the total. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out[k]` is the rate of channel k, in 1 per unit time. The function returns the total. In Perl: Write jump rates; return their total. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `psi` is not finite, or `out` is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1563,7 +1563,7 @@ printf "%.4f %.4f\n", $total, $out[0];
 | `psi` | array reference | none | a state vector | `d` complex numbers |
 | `out` | array reference | none | room for `d` complex numbers | finite numbers only |
 
-- **Result:** `out` holds the new vector with length 1. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the new vector with length 1. In Perl: Write the state after the selected jump. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `which` is too large; `psi` is not finite; `out` is too short; the channel gives the zero vector. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1602,7 +1602,7 @@ printf "%.4f %.4f\n", $out[0]{re}, $out[1]{re};
 | `out` | array reference | none | room for `d` complex numbers | finite numbers only |
 | `work` | array reference | none | scratch space | finite numbers only |
 
-- **Result:** `out` holds the vector, not scaled. The function returns its squared length: the chance of no jump up to time t. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the vector, not scaled. The function returns its squared length: the chance of no jump up to time t. In Perl: Write the unnormalized ket; return its survival probability. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: `psi` or `t` is not finite; `t` is negative; a slice is too short. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 
@@ -1643,7 +1643,7 @@ printf "%.4f %.4f\n", $survival, $out[1]{re};
 | `out` | array reference | none | room for `d` complex numbers | finite numbers only |
 | `work` | array reference | none | scratch space | finite numbers only |
 
-- **Result:** `out` holds the vector at time t, with length 1. The function returns the number of jumps. The function returns the value that the table above names, if it has one. Output arrays are filled only when the call succeeds.
+- **Result:** `out` holds the vector at time t, with length 1. The function returns the number of jumps. In Perl: Write the normalized trajectory ket; return the jump count. Output arrays change only when the call succeeds.
 
 - **Errors:** It fails when: An input is not valid; a slice is too short; `psi0` is the zero vector; the random numbers run out; there are more than 4096 jumps. The call throws a `Math::RiceMath::Lindblad::Error::InvalidInput` or `Math::RiceMath::Lindblad::Error::NoValue` object. Correct the input that its `field` names.
 

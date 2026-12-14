@@ -115,7 +115,9 @@ Words to know:
 
 Each function has one section. Matrices are slices of `Complex[T]`, stored row by row. You give the output slice and the work slice. The length of a slice is a count of complex entries.
 
-Not in this language: lindblad_rhs. The Go name of this function is `RHS`.
+Not in this language: lindblad_rhs
+
+In Go, the function `lindblad_rhs` has the name `RHS`.
 
 | Function | What it does |
 |---|---|
@@ -176,7 +178,7 @@ func NewModel[T Float](d int, h, jumps []Complex[T], rates []T) (Model[T], error
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `h` | `[]Complex[T]` | radians per time | the energy matrix | `d*d` complex numbers, row by row, in angular frequency units (rad per unit time); it must be Hermitian (see Words to know) |
 | `jumps` | `[]Complex[T]` | none | all jump matrices one after the other | `rates.len()*d*d` complex numbers, no unit |
 | `rates` | `[]T` | 1 per time | one rate for each jump matrix | in 1 per unit time, each at least 0 |
@@ -361,7 +363,7 @@ func Destroy[T Float](d int, out []Complex[T]) error
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | `[]Complex[T]` | none | room for `d*d` complex numbers | finite numbers only |
 
 - **Result:** `out` holds the matrix, row by row. The function returns only an `error`.
@@ -401,7 +403,7 @@ func Create[T Float](d int, out []Complex[T]) error
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | `[]Complex[T]` | none | room for `d*d` complex numbers | finite numbers only |
 
 - **Result:** `out` holds the matrix, row by row. The function returns only an `error`.
@@ -441,7 +443,7 @@ func NumberOperator[T Float](d int, out []Complex[T]) error
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | `[]Complex[T]` | none | room for `d*d` complex numbers | finite numbers only |
 
 - **Result:** `out` holds the matrix, row by row. The function returns only an `error`.
@@ -481,7 +483,7 @@ func ThermalState[T Float](d int, nbar T, out []Complex[T]) error
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `nbar` | `T` | none (mean count) | the mean number of quanta (no unit) | finite, at least 0 |
 | `out` | `[]Complex[T]` | none | room for `d*d` complex numbers | finite numbers only |
 
@@ -522,7 +524,7 @@ func CoherentKet[T Float](d int, alpha Complex[T], out []Complex[T]) error
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `alpha` | `Complex[T]` | none | a complex number | finite, with size at most 64 |
 | `out` | `[]Complex[T]` | none | room for `d` complex numbers | finite numbers only |
 
@@ -564,7 +566,7 @@ func SpinZ[T Float](d int, out []Complex[T]) error
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | `[]Complex[T]` | none | room for `d*d` complex numbers | finite numbers only |
 
 - **Result:** `out` holds the matrix, row by row. The function returns only an `error`.
@@ -604,7 +606,7 @@ func SpinRaise[T Float](d int, out []Complex[T]) error
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | `[]Complex[T]` | none | room for `d*d` complex numbers | finite numbers only |
 
 - **Result:** `out` holds the matrix, row by row. The function returns only an `error`.
@@ -644,7 +646,7 @@ func SpinLower[T Float](d int, out []Complex[T]) error
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | `[]Complex[T]` | none | room for `d*d` complex numbers | finite numbers only |
 
 - **Result:** `out` holds the matrix, row by row. The function returns only an `error`.
@@ -684,7 +686,7 @@ func SpinX[T Float](d int, out []Complex[T]) error
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | `[]Complex[T]` | none | room for `d*d` complex numbers | finite numbers only |
 
 - **Result:** `out` holds the matrix, row by row. The function returns only an `error`.
@@ -724,7 +726,7 @@ func SpinY[T Float](d int, out []Complex[T]) error
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `out` | `[]Complex[T]` | none | room for `d*d` complex numbers | finite numbers only |
 
 - **Result:** `out` holds the matrix, row by row. The function returns only an `error`.
@@ -764,7 +766,7 @@ func Expectation[T Float](d int, op, rho []Complex[T]) (Complex[T], error)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `op` | `[]Complex[T]` | none | the measurement matrix | `d*d` complex numbers |
 | `rho` | `[]Complex[T]` | none | the state | `d*d` complex numbers |
 
@@ -808,7 +810,7 @@ func TraceOf[T Float](d int, a []Complex[T]) (Complex[T], error)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `a` | `[]Complex[T]` | none | a matrix | `d*d` complex numbers |
 
 - **Result:** One complex number. The function also returns an `error`.
@@ -850,7 +852,7 @@ func HermiticityDefect[T Float](d int, a []Complex[T]) (T, error)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `a` | `[]Complex[T]` | none | a matrix | `d*d` complex numbers |
 
 - **Result:** A real number at least 0; 0 means Hermitian. The function also returns an `error`.
@@ -892,7 +894,7 @@ func PurityOf[T Float](d int, rho []Complex[T]) (T, error)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `rho` | `[]Complex[T]` | none | the state | `d*d` complex numbers |
 
 - **Result:** A real number, 1/d to 1 for a true state. The function also returns an `error`.
@@ -934,7 +936,7 @@ func HermitianEigenvalues[T Float](d int, a []Complex[T], out []T, work []Comple
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `a` | `[]Complex[T]` | none | a Hermitian matrix | `d*d` complex numbers |
 | `out` | `[]T` | none | room for `d` real numbers | finite numbers only |
 | `work` | `[]Complex[T]` | none | scratch space of `d*d` complex numbers | finite numbers only |
@@ -979,7 +981,7 @@ func HermitianEigensystem[T Float](d int, a []Complex[T], values []T, vectors, w
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `a` | `[]Complex[T]` | none | a Hermitian matrix | `d*d` complex numbers |
 | `values` | `[]T` | none | room for `d` real numbers | finite numbers only |
 | `vectors` | `[]Complex[T]` | none | room for `d*d` complex numbers | finite numbers only |
@@ -1026,7 +1028,7 @@ func VonNeumannEntropy[T Float](d int, rho, work []Complex[T]) (T, error)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `rho` | `[]Complex[T]` | none | the state | Hermitian, `d*d` complex numbers |
 | `work` | `[]Complex[T]` | none | scratch space of `d*d + d` complex numbers | finite numbers only |
 
@@ -1070,7 +1072,7 @@ func TraceDistance[T Float](d int, rho, sigma, work []Complex[T]) (T, error)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `rho` | `[]Complex[T]` | none |  | `sigma`: two Hermitian states, `d*d` complex numbers each |
 | `work` | `[]Complex[T]` | none | scratch space of `d*d + d` complex numbers | finite numbers only |
 
@@ -1115,7 +1117,7 @@ func StateFidelity[T Float](d int, rho, sigma, work []Complex[T]) (T, error)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `rho` | `[]Complex[T]` | none |  | `sigma`: two Hermitian states, `d*d` complex numbers each |
 | `work` | `[]Complex[T]` | none | scratch space of `4*d*d` complex numbers | finite numbers only |
 
@@ -1831,7 +1833,7 @@ func NormalizeKet[T Float](d int, psi, out []Complex[T]) (T, error)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none (count) | matrix size (a count | no unit), a whole number from 1 to 16 |
+| `d` | `int` | none (count) | matrix size (a count, no unit) | a whole number from 1 to 16 |
 | `psi` | `[]Complex[T]` | none | a vector | `d` complex numbers, finite |
 | `out` | `[]Complex[T]` | none | room for `d` complex numbers | finite numbers only |
 
