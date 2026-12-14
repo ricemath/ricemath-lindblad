@@ -13,8 +13,8 @@ const js = join(root, 'wasm', 'js');
 const text = readFileSync(join(js, 'README.md'), 'utf8');
 const lines = text.split('\n');
 
-const sections = ['# @ricemath/lindblad', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
-  '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const sections = ['# @ricemath/lindblad, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
+  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 
 function headings() {
   let fence = false;
