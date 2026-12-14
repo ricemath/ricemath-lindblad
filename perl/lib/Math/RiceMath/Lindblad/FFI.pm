@@ -82,7 +82,7 @@ sub find_library {
         },
         sub { first_in( \@share, \@names ) },
         sub { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_lindblad_capi' ) },
-        sub { first_in( \@dirs, \@names ) },
+        sub { first_in( \@dirs,                                          \@names ) },
         sub { first_in( [ File::Spec->rel2abs("$root/target/release") ], \@names ) },
     );
     for my $i ( 0 .. $#steps ) {
