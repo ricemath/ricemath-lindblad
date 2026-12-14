@@ -7,28 +7,45 @@ fn heading_position(heading: &str) -> Option<usize> {
 }
 
 #[test]
-fn readme_starts_with_crate_name_and_description() {
-    // Given the README, when it is read, then the crate name comes first and a description follows.
+fn readme_starts_with_crate_name_languages_and_description() {
+    // Given the README, when its start is read, then name, Languages line and description precede Install.
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-lindblad"));
     assert_eq!(lines.next(), Some(""));
-    let intro = lines.next().unwrap_or("");
-    assert!(intro.contains("Lindblad master equation"), "{intro}");
+    assert!(lines.next().unwrap_or("").starts_with("**Languages:**"));
+    let install = heading_position("## Install").unwrap_or(0);
+    let head: Vec<_> = README.lines().take(install).collect();
+    assert!(
+        head.iter()
+            .any(|line| line.contains("Lindblad master equation")),
+        "no description before Install"
+    );
 }
 
 #[test]
-fn readme_install_example_and_citations_are_in_order() {
-    // Given the README, when the headings are found, then Install, Example and Citations are in order.
-    let install = heading_position("## Install");
-    let example = heading_position("## Example");
-    let citations = heading_position("## Citations and licence");
-    assert!(install.is_some() && example.is_some() && citations.is_some());
-    assert!(install < example && example < citations);
+fn readme_sections_are_in_order() {
+    // Given the README, when the headings are found, then they follow the planned order.
+    let mut last = None;
+    for heading in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let at = heading_position(heading);
+        assert!(at.is_some(), "missing {heading}");
+        assert!(at > last, "{heading} is out of order");
+        last = at;
+    }
     assert!(README.contains("cargo add ricemath-lindblad"));
     assert!(README.contains("ricemath-lindblad = \"0.1\""));
-    if let Some(other) = heading_position("## Other languages") {
-        assert!(example < Some(other));
-    }
+    assert!(heading_position("## Other languages").is_none());
+    assert!(!README.contains("not yet published"));
 }
 
 #[test]
@@ -46,45 +63,5 @@ fn readme_has_no_repository_work_text() {
         "ready for the",
     ] {
         assert!(!README.contains(text), "README contains {text:?}");
-    }
-}
-
-#[test]
-fn readme_other_languages_have_status_and_link() {
-    // Given the README, when each language section is read, then it has a status and a link.
-    let tail = README
-        .split_once("\n## Other languages\n")
-        .map(|(_, tail)| tail);
-    assert!(tail.is_some(), "no Other languages section");
-    let section = tail.unwrap_or("").split("\n## ").next().unwrap_or("");
-    let headers = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "perl/"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ];
-    let mut last = 0;
-    for (header, link) in headers {
-        let found = section.lines().position(|line| line == header);
-        assert!(found.is_some(), "missing {header}");
-        let start = found.unwrap_or(0);
-        assert!(start >= last, "{header} is out of order");
-        last = start;
-        let body: Vec<_> = section
-            .lines()
-            .skip(start + 1)
-            .take_while(|line| !line.starts_with("### "))
-            .collect();
-        let body = body.join("\n");
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{header} has no status"
-        );
-        assert!(body.contains(&format!("]({link})")), "{header} has no link");
     }
 }
