@@ -1983,7 +1983,7 @@ For numerical errors, read these attributes:
 | Attribute | Type | Meaning |
 |---|---|---|
 | `status` | `int` | Error code |
-| `kind` | `Kind` | Error category |
+| `kind` | `int` or `Kind` | Error category as an integer code |
 | `kind_name` | `str` | Category as text |
 | `name` | `str` | Bad field name |
 | `reason` | `str` | Cause as text |
@@ -2001,14 +2001,14 @@ import pyrmathlindblad as rm
 try:
     rm.trace_of(2, [1 + 0j])
 except rm.LindbladError as error:
-    print(error.kind.name, error.name)
+    print(error.kind_name, error.name)
     print(error.reason)
     print("expected:", getattr(error, "expected", None))
     print("found:", getattr(error, "found", None))
 ```
 
 ```text
-INVALID_INPUT a
+invalid_input a
 has the wrong length
 expected: None
 found: None
