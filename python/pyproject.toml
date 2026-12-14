@@ -5,7 +5,8 @@ build-backend = "maturin"
 [project]
 name = "pyrmathlindblad"
 version = "0.1.1"
-description = "Lindblad master equation solvers for open quantum systems: evolution, steady states and jump trajectories."
+description = "Calculate how small quantum systems change, lose energy and reach a steady state."
+keywords = ["quantum", "lindblad", "quantum-optics", "density-matrix", "open-quantum-systems", "simulation"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -19,8 +20,13 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Mathematics",
     "Typing :: Typed",
 ]
 
