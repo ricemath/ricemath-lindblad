@@ -2,11 +2,11 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-lindblad/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-lindblad/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-lindblad/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-lindblad/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#vb)
 
-This library helps you work out how a small quantum system changes when it is not alone. Such a system leaks energy to its surroundings. For example, an atom in an excited state sends out light and falls to its ground state. The library takes a description of the system and gives you the state at a later time, or the state it settles into at the end. It also gives you a way to follow one random history of the system. Physicists, students and engineers who build quantum devices use it. A concrete example: you give it a two-level atom that decays at the rate 1. It tells you that after one unit of time the chance to find the atom still excited is about 0.37. The library works for `f32` and `f64` numbers. It uses no heap memory, and it has no other dependency.
+This library helps you work out how a small quantum system changes when it is not alone. Such a system leaks energy to its surroundings. For example, an atom in an excited state sends out light and falls to its ground state. The library takes a description of the system and gives you the state at a later time, or the state it settles into at the end. It also gives you a way to follow one random history of the system. Physicists, students and engineers who build quantum devices use it. A concrete example: you give it a two-level atom that decays at the rate 1. It tells you that after one unit of time the chance to find the atom still excited is about 0.37.
 
 It is for Python users who do physics, engineering and quantum optics calculations.
 All formulas use `hbar = 1`. Choose one time unit for all inputs.
-Frequencies use radians per time unit. Rates use 1 per time unit.
+Frequencies use radians per time unit (`rad/time`). Rates use 1 per time unit (`1/time`).
 
 ## Install
 
@@ -15,7 +15,7 @@ pip install pyrmathlindblad
 ```
 
 - Python 3.11 or later is required (`requires-python = ">=3.11"`).
-- The wheel is one abi3 file for each platform: Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x64).
+- Wheels support Linux (x86_64 and aarch64), macOS (x86_64 and arm64), and Windows (x64).
 - The wheel has no runtime dependency.
 
 See also [Install](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python-install.md),
@@ -137,8 +137,7 @@ Words used below:
 - **Runge-Kutta:** a common way to follow a change in small time steps.
 - **Matrix exponential:** e to the power of a matrix. It gives the exact change for a rule that stays the same in time.
 - **Row by row:** a matrix is stored as one list. The first row comes first, then the second row, and so on.
-
-- **Ket:** a vector of complex amplitudes for a pure state. Its squared length is 1.
+- **Ket:** a vector of complex amplitudes for a pure state. A normalized ket has squared length 1.
 - **Dephasing:** loss of the relative phase between levels.
 - **Scratch space:** a list used for temporary results. Its final contents have no meaning.
 - **Finite:** neither infinity nor NaN (the special value for an invalid number).
@@ -153,8 +152,12 @@ The qubit basis is ground first, then excited.
 
 Input lists have the exact stated length. Output and scratch lists need at least the stated length.
 Make each list separately. Calls fill output lists in place and keep any extra entries.
+A `B` output holds Python `complex` values. An `R` output holds Python `float` values.
 The Python return value is separate from those lists.
 Use finite numbers for all numeric inputs.
+Here `d**4` means `d` to the fourth power.
+A conjugate transpose swaps rows and columns and conjugates each entry.
+A Hermitian check permits small rounding differences. It then uses the lower triangle and real diagonal.
 A physical density matrix is Hermitian, has trace 1, and has no negative eigenvalues.
 The functions do not check all of these physical conditions.
 
@@ -389,7 +392,7 @@ print([f"{z:.6f}" for z in out])
 | `work` | `B` | scratch | Temporary storage | At least `12*d*d` complex entries |
 
 **Result:** `int`. `out` holds the state at time t. The function returns the number of accepted steps.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -408,12 +411,12 @@ rho = [0j, 0j, 0j, 1+0j]
 out = [0j] * 4
 work = [0j] * 48
 result = rm.evolve_adaptive(model, rho, 1.0, 1e-5, out, work)
-print(f"{result:.6f}")
+print(result)
 print([f"{z:.6f}" for z in out])
 ```
 
 ```text
-5.000000
+5
 ['0.632120+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.367880+0.000000j']
 ```
 
@@ -432,7 +435,7 @@ print([f"{z:.6f}" for z in out])
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
-| `psi` | `C` | none | State vector | Exactly `d` finite entries; nonzero |
+| `psi` | `C` | none | State vector | Exactly `d` finite entries |
 | `out` | `B` | see Result | Filled output list | At least `d` entries |
 
 **Result:** `float`. `out` holds the scaled vector. The function returns the old length.
@@ -450,14 +453,14 @@ The output and old length have no unit for a state vector.
 import pyrmathlindblad as rm
 
 out = [0j] * 2
-result = rm.normalize_ket(2, [0j, 1+0j], out)
+result = rm.normalize_ket(2, [3+0j, 4+0j], out)
 print(f"{result:.6f}")
 print([f"{z:.6f}" for z in out])
 ```
 
 ```text
-1.000000
-['0.000000+0.000000j', '1.000000+0.000000j']
+5.000000
+['0.600000+0.000000j', '0.800000+0.000000j']
 ```
 
 **Method:** It divides the vector by its length.
@@ -524,7 +527,7 @@ print([round(x, 6) for x in out])
 | `out` | `B` | see Result | Filled output list | At least `d` entries |
 
 **Result:** `None`. `out` holds the new vector with length 1.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -939,7 +942,7 @@ print(f"{result:.6f}")
 | `out` | `B` | see Result | Filled output list | At least `d*d` entries |
 
 **Result:** `None`. `out` holds the matrix, row by row.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -978,7 +981,7 @@ print([f"{z:.6f}" for z in out])
 | `out` | `B` | see Result | Filled output list | At least `d*d` entries |
 
 **Result:** `None`. `out` holds the matrix, row by row.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1017,7 +1020,7 @@ print([f"{z:.6f}" for z in out])
 | `out` | `B` | see Result | Filled output list | At least `d*d` entries |
 
 **Result:** `None`. `out` holds the matrix, row by row.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1057,7 +1060,7 @@ print([f"{z:.6f}" for z in out])
 | `out` | `B` | see Result | Filled output list | At least `d*d` entries |
 
 **Result:** `None`. `out` holds a diagonal matrix with trace 1.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1097,7 +1100,7 @@ print([f"{z:.6f}" for z in out])
 | `out` | `B` | see Result | Filled output list | At least `d` entries |
 
 **Result:** `None`. `out` holds a vector with length 1.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1136,7 +1139,7 @@ print([f"{z:.6f}" for z in out])
 | `out` | `B` | see Result | Filled output list | At least `d*d` entries |
 
 **Result:** `None`. `out` holds the matrix, row by row.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1175,7 +1178,7 @@ print([f"{z:.6f}" for z in out])
 | `out` | `B` | see Result | Filled output list | At least `d*d` entries |
 
 **Result:** `None`. `out` holds the matrix, row by row.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1214,7 +1217,7 @@ print([f"{z:.6f}" for z in out])
 | `out` | `B` | see Result | Filled output list | At least `d*d` entries |
 
 **Result:** `None`. `out` holds the matrix, row by row.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1253,7 +1256,7 @@ print([f"{z:.6f}" for z in out])
 | `out` | `B` | see Result | Filled output list | At least `d*d` entries |
 
 **Result:** `None`. `out` holds the matrix, row by row.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1292,7 +1295,7 @@ print([f"{z:.6f}" for z in out])
 | `out` | `B` | see Result | Filled output list | At least `d*d` entries |
 
 **Result:** `None`. `out` holds the matrix, row by row.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1379,7 +1382,7 @@ print([f"{z:.6f}" for z in out])
 | `work` | `B` | scratch | Temporary storage | At least `4*d**4` complex entries |
 
 **Result:** `None`. `out` holds the state at time t.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1444,12 +1447,12 @@ import pyrmathlindblad as rm
 model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
 rho = [0j, 0j, 0j, 1+0j]
 work = [0j] * 72
-result = rm.two_time_correlation(model, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], rho, 1.0, work)
+result = rm.two_time_correlation(model, [0j, 0j, 1+0j, 0j], [0j, 1+0j, 0j, 0j], rho, 1.0, work)
 print(f"{result:.6f}")
 ```
 
 ```text
-0.000000+0.000000j
+0.327710+0.510378j
 ```
 
 **Method:** It uses the quantum regression rule with the propagator.
@@ -1493,12 +1496,12 @@ model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
 rho = [0j, 0j, 0j, 1+0j]
 out = [0j] * 3
 work = [0j] * 72
-rm.correlation_series(model, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], rho, 0.5, out, work)
+rm.correlation_series(model, [0j, 0j, 1+0j, 0j], [0j, 1+0j, 0j, 0j], rho, 0.5, out, work)
 print([f"{z:.6f}" for z in out])
 ```
 
 ```text
-['0.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j']
+['1.000000+0.000000j', '0.683462+0.373377j', '0.327710+0.510378j']
 ```
 
 **Method:** It computes the propagator for `dtau` once and applies it again for each next delay.
@@ -1523,7 +1526,7 @@ print([f"{z:.6f}" for z in out])
 | `work` | `B` | scratch | Temporary storage | At least `5*d*d` complex entries |
 
 **Result:** `None`. `out` holds the state at time t.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1572,7 +1575,7 @@ print([f"{z:.6f}" for z in out])
 | `work` | `B` | scratch | Temporary storage | At least `5*d*d` complex entries |
 
 **Result:** `None`. `out` holds the state at time t.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1616,7 +1619,7 @@ print([f"{z:.6f}" for z in out])
 | `work` | `B` | scratch | Temporary storage | At least `d**4+d*d` complex entries |
 
 **Result:** `None`. `out` holds the steady state, with trace 1.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1706,12 +1709,12 @@ print([f"{z:.6f}" for z in out])
 | `model` | `Model` | mixed; see Model | Energy and loss model | All fields meet the Model limits above |
 | `psi0` | `C` | none | Start state vector | Exactly `d` finite entries |
 | `t` | `float` | time | Evolution time | Finite; at least 0 |
-| `uniforms` | `Sequence[float]` | none | Caller random numbers | Finite; strictly between 0 and 1; enough for the whole path |
+| `uniforms` | `Sequence[float]` | none | Caller random numbers | Finite; strictly between 0 and 1; two per jump plus one for the final waiting interval |
 | `out` | `B` | see Result | Filled output list | At least `d` entries |
 | `work` | `B` | scratch | Temporary storage | At least `5*d*d` complex entries |
 
 **Result:** `int`. `out` holds the vector at time t, with length 1. The function returns the number of jumps.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1729,16 +1732,16 @@ model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
 out = [0j] * 2
 work = [0j] * 20
 result = rm.jump_trajectory(model, [0j, 1+0j], 1.0, [0.8, 0.5, 0.5, 0.5], out, work)
-print(f"{result:.6f}")
+print(result)
 print([f"{z:.6f}" for z in out])
 ```
 
 ```text
-1.000000
+1
 ['0.975207-0.221296j', '0.000000+0.000000j']
 ```
 
-**Method:** It finds each waiting time by bisection and picks the channel from the second random number.
+**Method:** It finds each waiting time by bisection (repeated interval halving) and picks the channel from the second random number.
 
 ### qubit_relaxation
 
@@ -1760,7 +1763,7 @@ print([f"{z:.6f}" for z in out])
 | `out` | `B` | see Result | Filled output list | At least `4` entries |
 
 **Result:** `None`. `out` holds the state at time t.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1782,7 +1785,7 @@ print([f"{z:.6f}" for z in out])
 ['0.632121+0.000000j', '0.000000-0.000000j', '0.000000+0.000000j', '0.367879+0.000000j']
 ```
 
-**Method:** It uses the closed formulas with exp(-gamma1 t) and exp(-gamma2 t).
+**Method:** It uses the closed formulas with exp(-gamma1 t) and exp(-gamma2 t), where gamma2 = gamma1/2 + gamma_phi.
 
 ### driven_qubit_steady_state
 
@@ -1803,7 +1806,7 @@ print([f"{z:.6f}" for z in out])
 | `out` | `B` | see Result | Filled output list | At least `4` entries |
 
 **Result:** `None`. `out` holds the steady state.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1847,7 +1850,7 @@ print([f"{z:.6f}" for z in out])
 | `out` | `B` | see Result | Filled output list | At least `4` entries |
 
 **Result:** `None`. `out` holds the state at time t.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1888,7 +1891,7 @@ print([f"{z:.6f}" for z in out])
 | `out` | `R` | see Result | Filled output list | At least `3` entries |
 
 **Result:** `None`. `out` holds x, y and z.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
@@ -1930,7 +1933,7 @@ print([round(x, 6) for x in out])
 | `out` | `B` | see Result | Filled output list | At least `4` entries |
 
 **Result:** `None`. `out` holds the state.
-No unit for a state, spin matrix, state vector, Bloch coordinate or count.
+The output has no unit.
 
 **Errors:**
 
