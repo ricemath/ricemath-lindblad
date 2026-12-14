@@ -567,6 +567,15 @@ else
   mkdir -p target/perl
   cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/perl/fixture_results.tsv
   RICEMATH_LINDBLAD_LIB="$PWD/target/release/libricemath_lindblad_capi.so" RICEMATH_LINDBLAD_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+  step "Perl: standalone CPAN tarball test outside the repository"
+  PWD_GATE="$PWD"
+  cpan_src="$(mktemp -d)"
+  cpan_out="$(mktemp -d)"
+  cp -R perl "$cpan_src/perl"
+  (cd "$cpan_src/perl" && perl Makefile.PL && make distcheck && make dist)
+  tar -xzf "$cpan_src/perl/Math-RiceMath-Lindblad-v0.1.1.tar.gz" -C "$cpan_out"
+  (cd "$cpan_out/Math-RiceMath-Lindblad-v0.1.1" && perl Makefile.PL && RICEMATH_LINDBLAD_LIB="$PWD_GATE/target/release/libricemath_lindblad_capi.so" make test)
 fi
 
 step "MATLAB: generated files match the C header"
