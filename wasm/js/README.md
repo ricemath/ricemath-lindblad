@@ -97,7 +97,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `model.rates` | `RealBuffer` | 1 per unit time | one rate for each jump matrix, in 1 per unit time, each at least 0 | each at least 0 |
   | `rho` | `number[] or typed array` | none | the state, `d*d` complex numbers, trace 1 in normal use, all finite | finite |
 
-- **Result:** a `Float64Array`. `out` holds the rate of change of `rho`, per unit time. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the rate of change of `rho`, per unit time. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: An input has a NaN or infinite entry, or `out` or `work` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -128,7 +128,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `model.jumps` | `RealBuffer` | none | all jump matrices one after the other, `rates.len()*d*d` complex numbers, no unit | none beyond the meaning |
   | `model.rates` | `RealBuffer` | 1 per unit time | one rate for each jump matrix, in 1 per unit time, each at least 0 | each at least 0 |
 
-- **Result:** a `Float64Array`. The Liouvillian matrix, row by row, for the row-by-row layout of the state. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. The Liouvillian matrix, row by row, for the row-by-row layout of the state. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `out` or `work` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -160,7 +160,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `model.jumps` | `RealBuffer` | none | all jump matrices one after the other, `rates.len()*d*d` complex numbers, no unit | none beyond the meaning |
   | `model.rates` | `RealBuffer` | 1 per unit time | one rate for each jump matrix, in 1 per unit time, each at least 0 | each at least 0 |
 
-- **Result:** a `Float64Array`. The effective energy matrix (not Hermitian when a rate is above 0). The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. The effective energy matrix (not Hermitian when a rate is above 0). The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -188,7 +188,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | ---- | ---- | ---- | ------- | ------ |
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
 
-- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16, or `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -216,7 +216,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | ---- | ---- | ---- | ------- | ------ |
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
 
-- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16, or `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -244,7 +244,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | ---- | ---- | ---- | ------- | ------ |
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
 
-- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16, or `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -273,7 +273,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
   | `nbar` | `number` | none | the mean number of quanta (no unit), finite, at least 0 | finite |
 
-- **Result:** a `Float64Array`. `out` holds a diagonal matrix with trace 1. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds a diagonal matrix with trace 1. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16, `nbar` is negative or not finite, or `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -302,7 +302,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
   | `alpha` | `{ re, im }` | none | a complex number, finite, with size at most 64 | finite |
 
-- **Result:** a `Float64Array`. `out` holds a vector with length 1. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds a vector with length 1. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16, `alpha` is not finite or larger than 64, or `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -330,7 +330,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | ---- | ---- | ---- | ------- | ------ |
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
 
-- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16, or `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -358,7 +358,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | ---- | ---- | ---- | ------- | ------ |
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
 
-- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16, or `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -386,7 +386,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | ---- | ---- | ---- | ------- | ------ |
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
 
-- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16, or `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -414,7 +414,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | ---- | ---- | ---- | ------- | ------ |
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
 
-- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16, or `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -442,7 +442,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | ---- | ---- | ---- | ------- | ------ |
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
 
-- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the matrix, row by row. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16, or `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -472,7 +472,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `op` | `number[] or typed array` | none | the measurement matrix, `d*d` complex numbers | none beyond the meaning |
   | `rho` | `number[] or typed array` | none | the state, `d*d` complex numbers | none beyond the meaning |
 
-- **Result:** an object `{ re, im }` of two numbers. One complex number, Tr(op rho). For a Hermitian `op` the imaginary part is near 0. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** an object `{ re, im }` of two numbers. One complex number, Tr(op rho). For a Hermitian `op` the imaginary part is near 0.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16, or an entry is NaN or infinite. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -501,7 +501,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
   | `a` | `number[] or typed array` | none | a matrix, `d*d` complex numbers | none beyond the meaning |
 
-- **Result:** an object `{ re, im }` of two numbers. One complex number. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** an object `{ re, im }` of two numbers. One complex number.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16, or an entry is NaN or infinite. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -530,7 +530,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
   | `a` | `number[] or typed array` | none | a matrix, `d*d` complex numbers | none beyond the meaning |
 
-- **Result:** a number. A real number at least 0; 0 means Hermitian. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a number. A real number at least 0; 0 means Hermitian.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16, or an entry is NaN or infinite. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -559,7 +559,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
   | `rho` | `number[] or typed array` | none | the state, `d*d` complex numbers | none beyond the meaning |
 
-- **Result:** a number. A real number, 1/d to 1 for a true state. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a number. A real number, 1/d to 1 for a true state.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16, or an entry is NaN or infinite. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -588,7 +588,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
   | `a` | `number[] or typed array` | none | a Hermitian matrix, `d*d` complex numbers | none beyond the meaning |
 
-- **Result:** a `Float64Array`. `out` holds the eigenvalues in rising order. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the eigenvalues in rising order. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16; `a` is not Hermitian or has a NaN or infinite entry; a slice is too short; the method does not converge. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -617,7 +617,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
   | `a` | `number[] or typed array` | none | a Hermitian matrix, `d*d` complex numbers | none beyond the meaning |
 
-- **Result:** an object: `values` and `vectors` (both `Float64Array`). `values` in rising order; column k of `vectors` belongs to value k. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** an object: `values` and `vectors` (both `Float64Array`). `values` in rising order; column k of `vectors` belongs to value k. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: The same causes as `hermitian_eigenvalues`, or `vectors` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -649,7 +649,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
   | `rho` | `number[] or typed array` | none | the state, Hermitian, `d*d` complex numbers | none beyond the meaning |
 
-- **Result:** a number. A real number from 0 to ln(d), in natural units. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a number. A real number from 0 to ln(d), in natural units. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16; `rho` is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -676,10 +676,10 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | Name | Type | Unit | Meaning | Limits |
   | ---- | ---- | ---- | ------- | ------ |
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
-  | `rho` | `number[] or typed array` | none | (see In plain words) | none beyond the meaning |
-  | `sigma` | `number[] or typed array` | none | (see In plain words) | none beyond the meaning |
+  | `rho` | `number[] or typed array` | none | two Hermitian states, `d*d` complex numbers each | none beyond the meaning |
+  | `sigma` | `number[] or typed array` | none | two Hermitian states, `d*d` complex numbers each | none beyond the meaning |
 
-- **Result:** a number. A real number from 0 to 1 for true states. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a number. A real number from 0 to 1 for true states. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -706,10 +706,10 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | Name | Type | Unit | Meaning | Limits |
   | ---- | ---- | ---- | ------- | ------ |
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
-  | `rho` | `number[] or typed array` | none | (see In plain words) | none beyond the meaning |
-  | `sigma` | `number[] or typed array` | none | (see In plain words) | none beyond the meaning |
+  | `rho` | `number[] or typed array` | none | two Hermitian states, `d*d` complex numbers each | none beyond the meaning |
+  | `sigma` | `number[] or typed array` | none | two Hermitian states, `d*d` complex numbers each | none beyond the meaning |
 
-- **Result:** a number. A real number from 0 to 1 for true states (the squared Uhlmann fidelity). The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a number. A real number from 0 to 1 for true states (the squared Uhlmann fidelity). The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -739,7 +739,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `a` | `number[] or typed array` | none | a matrix, `n*n` complex numbers, all finite | finite |
   | `t` | `number` | none | a real number, finite, any sign | finite |
 
-- **Result:** a `Float64Array`. `out` holds exp(t a). The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds exp(t a). The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `n` is 0 or above 256; `a` or `t` is not finite; a slice is too short; the size of t a or of the result overflows. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -771,7 +771,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `model.rates` | `RealBuffer` | 1 per unit time | one rate for each jump matrix, in 1 per unit time, each at least 0 | each at least 0 |
   | `t` | `number` | none | time, finite, any sign | finite |
 
-- **Result:** a `Float64Array`. The matrix exp(S t) of the Liouvillian S. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. The matrix exp(S t) of the Liouvillian S. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `t` is not finite; a slice is too short; the result overflows. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -805,7 +805,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `rho0` | `number[] or typed array` | none | the start state, `d*d` complex numbers, all finite | finite |
   | `t` | `number` | none | time, finite, any sign | finite |
 
-- **Result:** a `Float64Array`. `out` holds the state at time t. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the state at time t. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `rho0` or `t` is not finite; a slice is too short; the result overflows. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -839,7 +839,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `t` | `number` | none | time, finite | finite |
   | `steps` | `number` | none | number of steps, a whole number from 1 to 1048576 | a whole number from 1 to 1048576 |
 
-- **Result:** a `Float64Array`. `out` holds the state at time t. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the state at time t. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `rho0` or `t` is not finite; `steps` is 0 or above 1048576; a slice is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -875,7 +875,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `t` | `number` | none | time, finite | finite |
   | `steps` | `number` | none | whole number from 1 to 1048576 | whole number from 1 to 1048576 |
 
-- **Result:** a `Float64Array`. `out` holds the state at time t. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the state at time t. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `h1` is not Hermitian; `omega`, `rho0` or `t` is not finite; `steps` is out of range; a slice is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -910,7 +910,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `t` | `number` | none | time, finite, at least 0 | finite |
   | `tol` | `number` | none | the error limit, relative, finite, from 64 times the machine precision to 1/16 | finite |
 
-- **Result:** an object: `steps` (a count) and `out` (a `Float64Array`). `out` holds the state at time t. The function returns the number of accepted steps. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** an object: `steps` (a count) and `out` (a `Float64Array`). `out` holds the state at time t. The function returns the number of accepted steps. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `t` is negative; `tol` is out of range; `rho0` is not finite; a slice is too short; the method needs more than 100000 attempts. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -942,7 +942,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `model.jumps` | `RealBuffer` | none | all jump matrices one after the other, `rates.len()*d*d` complex numbers, no unit | none beyond the meaning |
   | `model.rates` | `RealBuffer` | 1 per unit time | one rate for each jump matrix, in 1 per unit time, each at least 0 | each at least 0 |
 
-- **Result:** a `Float64Array`. `out` holds the steady state, with trace 1. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the steady state, with trace 1. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: A slice is too short, or the steady state is not unique (for example a model with no loss). The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -972,12 +972,12 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `model.h` | `RealBuffer` | time, or 1 per time (one unit that you choose) | the energy matrix, `d*d` complex numbers, row by row, in angular frequency units (rad per unit time); it must be Hermitian (see Words to know) | must be Hermitian (see Words to know) |
   | `model.jumps` | `RealBuffer` | none | all jump matrices one after the other, `rates.len()*d*d` complex numbers, no unit | none beyond the meaning |
   | `model.rates` | `RealBuffer` | 1 per unit time | one rate for each jump matrix, in 1 per unit time, each at least 0 | each at least 0 |
-  | `a` | `number[] or typed array` | none | (see In plain words) | none beyond the meaning |
-  | `b` | `number[] or typed array` | none | (see In plain words) | none beyond the meaning |
+  | `a` | `number[] or typed array` | none | two measurement matrices, `d*d` complex numbers each | none beyond the meaning |
+  | `b` | `number[] or typed array` | none | two measurement matrices, `d*d` complex numbers each | none beyond the meaning |
   | `rho` | `number[] or typed array` | none | the state, `d*d` complex numbers | none beyond the meaning |
   | `tau` | `number` | none | the delay, finite, at least 0 | finite |
 
-- **Result:** an object `{ re, im }` of two numbers. One complex number, C(tau). The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** an object `{ re, im }` of two numbers. One complex number, C(tau). The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: An input is not finite; `tau` is negative; `work` is too short; the exponential overflows. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -1007,13 +1007,13 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `model.h` | `RealBuffer` | time, or 1 per time (one unit that you choose) | the energy matrix, `d*d` complex numbers, row by row, in angular frequency units (rad per unit time); it must be Hermitian (see Words to know) | must be Hermitian (see Words to know) |
   | `model.jumps` | `RealBuffer` | none | all jump matrices one after the other, `rates.len()*d*d` complex numbers, no unit | none beyond the meaning |
   | `model.rates` | `RealBuffer` | 1 per unit time | one rate for each jump matrix, in 1 per unit time, each at least 0 | each at least 0 |
-  | `a` | `number[] or typed array` | none | (see In plain words) | none beyond the meaning |
-  | `b` | `number[] or typed array` | none | (see In plain words) | none beyond the meaning |
+  | `a` | `number[] or typed array` | none | two measurement matrices, `d*d` complex numbers each | none beyond the meaning |
+  | `b` | `number[] or typed array` | none | two measurement matrices, `d*d` complex numbers each | none beyond the meaning |
   | `rho` | `number[] or typed array` | none | the state, `d*d` complex numbers | none beyond the meaning |
   | `dtau` | `number` | none | the gap between delays, finite, at least 0 | finite |
   | `samples` | `number` | none | the number of delays | none beyond the meaning |
 
-- **Result:** a `Float64Array`. `out[m]` holds C(m times dtau). The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out[m]` holds C(m times dtau). The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: An input is not finite; `dtau` is negative; `out` is empty; `work` is too short; the exponential overflows. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -1045,7 +1045,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `rho0` | `number[] or typed array` | none | the start state, 4 complex numbers, Hermitian | none beyond the meaning |
   | `t` | `number` | none | time, finite, at least 0 | finite |
 
-- **Result:** a `Float64Array`. `out` holds the state at time t. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the state at time t. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: A rate is negative, `omega` or `t` is not finite or negative, `rho0` is not Hermitian, or `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -1078,7 +1078,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `rho0` | `number[] or typed array` | none | the start state, 4 complex numbers, Hermitian | none beyond the meaning |
   | `t` | `number` | none | time, finite, at least 0 | finite |
 
-- **Result:** a `Float64Array`. `out` holds the state at time t. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the state at time t. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: A rate or `nbar` is negative; `omega` or `t` is not finite; `rho0` is not Hermitian; `out` is too short; a result is not finite. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -1109,7 +1109,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `gamma1` | `number` | none | decay rate, above 0 | above 0 |
   | `gamma_phi` | `number` | none | dephasing rate, at least 0 | at least 0 |
 
-- **Result:** a `Float64Array`. `out` holds the steady state. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the steady state. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `gamma1` is 0 or negative; `gamma_phi` is negative; an input is not finite; `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -1137,7 +1137,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | ---- | ---- | ---- | ------- | ------ |
   | `rho` | `number[] or typed array` | none | the state, 4 complex numbers, Hermitian | none beyond the meaning |
 
-- **Result:** a `Float64Array`. `out` holds x, y and z. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds x, y and z. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `rho` is not Hermitian or not finite, or `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -1163,11 +1163,11 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
 
   | Name | Type | Unit | Meaning | Limits |
   | ---- | ---- | ---- | ------- | ------ |
-  | `x` | `number` | none | (see In plain words) | none beyond the meaning |
-  | `y` | `number` | none | (see In plain words) | none beyond the meaning |
-  | `z` | `number` | none | (see In plain words) | none beyond the meaning |
+  | `x` | `number` | none | the coordinates, finite | finite |
+  | `y` | `number` | none | the coordinates, finite | finite |
+  | `z` | `number` | none | the coordinates, finite | finite |
 
-- **Result:** a `Float64Array`. `out` holds the state. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the state. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: A coordinate is not finite, or `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -1196,7 +1196,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `d` | `number` | none | matrix size (a count, no unit), a whole number from 1 to 16 | a whole number from 1 to 16 |
   | `psi` | `number[] or typed array` | none | a vector, `d` complex numbers, finite | finite |
 
-- **Result:** an object: `norm` (a number) and `out` (a `Float64Array`). `out` holds the scaled vector. The function returns the old length. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** an object: `norm` (a number) and `out` (a `Float64Array`). `out` holds the scaled vector. The function returns the old length. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `d` is out of range; `psi` is not finite; `out` is too short; `psi` is the zero vector. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -1229,7 +1229,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `model.rates` | `RealBuffer` | 1 per unit time | one rate for each jump matrix, in 1 per unit time, each at least 0 | each at least 0 |
   | `psi` | `number[] or typed array` | none | a state vector, `d` complex numbers | none beyond the meaning |
 
-- **Result:** an object: `total` (a number) and `out` (a `Float64Array`). `out[k]` is the rate of channel k, in 1 per unit time. The function returns the total. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** an object: `total` (a number) and `out` (a `Float64Array`). `out[k]` is the rate of channel k, in 1 per unit time. The function returns the total. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `psi` is not finite, or `out` is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -1263,7 +1263,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `which` | `number` | none | the channel number, below `jump_count` | below `jump_count` |
   | `psi` | `number[] or typed array` | none | a state vector, `d` complex numbers | none beyond the meaning |
 
-- **Result:** a `Float64Array`. `out` holds the new vector with length 1. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** a `Float64Array`. `out` holds the new vector with length 1. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `which` is too large; `psi` is not finite; `out` is too short; the channel gives the zero vector. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -1296,7 +1296,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `psi` | `number[] or typed array` | none | a state vector, `d` complex numbers | none beyond the meaning |
   | `t` | `number` | none | time, finite, at least 0 | finite |
 
-- **Result:** an object: `survival` (a number) and `out` (a `Float64Array`). `out` holds the vector, not scaled. The function returns its squared length: the chance of no jump up to time t. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** an object: `survival` (a number) and `out` (a `Float64Array`). `out` holds the vector, not scaled. The function returns its squared length: the chance of no jump up to time t. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: `psi` or `t` is not finite; `t` is negative; a slice is too short. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
@@ -1331,7 +1331,7 @@ const raise = [0, 0, 0, 0, 1, 0, 0, 0];
   | `t` | `number` | none | time, finite, at least 0 | finite |
   | `uniforms` | `number[] or typed array` | none | random numbers, each above 0 and below 1; use two for each jump and the list must be long enough | each above 0 and below 1 |
 
-- **Result:** an object: `count` (the number of jumps) and `out` (a `Float64Array`). `out` holds the vector at time t, with length 1. The function returns the number of jumps. The C buffers `out`, `work` and the lengths do not exist in JavaScript: the wrapper makes them.
+- **Result:** an object: `count` (the number of jumps) and `out` (a `Float64Array`). `out` holds the vector at time t, with length 1. The function returns the number of jumps. The wrapper makes the C buffers `out` and `work` and the lengths for you.
 - **Errors:** The call throws `LindbladError` when: An input is not valid; a slice is too short; `psi0` is the zero vector; the random numbers run out; there are more than 4096 jumps. The error `input` names the bad input, and `reason` tells why. Correct that input and call again. Single precision gives the same errors.
 - **Example:**
 
