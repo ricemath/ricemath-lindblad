@@ -17,7 +17,8 @@ pub(crate) const CHUNK: usize = 64;
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_lindblad::batch::batch_kernel(), "scalar");
+/// let kernel = ricemath_lindblad::batch::batch_kernel();
+/// assert!(matches!(kernel, "scalar" | "avx2"));
 /// ```
 ///
 /// # See also
