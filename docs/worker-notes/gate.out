@@ -2482,3 +2482,5 @@ Excel steps: 48 seconds
 [2/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-126681-3db3fc9b83dc4670ac1b569680c050cb/demand-2f95d3ca4268481ab8e42ab89c796e24-20261214-152326/work/excel-xll/tests/harness.c.
 158764 warnings generated.
 [3/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-126681-3db3fc9b83dc4670ac1b569680c050cb/demand-2f95d3ca4268481ab8e42ab89c796e24-20261214-152326/work/excel-xll/tests/replay.c.
+239644 warnings generated.
+[4/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-126681-3db3fc9b83dc4670ac1b569680c050cb/demand-2f95d3ca4268481ab8e42ab89c796e24-20261214-152326/work/excel-xll/tests/docs.c.
