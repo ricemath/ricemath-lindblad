@@ -24,90 +24,83 @@ pub(crate) fn available() -> bool {
     }
 }
 
+#[target_feature(enable = "avx2")]
+fn ld(a: &[f64; 4]) -> __m256d {
+    // SAFETY: `a` is a reference to 4 f64, and the load has no alignment need.
+    unsafe { _mm256_loadu_pd(a.as_ptr()) }
+}
+
+#[target_feature(enable = "avx2")]
+fn st(v: __m256d) -> [f64; 4] {
+    let mut a = [0.0; 4];
+    // SAFETY: `a` has room for 4 f64, and the store has no alignment need.
+    unsafe { _mm256_storeu_pd(a.as_mut_ptr(), v) };
+    a
+}
+
 fn put(out: &mut [Complex<f64>], ground: [f64; 4], co: [[f64; 4]; 2], excited: [f64; 4]) {
-    for (lane, o) in out.chunks_exact_mut(4).enumerate().take(4) {
-        let (re, im) = (co[0][lane], co[1][lane]);
+    let lanes = out
+        .chunks_exact_mut(4)
+        .zip(ground)
+        .zip(co[0])
+        .zip(co[1])
+        .zip(excited);
+    for ((((o, g), re), im), e) in lanes {
         if let [a, b, c, d] = o {
-            *a = Complex::real(ground[lane]);
+            *a = Complex::real(g);
             *b = Complex::new(re, -im);
             *c = Complex::new(re, im);
-            *d = Complex::real(excited[lane]);
+            *d = Complex::real(e);
         }
     }
 }
 
+fn four(s: &[f64]) -> Option<&[f64; 4]> {
+    s.first_chunk::<4>()
+}
+
 /// `bloch_state` for 4 lanes. Returns false, and writes nothing, when a lane is not finite.
 #[target_feature(enable = "avx2")]
-pub(crate) unsafe fn state4(x: &[f64], y: &[f64], z: &[f64], out: &mut [Complex<f64>]) -> bool {
-    let (Some(x), Some(y), Some(z)) = (
-        x.first_chunk::<4>(),
-        y.first_chunk::<4>(),
-        z.first_chunk::<4>(),
-    ) else {
+fn state4(x: &[f64], y: &[f64], z: &[f64], out: &mut [Complex<f64>]) -> bool {
+    let (Some(x), Some(y), Some(z)) = (four(x), four(y), four(z)) else {
         return false;
     };
     if !x.iter().chain(y).chain(z).all(|v| v.is_finite()) {
         return false;
     }
-    let (mut g, mut cr, mut ci, mut e) = ([0.0; 4], [0.0; 4], [0.0; 4], [0.0; 4]);
-    // SAFETY: AVX2 is enabled for this function; each load reads 4 f64 from a 4-element array
-    // and each store writes 4 f64 into a 4-element array.
-    unsafe {
-        let (vx, vy, vz) = (
-            _mm256_loadu_pd(x.as_ptr()),
-            _mm256_loadu_pd(y.as_ptr()),
-            _mm256_loadu_pd(z.as_ptr()),
-        );
-        let (one, half) = (_mm256_set1_pd(1.0), _mm256_set1_pd(0.5));
-        _mm256_storeu_pd(g.as_mut_ptr(), _mm256_mul_pd(_mm256_sub_pd(one, vz), half));
-        _mm256_storeu_pd(cr.as_mut_ptr(), _mm256_mul_pd(vx, half));
-        _mm256_storeu_pd(ci.as_mut_ptr(), _mm256_mul_pd(vy, half));
-        _mm256_storeu_pd(e.as_mut_ptr(), _mm256_mul_pd(_mm256_add_pd(one, vz), half));
-    }
-    put(out, g, [cr, ci], e);
+    let (vx, vy, vz) = (ld(x), ld(y), ld(z));
+    let (one, half) = (_mm256_set1_pd(1.0), _mm256_set1_pd(0.5));
+    let ground = st(_mm256_mul_pd(_mm256_sub_pd(one, vz), half));
+    let excited = st(_mm256_mul_pd(_mm256_add_pd(one, vz), half));
+    put(
+        out,
+        ground,
+        [st(_mm256_mul_pd(vx, half)), st(_mm256_mul_pd(vy, half))],
+        excited,
+    );
     true
 }
 
-/// `bloch_vector` for 4 lanes of the entries `rho[4 i .. 4 i + 4]`; the caller checked them.
+/// `bloch_vector` for 4 lanes (16 entries of `rho`); the caller checked them.
 #[target_feature(enable = "avx2")]
-pub(crate) unsafe fn vector4(rho: &[Complex<f64>], out: &mut [f64]) {
-    let pick = |f: fn(&[Complex<f64>]) -> f64| -> [f64; 4] {
+fn vector4(rho: &[Complex<f64>], out: &mut [f64]) {
+    let pick = |i: usize, im: bool| -> [f64; 4] {
         let mut a = [0.0; 4];
         for (v, r) in a.iter_mut().zip(rho.chunks_exact(4)) {
-            *v = f(r);
+            let z = r.get(i).copied().unwrap_or_else(Complex::zero);
+            *v = if im { z.im } else { z.re };
         }
         a
     };
-    let (re10, im10) = (
-        pick(|r| r.get(2).map_or(0.0, |c| c.re)),
-        pick(|r| r.get(2).map_or(0.0, |c| c.im)),
-    );
-    let (r00, r11) = (
-        pick(|r| r.first().map_or(0.0, |c| c.re)),
-        pick(|r| r.get(3).map_or(0.0, |c| c.re)),
-    );
-    let (mut a, mut b, mut c) = ([0.0; 4], [0.0; 4], [0.0; 4]);
-    // SAFETY: AVX2 is enabled; every load and store uses a 4-element array.
-    unsafe {
-        let two = _mm256_set1_pd(2.0);
-        _mm256_storeu_pd(
-            a.as_mut_ptr(),
-            _mm256_mul_pd(two, _mm256_loadu_pd(re10.as_ptr())),
-        );
-        _mm256_storeu_pd(
-            b.as_mut_ptr(),
-            _mm256_mul_pd(two, _mm256_loadu_pd(im10.as_ptr())),
-        );
-        _mm256_storeu_pd(
-            c.as_mut_ptr(),
-            _mm256_sub_pd(_mm256_loadu_pd(r11.as_ptr()), _mm256_loadu_pd(r00.as_ptr())),
-        );
-    }
-    for (lane, o) in out.chunks_exact_mut(3).enumerate().take(4) {
+    let two = _mm256_set1_pd(2.0);
+    let a = st(_mm256_mul_pd(two, ld(&pick(2, false))));
+    let b = st(_mm256_mul_pd(two, ld(&pick(2, true))));
+    let c = st(_mm256_sub_pd(ld(&pick(3, false)), ld(&pick(0, false))));
+    for (((o, a), b), c) in out.chunks_exact_mut(3).zip(a).zip(b).zip(c) {
         if let [p, q, r] = o {
-            *p = a[lane];
-            *q = b[lane];
-            *r = c[lane];
+            *p = a;
+            *q = b;
+            *r = c;
         }
     }
 }
@@ -115,71 +108,43 @@ pub(crate) unsafe fn vector4(rho: &[Complex<f64>], out: &mut [f64]) {
 /// `driven_qubit_steady_state` for 4 lanes. Returns false, and writes nothing, when a lane is
 /// invalid. The scaling by a power of two is exact and runs per lane; the rest is vector code.
 #[target_feature(enable = "avx2")]
-pub(crate) unsafe fn driven4(
-    w: &[f64],
-    d: &[f64],
-    g1: &[f64],
-    gp: &[f64],
-    out: &mut [Complex<f64>],
-) -> bool {
-    let (Some(w), Some(d), Some(g1), Some(gp)) = (
-        w.first_chunk::<4>(),
-        d.first_chunk::<4>(),
-        g1.first_chunk::<4>(),
-        gp.first_chunk::<4>(),
-    ) else {
+fn driven4(w: &[f64], d: &[f64], g1: &[f64], gp: &[f64], out: &mut [Complex<f64>]) -> bool {
+    let (Some(w), Some(d), Some(g1), Some(gp)) = (four(w), four(d), four(g1), four(gp)) else {
         return false;
     };
-    let ok = (0..4).all(|i| {
-        let at = |s: &[f64; 4]| s.get(i).copied().unwrap_or(f64::NAN);
-        let (a, b, c, e) = (at(w), at(d), at(g1), at(gp));
-        a.is_finite() && b.is_finite() && c.is_finite() && c > 0.0 && e.is_finite() && e >= 0.0
-    });
-    if !ok {
-        return false;
-    }
     let (mut sw, mut sd, mut s1, mut sp) = ([0.0; 4], [0.0; 4], [0.0; 4], [0.0; 4]);
-    for i in 0..4 {
-        let at = |s: &[f64; 4]| s.get(i).copied().unwrap_or(f64::NAN);
-        let (a, b, c, e) = (at(w), at(d), at(g1), at(gp));
-        let n = -a.abs().max(b.abs()).max(c).max(e).exponent();
-        for (dst, v) in [&mut sw, &mut sd, &mut s1, &mut sp]
-            .into_iter()
-            .zip([a, b, c, e])
-        {
-            if let Some(slot) = dst.get_mut(i) {
-                *slot = v.scale_pow2(n);
-            }
+    let lanes = w.iter().zip(d).zip(g1).zip(gp);
+    let slots = sw.iter_mut().zip(&mut sd).zip(&mut s1).zip(&mut sp);
+    for ((((a, b), c), e), (((x, y), u), v)) in lanes.zip(slots) {
+        let ok = a.is_finite() && b.is_finite() && c.is_finite() && *c > 0.0;
+        if !(ok && e.is_finite() && *e >= 0.0) {
+            return false;
         }
+        let n = -a.abs().max(b.abs()).max(*c).max(*e).exponent();
+        (*x, *y, *u, *v) = (
+            a.scale_pow2(n),
+            b.scale_pow2(n),
+            c.scale_pow2(n),
+            e.scale_pow2(n),
+        );
     }
-    let (mut re_g, mut cr, mut ci, mut re_e) = ([0.0; 4], [0.0; 4], [0.0; 4], [0.0; 4]);
-    // SAFETY: AVX2 is enabled; every load and store uses a 4-element array.
-    unsafe {
-        let ld = |s: &[f64; 4]| _mm256_loadu_pd(s.as_ptr());
-        let (drive, delta, decay, deph) = (ld(&sw), ld(&sd), ld(&s1), ld(&sp));
-        let (two, sign) = (_mm256_set1_pd(2.0), _mm256_set1_pd(-0.0));
-        let gamma2 = _mm256_add_pd(_mm256_div_pd(decay, two), deph);
-        let quad = _mm256_add_pd(_mm256_mul_pd(gamma2, gamma2), _mm256_mul_pd(delta, delta));
-        let weight = _mm256_mul_pd(_mm256_mul_pd(drive, drive), gamma2);
-        let decay_quad = _mm256_mul_pd(decay, quad);
-        let den = _mm256_mul_pd(_mm256_add_pd(decay_quad, weight), two);
-        let dd = _mm256_mul_pd(drive, decay);
-        let st = |p: &mut [f64; 4], v: __m256d| _mm256_storeu_pd(p.as_mut_ptr(), v);
-        st(
-            &mut cr,
-            _mm256_xor_pd(_mm256_div_pd(_mm256_mul_pd(dd, delta), den), sign),
-        );
-        st(
-            &mut ci,
-            _mm256_xor_pd(_mm256_div_pd(_mm256_mul_pd(dd, gamma2), den), sign),
-        );
-        st(
-            &mut re_g,
-            _mm256_div_pd(_mm256_add_pd(_mm256_mul_pd(decay_quad, two), weight), den),
-        );
-        st(&mut re_e, _mm256_div_pd(weight, den));
-    }
-    put(out, re_g, [cr, ci], re_e);
+    let (drive, delta, decay, deph) = (ld(&sw), ld(&sd), ld(&s1), ld(&sp));
+    let (two, sign) = (_mm256_set1_pd(2.0), _mm256_set1_pd(-0.0));
+    let gamma2 = _mm256_add_pd(_mm256_div_pd(decay, two), deph);
+    let quad = _mm256_add_pd(_mm256_mul_pd(gamma2, gamma2), _mm256_mul_pd(delta, delta));
+    let weight = _mm256_mul_pd(_mm256_mul_pd(drive, drive), gamma2);
+    let decay_quad = _mm256_mul_pd(decay, quad);
+    let den = _mm256_mul_pd(_mm256_add_pd(decay_quad, weight), two);
+    let dd = _mm256_mul_pd(drive, decay);
+    let re = _mm256_xor_pd(_mm256_div_pd(_mm256_mul_pd(dd, delta), den), sign);
+    let im = _mm256_xor_pd(_mm256_div_pd(_mm256_mul_pd(dd, gamma2), den), sign);
+    let ground = _mm256_div_pd(_mm256_add_pd(_mm256_mul_pd(decay_quad, two), weight), den);
+    put(
+        out,
+        st(ground),
+        [st(re), st(im)],
+        st(_mm256_div_pd(weight, den)),
+    );
     true
 }
 

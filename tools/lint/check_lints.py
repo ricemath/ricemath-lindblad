@@ -103,7 +103,8 @@ TSCONFIG_OPTIONS = {
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
 FORBID = "#![forbid(" + "unsafe_code)]"
-# The feature `simd` (off by default) lifts the ban to a deny; the module src/simd/x86_64.rs has the reason.
+# The feature `simd` (off by default) lifts the ban to a deny;
+# the module src/simd/x86_64.rs has the reason.
 SIMD_FORBID = ('#![cfg_attr(not(feature = "simd"), forbid(' + "unsafe_code))]",
                '#![cfg_attr(feature = "simd", deny(' + "unsafe_code))]")
 ATTR = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?)?\b(allow|expect)\s*\(", re.DOTALL)

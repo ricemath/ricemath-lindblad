@@ -46,6 +46,7 @@ fn avx2() -> bool {
 }
 
 /// True when `T` is `f64`: the only type with an AVX2 kernel.
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
 pub(crate) fn is_f64<T: Float>() -> bool {
     T::MANTISSA_DIGITS == 53
 }
