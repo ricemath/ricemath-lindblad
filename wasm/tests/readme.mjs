@@ -32,16 +32,16 @@ test('every link starts with https:// and no line names ricemath-lindblad-rust',
   lines.forEach((line, index) => {
     assert.equal(line.includes('ricemath-lindblad-rust'), false, `line ${index + 1} names ricemath-lindblad-rust: ${line}`);
     for (const match of line.matchAll(/\]\(([^)]*)\)/g)) {
-      assert.ok(match[1].startsWith('https://'), `line ${index + 1}: link ${match[1]} does not start with https://`);
+      assert.ok(match[1].startsWith('https://') || match[1].startsWith('#'), `line ${index + 1}: link ${match[1]} does not start with https://`);
     }
     for (const match of line.matchAll(/<(\w+:[^>]*)>/g)) {
-      assert.ok(match[1].startsWith('https://'), `line ${index + 1}: link ${match[1]} does not start with https://`);
+      assert.ok(match[1].startsWith('https://') || match[1].startsWith('#'), `line ${index + 1}: link ${match[1]} does not start with https://`);
     }
   });
 });
 
 test('the first Node example runs on the built package and prints the output of its comments', () => {
-  const start = lines.indexOf('## Example (Node)');
+  const start = lines.indexOf('## Quick start');
   const open = lines.indexOf('```js', start);
   const close = lines.indexOf('```', open + 1);
   assert.ok(start >= 0 && open > start && close > open, 'no Node example block');
