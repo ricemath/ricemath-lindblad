@@ -5,7 +5,7 @@ mod common;
 
 use ricemath_lindblad::batch::{
     BatchError, batch_kernel, bloch_state_batch, bloch_vector_batch,
-    driven_qubit_steady_state_batch,
+    driven_qubit_steady_state_batch, force_scalar_kernel,
 };
 use ricemath_lindblad::qubit::{bloch_state, bloch_vector, driven_qubit_steady_state};
 use ricemath_lindblad::{Complex, Error, Float};
@@ -156,7 +156,59 @@ fn length_errors_write_nothing() {
     assert!(v.iter().all(|a| a.to_bits() == 7.0_f64.to_bits()));
 }
 
+/// The default kernel and the forced scalar kernel give the same bits, with and without AVX2.
+#[test]
+fn kernels_agree_bit_for_bit() {
+    let [w, d, g, p] = inputs::<f64>(203);
+    let run = || {
+        let mut a = common::zeros::<f64>(4 * 203);
+        driven_qubit_steady_state_batch(&w, &d, &g, &p, &mut a).unwrap();
+        let mut s = common::zeros::<f64>(4 * 203);
+        bloch_state_batch(&w, &d, &g, &mut s).unwrap();
+        let mut v = vec![0.0; 3 * 203];
+        bloch_vector_batch(&a, &mut v).unwrap();
+        (a, s, v)
+    };
+    force_scalar_kernel(false);
+    let name = batch_kernel();
+    #[cfg(all(feature = "simd", target_arch = "x86_64", feature = "std"))]
+    assert_eq!(name == "avx2", std::is_x86_feature_detected!("avx2"));
+    let auto = run();
+    force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    let forced = run();
+    force_scalar_kernel(false);
+    assert!(same(&auto.0, &forced.0) && same(&auto.1, &forced.1));
+    assert!(
+        auto.2
+            .iter()
+            .zip(&forced.2)
+            .all(|(a, b)| bits(*a) == bits(*b))
+    );
+}
+
+/// A bad lane inside a group of four runs through the scalar path and the others stay complete.
+#[test]
+fn bad_lane_inside_a_group() {
+    force_scalar_kernel(false);
+    let [w, d, mut g, p] = inputs::<f64>(12);
+    g[5] = f64::NAN;
+    let mut got = common::zeros::<f64>(48);
+    let err = driven_qubit_steady_state_batch(&w, &d, &g, &p, &mut got).unwrap_err();
+    assert!(matches!(err, BatchError::Lane { index: 5, .. }));
+    let mut one = common::zeros::<f64>(4);
+    for i in (0..12).filter(|i| *i != 5) {
+        driven_qubit_steady_state(w[i], d[i], g[i], p[i], &mut one).unwrap();
+        assert!(same(&got[4 * i..4 * i + 4], &one));
+    }
+}
+
 #[test]
 fn kernel_name() {
-    assert_eq!(batch_kernel(), "scalar");
+    let name = batch_kernel();
+    if cfg!(all(feature = "simd", target_arch = "x86_64")) {
+        assert!(name == "avx2" || name == "scalar");
+    } else {
+        assert_eq!(name, "scalar");
+    }
 }

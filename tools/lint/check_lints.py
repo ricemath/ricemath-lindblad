@@ -103,6 +103,9 @@ TSCONFIG_OPTIONS = {
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
 FORBID = "#![forbid(" + "unsafe_code)]"
+# The feature `simd` (off by default) lifts the ban to a deny; the module src/simd/x86_64.rs has the reason.
+SIMD_FORBID = ('#![cfg_attr(not(feature = "simd"), forbid(' + "unsafe_code))]",
+               '#![cfg_attr(feature = "simd", deny(' + "unsafe_code))]")
 ATTR = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?)?\b(allow|expect)\s*\(", re.DOTALL)
 
 
@@ -150,7 +153,8 @@ def rule_1(root: pathlib.Path, faults: list[str]) -> None:
         if re.search(r"^\[lints\.", text, re.MULTILINE):
             faults.append(f"{rel}: has its own [lints.*] table")
     lib = root / "src" / "lib.rs"
-    if FORBID not in lib.read_text(encoding="utf-8"):
+    text = lib.read_text(encoding="utf-8")
+    if FORBID not in text and not all(m in text for m in SIMD_FORBID):
         faults.append("src/lib.rs: needs " + FORBID)
 
 
