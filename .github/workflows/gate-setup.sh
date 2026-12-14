@@ -3,7 +3,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 sudo apt-get update
-sudo apt-get install -y binutils build-essential clang-tidy cppcheck
+sudo apt-get install -y binutils build-essential clang-tidy cmake
+# The apt cppcheck is older than the one that the gate was written for. Build a fixed version.
+cppcheck_dir="$(mktemp -d)"
+git clone --quiet --depth 1 --branch 2.19.0 https://github.com/danmar/cppcheck.git "$cppcheck_dir/src"
+cmake -S "$cppcheck_dir/src" -B "$cppcheck_dir/build" -DCMAKE_BUILD_TYPE=Release -DUSE_MATCHCOMPILER=ON
+cmake --build "$cppcheck_dir/build" --parallel "$(nproc)"
+sudo cmake --install "$cppcheck_dir/build" --prefix /usr/local
+cppcheck --version | grep -q '2.19.0'
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.0.2
