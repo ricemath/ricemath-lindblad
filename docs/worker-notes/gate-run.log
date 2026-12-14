@@ -2358,3 +2358,5 @@ Excel steps: 55 seconds
     Finished `release` profile [optimized] target(s) in 18.85s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
