@@ -68,6 +68,10 @@ fn finish(failed: Option<(usize, Error)>) -> Result<(), BatchError> {
 /// [`BatchError::Length`] when `y` or `z` is not as long as `x`, or `out` is not four times as long.
 /// [`BatchError::Lane`] with the [`Error`] of `bloch_state` for the first invalid lane.
 ///
+/// # Usage
+///
+/// Pass one slice for each argument and an output of four entries for each lane.
+///
 /// # Examples
 ///
 /// ```
@@ -76,6 +80,10 @@ fn finish(failed: Option<(usize, Error)>) -> Result<(), BatchError> {
 /// bloch_state_batch(&[0.0], &[0.0], &[-1.0], &mut out).unwrap();
 /// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`bloch_state`]
 pub fn bloch_state_batch<T: Float>(
     x: &[T],
     y: &[T],
@@ -99,6 +107,10 @@ pub fn bloch_state_batch<T: Float>(
 /// entries per lane of `out`. [`BatchError::Lane`] with the [`Error`] of `bloch_vector` for the
 /// first invalid lane.
 ///
+/// # Usage
+///
+/// Pass four entries of `rho` and three of `out` for each lane.
+///
 /// # Examples
 ///
 /// ```
@@ -108,6 +120,10 @@ pub fn bloch_state_batch<T: Float>(
 /// bloch_vector_batch(&rho, &mut out).unwrap();
 /// assert_eq!(out[2].to_bits(), (-1.0_f64).to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`bloch_vector`]
 pub fn bloch_vector_batch<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), BatchError> {
     want("out", out.len() / 3 * 3, out.len())?;
     want("rho", out.len() / 3 * 4, rho.len())?;
@@ -123,6 +139,10 @@ pub fn bloch_vector_batch<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result
 /// or `out` is not four times as long. [`BatchError::Lane`] with the [`Error`] of
 /// `driven_qubit_steady_state` for the first invalid lane.
 ///
+/// # Usage
+///
+/// Pass one slice for each argument and an output of four entries for each lane.
+///
 /// # Examples
 ///
 /// ```
@@ -131,6 +151,10 @@ pub fn bloch_vector_batch<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result
 /// driven_qubit_steady_state_batch(&[0.0], &[1.0], &[1.0], &[0.5], &mut out).unwrap();
 /// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`driven_qubit_steady_state`]
 pub fn driven_qubit_steady_state_batch<T: Float>(
     omega_rabi: &[T],
     detuning: &[T],

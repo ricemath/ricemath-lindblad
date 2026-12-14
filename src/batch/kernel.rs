@@ -5,11 +5,19 @@ pub(crate) const CHUNK: usize = 64;
 
 /// Names the kernel that runs the batch functions.
 ///
+/// # Usage
+///
+/// Call it to see which kernel runs the batch functions.
+///
 /// # Examples
 ///
 /// ```
 /// assert_eq!(ricemath_lindblad::batch::batch_kernel(), "scalar");
 /// ```
+///
+/// # See also
+///
+/// [`bloch_state_batch`](super::bloch_state_batch)
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"
