@@ -2,11 +2,18 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { load } from "../../wasm/js/lindblad.js";
+import { setEngine } from "../src/engine.ts";
+import * as f from "../src/functions.ts";
 
 const root = new URL("../../", import.meta.url);
 const wasm = process.env.RICEMATH_LINDBLAD_WASM;
 assert.ok(wasm, "RICEMATH_LINDBLAD_WASM must name the built module");
+const show = (v: number): string => String(Number(v.toPrecision(12)));
+const cells = (r: Value): string =>
+  typeof r === "number" ? show(r) : r.map((l) => l.map(show).join(" ")).join(" | ");
 const doc = readFileSync(new URL("docs/excel.md", root), "utf8");
+setEngine(await load(readFileSync(wasm)));
 const marker = "<!-- expected output of excel/examples/example.ts -->";
 
 function block(after: number, fence: string): string[] {
@@ -54,16 +61,81 @@ await test("Given functions.json, when compared, then the document names every i
 
 await test("Given the document, when read, then it has its sections and no TODO", (): void => {
   for (const title of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(doc.includes(`\n## ${title}\n`), `section ${title} is missing`);
   }
-  assert.match(doc, /owner steps/);
   assert.ok(!doc.includes("TODO"));
+});
+
+type Value = number | number[][];
+
+function evaluate(text: string): Value {
+  let at = 0;
+  const skip = (): void => {
+    while (text[at] === " ") at += 1;
+  };
+  const value = (): Value => {
+    skip();
+    if (text[at] === "{") {
+      at += 1;
+      const rows: number[][] = [[]];
+      for (;;) {
+        skip();
+        const ch = text[at] ?? "}";
+        at += 1;
+        if (ch === "}") return rows;
+        if (ch === ";") rows.push([]);
+        else if (ch !== ",") {
+          at -= 1;
+          (rows[rows.length - 1] ?? []).push(value() as number);
+        }
+      }
+    }
+    const word = /^[A-Z_0-9]+\(/.exec(text.slice(at));
+    if (word) {
+      at += word[0].length;
+      const args: Value[] = [];
+      for (;;) {
+        skip();
+        const ch = text[at] ?? ")";
+        at += 1;
+        if (ch === ")") break;
+        if (ch !== ",") {
+          at -= 1;
+          args.push(value());
+        }
+      }
+      const fn = (f as unknown as Record<string, (...a: Value[]) => Value>)[
+        word[0].slice(0, -1).toLowerCase()
+      ];
+      assert.ok(fn, `unknown function ${word[0]}`);
+      return fn(...args);
+    }
+    const num = /^-?[0-9.]+/.exec(text.slice(at));
+    assert.ok(num, `bad formula text at ${String(at)}`);
+    at += num[0].length;
+    return Number(num[0]);
+  };
+  return value();
+}
+
+await test("Given each function example, when replayed, then the output equals the page", (): void => {
+  const pattern = /\n {2}```text\n {2}(=LINDBLAD\.[^\n]*)\n {2}```\n\n {2}```text\n {2}([^\n]*)\n {2}```/g;
+  let count = 0;
+  for (const found of doc.matchAll(pattern)) {
+    const formula = found[1] ?? "";
+    const expected = found[2] ?? "";
+    assert.equal(cells(evaluate(formula.replace("=LINDBLAD.", ""))), expected, formula);
+    count += 1;
+  }
+  assert.ok(count >= 10, "too few examples");
 });

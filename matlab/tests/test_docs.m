@@ -28,6 +28,16 @@ function test_docs()
         assert(strcmp(left, right), 'Output line %d differs: document "%s", example "%s"', ...
                index, left, right);
     end
+    pattern = ['  ```matlab\n(.*?)\n  ```\n\n  ```text\n  (.*?)\n  ```'];
+    pairs = regexp(document, pattern, 'tokens');
+    assert(numel(pairs) >= 10, 'Too few function examples in the document');
+    for index = 1:numel(pairs)
+        code = strrep(pairs{index}{1}, "\n  ", "\n");
+        code = regexprep(code, '^  ', '');
+        shown = strtrim(evalc(code));
+        assert(strcmp(shown, strtrim(pairs{index}{2})), ...
+               'Example %d prints "%s", the document shows "%s"', index, shown, pairs{index}{2});
+    end
     generator = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
     [status, listed] = system(['python3 -I "', generator, '" --list']);
     assert(status == 0);
