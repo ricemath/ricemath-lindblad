@@ -8,3 +8,4 @@ doc_examples fixed, README outputs filled; now readme_for_users.rs + gate
 - 2026-12-14T02:57:28Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-43f5cb01d819419aaac9e9453da2ae0a.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-14T02:58:28Z launcher: no commit for 60 s; 512 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-43f5cb01d819419aaac9e9453da2ae0a.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-14T02:59:29Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-43f5cb01d819419aaac9e9453da2ae0a.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py, tests/doc_examples.rs, tests/readme_for_users.rs.
+gate green; done
