@@ -177,3 +177,13 @@ await test("Given each function example, when replayed, then the output equals t
   }
   assert.equal(count, 41, "each public function needs one example");
 });
+
+await test("Given the complete quick-start formula, when replayed, then its result matches", (): void => {
+  const found =
+    /For a complete cell example, enter `(=LINDBLAD\.[^`]+)`. The result is ([0-9.]+)\./.exec(doc);
+  assert.ok(found, "complete quick-start formula is missing");
+  assert.equal(
+    cells(evaluate((found[1] ?? "").replace("=", "").replaceAll("LINDBLAD.", ""))),
+    found[2],
+  );
+});

@@ -132,7 +132,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `which` | `double` or `single` real scalar | none | Loss channel index | Integer from 0 to k-1. The first channel is 0. |
   | `psi` | `double` or `single` complex array | none | State vector | d entries, finite. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-1. |
-- **Result:** A complex d-by-1 array, in the precision of the inputs. `out` holds the new vector with length 1.
+- **Result:** Unit: none. A complex d-by-1 array, in the precision of the inputs. `out` holds the new vector with length 1.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `which` is too large; `psi` is not finite; `out` is too short; the channel gives the zero vector. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -161,7 +161,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `y` | `double` or `single` real scalar or array | none | Bloch y coordinate | Finite. |
   | `z` | `double` or `single` real scalar or array | none | Bloch z coordinate | Finite. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | 2-by-2. |
-- **Result:** A complex 2-by-2 array, in the precision of the inputs. `out` holds the state.
+- **Result:** Unit: none. A complex 2-by-2 array, in the precision of the inputs. `out` holds the state.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: A coordinate is not finite, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -186,7 +186,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   |---|---|---|---|---|
   | `rho` | `double` or `single` complex array | none | State matrix | 2-by-2; finite and Hermitian. |
   | `out` | `double` or `single` real array | result unit below | Room for the result | 3-by-1. |
-- **Result:** A real 3-by-1 array, in the precision of the inputs. `out` holds x, y and z.
+- **Result:** Unit: none. A real 3-by-1 array, in the precision of the inputs. `out` holds x, y and z.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `rho` is not Hermitian or not finite, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -214,7 +214,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `alpha` | `double` or `single` complex scalar | none | Coherent amplitude | Finite; absolute value at most 64. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-1. |
-- **Result:** A complex d-by-1 array, in the precision of the inputs. `out` holds a vector with length 1.
+- **Result:** Unit: none. A complex d-by-1 array, in the precision of the inputs. `out` holds a vector with length 1.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, `alpha` is not finite or larger than 64, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -244,7 +244,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `t` | `double` or `single` real scalar | inverse unit of a | Elapsed time | Finite, any sign. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | n-by-n. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 2*n*n entries. |
-- **Result:** A complex n-by-n array, in the precision of the inputs. `out` holds exp(t a).
+- **Result:** Unit: none. A complex n-by-n array, in the precision of the inputs. `out` holds exp(t a).
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `n` is 0 or above 256; `a` or `t` is not finite; a slice is too short; the size of t a or of the result overflows. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -279,7 +279,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `dtau` | `double` or `single` real scalar | time | Time between samples | Finite and nonnegative. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | One or more entries; its length is the sample count. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 4*d^4+2*d*d entries. |
-- **Result:** A complex one entry per requested sample array, in the precision of the inputs. `out[m]` holds C(m times dtau).
+- **Result:** Unit: the unit of a times the unit of b. A complex one entry per requested sample array, in the precision of the inputs. `out[m]` holds C(m times dtau).
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: An input is not finite; `dtau` is negative; `out` is empty; `work` is too short; the exponential overflows. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -306,7 +306,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   |---|---|---|---|---|
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
+- **Result:** Unit: none. A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -333,7 +333,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   |---|---|---|---|---|
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
+- **Result:** Unit: none. A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -363,7 +363,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `gamma1` | `double` or `single` real scalar | 1 per time | Relaxation rate | Finite and nonnegative. |
   | `gamma_phi` | `double` or `single` real scalar | 1 per time | Dephasing rate | Finite and nonnegative. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | 2-by-2. |
-- **Result:** A complex 2-by-2 array, in the precision of the inputs. `out` holds the steady state.
+- **Result:** Unit: none. A complex 2-by-2 array, in the precision of the inputs. `out` holds the steady state.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `gamma1` is 0 or negative; `gamma_phi` is negative; an input is not finite; `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -393,7 +393,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
   | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. The effective energy matrix (not Hermitian when a rate is above 0).
+- **Result:** Unit: 1 per time, with hbar = 1. A complex d-by-d array, in the precision of the inputs. The effective energy matrix (not Hermitian when a rate is above 0).
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -419,7 +419,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `code` | int32, double or single scalar | none | Status code | Finite integer in the int32 range. |
-- **Result:** A real scalar, in the precision of the inputs. 
+- **Result:** Unit: none. A real scalar, in the precision of the inputs. 
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: It fails when the C library gives an error. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -474,7 +474,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `tol` | `double` or `single` real scalar | none | Local error limit | 64*eps to 1/16; eps is the precision of this call. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 12*d*d entries. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. MATLAB output: out, steps. `out` holds the state at time t. The function returns the number of accepted steps.
+- **Result:** Unit: none. A complex d-by-d array, in the precision of the inputs. MATLAB output: out, steps. `out` holds the state at time t. The function returns the number of accepted steps.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `t` is negative; `tol` is out of range; `rho0` is not finite; a slice is too short; the method needs more than 100000 attempts. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -509,7 +509,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `t` | `double` or `single` real scalar | time | Elapsed time | Finite. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 4*d^4 entries. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the state at time t.
+- **Result:** Unit: none. A complex d-by-d array, in the precision of the inputs. `out` holds the state at time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `rho0` or `t` is not finite; a slice is too short; the result overflows. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -543,7 +543,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `steps` | `double` or `single` real scalar | none | Number of equal steps | Integer from 1 to 1048576. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 5*d*d entries. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the state at time t.
+- **Result:** Unit: none. A complex d-by-d array, in the precision of the inputs. `out` holds the state at time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `rho0` or `t` is not finite; `steps` is 0 or above 1048576; a slice is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -579,7 +579,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `steps` | `double` or `single` real scalar | none | Number of equal steps | Integer from 1 to 1048576. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 5*d*d entries. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the state at time t.
+- **Result:** Unit: none. A complex d-by-d array, in the precision of the inputs. `out` holds the state at time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `h1` is not Hermitian; `omega`, `rho0` or `t` is not finite; `steps` is out of range; a slice is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -607,7 +607,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `op` | `double` or `single` complex array | chosen measurement unit | Measured operator | d-by-d, finite. |
   | `rho` | `double` or `single` complex array | none | State matrix | d-by-d, finite. |
-- **Result:** A complex scalar, in the precision of the inputs. One complex number, Tr(op rho). For a Hermitian `op` the imaginary part is near 0.
+- **Result:** Unit: the unit of op. A complex scalar, in the precision of the inputs. One complex number, Tr(op rho). For a Hermitian `op` the imaginary part is near 0.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or an entry is NaN or infinite. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -636,7 +636,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least d*d entries. |
   | `values` | `double` or `single` real array | unit of a | Room for eigenvalues | d entries. |
   | `vectors` | `double` or `single` complex array | none | Room for eigenvectors | d-by-d; each column is one vector. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. MATLAB output: values, vectors. `values` in rising order; column k of `vectors` belongs to value k.
+- **Result:** Unit: the unit of the input matrix. A complex d-by-d array, in the precision of the inputs. MATLAB output: values, vectors. `values` in rising order; column k of `vectors` belongs to value k.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: The same causes as `hermitian_eigenvalues`, or `vectors` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -667,7 +667,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `a` | `double` or `single` complex array | chosen matrix unit | Input matrix | d-by-d, finite Must be Hermitian. |
   | `out` | `double` or `single` real array | result unit below | Room for the result | d-by-1. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least d*d entries. |
-- **Result:** A real d-by-1 array, in the precision of the inputs. `out` holds the eigenvalues in rising order.
+- **Result:** Unit: the unit of the input matrix. A real d-by-1 array, in the precision of the inputs. `out` holds the eigenvalues in rising order.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16; `a` is not Hermitian or has a NaN or infinite entry; a slice is too short; the method does not converge. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -692,7 +692,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   |---|---|---|---|---|
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `a` | `double` or `single` complex array | chosen matrix unit | Input matrix | d-by-d, finite. |
-- **Result:** A real scalar, in the precision of the inputs. A real number at least 0; 0 means Hermitian.
+- **Result:** Unit: the unit of the input matrix. A real scalar, in the precision of the inputs. A real number at least 0; 0 means Hermitian.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or an entry is NaN or infinite. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -721,7 +721,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
   | `psi` | `double` or `single` complex array | none | State vector | d entries, finite. |
   | `out` | `double` or `single` real array | result unit below | Room for the result | k real entries, one per rate. |
-- **Result:** A real d-by-d array, in the precision of the inputs. MATLAB output: out, total rate. `out[k]` is the rate of channel k, in 1 per unit time. The function returns the total.
+- **Result:** Unit: 1 per time for a unit vector. A real d-by-d array, in the precision of the inputs. MATLAB output: out, total rate. `out[k]` is the rate of channel k, in 1 per unit time. The function returns the total.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `psi` is not finite, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -757,7 +757,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `uniforms` | `double` or `single` real array | none | Random numbers supplied by the caller | Each in [0,1); supply enough for all jumps. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-1. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 5*d*d entries. |
-- **Result:** A complex d-by-1 array, in the precision of the inputs. MATLAB output: out, count. `out` holds the vector at time t, with length 1. The function returns the number of jumps.
+- **Result:** Unit: none. A complex d-by-1 array, in the precision of the inputs. MATLAB output: out, count. `out` holds the vector at time t, with length 1. The function returns the number of jumps.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: An input is not valid; a slice is too short; `psi0` is the zero vector; the random numbers run out; there are more than 4096 jumps. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -791,7 +791,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `rho` | `double` or `single` complex array | none | State matrix | d-by-d, finite. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 2*d*d entries. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the rate of change of `rho`, per unit time.
+- **Result:** Unit: 1 per time. A complex d-by-d array, in the precision of the inputs. `out` holds the rate of change of `rho`, per unit time.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: An input has a NaN or infinite entry, or `out` or `work` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -822,7 +822,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d*d-by-d*d. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least d*d entries. |
-- **Result:** A complex d*d-by-d*d array, in the precision of the inputs. The Liouvillian matrix, row by row, for the row-by-row layout of the state.
+- **Result:** Unit: 1 per time, with hbar = 1. A complex d*d-by-d*d array, in the precision of the inputs. The Liouvillian matrix, row by row, for the row-by-row layout of the state.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `out` or `work` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -855,7 +855,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `t` | `double` or `single` real scalar | time | Elapsed time | Finite and nonnegative. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-1. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 4*d*d entries. |
-- **Result:** A complex d-by-1 array, in the precision of the inputs. MATLAB output: out, survival. `out` holds the vector, not scaled. The function returns its squared length: the chance of no jump up to time t.
+- **Result:** Unit: none. A complex d-by-1 array, in the precision of the inputs. MATLAB output: out, survival. `out` holds the vector, not scaled. The function returns its squared length: the chance of no jump up to time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `psi` or `t` is not finite; `t` is negative; a slice is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -885,7 +885,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `psi` | `double` or `single` complex array | none | State vector | d entries, finite. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-1. |
-- **Result:** A complex d-by-1 array, in the precision of the inputs. MATLAB output: out, norm. `out` holds the scaled vector. The function returns the old length.
+- **Result:** Unit: none. A complex d-by-1 array, in the precision of the inputs. MATLAB output: out, norm. `out` holds the scaled vector. The function returns the old length.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is out of range; `psi` is not finite; `out` is too short; `psi` is the zero vector. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -914,7 +914,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   |---|---|---|---|---|
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
+- **Result:** Unit: none. A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -944,7 +944,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `t` | `double` or `single` real scalar | time | Elapsed time | Finite. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d*d-by-d*d. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 3*d^4 entries. |
-- **Result:** A complex d*d-by-d*d array, in the precision of the inputs. The matrix exp(S t) of the Liouvillian S.
+- **Result:** Unit: none. A complex d*d-by-d*d array, in the precision of the inputs. The matrix exp(S t) of the Liouvillian S.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `t` is not finite; a slice is too short; the result overflows. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -971,7 +971,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   |---|---|---|---|---|
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `rho` | `double` or `single` complex array | none | State matrix | d-by-d, finite. |
-- **Result:** A real scalar, in the precision of the inputs. A real number, 1/d to 1 for a true state.
+- **Result:** Unit: none. A real scalar, in the precision of the inputs. A real number, 1/d to 1 for a true state.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or an entry is NaN or infinite. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1000,7 +1000,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `rho0` | `double` or `single` complex array | none | Initial state matrix | 2-by-2; finite and Hermitian Must be Hermitian. |
   | `t` | `double` or `single` real scalar | time | Elapsed time | Finite and nonnegative. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | 2-by-2. |
-- **Result:** A complex 2-by-2 array, in the precision of the inputs. `out` holds the state at time t.
+- **Result:** Unit: none. A complex 2-by-2 array, in the precision of the inputs. `out` holds the state at time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: A rate is negative, `omega` or `t` is not finite or negative, `rho0` is not Hermitian, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1031,7 +1031,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `rho0` | `double` or `single` complex array | none | Initial state matrix | 2-by-2; finite and Hermitian Must be Hermitian. |
   | `t` | `double` or `single` real scalar | time | Elapsed time | Finite and nonnegative. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | 2-by-2. |
-- **Result:** A complex 2-by-2 array, in the precision of the inputs. `out` holds the state at time t.
+- **Result:** Unit: none. A complex 2-by-2 array, in the precision of the inputs. `out` holds the state at time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: A rate or `nbar` is negative; `omega` or `t` is not finite; `rho0` is not Hermitian; `out` is too short; a result is not finite. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1058,7 +1058,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   |---|---|---|---|---|
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
+- **Result:** Unit: none. A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1085,7 +1085,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   |---|---|---|---|---|
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
+- **Result:** Unit: none. A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1112,7 +1112,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   |---|---|---|---|---|
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
+- **Result:** Unit: none. A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1139,7 +1139,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   |---|---|---|---|---|
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
+- **Result:** Unit: none. A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1166,7 +1166,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   |---|---|---|---|---|
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
+- **Result:** Unit: none. A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1193,7 +1193,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `rho` | `double` or `single` complex array | none | State matrix | d-by-d, finite Must be Hermitian. |
   | `sigma` | `double` or `single` complex array | none | Second state matrix | d-by-d, finite and Hermitian. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 4*d*d entries. |
-- **Result:** A real scalar, in the precision of the inputs. A real number from 0 to 1 for true states (the squared Uhlmann fidelity).
+- **Result:** Unit: none. A real scalar, in the precision of the inputs. A real number from 0 to 1 for true states (the squared Uhlmann fidelity).
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1222,7 +1222,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least d^4+d*d entries. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the steady state, with trace 1.
+- **Result:** Unit: none. A complex d-by-d array, in the precision of the inputs. `out` holds the steady state, with trace 1.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: A slice is too short, or the steady state is not unique (for example a model with no loss). Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1250,7 +1250,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `nbar` | `double` or `single` real scalar | none | Mean occupation | Finite and nonnegative. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
-- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds a diagonal matrix with trace 1.
+- **Result:** Unit: none. A complex d-by-d array, in the precision of the inputs. `out` holds a diagonal matrix with trace 1.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, `nbar` is negative or not finite, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1277,7 +1277,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `rho` | `double` or `single` complex array | none | State matrix | d-by-d, finite Must be Hermitian. |
   | `sigma` | `double` or `single` complex array | none | Second state matrix | d-by-d, finite and Hermitian. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least d*d+d entries. |
-- **Result:** A real scalar, in the precision of the inputs. A real number from 0 to 1 for true states.
+- **Result:** Unit: none. A real scalar, in the precision of the inputs. A real number from 0 to 1 for true states.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1304,7 +1304,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   |---|---|---|---|---|
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `a` | `double` or `single` complex array | chosen matrix unit | Input matrix | d-by-d, finite. |
-- **Result:** A complex scalar, in the precision of the inputs. One complex number.
+- **Result:** Unit: the unit of the input matrix. A complex scalar, in the precision of the inputs. One complex number.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or an entry is NaN or infinite. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1336,7 +1336,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `rho` | `double` or `single` complex array | none | State matrix | d-by-d, finite. |
   | `tau` | `double` or `single` real scalar | time | Delay | Finite and nonnegative. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 4*d^4+2*d*d entries. |
-- **Result:** A complex scalar, in the precision of the inputs. One complex number, C(tau).
+- **Result:** Unit: the unit of a times the unit of b. A complex scalar, in the precision of the inputs. One complex number, C(tau).
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: An input is not finite; `tau` is negative; `work` is too short; the exponential overflows. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1385,7 +1385,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
   | `rho` | `double` or `single` complex array | none | State matrix | d-by-d, finite Must be Hermitian. |
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least d*d+d entries. |
-- **Result:** A real scalar, in the precision of the inputs. A real number from 0 to ln(d), in natural units.
+- **Result:** Unit: natural logarithm units. A real scalar, in the precision of the inputs. A real number from 0 to ln(d), in natural units.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16; `rho` is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
