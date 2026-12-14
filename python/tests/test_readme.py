@@ -8,10 +8,9 @@ import io
 import re
 import runpy
 import tomllib
-
-import pytest
 from pathlib import Path
 
+import pytest
 from test_replay import require
 
 PYTHON_DIR = Path(__file__).resolve().parent.parent
@@ -37,7 +36,9 @@ def example_pairs(page: str) -> list[tuple[str, str]]:
 
 @pytest.mark.parametrize(("code", "expected"), example_pairs(README))
 def test_example_runs_and_prints_the_documented_output(
-    tmp_path: Path, code: str, expected: str,
+    tmp_path: Path,
+    code: str,
+    expected: str,
 ) -> None:
     """Given each page example, when run alone, then its output matches the page."""
     script = tmp_path / "readme_example.py"
@@ -104,7 +105,9 @@ def test_function_sections_match_stubs_and_plain_words() -> None:
     """Given the public API, when read, then every function has a complete section."""
     stub = ast.parse((PYTHON_DIR / "pyrmathlindblad/__init__.pyi").read_text())
     guide = (PYTHON_DIR.parent / "docs/pages/functions.md").read_text()
-    sections = dict(re.findall(r"^### (\w+)\n(.*?)(?=^### |^## |\Z)", README, re.M | re.S))
+    sections = dict(
+        re.findall(r"^### (\w+)\n(.*?)(?=^### |^## |\Z)", README, re.MULTILINE | re.DOTALL)
+    )
     for node in stub.body:
         if not isinstance(node, ast.FunctionDef) or node.name.endswith("_f32"):
             continue
@@ -128,7 +131,13 @@ def test_function_sections_match_stubs_and_plain_words() -> None:
 def test_footer_and_metadata() -> None:
     """Given the page and metadata, when checked, then user links and release facts exist."""
     require(README.rstrip().endswith("<!-- user-page -->"), "footer marker")
-    for text in ("justanyone.com", "Copyright (c) 2026 Kevin J. Rice", "MIT licence", "Apache Licence 2.0", "2026-12-11"):
+    for text in (
+        "justanyone.com",
+        "Copyright (c) 2026 Kevin J. Rice",
+        "MIT licence",
+        "Apache Licence 2.0",
+        "2026-12-11",
+    ):
         require(text in README, text)
     project = tomllib.loads((PYTHON_DIR / "pyproject.toml").read_text())["project"]
     require(bool(project["keywords"]), "keywords")
