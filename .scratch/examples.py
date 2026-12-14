@@ -55,10 +55,10 @@ EXAMPLES = {
 "purity_of": ("use ricemath_lindblad::{Complex, purity_of};\nlet z = Complex::<f64>::zero();\n" + MIX +
  "let purity = purity_of(2, &rho)?;\n" + 'println!("{purity:.4}");\n'),
 "hermitian_eigenvalues": ("use ricemath_lindblad::{Complex, hermitian_eigenvalues};\nlet z = Complex::<f64>::zero();\n"
- "let a = [Complex::real(2.0), Complex::real(1.0), Complex::real(1.0), Complex::real(2.0)];\n"
+ "let (two, one) = (Complex::real(2.0), Complex::real(1.0));\nlet a = [two, one, one, two];\n"
  "let (mut values, mut work) = ([0.0; 2], [z; 64]);\nhermitian_eigenvalues(2, &a, &mut values, &mut work)?;\n" + 'println!("{values:.4?}");\n'),
 "hermitian_eigensystem": ("use ricemath_lindblad::{Complex, hermitian_eigensystem};\nlet z = Complex::<f64>::zero();\n"
- "let a = [Complex::real(2.0), Complex::real(1.0), Complex::real(1.0), Complex::real(2.0)];\n"
+ "let (two, one) = (Complex::real(2.0), Complex::real(1.0));\nlet a = [two, one, one, two];\n"
  "let (mut values, mut vectors, mut work) = ([0.0; 2], [z; 4], [z; 64]);\n"
  "hermitian_eigensystem(2, &a, &mut values, &mut vectors, &mut work)?;\n" + 'println!("{values:.4?}");\n'),
 "von_neumann_entropy": ("use ricemath_lindblad::{Complex, von_neumann_entropy};\nlet z = Complex::<f64>::zero();\n"
@@ -91,7 +91,7 @@ EXAMPLES = {
  'let [_, _, _, ee] = out;\nprintln!("{:.4} after {steps} steps", ee.re);\n'),
 "steady_state": ("use ricemath_lindblad::{Complex, Model, steady_state};\n" + S1 +
  "let (mut out, mut work) = ([z; 4], [z; 64]);\nsteady_state(&model, &mut out, &mut work)?;\n"
- 'let [ground, _, _, excited] = out;\nprintln!("{:.4} {:.4}", ground.re, excited.re);\n'),
+ 'let [ground, ..] = out;\nprintln!("ground population {:.4}", ground.re);\n'),
 "two_time_correlation": ("use ricemath_lindblad::{Complex, Model, two_time_correlation};\n" + S1 + EX +
  "let raise = [z, z, Complex::one(), z];\nlet mut work = [z; 72];\n"
  "let value = two_time_correlation(&model, &raise, &lower, &excited, 1.0, &mut work)?;\n" + 'println!("{:.4}", value.re);\n'),
