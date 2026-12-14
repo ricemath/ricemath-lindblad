@@ -2064,3 +2064,92 @@ sverif C contract checks passed
    Compiling libm v0.2.16
    Compiling ricemath-lindblad v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124217-d00aa86ab564494499895c285819c8b7/demand-b776fcb5115b49da9f95939c86e12f10-20261213-205214/work)
    Compiling ricemath-lindblad-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124217-d00aa86ab564494499895c285819c8b7/demand-b776fcb5115b49da9f95939c86e12f10-20261213-205214/work/capi)
+   Compiling ricemath-lindblad-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124217-d00aa86ab564494499895c285819c8b7/demand-b776fcb5115b49da9f95939c86e12f10-20261213-205214/work/wasm)
+    Finished `release` profile [optimized] target(s) in 10.54s
+types check: 4 value exports, 42 Functions members
+wasm replay: 1109 fixture rows with equal bits
+sverif wasm contract checks passed
+TAP version 13
+#     Finished `release` profile [optimized] target(s) in 0.02s
+# Subtest: sections are in the order of the row
+not ok 1 - sections are in the order of the row
+  ---
+  duration_ms: 6.850864
+  type: 'test'
+  location: '/home/kevin/.cache/skybuild-keeper-runs/run-124217-d00aa86ab564494499895c285819c8b7/demand-b776fcb5115b49da9f95939c86e12f10-20261213-205214/work/wasm/tests/readme.mjs:27:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   '# @ricemath/lindblad, for JavaScript and TypeScript',
+    -   '# @ricemath/lindblad',
+        '## Install',
+    +   '## Quick start',
+    -   '## Example (Node)',
+    -   '## Example (browser)',
+        '## Functions',
+        '## Errors',
+    +   '## Number types',
+    +   '## Accuracy',
+    +   '## Release notes',
+    +   '## Help',
+    +   '## Technical notes'
+    -   '## Numbers and accuracy',
+    -   '## Documentation',
+    -   '## Licence'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: '# @ricemath/lindblad'
+    1: '## Install'
+    2: '## Example (Node)'
+    3: '## Example (browser)'
+    4: '## Functions'
+    5: '## Errors'
+    6: '## Numbers and accuracy'
+    7: '## Documentation'
+    8: '## Licence'
+  actual:
+    0: '# @ricemath/lindblad, for JavaScript and TypeScript'
+    1: '## Install'
+    2: '## Quick start'
+    3: '## Functions'
+    4: '## Errors'
+    5: '## Number types'
+    6: '## Accuracy'
+    7: '## Release notes'
+    8: '## Help'
+    9: '## Technical notes'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-124217-d00aa86ab564494499895c285819c8b7/demand-b776fcb5115b49da9f95939c86e12f10-20261213-205214/work/wasm/tests/readme.mjs:28:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: every link starts with https:// and no line names ricemath-lindblad-rust
+ok 2 - every link starts with https:// and no line names ricemath-lindblad-rust
+  ---
+  duration_ms: 6.847302
+  type: 'test'
+  ...
+# Subtest: the first Node example runs on the built package and prints the output of its comments
+ok 3 - the first Node example runs on the built package and prints the output of its comments
+  ---
+  duration_ms: 175.252695
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 2
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 290.554705
