@@ -85,6 +85,7 @@ mod model;
 mod types;
 
 pub mod adaptive;
+pub mod batch;
 pub mod expm;
 pub mod generator;
 pub mod jumps;
