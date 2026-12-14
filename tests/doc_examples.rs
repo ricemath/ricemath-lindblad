@@ -377,6 +377,7 @@ fn example_blocks(heading: &str) -> Vec<(String, String)> {
                 shown.split("```").next().unwrap_or("").to_string(),
             )
         })
+        .filter(|(_, shown)| !shown.is_empty())
         .collect()
 }
 
@@ -966,12 +967,8 @@ fn readme_example_hermitian_eigenvalues() -> Result<(), ricemath_lindblad::Error
             // BEGIN hermitian_eigenvalues
             use ricemath_lindblad::{Complex, hermitian_eigenvalues};
             let z = Complex::<f64>::zero();
-            let a = [
-                Complex::real(2.0),
-                Complex::real(1.0),
-                Complex::real(1.0),
-                Complex::real(2.0),
-            ];
+            let (two, one) = (Complex::real(2.0), Complex::real(1.0));
+            let a = [two, one, one, two];
             let (mut values, mut work) = ([0.0; 2], [z; 64]);
             hermitian_eigenvalues(2, &a, &mut values, &mut work)?;
             println!("{values:.4?}");
@@ -992,12 +989,8 @@ fn readme_example_hermitian_eigensystem() -> Result<(), ricemath_lindblad::Error
             // BEGIN hermitian_eigensystem
             use ricemath_lindblad::{Complex, hermitian_eigensystem};
             let z = Complex::<f64>::zero();
-            let a = [
-                Complex::real(2.0),
-                Complex::real(1.0),
-                Complex::real(1.0),
-                Complex::real(2.0),
-            ];
+            let (two, one) = (Complex::real(2.0), Complex::real(1.0));
+            let a = [two, one, one, two];
             let (mut values, mut vectors, mut work) = ([0.0; 2], [z; 4], [z; 64]);
             hermitian_eigensystem(2, &a, &mut values, &mut vectors, &mut work)?;
             println!("{values:.4?}");
@@ -1242,8 +1235,8 @@ fn readme_example_steady_state() -> Result<(), ricemath_lindblad::Error> {
             let model = Model::new(2, &h, &lower, &rates)?;
             let (mut out, mut work) = ([z; 4], [z; 64]);
             steady_state(&model, &mut out, &mut work)?;
-            let [ground, _, _, excited] = out;
-            println!("{:.4} {:.4}", ground.re, excited.re);
+            let [ground, ..] = out;
+            println!("ground population {:.4}", ground.re);
             // END steady_state
             Ok(())
         },

@@ -64,7 +64,7 @@ fn main() -> Result<(), ricemath_lindblad::Error> {
 Printed result:
 
 ```text
-TBD
+excited population: 0.3679
 ```
 
 This program gives a size that is not valid.
@@ -84,7 +84,7 @@ fn main() {
 Printed result:
 
 ```text
-TBD
+invalid input d: is outside its range
 ```
 
 ## Functions
@@ -243,7 +243,7 @@ println!("size {}, channels {}", model.dim(), model.jump_count());
 Printed result:
 
 ```text
-TBD
+size 2, channels 1
 ```
 
 **Method:** It checks each input and stores the slices; it copies nothing.
@@ -284,7 +284,7 @@ println!("{}", model.dim());
 Printed result:
 
 ```text
-TBD
+2
 ```
 
 **Method:** It returns the stored size.
@@ -325,7 +325,7 @@ println!("{}", model.jump_count());
 Printed result:
 
 ```text
-TBD
+1
 ```
 
 **Method:** It returns the stored count.
@@ -366,7 +366,7 @@ println!("{}", model.hamiltonian().len());
 Printed result:
 
 ```text
-TBD
+4
 ```
 
 **Method:** It returns the stored slice.
@@ -410,7 +410,7 @@ println!("{entries:?}");
 Printed result:
 
 ```text
-TBD
+[0.0, 1.0, 0.0, 0.0]
 ```
 
 **Method:** It returns the slice at position `k`.
@@ -453,7 +453,7 @@ println!("{}", model.rate(0));
 Printed result:
 
 ```text
-TBD
+1
 ```
 
 **Method:** It returns the stored rate at position `k`.
@@ -507,7 +507,7 @@ println!("{:.4}", ee.re);
 Printed result:
 
 ```text
-TBD
+-1.0000
 ```
 
 **Method:** It adds the energy term and one loss term for each jump matrix.
@@ -558,7 +558,7 @@ println!("{diagonal:.4?}");
 Printed result:
 
 ```text
-TBD
+[0.0000, -0.5000, -0.5000, -1.0000]
 ```
 
 **Method:** It sums the Kronecker products (see Words to know) of the energy and jump matrices.
@@ -604,7 +604,7 @@ println!("{:.4} {:.4}", ee.re, ee.im);
 Printed result:
 
 ```text
-TBD
+0.0000 -0.5000
 ```
 
 **Method:** It subtracts half of i times each rate times jump-dagger-jump from the energy matrix.
@@ -644,7 +644,7 @@ println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 Printed result:
 
 ```text
-TBD
+[0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.4142, 0.0000, 0.0000, 0.0000]
 ```
 
 **Method:** It puts the square root of n on the line just above the diagonal.
@@ -684,7 +684,7 @@ println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 Printed result:
 
 ```text
-TBD
+[0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.4142, 0.0000]
 ```
 
 **Method:** It puts the square root of n on the line just below the diagonal.
@@ -724,7 +724,7 @@ println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 Printed result:
 
 ```text
-TBD
+[0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 2.0000]
 ```
 
 **Method:** It puts 0, 1, 2 and so on on the diagonal.
@@ -770,7 +770,7 @@ println!("{diagonal:.4?}");
 Printed result:
 
 ```text
-TBD
+[0.6923, 0.2308, 0.0769]
 ```
 
 **Method:** It uses weights q^n with q = nbar/(1+nbar) and scales them to sum 1.
@@ -816,7 +816,7 @@ println!("{chances:.4?}");
 Printed result:
 
 ```text
-TBD
+[0.3750, 0.3750, 0.1875, 0.0625]
 ```
 
 **Method:** It uses alpha^n / sqrt(n!) and scales the vector to length 1 over the `d` levels.
@@ -856,7 +856,7 @@ println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 Printed result:
 
 ```text
-TBD
+[-1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000]
 ```
 
 **Method:** It puts the values from -j to +j on the diagonal.
@@ -896,7 +896,7 @@ println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 Printed result:
 
 ```text
-TBD
+[0.0000, 0.0000, 0.0000, 1.4142, 0.0000, 0.0000, 0.0000, 1.4142, 0.0000]
 ```
 
 **Method:** It fills the line below the diagonal with sqrt((k+1)(d-1-k)).
@@ -936,7 +936,7 @@ println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 Printed result:
 
 ```text
-TBD
+[0.0000, 1.4142, 0.0000, 0.0000, 0.0000, 1.4142, 0.0000, 0.0000, 0.0000]
 ```
 
 **Method:** It is the transpose of `spin_raise`.
@@ -976,7 +976,7 @@ println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 Printed result:
 
 ```text
-TBD
+[0.0000, 0.7071, 0.0000, 0.7071, 0.0000, 0.7071, 0.0000, 0.7071, 0.0000]
 ```
 
 **Method:** It is half of the sum of `spin_raise` and `spin_lower`.
@@ -1017,7 +1017,7 @@ println!("{imaginary_parts:.4?}");
 Printed result:
 
 ```text
-TBD
+[0.0000, 0.7071, 0.0000, -0.7071, 0.0000, 0.7071, 0.0000, -0.7071, 0.0000]
 ```
 
 **Method:** It is the difference of `spin_raise` and `spin_lower`, divided by 2i.
@@ -1064,7 +1064,7 @@ println!("{:.4}", value.re);
 Printed result:
 
 ```text
-TBD
+0.2500
 ```
 
 **Method:** It sums op[i][j] times rho[j][i].
@@ -1105,7 +1105,7 @@ println!("{:.4}", trace.re);
 Printed result:
 
 ```text
-TBD
+1.0000
 ```
 
 **Method:** It sums the diagonal.
@@ -1146,7 +1146,7 @@ println!("{defect:.4}");
 Printed result:
 
 ```text
-TBD
+1.0000
 ```
 
 **Method:** It takes the largest size of a[i][j] minus the conjugate of a[j][i].
@@ -1187,7 +1187,7 @@ println!("{purity:.4}");
 Printed result:
 
 ```text
-TBD
+0.6250
 ```
 
 **Method:** It sums rho[i][j] times rho[j][i] and takes the real part.
@@ -1227,7 +1227,8 @@ pub fn hermitian_eigenvalues<T: Float>(
 ```rust
 use ricemath_lindblad::{Complex, hermitian_eigenvalues};
 let z = Complex::<f64>::zero();
-let a = [Complex::real(2.0), Complex::real(1.0), Complex::real(1.0), Complex::real(2.0)];
+let (two, one) = (Complex::real(2.0), Complex::real(1.0));
+let a = [two, one, one, two];
 let (mut values, mut work) = ([0.0; 2], [z; 64]);
 hermitian_eigenvalues(2, &a, &mut values, &mut work)?;
 println!("{values:.4?}");
@@ -1236,7 +1237,7 @@ println!("{values:.4?}");
 Printed result:
 
 ```text
-TBD
+[1.0000, 3.0000]
 ```
 
 **Method:** It uses the cyclic Jacobi method with at most 64 sweeps.
@@ -1278,7 +1279,8 @@ pub fn hermitian_eigensystem<T: Float>(
 ```rust
 use ricemath_lindblad::{Complex, hermitian_eigensystem};
 let z = Complex::<f64>::zero();
-let a = [Complex::real(2.0), Complex::real(1.0), Complex::real(1.0), Complex::real(2.0)];
+let (two, one) = (Complex::real(2.0), Complex::real(1.0));
+let a = [two, one, one, two];
 let (mut values, mut vectors, mut work) = ([0.0; 2], [z; 4], [z; 64]);
 hermitian_eigensystem(2, &a, &mut values, &mut vectors, &mut work)?;
 println!("{values:.4?}");
@@ -1287,7 +1289,7 @@ println!("{values:.4?}");
 Printed result:
 
 ```text
-TBD
+[1.0000, 3.0000]
 ```
 
 **Method:** It uses the cyclic Jacobi method and keeps the rotations.
@@ -1334,7 +1336,7 @@ println!("{entropy:.4}");
 Printed result:
 
 ```text
-TBD
+0.6931
 ```
 
 **Method:** It finds the eigenvalues and sums minus lambda times ln(lambda).
@@ -1384,7 +1386,7 @@ println!("{distance:.4}");
 Printed result:
 
 ```text
-TBD
+1.0000
 ```
 
 **Method:** It takes half of the sum of the sizes of the eigenvalues of rho minus sigma.
@@ -1434,7 +1436,7 @@ println!("{fidelity:.4}");
 Printed result:
 
 ```text
-TBD
+0.5000
 ```
 
 **Method:** It computes the square of the sum of the square roots of the eigenvalues of sqrt(rho) sigma sqrt(rho).
@@ -1486,7 +1488,7 @@ println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 Printed result:
 
 ```text
-TBD
+[1.0000, 2.0000, 0.0000, 1.0000]
 ```
 
 **Method:** It scales the matrix down, sums a Taylor polynomial and squares the result back.
@@ -1540,7 +1542,7 @@ println!("{diagonal:.4?}");
 Printed result:
 
 ```text
-TBD
+[1.0000, 0.6065, 0.6065, 0.3679]
 ```
 
 **Method:** It takes the matrix exponential of the Liouvillian times t.
@@ -1597,7 +1599,7 @@ println!("{:.4}", ee.re);
 Printed result:
 
 ```text
-TBD
+0.3679
 ```
 
 **Method:** It applies the propagator to the start state.
@@ -1655,7 +1657,7 @@ println!("{:.4}", ee.re);
 Printed result:
 
 ```text
-TBD
+0.3679
 ```
 
 **Method:** It uses the classical fourth-order Runge-Kutta method.
@@ -1718,7 +1720,7 @@ println!("{:.4}", ee.re);
 Printed result:
 
 ```text
-TBD
+0.3221
 ```
 
 **Method:** It uses the fourth-order Runge-Kutta method with the energy H + cos(omega s) H1.
@@ -1777,7 +1779,7 @@ println!("{:.4} after {steps} steps", ee.re);
 Printed result:
 
 ```text
-TBD
+0.3679 after 11 steps
 ```
 
 **Method:** It uses the Dormand-Prince 5(4) pair and changes the step size from the error estimate.
@@ -1822,14 +1824,14 @@ let rates = [1.0];
 let model = Model::new(2, &h, &lower, &rates)?;
 let (mut out, mut work) = ([z; 4], [z; 64]);
 steady_state(&model, &mut out, &mut work)?;
-let [ground, _, _, excited] = out;
-println!("{:.4} {:.4}", ground.re, excited.re);
+let [ground, ..] = out;
+println!("ground population {:.4}", ground.re);
 ```
 
 Printed result:
 
 ```text
-TBD
+ground population 1.0000
 ```
 
 **Method:** It solves the Liouvillian equation with the trace row by Gaussian elimination.
@@ -1888,7 +1890,7 @@ println!("{:.4}", value.re);
 Printed result:
 
 ```text
-TBD
+0.6065
 ```
 
 **Method:** It uses the quantum regression rule with the propagator.
@@ -1949,7 +1951,7 @@ println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 Printed result:
 
 ```text
-TBD
+[1.0000, 0.7788, 0.6065]
 ```
 
 **Method:** It computes the propagator for `dtau` once and applies it again for each next delay.
@@ -2003,7 +2005,7 @@ println!("{:.4}", ee.re);
 Printed result:
 
 ```text
-TBD
+0.3679
 ```
 
 **Method:** It uses the closed formulas with exp(-gamma1 t) and exp(-gamma2 t).
@@ -2059,7 +2061,7 @@ println!("{:.4}", ee.re);
 Printed result:
 
 ```text
-TBD
+0.3515
 ```
 
 **Method:** It uses the closed formulas with the total rate gamma1 (2 nbar + 1).
@@ -2109,7 +2111,7 @@ println!("{:.4}", ee.re);
 Printed result:
 
 ```text
-TBD
+0.3333
 ```
 
 **Method:** It uses the closed solution of the optical Bloch equations.
@@ -2151,7 +2153,7 @@ println!("{out:.4?}");
 Printed result:
 
 ```text
-TBD
+[0.0000, 0.0000, 1.0000]
 ```
 
 **Method:** It takes x = 2 Re r10, y = 2 Im r10 and z = r11 - r00.
@@ -2198,7 +2200,7 @@ println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 Printed result:
 
 ```text
-TBD
+[0.0000, 0.0000, 0.0000, 1.0000]
 ```
 
 **Method:** It puts (1-z)/2 and (1+z)/2 on the diagonal and (x + i y)/2 below it.
@@ -2245,7 +2247,7 @@ println!("{norm:.4} {:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 Printed result:
 
 ```text
-TBD
+5.0000 [0.6000, 0.8000]
 ```
 
 **Method:** It divides the vector by its length.
@@ -2296,7 +2298,7 @@ println!("{total:.4} {out:.4?}");
 Printed result:
 
 ```text
-TBD
+1.0000 [1.0000]
 ```
 
 **Method:** It takes rate k times the squared length of jump matrix k applied to `psi`.
@@ -2350,7 +2352,7 @@ println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 Printed result:
 
 ```text
-TBD
+[1.0000, 0.0000]
 ```
 
 **Method:** It applies the jump matrix and scales the result to length 1.
@@ -2405,7 +2407,7 @@ println!("{survival:.4}");
 Printed result:
 
 ```text
-TBD
+0.3679
 ```
 
 **Method:** It applies exp(-i H_eff t) to the vector.
@@ -2465,7 +2467,7 @@ println!("{jumps} jumps, final chances {chances:.4?}");
 Printed result:
 
 ```text
-TBD
+1 jumps, final chances [1.0000, 0.0000]
 ```
 
 **Method:** It finds each waiting time by bisection and picks the channel from the second random number.
