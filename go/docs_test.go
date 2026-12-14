@@ -113,9 +113,9 @@ func TestGoReadmeSections(t *testing.T) {
 	doc := readDocFile(t, "README.md")
 	pos := 0
 	for _, s := range []string{
-		"# lindblad\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/lindblad.svg)](https://pkg.go.dev/ricemath.com/lindblad)",
-		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n",
-		"\n## Versions\n", "\n## Documentation\n", "\n## Lic" + "ence\n", // heading spelling follows README.md
+		"# lindblad, for Go\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/lindblad.svg)](https://pkg.go.dev/ricemath.com/lindblad)",
+		"\n## Install\n", "\n## Quick start\n", "\n## Functions\n", "\n## Errors\n", "\n## Number types\n", "\n## Accuracy\n",
+		"\n## Release notes\n", "\n## Help\n", "\n## Technical notes\n",
 	} {
 		i := strings.Index(doc[pos:], s)
 		if i < 0 {
@@ -178,7 +178,8 @@ func TestGoDocLinksResolve(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range link.FindAllStringSubmatch(readDocFile(t, name), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			// Anchors in the page, and Go generic code such as Complex[T](...), are not links to files.
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") || strings.ContainsAny(target, " ,") {
 				continue
 			}
 			if _, err := os.Stat(filepath.Clean(target)); err != nil {
