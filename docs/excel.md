@@ -1153,7 +1153,11 @@ A failed call shows an Excel error. The message is the hover text of the cell.
 
 ## Number types
 
-Cells hold double-precision numbers. Single precision is not available in Excel. The native add-in has its own limits on [docs/excel-xll.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel-xll.md).
+Cells hold double-precision numbers. Single precision is not available in Excel.
+
+Use one unit of time throughout a call. Energy matrices and rates use its inverse, with hbar = 1. The library does not convert units. A complex entry uses two cells: its real part, then its imaginary part. Matrices use row order. For example, a 2-by-2 matrix needs eight cells.
+
+`steps` must be an integer from 1 to 1048576. XLL `samples` must be an integer from 1 to 65536. The Office binding permits sample counts from 1 to 2^30. Clear the cells where an array result will spill. The native add-in has its own limits on [docs/excel-xll.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel-xll.md).
 
 ## Accuracy
 

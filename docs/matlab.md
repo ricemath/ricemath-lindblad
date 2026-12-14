@@ -360,7 +360,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   |---|---|---|---|---|
   | `omega_rabi` | `double` or `single` real scalar | 1 per time | Drive frequency | Finite. |
   | `detuning` | `double` or `single` real scalar | 1 per time | Frequency offset | Finite. |
-  | `gamma1` | `double` or `single` real scalar | 1 per time | Relaxation rate | Finite and nonnegative. |
+  | `gamma1` | `double` or `single` real scalar | 1 per time | Relaxation rate | Finite and positive. |
   | `gamma_phi` | `double` or `single` real scalar | 1 per time | Dephasing rate | Finite and nonnegative. |
   | `out` | `double` or `single` complex array | result unit below | Room for the result | 2-by-2. |
 - **Result:** Unit: none. A complex 2-by-2 array, in the precision of the inputs. `out` holds the steady state.
@@ -636,7 +636,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` complex array | none | Temporary calculation space | At least d*d entries. |
   | `values` | `double` or `single` real array | unit of a | Room for eigenvalues | d entries. |
   | `vectors` | `double` or `single` complex array | none | Room for eigenvectors | d-by-d; each column is one vector. |
-- **Result:** Unit: the unit of the input matrix. A complex d-by-d array, in the precision of the inputs. MATLAB output: values, vectors. `values` in rising order; column k of `vectors` belongs to value k.
+- **Result:** Two outputs: `values`, a real array with d entries in the unit of a; and `vectors`, a complex d-by-d array with no unit. Column k of vectors belongs to values(k). Both use the input precision.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: The same causes as `hermitian_eigenvalues`, or `vectors` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -721,7 +721,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
   | `psi` | `double` or `single` complex array | none | State vector | d entries, finite. |
   | `out` | `double` or `single` real array | result unit below | Room for the result | k real entries, one per rate. |
-- **Result:** Unit: 1 per time for a unit vector. A real d-by-d array, in the precision of the inputs. MATLAB output: out, total rate. `out[k]` is the rate of channel k, in 1 per unit time. The function returns the total.
+- **Result:** A real array with k entries, one per loss channel, and a real scalar `total`. Both use inverse time units for a unit input vector.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `psi` is not finite, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
