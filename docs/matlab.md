@@ -133,7 +133,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds the new vector with length 1.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `which` is too large; `psi` is not finite; `out` is too short; the channel gives the zero vector. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.apply_jump(2, zeros(2), [0, 1; 0, 0], 1, 0, [0; 1], zeros(2, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 1 0
+  imag: 0 0
+  ```
 - **Method:** It applies the jump matrix and scales the result to length 1.
 
 ### `bloch_state`
@@ -176,7 +187,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds x, y and z.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `rho` is not Hermitian or not finite, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.bloch_vector([0, 0; 0, 1], zeros(3, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0 0 1
+  imag: 0 0 0
+  ```
 - **Method:** It takes x = 2 Re r10, y = 2 Im r10 and z = r11 - r00.
 
 ### `coherent_ket`
@@ -193,7 +215,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds a vector with length 1.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, `alpha` is not finite or larger than 64, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.coherent_ket(2, 1i, zeros(2, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0.707106781187 0
+  imag: 0 0.707106781187
+  ```
 - **Method:** It uses alpha^n / sqrt(n!) and scales the vector to length 1 over the `d` levels.
 
 ### `complex_expm`
@@ -212,7 +245,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds exp(t a).
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `n` is 0 or above 256; `a` or `t` is not finite; a slice is too short; the size of t a or of the result overflows. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.complex_expm(2, [0, 1; 0, 0], 1, zeros(2), zeros(8, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 1 1 0 1
+  imag: 0 0 0 0
+  ```
 - **Method:** It scales the matrix down, sums a Taylor polynomial and squares the result back.
 
 ### `correlation_series`
@@ -236,7 +280,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out[m]` holds C(m times dtau).
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: An input is not finite; `dtau` is negative; `out` is empty; `work` is too short; the exponential overflows. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.correlation_series(2, zeros(2), [0, 1; 0, 0], 1, eye(2), eye(2), [0, 0; 0, 1], 0.5, zeros(3, 1), zeros(72, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 1 1 1
+  imag: 0 0 0
+  ```
 - **Method:** It computes the propagator for `dtau` once and applies it again for each next delay.
 
 ### `create`
@@ -252,7 +307,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.create(2, zeros(2));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0 0 1 0
+  imag: 0 0 0 0
+  ```
 - **Method:** It puts the square root of n on the line just below the diagonal.
 
 ### `destroy`
@@ -268,7 +334,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.destroy(2, zeros(2));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0 1 0 0
+  imag: 0 0 0 0
+  ```
 - **Method:** It puts the square root of n on the line just above the diagonal.
 
 ### `driven_qubit_steady_state`
@@ -287,7 +364,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds the steady state.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `gamma1` is 0 or negative; `gamma_phi` is negative; an input is not finite; `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.driven_qubit_steady_state(1, 0, 1, 0, zeros(2));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0.666666666667 -0 -0 0.333333333333
+  imag: 0 0.333333333333 -0.333333333333 0
+  ```
 - **Method:** It uses the closed solution of the optical Bloch equations.
 
 ### `effective_hamiltonian`
@@ -306,7 +394,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. The effective energy matrix (not Hermitian when a rate is above 0).
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.effective_hamiltonian(2, zeros(2), [0, 1; 0, 0], 1, zeros(2));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0 0 0 0
+  imag: 0 -0 0 -0.5
+  ```
 - **Method:** It subtracts half of i times each rate times jump-dagger-jump from the energy matrix.
 
 ### `error_kind`
@@ -321,7 +420,16 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `code` | `double` or `single` array | none | code | See Number types. |
 - **Result:** MATLAB output: value. 
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: It fails when the C library gives an error. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.error_kind(257);
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 1
+  ```
 - **Method:** It calls the C library and returns the value.
 
 ### `error_kind_name`
@@ -336,7 +444,15 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `code` | `double` or `single` array | none | code | See Number types. |
 - **Result:** MATLAB output: value. 
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: It fails when the C library gives an error. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  fprintf('%s\n', ricemath.lindblad.error_kind_name(257));
+  ```
+
+  ```text
+  invalid_input
+  ```
 - **Method:** It calls the C library and returns the value.
 
 ### `evolve_adaptive`
@@ -359,7 +475,20 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out, steps. `out` holds the state at time t. The function returns the number of accepted steps.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `t` is negative; `tol` is out of range; `rho0` is not finite; a slice is too short; the method needs more than 100000 attempts. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  [value, steps] = ricemath.lindblad.evolve_adaptive(2, zeros(2), [0, 1; 0, 0], 1, [0, 0; 0, 1], 1, 1e-6, zeros(2), zeros(48, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('steps:'); fprintf(' %.12g', steps(:)); fprintf('\n');
+  ```
+
+  ```text
+  real: 0.632120466222 0 0 0.367879533778
+  imag: 0 0 0 0
+  steps: 6
+  ```
 - **Method:** It uses the Dormand-Prince 5(4) pair and changes the step size from the error estimate.
 
 ### `evolve_exact`
@@ -381,7 +510,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds the state at time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `rho0` or `t` is not finite; a slice is too short; the result overflows. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.evolve_exact(2, zeros(2), [0, 1; 0, 0], 1, [0, 0; 0, 1], 1, zeros(2), zeros(64, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0.632120558829 0 0 0.367879441171
+  imag: 0 0 0 0
+  ```
 - **Method:** It applies the propagator to the start state.
 
 ### `evolve_rk4`
@@ -404,7 +544,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds the state at time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `rho0` or `t` is not finite; `steps` is 0 or above 1048576; a slice is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.evolve_rk4(2, zeros(2), [0, 1; 0, 0], 1, [0, 0; 0, 1], 1, 16, zeros(2), zeros(20, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0.632120509547 0 0 0.367879490453
+  imag: 0 0 0 0
+  ```
 - **Method:** It uses the classical fourth-order Runge-Kutta method.
 
 ### `evolve_rk4_driven`
@@ -429,7 +580,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds the state at time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `h1` is not Hermitian; `omega`, `rho0` or `t` is not finite; `steps` is out of range; a slice is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.evolve_rk4_driven(2, zeros(2), [0, 1; 0, 0], 1, zeros(2), 1, [0, 0; 0, 1], 1, 16, zeros(2), zeros(20, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0.632120509547 0 0 0.367879490453
+  imag: 0 0 0 0
+  ```
 - **Method:** It uses the fourth-order Runge-Kutta method with the energy H + cos(omega s) H1.
 
 ### `expectation`
@@ -475,7 +637,20 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `vectors` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: values, vectors. `values` in rising order; column k of `vectors` belongs to value k.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: The same causes as `hermitian_eigenvalues`, or `vectors` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  [value, vectors] = ricemath.lindblad.hermitian_eigensystem(2, diag([0.25, 0.75]), zeros(8, 1), zeros(2, 1), zeros(2));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('vectors:'); fprintf(' %.12g', vectors(:)); fprintf('\n');
+  ```
+
+  ```text
+  real: 0.25 0.75
+  imag: 0 0
+  vectors: 1 0 0 1
+  ```
 - **Method:** It uses the cyclic Jacobi method and keeps the rotations.
 
 ### `hermitian_eigenvalues`
@@ -493,7 +668,16 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds the eigenvalues in rising order.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16; `a` is not Hermitian or has a NaN or infinite entry; a slice is too short; the method does not converge. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.hermitian_eigenvalues(2, diag([0.25, 0.75]), zeros(2, 1), zeros(8, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0.25 0.75
+  ```
 - **Method:** It uses the cyclic Jacobi method with at most 64 sweeps.
 
 ### `hermiticity_defect`
@@ -538,7 +722,20 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out, total rate. `out[k]` is the rate of channel k, in 1 per unit time. The function returns the total.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `psi` is not finite, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  [value, total] = ricemath.lindblad.jump_probabilities(2, zeros(2), [0, 1; 0, 0], 1, [0; 1], zeros(1, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('total:'); fprintf(' %.12g', total(:)); fprintf('\n');
+  ```
+
+  ```text
+  real: 1
+  imag: 0
+  total: 1
+  ```
 - **Method:** It takes rate k times the squared length of jump matrix k applied to `psi`.
 
 ### `jump_trajectory`
@@ -561,7 +758,20 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out, count. `out` holds the vector at time t, with length 1. The function returns the number of jumps.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: An input is not valid; a slice is too short; `psi0` is the zero vector; the random numbers run out; there are more than 4096 jumps. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  [value, count] = ricemath.lindblad.jump_trajectory(2, zeros(2), [0, 1; 0, 0], 1, [0; 1], 0.25, [0.5; 0.5; 0.5], zeros(2, 1), zeros(20, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('count:'); fprintf(' %.12g', count(:)); fprintf('\n');
+  ```
+
+  ```text
+  real: 0 1
+  imag: 0 0
+  count: 0
+  ```
 - **Method:** It finds each waiting time by bisection and picks the channel from the second random number.
 
 ### `lindblad_rhs`
@@ -582,7 +792,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds the rate of change of `rho`, per unit time.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: An input has a NaN or infinite entry, or `out` or `work` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.lindblad_rhs(2, zeros(2), [0, 1; 0, 0], 1, [0, 0; 0, 1], zeros(2), zeros(8, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 1 0 0 -1
+  imag: 0 0 0 0
+  ```
 - **Method:** It adds the energy term and one loss term for each jump matrix.
 
 ### `liouvillian`
@@ -602,7 +823,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. The Liouvillian matrix, row by row, for the row-by-row layout of the state.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `out` or `work` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.liouvillian(2, zeros(2), [0, 1; 0, 0], 1, zeros(4), zeros(4, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0 0 0 1 0 -0.5 0 0 0 0 -0.5 0 0 0 0 -1
+  imag: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+  ```
 - **Method:** It sums the Kronecker products (see Words to know) of the energy and jump matrices.
 
 ### `no_jump_evolve`
@@ -624,7 +856,20 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out, survival. `out` holds the vector, not scaled. The function returns its squared length: the chance of no jump up to time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `psi` or `t` is not finite; `t` is negative; a slice is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  [value, survival] = ricemath.lindblad.no_jump_evolve(2, zeros(2), [0, 1; 0, 0], 1, [0; 1], 1, zeros(2, 1), zeros(16, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('survival:'); fprintf(' %.12g', survival(:)); fprintf('\n');
+  ```
+
+  ```text
+  real: 0 0.606530659713
+  imag: 0 0
+  survival: 0.367879441171
+  ```
 - **Method:** It applies exp(-i H_eff t) to the vector.
 
 ### `normalize_ket`
@@ -641,7 +886,20 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out, norm. `out` holds the scaled vector. The function returns the old length.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is out of range; `psi` is not finite; `out` is too short; `psi` is the zero vector. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  [value, norm] = ricemath.lindblad.normalize_ket(2, [3; 4i], zeros(2, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('norm:'); fprintf(' %.12g', norm(:)); fprintf('\n');
+  ```
+
+  ```text
+  real: 0.6 0
+  imag: 0 0.8
+  norm: 5
+  ```
 - **Method:** It divides the vector by its length.
 
 ### `number_operator`
@@ -687,7 +945,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. The matrix exp(S t) of the Liouvillian S.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `t` is not finite; a slice is too short; the result overflows. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.propagator(2, zeros(2), [0, 1; 0, 0], 1, 1, zeros(4), zeros(48, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 1 0 0 0.632120558829 0 0.606530659713 0 0 0 0 0.606530659713 0 0 0 0 0.367879441171
+  imag: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+  ```
 - **Method:** It takes the matrix exponential of the Liouvillian times t.
 
 ### `purity_of`
@@ -763,7 +1032,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds the state at time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: A rate or `nbar` is negative; `omega` or `t` is not finite; `rho0` is not Hermitian; `out` is too short; a result is not finite. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.qubit_thermal_relaxation(1, 0.5, 0, 0, [0, 0; 0, 1], 1, zeros(2));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0.648498537573 0 0 0.351501462427
+  imag: 0 0 0 0
+  ```
 - **Method:** It uses the closed formulas with the total rate gamma1 (2 nbar + 1).
 
 ### `spin_lower`
@@ -779,7 +1059,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.spin_lower(2, zeros(2));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0 1 0 0
+  imag: 0 0 0 0
+  ```
 - **Method:** It is the transpose of `spin_raise`.
 
 ### `spin_raise`
@@ -795,7 +1086,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.spin_raise(2, zeros(2));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0 0 1 0
+  imag: 0 0 0 0
+  ```
 - **Method:** It fills the line below the diagonal with sqrt((k+1)(d-1-k)).
 
 ### `spin_x`
@@ -811,7 +1113,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.spin_x(2, zeros(2));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0 0.5 0.5 0
+  imag: 0 0 0 0
+  ```
 - **Method:** It is half of the sum of `spin_raise` and `spin_lower`.
 
 ### `spin_y`
@@ -827,7 +1140,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.spin_y(2, zeros(2));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0 0 0 0
+  imag: 0 0.5 -0.5 0
+  ```
 - **Method:** It is the difference of `spin_raise` and `spin_lower`, divided by 2i.
 
 ### `spin_z`
@@ -870,7 +1194,16 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: value. A real number from 0 to 1 for true states (the squared Uhlmann fidelity).
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.state_fidelity(2, diag([0.75, 0.25]), diag([0.5, 0.5]), zeros(56, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0.933012701892
+  ```
 - **Method:** It computes the square of the sum of the square roots of the eigenvalues of sqrt(rho) sigma sqrt(rho).
 
 ### `steady_state`
@@ -890,7 +1223,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: out. `out` holds the steady state, with trace 1.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: A slice is too short, or the steady state is not unique (for example a model with no loss). Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.steady_state(2, zeros(2), [0, 1; 0, 0], 1, zeros(2), zeros(20, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 1 -0 -0 -0
+  imag: 0 0 0 0
+  ```
 - **Method:** It solves the Liouvillian equation with the trace row by Gaussian elimination.
 
 ### `thermal_state`
@@ -934,7 +1278,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: value. A real number from 0 to 1 for true states.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.trace_distance(2, diag([0.75, 0.25]), diag([0.5, 0.5]), zeros(12, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0.25
+  imag: 0
+  ```
 - **Method:** It takes half of the sum of the sizes of the eigenvalues of rho minus sigma.
 
 ### `trace_of`
@@ -982,7 +1337,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: value. One complex number, C(tau).
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: An input is not finite; `tau` is negative; `work` is too short; the exponential overflows. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.two_time_correlation(2, zeros(2), [0, 1; 0, 0], 1, eye(2), eye(2), [0, 0; 0, 1], 1, zeros(72, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  fprintf('imag:'); fprintf(' %.12g', imag(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 1
+  imag: 0
+  ```
 - **Method:** It uses the quantum regression rule with the propagator.
 
 ### `version`
@@ -997,7 +1363,15 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | none | | | | |
 - **Result:** MATLAB output: value. 
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: It fails when the C library gives an error. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  fprintf('%s\n', ricemath.lindblad.version());
+  ```
+
+  ```text
+  0.1.1
+  ```
 - **Method:** It calls the C library and returns the value.
 
 ### `von_neumann_entropy`
@@ -1014,7 +1388,16 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
 - **Result:** MATLAB output: value. A real number from 0 to ln(d), in natural units.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16; `rho` is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
-- **Example:** a checked example for this function is not written yet.
+- **Example:**
+
+  ```matlab
+  value = ricemath.lindblad.von_neumann_entropy(2, diag([0.75, 0.25]), zeros(8, 1));
+  fprintf('real:'); fprintf(' %.12g', real(reshape(value.', [], 1))); fprintf('\n');
+  ```
+
+  ```text
+  real: 0.562335144619
+  ```
 - **Method:** It finds the eigenvalues and sums minus lambda times ln(lambda).
 
 ## Errors
@@ -1036,8 +1419,7 @@ Each function was compared with a value from an independent high-precision calcu
 
 ## Release notes
 
-- 0.1.1: The MATLAB and Octave functions are in this repository only. They are in no package registry.
-- Unreleased: the functions cover 41 operations of the library, in double and single precision.
+- Unreleased: MATLAB and Octave pages and functions in this repository, in double and single precision. There is no package registry release.
 - The Rust, Python and JavaScript releases 0.1.0 and 0.1.1 do not change these functions.
 
 Read the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-lindblad/blob/main/CHANGELOG.md).
@@ -1093,7 +1475,7 @@ The gate does not run this step: it needs a MATLAB licence. Running `checkcode` 
 Every function is `ricemath.lindblad.<name>`. Each function takes `double` arrays and uses the C
 `rm_lindblad_<name>` export; `single` arrays select the `_f32` export of the same name. All arguments of a call must have one
 precision. Lengths are inferred from the arguments; `out` and `work` are caller-sized arrays whose
-sizes follow [docs/c-api.md](c-api.md). Matrices use MATLAB row and column order. Arrays are copied.
+sizes follow [docs/c-api.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md). Matrices use MATLAB row and column order. Arrays are copied.
 Scalar arguments broadcast by singleton expansion.
 
 Two output forms exist. With the normal number of outputs, a C failure raises an error with the

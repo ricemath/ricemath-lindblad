@@ -78,6 +78,8 @@ await test("Given the document, when read, then it has its sections and no TODO"
 
 type Value = number | number[][];
 
+const modelFunctions = new Set(["LINDBLAD_RHS", "LIOUVILLIAN", "EFFECTIVE_HAMILTONIAN", "EVOLVE_ADAPTIVE", "JUMP_PROBABILITIES", "APPLY_JUMP", "PROPAGATOR", "EVOLVE_EXACT", "TWO_TIME_CORRELATION", "CORRELATION_SERIES", "EVOLVE_RK4", "EVOLVE_RK4_DRIVEN", "STEADY_STATE", "NO_JUMP_EVOLVE", "JUMP_TRAJECTORY"]);
+
 function evaluate(text: string): Value {
   let at = 0;
   const skip = (): void => {
@@ -114,11 +116,21 @@ function evaluate(text: string): Value {
           args.push(value());
         }
       }
-      const fn = (f as unknown as Record<string, (...a: Value[]) => Value>)[
+      const name = word[0].slice(0, -1);
+      const supplied: unknown[] = [...args];
+      if (modelFunctions.has(name)) {
+        const [d, h, jumps, rates] = args;
+        assert.ok(typeof d === "number" && Array.isArray(h) && Array.isArray(jumps) && Array.isArray(rates));
+        supplied.splice(0, 4, { d, h: h.flat(), jumps: jumps.flat(), rates: rates.flat() });
+      }
+      if (name === "COHERENT_KET" && args.length === 3) {
+        supplied.splice(1, 2, { re: args[1], im: args[2] });
+      }
+      const fn = (f as unknown as Record<string, (...a: unknown[]) => Value>)[ 
         word[0].slice(0, -1).toLowerCase()
       ];
       assert.ok(fn, `unknown function ${word[0]}`);
-      return fn(...args);
+      return fn(...supplied);
     }
     const num = /^-?[0-9.]+/.exec(text.slice(at));
     assert.ok(num, `bad formula text at ${String(at)}`);
@@ -137,5 +149,5 @@ await test("Given each function example, when replayed, then the output equals t
     assert.equal(cells(evaluate(formula.replace("=LINDBLAD.", ""))), expected, formula);
     count += 1;
   }
-  assert.ok(count >= 10, "too few examples");
+  assert.equal(count, 41, "each public function needs one example");
 });
