@@ -1047,9 +1047,8 @@ Read the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-lindbl
 Report a problem on the [issues page](https://github.com/ricemath/ricemath-lindblad/issues).
 
 ## Technical notes
-## Technical notes
 
-
+### Build with Octave
 
 From the repository root (the gate runs the same commands):
 
