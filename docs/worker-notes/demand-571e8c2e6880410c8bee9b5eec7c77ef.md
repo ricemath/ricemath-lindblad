@@ -2,3 +2,4 @@ Plan: batch API for bloch_state, bloch_vector, driven_qubit_steady_state (fixed 
 Files: src/batch.rs, src/batch/kernel.rs, tests/batch.rs, lib.rs export, spec/batch.yaml, docs as the gate asks.
 - 2026-12-14T20:22:58Z launcher: no commit for 60 s; 245 s elapsed. Files changed so far: docs/worker-notes/demand-571e8c2e6880410c8bee9b5eec7c77ef.md, src/batch.rs, src/batch/kernel.rs, src/lib.rs, tests/batch.rs.
 - 2026-12-14T20:24:02Z launcher: no commit for 61 s; 308 s elapsed. Files changed so far: docs/worker-notes/demand-571e8c2e6880410c8bee9b5eec7c77ef.md, src/batch.rs, src/batch/kernel.rs, src/lib.rs, tests/batch.rs.
+- 2026-12-14T20:25:05Z launcher: no commit for 60 s; 372 s elapsed. Files changed so far: docs/worker-notes/demand-571e8c2e6880410c8bee9b5eec7c77ef.md, src/batch.rs, src/batch/kernel.rs, src/lib.rs, tests/batch.rs.
