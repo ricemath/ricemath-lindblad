@@ -51,7 +51,7 @@ fn fixture_rows_f32() {
 fn inputs<T: Float>(n: usize) -> [Vec<T>; 4] {
     let make = |k: f64| -> Vec<T> {
         (0..n)
-            .map(|i| T::from_f64(k + 0.03125 * (i % 97) as f64))
+            .map(|i| T::from_f64(k + 0.03125 * f64::from(u8::try_from(i % 97).unwrap_or(0))))
             .collect()
     };
     [make(0.25), make(-0.5), make(1.0), make(0.125)]
@@ -66,7 +66,7 @@ fn lanes<T: Float>() {
         for (i, o) in want.chunks_exact_mut(4).enumerate() {
             driven_qubit_steady_state(w[i], d[i], g[i], p[i], o).unwrap();
         }
-        assert!(same(&got, &want), "driven, n = {}", n);
+        assert!(same(&got, &want), "driven, n = {n}");
         let x: Vec<T> = w.iter().map(|v| *v * T::HALF).collect();
         let y: Vec<T> = d.iter().map(|v| *v * T::HALF).collect();
         let z: Vec<T> = g.iter().map(|v| -*v * T::HALF).collect();
@@ -74,7 +74,7 @@ fn lanes<T: Float>() {
         for (i, o) in want.chunks_exact_mut(4).enumerate() {
             bloch_state(x[i], y[i], z[i], o).unwrap();
         }
-        assert!(same(&got, &want), "state, n = {}", n);
+        assert!(same(&got, &want), "state, n = {n}");
         let mut batch = vec![T::ZERO; 3 * n];
         bloch_vector_batch(&want, &mut batch).unwrap();
         for (r, o) in want.chunks_exact(4).zip(batch.chunks_exact(3)) {
