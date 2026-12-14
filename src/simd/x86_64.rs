@@ -22,15 +22,9 @@ pub(crate) fn available() -> bool {
     }
 }
 
-fn neg(v: __m256d) -> __m256d {
-    // SAFETY: the caller checked AVX2; the intrinsics only read registers.
-    unsafe { _mm256_xor_pd(v, _mm256_set1_pd(-0.0)) }
-}
-
-fn put(out: &mut [Complex<f64>], k: usize, ground: [f64; 4], co: [[f64; 4]; 2], excited: [f64; 4]) {
+fn put(out: &mut [Complex<f64>], ground: [f64; 4], co: [[f64; 4]; 2], excited: [f64; 4]) {
     for (lane, o) in out.chunks_exact_mut(4).enumerate().take(4) {
         let (re, im) = (co[0][lane], co[1][lane]);
-        let _ = k;
         if let [a, b, c, d] = o {
             *a = Complex::real(ground[lane]);
             *b = Complex::new(re, -im);
@@ -42,7 +36,7 @@ fn put(out: &mut [Complex<f64>], k: usize, ground: [f64; 4], co: [[f64; 4]; 2], 
 
 /// `bloch_state` for 4 lanes. Returns false, and writes nothing, when a lane is not finite.
 #[target_feature(enable = "avx2")]
-pub(crate) fn state4(x: &[f64], y: &[f64], z: &[f64], out: &mut [Complex<f64>]) -> bool {
+pub(crate) unsafe fn state4(x: &[f64], y: &[f64], z: &[f64], out: &mut [Complex<f64>]) -> bool {
     let (Some(x), Some(y), Some(z)) = (x.first_chunk::<4>(), y.first_chunk::<4>(), z.first_chunk::<4>())
     else {
         return false;
@@ -65,13 +59,13 @@ pub(crate) fn state4(x: &[f64], y: &[f64], z: &[f64], out: &mut [Complex<f64>]) 
         _mm256_storeu_pd(ci.as_mut_ptr(), _mm256_mul_pd(vy, half));
         _mm256_storeu_pd(e.as_mut_ptr(), _mm256_mul_pd(_mm256_add_pd(one, vz), half));
     }
-    put(out, 0, g, [cr, ci], e);
+    put(out, g, [cr, ci], e);
     true
 }
 
 /// `bloch_vector` for 4 lanes of the entries `rho[4 i .. 4 i + 4]`; the caller checked them.
 #[target_feature(enable = "avx2")]
-pub(crate) fn vector4(rho: &[Complex<f64>], out: &mut [f64]) {
+pub(crate) unsafe fn vector4(rho: &[Complex<f64>], out: &mut [f64]) {
     let pick = |f: fn(&[Complex<f64>]) -> f64| -> [f64; 4] {
         let mut a = [0.0; 4];
         for (v, r) in a.iter_mut().zip(rho.chunks_exact(4)) {
@@ -104,7 +98,7 @@ pub(crate) fn vector4(rho: &[Complex<f64>], out: &mut [f64]) {
 /// `driven_qubit_steady_state` for 4 lanes. Returns false, and writes nothing, when a lane is
 /// invalid. The scaling by a power of two is exact and runs per lane; the rest is vector code.
 #[target_feature(enable = "avx2")]
-pub(crate) fn driven4(
+pub(crate) unsafe fn driven4(
     w: &[f64],
     d: &[f64],
     g1: &[f64],
@@ -143,7 +137,7 @@ pub(crate) fn driven4(
     unsafe {
         let ld = |s: &[f64; 4]| _mm256_loadu_pd(s.as_ptr());
         let (drive, delta, decay, deph) = (ld(&sw), ld(&sd), ld(&s1), ld(&sp));
-        let two = _mm256_set1_pd(2.0);
+        let (two, sign) = (_mm256_set1_pd(2.0), _mm256_set1_pd(-0.0));
         let gamma2 = _mm256_add_pd(_mm256_div_pd(decay, two), deph);
         let quad = _mm256_add_pd(_mm256_mul_pd(gamma2, gamma2), _mm256_mul_pd(delta, delta));
         let weight = _mm256_mul_pd(_mm256_mul_pd(drive, drive), gamma2);
@@ -151,11 +145,11 @@ pub(crate) fn driven4(
         let den = _mm256_mul_pd(_mm256_add_pd(decay_quad, weight), two);
         let dd = _mm256_mul_pd(drive, decay);
         let st = |p: &mut [f64; 4], v: __m256d| _mm256_storeu_pd(p.as_mut_ptr(), v);
-        st(&mut cr, neg(_mm256_div_pd(_mm256_mul_pd(dd, delta), den)));
-        st(&mut ci, neg(_mm256_div_pd(_mm256_mul_pd(dd, gamma2), den)));
+        st(&mut cr, _mm256_xor_pd(_mm256_div_pd(_mm256_mul_pd(dd, delta), den), sign));
+        st(&mut ci, _mm256_xor_pd(_mm256_div_pd(_mm256_mul_pd(dd, gamma2), den), sign));
         st(&mut re_g, _mm256_div_pd(_mm256_add_pd(_mm256_mul_pd(decay_quad, two), weight), den));
         st(&mut re_e, _mm256_div_pd(weight, den));
     }
-    put(out, 0, re_g, [cr, ci], re_e);
+    put(out, re_g, [cr, ci], re_e);
     true
 }
