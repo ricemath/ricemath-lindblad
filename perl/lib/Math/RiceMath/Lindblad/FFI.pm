@@ -40,11 +40,11 @@ sub library_names {
 
 sub not_found {
     my ($detail) = @_;
-    my $names = join q{/}, library_names();
-    croak bless {
+    my $names    = join q{/}, library_names();
+    croak
+        bless {
         message => "RICEMATH_LINDBLAD_LIB is not usable ($detail); library file $names; "
-            . 'prebuilt archives: https://github.com/ricemath/ricemath-lindblad/releases'
-        },
+            . 'prebuilt archives: https://github.com/ricemath/ricemath-lindblad/releases' },
         'Math::RiceMath::Lindblad::Error::LibraryNotFound';
 }
 
@@ -60,10 +60,11 @@ sub first_in {
 }
 
 sub find_library {
-    my %env   = ( %ENV, @_ );
-    my $os    = $env{OS} // $^O;
-    my @names = library_names($os);
-    my $sep   = $os eq 'MSWin32' ? q{;} : q{:};
+    my (%override) = @_;
+    my %env        = ( %ENV, %override );
+    my $os         = $env{OS} // $^O;
+    my @names      = library_names($os);
+    my $sep        = $os eq 'MSWin32' ? q{;} : q{:};
     if ( defined $env{RICEMATH_LINDBLAD_LIB} && length $env{RICEMATH_LINDBLAD_LIB} ) {
         return $env{RICEMATH_LINDBLAD_LIB} if -f $env{RICEMATH_LINDBLAD_LIB};
         not_found("missing file $env{RICEMATH_LINDBLAD_LIB}");
@@ -76,11 +77,15 @@ sub find_library {
         };
     }
     return $found if $found;
-    my @share = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Lindblad' ) } @INC;
+    my @share
+        = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Lindblad' ) } @INC;
     $found = first_in( \@share, \@names );
     return $found if $found;
     if ( !$env{NO_OPTIONAL} ) {
-        $found = eval { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_lindblad_capi' ) };
+        $found = eval {
+            require FFI::CheckLib;
+            FFI::CheckLib::find_lib( lib => 'ricemath_lindblad_capi' );
+        };
     }
     return $found if $found;
     my @dirs = map { split /\Q$sep\E/xms, $_ // q{} } @env{qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH)};
@@ -98,7 +103,7 @@ sub library {
     state $ffi;
     return $ffi if $ffi;
     my $selected = find_library();
-    my $loaded = FFI::Platypus->new( api => 2 );
+    my $loaded   = FFI::Platypus->new( api => 2 );
     $loaded->lib($selected);
     $loaded->type( 'record(Math::RiceMath::Lindblad::FFI::Detail)*' => 'detail' );
     $ffi = $loaded;

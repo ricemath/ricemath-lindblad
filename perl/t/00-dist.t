@@ -22,8 +22,11 @@ sub read_text {
 }
 
 # Given the dist, when its manifest is compared, then every file is listed and exists.
-my $generated = qr{(?:\A|/)(?:META[.](?:yml|json)|MYMETA[.][^/]*|Makefile|Makefile[.]old|pm_to_blib)\z|\Ablib/}xms;
-my @manifest  = grep { length && !/$generated/xms } split /\n/xms, read_text( File::Spec->catfile( $dist, 'MANIFEST' ) );
+my $meta_files  = qr{META[.](?:yml|json)|MYMETA[.][^/]*}xms;
+my $build_files = qr{Makefile|Makefile[.]old|pm_to_blib}xms;
+my $generated   = qr{(?:\A|/)(?:$meta_files|$build_files)\z|\Ablib/}xms;
+my @manifest    = grep { length && !/$generated/xms } split /\n/xms,
+    read_text( File::Spec->catfile( $dist, 'MANIFEST' ) );
 my @files;
 find(
     {   no_chdir => 1,
