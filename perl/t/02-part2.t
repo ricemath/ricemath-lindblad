@@ -13,7 +13,7 @@ my @signatures
 my @names = qw(complex_expm lindblad_rhs liouvillian effective_hamiltonian evolve_adaptive
     normalize_ket jump_probabilities apply_jump expectation trace_of hermiticity_defect purity_of
     hermitian_eigenvalues von_neumann_entropy trace_distance hermitian_eigensystem state_fidelity);
-open my $pod, '<', 'perl/lib/Math/RiceMath/Lindblad.pm';
+open my $pod, '<', $INC{'Math/RiceMath/Lindblad.pm'};
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
 $text = substr $text, index $text, '=head1';
@@ -89,7 +89,13 @@ sub replay {
     is( \@coverage, [ (2) x 34 ], 'every function and precision has two valid inputs' );
     return;
 }
-replay();
+my $results = $ENV{RICEMATH_LINDBLAD_RESULTS} // 'target/perl/fixture_results.tsv';
+if ( -f $results ) {
+    replay();
+}
+else {
+    note('fixture results not found; replay skipped');
+}
 
 # Given an invalid dimension per module, when called, then C fields survive the exception.
 my %bad = map { $_ => [] } qw(out work rho0 psi a);

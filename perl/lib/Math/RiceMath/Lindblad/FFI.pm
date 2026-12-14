@@ -30,18 +30,74 @@ use Math::RiceMath::Lindblad::Error;
     );
 }
 
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return qw(ricemath_lindblad_capi.dll libricemath_lindblad_capi.dll) if $os eq 'MSWin32';
+    return 'libricemath_lindblad_capi.dylib'                            if $os eq 'darwin';
+    return 'libricemath_lindblad_capi.so';
+}
+
+sub not_found {
+    my ($detail) = @_;
+    my $names    = join q{/}, library_names();
+    croak
+        bless {
+        message => "RICEMATH_LINDBLAD_LIB is not usable ($detail); library file $names; "
+            . 'prebuilt archives: https://github.com/ricemath/ricemath-lindblad/releases' },
+        'Math::RiceMath::Lindblad::Error::LibraryNotFound';
+}
+
+sub first_in {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( grep { defined && length } @{$dirs} ) {
+        for my $name ( @{$names} ) {
+            my $file = File::Spec->catfile( $dir, $name );
+            return $file if -f $file;
+        }
+    }
+    return;
+}
+
+sub find_library {
+    my (%override) = @_;
+    my %env        = ( %ENV, %override );
+    my $os         = $env{OS} // $^O;
+    my @names      = library_names($os);
+    my $sep        = $os eq 'MSWin32' ? q{;} : q{:};
+    if ( defined $env{RICEMATH_LINDBLAD_LIB} && length $env{RICEMATH_LINDBLAD_LIB} ) {
+        return $env{RICEMATH_LINDBLAD_LIB} if -f $env{RICEMATH_LINDBLAD_LIB};
+        not_found("missing file $env{RICEMATH_LINDBLAD_LIB}");
+    }
+    my $root = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
+    my @share
+        = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Lindblad' ) } @INC;
+    my @dirs = map { split /\Q$sep\E/xms, $_ // q{} } @env{qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH)};
+    push @dirs, split /\Q$sep\E/xms, $env{PATH} // q{} if $os eq 'MSWin32';
+    push @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
+    my @steps = (
+        sub {
+            require Alien::RiceMath;
+            first_in( [ map { dirname($_) } Alien::RiceMath->dynamic_libs ], \@names );
+        },
+        sub { first_in( \@share, \@names ) },
+        sub { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_lindblad_capi' ) },
+        sub { first_in( \@dirs,                                          \@names ) },
+        sub { first_in( [ File::Spec->rel2abs("$root/target/release") ], \@names ) },
+    );
+    for my $i ( 0 .. $#steps ) {
+        next if $env{NO_OPTIONAL} && $i == 0 || $env{NO_OPTIONAL} && $i == 2;
+        my $found = eval { $steps[$i]->() };
+        return $found if $found;
+    }
+    return not_found('no library found');
+}
+
 sub library {
     state $ffi;
     return $ffi if $ffi;
-    my $root     = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
-    my $ext      = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $path     = File::Spec->rel2abs("$root/target/release/libricemath_lindblad_capi.$ext");
-    my $selected = $ENV{RICEMATH_LINDBLAD_LIB} // $path;
-    if ( !-f $selected ) {
-        croak bless { message => "RICEMATH_LINDBLAD_LIB=$selected; repository library=$path" },
-            'Math::RiceMath::Lindblad::Error::LibraryNotFound';
-    }
-    my $loaded = FFI::Platypus->new( api => 2 );
+    my $selected = find_library();
+    my $loaded   = FFI::Platypus->new( api => 2 );
     $loaded->lib($selected);
     $loaded->type( 'record(Math::RiceMath::Lindblad::FFI::Detail)*' => 'detail' );
     $ffi = $loaded;
