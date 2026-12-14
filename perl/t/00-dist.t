@@ -56,6 +56,26 @@ if ( -f $cargo_file ) {
 }
 is( scalar @Math::RiceMath::Lindblad::EXPORT_OK, 82, 'all functions export both precisions' );
 
+# Given the repository workflow, when its release policy is read, then CPAN upload is tag-only.
+my $workflow = File::Spec->catfile( $dist, '..', '..', '.github', 'workflows', 'cpan.yml' );
+ok( -f $workflow, 'CPAN workflow exists' );
+my $workflow_text = read_text($workflow);
+like( $workflow_text, qr/tags:\s*\[['"]v\*['"],\s*['"]perl-v\*['"]\]/xms,
+    'workflow triggers on v* and perl-v* tags' );
+like( $workflow_text, qr/^\s*workflow_dispatch\s*:/xms,
+    'workflow supports manual test runs' );
+like( $workflow_text, qr/^\s*environment:\s*cpan\s*$/xms,
+    'publish uses the cpan environment' );
+like( $workflow_text, qr{https://fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Lindblad-},
+    'publish checks MetaCPAN for an existing release' );
+like(
+    $workflow_text,
+    qr/if:\s*github[.]event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github[.]ref,\s*'refs\/tags\/v'\)\s*\|\|\s*startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)\)/xms,
+    'publish is restricted to tag pushes'
+);
+like( $workflow_text, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
+    'workflow uploads with cpan-upload' );
+
 done_testing;
 
 1;
