@@ -69,33 +69,27 @@ sub find_library {
         return $env{RICEMATH_LINDBLAD_LIB} if -f $env{RICEMATH_LINDBLAD_LIB};
         not_found("missing file $env{RICEMATH_LINDBLAD_LIB}");
     }
-    my $found;
-    if ( !$env{NO_OPTIONAL} ) {
-        $found = eval {
-            require Alien::RiceMath;
-            first_in( [ map { dirname($_) } Alien::RiceMath->dynamic_libs ], \@names );
-        };
-    }
-    return $found if $found;
+    my $root = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
     my @share
         = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Lindblad' ) } @INC;
-    $found = first_in( \@share, \@names );
-    return $found if $found;
-    if ( !$env{NO_OPTIONAL} ) {
-        $found = eval {
-            require FFI::CheckLib;
-            FFI::CheckLib::find_lib( lib => 'ricemath_lindblad_capi' );
-        };
-    }
-    return $found if $found;
     my @dirs = map { split /\Q$sep\E/xms, $_ // q{} } @env{qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH)};
     push @dirs, split /\Q$sep\E/xms, $env{PATH} // q{} if $os eq 'MSWin32';
     push @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
-    $found = first_in( \@dirs, \@names );
-    return $found if $found;
-    my $root = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
-    $found = first_in( [ File::Spec->rel2abs("$root/target/release") ], \@names );
-    return $found if $found;
+    my @steps = (
+        sub {
+            require Alien::RiceMath;
+            first_in( [ map { dirname($_) } Alien::RiceMath->dynamic_libs ], \@names );
+        },
+        sub { first_in( \@share, \@names ) },
+        sub { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_lindblad_capi' ) },
+        sub { first_in( \@dirs, \@names ) },
+        sub { first_in( [ File::Spec->rel2abs("$root/target/release") ], \@names ) },
+    );
+    for my $i ( 0 .. $#steps ) {
+        next if $env{NO_OPTIONAL} && $i == 0 || $env{NO_OPTIONAL} && $i == 2;
+        my $found = eval { $steps[$i]->() };
+        return $found if $found;
+    }
     return not_found('no library found');
 }
 
