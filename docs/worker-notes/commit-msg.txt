@@ -1,0 +1,3 @@
+LINDBLAD-CPAN-FFI-LOADER-STANDALONE: fix perlcritic findings and perltidy in perl/
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
