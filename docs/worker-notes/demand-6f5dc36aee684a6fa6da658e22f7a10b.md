@@ -12,3 +12,4 @@
 - 2026-12-14T18:42:53Z launcher: no commit for 60 s; 670 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/worker-notes/demand-6f5dc36aee684a6fa6da658e22f7a10b.md.
 - 2026-12-14T18:43:53Z launcher: no commit for 60 s; 730 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/worker-notes/demand-6f5dc36aee684a6fa6da658e22f7a10b.md.
 - 2026-12-14T18:48:29Z launcher: no commit for 61 s; 1006 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/worker-notes/demand-6f5dc36aee684a6fa6da658e22f7a10b.md, docs/worker-notes/gate-run.log.
+Gate run finished: GATE GREEN.
