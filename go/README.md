@@ -17,11 +17,10 @@ go build ./...
 go test ./...
 ```
 
-To use the package in your own program, add a `replace` line to the `go.mod` of your program. It must point to the `go` folder of the checkout:
+To use the package in your own program, make a Go workspace. It joins your program and the `go` folder of the checkout. Run this in the folder of your program:
 
-```text
-require ricemath.com/lindblad v0.0.0
-replace ricemath.com/lindblad => ../ricemath-lindblad/go
+```sh
+go work init . ../ricemath-lindblad/go
 ```
 
 - Go version: 1.24 or later.
