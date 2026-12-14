@@ -2215,3 +2215,98 @@ perl/t/00-dist.t .... ok
 perl/t/01-smoke.t ... ok
 perl/t/02-part2.t ... ok
 perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=7, Tests=567, 42 wallclock secs ( 0.12 usr  0.03 sys + 38.56 cusr  3.04 csys = 41.75 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball test outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Lindblad
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Lindblad-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Lindblad-v0.1.1', 'best');"
+mkdir Math-RiceMath-Lindblad-v0.1.1
+mkdir Math-RiceMath-Lindblad-v0.1.1/t
+mkdir Math-RiceMath-Lindblad-v0.1.1/examples
+mkdir Math-RiceMath-Lindblad-v0.1.1/t/lib
+mkdir Math-RiceMath-Lindblad-v0.1.1/lib
+mkdir Math-RiceMath-Lindblad-v0.1.1/lib/Math
+mkdir Math-RiceMath-Lindblad-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-Lindblad-v0.1.1/lib/Math/RiceMath/Lindblad
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Lindblad-v0.1.1.tar Math-RiceMath-Lindblad-v0.1.1
+Math-RiceMath-Lindblad-v0.1.1/
+Math-RiceMath-Lindblad-v0.1.1/META.json
+Math-RiceMath-Lindblad-v0.1.1/META.yml
+Math-RiceMath-Lindblad-v0.1.1/Makefile.PL
+Math-RiceMath-Lindblad-v0.1.1/lib/
+Math-RiceMath-Lindblad-v0.1.1/lib/Math/
+Math-RiceMath-Lindblad-v0.1.1/lib/Math/RiceMath/
+Math-RiceMath-Lindblad-v0.1.1/lib/Math/RiceMath/Lindblad/
+Math-RiceMath-Lindblad-v0.1.1/lib/Math/RiceMath/Lindblad/Error.pm
+Math-RiceMath-Lindblad-v0.1.1/lib/Math/RiceMath/Lindblad/FFI.pm
+Math-RiceMath-Lindblad-v0.1.1/lib/Math/RiceMath/Lindblad.pm
+Math-RiceMath-Lindblad-v0.1.1/Changes
+Math-RiceMath-Lindblad-v0.1.1/README.md
+Math-RiceMath-Lindblad-v0.1.1/LICENSE
+Math-RiceMath-Lindblad-v0.1.1/examples/
+Math-RiceMath-Lindblad-v0.1.1/examples/example.pl
+Math-RiceMath-Lindblad-v0.1.1/.perlcriticrc
+Math-RiceMath-Lindblad-v0.1.1/MANIFEST
+Math-RiceMath-Lindblad-v0.1.1/t/
+Math-RiceMath-Lindblad-v0.1.1/t/01-smoke.t
+Math-RiceMath-Lindblad-v0.1.1/t/03-part3.t
+Math-RiceMath-Lindblad-v0.1.1/t/lib/
+Math-RiceMath-Lindblad-v0.1.1/t/lib/Replay.pm
+Math-RiceMath-Lindblad-v0.1.1/t/21-dist.t
+Math-RiceMath-Lindblad-v0.1.1/t/20-docs.t
+Math-RiceMath-Lindblad-v0.1.1/t/00-dist.t
+Math-RiceMath-Lindblad-v0.1.1/t/02-part2.t
+Math-RiceMath-Lindblad-v0.1.1/t/10-replay.t
+Math-RiceMath-Lindblad-v0.1.1/.perltidyrc
+rm -rf Math-RiceMath-Lindblad-v0.1.1
+gzip --best Math-RiceMath-Lindblad-v0.1.1.tar
+Created Math-RiceMath-Lindblad-v0.1.1.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Lindblad
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Lindblad.pm blib/lib/Math/RiceMath/Lindblad.pm
+cp lib/Math/RiceMath/Lindblad/FFI.pm blib/lib/Math/RiceMath/Lindblad/FFI.pm
+cp lib/Math/RiceMath/Lindblad/Error.pm blib/lib/Math/RiceMath/Lindblad/Error.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .... ok
+t/01-smoke.t ... ok
+t/02-part2.t ... ok
+t/03-part3.t ... ok
+t/10-replay.t .. skipped: repository checkout or RICEMATH_LINDBLAD_RESULTS required
+t/20-docs.t .... skipped: repository checkout required
+t/21-dist.t .... skipped: repository checkout required
+All tests successful.
+Files=7, Tests=294,  1 wallclock secs ( 0.06 usr  0.02 sys +  1.41 cusr  0.23 csys =  1.72 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+MATLAB generation: 1 seconds
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 44 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 44 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 44 file(s) excluded from analysis
+MATLAB miss_hit: 4 seconds
+
+== MATLAB: MEX gateway C lint
+4478 warnings generated.
+MATLAB C lint: 8 seconds
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.03s
