@@ -56,6 +56,28 @@ fn readme_rust_blocks_match_executable_tests() {
     }
 }
 
+fn assert_block_matches(page: &str, name: &str) {
+    let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+    assert_eq!(blocks.len(), 1, "{name}");
+    let body = include_str!("doc_examples.rs")
+        .split_once(&format!("fn {name}_block_1()"))
+        .and_then(|(_, text)| text.split_once("{\n"))
+        .and_then(|(_, text)| text.split_once("\n}"))
+        .map(|(text, _)| text);
+    let block = blocks.first().and_then(|text| text.split("```").next());
+    assert!(body.is_some() && block.is_some(), "{name}");
+    let tokens = |text: &str| {
+        text.chars()
+            .filter(|c| !c.is_whitespace())
+            .collect::<String>()
+    };
+    assert_eq!(
+        tokens(body.unwrap_or("")),
+        tokens(block.unwrap_or("")),
+        "{name}"
+    );
+}
+
 #[test]
 fn readme_sections_and_metadata_obey_package_limits() {
     // Given the documentation, when inspected, then sections are ordered and metadata is bounded.
