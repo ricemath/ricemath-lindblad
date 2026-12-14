@@ -392,7 +392,6 @@ fn example_02() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
     let model = Model::new(2, &h, &lower, &[1.0])?;
-    let rho0 = [z, z, z, Complex::one()];
     writeln!(printed, "{} {}", model.dim(), model.jump_count())?;
     Ok(printed)
 }
@@ -404,7 +403,6 @@ fn example_03() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
     let model = Model::new(2, &h, &lower, &[1.0])?;
-    let rho0 = [z, z, z, Complex::one()];
     writeln!(printed, "{}", model.dim())?;
     Ok(printed)
 }
@@ -416,7 +414,6 @@ fn example_04() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
     let model = Model::new(2, &h, &lower, &[1.0])?;
-    let rho0 = [z, z, z, Complex::one()];
     writeln!(printed, "{}", model.jump_count())?;
     Ok(printed)
 }
@@ -428,7 +425,6 @@ fn example_05() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
     let model = Model::new(2, &h, &lower, &[1.0])?;
-    let rho0 = [z, z, z, Complex::one()];
     writeln!(printed, "{}", model.hamiltonian().len())?;
     Ok(printed)
 }
@@ -440,7 +436,6 @@ fn example_06() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
     let model = Model::new(2, &h, &lower, &[1.0])?;
-    let rho0 = [z, z, z, Complex::one()];
     writeln!(printed, "{:.4?}", model.jump(0).iter().map(|c| c.re).collect::<Vec<_>>())?;
     Ok(printed)
 }
@@ -452,7 +447,6 @@ fn example_07() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
     let model = Model::new(2, &h, &lower, &[1.0])?;
-    let rho0 = [z, z, z, Complex::one()];
     writeln!(printed, "{}", model.rate(0))?;
     Ok(printed)
 }
@@ -479,7 +473,6 @@ fn example_09() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
     let model = Model::new(2, &h, &lower, &[1.0])?;
-    let rho0 = [z, z, z, Complex::one()];
     let mut out = [z; 16];
     let mut work = [z; 512];
     liouvillian(&model, &mut out, &mut work)?;
@@ -494,7 +487,6 @@ fn example_10() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
     let model = Model::new(2, &h, &lower, &[1.0])?;
-    let rho0 = [z, z, z, Complex::one()];
     let mut out = [z; 4];
     effective_hamiltonian(&model, &mut out)?;
     writeln!(printed, "{:.4?}", out.iter().map(|c| c.im).collect::<Vec<_>>())?;
@@ -737,7 +729,6 @@ fn example_31() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
     let model = Model::new(2, &h, &lower, &[1.0])?;
-    let rho0 = [z, z, z, Complex::one()];
     let mut out = [z; 16];
     let mut work = [z; 512];
     propagator(&model, 1.0, &mut out, &mut work)?;
@@ -814,7 +805,6 @@ fn example_36() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
     let model = Model::new(2, &h, &lower, &[1.0])?;
-    let rho0 = [z, z, z, Complex::one()];
     let mut out = [z; 4];
     let mut work = [z; 512];
     steady_state(&model, &mut out, &mut work)?;
@@ -931,7 +921,6 @@ fn example_45() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
     let model = Model::new(2, &h, &lower, &[1.0])?;
-    let rho0 = [z, z, z, Complex::one()];
     let psi = [z, Complex::one()];
     let mut rates = [0.0_f64; 1];
     let total = jump_probabilities(&model, &psi, &mut rates)?;
@@ -946,7 +935,6 @@ fn example_46() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
     let model = Model::new(2, &h, &lower, &[1.0])?;
-    let rho0 = [z, z, z, Complex::one()];
     let psi = [z, Complex::one()];
     let mut out = [z; 2];
     apply_jump(&model, 0, &psi, &mut out)?;
@@ -961,7 +949,6 @@ fn example_47() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
     let model = Model::new(2, &h, &lower, &[1.0])?;
-    let rho0 = [z, z, z, Complex::one()];
     let psi = [z, Complex::one()];
     let mut out = [z; 2];
     let mut work = [z; 512];
@@ -977,7 +964,6 @@ fn example_48() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
     let model = Model::new(2, &h, &lower, &[1.0])?;
-    let rho0 = [z, z, z, Complex::one()];
     let psi = [z, Complex::one()];
     let uniforms = [0.5, 0.5, 0.5, 0.5];
     let mut out = [z; 2];

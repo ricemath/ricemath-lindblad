@@ -223,7 +223,6 @@ use ricemath_lindblad::{Complex, Model};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-let rho0 = [z, z, z, Complex::one()];
 println!("{} {}", model.dim(), model.jump_count());
 ```
 
@@ -266,7 +265,6 @@ use ricemath_lindblad::{Complex, Model};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-let rho0 = [z, z, z, Complex::one()];
 println!("{}", model.dim());
 ```
 
@@ -302,7 +300,6 @@ use ricemath_lindblad::{Complex, Model};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-let rho0 = [z, z, z, Complex::one()];
 println!("{}", model.jump_count());
 ```
 
@@ -338,7 +335,6 @@ use ricemath_lindblad::{Complex, Model};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-let rho0 = [z, z, z, Complex::one()];
 println!("{}", model.hamiltonian().len());
 ```
 
@@ -376,7 +372,6 @@ use ricemath_lindblad::{Complex, Model};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-let rho0 = [z, z, z, Complex::one()];
 println!("{:.4?}", model.jump(0).iter().map(|c| c.re).collect::<Vec<_>>());
 ```
 
@@ -414,7 +409,6 @@ use ricemath_lindblad::{Complex, Model};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-let rho0 = [z, z, z, Complex::one()];
 println!("{}", model.rate(0));
 ```
 
@@ -498,7 +492,6 @@ use ricemath_lindblad::{Complex, Model, liouvillian};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-let rho0 = [z, z, z, Complex::one()];
 let mut out = [z; 16];
 let mut work = [z; 512];
 liouvillian(&model, &mut out, &mut work)?;
@@ -540,7 +533,6 @@ use ricemath_lindblad::{Complex, Model, effective_hamiltonian};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-let rho0 = [z, z, z, Complex::one()];
 let mut out = [z; 4];
 effective_hamiltonian(&model, &mut out)?;
 println!("{:.4?}", out.iter().map(|c| c.im).collect::<Vec<_>>());
@@ -1385,7 +1377,6 @@ use ricemath_lindblad::{Complex, Model, propagator};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-let rho0 = [z, z, z, Complex::one()];
 let mut out = [z; 16];
 let mut work = [z; 512];
 propagator(&model, 1.0, &mut out, &mut work)?;
@@ -1626,7 +1617,6 @@ use ricemath_lindblad::{Complex, Model, steady_state};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-let rho0 = [z, z, z, Complex::one()];
 let mut out = [z; 4];
 let mut work = [z; 512];
 steady_state(&model, &mut out, &mut work)?;
@@ -2028,7 +2018,6 @@ use ricemath_lindblad::{Complex, Model, jump_probabilities};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-let rho0 = [z, z, z, Complex::one()];
 let psi = [z, Complex::one()];
 let mut rates = [0.0_f64; 1];
 let total = jump_probabilities(&model, &psi, &mut rates)?;
@@ -2075,7 +2064,6 @@ use ricemath_lindblad::{Complex, Model, apply_jump};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-let rho0 = [z, z, z, Complex::one()];
 let psi = [z, Complex::one()];
 let mut out = [z; 2];
 apply_jump(&model, 0, &psi, &mut out)?;
@@ -2122,7 +2110,6 @@ use ricemath_lindblad::{Complex, Model, no_jump_evolve};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-let rho0 = [z, z, z, Complex::one()];
 let psi = [z, Complex::one()];
 let mut out = [z; 2];
 let mut work = [z; 512];
@@ -2173,7 +2160,6 @@ use ricemath_lindblad::{Complex, Model, jump_trajectory};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-let rho0 = [z, z, z, Complex::one()];
 let psi = [z, Complex::one()];
 let uniforms = [0.5, 0.5, 0.5, 0.5];
 let mut out = [z; 2];
