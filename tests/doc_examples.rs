@@ -357,3 +357,694 @@ fn guide_simulate_quantum_jump_trajectories_block_1() -> Result<(), Box<dyn core
     assert!((psi[0].re - 1.0).abs() < 1e-12 && psi[1].re.abs() < 1e-12);
     Ok::<(), Box<dyn core::error::Error>>(())
 }
+
+// BEGIN README EXAMPLES (made by a generator from the README blocks)
+fn example_00() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, evolve_exact};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let mut rho = [z; 4];
+    let mut work = [z; 512];
+    evolve_exact(&model, &rho0, 1.0, &mut rho, &mut work)?;
+    writeln!(out, "excited population: {:.6}", rho.iter().map(|c| c.re).last().unwrap_or(0.0))?;
+    Ok(out)
+}
+
+fn example_01() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Model};
+    let result = Model::<f64>::new(0, &[], &[], &[]);
+    if let Err(error) = result {
+        writeln!(out, "error: {error}")?;
+    }
+    Ok(out)
+}
+
+fn example_02() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    writeln!(out, "{} {}", model.dim(), model.jump_count())?;
+    Ok(out)
+}
+
+fn example_03() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    writeln!(out, "{}", model.dim())?;
+    Ok(out)
+}
+
+fn example_04() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    writeln!(out, "{}", model.jump_count())?;
+    Ok(out)
+}
+
+fn example_05() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    writeln!(out, "{}", model.hamiltonian().len())?;
+    Ok(out)
+}
+
+fn example_06() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    writeln!(out, "{:.4?}", model.jump(0).iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_07() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    writeln!(out, "{}", model.rate(0))?;
+    Ok(out)
+}
+
+fn example_08() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, lindblad_rhs};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let mut out = [z; 4];
+    let mut work = [z; 512];
+    lindblad_rhs(&model, &rho0, &mut out, &mut work)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_09() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, liouvillian};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let mut out = [z; 16];
+    let mut work = [z; 512];
+    liouvillian(&model, &mut out, &mut work)?;
+    writeln!(out, "{:.4?}", out.iter().take(4).map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_10() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, effective_hamiltonian};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let mut out = [z; 4];
+    effective_hamiltonian(&model, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.im).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_11() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, destroy};
+    let z = Complex::<f64>::zero();
+    let mut out = [z; 9];
+    destroy(3, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_12() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, create};
+    let z = Complex::<f64>::zero();
+    let mut out = [z; 9];
+    create(3, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_13() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, number_operator};
+    let z = Complex::<f64>::zero();
+    let mut out = [z; 9];
+    number_operator(3, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_14() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, thermal_state};
+    let z = Complex::<f64>::zero();
+    let mut out = [z; 9];
+    thermal_state(3, 0.5, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().step_by(4).map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_15() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, coherent_ket};
+    let z = Complex::<f64>::zero();
+    let mut out = [z; 3];
+    coherent_ket(3, Complex { re: 0.5, im: 0.0 }, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_16() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, spin_z};
+    let z = Complex::<f64>::zero();
+    let mut out = [z; 9];
+    spin_z(3, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().step_by(4).map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_17() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, spin_raise};
+    let z = Complex::<f64>::zero();
+    let mut out = [z; 9];
+    spin_raise(3, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_18() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, spin_lower};
+    let z = Complex::<f64>::zero();
+    let mut out = [z; 9];
+    spin_lower(3, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_19() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, spin_x};
+    let z = Complex::<f64>::zero();
+    let mut out = [z; 9];
+    spin_x(3, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_20() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, spin_y};
+    let z = Complex::<f64>::zero();
+    let mut out = [z; 9];
+    spin_y(3, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.im).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_21() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, expectation, number_operator};
+    let z = Complex::<f64>::zero();
+    let mut n = [z; 4];
+    number_operator(2, &mut n)?;
+    let rho = [z, z, z, Complex::one()];
+    let value = expectation(2, &n, &rho)?;
+    writeln!(out, "{:.4} {:.4}", value.re, value.im)?;
+    Ok(out)
+}
+
+fn example_22() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, trace_of};
+    let z = Complex::<f64>::zero();
+    let rho = [Complex::real(0.25), z, z, Complex::real(0.75)];
+    writeln!(out, "{:.4}", trace_of(2, &rho)?.re)?;
+    Ok(out)
+}
+
+fn example_23() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, hermiticity_defect};
+    let z = Complex::<f64>::zero();
+    let a = [z, Complex::one(), z, z];
+    writeln!(out, "{:.4}", hermiticity_defect(2, &a)?)?;
+    Ok(out)
+}
+
+fn example_24() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, purity_of};
+    let z = Complex::<f64>::zero();
+    let half = Complex::real(0.5);
+    let rho = [half, z, z, half];
+    writeln!(out, "{:.4}", purity_of(2, &rho)?)?;
+    Ok(out)
+}
+
+fn example_25() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, hermitian_eigenvalues, spin_x};
+    let z = Complex::<f64>::zero();
+    let mut a = [z; 4];
+    spin_x(2, &mut a)?;
+    let (mut values, mut work) = ([0.0_f64; 2], [z; 64]);
+    hermitian_eigenvalues(2, &a, &mut values, &mut work)?;
+    writeln!(out, "{:.4?}", values)?;
+    Ok(out)
+}
+
+fn example_26() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, hermitian_eigensystem, spin_x};
+    let z = Complex::<f64>::zero();
+    let mut a = [z; 4];
+    spin_x(2, &mut a)?;
+    let (mut values, mut vectors, mut work) = ([0.0_f64; 2], [z; 4], [z; 64]);
+    hermitian_eigensystem(2, &a, &mut values, &mut vectors, &mut work)?;
+    writeln!(out, "{:.4?}", values)?;
+    Ok(out)
+}
+
+fn example_27() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, von_neumann_entropy};
+    let z = Complex::<f64>::zero();
+    let half = Complex::real(0.5);
+    let rho = [half, z, z, half];
+    let mut work = [z; 64];
+    writeln!(out, "{:.4}", von_neumann_entropy(2, &rho, &mut work)?)?;
+    Ok(out)
+}
+
+fn example_28() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, trace_distance};
+    let z = Complex::<f64>::zero();
+    let half = Complex::real(0.5);
+    let (rho, sigma) = ([Complex::one(), z, z, z], [half, z, z, half]);
+    let mut work = [z; 64];
+    writeln!(out, "{:.4}", trace_distance(2, &rho, &sigma, &mut work)?)?;
+    Ok(out)
+}
+
+fn example_29() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, state_fidelity};
+    let z = Complex::<f64>::zero();
+    let half = Complex::real(0.5);
+    let (rho, sigma) = ([Complex::one(), z, z, z], [half, z, z, half]);
+    let mut work = [z; 64];
+    writeln!(out, "{:.4}", state_fidelity(2, &rho, &sigma, &mut work)?)?;
+    Ok(out)
+}
+
+fn example_30() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, complex_expm};
+    let z = Complex::<f64>::zero();
+    let a = [z, z, z, Complex::real(-1.0)];
+    let mut out = [z; 4];
+    let mut work = [z; 512];
+    complex_expm(2, &a, 1.0, &mut out, &mut work)?;
+    writeln!(out, "{:.4?}", out.iter().step_by(3).map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_31() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, propagator};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let mut out = [z; 16];
+    let mut work = [z; 512];
+    propagator(&model, 1.0, &mut out, &mut work)?;
+    writeln!(out, "{:.4?}", out.iter().step_by(5).map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_32() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, evolve_exact};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let mut out = [z; 4];
+    let mut work = [z; 512];
+    evolve_exact(&model, &rho0, 1.0, &mut out, &mut work)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_33() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, evolve_rk4};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let mut out = [z; 4];
+    let mut work = [z; 512];
+    evolve_rk4(&model, &rho0, 1.0, 100, &mut out, &mut work)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_34() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, evolve_rk4_driven};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let h1 = [z, Complex::one(), Complex::one(), z];
+    let mut out = [z; 4];
+    let mut work = [z; 512];
+    evolve_rk4_driven(&model, &h1, 1.0, &rho0, 1.0, 100, &mut out, &mut work)?;
+    writeln!(out, "{:.4?}", out.iter().step_by(3).map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_35() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, evolve_adaptive};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let mut out = [z; 4];
+    let mut work = [z; 512];
+    let steps = evolve_adaptive(&model, &rho0, 1.0, 1e-8, &mut out, &mut work)?;
+    writeln!(out, "{} steps", steps)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_36() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, steady_state};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let mut out = [z; 4];
+    let mut work = [z; 512];
+    steady_state(&model, &mut out, &mut work)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_37() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, two_time_correlation};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let raise = [z, z, Complex::one(), z];
+    let mut work = [z; 512];
+    let c = two_time_correlation(&model, &raise, &lower, &rho0, 1.0, &mut work)?;
+    writeln!(out, "{:.4} {:.4}", c.re, c.im)?;
+    Ok(out)
+}
+
+fn example_38() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, correlation_series};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let raise = [z, z, Complex::one(), z];
+    let mut out = [z; 3];
+    let mut work = [z; 512];
+    correlation_series(&model, &raise, &lower, &rho0, 0.5, &mut out, &mut work)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_39() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, qubit_relaxation};
+    let z = Complex::<f64>::zero();
+    let rho0 = [z, z, z, Complex::one()];
+    let mut out = [z; 4];
+    qubit_relaxation(1.0, 0.0, 0.0, &rho0, 1.0, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_40() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, qubit_thermal_relaxation};
+    let z = Complex::<f64>::zero();
+    let rho0 = [z, z, z, Complex::one()];
+    let mut out = [z; 4];
+    qubit_thermal_relaxation(1.0, 0.5, 0.0, 0.0, &rho0, 1.0, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_41() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, driven_qubit_steady_state};
+    let z = Complex::<f64>::zero();
+    let mut out = [z; 4];
+    driven_qubit_steady_state(1.0, 0.0, 1.0, 0.0, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_42() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, bloch_vector};
+    let z = Complex::<f64>::zero();
+    let rho = [z, z, z, Complex::one()];
+    let mut out = [0.0_f64; 3];
+    bloch_vector(&rho, &mut out)?;
+    writeln!(out, "{:.4?}", out)?;
+    Ok(out)
+}
+
+fn example_43() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, bloch_state};
+    let z = Complex::<f64>::zero();
+    let mut out = [z; 4];
+    bloch_state(0.0, 0.0, 1.0, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_44() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, normalize_ket};
+    let z = Complex::<f64>::zero();
+    let psi = [Complex::real(3.0), Complex::real(4.0)];
+    let mut out = [z; 2];
+    let norm = normalize_ket(2, &psi, &mut out)?;
+    writeln!(out, "{:.4}", norm)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_45() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, jump_probabilities};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let psi = [z, Complex::one()];
+    let mut rates = [0.0_f64; 1];
+    let total = jump_probabilities(&model, &psi, &mut rates)?;
+    writeln!(out, "{:.4}", total)?;
+    Ok(out)
+}
+
+fn example_46() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, apply_jump};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let psi = [z, Complex::one()];
+    let mut out = [z; 2];
+    apply_jump(&model, 0, &psi, &mut out)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+fn example_47() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, no_jump_evolve};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let psi = [z, Complex::one()];
+    let mut out = [z; 2];
+    let mut work = [z; 512];
+    let survival = no_jump_evolve(&model, &psi, 1.0, &mut out, &mut work)?;
+    writeln!(out, "{:.4}", survival)?;
+    Ok(out)
+}
+
+fn example_48() -> Result<String, Box<dyn core::error::Error>> {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    use ricemath_lindblad::{Complex, Model, jump_trajectory};
+    let z = Complex::<f64>::zero();
+    let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
+    let model = Model::new(2, &h, &lower, &[1.0])?;
+    let rho0 = [z, z, z, Complex::one()];
+    let psi = [z, Complex::one()];
+    let uniforms = [0.5, 0.5, 0.5, 0.5];
+    let mut out = [z; 2];
+    let mut work = [z; 512];
+    let jumps = jump_trajectory(&model, &psi, 1.0, &uniforms, &mut out, &mut work)?;
+    writeln!(out, "{} jump", jumps)?;
+    writeln!(out, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    Ok(out)
+}
+
+const EXAMPLES: &[fn() -> Result<String, Box<dyn core::error::Error>>] = &[
+    example_00,
+    example_01,
+    example_02,
+    example_03,
+    example_04,
+    example_05,
+    example_06,
+    example_07,
+    example_08,
+    example_09,
+    example_10,
+    example_11,
+    example_12,
+    example_13,
+    example_14,
+    example_15,
+    example_16,
+    example_17,
+    example_18,
+    example_19,
+    example_20,
+    example_21,
+    example_22,
+    example_23,
+    example_24,
+    example_25,
+    example_26,
+    example_27,
+    example_28,
+    example_29,
+    example_30,
+    example_31,
+    example_32,
+    example_33,
+    example_34,
+    example_35,
+    example_36,
+    example_37,
+    example_38,
+    example_39,
+    example_40,
+    example_41,
+    example_42,
+    example_43,
+    example_44,
+    example_45,
+    example_46,
+    example_47,
+    example_48,
+];
+// END README EXAMPLES
+
+#[test]
+fn dump_examples() -> Result<(), Box<dyn core::error::Error>> {
+    for (i, example) in EXAMPLES.iter().enumerate() {
+        println!("@@{i}\n{}", example()?);
+    }
+    Ok(())
+}
