@@ -6,6 +6,13 @@ use Test2::V0;
 use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Replay;
+use File::Spec;
+
+# Given a run outside a git clone with no results file, when the test starts, then it skips.
+my $top = File::Spec->catdir( $Bin, '..', '..' );
+if ( !-e File::Spec->catfile( $top, '.git' ) && !defined $ENV{RICEMATH_LINDBLAD_RESULTS} ) {
+    plan( skip_all => 'repository checkout or RICEMATH_LINDBLAD_RESULTS required' );
+}
 
 # Given no results variable, when loading rows, then the error names the variable.
 {

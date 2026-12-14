@@ -12,6 +12,8 @@ use File::Spec;
 use File::Temp qw(tempdir);
 
 my $dist = File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), '..' ) );
+my $top  = File::Spec->catdir( $dist, '..' );
+plan( skip_all => 'repository checkout required' ) if !-d File::Spec->catdir( $top, '.git' ) && !-f File::Spec->catfile( $top, '.git' );
 
 # Given make is missing, when the test starts, then it skips with a reason.
 my $make = $ENV{MAKE} // 'make';
@@ -30,6 +32,7 @@ for my $step ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist' ]
 chdir $start or croak "chdir: $!";
 my @tarballs = glob File::Spec->catfile( $copy, '*.tar.gz' );
 is( scalar @tarballs, 1, 'make dist wrote one tarball' );
+like( $tarballs[0] // q{}, qr/Math-RiceMath-Lindblad-v0[.]1[.]1[.]tar[.]gz\z/xms, 'tarball has the expected name' );
 
 done_testing;
 
