@@ -5,6 +5,7 @@
 import ast
 import contextlib
 import io
+import json
 import re
 import runpy
 import tomllib
@@ -60,12 +61,15 @@ def test_every_function_has_a_complete_section() -> None:
         signature = ast.unparse(node).split(":\n", 1)[0].removeprefix("def ")
         require(signature in section, node.name)
         require(f"`{node.name}_f32`" in section, node.name)
+        require("| Name | Type | Unit | Meaning | Limits |" in section, node.name)
         for arg in node.args.args:
             require(f"| `{arg.arg}` |" in section, (node.name, arg.arg))
         plain = re.search(r"^\*\*In plain words:\*\* .+$", section, re.MULTILINE)
         require(plain is not None and plain[0] in reference, node.name)
         require("```python\n" in section and "```text\n" in section, node.name)
         require(f"](#{node.name})" in README, node.name)
+        code = re.search(r"```python\n(.*?)```", section, re.DOTALL)
+        require(code is not None and f"rm.{node.name}(" in code[1], node.name)
 
 
 def test_pyproject_uses_the_readme_file_and_has_the_urls() -> None:
@@ -74,9 +78,19 @@ def test_pyproject_uses_the_readme_file_and_has_the_urls() -> None:
     require('readme = "README.md"' in text, "readme check")
     project = tomllib.loads(text)["project"]
     require(isinstance(project["readme"], str), "readme check")
-    require(len(project["description"]) <= MAX_DESCRIPTION, "readme check")
+    require(0 < len(project["description"]) <= MAX_DESCRIPTION, "readme check")
+    require({"quantum", "lindblad", "quantum-optics"} <= set(project["keywords"]), "keywords")
+    for version in ("3.11", "3.12", "3.13", "3.14"):
+        require(f"Programming Language :: Python :: {version}" in project["classifiers"], version)
+    require(not any(c.startswith("License ::") for c in project["classifiers"]), "license")
     for key in ("Homepage", "Documentation", "Repository", "Issues", "Changelog"):
-        require(project["urls"][key].startswith("https://"), "readme check")
+        base = "https://github.com/ricemath/ricemath-lindblad"
+        suffix = {
+            "Documentation": "/blob/main/docs/python.md",
+            "Issues": "/issues",
+            "Changelog": "/blob/main/CHANGELOG.md",
+        }.get(key, "")
+        require(project["urls"][key] == base + suffix, key)
 
 
 def test_every_link_is_absolute() -> None:
@@ -119,4 +133,7 @@ def test_standard_languages_footer_and_accuracy() -> None:
     require(README.splitlines()[2] == namespace["LANGUAGES"], "Languages line")
     require(README.rstrip().endswith(namespace["FOOTER"]), "footer")
     require(not namespace["check_page"]("python/README.md", README, {}), "page rules")
-    require("1651601581018.551" in README and "3076.383" in README, "largest errors")
+    report = json.loads((PYTHON_DIR.parent / "docs/validation-report.json").read_text())
+    for precision in ("f64", "f32"):
+        largest = max(row[precision]["worst_error"] for row in report.values())
+        require(str(largest) in README, (precision, largest))
