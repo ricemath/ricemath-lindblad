@@ -46,7 +46,7 @@ def test_every_function_has_a_complete_section() -> None:
     """Given public stubs, when the page is read, then every function is explained."""
     tree = ast.parse((PYTHON_DIR / "pyrmathlindblad/__init__.pyi").read_text())
     sections = dict(
-        re.findall(r"^### (\w+)\n(.*?)(?=^#{1,3} |\Z)", README, re.MULTILINE | re.DOTALL)
+        re.findall(r"^### (\w+)\n(.*?)(?=^#{1,3} |\Z)", README, re.MULTILINE | re.DOTALL),
     )
     reference = (PYTHON_DIR.parent / "docs/pages/functions.md").read_text()
     for node in tree.body:
