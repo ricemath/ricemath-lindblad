@@ -499,3 +499,504 @@ lint standard v1: self-test ok
 [1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-125686-59c8d475e3b24e3782c68ac29cf8b23c/demand-6f5dc36aee684a6fa6da658e22f7a10b-20261214-123141/work/capi/examples/example.c.
 1756 warnings generated.
 [2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-125686-59c8d475e3b24e3782c68ac29cf8b23c/demand-6f5dc36aee684a6fa6da658e22f7a10b-20261214-123141/work/capi/tests/smoke.c.
+5877 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-125686-59c8d475e3b24e3782c68ac29cf8b23c/demand-6f5dc36aee684a6fa6da658e22f7a10b-20261214-123141/work/capi/tests/sverif.c.
+10239 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.87s
+     Running unittests src/lib.rs (target/debug/build/ricemath-lindblad/33ca75762245955e/out/ricemath_lindblad-33ca75762245955e)
+
+running 27 tests
+test complex::tests::arithmetic ... ok
+test error::tests::checks ... ok
+test complex::tests::division_does_not_overflow ... ok
+test complex::tests::modulus_and_flags ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test adaptive::mutant_tests::trial_error_and_solution_orders ... ok
+test error::tests::errors_display ... ok
+test error::tests::hermitian_check ... ok
+test expm::tests::halving_count_at_the_limit ... ok
+test expm::tests::identity_overwrites_every_entry ... ok
+test float::tests::exponent_and_scaling_are_exact ... ok
+test matrix::tests::access ... ok
+test matrix::tests::hermitian_view ... ok
+test generator::tests::liouvillian_matches_the_right_side ... ok
+test float::tests::libm_functions_are_used ... ok
+test generator::tests::effective_hamiltonian_of_a_closed_system_is_h ... ok
+test model::tests::input_checks_in_argument_order ... ok
+test generator::tests::input_checks ... ok
+test model::tests::accessors ... ok
+test tests::version_is_set ... ok
+test steady::mutant_tests::swap_and_eliminate_nonzero_column ... ok
+test steady::mutant_tests::pivot_uses_column_and_first_maximum ... ok
+test trajectory::mutant_tests::waiting_stops_on_tolerance_grid ... ok
+test trajectory::mutant_tests::waiting_midpoint_equality ... ok
+test trajectory::mutant_tests::zero_rate_weight ... ok
+test types::tests::limits ... ok
+test float::tests::from_f64_f32_matches_the_hardware_rounding ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/adaptive.rs (target/debug/build/ricemath-lindblad/d24efaa972d7026f/out/adaptive-d24efaa972d7026f)
+
+running 8 tests
+test zero_time_copies_bits_and_preserves_tails ... ok
+test decay_accuracy_trace_and_step_control ... ok
+test input_checks_follow_argument_order ... ok
+test common::common_helpers_are_used ... ok
+test common::common_replay_helpers_are_used ... ok
+test replay_f64 ... ok
+test stiff_decay_and_float_agreement ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/correlation.rs (target/debug/build/ricemath-lindblad/479de55a3cdffbfc/out/correlation-479de55a3cdffbfc)
+
+running 4 tests
+test regression_properties ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test fixtures ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-lindblad/7cf65a67c16091ee/out/doc_examples-7cf65a67c16091ee)
+
+running 15 tests
+excited population 0.36787944117144233
+<P_e> = 0.25, trace = 1
+purity = 0.75, defect = 0
+test guide_compute_expectation_values_block_1 ... ok
+thermal p0 = 0.675
+c1/c0 = 0.5, norm = 0.9999999999999998
+test guide_compute_qubit_relaxation_block_1 ... ok
+test guide_build_oscillator_states_block_1 ... ok
+d rho/dt: gg 2, ee -2
+S[15] -2, Im H_eff -1
+excited population 0.3333333333333333
+test guide_build_lindblad_generator_block_1 ... ok
+test guide_solve_lindblad_steady_state_block_1 ... ok
+survival 0.36787944117144233, jumps 1
+test guide_simulate_quantum_jump_trajectories_block_1 ... ok
+test guide_rust_blocks_match_executable_tests ... ok
+cos -0.0000000000000002220446049250313, -sin -1, sin 1
+test guide_compute_matrix_exponential_block_1 ... ok
+test readme_sections_and_metadata_obey_package_limits ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_rust_blocks_match_executable_tests ... ok
+test readme_function_index_covers_root_exports ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+excited population [0.36787944117144233, 0.3678794411733664, 0.3678794411838925], steps 26
+test guide_evolve_density_matrix_block_1 ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/driven.rs (target/debug/build/ricemath-lindblad/0618b7f9349853a6/out/driven-0618b7f9349853a6)
+
+running 4 tests
+test common::common_helpers_are_used ... ok
+test common::common_replay_helpers_are_used ... ok
+test route_p ... ok
+test replay_both_precisions ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/entropy.rs (target/debug/build/ricemath-lindblad/69d82eae5d5a1a8c/out/entropy-69d82eae5d5a1a8c)
+
+running 3 tests
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test replay_both_precisions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/expm.rs (target/debug/build/ricemath-lindblad/1b1fec795b433b06/out/expm-1b1fec795b433b06)
+
+running 11 tests
+test imaginary_hermitian_exponential_is_unitary ... ok
+test exponentials_of_opposite_times_are_inverse ... ok
+test f32_agrees_with_f64 ... ok
+test diagonal_exponential_is_scalar_exponentials ... ok
+test determinant_of_exponential_is_exponential_of_trace ... ok
+test short_slice_names_the_argument ... ok
+test zero_time_is_identity_by_bits ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/fidelity.rs (target/debug/build/ricemath-lindblad/e6851a841b026a65/out/fidelity-e6851a841b026a65)
+
+running 4 tests
+test common::common_replay_helpers_are_used ... ok
+test pure_states_and_workspace_tails ... ok
+test common::common_helpers_are_used ... ok
+test replay_both_precisions ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-lindblad/25bacb14369519fd/out/fixtures-25bacb14369519fd)
+
+running 5 tests
+test common::common_replay_helpers_are_used ... ok
+test both_files_hold_the_plan ... ok
+test the_hard_cases_have_rows ... ok
+test common::common_helpers_are_used ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-lindblad/8210fc0dda3fc4c2/out/fn_docs-8210fc0dda3fc4c2)
+
+running 4 tests
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test public_function_sections_and_edge_cases ... ok
+test crate_public_function_docs_pass ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/generator.rs (target/debug/build/ricemath-lindblad/bdc596ba21e7de44/out/generator-bdc596ba21e7de44)
+
+running 8 tests
+test errors_name_the_first_bad_argument ... ok
+test liouvillian_columns_are_the_right_side_of_the_basis ... ok
+test right_side_keeps_trace_and_hermiticity ... ok
+test effective_hamiltonian_parts ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/jumps.rs (target/debug/build/ricemath-lindblad/c12f58a4e5fb19d0/out/jumps-c12f58a4e5fb19d0)
+
+running 9 tests
+test errors_and_empty_model ... ok
+test rates_quadratic_form_eigenvector_and_precision ... ok
+test tiny_and_huge_f32_kets ... ok
+test argument_order_and_empty_model ... ok
+test normalized_kets_are_positive_unit_multiples ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-lindblad/71e021ecbf4baf44/out/lint_standard-71e021ecbf4baf44)
+
+running 4 tests
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test checker::self_test_accepts_config_and_rejects_weakened_rules ... ok
+test checker::ruff_execution_failure_cannot_pass_as_an_empty_baseline ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+     Running tests/mutants_10_float_observe.rs (target/debug/build/ricemath-lindblad/7a70a00000f10a30/out/mutants_10_float_observe-7a70a00000f10a30)
+
+running 2 tests
+test complex_zero_is_positive_zero_bits ... ok
+test f32_from_f64_keeps_nan_payload_and_rounds_ties_to_even ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_1_trajectory_steady.rs (target/debug/build/ricemath-lindblad/8bbd6d0a876f5798/out/mutants_1_trajectory_steady-8bbd6d0a876f5798)
+
+running 9 tests
+test steady_scaled_pivot_threshold ... ok
+test adaptive_zero_error_schedule ... ok
+test rounded_channel_target_uses_positive_fallback ... ok
+test trajectory_scratch_boundaries ... ok
+test adaptive_relative_scale ... ok
+test common::common_replay_helpers_are_used ... ok
+test endpoint_and_channel_equalities ... ok
+test common::common_helpers_are_used ... ok
+test adaptive_underflow_hits_attempt_limit ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+
+     Running tests/mutants_2_operators_expm.rs (target/debug/build/ricemath-lindblad/b316bac07e60642f/out/mutants_2_operators_expm-b316bac07e60642f)
+
+running 5 tests
+test evolve_exact_refuses_short_work ... ok
+test hermitian_tolerance_scales_with_the_entry_size ... ok
+test operators_clear_the_whole_block ... ok
+test thermal_state_clears_and_checks_room ... ok
+test expm_refuses_short_buffers ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_3_observe_propagate.rs (target/debug/build/ricemath-lindblad/12ceb587bd65b8ec/out/mutants_3_observe_propagate-12ceb587bd65b8ec)
+
+running 6 tests
+test correlation_series_work_boundary ... ok
+test equal_diagonal_gives_the_positive_first_vector ... ok
+test scale_uses_every_entry ... ok
+test equal_eigenvalues_keep_their_vectors ... ok
+test thermal_relaxation_rejects_overflowing_coherence_alone ... ok
+test off_diagonal_at_the_tolerance_is_converged ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_4_observe_complex.rs (target/debug/build/ricemath-lindblad/732fb83d5a00478e/out/mutants_4_observe_complex-732fb83d5a00478e)
+
+running 5 tests
+test exact_evolution_rejects_short_work_for_two_levels ... ok
+test fidelity_rejects_short_work_for_two_levels ... ok
+test thermal_relaxation_never_returns_a_non_finite_ground_population ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_5_complex.rs (target/debug/build/ricemath-lindblad/6299589d4b7cce3d/out/mutants_5_complex-6299589d4b7cce3d)
+
+running 5 tests
+test zero_has_positive_zero_bits_in_both_parts ... ok
+test zero_matches_default_bits ... ok
+test zero_is_the_additive_identity_with_signed_zeros ... ok
+test common::common_helpers_are_used ... ok
+test common::common_replay_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_6_float_observe.rs (target/debug/build/ricemath-lindblad/bed6e9dfa93f818e/out/mutants_6_float_observe-bed6e9dfa93f818e)
+
+running 4 tests
+test infinities_keep_their_sign ... ok
+test nan_payload_keeps_top_fraction_bits ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/mutants_9_float_observe.rs (target/debug/build/ricemath-lindblad/e6e696764716a4e9/out/mutants_9_float_observe-e6e696764716a4e9)
+
+running 2 tests
+test fidelity_3x3_is_symmetric_and_in_range ... ok
+test eigensystem_3x3_residual_is_small ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/observe.rs (target/debug/build/ricemath-lindblad/e8188d387268ecd6/out/observe-e8188d387268ecd6)
+
+running 8 tests
+test properties_f32 ... ok
+test properties_f64 ... ok
+test f32_agrees_with_f64 ... ok
+test checks_in_argument_order ... ok
+test common::common_helpers_are_used ... ok
+test common::common_replay_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/operators.rs (target/debug/build/ricemath-lindblad/51642133a541fb01/out/operators-51642133a541fb01)
+
+running 9 tests
+test checks_precede_writes_and_preserve_tails ... ok
+test float_types_agree ... ok
+test state_checks_and_tails ... ok
+test common::common_replay_helpers_are_used ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/propagate.rs (target/debug/build/ricemath-lindblad/d24a500bc26286b8/out/propagate-d24a500bc26286b8)
+
+running 8 tests
+test route_p_f64 ... ok
+test f32_agrees_with_f64 ... ok
+test route_p_f32 ... ok
+test checks_precede_writes_and_name_first_bad_argument ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/qubit.rs (target/debug/build/ricemath-lindblad/2c15c388747d5ad4/out/qubit-2c15c388747d5ad4)
+
+running 12 tests
+test f32_agrees_with_f64 ... ok
+test steady_excitation_is_below_one_half_and_rises ... ok
+test scaling_the_rates_leaves_the_steady_state ... ok
+test zero_gamma1_is_invalid_input ... ok
+test trace_is_one_and_matrix_is_hermitian ... ok
+test coherence_modulus_follows_the_decay ... ok
+test zero_time_returns_rho0_by_bits ... ok
+test long_time_populations_are_the_ground_state ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+test common::common_replay_helpers_are_used ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/qubit_thermal.rs (target/debug/build/ricemath-lindblad/003334efdd653b33/out/qubit_thermal-003334efdd653b33)
+
+running 4 tests
+test limits_trace_roundtrip_and_tails ... ok
+test replay_both_precisions ... ok
+test common::common_helpers_are_used ... ok
+test common::common_replay_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-lindblad/0a4159f283344efe/out/readme_for_users-0a4159f283344efe)
+
+running 3 tests
+test readme_starts_with_crate_name_languages_and_description ... ok
+test readme_sections_are_in_order ... ok
+test readme_has_no_repository_work_text ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-lindblad/07669cd35e9c9ce1/out/replay_guard-07669cd35e9c9ce1)
+
+running 13 tests
+test common::common_helpers_are_used ... ok
+test f32_arguments_are_f32_values ... ok
+test common::common_replay_helpers_are_used ... ok
+test replay_rejects_the_unscaled_driven_qubit_in_f32 - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test variants_are_empty ... ok
+test replay_rejects_the_unscaled_norm_in_f32 - should panic ... ok
+test replay_rejects_a_result_of_the_wrong_length - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test helpers_accept_the_f64_oracle ... ok
+test helpers_accept_the_f32_oracle ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/rk4.rs (target/debug/build/ricemath-lindblad/2e99640743cad3fd/out/rk4-2e99640743cad3fd)
+
+running 8 tests
+test fourth_order_convergence ... ok
+test route_p_f32 ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test route_p_f64 ... ok
+test precisions_agree ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/spin.rs (target/debug/build/ricemath-lindblad/bf08978dab13e66a/out/spin-bf08978dab13e66a)
+
+running 3 tests
+test common::common_helpers_are_used ... ok
+test common::common_replay_helpers_are_used ... ok
+test replay_commutators_casimir_and_conventions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/steady.rs (target/debug/build/ricemath-lindblad/0058e9632cd60aaa/out/steady-0058e9632cd60aaa)
+
+running 7 tests
+test precisions_agree ... ok
+test route_p_f64 ... ok
+test route_p_f32 ... ok
+test common::common_replay_helpers_are_used ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-lindblad/42773f8ee5ea6278/out/sverif-42773f8ee5ea6278)
+
+running 55 tests
+test c_fixture_replay_covers_missing_functions ... ok
+test complex_arithmetic_matches_integer_reference ... ok
+test coherent_magnitude_boundaries ... ok
+test d4_06_exponential_identities ... ok
+test binding_report_lists_41_functions ... ok
+test d4_04_oscillator_identities ... ok
+test d4_10_qubit_properties ... ok
+test d4_11_jump_identities ... ok
+test d4_12_survival_properties ... ok
+test d4_08_integrator_properties ... ok
+test d4_09_steady_identities ... ok
+test common::common_replay_helpers_are_used ... ok
+test d4_15_spectral_properties ... ok
+test d4_16_fidelity_properties ... ok
+test d4_17_thermal_bloch_properties ... ok
+test edge_checks_in_both_precisions ... ok
+test edge_kets_and_jump_indices ... ok
+test d4_05_observation_identities ... ok
+test d4_07_propagator_identities ... ok
+test common::common_helpers_are_used ... ok
+test d7_2_spec_bounds_recomputed_from_c8 ... ok
+test eigensystem_residuals_and_degeneracy ... ok
+test error_names_of_edges ... ok
+test error_names_of_operators_and_model ... ok
+test error_names_of_spectral_and_qubit_edges ... ok
+test expm_edges_and_errors ... ok
+test fresh_dynamics_inventory ... ok
+test fresh_artifact_shape_and_unique_inputs ... ok
+test fresh_oracle_covers_all_functions ... ok
+test d4_14_spin_algebra ... ok
+test fresh_points_f32 ... ok
+test fresh_rows_follow_route_and_bound_policy ... ok
+test fresh_inputs_are_excluded_from_every_fixture_set ... ok
+test fresh_rows_have_oracle_and_route_x_for_spectral_and_qubit ... ok
+test generator_and_evolution_identities ... ok
+test go_fixture_replay_names_every_function ... ok
+test manifest_lists_every_data_file ... ok
+test ladder_identities_d1_to_16 ... ok
+test multi_jump_model_accessors ... ok
+test observe_properties ... ok
+test observer_identities_on_operators ... ok
+test d4_13_trajectory_ensemble ... ok
+test physical_state_identities ... ok
+test periodic_drive_and_correlation_identities_and_edges ... ok
+test public_functions_have_doc_evidence_or_finding ... ok
+test public_support_api_usage ... ok
+test root_exports_compile ... ok
+test public_item_doc_gaps_are_all_in_findings ... ok
+test fresh_points_f64 ... ok
+test method_routes_match_independent_replays ... ok
+test binding_core_results ... ok
+test survival_jump_decisions_and_ensemble ... ok
+test edge_trajectory ... ok
+test edge_oscillator_expm_and_rk4 ... ok
+test edge_solver_limits ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.35s
+
+     Running tests/trajectory.rs (target/debug/build/ricemath-lindblad/726a4e1587422af3/out/trajectory-726a4e1587422af3)
+
+running 7 tests
+test decay_normalization_closed_system_and_errors ... ok
+test common::common_helpers_are_used ... ok
+test common::common_replay_helpers_are_used ... ok
+test replay_f32 ... ok
+test fixture_precision_agrees ... ok
+test replay_f64 ... ok
