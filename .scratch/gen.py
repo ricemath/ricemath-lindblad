@@ -5,11 +5,7 @@ import check_pages as cp
 from examples import EXAMPLES, QS1, QS2
 
 B = cp.B
-old = subprocess.run(["git", "show", "HEAD:README.md"], capture_output=True, text=True).stdout
-if "## Install" not in old:
-    old = open(".scratch/old_README.md").read()
-else:
-    open(".scratch/old_README.md", "w").write(old)
+old = open(".scratch/old_README.md").read()
 sigs = json.load(open(".scratch/sigs.json"))
 ftext = open("docs/pages/functions.md").read()
 outputs = json.load(open(".scratch/outputs.json")) if os.path.exists(".scratch/outputs.json") else {}
@@ -444,7 +440,7 @@ gen = ["// GENERATED EXAMPLES BEGIN",
        "",
        "macro_rules! println {",
        "    ($($arg:tt)*) => {",
-       "        CAPTURED.with(|captured| {",
+       "        $crate::CAPTURED.with(|captured| {",
        "            use std::fmt::Write as _;",
        "            let _ = writeln!(captured.borrow_mut(), $($arg)*);",
        "        })",
@@ -500,7 +496,7 @@ for i, (qs, ret) in enumerate([(QS1, True), (QS2, False)], 1):
     gen += [f"mod {nm} {{", f"    // BEGIN {nm}"]
     gen += ["    " + l if l else "" for l in qs.rstrip("\n").split("\n")]
     gen += [f"    // END {nm}"]
-    gen += ["    pub fn run() -> Result<(), ricemath_lindblad::Error> {"]
+    gen += ["    pub(crate) fn run() -> Result<(), ricemath_lindblad::Error> {"]
     gen += ["        main()" if ret else "        main();\n        Ok(())", "    }", "}", ""]
     gen += ["#[test]", f"fn readme_example_{nm}() -> Result<(), ricemath_lindblad::Error> {{",
             f"    // Given the README program {i} of Quick start, when it runs, then it prints the block after it.",

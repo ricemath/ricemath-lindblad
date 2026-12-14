@@ -349,7 +349,7 @@ thread_local! {
 
 macro_rules! println {
     ($($arg:tt)*) => {
-        CAPTURED.with(|captured| {
+        $crate::CAPTURED.with(|captured| {
             use std::fmt::Write as _;
             let _ = writeln!(captured.borrow_mut(), $($arg)*);
         })
@@ -434,7 +434,7 @@ mod quick_start_1 {
         Ok(())
     }
     // END quick_start_1
-    pub fn run() -> Result<(), ricemath_lindblad::Error> {
+    pub(crate) fn run() -> Result<(), ricemath_lindblad::Error> {
         main()
     }
 }
@@ -456,7 +456,7 @@ mod quick_start_2 {
         }
     }
     // END quick_start_2
-    pub fn run() -> Result<(), ricemath_lindblad::Error> {
+    pub(crate) fn run() -> Result<(), ricemath_lindblad::Error> {
         main();
         Ok(())
     }

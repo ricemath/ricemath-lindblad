@@ -1,0 +1,283 @@
+   Compiling ricemath-lindblad v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-123229-84543bb6ad0441f8bbeacc988bb3dbd7/demand-ed24672f493f4fdbb53e0535cd265802-20261213-175636/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.49s
+     Running tests/doc_examples.rs (target/debug/build/ricemath-lindblad/7cf65a67c16091ee/out/doc_examples-7cf65a67c16091ee)
+running 63 tests
+cos -0.0000000000000002220446049250313, -sin -1, sin 1
+thermal p0 = 0.675
+c1/c0 = 0.5, norm = 0.9999999999999998
+<P_e> = 0.25, trace = 1
+purity = 0.75, defect = 0
+d rho/dt: gg 2, ee -2
+S[15] -2, Im H_eff -1
+test guide_compute_matrix_exponential_block_1 ... ok
+test guide_build_oscillator_states_block_1 ... ok
+test guide_compute_expectation_values_block_1 ... ok
+test guide_build_lindblad_generator_block_1 ... ok
+excited population 0.36787944117144233
+excited population 0.3333333333333333
+test guide_solve_lindblad_steady_state_block_1 ... ok
+test guide_compute_qubit_relaxation_block_1 ... ok
+test readme_example_apply_jump ... FAILED
+survival 0.36787944117144233, jumps 1
+test guide_simulate_quantum_jump_trajectories_block_1 ... ok
+test readme_example_bloch_state ... FAILED
+test readme_and_guide_links_resolve ... ok
+test readme_example_bloch_vector ... FAILED
+test guide_rust_blocks_match_executable_tests ... ok
+test readme_example_complex_expm ... FAILED
+test readme_example_coherent_ket ... FAILED
+test readme_example_create ... FAILED
+test readme_example_driven_qubit_steady_state ... FAILED
+test readme_example_destroy ... FAILED
+test readme_example_evolve_exact ... FAILED
+test readme_example_effective_hamiltonian ... FAILED
+test readme_example_correlation_series ... FAILED
+test readme_example_evolve_adaptive ... FAILED
+test readme_example_hermitian_eigensystem ... FAILED
+test readme_example_expectation ... FAILED
+test readme_example_hermitian_eigenvalues ... FAILED
+test readme_example_hermiticity_defect ... FAILED
+test readme_example_jump_probabilities ... FAILED
+test readme_example_lindblad_rhs ... FAILED
+test readme_example_liouvillian ... FAILED
+test readme_example_model_dim ... FAILED
+test readme_example_jump_trajectory ... FAILED
+test readme_example_model_hamiltonian ... FAILED
+test readme_example_model_jump ... FAILED
+test readme_example_model_jump_count ... FAILED
+test readme_example_model_new ... FAILED
+test readme_example_model_rate ... FAILED
+test readme_example_no_jump_evolve ... FAILED
+test common::common_replay_helpers_are_used ... ok
+test readme_example_number_operator ... FAILED
+test readme_example_normalize_ket ... FAILED
+test readme_example_propagator ... FAILED
+test readme_example_evolve_rk4 ... FAILED
+test readme_example_quick_start_1 ... FAILED
+excited population [0.36787944117144233, 0.3678794411733664, 0.3678794411838925], steps 26
+test readme_example_purity_of ... FAILED
+test readme_example_qubit_relaxation ... FAILED
+test guide_evolve_density_matrix_block_1 ... ok
+test readme_example_qubit_thermal_relaxation ... FAILED
+test readme_example_quick_start_2 ... FAILED
+test common::common_helpers_are_used ... ok
+test readme_example_spin_lower ... FAILED
+test readme_example_spin_raise ... FAILED
+test readme_example_spin_x ... FAILED
+test readme_example_spin_y ... FAILED
+test readme_example_state_fidelity ... FAILED
+test readme_example_spin_z ... FAILED
+test readme_example_thermal_state ... FAILED
+test readme_example_steady_state ... FAILED
+test readme_example_trace_of ... FAILED
+test readme_example_trace_distance ... FAILED
+test readme_example_von_neumann_entropy ... FAILED
+test readme_example_two_time_correlation ... FAILED
+test readme_sections_and_metadata_obey_package_limits ... ok
+test readme_example_evolve_rk4_driven ... FAILED
+test readme_function_index_covers_root_exports ... ok
+failures:
+---- readme_example_apply_jump stdout ----
+thread 'readme_example_apply_jump' (3193795) panicked at tests/doc_examples.rs:412:5:
+README code of apply_jump differs from its tested copy
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+---- readme_example_bloch_state stdout ----
+thread 'readme_example_bloch_state' (3193796) panicked at tests/doc_examples.rs:412:5:
+README code of bloch_state differs from its tested copy
+---- readme_example_bloch_vector stdout ----
+thread 'readme_example_bloch_vector' (3193797) panicked at tests/doc_examples.rs:412:5:
+README code of bloch_vector differs from its tested copy
+---- readme_example_complex_expm stdout ----
+thread 'readme_example_complex_expm' (3193799) panicked at tests/doc_examples.rs:412:5:
+README code of complex_expm differs from its tested copy
+---- readme_example_coherent_ket stdout ----
+thread 'readme_example_coherent_ket' (3193798) panicked at tests/doc_examples.rs:412:5:
+README code of coherent_ket differs from its tested copy
+---- readme_example_create stdout ----
+thread 'readme_example_create' (3193801) panicked at tests/doc_examples.rs:412:5:
+README code of create differs from its tested copy
+---- readme_example_driven_qubit_steady_state stdout ----
+thread 'readme_example_driven_qubit_steady_state' (3193803) panicked at tests/doc_examples.rs:412:5:
+README code of driven_qubit_steady_state differs from its tested copy
+---- readme_example_destroy stdout ----
+thread 'readme_example_destroy' (3193802) panicked at tests/doc_examples.rs:412:5:
+README code of destroy differs from its tested copy
+---- readme_example_evolve_exact stdout ----
+thread 'readme_example_evolve_exact' (3193807) panicked at tests/doc_examples.rs:412:5:
+README code of evolve_exact differs from its tested copy
+---- readme_example_effective_hamiltonian stdout ----
+thread 'readme_example_effective_hamiltonian' (3193804) panicked at tests/doc_examples.rs:412:5:
+README code of effective_hamiltonian differs from its tested copy
+---- readme_example_correlation_series stdout ----
+thread 'readme_example_correlation_series' (3193800) panicked at tests/doc_examples.rs:412:5:
+README code of correlation_series differs from its tested copy
+---- readme_example_evolve_adaptive stdout ----
+thread 'readme_example_evolve_adaptive' (3193806) panicked at tests/doc_examples.rs:412:5:
+README code of evolve_adaptive differs from its tested copy
+---- readme_example_hermitian_eigensystem stdout ----
+thread 'readme_example_hermitian_eigensystem' (3193811) panicked at tests/doc_examples.rs:412:5:
+README code of hermitian_eigensystem differs from its tested copy
+---- readme_example_expectation stdout ----
+thread 'readme_example_expectation' (3193810) panicked at tests/doc_examples.rs:412:5:
+README code of expectation differs from its tested copy
+---- readme_example_hermitian_eigenvalues stdout ----
+thread 'readme_example_hermitian_eigenvalues' (3193812) panicked at tests/doc_examples.rs:412:5:
+README code of hermitian_eigenvalues differs from its tested copy
+---- readme_example_hermiticity_defect stdout ----
+thread 'readme_example_hermiticity_defect' (3193813) panicked at tests/doc_examples.rs:412:5:
+README code of hermiticity_defect differs from its tested copy
+---- readme_example_jump_probabilities stdout ----
+thread 'readme_example_jump_probabilities' (3193815) panicked at tests/doc_examples.rs:412:5:
+README code of jump_probabilities differs from its tested copy
+---- readme_example_lindblad_rhs stdout ----
+thread 'readme_example_lindblad_rhs' (3193817) panicked at tests/doc_examples.rs:412:5:
+README code of lindblad_rhs differs from its tested copy
+---- readme_example_liouvillian stdout ----
+thread 'readme_example_liouvillian' (3193818) panicked at tests/doc_examples.rs:412:5:
+README code of liouvillian differs from its tested copy
+---- readme_example_model_dim stdout ----
+thread 'readme_example_model_dim' (3193819) panicked at tests/doc_examples.rs:412:5:
+README code of model_dim differs from its tested copy
+---- readme_example_jump_trajectory stdout ----
+thread 'readme_example_jump_trajectory' (3193816) panicked at tests/doc_examples.rs:412:5:
+README code of jump_trajectory differs from its tested copy
+---- readme_example_model_hamiltonian stdout ----
+thread 'readme_example_model_hamiltonian' (3193820) panicked at tests/doc_examples.rs:412:5:
+README code of model_hamiltonian differs from its tested copy
+---- readme_example_model_jump stdout ----
+thread 'readme_example_model_jump' (3193821) panicked at tests/doc_examples.rs:412:5:
+README code of model_jump differs from its tested copy
+---- readme_example_model_jump_count stdout ----
+thread 'readme_example_model_jump_count' (3193822) panicked at tests/doc_examples.rs:412:5:
+README code of model_jump_count differs from its tested copy
+---- readme_example_model_new stdout ----
+thread 'readme_example_model_new' (3193823) panicked at tests/doc_examples.rs:412:5:
+README code of model_new differs from its tested copy
+---- readme_example_model_rate stdout ----
+thread 'readme_example_model_rate' (3193824) panicked at tests/doc_examples.rs:412:5:
+README code of model_rate differs from its tested copy
+---- readme_example_no_jump_evolve stdout ----
+thread 'readme_example_no_jump_evolve' (3193825) panicked at tests/doc_examples.rs:412:5:
+README code of no_jump_evolve differs from its tested copy
+---- readme_example_number_operator stdout ----
+thread 'readme_example_number_operator' (3193827) panicked at tests/doc_examples.rs:412:5:
+README code of number_operator differs from its tested copy
+---- readme_example_normalize_ket stdout ----
+thread 'readme_example_normalize_ket' (3193826) panicked at tests/doc_examples.rs:412:5:
+README code of normalize_ket differs from its tested copy
+---- readme_example_propagator stdout ----
+thread 'readme_example_propagator' (3193828) panicked at tests/doc_examples.rs:412:5:
+README code of propagator differs from its tested copy
+---- readme_example_evolve_rk4 stdout ----
+thread 'readme_example_evolve_rk4' (3193808) panicked at tests/doc_examples.rs:412:5:
+README code of evolve_rk4 differs from its tested copy
+---- readme_example_quick_start_1 stdout ----
+thread 'readme_example_quick_start_1' (3193833) panicked at tests/doc_examples.rs:416:5:
+@@quick_start_1@@
+excited population: 0.3679
+@@END@@
+---- readme_example_purity_of stdout ----
+thread 'readme_example_purity_of' (3193830) panicked at tests/doc_examples.rs:412:5:
+README code of purity_of differs from its tested copy
+---- readme_example_qubit_relaxation stdout ----
+thread 'readme_example_qubit_relaxation' (3193831) panicked at tests/doc_examples.rs:412:5:
+README code of qubit_relaxation differs from its tested copy
+---- readme_example_qubit_thermal_relaxation stdout ----
+thread 'readme_example_qubit_thermal_relaxation' (3193832) panicked at tests/doc_examples.rs:412:5:
+README code of qubit_thermal_relaxation differs from its tested copy
+---- readme_example_quick_start_2 stdout ----
+thread 'readme_example_quick_start_2' (3193834) panicked at tests/doc_examples.rs:416:5:
+@@quick_start_2@@
+invalid input d: is outside its range
+@@END@@
+---- readme_example_spin_lower stdout ----
+thread 'readme_example_spin_lower' (3193835) panicked at tests/doc_examples.rs:412:5:
+README code of spin_lower differs from its tested copy
+---- readme_example_spin_raise stdout ----
+thread 'readme_example_spin_raise' (3193836) panicked at tests/doc_examples.rs:412:5:
+README code of spin_raise differs from its tested copy
+---- readme_example_spin_x stdout ----
+thread 'readme_example_spin_x' (3193837) panicked at tests/doc_examples.rs:412:5:
+README code of spin_x differs from its tested copy
+---- readme_example_spin_y stdout ----
+thread 'readme_example_spin_y' (3193838) panicked at tests/doc_examples.rs:412:5:
+README code of spin_y differs from its tested copy
+---- readme_example_state_fidelity stdout ----
+thread 'readme_example_state_fidelity' (3193840) panicked at tests/doc_examples.rs:412:5:
+README code of state_fidelity differs from its tested copy
+---- readme_example_spin_z stdout ----
+thread 'readme_example_spin_z' (3193839) panicked at tests/doc_examples.rs:412:5:
+README code of spin_z differs from its tested copy
+---- readme_example_thermal_state stdout ----
+thread 'readme_example_thermal_state' (3193842) panicked at tests/doc_examples.rs:412:5:
+README code of thermal_state differs from its tested copy
+---- readme_example_steady_state stdout ----
+thread 'readme_example_steady_state' (3193841) panicked at tests/doc_examples.rs:412:5:
+README code of steady_state differs from its tested copy
+---- readme_example_trace_of stdout ----
+thread 'readme_example_trace_of' (3193844) panicked at tests/doc_examples.rs:412:5:
+README code of trace_of differs from its tested copy
+---- readme_example_trace_distance stdout ----
+thread 'readme_example_trace_distance' (3193843) panicked at tests/doc_examples.rs:412:5:
+README code of trace_distance differs from its tested copy
+---- readme_example_von_neumann_entropy stdout ----
+thread 'readme_example_von_neumann_entropy' (3193846) panicked at tests/doc_examples.rs:412:5:
+README code of von_neumann_entropy differs from its tested copy
+---- readme_example_two_time_correlation stdout ----
+thread 'readme_example_two_time_correlation' (3193845) panicked at tests/doc_examples.rs:412:5:
+README code of two_time_correlation differs from its tested copy
+---- readme_example_evolve_rk4_driven stdout ----
+thread 'readme_example_evolve_rk4_driven' (3193809) panicked at tests/doc_examples.rs:412:5:
+README code of evolve_rk4_driven differs from its tested copy
+failures:
+    readme_example_apply_jump
+    readme_example_bloch_state
+    readme_example_bloch_vector
+    readme_example_coherent_ket
+    readme_example_complex_expm
+    readme_example_correlation_series
+    readme_example_create
+    readme_example_destroy
+    readme_example_driven_qubit_steady_state
+    readme_example_effective_hamiltonian
+    readme_example_evolve_adaptive
+    readme_example_evolve_exact
+    readme_example_evolve_rk4
+    readme_example_evolve_rk4_driven
+    readme_example_expectation
+    readme_example_hermitian_eigensystem
+    readme_example_hermitian_eigenvalues
+    readme_example_hermiticity_defect
+    readme_example_jump_probabilities
+    readme_example_jump_trajectory
+    readme_example_lindblad_rhs
+    readme_example_liouvillian
+    readme_example_model_dim
+    readme_example_model_hamiltonian
+    readme_example_model_jump
+    readme_example_model_jump_count
+    readme_example_model_new
+    readme_example_model_rate
+    readme_example_no_jump_evolve
+    readme_example_normalize_ket
+    readme_example_number_operator
+    readme_example_propagator
+    readme_example_purity_of
+    readme_example_qubit_relaxation
+    readme_example_qubit_thermal_relaxation
+    readme_example_quick_start_1
+    readme_example_quick_start_2
+    readme_example_spin_lower
+    readme_example_spin_raise
+    readme_example_spin_x
+    readme_example_spin_y
+    readme_example_spin_z
+    readme_example_state_fidelity
+    readme_example_steady_state
+    readme_example_thermal_state
+    readme_example_trace_distance
+    readme_example_trace_of
+    readme_example_two_time_correlation
+    readme_example_von_neumann_entropy
+test result: FAILED. 14 passed; 49 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: test failed, to rerun pass `--test doc_examples`
