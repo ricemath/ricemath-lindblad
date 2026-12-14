@@ -42,6 +42,11 @@ function test_docs()
     [status, listed] = system(['python3 -I "', generator, '" --list']);
     assert(status == 0);
     names = strsplit(strtrim(listed));
+    sections = regexp(document, '### `([^`]+)`\n(.*?)(?=\n### |\n## )', 'tokens');
+    for index = 1:numel(sections)
+        assert(~isempty(regexp(sections{index}{2}, pattern, 'once')), ...
+               'Function %s needs a checked example', sections{index}{1});
+    end
     for index = 1:numel(names)
         assert(~isempty(strfind(document, ['`ricemath.lindblad.', names{index}, '('])), ...
                'The document does not name %s', names{index});

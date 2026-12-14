@@ -8,7 +8,7 @@ This library helps you work out how a small quantum system changes when it is no
 
 There are two add-ins. Choose one:
 
-- **Office add-in** (Office.js custom functions). Choose it for the easiest start. It runs the WebAssembly module and works in Excel on the web, Mac and Windows.
+- **Office add-in** (Office.js custom functions). Choose it for functions with numeric cell or range arguments. It runs the WebAssembly module and works in Excel on the web, Mac and Windows.
 - **XLL add-in** (a native file for desktop Excel on Windows). Choose it for calls without a web server. No speed comparison is available. See [docs/excel-xll.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel-xll.md).
 
 Neither add-in is in a store or registry. Install the Office add-in from a checkout (you need Rust with `cargo`, and Node):
@@ -17,11 +17,15 @@ Neither add-in is in a store or registry. Install the Office add-in from a check
 2. Serve `target/excel/dist` over HTTPS on `localhost:3000`.
 3. In Excel, use Insert > Add-ins > Upload My Add-in and choose the manifest `excel/manifest.xml`.
 
+The Office add-in needs CustomFunctionsRuntime 1.1 and SharedRuntime 1.1. The XLL needs 64-bit Windows desktop Excel. Load only one add-in in an Excel session.
+
 Only double precision is available. After the install, type a formula such as `=LINDBLAD.PURITY_OF(...)` in a cell.
 
 ## Quick start
 
-One list of formulas gets results. The last two lines are error cells.
+For a complete cell example, enter `=LINDBLAD.PURITY_OF(2, LINDBLAD.THERMAL_STATE(2, 0.5))`. The result is 0.625. To see an error, enter `=LINDBLAD.THERMAL_STATE(0, 0.5)`. It gives `#NUM!` because the dimension must be at least 1.
+
+The checked replay below prints results from several functions. Its labels shorten nested calls and use `...` for the arrays in the program. Use the complete function examples below in a sheet. The last two lines are error cells.
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
@@ -89,47 +93,47 @@ console.log(lines.join("\n"));
 
 Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real numbers: a complex matrix holds the real and imaginary parts one after the other, row by row, in a column or a row. A model argument holds `d`, `h`, `jumps` and `rates`. The add-in has 41 functions.
 
-- [`LINDBLAD.COMPLEX_EXPM`](#complexexpm)
-- [`LINDBLAD.LINDBLAD_RHS`](#lindbladrhs)
+- [`LINDBLAD.COMPLEX_EXPM`](#complex_expm)
+- [`LINDBLAD.LINDBLAD_RHS`](#lindblad_rhs)
 - [`LINDBLAD.LIOUVILLIAN`](#liouvillian)
-- [`LINDBLAD.EFFECTIVE_HAMILTONIAN`](#effectivehamiltonian)
-- [`LINDBLAD.EVOLVE_ADAPTIVE`](#evolveadaptive)
-- [`LINDBLAD.NORMALIZE_KET`](#normalizeket)
-- [`LINDBLAD.JUMP_PROBABILITIES`](#jumpprobabilities)
-- [`LINDBLAD.APPLY_JUMP`](#applyjump)
+- [`LINDBLAD.EFFECTIVE_HAMILTONIAN`](#effective_hamiltonian)
+- [`LINDBLAD.EVOLVE_ADAPTIVE`](#evolve_adaptive)
+- [`LINDBLAD.NORMALIZE_KET`](#normalize_ket)
+- [`LINDBLAD.JUMP_PROBABILITIES`](#jump_probabilities)
+- [`LINDBLAD.APPLY_JUMP`](#apply_jump)
 - [`LINDBLAD.EXPECTATION`](#expectation)
-- [`LINDBLAD.TRACE_OF`](#traceof)
-- [`LINDBLAD.HERMITICITY_DEFECT`](#hermiticitydefect)
-- [`LINDBLAD.PURITY_OF`](#purityof)
-- [`LINDBLAD.HERMITIAN_EIGENVALUES`](#hermitianeigenvalues)
-- [`LINDBLAD.VON_NEUMANN_ENTROPY`](#vonneumannentropy)
-- [`LINDBLAD.TRACE_DISTANCE`](#tracedistance)
-- [`LINDBLAD.STATE_FIDELITY`](#statefidelity)
-- [`LINDBLAD.HERMITIAN_EIGENSYSTEM`](#hermitianeigensystem)
+- [`LINDBLAD.TRACE_OF`](#trace_of)
+- [`LINDBLAD.HERMITICITY_DEFECT`](#hermiticity_defect)
+- [`LINDBLAD.PURITY_OF`](#purity_of)
+- [`LINDBLAD.HERMITIAN_EIGENVALUES`](#hermitian_eigenvalues)
+- [`LINDBLAD.VON_NEUMANN_ENTROPY`](#von_neumann_entropy)
+- [`LINDBLAD.TRACE_DISTANCE`](#trace_distance)
+- [`LINDBLAD.STATE_FIDELITY`](#state_fidelity)
+- [`LINDBLAD.HERMITIAN_EIGENSYSTEM`](#hermitian_eigensystem)
 - [`LINDBLAD.DESTROY`](#destroy)
 - [`LINDBLAD.CREATE`](#create)
-- [`LINDBLAD.NUMBER_OPERATOR`](#numberoperator)
-- [`LINDBLAD.SPIN_Z`](#spinz)
-- [`LINDBLAD.THERMAL_STATE`](#thermalstate)
-- [`LINDBLAD.COHERENT_KET`](#coherentket)
-- [`LINDBLAD.SPIN_RAISE`](#spinraise)
-- [`LINDBLAD.SPIN_LOWER`](#spinlower)
-- [`LINDBLAD.SPIN_X`](#spinx)
-- [`LINDBLAD.SPIN_Y`](#spiny)
+- [`LINDBLAD.NUMBER_OPERATOR`](#number_operator)
+- [`LINDBLAD.SPIN_Z`](#spin_z)
+- [`LINDBLAD.THERMAL_STATE`](#thermal_state)
+- [`LINDBLAD.COHERENT_KET`](#coherent_ket)
+- [`LINDBLAD.SPIN_RAISE`](#spin_raise)
+- [`LINDBLAD.SPIN_LOWER`](#spin_lower)
+- [`LINDBLAD.SPIN_X`](#spin_x)
+- [`LINDBLAD.SPIN_Y`](#spin_y)
 - [`LINDBLAD.PROPAGATOR`](#propagator)
-- [`LINDBLAD.EVOLVE_EXACT`](#evolveexact)
-- [`LINDBLAD.TWO_TIME_CORRELATION`](#twotimecorrelation)
-- [`LINDBLAD.CORRELATION_SERIES`](#correlationseries)
+- [`LINDBLAD.EVOLVE_EXACT`](#evolve_exact)
+- [`LINDBLAD.TWO_TIME_CORRELATION`](#two_time_correlation)
+- [`LINDBLAD.CORRELATION_SERIES`](#correlation_series)
 - [`LINDBLAD.EVOLVE_RK4`](#lindbladevolverk4)
 - [`LINDBLAD.EVOLVE_RK4_DRIVEN`](#lindbladevolverk4driven)
-- [`LINDBLAD.STEADY_STATE`](#steadystate)
-- [`LINDBLAD.NO_JUMP_EVOLVE`](#nojumpevolve)
-- [`LINDBLAD.JUMP_TRAJECTORY`](#jumptrajectory)
-- [`LINDBLAD.QUBIT_RELAXATION`](#qubitrelaxation)
-- [`LINDBLAD.DRIVEN_QUBIT_STEADY_STATE`](#drivenqubitsteadystate)
-- [`LINDBLAD.QUBIT_THERMAL_RELAXATION`](#qubitthermalrelaxation)
-- [`LINDBLAD.BLOCH_VECTOR`](#blochvector)
-- [`LINDBLAD.BLOCH_STATE`](#blochstate)
+- [`LINDBLAD.STEADY_STATE`](#steady_state)
+- [`LINDBLAD.NO_JUMP_EVOLVE`](#no_jump_evolve)
+- [`LINDBLAD.JUMP_TRAJECTORY`](#jump_trajectory)
+- [`LINDBLAD.QUBIT_RELAXATION`](#qubit_relaxation)
+- [`LINDBLAD.DRIVEN_QUBIT_STEADY_STATE`](#driven_qubit_steady_state)
+- [`LINDBLAD.QUBIT_THERMAL_RELAXATION`](#qubit_thermal_relaxation)
+- [`LINDBLAD.BLOCH_VECTOR`](#bloch_vector)
+- [`LINDBLAD.BLOCH_STATE`](#bloch_state)
 
 ### `COMPLEX_EXPM`
 
@@ -143,7 +147,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | `n` | number or cell | none | Matrix dimension | Matrix dimension, unitless integer in 1..256. |
   | `a` | range of cells | none | Exactly n*n finite complex entries | Exactly n*n finite complex entries, interleaved real/imaginary, row by row; t*A is dimensionless. |
   | `t` | number or cell | see limits | Finite scalar | Finite scalar, including negative values; inverse units of A. |
-- **Result:** `out` holds exp(t a).
+- **Result:** Dimensionless interleaved complex entries as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `n` is 0 or above 256; `a` or `t` is not finite; a slice is too short; the size of t a or of the result overflows. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -160,14 +164,14 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Tells you how fast each entry of a state changes right now. Use it when you write your own time-step loop.
 
-- **Call:** `=LINDBLAD.LINDBLAD_RHS(model, rho)`
+- **Call:** Office binding: `=LINDBLAD.LINDBLAD_RHS(model, rho)`. XLL cell: `=LINDBLAD.LINDBLAD_RHS(d, h, jumps, rates, rho)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `model` | range of cells | inverse time | Model with integer d in 1 | Model with integer d in 1..16, finite Hermitian h, finite jumps and nonnegative finite rates; h and rates in inverse time units (hbar=1). |
+  | `model` | Office JavaScript record | h and rates: 1 per time | System and loss channels | `{d, h, jumps, rates}`: integer d in 1..16; h has d*d finite Hermitian complex entries; jumps has k*d*d finite complex entries; rates has k finite nonnegative entries. h and jumps use interleaved real and imaginary parts. For an XLL cell pass these four fields as four arguments. |
   | `rho` | range of cells | see limits | Exactly d*d finite complex entries | Exactly d*d finite complex entries, interleaved real/imaginary, row by row; state units. |
-- **Result:** `out` holds the rate of change of `rho`, per unit time.
+- **Result:** Interleaved complex derivative as a column, in state units per time.
 - **Errors:** `#NUM!` when an input is out of range. Cause: An input has a NaN or infinite entry, or `out` or `work` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -184,13 +188,13 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Builds one big matrix that does the same job as the rule above. Use it when you want to study the rule with linear algebra.
 
-- **Call:** `=LINDBLAD.LIOUVILLIAN(model)`
+- **Call:** Office binding: `=LINDBLAD.LIOUVILLIAN(model)`. XLL cell: `=LINDBLAD.LIOUVILLIAN(d, h, jumps, rates)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `model` | range of cells | inverse time | Model with integer d in 1 | Model with integer d in 1..16, finite Hermitian h, finite jumps and nonnegative finite rates; h and rates in inverse time units (hbar=1). |
-- **Result:** The Liouvillian matrix, row by row, for the row-by-row layout of the state.
+  | `model` | Office JavaScript record | h and rates: 1 per time | System and loss channels | `{d, h, jumps, rates}`: integer d in 1..16; h has d*d finite Hermitian complex entries; jumps has k*d*d finite complex entries; rates has k finite nonnegative entries. h and jumps use interleaved real and imaginary parts. For an XLL cell pass these four fields as four arguments. |
+- **Result:** d^4 interleaved complex entries as a column, in inverse time units.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `out` or `work` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -207,13 +211,13 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Gives the energy matrix with the losses added as a decay. Use it for quantum jump work.
 
-- **Call:** `=LINDBLAD.EFFECTIVE_HAMILTONIAN(model)`
+- **Call:** Office binding: `=LINDBLAD.EFFECTIVE_HAMILTONIAN(model)`. XLL cell: `=LINDBLAD.EFFECTIVE_HAMILTONIAN(d, h, jumps, rates)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `model` | range of cells | inverse time | Model with integer d in 1 | Model with integer d in 1..16, finite Hermitian h, finite jumps and nonnegative finite rates; h and rates in inverse time units (hbar=1). |
-- **Result:** The effective energy matrix (not Hermitian when a rate is above 0).
+  | `model` | Office JavaScript record | h and rates: 1 per time | System and loss channels | `{d, h, jumps, rates}`: integer d in 1..16; h has d*d finite Hermitian complex entries; jumps has k*d*d finite complex entries; rates has k finite nonnegative entries. h and jumps use interleaved real and imaginary parts. For an XLL cell pass these four fields as four arguments. |
+- **Result:** d*d interleaved complex entries as a column, in inverse time units (hbar=1).
 - **Errors:** `#NUM!` when an input is out of range. Cause: `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -230,16 +234,16 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Gives the state after a time t, and picks the step size for you to meet an error limit. Use it when you do not know a good step size.
 
-- **Call:** `=LINDBLAD.EVOLVE_ADAPTIVE(model, rho0, t, tol)`
+- **Call:** Office binding: `=LINDBLAD.EVOLVE_ADAPTIVE(model, rho0, t, tol)`. XLL cell: `=LINDBLAD.EVOLVE_ADAPTIVE(d, h, jumps, rates, rho0, t, tol)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `model` | range of cells | inverse time | Checked model: d in 1 | Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units. |
+  | `model` | Office JavaScript record | h and rates: 1 per time | System and loss channels | `{d, h, jumps, rates}`: integer d in 1..16; h has d*d finite Hermitian complex entries; jumps has k*d*d finite complex entries; rates has k finite nonnegative entries. h and jumps use interleaved real and imaginary parts. For an XLL cell pass these four fields as four arguments. |
   | `rho0` | range of cells | none | Dimensionless | Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
   | `t` | number or cell | see limits | Finite time >= 0 | Finite time >= 0, inverse Hamiltonian/rate units (hbar=1). |
   | `tol` | number or cell | none | Dimensionless finite local tolerance in 64*2^-52 | Dimensionless finite local tolerance in 64*2^-52..1/16. |
-- **Result:** `out` holds the state at time t. The function returns the number of accepted steps.
+- **Result:** One row: accepted steps (unitless), then dimensionless interleaved state entries.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `t` is negative; `tol` is out of range; `rho0` is not finite; a slice is too short; the method needs more than 100000 attempts. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -263,7 +267,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
   | `psi` | range of cells | none | Exactly d finite dimensionless complex amplitudes | Exactly d finite dimensionless complex amplitudes, interleaved real/imaginary, row by row. |
-- **Result:** `out` holds the scaled vector. The function returns the old length.
+- **Result:** One row: original norm, then interleaved unit ket; all dimensionless.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is out of range; `psi` is not finite; `out` is too short; `psi` is the zero vector. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -280,14 +284,14 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Tells you how likely each loss channel is to fire now.
 
-- **Call:** `=LINDBLAD.JUMP_PROBABILITIES(model, psi)`
+- **Call:** Office binding: `=LINDBLAD.JUMP_PROBABILITIES(model, psi)`. XLL cell: `=LINDBLAD.JUMP_PROBABILITIES(d, h, jumps, rates, psi)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `model` | range of cells | inverse time | Checked model: d in 1 | Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units. |
+  | `model` | Office JavaScript record | h and rates: 1 per time | System and loss channels | `{d, h, jumps, rates}`: integer d in 1..16; h has d*d finite Hermitian complex entries; jumps has k*d*d finite complex entries; rates has k finite nonnegative entries. h and jumps use interleaved real and imaginary parts. For an XLL cell pass these four fields as four arguments. |
   | `psi` | range of cells | none | Exactly d finite dimensionless complex amplitudes | Exactly d finite dimensionless complex amplitudes, interleaved real/imaginary, row by row. |
-- **Result:** `out[k]` is the rate of channel k, in 1 per unit time. The function returns the total.
+- **Result:** One row: total, then per-jump rates; inverse time for a unit ket.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `psi` is not finite, or `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -304,15 +308,15 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Gives the state right after one loss channel fired.
 
-- **Call:** `=LINDBLAD.APPLY_JUMP(model, which, psi)`
+- **Call:** Office binding: `=LINDBLAD.APPLY_JUMP(model, which, psi)`. XLL cell: `=LINDBLAD.APPLY_JUMP(d, h, jumps, rates, which, psi)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `model` | range of cells | inverse time | Checked model: d in 1 | Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units. |
+  | `model` | Office JavaScript record | h and rates: 1 per time | System and loss channels | `{d, h, jumps, rates}`: integer d in 1..16; h has d*d finite Hermitian complex entries; jumps has k*d*d finite complex entries; rates has k finite nonnegative entries. h and jumps use interleaved real and imaginary parts. For an XLL cell pass these four fields as four arguments. |
   | `which` | number or cell | none | Unitless integer index in 0 | Unitless integer index in 0..jump count minus one. |
   | `psi` | range of cells | none | Exactly d finite dimensionless complex amplitudes | Exactly d finite dimensionless complex amplitudes, interleaved real/imaginary, row by row. |
-- **Result:** `out` holds the new vector with length 1.
+- **Result:** Dimensionless interleaved unit ket as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `which` is too large; `psi` is not finite; `out` is too short; the channel gives the zero vector. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -337,7 +341,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
   | `op` | range of cells | see limits | Observable units | Observable units; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
   | `rho` | range of cells | none | Dimensionless | Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
-- **Result:** One complex number, Tr(op rho). For a Hermitian `op` the imaginary part is near 0.
+- **Result:** One row: real, imaginary; observable units.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16, or an entry is NaN or infinite. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -361,7 +365,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
   | `a` | range of cells | see limits | Matrix units | Matrix units; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
-- **Result:** One complex number.
+- **Result:** One row: real, imaginary; matrix units.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16, or an entry is NaN or infinite. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -385,7 +389,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
   | `a` | range of cells | see limits | Matrix units | Matrix units; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
-- **Result:** A real number at least 0; 0 means Hermitian.
+- **Result:** Hermiticity defect, in matrix units.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16, or an entry is NaN or infinite. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -409,7 +413,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
   | `rho` | range of cells | none | Dimensionless | Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
-- **Result:** A real number, 1/d to 1 for a true state.
+- **Result:** Dimensionless purity.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16, or an entry is NaN or infinite. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -433,7 +437,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
   | `a` | range of cells | see limits | Matrix units | Matrix units, Hermitian; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
-- **Result:** `out` holds the eigenvalues in rising order.
+- **Result:** Eigenvalues as a column, in matrix units.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16; `a` is not Hermitian or has a NaN or infinite entry; a slice is too short; the method does not converge. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -457,7 +461,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
   | `rho` | range of cells | none | Dimensionless | Dimensionless, Hermitian; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
-- **Result:** A real number from 0 to ln(d), in natural units.
+- **Result:** Dimensionless entropy in natural logarithm units.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16; `rho` is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -482,7 +486,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
   | `rho` | range of cells | none | Dimensionless | Dimensionless, Hermitian; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
   | `sigma` | range of cells | none | Dimensionless | Dimensionless, Hermitian; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
-- **Result:** A real number from 0 to 1 for true states.
+- **Result:** Dimensionless distance, in [0,1] for normalized density states.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -507,7 +511,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
   | `rho` | range of cells | none | Dimensionless | Dimensionless, Hermitian; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
   | `sigma` | range of cells | none | Dimensionless | Dimensionless, Hermitian; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
-- **Result:** A real number from 0 to 1 for true states (the squared Uhlmann fidelity).
+- **Result:** Dimensionless fidelity; positivity and normalization are unchecked.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -531,7 +535,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
   | `a` | range of cells | see limits | Matrix units | Matrix units, Hermitian; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
-- **Result:** `values` in rising order; column k of `vectors` belongs to value k.
+- **Result:** One row: d eigenvalues (matrix units), then row-major interleaved eigenvectors (dimensionless); vectors are columns.
 - **Errors:** `#NUM!` when an input is out of range. Cause: The same causes as `hermitian_eigenvalues`, or `vectors` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -554,7 +558,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
-- **Result:** `out` holds the matrix, row by row.
+- **Result:** Dimensionless interleaved row-major matrix as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16, or `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -577,7 +581,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
-- **Result:** `out` holds the matrix, row by row.
+- **Result:** Dimensionless interleaved row-major matrix as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16, or `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -600,7 +604,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
-- **Result:** `out` holds the matrix, row by row.
+- **Result:** Dimensionless interleaved row-major matrix as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16, or `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -623,7 +627,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
-- **Result:** `out` holds the matrix, row by row.
+- **Result:** Dimensionless interleaved row-major matrix as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16, or `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -647,7 +651,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
   | `nbar` | number or cell | none | Dimensionless finite mean occupation >= 0 | Dimensionless finite mean occupation >= 0. |
-- **Result:** `out` holds a diagonal matrix with trace 1.
+- **Result:** Dimensionless interleaved row-major density matrix as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16, `nbar` is negative or not finite, or `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -664,14 +668,14 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Builds the state of a mode that acts most like a classical wave. Use it as a start state.
 
-- **Call:** `=LINDBLAD.COHERENT_KET(d, alpha)`
+- **Call:** Office binding: `=LINDBLAD.COHERENT_KET(d, alpha)` with an amplitude record. XLL cell: `=LINDBLAD.COHERENT_KET(d, alpha_re, alpha_im)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
-  | `alpha` | number or cell | none | Dimensionless finite complex amplitude {re | Dimensionless finite complex amplitude {re, im}, modulus <= 64. |
-- **Result:** `out` holds a vector with length 1.
+  | `alpha` | Office JavaScript `{re, im}` record | none | Dimensionless finite complex amplitude {re | Dimensionless finite complex amplitude {re, im}, modulus <= 64. |
+- **Result:** Dimensionless interleaved unit ket as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16, `alpha` is not finite or larger than 64, or `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -694,7 +698,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
-- **Result:** `out` holds the matrix, row by row.
+- **Result:** Dimensionless interleaved row-major matrix as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16, or `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -717,7 +721,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
-- **Result:** `out` holds the matrix, row by row.
+- **Result:** Dimensionless interleaved row-major matrix as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16, or `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -740,7 +744,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
-- **Result:** `out` holds the matrix, row by row.
+- **Result:** Dimensionless interleaved row-major matrix as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16, or `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -763,7 +767,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `d` | number or cell | none | Dimension | Dimension, unitless integer in 1..16. |
-- **Result:** `out` holds the matrix, row by row.
+- **Result:** Dimensionless interleaved row-major matrix as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `d` is 0 or above 16, or `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -780,14 +784,14 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Builds the matrix that moves any state forward by a time t. Use it when you move many states by the same time.
 
-- **Call:** `=LINDBLAD.PROPAGATOR(model, t)`
+- **Call:** Office binding: `=LINDBLAD.PROPAGATOR(model, t)`. XLL cell: `=LINDBLAD.PROPAGATOR(d, h, jumps, rates, t)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `model` | range of cells | inverse time | Checked model: d in 1 | Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units. |
+  | `model` | Office JavaScript record | h and rates: 1 per time | System and loss channels | `{d, h, jumps, rates}`: integer d in 1..16; h has d*d finite Hermitian complex entries; jumps has k*d*d finite complex entries; rates has k finite nonnegative entries. h and jumps use interleaved real and imaginary parts. For an XLL cell pass these four fields as four arguments. |
   | `t` | number or cell | see limits | Finite time | Finite time, inverse Hamiltonian/rate units (hbar=1). |
-- **Result:** The matrix exp(S t) of the Liouvillian S.
+- **Result:** d^4 dimensionless interleaved complex entries as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `t` is not finite; a slice is too short; the result overflows. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -804,15 +808,15 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Gives the state after a time t, with no step error. Use it for small systems when you want the best answer.
 
-- **Call:** `=LINDBLAD.EVOLVE_EXACT(model, rho0, t)`
+- **Call:** Office binding: `=LINDBLAD.EVOLVE_EXACT(model, rho0, t)`. XLL cell: `=LINDBLAD.EVOLVE_EXACT(d, h, jumps, rates, rho0, t)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `model` | range of cells | inverse time | Checked model: d in 1 | Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units. |
+  | `model` | Office JavaScript record | h and rates: 1 per time | System and loss channels | `{d, h, jumps, rates}`: integer d in 1..16; h has d*d finite Hermitian complex entries; jumps has k*d*d finite complex entries; rates has k finite nonnegative entries. h and jumps use interleaved real and imaginary parts. For an XLL cell pass these four fields as four arguments. |
   | `rho0` | range of cells | none | Dimensionless | Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
   | `t` | number or cell | see limits | Finite time | Finite time, inverse Hamiltonian/rate units (hbar=1). |
-- **Result:** `out` holds the state at time t.
+- **Result:** Dimensionless interleaved state entries as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `rho0` or `t` is not finite; a slice is too short; the result overflows. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -829,17 +833,17 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Tells you how a measurement now relates to a measurement after a delay. Use it for spectra and decay times.
 
-- **Call:** `=LINDBLAD.TWO_TIME_CORRELATION(model, a, b, rho, tau)`
+- **Call:** Office binding: `=LINDBLAD.TWO_TIME_CORRELATION(model, a, b, rho, tau)`. XLL cell: `=LINDBLAD.TWO_TIME_CORRELATION(d, h, jumps, rates, a, b, rho, tau)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `model` | range of cells | inverse time | Checked model: d in 1 | Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units. |
+  | `model` | Office JavaScript record | h and rates: 1 per time | System and loss channels | `{d, h, jumps, rates}`: integer d in 1..16; h has d*d finite Hermitian complex entries; jumps has k*d*d finite complex entries; rates has k finite nonnegative entries. h and jumps use interleaved real and imaginary parts. For an XLL cell pass these four fields as four arguments. |
   | `a` | range of cells | see limits | Observable units | Observable units; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
   | `b` | range of cells | see limits | Operator units | Operator units; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
   | `rho` | range of cells | none | Dimensionless | Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
   | `tau` | number or cell | see limits | Finite delay >= 0 | Finite delay >= 0, inverse Hamiltonian/rate units (hbar=1). |
-- **Result:** One complex number, C(tau).
+- **Result:** One row: real, imaginary; units of a times units of b.
 - **Errors:** `#NUM!` when an input is out of range. Cause: An input is not finite; `tau` is negative; `work` is too short; the exponential overflows. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -856,18 +860,18 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Does the same for many equally spaced delays. Use it to draw a whole curve.
 
-- **Call:** `=LINDBLAD.CORRELATION_SERIES(model, a, b, rho, dtau, samples)`
+- **Call:** Office binding: `=LINDBLAD.CORRELATION_SERIES(model, a, b, rho, dtau, samples)`. XLL cell: `=LINDBLAD.CORRELATION_SERIES(d, h, jumps, rates, a, b, rho, dtau, samples)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `model` | range of cells | inverse time | Checked model: d in 1 | Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units. |
+  | `model` | Office JavaScript record | h and rates: 1 per time | System and loss channels | `{d, h, jumps, rates}`: integer d in 1..16; h has d*d finite Hermitian complex entries; jumps has k*d*d finite complex entries; rates has k finite nonnegative entries. h and jumps use interleaved real and imaginary parts. For an XLL cell pass these four fields as four arguments. |
   | `a` | range of cells | see limits | Observable units | Observable units; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
   | `b` | range of cells | see limits | Operator units | Operator units; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
   | `rho` | range of cells | none | Dimensionless | Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
   | `dtau` | number or cell | see limits | Finite spacing >= 0 | Finite spacing >= 0, inverse Hamiltonian/rate units (hbar=1). |
   | `samples` | number or cell | none | Number of samples | Number of samples, unitless integer >= 1. |
-- **Result:** `out[m]` holds C(m times dtau).
+- **Result:** Interleaved complex samples as a column, units of a times units of b.
 - **Errors:** `#NUM!` when an input is out of range. Cause: An input is not finite; `dtau` is negative; `out` is empty; `work` is too short; the exponential overflows. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -884,16 +888,16 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Gives the state after a time t, by a fixed number of equal steps. Use it when you want a fast, simple answer and know the step size is small enough.
 
-- **Call:** `=LINDBLAD.EVOLVE_RK4(model, rho0, t, steps)`
+- **Call:** Office binding: `=LINDBLAD.EVOLVE_RK4(model, rho0, t, steps)`. XLL cell: `=LINDBLAD.EVOLVE_RK4(d, h, jumps, rates, rho0, t, steps)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `model` | range of cells | inverse time | Checked model: d in 1 | Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units. |
+  | `model` | Office JavaScript record | h and rates: 1 per time | System and loss channels | `{d, h, jumps, rates}`: integer d in 1..16; h has d*d finite Hermitian complex entries; jumps has k*d*d finite complex entries; rates has k finite nonnegative entries. h and jumps use interleaved real and imaginary parts. For an XLL cell pass these four fields as four arguments. |
   | `rho0` | range of cells | none | Dimensionless | Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
   | `t` | number or cell | see limits | Finite time | Finite time, inverse Hamiltonian/rate units (hbar=1). |
   | `steps` | number or cell | none | Number of steps | Number of steps, unitless integer >= 1. |
-- **Result:** `out` holds the state at time t.
+- **Result:** Dimensionless interleaved state entries as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `rho0` or `t` is not finite; `steps` is 0 or above 1048576; a slice is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -910,18 +914,18 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Does the same as `evolve_rk4`, but the energy changes with a cosine drive. Use it for a system under a periodic field.
 
-- **Call:** `=LINDBLAD.EVOLVE_RK4_DRIVEN(model, h1, omega, rho0, t, steps)`
+- **Call:** Office binding: `=LINDBLAD.EVOLVE_RK4_DRIVEN(model, h1, omega, rho0, t, steps)`. XLL cell: `=LINDBLAD.EVOLVE_RK4_DRIVEN(d, h, jumps, rates, h1, omega, rho0, t, steps)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `model` | range of cells | inverse time | Checked model: d in 1 | Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units. |
+  | `model` | Office JavaScript record | h and rates: 1 per time | System and loss channels | `{d, h, jumps, rates}`: integer d in 1..16; h has d*d finite Hermitian complex entries; jumps has k*d*d finite complex entries; rates has k finite nonnegative entries. h and jumps use interleaved real and imaginary parts. For an XLL cell pass these four fields as four arguments. |
   | `h1` | range of cells | inverse time | Inverse time units | Inverse time units; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
   | `omega` | number or cell | inverse time | Finite drive angular frequency | Finite drive angular frequency, inverse time units. |
   | `rho0` | range of cells | none | Dimensionless | Dimensionless; exactly d*d finite complex entries, interleaved real/imaginary, row by row. |
   | `t` | number or cell | see limits | Finite time | Finite time, inverse Hamiltonian/rate units (hbar=1). |
   | `steps` | number or cell | none | Number of steps | Number of steps, unitless integer >= 1. |
-- **Result:** `out` holds the state at time t.
+- **Result:** Dimensionless interleaved state entries as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `h1` is not Hermitian; `omega`, `rho0` or `t` is not finite; `steps` is out of range; a slice is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -938,13 +942,13 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Tells you the state that the system reaches after a long time. Use it to see the end point without a time loop.
 
-- **Call:** `=LINDBLAD.STEADY_STATE(model)`
+- **Call:** Office binding: `=LINDBLAD.STEADY_STATE(model)`. XLL cell: `=LINDBLAD.STEADY_STATE(d, h, jumps, rates)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `model` | range of cells | inverse time | Checked model: d in 1 | Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units. |
-- **Result:** `out` holds the steady state, with trace 1.
+  | `model` | Office JavaScript record | h and rates: 1 per time | System and loss channels | `{d, h, jumps, rates}`: integer d in 1..16; h has d*d finite Hermitian complex entries; jumps has k*d*d finite complex entries; rates has k finite nonnegative entries. h and jumps use interleaved real and imaginary parts. For an XLL cell pass these four fields as four arguments. |
+- **Result:** Dimensionless interleaved unit-trace state as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: A slice is too short, or the steady state is not unique (for example a model with no loss). Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -961,15 +965,15 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Tells you how a state evolves while no jump happens, and how likely that is.
 
-- **Call:** `=LINDBLAD.NO_JUMP_EVOLVE(model, psi, t)`
+- **Call:** Office binding: `=LINDBLAD.NO_JUMP_EVOLVE(model, psi, t)`. XLL cell: `=LINDBLAD.NO_JUMP_EVOLVE(d, h, jumps, rates, psi, t)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `model` | range of cells | inverse time | Checked model: d in 1 | Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units. |
+  | `model` | Office JavaScript record | h and rates: 1 per time | System and loss channels | `{d, h, jumps, rates}`: integer d in 1..16; h has d*d finite Hermitian complex entries; jumps has k*d*d finite complex entries; rates has k finite nonnegative entries. h and jumps use interleaved real and imaginary parts. For an XLL cell pass these four fields as four arguments. |
   | `psi` | range of cells | none | Dimensionless | Dimensionless; exactly d finite complex amplitudes, interleaved real/imaginary, row by row. |
   | `t` | number or cell | see limits | Finite time >= 0 | Finite time >= 0, inverse Hamiltonian/rate units (hbar=1). |
-- **Result:** `out` holds the vector, not scaled. The function returns its squared length: the chance of no jump up to time t.
+- **Result:** One row: survival probability, then the dimensionless interleaved ket.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `psi` or `t` is not finite; `t` is negative; a slice is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -986,16 +990,16 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
 
 **In plain words:** Follows one random history of the system up to time t. You give the random numbers.
 
-- **Call:** `=LINDBLAD.JUMP_TRAJECTORY(model, psi0, t, uniforms)`
+- **Call:** Office binding: `=LINDBLAD.JUMP_TRAJECTORY(model, psi0, t, uniforms)`. XLL cell: `=LINDBLAD.JUMP_TRAJECTORY(d, h, jumps, rates, psi0, t, uniforms)`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `model` | range of cells | inverse time | Checked model: d in 1 | Checked model: d in 1..16, finite Hermitian h, finite jumps, finite rates >= 0; h and rates in inverse time units. |
+  | `model` | Office JavaScript record | h and rates: 1 per time | System and loss channels | `{d, h, jumps, rates}`: integer d in 1..16; h has d*d finite Hermitian complex entries; jumps has k*d*d finite complex entries; rates has k finite nonnegative entries. h and jumps use interleaved real and imaginary parts. For an XLL cell pass these four fields as four arguments. |
   | `psi0` | range of cells | none | Dimensionless | Dimensionless; exactly d finite complex amplitudes, interleaved real/imaginary, row by row. |
   | `t` | number or cell | see limits | Finite time >= 0 | Finite time >= 0, inverse Hamiltonian/rate units (hbar=1). |
   | `uniforms` | number or cell | none | Unitless numbers in [0 | Unitless numbers in [0,1), a column or row. |
-- **Result:** `out` holds the vector at time t, with length 1. The function returns the number of jumps.
+- **Result:** One row: jump count, then the dimensionless interleaved ket.
 - **Errors:** `#NUM!` when an input is out of range. Cause: An input is not valid; a slice is too short; `psi0` is the zero vector; the random numbers run out; there are more than 4096 jumps. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:** XLL formula; the Office binding uses the record form described above.
 
@@ -1022,7 +1026,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | `omega` | number or cell | inverse time | Finite qubit angular frequency | Finite qubit angular frequency, inverse time units. |
   | `rho0` | range of cells | none | Dimensionless 2x2 state | Dimensionless 2x2 state; exactly 4 complex entries, interleaved real/imaginary, row by row. |
   | `t` | number or cell | see limits | Finite time >= 0 | Finite time >= 0, inverse rate units. |
-- **Result:** `out` holds the state at time t.
+- **Result:** Dimensionless interleaved state entries as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: A rate is negative, `omega` or `t` is not finite or negative, `rho0` is not Hermitian, or `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -1048,7 +1052,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | `detuning` | number or cell | inverse time | Finite detuning | Finite detuning, inverse time units. |
   | `gamma1` | number or cell | inverse time | Finite relaxation rate >= 0 | Finite relaxation rate >= 0, inverse time units. |
   | `gamma_phi` | number or cell | inverse time | Finite dephasing rate >= 0 | Finite dephasing rate >= 0, inverse time units. |
-- **Result:** `out` holds the steady state.
+- **Result:** Dimensionless interleaved unit-trace state as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `gamma1` is 0 or negative; `gamma_phi` is negative; an input is not finite; `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -1076,7 +1080,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | `omega` | number or cell | inverse time | Finite qubit angular frequency | Finite qubit angular frequency, inverse time units. |
   | `rho0` | range of cells | none | Dimensionless 2x2 state | Dimensionless 2x2 state; exactly 4 complex entries, interleaved real/imaginary, row by row. |
   | `t` | number or cell | see limits | Finite time >= 0 | Finite time >= 0, inverse rate units. |
-- **Result:** `out` holds the state at time t.
+- **Result:** Dimensionless interleaved state entries as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: A rate or `nbar` is negative; `omega` or `t` is not finite; `rho0` is not Hermitian; `out` is too short; a result is not finite. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -1099,7 +1103,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `rho` | range of cells | none | Dimensionless 2x2 state | Dimensionless 2x2 state; exactly 4 complex entries, interleaved real/imaginary, row by row. |
-- **Result:** `out` holds x, y and z.
+- **Result:** Dimensionless x, y, z as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: `rho` is not Hermitian or not finite, or `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -1124,7 +1128,7 @@ Excel names are `LINDBLAD.<NAME>`. A matrix argument is a cell range of real num
   | `x` | number or cell | none | Dimensionless finite Bloch x component | Dimensionless finite Bloch x component. |
   | `y` | number or cell | none | Dimensionless finite Bloch y component | Dimensionless finite Bloch y component. |
   | `z` | number or cell | none | Dimensionless finite Bloch z component | Dimensionless finite Bloch z component. |
-- **Result:** `out` holds the state.
+- **Result:** Dimensionless interleaved 2x2 state as a column.
 - **Errors:** `#NUM!` when an input is out of range. Cause: A coordinate is not finite, or `out` is too short. Correct the cell that the hover text names. `#VALUE!` when a cell range has the wrong size or holds text.
 - **Example:**
 
@@ -1153,7 +1157,11 @@ Cells hold double-precision numbers. Single precision is not available in Excel.
 
 ## Accuracy
 
-Each function was compared with a value from an independent high-precision calculation. The largest error is in [docs/validation-report.json](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/validation-report.json).
+The numerical functions were compared with independent calculations at 60 decimal digits. Double-precision NumPy and SciPy calculations provide a second comparison. The bindings also replay results against the Rust library. This checks that the binding preserves values.
+
+The largest reported f64 error is 1.6516e+12 times epsilon times the row scale, in `evolve_adaptive`. Epsilon is `2^-52`. The row scale is at least 1 and grows with the size of the reference value and the terms in the calculation. This is a scaled error, not a relative error of every result.
+
+The largest errors include time-step error in adaptive evolution. A smaller tolerance can reduce this error. Fixed-step evolution needs enough steps. The full measurements are in [the accuracy report](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/validation-report.json).
 
 ## Release notes
 

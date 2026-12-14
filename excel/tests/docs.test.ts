@@ -56,6 +56,13 @@ await test("Given functions.json, when compared, then the document names every i
   assert.equal(list.length, 41);
   for (const { id } of list) {
     assert.ok(doc.includes(`LINDBLAD.${id}\``), `docs/excel.md does not name ${id}`);
+    const start = doc.indexOf(`### \`${id}\``);
+    assert.notEqual(start, -1, `section ${id} is missing`);
+    const end = doc.indexOf("\n### ", start + 1);
+    const section = doc.slice(start, end < 0 ? doc.indexOf("\n## Errors", start) : end);
+    assert.ok(section.includes(`=LINDBLAD.${id}(`), `example ${id} is missing`);
+    assert.ok(section.includes("  ```text\n"), `checked example ${id} is missing`);
+    assert.ok(doc.includes(`](#${id.toLowerCase()})`), `index link ${id} is missing`);
   }
 });
 
@@ -78,7 +85,23 @@ await test("Given the document, when read, then it has its sections and no TODO"
 
 type Value = number | number[][];
 
-const modelFunctions = new Set(["LINDBLAD_RHS", "LIOUVILLIAN", "EFFECTIVE_HAMILTONIAN", "EVOLVE_ADAPTIVE", "JUMP_PROBABILITIES", "APPLY_JUMP", "PROPAGATOR", "EVOLVE_EXACT", "TWO_TIME_CORRELATION", "CORRELATION_SERIES", "EVOLVE_RK4", "EVOLVE_RK4_DRIVEN", "STEADY_STATE", "NO_JUMP_EVOLVE", "JUMP_TRAJECTORY"]);
+const modelFunctions = new Set([
+  "LINDBLAD_RHS",
+  "LIOUVILLIAN",
+  "EFFECTIVE_HAMILTONIAN",
+  "EVOLVE_ADAPTIVE",
+  "JUMP_PROBABILITIES",
+  "APPLY_JUMP",
+  "PROPAGATOR",
+  "EVOLVE_EXACT",
+  "TWO_TIME_CORRELATION",
+  "CORRELATION_SERIES",
+  "EVOLVE_RK4",
+  "EVOLVE_RK4_DRIVEN",
+  "STEADY_STATE",
+  "NO_JUMP_EVOLVE",
+  "JUMP_TRAJECTORY",
+]);
 
 function evaluate(text: string): Value {
   let at = 0;
@@ -120,13 +143,15 @@ function evaluate(text: string): Value {
       const supplied: unknown[] = [...args];
       if (modelFunctions.has(name)) {
         const [d, h, jumps, rates] = args;
-        assert.ok(typeof d === "number" && Array.isArray(h) && Array.isArray(jumps) && Array.isArray(rates));
+        assert.ok(
+          typeof d === "number" && Array.isArray(h) && Array.isArray(jumps) && Array.isArray(rates),
+        );
         supplied.splice(0, 4, { d, h: h.flat(), jumps: jumps.flat(), rates: rates.flat() });
       }
       if (name === "COHERENT_KET" && args.length === 3) {
         supplied.splice(1, 2, { re: args[1], im: args[2] });
       }
-      const fn = (f as unknown as Record<string, (...a: unknown[]) => Value>)[ 
+      const fn = (f as unknown as Record<string, (...a: unknown[]) => Value>)[
         word[0].slice(0, -1).toLowerCase()
       ];
       assert.ok(fn, `unknown function ${word[0]}`);
@@ -141,7 +166,8 @@ function evaluate(text: string): Value {
 }
 
 await test("Given each function example, when replayed, then the output equals the page", (): void => {
-  const pattern = /\n {2}```text\n {2}(=LINDBLAD\.[^\n]*)\n {2}```\n\n {2}```text\n {2}([^\n]*)\n {2}```/g;
+  const pattern =
+    /\n {2}```text\n {2}(=LINDBLAD\.[^\n]*)\n {2}```\n\n {2}```text\n {2}([^\n]*)\n {2}```/g;
   let count = 0;
   for (const found of doc.matchAll(pattern)) {
     const formula = found[1] ?? "";

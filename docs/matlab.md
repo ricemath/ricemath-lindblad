@@ -26,8 +26,9 @@ Or install the Octave package:
 
 ```matlab
 addpath('matlab/pkg');
-tarball = build_pkg(tempname(), 'target/matlab/ricemath_lindblad_mex.mex');
-pkg install -local ricemath-lindblad-0.1.1.tar.gz
+out_dir = tempname(); mkdir(out_dir);
+tarball = build_pkg(out_dir, 'target/matlab/ricemath_lindblad_mex.mex');
+pkg('install', '-local', tarball);
 pkg load ricemath-lindblad
 ```
 
@@ -124,14 +125,14 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` array | none | d | See Number types. |
-  | `h` | `double` or `single` array | none | h | See Number types. |
-  | `jumps` | `double` or `single` array | none | jumps | See Number types. |
-  | `rates` | `double` or `single` array | none | rates | See Number types. |
-  | `which` | `double` or `single` scalar | none | the channel number | the channel number, below `jump_count` |
-  | `psi` | `double` or `single` array | none | a state vector | a state vector, `d` complex numbers |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the new vector with length 1.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `h` | `double` or `single` complex array | rad per time | Energy matrix | d-by-d; finite and Hermitian. |
+  | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
+  | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
+  | `which` | `double` or `single` real scalar | none | Loss channel index | Integer from 0 to k-1. The first channel is 0. |
+  | `psi` | `double` or `single` complex array | none | State vector | d entries, finite. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-1. |
+- **Result:** A complex d-by-1 array, in the precision of the inputs. `out` holds the new vector with length 1.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `which` is too large; `psi` is not finite; `out` is too short; the channel gives the zero vector. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -156,11 +157,11 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `double` or `single` array | none | x | See Number types. |
-  | `y` | `double` or `single` array | none | y | See Number types. |
-  | `z` | `double` or `single` array | none | z | See Number types. |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the state.
+  | `x` | `double` or `single` real scalar or array | none | Bloch x coordinate | Finite. |
+  | `y` | `double` or `single` real scalar or array | none | Bloch y coordinate | Finite. |
+  | `z` | `double` or `single` real scalar or array | none | Bloch z coordinate | Finite. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | 2-by-2. |
+- **Result:** A complex 2-by-2 array, in the precision of the inputs. `out` holds the state.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: A coordinate is not finite, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -183,9 +184,9 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rho` | `double` or `single` array | none | the state | the state, 4 complex numbers, Hermitian |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds x, y and z.
+  | `rho` | `double` or `single` complex array | none | State matrix | 2-by-2; finite and Hermitian. |
+  | `out` | `double` or `single` real array | result unit below | Room for the result | 3-by-1. |
+- **Result:** A real 3-by-1 array, in the precision of the inputs. `out` holds x, y and z.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `rho` is not Hermitian or not finite, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -210,10 +211,10 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `alpha` | `double` or `single` array | none | a complex number | a complex number, finite, with size at most 64 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds a vector with length 1.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `alpha` | `double` or `single` complex scalar | none | Coherent amplitude | Finite; absolute value at most 64. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-1. |
+- **Result:** A complex d-by-1 array, in the precision of the inputs. `out` holds a vector with length 1.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, `alpha` is not finite or larger than 64, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -238,12 +239,12 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `n` | `double` or `single` scalar | none | matrix size | matrix size, a whole number from 1 to 256 |
-  | `a` | `double` or `single` array | none | a matrix | a matrix, `n*n` complex numbers, all finite |
-  | `t` | `double` or `single` scalar | none | a real number | a real number, finite, any sign |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds exp(t a).
+  | `n` | `double` or `single` real scalar | none | Matrix dimension | Integer from 1 to 256. |
+  | `a` | `double` or `single` complex array | chosen matrix unit | Input matrix | n-by-n; finite. |
+  | `t` | `double` or `single` real scalar | inverse unit of a | Elapsed time | Finite, any sign. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | n-by-n. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 2*n*n entries. |
+- **Result:** A complex n-by-n array, in the precision of the inputs. `out` holds exp(t a).
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `n` is 0 or above 256; `a` or `t` is not finite; a slice is too short; the size of t a or of the result overflows. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -268,17 +269,17 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` array | none | d | See Number types. |
-  | `h` | `double` or `single` array | none | h | See Number types. |
-  | `jumps` | `double` or `single` array | none | jumps | See Number types. |
-  | `rates` | `double` or `single` array | none | rates | See Number types. |
-  | `a` | `double` or `single` array | none | a | See Number types. |
-  | `b` | `double` or `single` array | none | b | See Number types. |
-  | `rho` | `double` or `single` array | none | the state | the state, `d*d` complex numbers |
-  | `dtau` | `double` or `single` scalar | none | the gap between delays | the gap between delays, finite, at least 0 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out[m]` holds C(m times dtau).
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `h` | `double` or `single` complex array | rad per time | Energy matrix | d-by-d; finite and Hermitian. |
+  | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
+  | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
+  | `a` | `double` or `single` complex array | chosen matrix unit | Input matrix | d-by-d, finite. |
+  | `b` | `double` or `single` complex array | chosen operator unit | Second operator | d-by-d, finite. |
+  | `rho` | `double` or `single` complex array | none | State matrix | d-by-d, finite. |
+  | `dtau` | `double` or `single` real scalar | time | Time between samples | Finite and nonnegative. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | One or more entries; its length is the sample count. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 4*d^4+2*d*d entries. |
+- **Result:** A complex one entry per requested sample array, in the precision of the inputs. `out[m]` holds C(m times dtau).
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: An input is not finite; `dtau` is negative; `out` is empty; `work` is too short; the exponential overflows. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -303,9 +304,9 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the matrix, row by row.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -330,9 +331,9 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the matrix, row by row.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -357,12 +358,12 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `omega_rabi` | `double` or `single` scalar | rad per unit time | drive strength | drive strength, rad per unit time, finite |
-  | `detuning` | `double` or `single` scalar | rad per unit time | drive minus qubit frequency | drive minus qubit frequency, rad per unit time, finite |
-  | `gamma1` | `double` or `single` scalar | none | decay rate | decay rate, above 0 |
-  | `gamma_phi` | `double` or `single` scalar | none | dephasing rate | dephasing rate, at least 0 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the steady state.
+  | `omega_rabi` | `double` or `single` real scalar | 1 per time | Drive frequency | Finite. |
+  | `detuning` | `double` or `single` real scalar | 1 per time | Frequency offset | Finite. |
+  | `gamma1` | `double` or `single` real scalar | 1 per time | Relaxation rate | Finite and nonnegative. |
+  | `gamma_phi` | `double` or `single` real scalar | 1 per time | Dephasing rate | Finite and nonnegative. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | 2-by-2. |
+- **Result:** A complex 2-by-2 array, in the precision of the inputs. `out` holds the steady state.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `gamma1` is 0 or negative; `gamma_phi` is negative; an input is not finite; `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -387,12 +388,12 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` array | none | d | See Number types. |
-  | `h` | `double` or `single` array | none | h | See Number types. |
-  | `jumps` | `double` or `single` array | none | jumps | See Number types. |
-  | `rates` | `double` or `single` array | none | rates | See Number types. |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. The effective energy matrix (not Hermitian when a rate is above 0).
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `h` | `double` or `single` complex array | rad per time | Energy matrix | d-by-d; finite and Hermitian. |
+  | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
+  | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. The effective energy matrix (not Hermitian when a rate is above 0).
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -417,8 +418,8 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `code` | `double` or `single` array | none | code | See Number types. |
-- **Result:** MATLAB output: value. 
+  | `code` | int32, double or single scalar | none | Status code | Finite integer in the int32 range. |
+- **Result:** A real scalar, in the precision of the inputs. 
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: It fails when the C library gives an error. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -441,8 +442,8 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `code` | `double` or `single` array | none | code | See Number types. |
-- **Result:** MATLAB output: value. 
+  | `code` | int32, double or single scalar | none | Status code | Finite integer in the int32 range. |
+- **Result:** 
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: It fails when the C library gives an error. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -464,16 +465,16 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` array | none | d | See Number types. |
-  | `h` | `double` or `single` array | none | h | See Number types. |
-  | `jumps` | `double` or `single` array | none | jumps | See Number types. |
-  | `rates` | `double` or `single` array | none | rates | See Number types. |
-  | `rho0` | `double` or `single` array | none | the start state | the start state, `d*d` complex numbers |
-  | `t` | `double` or `single` scalar | none | time | time, finite, at least 0 |
-  | `tol` | `double` or `single` scalar | none | the error limit | the error limit, relative, finite, from 64 times the machine precision to 1/16 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out, steps. `out` holds the state at time t. The function returns the number of accepted steps.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `h` | `double` or `single` complex array | rad per time | Energy matrix | d-by-d; finite and Hermitian. |
+  | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
+  | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
+  | `rho0` | `double` or `single` complex array | none | Initial state matrix | d-by-d, finite. |
+  | `t` | `double` or `single` real scalar | time | Elapsed time | Finite and nonnegative. |
+  | `tol` | `double` or `single` real scalar | none | Local error limit | 64*eps to 1/16; eps is the precision of this call. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 12*d*d entries. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. MATLAB output: out, steps. `out` holds the state at time t. The function returns the number of accepted steps.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `t` is negative; `tol` is out of range; `rho0` is not finite; a slice is too short; the method needs more than 100000 attempts. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -500,15 +501,15 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` array | none | d | See Number types. |
-  | `h` | `double` or `single` array | none | h | See Number types. |
-  | `jumps` | `double` or `single` array | none | jumps | See Number types. |
-  | `rates` | `double` or `single` array | none | rates | See Number types. |
-  | `rho0` | `double` or `single` array | none | the start state | the start state, `d*d` complex numbers, all finite |
-  | `t` | `double` or `single` scalar | none | time | time, finite, any sign |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the state at time t.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `h` | `double` or `single` complex array | rad per time | Energy matrix | d-by-d; finite and Hermitian. |
+  | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
+  | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
+  | `rho0` | `double` or `single` complex array | none | Initial state matrix | d-by-d, finite. |
+  | `t` | `double` or `single` real scalar | time | Elapsed time | Finite. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 4*d^4 entries. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the state at time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `rho0` or `t` is not finite; a slice is too short; the result overflows. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -533,16 +534,16 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` array | none | d | See Number types. |
-  | `h` | `double` or `single` array | none | h | See Number types. |
-  | `jumps` | `double` or `single` array | none | jumps | See Number types. |
-  | `rates` | `double` or `single` array | none | rates | See Number types. |
-  | `rho0` | `double` or `single` array | none | the start state | the start state, `d*d` complex numbers |
-  | `t` | `double` or `single` scalar | none | time | time, finite |
-  | `steps` | `double` or `single` scalar | none | number of steps | number of steps, a whole number from 1 to 1048576 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the state at time t.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `h` | `double` or `single` complex array | rad per time | Energy matrix | d-by-d; finite and Hermitian. |
+  | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
+  | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
+  | `rho0` | `double` or `single` complex array | none | Initial state matrix | d-by-d, finite. |
+  | `t` | `double` or `single` real scalar | time | Elapsed time | Finite. |
+  | `steps` | `double` or `single` real scalar | none | Number of equal steps | Integer from 1 to 1048576. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 5*d*d entries. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the state at time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `rho0` or `t` is not finite; `steps` is 0 or above 1048576; a slice is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -567,18 +568,18 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` array | none | d | See Number types. |
-  | `h` | `double` or `single` array | none | h | See Number types. |
-  | `jumps` | `double` or `single` array | none | jumps | See Number types. |
-  | `rates` | `double` or `single` array | none | rates | See Number types. |
-  | `h1` | `double` or `single` array | none | the drive matrix | the drive matrix, Hermitian, `d*d` complex numbers, same unit as `h` |
-  | `omega` | `double` or `single` scalar | rad per unit time | drive angular frequency | drive angular frequency, rad per unit time, finite, any sign |
-  | `rho0` | `double` or `single` array | none | the start state | the start state, `d*d` complex numbers |
-  | `t` | `double` or `single` scalar | none | time | time, finite |
-  | `steps` | `double` or `single` scalar | none | whole number from 1 to 1048576 | whole number from 1 to 1048576 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the state at time t.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `h` | `double` or `single` complex array | rad per time | Energy matrix | d-by-d; finite and Hermitian. |
+  | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
+  | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
+  | `h1` | `double` or `single` complex array | rad per time | Drive energy matrix | d-by-d; finite and Hermitian. |
+  | `omega` | `double` or `single` real scalar | 1 per time | Angular frequency | Finite. |
+  | `rho0` | `double` or `single` complex array | none | Initial state matrix | d-by-d, finite. |
+  | `t` | `double` or `single` real scalar | time | Elapsed time | Finite. |
+  | `steps` | `double` or `single` real scalar | none | Number of equal steps | Integer from 1 to 1048576. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 5*d*d entries. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the state at time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `h1` is not Hermitian; `omega`, `rho0` or `t` is not finite; `steps` is out of range; a slice is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -603,10 +604,10 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `op` | `double` or `single` array | none | the measurement matrix | the measurement matrix, `d*d` complex numbers |
-  | `rho` | `double` or `single` array | none | the state | the state, `d*d` complex numbers |
-- **Result:** MATLAB output: value. One complex number, Tr(op rho). For a Hermitian `op` the imaginary part is near 0.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `op` | `double` or `single` complex array | chosen measurement unit | Measured operator | d-by-d, finite. |
+  | `rho` | `double` or `single` complex array | none | State matrix | d-by-d, finite. |
+- **Result:** A complex scalar, in the precision of the inputs. One complex number, Tr(op rho). For a Hermitian `op` the imaginary part is near 0.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or an entry is NaN or infinite. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -630,12 +631,12 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `a` | `double` or `single` array | none | a Hermitian matrix | a Hermitian matrix, `d*d` complex numbers |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-  | `values` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-  | `vectors` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: values, vectors. `values` in rising order; column k of `vectors` belongs to value k.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `a` | `double` or `single` complex array | chosen matrix unit | Input matrix | d-by-d, finite Must be Hermitian. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least d*d entries. |
+  | `values` | `double` or `single` real array | unit of a | Room for eigenvalues | d entries. |
+  | `vectors` | `double` or `single` complex array | none | Room for eigenvectors | d-by-d; each column is one vector. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. MATLAB output: values, vectors. `values` in rising order; column k of `vectors` belongs to value k.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: The same causes as `hermitian_eigenvalues`, or `vectors` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -662,11 +663,11 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `a` | `double` or `single` array | none | a Hermitian matrix | a Hermitian matrix, `d*d` complex numbers |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the eigenvalues in rising order.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `a` | `double` or `single` complex array | chosen matrix unit | Input matrix | d-by-d, finite Must be Hermitian. |
+  | `out` | `double` or `single` real array | result unit below | Room for the result | d-by-1. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least d*d entries. |
+- **Result:** A real d-by-1 array, in the precision of the inputs. `out` holds the eigenvalues in rising order.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16; `a` is not Hermitian or has a NaN or infinite entry; a slice is too short; the method does not converge. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -689,9 +690,9 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `a` | `double` or `single` array | none | a matrix | a matrix, `d*d` complex numbers |
-- **Result:** MATLAB output: value. A real number at least 0; 0 means Hermitian.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `a` | `double` or `single` complex array | chosen matrix unit | Input matrix | d-by-d, finite. |
+- **Result:** A real scalar, in the precision of the inputs. A real number at least 0; 0 means Hermitian.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or an entry is NaN or infinite. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -714,13 +715,13 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` array | none | d | See Number types. |
-  | `h` | `double` or `single` array | none | h | See Number types. |
-  | `jumps` | `double` or `single` array | none | jumps | See Number types. |
-  | `rates` | `double` or `single` array | none | rates | See Number types. |
-  | `psi` | `double` or `single` array | none | a state vector | a state vector, `d` complex numbers |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out, total rate. `out[k]` is the rate of channel k, in 1 per unit time. The function returns the total.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `h` | `double` or `single` complex array | rad per time | Energy matrix | d-by-d; finite and Hermitian. |
+  | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
+  | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
+  | `psi` | `double` or `single` complex array | none | State vector | d entries, finite. |
+  | `out` | `double` or `single` real array | result unit below | Room for the result | k real entries, one per rate. |
+- **Result:** A real d-by-d array, in the precision of the inputs. MATLAB output: out, total rate. `out[k]` is the rate of channel k, in 1 per unit time. The function returns the total.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `psi` is not finite, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -747,16 +748,16 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` array | none | d | See Number types. |
-  | `h` | `double` or `single` array | none | h | See Number types. |
-  | `jumps` | `double` or `single` array | none | jumps | See Number types. |
-  | `rates` | `double` or `single` array | none | rates | See Number types. |
-  | `psi0` | `double` or `single` array | none | the start vector | the start vector, `d` complex numbers |
-  | `t` | `double` or `single` scalar | none | time | time, finite, at least 0 |
-  | `uniforms` | `double` or `single` array | none | random numbers | random numbers, each above 0 and below 1; use two for each jump and the list must be long enough |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out, count. `out` holds the vector at time t, with length 1. The function returns the number of jumps.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `h` | `double` or `single` complex array | rad per time | Energy matrix | d-by-d; finite and Hermitian. |
+  | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
+  | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
+  | `psi0` | `double` or `single` complex array | none | Initial state vector | d entries, finite and not all zero. |
+  | `t` | `double` or `single` real scalar | time | Elapsed time | Finite and nonnegative. |
+  | `uniforms` | `double` or `single` real array | none | Random numbers supplied by the caller | Each in [0,1); supply enough for all jumps. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-1. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 5*d*d entries. |
+- **Result:** A complex d-by-1 array, in the precision of the inputs. MATLAB output: out, count. `out` holds the vector at time t, with length 1. The function returns the number of jumps.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: An input is not valid; a slice is too short; `psi0` is the zero vector; the random numbers run out; there are more than 4096 jumps. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -783,14 +784,14 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` array | none | d | See Number types. |
-  | `h` | `double` or `single` array | none | h | See Number types. |
-  | `jumps` | `double` or `single` array | none | jumps | See Number types. |
-  | `rates` | `double` or `single` array | none | rates | See Number types. |
-  | `rho` | `double` or `single` array | none | the state | the state, `d*d` complex numbers, trace 1 in normal use, all finite |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the rate of change of `rho`, per unit time.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `h` | `double` or `single` complex array | rad per time | Energy matrix | d-by-d; finite and Hermitian. |
+  | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
+  | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
+  | `rho` | `double` or `single` complex array | none | State matrix | d-by-d, finite. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 2*d*d entries. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the rate of change of `rho`, per unit time.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: An input has a NaN or infinite entry, or `out` or `work` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -815,13 +816,13 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` array | none | d | See Number types. |
-  | `h` | `double` or `single` array | none | h | See Number types. |
-  | `jumps` | `double` or `single` array | none | jumps | See Number types. |
-  | `rates` | `double` or `single` array | none | rates | See Number types. |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. The Liouvillian matrix, row by row, for the row-by-row layout of the state.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `h` | `double` or `single` complex array | rad per time | Energy matrix | d-by-d; finite and Hermitian. |
+  | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
+  | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d*d-by-d*d. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least d*d entries. |
+- **Result:** A complex d*d-by-d*d array, in the precision of the inputs. The Liouvillian matrix, row by row, for the row-by-row layout of the state.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `out` or `work` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -846,15 +847,15 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` array | none | d | See Number types. |
-  | `h` | `double` or `single` array | none | h | See Number types. |
-  | `jumps` | `double` or `single` array | none | jumps | See Number types. |
-  | `rates` | `double` or `single` array | none | rates | See Number types. |
-  | `psi` | `double` or `single` array | none | a state vector | a state vector, `d` complex numbers |
-  | `t` | `double` or `single` scalar | none | time | time, finite, at least 0 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out, survival. `out` holds the vector, not scaled. The function returns its squared length: the chance of no jump up to time t.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `h` | `double` or `single` complex array | rad per time | Energy matrix | d-by-d; finite and Hermitian. |
+  | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
+  | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
+  | `psi` | `double` or `single` complex array | none | State vector | d entries, finite. |
+  | `t` | `double` or `single` real scalar | time | Elapsed time | Finite and nonnegative. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-1. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 4*d*d entries. |
+- **Result:** A complex d-by-1 array, in the precision of the inputs. MATLAB output: out, survival. `out` holds the vector, not scaled. The function returns its squared length: the chance of no jump up to time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `psi` or `t` is not finite; `t` is negative; a slice is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -881,10 +882,10 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `psi` | `double` or `single` array | none | a vector | a vector, `d` complex numbers, finite |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out, norm. `out` holds the scaled vector. The function returns the old length.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `psi` | `double` or `single` complex array | none | State vector | d entries, finite. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-1. |
+- **Result:** A complex d-by-1 array, in the precision of the inputs. MATLAB output: out, norm. `out` holds the scaled vector. The function returns the old length.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is out of range; `psi` is not finite; `out` is too short; `psi` is the zero vector. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -911,9 +912,9 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the matrix, row by row.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -936,14 +937,14 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` array | none | d | See Number types. |
-  | `h` | `double` or `single` array | none | h | See Number types. |
-  | `jumps` | `double` or `single` array | none | jumps | See Number types. |
-  | `rates` | `double` or `single` array | none | rates | See Number types. |
-  | `t` | `double` or `single` scalar | none | time | time, finite, any sign |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. The matrix exp(S t) of the Liouvillian S.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `h` | `double` or `single` complex array | rad per time | Energy matrix | d-by-d; finite and Hermitian. |
+  | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
+  | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
+  | `t` | `double` or `single` real scalar | time | Elapsed time | Finite. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d*d-by-d*d. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 3*d^4 entries. |
+- **Result:** A complex d*d-by-d*d array, in the precision of the inputs. The matrix exp(S t) of the Liouvillian S.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `t` is not finite; a slice is too short; the result overflows. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -968,9 +969,9 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `rho` | `double` or `single` array | none | the state | the state, `d*d` complex numbers |
-- **Result:** MATLAB output: value. A real number, 1/d to 1 for a true state.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `rho` | `double` or `single` complex array | none | State matrix | d-by-d, finite. |
+- **Result:** A real scalar, in the precision of the inputs. A real number, 1/d to 1 for a true state.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or an entry is NaN or infinite. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -993,13 +994,13 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `gamma1` | `double` or `single` scalar | 1 per unit time | decay rate | decay rate, 1 per unit time, at least 0 |
-  | `gamma_phi` | `double` or `single` scalar | 1 per unit time | dephasing rate | dephasing rate, 1 per unit time, at least 0 |
-  | `omega` | `double` or `single` scalar | rad per unit time | qubit angular frequency | qubit angular frequency, rad per unit time, finite |
-  | `rho0` | `double` or `single` array | none | the start state | the start state, 4 complex numbers, Hermitian |
-  | `t` | `double` or `single` scalar | none | time | time, finite, at least 0 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the state at time t.
+  | `gamma1` | `double` or `single` real scalar | 1 per time | Relaxation rate | Finite and nonnegative. |
+  | `gamma_phi` | `double` or `single` real scalar | 1 per time | Dephasing rate | Finite and nonnegative. |
+  | `omega` | `double` or `single` real scalar | 1 per time | Angular frequency | Finite. |
+  | `rho0` | `double` or `single` complex array | none | Initial state matrix | 2-by-2; finite and Hermitian Must be Hermitian. |
+  | `t` | `double` or `single` real scalar | time | Elapsed time | Finite and nonnegative. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | 2-by-2. |
+- **Result:** A complex 2-by-2 array, in the precision of the inputs. `out` holds the state at time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: A rate is negative, `omega` or `t` is not finite or negative, `rho0` is not Hermitian, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1023,14 +1024,14 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `gamma1` | `double` or `single` scalar | 1 per unit time | decay rate | decay rate, 1 per unit time, at least 0 |
-  | `nbar` | `double` or `single` scalar | none | mean number of bath quanta | mean number of bath quanta, at least 0 |
-  | `gamma_phi` | `double` or `single` scalar | none | dephasing rate | dephasing rate, at least 0 |
-  | `omega` | `double` or `single` scalar | none | angular frequency | angular frequency, finite |
-  | `rho0` | `double` or `single` array | none | the start state | the start state, 4 complex numbers, Hermitian |
-  | `t` | `double` or `single` scalar | none | time | time, finite, at least 0 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the state at time t.
+  | `gamma1` | `double` or `single` real scalar | 1 per time | Relaxation rate | Finite and nonnegative. |
+  | `nbar` | `double` or `single` real scalar | none | Mean occupation | Finite and nonnegative. |
+  | `gamma_phi` | `double` or `single` real scalar | 1 per time | Dephasing rate | Finite and nonnegative. |
+  | `omega` | `double` or `single` real scalar | 1 per time | Angular frequency | Finite. |
+  | `rho0` | `double` or `single` complex array | none | Initial state matrix | 2-by-2; finite and Hermitian Must be Hermitian. |
+  | `t` | `double` or `single` real scalar | time | Elapsed time | Finite and nonnegative. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | 2-by-2. |
+- **Result:** A complex 2-by-2 array, in the precision of the inputs. `out` holds the state at time t.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: A rate or `nbar` is negative; `omega` or `t` is not finite; `rho0` is not Hermitian; `out` is too short; a result is not finite. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1055,9 +1056,9 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the matrix, row by row.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1082,9 +1083,9 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the matrix, row by row.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1109,9 +1110,9 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the matrix, row by row.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1136,9 +1137,9 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the matrix, row by row.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1163,9 +1164,9 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the matrix, row by row.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the matrix, row by row.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1188,11 +1189,11 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `rho` | `double` or `single` array | none | rho | See Number types. |
-  | `sigma` | `double` or `single` array | none | sigma | See Number types. |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: value. A real number from 0 to 1 for true states (the squared Uhlmann fidelity).
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `rho` | `double` or `single` complex array | none | State matrix | d-by-d, finite Must be Hermitian. |
+  | `sigma` | `double` or `single` complex array | none | Second state matrix | d-by-d, finite and Hermitian. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 4*d*d entries. |
+- **Result:** A real scalar, in the precision of the inputs. A real number from 0 to 1 for true states (the squared Uhlmann fidelity).
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1215,13 +1216,13 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` array | none | d | See Number types. |
-  | `h` | `double` or `single` array | none | h | See Number types. |
-  | `jumps` | `double` or `single` array | none | jumps | See Number types. |
-  | `rates` | `double` or `single` array | none | rates | See Number types. |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds the steady state, with trace 1.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `h` | `double` or `single` complex array | rad per time | Energy matrix | d-by-d; finite and Hermitian. |
+  | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
+  | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least d^4+d*d entries. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds the steady state, with trace 1.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: A slice is too short, or the steady state is not unique (for example a model with no loss). Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1246,10 +1247,10 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `nbar` | `double` or `single` scalar | the mean number of quanta (no unit) | the mean number of quanta (no unit) | the mean number of quanta (no unit), finite, at least 0 |
-  | `out` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: out. `out` holds a diagonal matrix with trace 1.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `nbar` | `double` or `single` real scalar | none | Mean occupation | Finite and nonnegative. |
+  | `out` | `double` or `single` complex array | result unit below | Room for the result | d-by-d. |
+- **Result:** A complex d-by-d array, in the precision of the inputs. `out` holds a diagonal matrix with trace 1.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, `nbar` is negative or not finite, or `out` is too short. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1272,11 +1273,11 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `rho` | `double` or `single` array | none | rho | See Number types. |
-  | `sigma` | `double` or `single` array | none | sigma | See Number types. |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: value. A real number from 0 to 1 for true states.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `rho` | `double` or `single` complex array | none | State matrix | d-by-d, finite Must be Hermitian. |
+  | `sigma` | `double` or `single` complex array | none | Second state matrix | d-by-d, finite and Hermitian. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least d*d+d entries. |
+- **Result:** A real scalar, in the precision of the inputs. A real number from 0 to 1 for true states.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1301,9 +1302,9 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `a` | `double` or `single` array | none | a matrix | a matrix, `d*d` complex numbers |
-- **Result:** MATLAB output: value. One complex number.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `a` | `double` or `single` complex array | chosen matrix unit | Input matrix | d-by-d, finite. |
+- **Result:** A complex scalar, in the precision of the inputs. One complex number.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16, or an entry is NaN or infinite. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1326,16 +1327,16 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` array | none | d | See Number types. |
-  | `h` | `double` or `single` array | none | h | See Number types. |
-  | `jumps` | `double` or `single` array | none | jumps | See Number types. |
-  | `rates` | `double` or `single` array | none | rates | See Number types. |
-  | `a` | `double` or `single` array | none | a | See Number types. |
-  | `b` | `double` or `single` array | none | b | See Number types. |
-  | `rho` | `double` or `single` array | none | the state | the state, `d*d` complex numbers |
-  | `tau` | `double` or `single` scalar | none | the delay | the delay, finite, at least 0 |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: value. One complex number, C(tau).
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `h` | `double` or `single` complex array | rad per time | Energy matrix | d-by-d; finite and Hermitian. |
+  | `jumps` | `double` or `single` complex array | none | Loss matrices, one block per rate | d-by-d-by-k, or k*d*d entries row by row; all finite. |
+  | `rates` | `double` or `single` real array | 1 per time | Rate of each loss matrix | k entries, finite and nonnegative. Use [] with no loss matrices. |
+  | `a` | `double` or `single` complex array | chosen matrix unit | Input matrix | d-by-d, finite. |
+  | `b` | `double` or `single` complex array | chosen operator unit | Second operator | d-by-d, finite. |
+  | `rho` | `double` or `single` complex array | none | State matrix | d-by-d, finite. |
+  | `tau` | `double` or `single` real scalar | time | Delay | Finite and nonnegative. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least 4*d^4+2*d*d entries. |
+- **Result:** A complex scalar, in the precision of the inputs. One complex number, C(tau).
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: An input is not finite; `tau` is negative; `work` is too short; the exponential overflows. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1358,10 +1359,8 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 - **Call:** `ricemath.lindblad.version()`; with `single` arguments the call uses single precision.
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | none | | | | |
-- **Result:** MATLAB output: value. 
+  No inputs.
+- **Result:** 
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: It fails when the C library gives an error. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1383,10 +1382,10 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `d` | `double` or `single` scalar | no unit) | matrix size (a count | matrix size (a count, no unit), a whole number from 1 to 16 |
-  | `rho` | `double` or `single` array | none | the state | the state, Hermitian, `d*d` complex numbers |
-  | `work` | `double` or `single` array | none | Room for the result, filled by the call. | Size as in the C page (see Number types). |
-- **Result:** MATLAB output: value. A real number from 0 to ln(d), in natural units.
+  | `d` | `double` or `single` real scalar | none | Number of levels | Integer from 1 to 16. |
+  | `rho` | `double` or `single` complex array | none | State matrix | d-by-d, finite Must be Hermitian. |
+  | `work` | `double` or `single` complex array | none | Temporary calculation space | At least d*d+d entries. |
+- **Result:** A real scalar, in the precision of the inputs. A real number from 0 to ln(d), in natural units.
 - **Errors:** identifier `ricemath:lindblad:invalid_input` or `ricemath:lindblad:no_value`. Cause: `d` is 0 or above 16; `rho` is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Correct the input that the message names. Catch it with `try ... catch err, disp(err.identifier), end`.
 - **Example:**
 
@@ -1411,11 +1410,17 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
 - All arguments of one call use one precision: all `double` or all `single`.
 - A `single` call uses the single-precision export of the same name.
 - Scalar arguments expand to arrays when needed. Arrays are copied.
-- `out` and `work` are arrays that you size. Their sizes follow the C page, [docs/c-api.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md).
+- `out` holds room for the result. `work` holds temporary calculation space. Each function gives their sizes above. Arrays use MATLAB row and column order. A vector buffer may hold the same entries row by row. Extra entries in a buffer stay unchanged.
 
 ## Accuracy
 
-Each function was compared with a value from an independent high-precision calculation, in double and single precision. The largest error is in [docs/validation-report.json](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/validation-report.json).
+The numerical functions were compared with independent calculations at 60 decimal digits. Double-precision NumPy and SciPy calculations provide a second comparison. The bindings also replay results against the Rust library. This checks that the binding preserves values.
+
+The largest reported f64 error is 1.6516e+12 times epsilon times the row scale, in `evolve_adaptive`. Epsilon is `2^-52`. The row scale is at least 1 and grows with the size of the reference value and the terms in the calculation. This is a scaled error, not a relative error of every result.
+
+The largest reported f32 error is 3076.38 times epsilon times the row scale, in `evolve_adaptive`. Epsilon is `2^-23`. The row scale is at least 1 and grows with the size of the reference value and the terms in the calculation. This is a scaled error, not a relative error of every result.
+
+The largest errors include time-step error in adaptive evolution. A smaller tolerance can reduce this error. Fixed-step evolution needs enough steps. The full measurements are in [the accuracy report](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/validation-report.json).
 
 ## Release notes
 
@@ -1452,8 +1457,9 @@ Or build and install the package (needs Octave 8.0.0 or later):
 
 ```matlab
 addpath('matlab/pkg');
-tarball = build_pkg(tempname(), 'target/matlab/ricemath_lindblad_mex.mex');
-pkg install -local ricemath-lindblad-0.1.1.tar.gz
+out_dir = tempname(); mkdir(out_dir);
+tarball = build_pkg(out_dir, 'target/matlab/ricemath_lindblad_mex.mex');
+pkg('install', '-local', tarball);
 pkg load ricemath-lindblad
 ```
 
