@@ -1159,7 +1159,7 @@ Cells hold double-precision numbers. Single precision is not available in Excel.
 
 The numerical functions were compared with independent calculations at 60 decimal digits. Double-precision NumPy and SciPy calculations provide a second comparison. The bindings also replay results against the Rust library. This checks that the binding preserves values.
 
-The largest reported f64 error is 1.6516e+12 times epsilon times the row scale, in `evolve_adaptive`. Epsilon is `2^-52`. The row scale is at least 1 and grows with the size of the reference value and the terms in the calculation. This is a scaled error, not a relative error of every result.
+The largest reported f64 error is about 1.6516e+12 times epsilon times the row scale, in `evolve_adaptive`. Epsilon is `2^-52`. The row scale is at least 1 and grows with the size of the reference value and the terms in the calculation. This is a scaled error, not a relative error of every result.
 
 The largest errors include time-step error in adaptive evolution. A smaller tolerance can reduce this error. Fixed-step evolution needs enough steps. The full measurements are in [the accuracy report](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/validation-report.json).
 
