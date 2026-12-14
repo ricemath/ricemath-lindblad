@@ -16,14 +16,18 @@ is( [ Math::RiceMath::Lindblad::FFI::library_names('MSWin32') ],
 );
 is( [ Math::RiceMath::Lindblad::FFI::library_names('darwin') ],
     ['libricemath_lindblad_capi.dylib'], 'macOS name' );
-is( [ Math::RiceMath::Lindblad::FFI::library_names('linux') ], ['libricemath_lindblad_capi.so'], 'Linux name' );
+is( [ Math::RiceMath::Lindblad::FFI::library_names('linux') ],
+    ['libricemath_lindblad_capi.so'], 'Linux name' );
 ok( version::is_strict($Math::RiceMath::Lindblad::VERSION), 'version is strict' );
 
 # Given a missing library path, when the loader runs, then it throws LibraryNotFound.
-my $error = dies { Math::RiceMath::Lindblad::FFI::find_library( RICEMATH_LINDBLAD_LIB => '/no/such/lib.so' ) };
+my $error = dies {
+    Math::RiceMath::Lindblad::FFI::find_library( RICEMATH_LINDBLAD_LIB => '/no/such/lib.so' );
+};
 isa_ok( $error, ['Math::RiceMath::Lindblad::Error::LibraryNotFound'], 'error class' );
-like( "$error", qr{RICEMATH_LINDBLAD_LIB}xms, 'names the variable' );
-like( "$error", qr{https://github[.]com/ricemath/ricemath-lindblad/releases}xms, 'names the releases URL' );
+my $url = 'https://github.com/ricemath/ricemath-lindblad/releases';
+ok( index( "$error", 'RICEMATH_LINDBLAD_LIB' ) >= 0, 'names the variable' );
+ok( index( "$error", $url ) >= 0, 'names the releases URL' );
 
 # Given a found library, when core functions run, then they return results.
 my $lib = eval { Math::RiceMath::Lindblad::FFI::find_library() };
