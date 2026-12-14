@@ -370,14 +370,18 @@ fn example_00() -> Result<String, Box<dyn core::error::Error>> {
     let mut rho = [z; 4];
     let mut work = [z; 512];
     evolve_exact(&model, &rho0, 1.0, &mut rho, &mut work)?;
-    writeln!(printed, "excited population: {:.6}", rho.iter().map(|c| c.re).last().unwrap_or(0.0))?;
+    writeln!(
+        printed,
+        "excited population: {:.6}",
+        rho.iter().map(|c| c.re).last().unwrap_or(0.0)
+    )?;
     Ok(printed)
 }
 
 fn example_01() -> Result<String, Box<dyn core::error::Error>> {
     use std::fmt::Write as _;
     let mut printed = String::new();
-    use ricemath_lindblad::{Model};
+    use ricemath_lindblad::Model;
     let result = Model::<f64>::new(0, &[], &[], &[]);
     if let Err(error) = result {
         writeln!(printed, "error: {error}")?;
@@ -436,7 +440,11 @@ fn example_06() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
     let model = Model::new(2, &h, &lower, &[1.0])?;
-    writeln!(printed, "{:.4?}", model.jump(0).iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        model.jump(0).iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -462,7 +470,11 @@ fn example_08() -> Result<String, Box<dyn core::error::Error>> {
     let mut out = [z; 4];
     let mut work = [z; 512];
     lindblad_rhs(&model, &rho0, &mut out, &mut work)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -476,7 +488,11 @@ fn example_09() -> Result<String, Box<dyn core::error::Error>> {
     let mut out = [z; 16];
     let mut work = [z; 512];
     liouvillian(&model, &mut out, &mut work)?;
-    writeln!(printed, "{:.4?}", out.iter().take(4).map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().take(4).map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -489,7 +505,11 @@ fn example_10() -> Result<String, Box<dyn core::error::Error>> {
     let model = Model::new(2, &h, &lower, &[1.0])?;
     let mut out = [z; 4];
     effective_hamiltonian(&model, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.im).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.im).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -500,7 +520,11 @@ fn example_11() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let mut out = [z; 9];
     destroy(3, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -511,7 +535,11 @@ fn example_12() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let mut out = [z; 9];
     create(3, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -522,7 +550,11 @@ fn example_13() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let mut out = [z; 9];
     number_operator(3, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -533,7 +565,11 @@ fn example_14() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let mut out = [z; 9];
     thermal_state(3, 0.5, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().step_by(4).map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().step_by(4).map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -544,7 +580,11 @@ fn example_15() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let mut out = [z; 3];
     coherent_ket(3, Complex { re: 0.5, im: 0.0 }, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -555,7 +595,11 @@ fn example_16() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let mut out = [z; 9];
     spin_z(3, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().step_by(4).map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().step_by(4).map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -566,7 +610,11 @@ fn example_17() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let mut out = [z; 9];
     spin_raise(3, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -577,7 +625,11 @@ fn example_18() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let mut out = [z; 9];
     spin_lower(3, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -588,7 +640,11 @@ fn example_19() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let mut out = [z; 9];
     spin_x(3, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -599,7 +655,11 @@ fn example_20() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let mut out = [z; 9];
     spin_y(3, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.im).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.im).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -693,7 +753,11 @@ fn example_28() -> Result<String, Box<dyn core::error::Error>> {
     let half = Complex::real(0.5);
     let (rho, sigma) = ([Complex::one(), z, z, z], [half, z, z, half]);
     let mut work = [z; 64];
-    writeln!(printed, "{:.4}", trace_distance(2, &rho, &sigma, &mut work)?)?;
+    writeln!(
+        printed,
+        "{:.4}",
+        trace_distance(2, &rho, &sigma, &mut work)?
+    )?;
     Ok(printed)
 }
 
@@ -705,7 +769,11 @@ fn example_29() -> Result<String, Box<dyn core::error::Error>> {
     let half = Complex::real(0.5);
     let (rho, sigma) = ([Complex::one(), z, z, z], [half, z, z, half]);
     let mut work = [z; 64];
-    writeln!(printed, "{:.4}", state_fidelity(2, &rho, &sigma, &mut work)?)?;
+    writeln!(
+        printed,
+        "{:.4}",
+        state_fidelity(2, &rho, &sigma, &mut work)?
+    )?;
     Ok(printed)
 }
 
@@ -718,7 +786,11 @@ fn example_30() -> Result<String, Box<dyn core::error::Error>> {
     let mut out = [z; 4];
     let mut work = [z; 512];
     complex_expm(2, &a, 1.0, &mut out, &mut work)?;
-    writeln!(printed, "{:.4?}", out.iter().step_by(3).map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().step_by(3).map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -732,7 +804,11 @@ fn example_31() -> Result<String, Box<dyn core::error::Error>> {
     let mut out = [z; 16];
     let mut work = [z; 512];
     propagator(&model, 1.0, &mut out, &mut work)?;
-    writeln!(printed, "{:.4?}", out.iter().step_by(5).map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().step_by(5).map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -747,7 +823,11 @@ fn example_32() -> Result<String, Box<dyn core::error::Error>> {
     let mut out = [z; 4];
     let mut work = [z; 512];
     evolve_exact(&model, &rho0, 1.0, &mut out, &mut work)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -762,7 +842,11 @@ fn example_33() -> Result<String, Box<dyn core::error::Error>> {
     let mut out = [z; 4];
     let mut work = [z; 512];
     evolve_rk4(&model, &rho0, 1.0, 100, &mut out, &mut work)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -778,7 +862,11 @@ fn example_34() -> Result<String, Box<dyn core::error::Error>> {
     let mut out = [z; 4];
     let mut work = [z; 512];
     evolve_rk4_driven(&model, &h1, 1.0, &rho0, 1.0, 100, &mut out, &mut work)?;
-    writeln!(printed, "{:.4?}", out.iter().step_by(3).map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().step_by(3).map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -794,7 +882,11 @@ fn example_35() -> Result<String, Box<dyn core::error::Error>> {
     let mut work = [z; 512];
     let steps = evolve_adaptive(&model, &rho0, 1.0, 1e-8, &mut out, &mut work)?;
     writeln!(printed, "{} steps", steps)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -808,7 +900,11 @@ fn example_36() -> Result<String, Box<dyn core::error::Error>> {
     let mut out = [z; 4];
     let mut work = [z; 512];
     steady_state(&model, &mut out, &mut work)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -839,7 +935,11 @@ fn example_38() -> Result<String, Box<dyn core::error::Error>> {
     let mut out = [z; 3];
     let mut work = [z; 512];
     correlation_series(&model, &raise, &lower, &rho0, 0.5, &mut out, &mut work)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -851,7 +951,11 @@ fn example_39() -> Result<String, Box<dyn core::error::Error>> {
     let rho0 = [z, z, z, Complex::one()];
     let mut out = [z; 4];
     qubit_relaxation(1.0, 0.0, 0.0, &rho0, 1.0, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -863,7 +967,11 @@ fn example_40() -> Result<String, Box<dyn core::error::Error>> {
     let rho0 = [z, z, z, Complex::one()];
     let mut out = [z; 4];
     qubit_thermal_relaxation(1.0, 0.5, 0.0, 0.0, &rho0, 1.0, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -874,7 +982,11 @@ fn example_41() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let mut out = [z; 4];
     driven_qubit_steady_state(1.0, 0.0, 1.0, 0.0, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -897,7 +1009,11 @@ fn example_43() -> Result<String, Box<dyn core::error::Error>> {
     let z = Complex::<f64>::zero();
     let mut out = [z; 4];
     bloch_state(0.0, 0.0, 1.0, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -910,7 +1026,11 @@ fn example_44() -> Result<String, Box<dyn core::error::Error>> {
     let mut out = [z; 2];
     let norm = normalize_ket(2, &psi, &mut out)?;
     writeln!(printed, "{:.4}", norm)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -938,7 +1058,11 @@ fn example_46() -> Result<String, Box<dyn core::error::Error>> {
     let psi = [z, Complex::one()];
     let mut out = [z; 2];
     apply_jump(&model, 0, &psi, &mut out)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
@@ -970,59 +1094,21 @@ fn example_48() -> Result<String, Box<dyn core::error::Error>> {
     let mut work = [z; 512];
     let jumps = jump_trajectory(&model, &psi, 1.0, &uniforms, &mut out, &mut work)?;
     writeln!(printed, "{} jump", jumps)?;
-    writeln!(printed, "{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>())?;
+    writeln!(
+        printed,
+        "{:.4?}",
+        out.iter().map(|c| c.re).collect::<Vec<_>>()
+    )?;
     Ok(printed)
 }
 
 const EXAMPLES: &[fn() -> Result<String, Box<dyn core::error::Error>>] = &[
-    example_00,
-    example_01,
-    example_02,
-    example_03,
-    example_04,
-    example_05,
-    example_06,
-    example_07,
-    example_08,
-    example_09,
-    example_10,
-    example_11,
-    example_12,
-    example_13,
-    example_14,
-    example_15,
-    example_16,
-    example_17,
-    example_18,
-    example_19,
-    example_20,
-    example_21,
-    example_22,
-    example_23,
-    example_24,
-    example_25,
-    example_26,
-    example_27,
-    example_28,
-    example_29,
-    example_30,
-    example_31,
-    example_32,
-    example_33,
-    example_34,
-    example_35,
-    example_36,
-    example_37,
-    example_38,
-    example_39,
-    example_40,
-    example_41,
-    example_42,
-    example_43,
-    example_44,
-    example_45,
-    example_46,
-    example_47,
+    example_00, example_01, example_02, example_03, example_04, example_05, example_06, example_07,
+    example_08, example_09, example_10, example_11, example_12, example_13, example_14, example_15,
+    example_16, example_17, example_18, example_19, example_20, example_21, example_22, example_23,
+    example_24, example_25, example_26, example_27, example_28, example_29, example_30, example_31,
+    example_32, example_33, example_34, example_35, example_36, example_37, example_38, example_39,
+    example_40, example_41, example_42, example_43, example_44, example_45, example_46, example_47,
     example_48,
 ];
 // END README EXAMPLES
