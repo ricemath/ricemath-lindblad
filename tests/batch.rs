@@ -4,8 +4,8 @@
 mod common;
 
 use ricemath_lindblad::batch::{
-    batch_kernel, bloch_state_batch, bloch_vector_batch, driven_qubit_steady_state_batch,
-    BatchError,
+    BatchError, batch_kernel, bloch_state_batch, bloch_vector_batch,
+    driven_qubit_steady_state_batch,
 };
 use ricemath_lindblad::qubit::{bloch_state, bloch_vector, driven_qubit_steady_state};
 use ricemath_lindblad::{Complex, Error, Float};
