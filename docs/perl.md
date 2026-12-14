@@ -6,7 +6,13 @@ This library helps you work out how a small quantum system changes when it is no
 
 ## Install
 
-The module is not on CPAN. It is in the repository only. Build the C library, then run Perl with `perl/lib` on the include path:
+Install the prebuilt C library from the [project releases](https://github.com/ricemath/ricemath-lindblad/releases), or install the C library on your system. Set `RICEMATH_LINDBLAD_LIB` to its full path when it is not in the default location. Then install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Lindblad):
+
+```sh
+cpanm Math::RiceMath::Lindblad
+```
+
+To build from source, build the C library, then run Perl with `perl/lib` on the include path:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-lindblad
