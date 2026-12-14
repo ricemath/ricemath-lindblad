@@ -11,7 +11,8 @@ use autodie qw(open close);
 use Math::RiceMath::Lindblad;
 
 my $root = File::Spec->catdir( dirname(__FILE__), '..', '..' );
-plan( skip_all => 'repository checkout required' ) if !-d File::Spec->catdir( $root, '.git' ) && !-f File::Spec->catfile( $root, '.git' );
+plan( skip_all => 'repository checkout required' )
+    if !-d File::Spec->catdir( $root, '.git' ) && !-f File::Spec->catfile( $root, '.git' );
 
 sub read_text {
     my ($path) = @_;
