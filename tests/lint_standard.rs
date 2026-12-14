@@ -26,6 +26,7 @@ mod checker {
             for name in [
                 "Cargo.toml",
                 "src/lib.rs",
+                "src/simd.rs",
                 "src/float.rs",
                 "examples/validation_report.rs",
                 ".cargo/config.toml",
