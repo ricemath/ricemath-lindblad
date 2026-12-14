@@ -2349,3 +2349,12 @@ ok 22 - Given invalid integer arguments, when functions run, then Excel receives
 # duration_ms 12408.214375
 
 == Excel: add-in build
+Excel steps: 55 seconds
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-lindblad v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-125686-59c8d475e3b24e3782c68ac29cf8b23c/demand-6f5dc36aee684a6fa6da658e22f7a10b-20261214-123141/work)
+   Compiling ricemath-lindblad-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-125686-59c8d475e3b24e3782c68ac29cf8b23c/demand-6f5dc36aee684a6fa6da658e22f7a10b-20261214-123141/work/capi)
+    Finished `release` profile [optimized] target(s) in 18.85s
+
+== XLL: cross build with -Werror
