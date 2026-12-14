@@ -1,0 +1,155 @@
+//! Batch functions: slices in, slices out, for the closed forms of one qubit.
+//!
+//! Each `<name>_batch` function runs the scalar function `<name>` for every lane. A lane gives the
+//! same bits as the scalar function for that element. Lanes run in chunks of at most 64 on the
+//! stack; the functions do not allocate. A wrong slice length gives [`BatchError::Length`] and
+//! writes nothing. A lane with invalid input gives [`BatchError::Lane`] after all lanes ran; that
+//! lane writes nothing, and the other lanes are complete.
+//!
+//! Chosen: `bloch_state`, `bloch_vector` and `driven_qubit_steady_state` (a fixed sequence of
+//! add, multiply and divide). Left out: `qubit_relaxation` and `qubit_thermal_relaxation` (time is
+//! in exp, sin and cos), `thermal_state` and `coherent_ket` (exp and pow), and all functions with a
+//! matrix solve, an eigen search or a step loop (`steady_state`, `hermitian_eigenvalues`,
+//! `evolve_*`), which stop early or are too long for one lane.
+
+mod kernel;
+
+pub use kernel::batch_kernel;
+
+use crate::complex::Complex;
+use crate::error::Error;
+use crate::float::Float;
+use crate::qubit::{bloch_state, bloch_vector, driven_qubit_steady_state};
+
+/// The error of a batch function.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum BatchError {
+    /// A slice has the wrong length. Nothing was written.
+    Length {
+        /// The argument name.
+        name: &'static str,
+        /// The length that the call needs.
+        expected: usize,
+        /// The length that the call got.
+        actual: usize,
+    },
+    /// The first lane with an error, and the error of the scalar function for it.
+    Lane {
+        /// The index of the lane.
+        index: usize,
+        /// The error of the scalar function.
+        error: Error,
+    },
+}
+
+fn want(name: &'static str, expected: usize, actual: usize) -> Result<(), BatchError> {
+    if expected == actual {
+        Ok(())
+    } else {
+        Err(BatchError::Length {
+            name,
+            expected,
+            actual,
+        })
+    }
+}
+
+fn finish(failed: Option<(usize, Error)>) -> Result<(), BatchError> {
+    failed.map_or(Ok(()), |(index, error)| {
+        Err(BatchError::Lane { index, error })
+    })
+}
+
+/// Writes [`bloch_state`] for each lane: lane `i` is `out[4*i..4*i+4]`.
+///
+/// # Errors
+///
+/// [`BatchError::Length`] when `y` or `z` is not as long as `x`, or `out` is not four times as long.
+/// [`BatchError::Lane`] with the [`Error`] of `bloch_state` for the first invalid lane.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_lindblad::{batch::bloch_state_batch, Complex};
+/// let mut out = [Complex::<f64>::zero(); 4];
+/// bloch_state_batch(&[0.0], &[0.0], &[-1.0], &mut out).unwrap();
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// ```
+pub fn bloch_state_batch<T: Float>(
+    x: &[T],
+    y: &[T],
+    z: &[T],
+    out: &mut [Complex<T>],
+) -> Result<(), BatchError> {
+    want("y", x.len(), y.len())?;
+    want("z", x.len(), z.len())?;
+    want("out", x.len() * 4, out.len())?;
+    let lanes = x.iter().zip(y).zip(z).zip(out.chunks_exact_mut(4));
+    finish(kernel::run(lanes, |(((a, b), c), o)| {
+        bloch_state(*a, *b, *c, o)
+    }))
+}
+
+/// Writes [`bloch_vector`] for each lane: `rho` has four entries per lane and `out` has three.
+///
+/// # Errors
+///
+/// [`BatchError::Length`] when `out` is not a multiple of three long, or `rho` is not four
+/// entries per lane of `out`. [`BatchError::Lane`] with the [`Error`] of `bloch_vector` for the
+/// first invalid lane.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_lindblad::{batch::bloch_vector_batch, Complex};
+/// let rho = [Complex::<f64>::real(1.0), Complex::zero(), Complex::zero(), Complex::zero()];
+/// let mut out = [0.0_f64; 3];
+/// bloch_vector_batch(&rho, &mut out).unwrap();
+/// assert_eq!(out[2].to_bits(), (-1.0_f64).to_bits());
+/// ```
+pub fn bloch_vector_batch<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), BatchError> {
+    want("out", out.len() / 3 * 3, out.len())?;
+    want("rho", out.len() / 3 * 4, rho.len())?;
+    let lanes = rho.chunks_exact(4).zip(out.chunks_exact_mut(3));
+    finish(kernel::run(lanes, |(r, o)| bloch_vector(r, o)))
+}
+
+/// Writes [`driven_qubit_steady_state`] for each lane: lane `i` is `out[4*i..4*i+4]`.
+///
+/// # Errors
+///
+/// [`BatchError::Length`] when `detuning`, `gamma1` or `gamma_phi` is not as long as `omega_rabi`,
+/// or `out` is not four times as long. [`BatchError::Lane`] with the [`Error`] of
+/// `driven_qubit_steady_state` for the first invalid lane.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_lindblad::{batch::driven_qubit_steady_state_batch, Complex};
+/// let mut out = [Complex::<f64>::zero(); 4];
+/// driven_qubit_steady_state_batch(&[0.0], &[1.0], &[1.0], &[0.5], &mut out).unwrap();
+/// assert_eq!(out[0].re.to_bits(), 1.0_f64.to_bits());
+/// ```
+pub fn driven_qubit_steady_state_batch<T: Float>(
+    omega_rabi: &[T],
+    detuning: &[T],
+    gamma1: &[T],
+    gamma_phi: &[T],
+    out: &mut [Complex<T>],
+) -> Result<(), BatchError> {
+    let n = omega_rabi.len();
+    want("detuning", n, detuning.len())?;
+    want("gamma1", n, gamma1.len())?;
+    want("gamma_phi", n, gamma_phi.len())?;
+    want("out", n * 4, out.len())?;
+    let lanes = omega_rabi
+        .iter()
+        .zip(detuning)
+        .zip(gamma1)
+        .zip(gamma_phi)
+        .zip(out.chunks_exact_mut(4));
+    finish(kernel::run(lanes, |((((w, d), g), p), o)| {
+        driven_qubit_steady_state(*w, *d, *g, *p, o)
+    }))
+}
