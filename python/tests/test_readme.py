@@ -63,8 +63,16 @@ def test_pyproject_uses_the_readme_file_and_has_the_urls() -> None:
     project = tomllib.loads(text)["project"]
     require(isinstance(project["readme"], str), "readme check")
     require(len(project["description"]) <= MAX_DESCRIPTION, "readme check")
-    for key in ("Homepage", "Documentation", "Repository", "Issues", "Changelog"):
-        require(project["urls"][key].startswith("https://"), "readme check")
+    base = "https://github.com/ricemath/ricemath-lindblad"
+    urls = {
+        "Homepage": base,
+        "Documentation": base + "/blob/main/docs/python.md",
+        "Repository": base,
+        "Issues": base + "/issues",
+        "Changelog": base + "/blob/main/CHANGELOG.md",
+    }
+    for key, target in urls.items():
+        require(project["urls"][key] == target, key)
 
 
 def test_every_link_is_absolute() -> None:
@@ -72,6 +80,13 @@ def test_every_link_is_absolute() -> None:
     targets = re.findall(r"\]\(([^)]*)\)", README)
     require(targets, "readme check")
     require(all(target.startswith(("https://", "#")) for target in targets), "readme check")
+    anchors = {
+        heading.lower().replace(" ", "-")
+        for heading in re.findall(r"^#{1,3} (.*)$", README, re.MULTILINE)
+    }
+    for target in targets:
+        if target.startswith("#"):
+            require(target[1:] in anchors, target)
 
 
 def test_first_line_and_sections() -> None:
