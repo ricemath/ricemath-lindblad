@@ -2040,3 +2040,27 @@ ok  	ricemath.com/lindblad	0.006s
 ?   	ricemath.com/lindblad/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/lindblad	0.471s
+?   	ricemath.com/lindblad/internal/fixture	[no test files]
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+855 checks
+sverif C contract checks passed
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-lindblad v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124217-d00aa86ab564494499895c285819c8b7/demand-b776fcb5115b49da9f95939c86e12f10-20261213-205214/work)
+   Compiling ricemath-lindblad-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124217-d00aa86ab564494499895c285819c8b7/demand-b776fcb5115b49da9f95939c86e12f10-20261213-205214/work/capi)
