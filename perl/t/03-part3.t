@@ -95,8 +95,12 @@ sub replay {
     return;
 }
 my $results = $ENV{RICEMATH_LINDBLAD_RESULTS} // 'target/perl/fixture_results.tsv';
-if ( -f $results ) { replay(); }
-else { note('fixture results not found; replay skipped'); }
+if ( -f $results ) {
+    replay();
+}
+else {
+    note('fixture results not found; replay skipped');
+}
 
 # Given one bad dimension per module, when called, then class and C detail are preserved.
 my %bad = map { $_ => [] } qw(out work psi rho0);

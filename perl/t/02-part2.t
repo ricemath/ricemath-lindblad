@@ -90,8 +90,12 @@ sub replay {
     return;
 }
 my $results = $ENV{RICEMATH_LINDBLAD_RESULTS} // 'target/perl/fixture_results.tsv';
-if ( -f $results ) { replay(); }
-else { note('fixture results not found; replay skipped'); }
+if ( -f $results ) {
+    replay();
+}
+else {
+    note('fixture results not found; replay skipped');
+}
 
 # Given an invalid dimension per module, when called, then C fields survive the exception.
 my %bad = map { $_ => [] } qw(out work rho0 psi a);
