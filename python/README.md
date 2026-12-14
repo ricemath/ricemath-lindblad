@@ -71,47 +71,16 @@ Use the form without a suffix for the usual Python number precision.
 
 [Model](#model) groups the system inputs.
 
-- [complex_expm](#complex_expm)
-- [lindblad_rhs](#lindblad_rhs)
-- [liouvillian](#liouvillian)
-- [effective_hamiltonian](#effective_hamiltonian)
-- [evolve_adaptive](#evolve_adaptive)
-- [normalize_ket](#normalize_ket)
-- [jump_probabilities](#jump_probabilities)
-- [apply_jump](#apply_jump)
-- [expectation](#expectation)
-- [trace_of](#trace_of)
-- [hermiticity_defect](#hermiticity_defect)
-- [purity_of](#purity_of)
-- [hermitian_eigenvalues](#hermitian_eigenvalues)
-- [von_neumann_entropy](#von_neumann_entropy)
-- [trace_distance](#trace_distance)
-- [hermitian_eigensystem](#hermitian_eigensystem)
-- [state_fidelity](#state_fidelity)
-- [destroy](#destroy)
-- [create](#create)
-- [number_operator](#number_operator)
-- [thermal_state](#thermal_state)
-- [coherent_ket](#coherent_ket)
-- [spin_z](#spin_z)
-- [spin_raise](#spin_raise)
-- [spin_lower](#spin_lower)
-- [spin_x](#spin_x)
-- [spin_y](#spin_y)
-- [propagator](#propagator)
-- [evolve_exact](#evolve_exact)
-- [two_time_correlation](#two_time_correlation)
-- [correlation_series](#correlation_series)
-- [evolve_rk4](#evolve_rk4)
-- [evolve_rk4_driven](#evolve_rk4_driven)
-- [steady_state](#steady_state)
-- [no_jump_evolve](#no_jump_evolve)
-- [jump_trajectory](#jump_trajectory)
-- [qubit_relaxation](#qubit_relaxation)
-- [driven_qubit_steady_state](#driven_qubit_steady_state)
-- [qubit_thermal_relaxation](#qubit_thermal_relaxation)
-- [bloch_vector](#bloch_vector)
-- [bloch_state](#bloch_state)
+| Purpose | Functions |
+|---|---|
+| Lindblad generators | [lindblad_rhs](#lindblad_rhs), [liouvillian](#liouvillian), [effective_hamiltonian](#effective_hamiltonian) |
+| Oscillator and spin operators and states | [destroy](#destroy), [create](#create), [number_operator](#number_operator), [thermal_state](#thermal_state), [coherent_ket](#coherent_ket), [spin_x](#spin_x), [spin_y](#spin_y), [spin_z](#spin_z), [spin_raise](#spin_raise), [spin_lower](#spin_lower) |
+| Time evolution | [propagator](#propagator), [evolve_exact](#evolve_exact), [evolve_rk4](#evolve_rk4), [evolve_rk4_driven](#evolve_rk4_driven), [evolve_adaptive](#evolve_adaptive), [complex_expm](#complex_expm) |
+| Steady states | [steady_state](#steady_state), [driven_qubit_steady_state](#driven_qubit_steady_state) |
+| Qubit relaxation and Bloch vectors | [qubit_relaxation](#qubit_relaxation), [qubit_thermal_relaxation](#qubit_thermal_relaxation), [bloch_vector](#bloch_vector), [bloch_state](#bloch_state) |
+| Quantum jumps | [no_jump_evolve](#no_jump_evolve), [jump_trajectory](#jump_trajectory), [jump_probabilities](#jump_probabilities), [apply_jump](#apply_jump), [normalize_ket](#normalize_ket) |
+| Measurements and state checks | [expectation](#expectation), [trace_of](#trace_of), [hermiticity_defect](#hermiticity_defect), [purity_of](#purity_of), [hermitian_eigenvalues](#hermitian_eigenvalues), [hermitian_eigensystem](#hermitian_eigensystem), [von_neumann_entropy](#von_neumann_entropy), [trace_distance](#trace_distance), [state_fidelity](#state_fidelity) |
+| Correlations | [two_time_correlation](#two_time_correlation), [correlation_series](#correlation_series) |
 
 Words used below:
 
@@ -198,50 +167,6 @@ print(model.d, len(model.rates))
 ```
 
 **Method:** It stores the four inputs for later numerical calls.
-
-### complex_expm
-
-**In plain words:** Computes e to the power of a matrix times a number. Use it for exact evolution or for your own linear systems.
-
-**Call:** `complex_expm(n: int, a: C, t: float, out: B, work: B) -> None`
-
-`complex_expm_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `int` | none | Matrix size | Whole number from 1 to 256 |
-| `a` | `C` | matrix unit | Input matrix | Exactly `n*n` finite entries |
-| `t` | `float` | inverse of matrix unit | Evolution time | Finite; any sign |
-| `out` | `B` | see Result | Filled output list | At least `n*n` entries |
-| `work` | `B` | scratch | Temporary storage | At least `2*n*n` complex entries |
-
-**Result:** `None`. `out` holds exp(t a).
-The output matrix has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- `NoValueError` (`ArithmeticError`): The scaled matrix or its exponential overflows. Reduce the magnitude of the matrix entries or reduce `t`.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-out = [0j] * 4
-work = [0j] * 8
-rm.complex_expm(2, [0j, 0j, 0j, 1+0j], 1.0, out, work)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['1.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '2.718282+0.000000j']
-```
-
-**Method:** It scales the matrix down, sums a Taylor polynomial and squares the result back.
 
 ### lindblad_rhs
 
@@ -372,6 +297,586 @@ print([f"{z:.6f}" for z in out])
 
 **Method:** It subtracts half of i times each rate times jump-dagger-jump from the energy matrix.
 
+### destroy
+
+**In plain words:** Builds the matrix that removes one quantum from a mode. Use it as a loss channel or to build other operators.
+
+**Call:** `destroy(d: int, out: B) -> None`
+
+`destroy_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
+| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
+
+**Result:** `None`. `out` holds the matrix, row by row.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+out = [0j] * 4
+rm.destroy(2, out)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.000000+0.000000j', '1.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j']
+```
+
+**Method:** It puts the square root of n on the line just above the diagonal.
+
+### create
+
+**In plain words:** Builds the matrix that adds one quantum to a mode. Use it with `destroy` to build drive terms.
+
+**Call:** `create(d: int, out: B) -> None`
+
+`create_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
+| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
+
+**Result:** `None`. `out` holds the matrix, row by row.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+out = [0j] * 4
+rm.create(2, out)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.000000+0.000000j', '0.000000+0.000000j', '1.000000+0.000000j', '0.000000+0.000000j']
+```
+
+**Method:** It puts the square root of n on the line just below the diagonal.
+
+### number_operator
+
+**In plain words:** Builds the matrix that counts the quanta. Use it to read the mean number of quanta with `expectation`.
+
+**Call:** `number_operator(d: int, out: B) -> None`
+
+`number_operator_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
+| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
+
+**Result:** `None`. `out` holds the matrix, row by row.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+out = [0j] * 4
+rm.number_operator(2, out)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '1.000000+0.000000j']
+```
+
+**Method:** It puts 0, 1, 2 and so on on the diagonal.
+
+### thermal_state
+
+**In plain words:** Builds the state of a mode in heat balance. Use it as a start state, or to compare with a steady state.
+
+**Call:** `thermal_state(d: int, nbar: float, out: B) -> None`
+
+`thermal_state_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
+| `nbar` | `float` | none | Mean number of bath or mode quanta | Finite; at least 0 |
+| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
+
+**Result:** `None`. `out` holds a diagonal matrix with trace 1.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+out = [0j] * 4
+rm.thermal_state(2, 0.5, out)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.750000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.250000+0.000000j']
+```
+
+**Method:** It uses weights q^n with q = nbar/(1+nbar) and scales them to sum 1.
+
+### coherent_ket
+
+**In plain words:** Builds the state of a mode that acts most like a classical wave. Use it as a start state.
+
+**Call:** `coherent_ket(d: int, alpha: complex, out: B) -> None`
+
+`coherent_ket_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
+| `alpha` | `complex` | none | Coherent amplitude | Finite real and imaginary parts; magnitude at most 64 |
+| `out` | `B` | see Result | Filled output list | At least `d` entries |
+
+**Result:** `None`. `out` holds a vector with length 1.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+out = [0j] * 2
+rm.coherent_ket(2, 0.5+0.25j, out)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.872872+0.000000j', '0.436436+0.218218j']
+```
+
+**Method:** It uses alpha^n / sqrt(n!) and scales the vector to length 1 over the `d` levels.
+
+### spin_x
+
+**In plain words:** Builds the spin matrix for the x direction. Use it as a drive term.
+
+**Call:** `spin_x(d: int, out: B) -> None`
+
+`spin_x_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
+| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
+
+**Result:** `None`. `out` holds the matrix, row by row.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+out = [0j] * 4
+rm.spin_x(2, out)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.000000+0.000000j', '0.500000+0.000000j', '0.500000+0.000000j', '0.000000+0.000000j']
+```
+
+**Method:** It is half of the sum of `spin_raise` and `spin_lower`.
+
+### spin_y
+
+**In plain words:** Builds the spin matrix for the y direction. Use it as a drive term.
+
+**Call:** `spin_y(d: int, out: B) -> None`
+
+`spin_y_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
+| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
+
+**Result:** `None`. `out` holds the matrix, row by row.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+out = [0j] * 4
+rm.spin_y(2, out)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.000000+0.000000j', '0.000000+0.500000j', '0.000000-0.500000j', '0.000000+0.000000j']
+```
+
+**Method:** It is the difference of `spin_raise` and `spin_lower`, divided by 2i.
+
+### spin_z
+
+**In plain words:** Builds the spin matrix for the z direction, for spin j = (d-1)/2. Use it as an energy term in a magnetic field.
+
+**Call:** `spin_z(d: int, out: B) -> None`
+
+`spin_z_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
+| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
+
+**Result:** `None`. `out` holds the matrix, row by row.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+out = [0j] * 4
+rm.spin_z(2, out)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['-0.500000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.500000+0.000000j']
+```
+
+**Method:** It puts the values from -j to +j on the diagonal.
+
+### spin_raise
+
+**In plain words:** Builds the spin matrix that raises the spin value by one step. Use it to build `spin_x` and `spin_y`, or as a drive.
+
+**Call:** `spin_raise(d: int, out: B) -> None`
+
+`spin_raise_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
+| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
+
+**Result:** `None`. `out` holds the matrix, row by row.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+out = [0j] * 4
+rm.spin_raise(2, out)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.000000+0.000000j', '0.000000+0.000000j', '1.000000+0.000000j', '0.000000+0.000000j']
+```
+
+**Method:** It fills the line below the diagonal with sqrt((k+1)(d-1-k)).
+
+### spin_lower
+
+**In plain words:** Builds the spin matrix that lowers the spin value by one step. Use it as a loss channel for a spin.
+
+**Call:** `spin_lower(d: int, out: B) -> None`
+
+`spin_lower_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
+| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
+
+**Result:** `None`. `out` holds the matrix, row by row.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+out = [0j] * 4
+rm.spin_lower(2, out)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.000000+0.000000j', '1.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j']
+```
+
+**Method:** It is the transpose of `spin_raise`.
+
+### propagator
+
+**In plain words:** Builds the matrix that moves any state forward by a time t. Use it when you move many states by the same time.
+
+**Call:** `propagator(model: Model, t: float, out: B, work: B) -> None`
+
+`propagator_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `model` | `Model` | mixed; see Model | Energy and loss model | All fields meet the Model limits above |
+| `t` | `float` | time | Evolution time | Finite; any sign |
+| `out` | `B` | see Result | Filled output list | At least `d**4` entries |
+| `work` | `B` | scratch | Temporary storage | At least `3*d**4` complex entries |
+
+**Result:** `None`. The matrix exp(S t) of the Liouvillian S.
+The output matrix has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+  This includes invalid model fields. Check `d`, `h`, `jumps`, and `rates`.
+- `NoValueError` (`ArithmeticError`): The matrix exponential overflows. Reduce the time or delay, or reduce the model scale.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
+out = [0j] * 16
+work = [0j] * 48
+rm.propagator(model, 1.0, out, work)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['1.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.632121+0.000000j', '0.000000+0.000000j', '0.327710+0.510378j', '0.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.327710-0.510378j', '0.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.367879+0.000000j']
+```
+
+**Method:** It takes the matrix exponential of the Liouvillian times t.
+
+### evolve_exact
+
+**In plain words:** Gives the state after a time t, with no step error. Use it for small systems when you want the best answer.
+
+**Call:** `evolve_exact(model: Model, rho0: C, t: float, out: B, work: B) -> None`
+
+`evolve_exact_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `model` | `Model` | mixed; see Model | Energy and loss model | All fields meet the Model limits above |
+| `rho0` | `C` | none | Start state matrix | Exactly `d*d` finite entries |
+| `t` | `float` | time | Evolution time | Finite; any sign |
+| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
+| `work` | `B` | scratch | Temporary storage | At least `4*d**4` complex entries |
+
+**Result:** `None`. `out` holds the state at time t.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+  This includes invalid model fields. Check `d`, `h`, `jumps`, and `rates`.
+- `NoValueError` (`ArithmeticError`): The matrix exponential overflows. Reduce the time or delay, or reduce the model scale.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
+rho = [0j, 0j, 0j, 1+0j]
+out = [0j] * 4
+work = [0j] * 64
+rm.evolve_exact(model, rho, 1.0, out, work)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.632121+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.367879+0.000000j']
+```
+
+**Method:** It applies the propagator to the start state.
+
+### evolve_rk4
+
+**In plain words:** Gives the state after a time t, by a fixed number of equal steps. Use it when you want a fast, simple answer and know the step size is small enough.
+
+**Call:** `evolve_rk4(model: Model, rho0: C, t: float, steps: int, out: B, work: B) -> None`
+
+`evolve_rk4_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `model` | `Model` | mixed; see Model | Energy and loss model | All fields meet the Model limits above |
+| `rho0` | `C` | none | Start state matrix | Exactly `d*d` finite entries |
+| `t` | `float` | time | Evolution time | Finite; any sign |
+| `steps` | `int` | none | Equal time steps | Whole number from 1 to 1048576 |
+| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
+| `work` | `B` | scratch | Temporary storage | At least `5*d*d` complex entries |
+
+**Result:** `None`. `out` holds the state at time t.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+  This includes invalid model fields. Check `d`, `h`, `jumps`, and `rates`.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
+rho = [0j, 0j, 0j, 1+0j]
+out = [0j] * 4
+work = [0j] * 20
+rm.evolve_rk4(model, rho, 1.0, 32, out, work)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.632121+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.367879+0.000000j']
+```
+
+**Method:** It uses the classical fourth-order Runge-Kutta method.
+
+### evolve_rk4_driven
+
+**In plain words:** Does the same as `evolve_rk4`, but the energy changes with a cosine drive. Use it for a system under a periodic field.
+
+**Call:** `evolve_rk4_driven(model: Model, h1: C, omega: float, rho0: C, t: float, steps: int, out: B, work: B) -> None`
+
+`evolve_rk4_driven_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `model` | `Model` | mixed; see Model | Energy and loss model | All fields meet the Model limits above |
+| `h1` | `C` | rad/time | Cosine drive matrix | Exactly `d*d` finite entries; Hermitian |
+| `omega` | `float` | rad/time | Angular frequency | Finite; any sign |
+| `rho0` | `C` | none | Start state matrix | Exactly `d*d` finite entries |
+| `t` | `float` | time | Evolution time | Finite; any sign |
+| `steps` | `int` | none | Equal time steps | Whole number from 1 to 1048576 |
+| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
+| `work` | `B` | scratch | Temporary storage | At least `5*d*d` complex entries |
+
+**Result:** `None`. `out` holds the state at time t.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+  This includes invalid model fields. Check `d`, `h`, `jumps`, and `rates`.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
+rho = [0j, 0j, 0j, 1+0j]
+out = [0j] * 4
+work = [0j] * 20
+rm.evolve_rk4_driven(model, [0j, 0.25+0j, 0.25+0j, 0j], 1.0, rho, 1.0, 32, out, work)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.642970+0.000000j', '0.033260-0.026981j', '0.033260+0.026981j', '0.357030+0.000000j']
+```
+
+**Method:** It uses the fourth-order Runge-Kutta method with the energy H + cos(omega s) H1.
+
 ### evolve_adaptive
 
 **In plain words:** Gives the state after a time t, and picks the step size for you to meet an error limit. Use it when you do not know a good step size.
@@ -422,29 +927,31 @@ print([f"{z:.6f}" for z in out])
 
 **Method:** It uses the Dormand-Prince 5(4) pair and changes the step size from the error estimate.
 
-### normalize_ket
+### complex_expm
 
-**In plain words:** Scales a state vector so its length is 1.
+**In plain words:** Computes e to the power of a matrix times a number. Use it for exact evolution or for your own linear systems.
 
-**Call:** `normalize_ket(d: int, psi: C, out: B) -> float`
+**Call:** `complex_expm(n: int, a: C, t: float, out: B, work: B) -> None`
 
-`normalize_ket_f32` has the same arguments and result types.
+`complex_expm_f32` has the same arguments and result types.
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
-| `psi` | `C` | none | State vector | Exactly `d` finite entries |
-| `out` | `B` | see Result | Filled output list | At least `d` entries |
+| `n` | `int` | none | Matrix size | Whole number from 1 to 256 |
+| `a` | `C` | matrix unit | Input matrix | Exactly `n*n` finite entries |
+| `t` | `float` | inverse of matrix unit | Evolution time | Finite; any sign |
+| `out` | `B` | see Result | Filled output list | At least `n*n` entries |
+| `work` | `B` | scratch | Temporary storage | At least `2*n*n` complex entries |
 
-**Result:** `float`. `out` holds the scaled vector. The function returns the old length.
-The output and old length have no unit for a state vector.
+**Result:** `None`. `out` holds exp(t a).
+The output matrix has no unit.
 
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- `NoValueError` (`ArithmeticError`): The vector is zero. Supply a nonzero vector.
+- `NoValueError` (`ArithmeticError`): The scaled matrix or its exponential overflows. Reduce the magnitude of the matrix entries or reduce `t`.
 - The common Python conversion and unexpected errors are listed in [Errors](#errors).
 
 **Example:**
@@ -452,18 +959,371 @@ The output and old length have no unit for a state vector.
 ```python
 import pyrmathlindblad as rm
 
+out = [0j] * 4
+work = [0j] * 8
+rm.complex_expm(2, [0j, 0j, 0j, 1+0j], 1.0, out, work)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['1.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '2.718282+0.000000j']
+```
+
+**Method:** It scales the matrix down, sums a Taylor polynomial and squares the result back.
+
+### steady_state
+
+**In plain words:** Tells you the state that the system reaches after a long time. Use it to see the end point without a time loop.
+
+**Call:** `steady_state(model: Model, out: B, work: B) -> None`
+
+`steady_state_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `model` | `Model` | mixed; see Model | Energy and loss model | All fields meet the Model limits above |
+| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
+| `work` | `B` | scratch | Temporary storage | At least `d**4+d*d` complex entries |
+
+**Result:** `None`. `out` holds the steady state, with trace 1.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+  This includes invalid model fields. Check `d`, `h`, `jumps`, and `rates`.
+- `NoValueError` (`ArithmeticError`): A pivot is too small to find a unique steady state. Check that the loss channels select one steady state.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
+out = [0j] * 4
+work = [0j] * 20
+rm.steady_state(model, out, work)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['1.000000+0.000000j', '0.000000-0.000000j', '-0.000000-0.000000j', '-0.000000-0.000000j']
+```
+
+**Method:** It solves the Liouvillian equation with the trace row by Gaussian elimination.
+
+### driven_qubit_steady_state
+
+**In plain words:** Tells you the state that a qubit reaches under a steady drive with loss.
+
+**Call:** `driven_qubit_steady_state(omega_rabi: float, detuning: float, gamma1: float, gamma_phi: float, out: B) -> None`
+
+`driven_qubit_steady_state_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `omega_rabi` | `float` | rad/time | Drive strength | Finite; any sign |
+| `detuning` | `float` | rad/time | Drive minus qubit frequency | Finite; any sign |
+| `gamma1` | `float` | 1/time | Decay rate | Finite; greater than 0 |
+| `gamma_phi` | `float` | 1/time | Dephasing rate | Finite; at least 0 |
+| `out` | `B` | see Result | Filled output list | At least `4` entries |
+
+**Result:** `None`. `out` holds the steady state.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+out = [0j] * 4
+rm.driven_qubit_steady_state(0.5, 0.25, 1.0, 0.1, out)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.868996+0.000000j', '-0.109170+0.262009j', '-0.109170-0.262009j', '0.131004+0.000000j']
+```
+
+**Method:** It uses the closed solution of the optical Bloch equations.
+
+### qubit_relaxation
+
+**In plain words:** Tells you how a free qubit decays and loses its phase over time.
+
+**Call:** `qubit_relaxation(gamma1: float, gamma_phi: float, omega: float, rho0: C, t: float, out: B) -> None`
+
+`qubit_relaxation_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma1` | `float` | 1/time | Decay rate | Finite; at least 0 |
+| `gamma_phi` | `float` | 1/time | Dephasing rate | Finite; at least 0 |
+| `omega` | `float` | rad/time | Angular frequency | Finite; any sign |
+| `rho0` | `C` | none | Start state matrix | Exactly `4` finite entries; Hermitian |
+| `t` | `float` | time | Evolution time | Finite; at least 0 |
+| `out` | `B` | see Result | Filled output list | At least `4` entries |
+
+**Result:** `None`. `out` holds the state at time t.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+rho = [0j, 0j, 0j, 1+0j]
+out = [0j] * 4
+rm.qubit_relaxation(1.0, 0.1, 1.0, rho, 1.0, out)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.632121+0.000000j', '0.000000-0.000000j', '0.000000+0.000000j', '0.367879+0.000000j']
+```
+
+**Method:** It uses the closed formulas with exp(-gamma1 t) and exp(-gamma2 t), where gamma2 = gamma1/2 + gamma_phi.
+
+### qubit_thermal_relaxation
+
+**In plain words:** Tells you how a qubit in a warm bath moves to heat balance.
+
+**Call:** `qubit_thermal_relaxation(gamma1: float, nbar: float, gamma_phi: float, omega: float, rho0: C, t: float, out: B) -> None`
+
+`qubit_thermal_relaxation_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma1` | `float` | 1/time | Decay rate | Finite; at least 0 |
+| `nbar` | `float` | none | Mean number of bath or mode quanta | Finite; at least 0 |
+| `gamma_phi` | `float` | 1/time | Dephasing rate | Finite; at least 0 |
+| `omega` | `float` | rad/time | Angular frequency | Finite; any sign |
+| `rho0` | `C` | none | Start state matrix | Exactly `4` finite entries; Hermitian |
+| `t` | `float` | time | Evolution time | Finite; at least 0 |
+| `out` | `B` | see Result | Filled output list | At least `4` entries |
+
+**Result:** `None`. `out` holds the state at time t.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- `NoValueError` (`ArithmeticError`): The combined rate or a result is not finite. Reduce the rate, bath population or time scale.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+rho = [0j, 0j, 0j, 1+0j]
+out = [0j] * 4
+rm.qubit_thermal_relaxation(1.0, 0.5, 0.1, 1.0, rho, 1.0, out)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.648499+0.000000j', '0.000000-0.000000j', '0.000000+0.000000j', '0.351501+0.000000j']
+```
+
+**Method:** It uses the closed formulas with the total rate gamma1 (2 nbar + 1).
+
+### bloch_vector
+
+**In plain words:** Turns a qubit state into three coordinates on a ball. Use it to draw the state.
+
+**Call:** `bloch_vector(rho: C, out: R) -> None`
+
+`bloch_vector_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rho` | `C` | none | State matrix | Exactly `4` finite entries; Hermitian |
+| `out` | `R` | see Result | Filled output list | At least `3` entries |
+
+**Result:** `None`. `out` holds x, y and z.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+rho = [0j, 0j, 0j, 1+0j]
+out = [0.0] * 3
+rm.bloch_vector(rho, out)
+print([round(x, 6) for x in out])
+```
+
+```text
+[0.0, 0.0, 1.0]
+```
+
+**Method:** It takes x = 2 Re r10, y = 2 Im r10 and z = r11 - r00.
+
+### bloch_state
+
+**In plain words:** Turns three ball coordinates into a qubit state. It is the reverse of `bloch_vector`.
+
+**Call:** `bloch_state(x: float, y: float, z: float, out: B) -> None`
+
+`bloch_state_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | Bloch x coordinate | Finite |
+| `y` | `float` | none | Bloch y coordinate | Finite |
+| `z` | `float` | none | Bloch z coordinate | Finite |
+| `out` | `B` | see Result | Filled output list | At least `4` entries |
+
+**Result:** `None`. `out` holds the state.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+out = [0j] * 4
+rm.bloch_state(0.2, 0.4, -0.5, out)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+['0.750000+0.000000j', '0.100000-0.200000j', '0.100000+0.200000j', '0.250000+0.000000j']
+```
+
+**Method:** It puts (1-z)/2 and (1+z)/2 on the diagonal and (x + i y)/2 below it.
+
+### no_jump_evolve
+
+**In plain words:** Tells you how a state evolves while no jump happens, and how likely that is.
+
+**Call:** `no_jump_evolve(model: Model, psi: C, t: float, out: B, work: B) -> float`
+
+`no_jump_evolve_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `model` | `Model` | mixed; see Model | Energy and loss model | All fields meet the Model limits above |
+| `psi` | `C` | none | State vector | Exactly `d` finite entries |
+| `t` | `float` | time | Evolution time | Finite; at least 0 |
+| `out` | `B` | see Result | Filled output list | At least `d` entries |
+| `work` | `B` | scratch | Temporary storage | At least `4*d*d` complex entries |
+
+**Result:** `float`. `out` holds the vector, not scaled. The function returns its squared length: the chance of no jump up to time t.
+The vector and return value have no unit. The return value is a probability when the input has length 1.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+  This includes invalid model fields. Check `d`, `h`, `jumps`, and `rates`.
+- `NoValueError` (`ArithmeticError`): The matrix exponential overflows. Reduce the time or delay, or reduce the model scale.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
 out = [0j] * 2
-result = rm.normalize_ket(2, [3+0j, 4+0j], out)
+work = [0j] * 16
+result = rm.no_jump_evolve(model, [0j, 1+0j], 1.0, out, work)
 print(f"{result:.6f}")
 print([f"{z:.6f}" for z in out])
 ```
 
 ```text
-5.000000
-['0.600000+0.000000j', '0.800000+0.000000j']
+0.367879
+['0.000000+0.000000j', '0.327710-0.510378j']
 ```
 
-**Method:** It divides the vector by its length.
+**Method:** It applies exp(-i H_eff t) to the vector.
+
+### jump_trajectory
+
+**In plain words:** Follows one random history of the system up to time t. You give the random numbers.
+
+**Call:** `jump_trajectory(model: Model, psi0: C, t: float, uniforms: Sequence[float], out: B, work: B) -> int`
+
+`jump_trajectory_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `model` | `Model` | mixed; see Model | Energy and loss model | All fields meet the Model limits above |
+| `psi0` | `C` | none | Start state vector | Exactly `d` finite entries |
+| `t` | `float` | time | Evolution time | Finite; at least 0 |
+| `uniforms` | `Sequence[float]` | none | Caller random numbers | Finite; strictly between 0 and 1; two per jump plus one for the final waiting interval |
+| `out` | `B` | see Result | Filled output list | At least `d` entries |
+| `work` | `B` | scratch | Temporary storage | At least `5*d*d` complex entries |
+
+**Result:** `int`. `out` holds the vector at time t, with length 1. The function returns the number of jumps.
+The output has no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+  This includes invalid model fields. Check `d`, `h`, `jumps`, and `rates`.
+- `NoValueError` (`ArithmeticError`): A vector is zero, the random numbers run out, no channel can be selected, the exponential overflows, or the jump count reaches 4096. Supply a nonzero start vector and more random numbers; reduce the time or check the model.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
+out = [0j] * 2
+work = [0j] * 20
+result = rm.jump_trajectory(model, [0j, 1+0j], 1.0, [0.8, 0.5, 0.5, 0.5], out, work)
+print(result)
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+1
+['0.975207-0.221296j', '0.000000+0.000000j']
+```
+
+**Method:** It finds each waiting time by bisection (repeated interval halving) and picks the channel from the second random number.
 
 ### jump_probabilities
 
@@ -552,6 +1412,49 @@ print([f"{z:.6f}" for z in out])
 ```
 
 **Method:** It applies the jump matrix and scales the result to length 1.
+
+### normalize_ket
+
+**In plain words:** Scales a state vector so its length is 1.
+
+**Call:** `normalize_ket(d: int, psi: C, out: B) -> float`
+
+`normalize_ket_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
+| `psi` | `C` | none | State vector | Exactly `d` finite entries |
+| `out` | `B` | see Result | Filled output list | At least `d` entries |
+
+**Result:** `float`. `out` holds the scaled vector. The function returns the old length.
+The output and old length have no unit for a state vector.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- `NoValueError` (`ArithmeticError`): The vector is zero. Supply a nonzero vector.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+out = [0j] * 2
+result = rm.normalize_ket(2, [3+0j, 4+0j], out)
+print(f"{result:.6f}")
+print([f"{z:.6f}" for z in out])
+```
+
+```text
+5.000000
+['0.600000+0.000000j', '0.800000+0.000000j']
+```
+
+**Method:** It divides the vector by its length.
 
 ### expectation
 
@@ -751,6 +1654,53 @@ print([round(x, 6) for x in out])
 
 **Method:** It uses the cyclic Jacobi method with at most 64 sweeps.
 
+### hermitian_eigensystem
+
+**In plain words:** Gives the eigenvalues and the matching eigenvectors of a Hermitian matrix. Use it when you need the directions too.
+
+**Call:** `hermitian_eigensystem(d: int, a: C, values: R, vectors: B, work: B) -> None`
+
+`hermitian_eigensystem_f32` has the same arguments and result types.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
+| `a` | `C` | matrix unit | Input matrix | Exactly `d*d` finite entries; Hermitian |
+| `values` | `R` | matrix unit | Eigenvalues, smallest first | At least `d` entries |
+| `vectors` | `B` | none | Eigenvectors in columns | At least `d*d` entries |
+| `work` | `B` | scratch | Temporary storage | At least `d*d` complex entries |
+
+**Result:** `None`. `values` in rising order; column k of `vectors` belongs to value k.
+Eigenvalues have the unit of `a`. Eigenvectors have no unit.
+
+**Errors:**
+
+- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
+- `NoValueError` (`ArithmeticError`): The eigenvalue calculation overflows or does not converge in 64 sweeps, or a result is not finite. Check the input matrices and their scale.
+- The common Python conversion and unexpected errors are listed in [Errors](#errors).
+
+**Example:**
+
+```python
+import pyrmathlindblad as rm
+
+values = [0.0] * 2
+vectors = [0j] * 4
+work = [0j] * 4
+rm.hermitian_eigensystem(2, [0j, 0j, 0j, 1+0j], values, vectors, work)
+print([round(x, 6) for x in values])
+print([f"{z:.6f}" for z in vectors])
+```
+
+```text
+[0.0, 1.0]
+['1.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '1.000000+0.000000j']
+```
+
+**Method:** It uses the cyclic Jacobi method and keeps the rotations.
+
 ### von_neumann_entropy
 
 **In plain words:** Tells you how mixed a state is, in one number. 0 means pure; larger means more mixed.
@@ -836,53 +1786,6 @@ print(f"{result:.6f}")
 
 **Method:** It takes half of the sum of the sizes of the eigenvalues of rho minus sigma.
 
-### hermitian_eigensystem
-
-**In plain words:** Gives the eigenvalues and the matching eigenvectors of a Hermitian matrix. Use it when you need the directions too.
-
-**Call:** `hermitian_eigensystem(d: int, a: C, values: R, vectors: B, work: B) -> None`
-
-`hermitian_eigensystem_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
-| `a` | `C` | matrix unit | Input matrix | Exactly `d*d` finite entries; Hermitian |
-| `values` | `R` | matrix unit | Eigenvalues, smallest first | At least `d` entries |
-| `vectors` | `B` | none | Eigenvectors in columns | At least `d*d` entries |
-| `work` | `B` | scratch | Temporary storage | At least `d*d` complex entries |
-
-**Result:** `None`. `values` in rising order; column k of `vectors` belongs to value k.
-Eigenvalues have the unit of `a`. Eigenvectors have no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- `NoValueError` (`ArithmeticError`): The eigenvalue calculation overflows or does not converge in 64 sweeps, or a result is not finite. Check the input matrices and their scale.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-values = [0.0] * 2
-vectors = [0j] * 4
-work = [0j] * 4
-rm.hermitian_eigensystem(2, [0j, 0j, 0j, 1+0j], values, vectors, work)
-print([round(x, 6) for x in values])
-print([f"{z:.6f}" for z in vectors])
-```
-
-```text
-[0.0, 1.0]
-['1.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '1.000000+0.000000j']
-```
-
-**Method:** It uses the cyclic Jacobi method and keeps the rotations.
-
 ### state_fidelity
 
 **In plain words:** Tells you how close two states are. 1 means equal; 0 means fully different.
@@ -925,490 +1828,6 @@ print(f"{result:.6f}")
 ```
 
 **Method:** It computes the square of the sum of the square roots of the eigenvalues of sqrt(rho) sigma sqrt(rho).
-
-### destroy
-
-**In plain words:** Builds the matrix that removes one quantum from a mode. Use it as a loss channel or to build other operators.
-
-**Call:** `destroy(d: int, out: B) -> None`
-
-`destroy_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
-| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
-
-**Result:** `None`. `out` holds the matrix, row by row.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-out = [0j] * 4
-rm.destroy(2, out)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.000000+0.000000j', '1.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j']
-```
-
-**Method:** It puts the square root of n on the line just above the diagonal.
-
-### create
-
-**In plain words:** Builds the matrix that adds one quantum to a mode. Use it with `destroy` to build drive terms.
-
-**Call:** `create(d: int, out: B) -> None`
-
-`create_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
-| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
-
-**Result:** `None`. `out` holds the matrix, row by row.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-out = [0j] * 4
-rm.create(2, out)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.000000+0.000000j', '0.000000+0.000000j', '1.000000+0.000000j', '0.000000+0.000000j']
-```
-
-**Method:** It puts the square root of n on the line just below the diagonal.
-
-### number_operator
-
-**In plain words:** Builds the matrix that counts the quanta. Use it to read the mean number of quanta with `expectation`.
-
-**Call:** `number_operator(d: int, out: B) -> None`
-
-`number_operator_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
-| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
-
-**Result:** `None`. `out` holds the matrix, row by row.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-out = [0j] * 4
-rm.number_operator(2, out)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '1.000000+0.000000j']
-```
-
-**Method:** It puts 0, 1, 2 and so on on the diagonal.
-
-### thermal_state
-
-**In plain words:** Builds the state of a mode in heat balance. Use it as a start state, or to compare with a steady state.
-
-**Call:** `thermal_state(d: int, nbar: float, out: B) -> None`
-
-`thermal_state_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
-| `nbar` | `float` | none | Mean number of bath or mode quanta | Finite; at least 0 |
-| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
-
-**Result:** `None`. `out` holds a diagonal matrix with trace 1.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-out = [0j] * 4
-rm.thermal_state(2, 0.5, out)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.750000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.250000+0.000000j']
-```
-
-**Method:** It uses weights q^n with q = nbar/(1+nbar) and scales them to sum 1.
-
-### coherent_ket
-
-**In plain words:** Builds the state of a mode that acts most like a classical wave. Use it as a start state.
-
-**Call:** `coherent_ket(d: int, alpha: complex, out: B) -> None`
-
-`coherent_ket_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
-| `alpha` | `complex` | none | Coherent amplitude | Finite real and imaginary parts; magnitude at most 64 |
-| `out` | `B` | see Result | Filled output list | At least `d` entries |
-
-**Result:** `None`. `out` holds a vector with length 1.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-out = [0j] * 2
-rm.coherent_ket(2, 0.5+0.25j, out)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.872872+0.000000j', '0.436436+0.218218j']
-```
-
-**Method:** It uses alpha^n / sqrt(n!) and scales the vector to length 1 over the `d` levels.
-
-### spin_z
-
-**In plain words:** Builds the spin matrix for the z direction, for spin j = (d-1)/2. Use it as an energy term in a magnetic field.
-
-**Call:** `spin_z(d: int, out: B) -> None`
-
-`spin_z_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
-| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
-
-**Result:** `None`. `out` holds the matrix, row by row.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-out = [0j] * 4
-rm.spin_z(2, out)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['-0.500000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.500000+0.000000j']
-```
-
-**Method:** It puts the values from -j to +j on the diagonal.
-
-### spin_raise
-
-**In plain words:** Builds the spin matrix that raises the spin value by one step. Use it to build `spin_x` and `spin_y`, or as a drive.
-
-**Call:** `spin_raise(d: int, out: B) -> None`
-
-`spin_raise_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
-| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
-
-**Result:** `None`. `out` holds the matrix, row by row.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-out = [0j] * 4
-rm.spin_raise(2, out)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.000000+0.000000j', '0.000000+0.000000j', '1.000000+0.000000j', '0.000000+0.000000j']
-```
-
-**Method:** It fills the line below the diagonal with sqrt((k+1)(d-1-k)).
-
-### spin_lower
-
-**In plain words:** Builds the spin matrix that lowers the spin value by one step. Use it as a loss channel for a spin.
-
-**Call:** `spin_lower(d: int, out: B) -> None`
-
-`spin_lower_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
-| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
-
-**Result:** `None`. `out` holds the matrix, row by row.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-out = [0j] * 4
-rm.spin_lower(2, out)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.000000+0.000000j', '1.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j']
-```
-
-**Method:** It is the transpose of `spin_raise`.
-
-### spin_x
-
-**In plain words:** Builds the spin matrix for the x direction. Use it as a drive term.
-
-**Call:** `spin_x(d: int, out: B) -> None`
-
-`spin_x_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
-| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
-
-**Result:** `None`. `out` holds the matrix, row by row.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-out = [0j] * 4
-rm.spin_x(2, out)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.000000+0.000000j', '0.500000+0.000000j', '0.500000+0.000000j', '0.000000+0.000000j']
-```
-
-**Method:** It is half of the sum of `spin_raise` and `spin_lower`.
-
-### spin_y
-
-**In plain words:** Builds the spin matrix for the y direction. Use it as a drive term.
-
-**Call:** `spin_y(d: int, out: B) -> None`
-
-`spin_y_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `int` | none | Number of levels | Whole number from 1 to 16 |
-| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
-
-**Result:** `None`. `out` holds the matrix, row by row.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-out = [0j] * 4
-rm.spin_y(2, out)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.000000+0.000000j', '0.000000+0.500000j', '0.000000-0.500000j', '0.000000+0.000000j']
-```
-
-**Method:** It is the difference of `spin_raise` and `spin_lower`, divided by 2i.
-
-### propagator
-
-**In plain words:** Builds the matrix that moves any state forward by a time t. Use it when you move many states by the same time.
-
-**Call:** `propagator(model: Model, t: float, out: B, work: B) -> None`
-
-`propagator_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `Model` | mixed; see Model | Energy and loss model | All fields meet the Model limits above |
-| `t` | `float` | time | Evolution time | Finite; any sign |
-| `out` | `B` | see Result | Filled output list | At least `d**4` entries |
-| `work` | `B` | scratch | Temporary storage | At least `3*d**4` complex entries |
-
-**Result:** `None`. The matrix exp(S t) of the Liouvillian S.
-The output matrix has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-  This includes invalid model fields. Check `d`, `h`, `jumps`, and `rates`.
-- `NoValueError` (`ArithmeticError`): The matrix exponential overflows. Reduce the time or delay, or reduce the model scale.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
-out = [0j] * 16
-work = [0j] * 48
-rm.propagator(model, 1.0, out, work)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['1.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.632121+0.000000j', '0.000000+0.000000j', '0.327710+0.510378j', '0.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.327710-0.510378j', '0.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.367879+0.000000j']
-```
-
-**Method:** It takes the matrix exponential of the Liouvillian times t.
-
-### evolve_exact
-
-**In plain words:** Gives the state after a time t, with no step error. Use it for small systems when you want the best answer.
-
-**Call:** `evolve_exact(model: Model, rho0: C, t: float, out: B, work: B) -> None`
-
-`evolve_exact_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `Model` | mixed; see Model | Energy and loss model | All fields meet the Model limits above |
-| `rho0` | `C` | none | Start state matrix | Exactly `d*d` finite entries |
-| `t` | `float` | time | Evolution time | Finite; any sign |
-| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
-| `work` | `B` | scratch | Temporary storage | At least `4*d**4` complex entries |
-
-**Result:** `None`. `out` holds the state at time t.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-  This includes invalid model fields. Check `d`, `h`, `jumps`, and `rates`.
-- `NoValueError` (`ArithmeticError`): The matrix exponential overflows. Reduce the time or delay, or reduce the model scale.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
-rho = [0j, 0j, 0j, 1+0j]
-out = [0j] * 4
-work = [0j] * 64
-rm.evolve_exact(model, rho, 1.0, out, work)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.632121+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.367879+0.000000j']
-```
-
-**Method:** It applies the propagator to the start state.
 
 ### two_time_correlation
 
@@ -1506,456 +1925,6 @@ print([f"{z:.6f}" for z in out])
 
 **Method:** It computes the propagator for `dtau` once and applies it again for each next delay.
 
-### evolve_rk4
-
-**In plain words:** Gives the state after a time t, by a fixed number of equal steps. Use it when you want a fast, simple answer and know the step size is small enough.
-
-**Call:** `evolve_rk4(model: Model, rho0: C, t: float, steps: int, out: B, work: B) -> None`
-
-`evolve_rk4_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `Model` | mixed; see Model | Energy and loss model | All fields meet the Model limits above |
-| `rho0` | `C` | none | Start state matrix | Exactly `d*d` finite entries |
-| `t` | `float` | time | Evolution time | Finite; any sign |
-| `steps` | `int` | none | Equal time steps | Whole number from 1 to 1048576 |
-| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
-| `work` | `B` | scratch | Temporary storage | At least `5*d*d` complex entries |
-
-**Result:** `None`. `out` holds the state at time t.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-  This includes invalid model fields. Check `d`, `h`, `jumps`, and `rates`.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
-rho = [0j, 0j, 0j, 1+0j]
-out = [0j] * 4
-work = [0j] * 20
-rm.evolve_rk4(model, rho, 1.0, 32, out, work)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.632121+0.000000j', '0.000000+0.000000j', '0.000000+0.000000j', '0.367879+0.000000j']
-```
-
-**Method:** It uses the classical fourth-order Runge-Kutta method.
-
-### evolve_rk4_driven
-
-**In plain words:** Does the same as `evolve_rk4`, but the energy changes with a cosine drive. Use it for a system under a periodic field.
-
-**Call:** `evolve_rk4_driven(model: Model, h1: C, omega: float, rho0: C, t: float, steps: int, out: B, work: B) -> None`
-
-`evolve_rk4_driven_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `Model` | mixed; see Model | Energy and loss model | All fields meet the Model limits above |
-| `h1` | `C` | rad/time | Cosine drive matrix | Exactly `d*d` finite entries; Hermitian |
-| `omega` | `float` | rad/time | Angular frequency | Finite; any sign |
-| `rho0` | `C` | none | Start state matrix | Exactly `d*d` finite entries |
-| `t` | `float` | time | Evolution time | Finite; any sign |
-| `steps` | `int` | none | Equal time steps | Whole number from 1 to 1048576 |
-| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
-| `work` | `B` | scratch | Temporary storage | At least `5*d*d` complex entries |
-
-**Result:** `None`. `out` holds the state at time t.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-  This includes invalid model fields. Check `d`, `h`, `jumps`, and `rates`.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
-rho = [0j, 0j, 0j, 1+0j]
-out = [0j] * 4
-work = [0j] * 20
-rm.evolve_rk4_driven(model, [0j, 0.25+0j, 0.25+0j, 0j], 1.0, rho, 1.0, 32, out, work)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.642970+0.000000j', '0.033260-0.026981j', '0.033260+0.026981j', '0.357030+0.000000j']
-```
-
-**Method:** It uses the fourth-order Runge-Kutta method with the energy H + cos(omega s) H1.
-
-### steady_state
-
-**In plain words:** Tells you the state that the system reaches after a long time. Use it to see the end point without a time loop.
-
-**Call:** `steady_state(model: Model, out: B, work: B) -> None`
-
-`steady_state_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `Model` | mixed; see Model | Energy and loss model | All fields meet the Model limits above |
-| `out` | `B` | see Result | Filled output list | At least `d*d` entries |
-| `work` | `B` | scratch | Temporary storage | At least `d**4+d*d` complex entries |
-
-**Result:** `None`. `out` holds the steady state, with trace 1.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-  This includes invalid model fields. Check `d`, `h`, `jumps`, and `rates`.
-- `NoValueError` (`ArithmeticError`): A pivot is too small to find a unique steady state. Check that the loss channels select one steady state.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
-out = [0j] * 4
-work = [0j] * 20
-rm.steady_state(model, out, work)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['1.000000+0.000000j', '0.000000-0.000000j', '-0.000000-0.000000j', '-0.000000-0.000000j']
-```
-
-**Method:** It solves the Liouvillian equation with the trace row by Gaussian elimination.
-
-### no_jump_evolve
-
-**In plain words:** Tells you how a state evolves while no jump happens, and how likely that is.
-
-**Call:** `no_jump_evolve(model: Model, psi: C, t: float, out: B, work: B) -> float`
-
-`no_jump_evolve_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `Model` | mixed; see Model | Energy and loss model | All fields meet the Model limits above |
-| `psi` | `C` | none | State vector | Exactly `d` finite entries |
-| `t` | `float` | time | Evolution time | Finite; at least 0 |
-| `out` | `B` | see Result | Filled output list | At least `d` entries |
-| `work` | `B` | scratch | Temporary storage | At least `4*d*d` complex entries |
-
-**Result:** `float`. `out` holds the vector, not scaled. The function returns its squared length: the chance of no jump up to time t.
-The vector and return value have no unit. The return value is a probability when the input has length 1.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-  This includes invalid model fields. Check `d`, `h`, `jumps`, and `rates`.
-- `NoValueError` (`ArithmeticError`): The matrix exponential overflows. Reduce the time or delay, or reduce the model scale.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
-out = [0j] * 2
-work = [0j] * 16
-result = rm.no_jump_evolve(model, [0j, 1+0j], 1.0, out, work)
-print(f"{result:.6f}")
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-0.367879
-['0.000000+0.000000j', '0.327710-0.510378j']
-```
-
-**Method:** It applies exp(-i H_eff t) to the vector.
-
-### jump_trajectory
-
-**In plain words:** Follows one random history of the system up to time t. You give the random numbers.
-
-**Call:** `jump_trajectory(model: Model, psi0: C, t: float, uniforms: Sequence[float], out: B, work: B) -> int`
-
-`jump_trajectory_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `Model` | mixed; see Model | Energy and loss model | All fields meet the Model limits above |
-| `psi0` | `C` | none | Start state vector | Exactly `d` finite entries |
-| `t` | `float` | time | Evolution time | Finite; at least 0 |
-| `uniforms` | `Sequence[float]` | none | Caller random numbers | Finite; strictly between 0 and 1; two per jump plus one for the final waiting interval |
-| `out` | `B` | see Result | Filled output list | At least `d` entries |
-| `work` | `B` | scratch | Temporary storage | At least `5*d*d` complex entries |
-
-**Result:** `int`. `out` holds the vector at time t, with length 1. The function returns the number of jumps.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-  This includes invalid model fields. Check `d`, `h`, `jumps`, and `rates`.
-- `NoValueError` (`ArithmeticError`): A vector is zero, the random numbers run out, no channel can be selected, the exponential overflows, or the jump count reaches 4096. Supply a nonzero start vector and more random numbers; reduce the time or check the model.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-model = rm.Model(2, [0j, 0j, 0j, 1+0j], [0j, 1+0j, 0j, 0j], [1.0])
-out = [0j] * 2
-work = [0j] * 20
-result = rm.jump_trajectory(model, [0j, 1+0j], 1.0, [0.8, 0.5, 0.5, 0.5], out, work)
-print(result)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-1
-['0.975207-0.221296j', '0.000000+0.000000j']
-```
-
-**Method:** It finds each waiting time by bisection (repeated interval halving) and picks the channel from the second random number.
-
-### qubit_relaxation
-
-**In plain words:** Tells you how a free qubit decays and loses its phase over time.
-
-**Call:** `qubit_relaxation(gamma1: float, gamma_phi: float, omega: float, rho0: C, t: float, out: B) -> None`
-
-`qubit_relaxation_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma1` | `float` | 1/time | Decay rate | Finite; at least 0 |
-| `gamma_phi` | `float` | 1/time | Dephasing rate | Finite; at least 0 |
-| `omega` | `float` | rad/time | Angular frequency | Finite; any sign |
-| `rho0` | `C` | none | Start state matrix | Exactly `4` finite entries; Hermitian |
-| `t` | `float` | time | Evolution time | Finite; at least 0 |
-| `out` | `B` | see Result | Filled output list | At least `4` entries |
-
-**Result:** `None`. `out` holds the state at time t.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-rho = [0j, 0j, 0j, 1+0j]
-out = [0j] * 4
-rm.qubit_relaxation(1.0, 0.1, 1.0, rho, 1.0, out)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.632121+0.000000j', '0.000000-0.000000j', '0.000000+0.000000j', '0.367879+0.000000j']
-```
-
-**Method:** It uses the closed formulas with exp(-gamma1 t) and exp(-gamma2 t), where gamma2 = gamma1/2 + gamma_phi.
-
-### driven_qubit_steady_state
-
-**In plain words:** Tells you the state that a qubit reaches under a steady drive with loss.
-
-**Call:** `driven_qubit_steady_state(omega_rabi: float, detuning: float, gamma1: float, gamma_phi: float, out: B) -> None`
-
-`driven_qubit_steady_state_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `omega_rabi` | `float` | rad/time | Drive strength | Finite; any sign |
-| `detuning` | `float` | rad/time | Drive minus qubit frequency | Finite; any sign |
-| `gamma1` | `float` | 1/time | Decay rate | Finite; greater than 0 |
-| `gamma_phi` | `float` | 1/time | Dephasing rate | Finite; at least 0 |
-| `out` | `B` | see Result | Filled output list | At least `4` entries |
-
-**Result:** `None`. `out` holds the steady state.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-out = [0j] * 4
-rm.driven_qubit_steady_state(0.5, 0.25, 1.0, 0.1, out)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.868996+0.000000j', '-0.109170+0.262009j', '-0.109170-0.262009j', '0.131004+0.000000j']
-```
-
-**Method:** It uses the closed solution of the optical Bloch equations.
-
-### qubit_thermal_relaxation
-
-**In plain words:** Tells you how a qubit in a warm bath moves to heat balance.
-
-**Call:** `qubit_thermal_relaxation(gamma1: float, nbar: float, gamma_phi: float, omega: float, rho0: C, t: float, out: B) -> None`
-
-`qubit_thermal_relaxation_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma1` | `float` | 1/time | Decay rate | Finite; at least 0 |
-| `nbar` | `float` | none | Mean number of bath or mode quanta | Finite; at least 0 |
-| `gamma_phi` | `float` | 1/time | Dephasing rate | Finite; at least 0 |
-| `omega` | `float` | rad/time | Angular frequency | Finite; any sign |
-| `rho0` | `C` | none | Start state matrix | Exactly `4` finite entries; Hermitian |
-| `t` | `float` | time | Evolution time | Finite; at least 0 |
-| `out` | `B` | see Result | Filled output list | At least `4` entries |
-
-**Result:** `None`. `out` holds the state at time t.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- `NoValueError` (`ArithmeticError`): The combined rate or a result is not finite. Reduce the rate, bath population or time scale.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-rho = [0j, 0j, 0j, 1+0j]
-out = [0j] * 4
-rm.qubit_thermal_relaxation(1.0, 0.5, 0.1, 1.0, rho, 1.0, out)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.648499+0.000000j', '0.000000-0.000000j', '0.000000+0.000000j', '0.351501+0.000000j']
-```
-
-**Method:** It uses the closed formulas with the total rate gamma1 (2 nbar + 1).
-
-### bloch_vector
-
-**In plain words:** Turns a qubit state into three coordinates on a ball. Use it to draw the state.
-
-**Call:** `bloch_vector(rho: C, out: R) -> None`
-
-`bloch_vector_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rho` | `C` | none | State matrix | Exactly `4` finite entries; Hermitian |
-| `out` | `R` | see Result | Filled output list | At least `3` entries |
-
-**Result:** `None`. `out` holds x, y and z.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-rho = [0j, 0j, 0j, 1+0j]
-out = [0.0] * 3
-rm.bloch_vector(rho, out)
-print([round(x, 6) for x in out])
-```
-
-```text
-[0.0, 0.0, 1.0]
-```
-
-**Method:** It takes x = 2 Re r10, y = 2 Im r10 and z = r11 - r00.
-
-### bloch_state
-
-**In plain words:** Turns three ball coordinates into a qubit state. It is the reverse of `bloch_vector`.
-
-**Call:** `bloch_state(x: float, y: float, z: float, out: B) -> None`
-
-`bloch_state_f32` has the same arguments and result types.
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `float` | none | Bloch x coordinate | Finite |
-| `y` | `float` | none | Bloch y coordinate | Finite |
-| `z` | `float` | none | Bloch z coordinate | Finite |
-| `out` | `B` | see Result | Filled output list | At least `4` entries |
-
-**Result:** `None`. `out` holds the state.
-The output has no unit.
-
-**Errors:**
-
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named argument or enlarge the named buffer.
-- The common Python conversion and unexpected errors are listed in [Errors](#errors).
-
-**Example:**
-
-```python
-import pyrmathlindblad as rm
-
-out = [0j] * 4
-rm.bloch_state(0.2, 0.4, -0.5, out)
-print([f"{z:.6f}" for z in out])
-```
-
-```text
-['0.750000+0.000000j', '0.100000-0.200000j', '0.100000+0.200000j', '0.250000+0.000000j']
-```
-
-**Method:** It puts (1-z)/2 and (1+z)/2 on the diagonal and (x + i y)/2 below it.
-
 ## Errors
 
 A failed numerical call raises a subclass of `LindbladError` (`Exception`).
@@ -2026,6 +1995,20 @@ It measures the spacing of numbers near 1.
 For `evolve_adaptive`, the minimum `tol` is about `1.42e-14` for f64 and `7.63e-6` for f32.
 Dimensions, steps and channel indices are non-negative Python integers.
 No NumPy array or NumPy installation is required.
+
+For a calculation with 32-bit numbers:
+
+```python
+import pyrmathlindblad as rm
+
+out = [0j] * 4
+rm.qubit_relaxation_f32(1.0, 0.0, 0.0, [0j, 0j, 0j, 1+0j], 1.0, out)
+print(f"excited population (f32): {out[3].real:.6f}")
+```
+
+```text
+excited population (f32): 0.367879
+```
 
 ## Accuracy
 
