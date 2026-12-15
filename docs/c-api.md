@@ -169,7 +169,7 @@ int32_t rm_lindblad_evolve_adaptive(size_t d, const RmLindbladComplex * h, size_
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `h` | `const RmLindbladComplex *` | energy | Energy matrix (Hamiltonian), d*d entries, row by row. | Not NULL. |
 | `h_len` | `size_t` | count | Entry count of `h`. | At least the size that the function needs. |
 | `jumps` | `const RmLindbladComplex *` | rate-free | Loss matrices, one d*d block after the other. | Not NULL. |
@@ -189,7 +189,7 @@ int32_t rm_lindblad_evolve_adaptive(size_t d, const RmLindbladComplex * h, size_
 
 **Result:** `out` holds the state at time t. The function returns the number of accepted steps. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `t` is negative; `tol` is out of range; `rho0` is not finite; a slice is too short; the method needs more than 100000 attempts. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `t` is negative; `tol` is out of range; `rho0` is not finite; a slice is too short; the method needs more than 100000 attempts. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `evolve_adaptive.c`. Build it as shown in [Install](#install).
 
@@ -245,7 +245,7 @@ int32_t rm_lindblad_complex_expm(size_t n, const RmLindbladComplex * a, size_t a
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `size_t` | count | Matrix size. | 1 to 16 (n to 256 for `complex_expm`). |
+| `n` | `size_t` | count | Matrix size. | 1 to 256. |
 | `a` | `const RmLindbladComplex *` | any | Matrix, d*d entries, row by row. | Not NULL. |
 | `a_len` | `size_t` | count | Entry count of `a`. | At least the size that the function needs. |
 | `t` | `double` | time | Time. Same unit as 1/energy. | Finite numbers. |
@@ -257,7 +257,7 @@ int32_t rm_lindblad_complex_expm(size_t n, const RmLindbladComplex * a, size_t a
 
 **Result:** `out` holds exp(t a). The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `n` is 0 or above 256; `a` or `t` is not finite; a slice is too short; the size of t a or of the result overflows. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `n` is 0 or above 256; `a` or `t` is not finite; a slice is too short; the size of t a or of the result overflows. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `complex_expm.c`. Build it as shown in [Install](#install).
 
@@ -304,7 +304,7 @@ int32_t rm_lindblad_effective_hamiltonian(size_t d, const RmLindbladComplex * h,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `h` | `const RmLindbladComplex *` | energy | Energy matrix (Hamiltonian), d*d entries, row by row. | Not NULL. |
 | `h_len` | `size_t` | count | Entry count of `h`. | At least the size that the function needs. |
 | `jumps` | `const RmLindbladComplex *` | rate-free | Loss matrices, one d*d block after the other. | Not NULL. |
@@ -317,7 +317,7 @@ int32_t rm_lindblad_effective_hamiltonian(size_t d, const RmLindbladComplex * h,
 
 **Result:** The effective energy matrix (not Hermitian when a rate is above 0). The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `effective_hamiltonian.c`. Build it as shown in [Install](#install).
 
@@ -368,7 +368,7 @@ int32_t rm_lindblad_lindblad_rhs(size_t d, const RmLindbladComplex * h, size_t h
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `h` | `const RmLindbladComplex *` | energy | Energy matrix (Hamiltonian), d*d entries, row by row. | Not NULL. |
 | `h_len` | `size_t` | count | Entry count of `h`. | At least the size that the function needs. |
 | `jumps` | `const RmLindbladComplex *` | rate-free | Loss matrices, one d*d block after the other. | Not NULL. |
@@ -385,7 +385,7 @@ int32_t rm_lindblad_lindblad_rhs(size_t d, const RmLindbladComplex * h, size_t h
 
 **Result:** `out` holds the rate of change of `rho`, per unit time. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. An input has a NaN or infinite entry, or `out` or `work` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: an input has a NaN or infinite entry, or `out` or `work` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `lindblad_rhs.c`. Build it as shown in [Install](#install).
 
@@ -438,7 +438,7 @@ int32_t rm_lindblad_liouvillian(size_t d, const RmLindbladComplex * h, size_t h_
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `h` | `const RmLindbladComplex *` | energy | Energy matrix (Hamiltonian), d*d entries, row by row. | Not NULL. |
 | `h_len` | `size_t` | count | Entry count of `h`. | At least the size that the function needs. |
 | `jumps` | `const RmLindbladComplex *` | rate-free | Loss matrices, one d*d block after the other. | Not NULL. |
@@ -453,7 +453,7 @@ int32_t rm_lindblad_liouvillian(size_t d, const RmLindbladComplex * h, size_t h_
 
 **Result:** The Liouvillian matrix, row by row, for the row-by-row layout of the state. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `out` or `work` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `out` or `work` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `liouvillian.c`. Build it as shown in [Install](#install).
 
@@ -517,7 +517,7 @@ int32_t rm_lindblad_apply_jump(size_t d, const RmLindbladComplex * h, size_t h_l
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `h` | `const RmLindbladComplex *` | energy | Energy matrix (Hamiltonian), d*d entries, row by row. | Not NULL. |
 | `h_len` | `size_t` | count | Entry count of `h`. | At least the size that the function needs. |
 | `jumps` | `const RmLindbladComplex *` | rate-free | Loss matrices, one d*d block after the other. | Not NULL. |
@@ -533,7 +533,7 @@ int32_t rm_lindblad_apply_jump(size_t d, const RmLindbladComplex * h, size_t h_l
 
 **Result:** `out` holds the new vector with length 1. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `which` is too large; `psi` is not finite; `out` is too short; the channel gives the zero vector. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `which` is too large; `psi` is not finite; `out` is too short; the channel gives the zero vector. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `apply_jump.c`. Build it as shown in [Install](#install).
 
@@ -583,7 +583,7 @@ int32_t rm_lindblad_jump_probabilities(size_t d, const RmLindbladComplex * h, si
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `h` | `const RmLindbladComplex *` | energy | Energy matrix (Hamiltonian), d*d entries, row by row. | Not NULL. |
 | `h_len` | `size_t` | count | Entry count of `h`. | At least the size that the function needs. |
 | `jumps` | `const RmLindbladComplex *` | rate-free | Loss matrices, one d*d block after the other. | Not NULL. |
@@ -599,7 +599,7 @@ int32_t rm_lindblad_jump_probabilities(size_t d, const RmLindbladComplex * h, si
 
 **Result:** `out[k]` is the rate of channel k, in 1 per unit time. The function returns the total. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `psi` is not finite, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `psi` is not finite, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `jump_probabilities.c`. Build it as shown in [Install](#install).
 
@@ -651,7 +651,7 @@ int32_t rm_lindblad_normalize_ket(size_t d, const RmLindbladComplex * psi, size_
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `psi` | `const RmLindbladComplex *` | none | Ket, d entries. | Not NULL. |
 | `psi_len` | `size_t` | count | Entry count of `psi`. | At least the size that the function needs. |
 | `out` | `RmLindbladComplex *` | as result | Result storage. Written only on success. | Not NULL. |
@@ -661,7 +661,7 @@ int32_t rm_lindblad_normalize_ket(size_t d, const RmLindbladComplex * psi, size_
 
 **Result:** `out` holds the scaled vector. The function returns the old length. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is out of range; `psi` is not finite; `out` is too short; `psi` is the zero vector. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is out of range; `psi` is not finite; `out` is too short; `psi` is the zero vector. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `normalize_ket.c`. Build it as shown in [Install](#install).
 
@@ -711,7 +711,7 @@ int32_t rm_lindblad_expectation(size_t d, const RmLindbladComplex * op, size_t o
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `op` | `const RmLindbladComplex *` | any | Operator matrix, d*d entries. | Not NULL. |
 | `op_len` | `size_t` | count | Entry count of `op`. | At least the size that the function needs. |
 | `rho` | `const RmLindbladComplex *` | none | State (density matrix), d*d entries, row by row. | Not NULL. |
@@ -721,7 +721,7 @@ int32_t rm_lindblad_expectation(size_t d, const RmLindbladComplex * op, size_t o
 
 **Result:** One complex number, Tr(op rho). For a Hermitian `op` the imaginary part is near 0. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16, or an entry is NaN or infinite. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16, or an entry is NaN or infinite. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `expectation.c`. Build it as shown in [Install](#install).
 
@@ -768,7 +768,7 @@ int32_t rm_lindblad_hermitian_eigensystem(size_t d, const RmLindbladComplex * a,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `a` | `const RmLindbladComplex *` | any | Matrix, d*d entries, row by row. | Not NULL. |
 | `a_len` | `size_t` | count | Entry count of `a`. | At least the size that the function needs. |
 | `work` | `RmLindbladComplex *` | scratch | Scratch storage. Its content is not a result. | Not NULL. |
@@ -781,7 +781,7 @@ int32_t rm_lindblad_hermitian_eigensystem(size_t d, const RmLindbladComplex * a,
 
 **Result:** `values` in rising order; column k of `vectors` belongs to value k. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. The same causes as `hermitian_eigenvalues`, or `vectors` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: the same causes as `hermitian_eigenvalues`, or `vectors` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `hermitian_eigensystem.c`. Build it as shown in [Install](#install).
 
@@ -835,7 +835,7 @@ int32_t rm_lindblad_hermitian_eigenvalues(size_t d, const RmLindbladComplex * a,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `a` | `const RmLindbladComplex *` | any | Matrix, d*d entries, row by row. | Not NULL. |
 | `a_len` | `size_t` | count | Entry count of `a`. | At least the size that the function needs. |
 | `out` | `double *` | as result | Result storage. Written only on success. | Not NULL. |
@@ -846,7 +846,7 @@ int32_t rm_lindblad_hermitian_eigenvalues(size_t d, const RmLindbladComplex * a,
 
 **Result:** `out` holds the eigenvalues in rising order. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16; `a` is not Hermitian or has a NaN or infinite entry; a slice is too short; the method does not converge. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16; `a` is not Hermitian or has a NaN or infinite entry; a slice is too short; the method does not converge. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `hermitian_eigenvalues.c`. Build it as shown in [Install](#install).
 
@@ -894,7 +894,7 @@ int32_t rm_lindblad_hermiticity_defect(size_t d, const RmLindbladComplex * a, si
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `a` | `const RmLindbladComplex *` | any | Matrix, d*d entries, row by row. | Not NULL. |
 | `a_len` | `size_t` | count | Entry count of `a`. | At least the size that the function needs. |
 | `out` | `double *` | as result | Result storage. Written only on success. | Not NULL. |
@@ -902,7 +902,7 @@ int32_t rm_lindblad_hermiticity_defect(size_t d, const RmLindbladComplex * a, si
 
 **Result:** A real number at least 0; 0 means Hermitian. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16, or an entry is NaN or infinite. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16, or an entry is NaN or infinite. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `hermiticity_defect.c`. Build it as shown in [Install](#install).
 
@@ -948,7 +948,7 @@ int32_t rm_lindblad_purity_of(size_t d, const RmLindbladComplex * rho, size_t rh
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `rho` | `const RmLindbladComplex *` | none | State (density matrix), d*d entries, row by row. | Not NULL. |
 | `rho_len` | `size_t` | count | Entry count of `rho`. | At least the size that the function needs. |
 | `out` | `double *` | as result | Result storage. Written only on success. | Not NULL. |
@@ -956,7 +956,7 @@ int32_t rm_lindblad_purity_of(size_t d, const RmLindbladComplex * rho, size_t rh
 
 **Result:** A real number, 1/d to 1 for a true state. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16, or an entry is NaN or infinite. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16, or an entry is NaN or infinite. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `purity_of.c`. Build it as shown in [Install](#install).
 
@@ -1002,7 +1002,7 @@ int32_t rm_lindblad_state_fidelity(size_t d, const RmLindbladComplex * rho, size
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `rho` | `const RmLindbladComplex *` | none | State (density matrix), d*d entries, row by row. | Not NULL. |
 | `rho_len` | `size_t` | count | Entry count of `rho`. | At least the size that the function needs. |
 | `sigma` | `const RmLindbladComplex *` | none | Second state, d*d entries. | Not NULL. |
@@ -1014,7 +1014,7 @@ int32_t rm_lindblad_state_fidelity(size_t d, const RmLindbladComplex * rho, size
 
 **Result:** A real number from 0 to 1 for true states (the squared Uhlmann fidelity). The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `state_fidelity.c`. Build it as shown in [Install](#install).
 
@@ -1062,7 +1062,7 @@ int32_t rm_lindblad_trace_distance(size_t d, const RmLindbladComplex * rho, size
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `rho` | `const RmLindbladComplex *` | none | State (density matrix), d*d entries, row by row. | Not NULL. |
 | `rho_len` | `size_t` | count | Entry count of `rho`. | At least the size that the function needs. |
 | `sigma` | `const RmLindbladComplex *` | none | Second state, d*d entries. | Not NULL. |
@@ -1074,7 +1074,7 @@ int32_t rm_lindblad_trace_distance(size_t d, const RmLindbladComplex * rho, size
 
 **Result:** A real number from 0 to 1 for true states. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `trace_distance.c`. Build it as shown in [Install](#install).
 
@@ -1122,7 +1122,7 @@ int32_t rm_lindblad_trace_of(size_t d, const RmLindbladComplex * a, size_t a_len
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `a` | `const RmLindbladComplex *` | any | Matrix, d*d entries, row by row. | Not NULL. |
 | `a_len` | `size_t` | count | Entry count of `a`. | At least the size that the function needs. |
 | `out` | `RmLindbladComplex *` | as result | Result storage. Written only on success. | Not NULL. |
@@ -1130,7 +1130,7 @@ int32_t rm_lindblad_trace_of(size_t d, const RmLindbladComplex * a, size_t a_len
 
 **Result:** One complex number. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16, or an entry is NaN or infinite. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16, or an entry is NaN or infinite. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `trace_of.c`. Build it as shown in [Install](#install).
 
@@ -1176,7 +1176,7 @@ int32_t rm_lindblad_von_neumann_entropy(size_t d, const RmLindbladComplex * rho,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `rho` | `const RmLindbladComplex *` | none | State (density matrix), d*d entries, row by row. | Not NULL. |
 | `rho_len` | `size_t` | count | Entry count of `rho`. | At least the size that the function needs. |
 | `work` | `RmLindbladComplex *` | scratch | Scratch storage. Its content is not a result. | Not NULL. |
@@ -1186,7 +1186,7 @@ int32_t rm_lindblad_von_neumann_entropy(size_t d, const RmLindbladComplex * rho,
 
 **Result:** A real number from 0 to ln(d), in natural units. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16; `rho` is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16; `rho` is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `von_neumann_entropy.c`. Build it as shown in [Install](#install).
 
@@ -1233,7 +1233,7 @@ int32_t rm_lindblad_coherent_ket(size_t d, RmLindbladComplex alpha, RmLindbladCo
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `alpha` | `RmLindbladComplex` | none | Complex amplitude, passed by value. | Finite numbers. |
 | `out` | `RmLindbladComplex *` | as result | Result storage. Written only on success. | Not NULL. |
 | `out_len` | `size_t` | count | Entry count of `out`. | At least the size that the function needs. |
@@ -1241,7 +1241,7 @@ int32_t rm_lindblad_coherent_ket(size_t d, RmLindbladComplex alpha, RmLindbladCo
 
 **Result:** `out` holds a vector with length 1. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16, `alpha` is not finite or larger than 64, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16, `alpha` is not finite or larger than 64, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `coherent_ket.c`. Build it as shown in [Install](#install).
 
@@ -1290,14 +1290,14 @@ int32_t rm_lindblad_create(size_t d, RmLindbladComplex * out, size_t out_len, Rm
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `out` | `RmLindbladComplex *` | as result | Result storage. Written only on success. | Not NULL. |
 | `out_len` | `size_t` | count | Entry count of `out`. | At least the size that the function needs. |
 | `detail` | `RmLindbladErrorDetail *` | none | Optional error detail. NULL discards it. | May be NULL. |
 
 **Result:** `out` holds the matrix, row by row. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `create.c`. Build it as shown in [Install](#install).
 
@@ -1350,14 +1350,14 @@ int32_t rm_lindblad_destroy(size_t d, RmLindbladComplex * out, size_t out_len, R
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `out` | `RmLindbladComplex *` | as result | Result storage. Written only on success. | Not NULL. |
 | `out_len` | `size_t` | count | Entry count of `out`. | At least the size that the function needs. |
 | `detail` | `RmLindbladErrorDetail *` | none | Optional error detail. NULL discards it. | May be NULL. |
 
 **Result:** `out` holds the matrix, row by row. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `destroy.c`. Build it as shown in [Install](#install).
 
@@ -1410,14 +1410,14 @@ int32_t rm_lindblad_number_operator(size_t d, RmLindbladComplex * out, size_t ou
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `out` | `RmLindbladComplex *` | as result | Result storage. Written only on success. | Not NULL. |
 | `out_len` | `size_t` | count | Entry count of `out`. | At least the size that the function needs. |
 | `detail` | `RmLindbladErrorDetail *` | none | Optional error detail. NULL discards it. | May be NULL. |
 
 **Result:** `out` holds the matrix, row by row. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `number_operator.c`. Build it as shown in [Install](#install).
 
@@ -1470,14 +1470,14 @@ int32_t rm_lindblad_spin_lower(size_t d, RmLindbladComplex * out, size_t out_len
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `out` | `RmLindbladComplex *` | as result | Result storage. Written only on success. | Not NULL. |
 | `out_len` | `size_t` | count | Entry count of `out`. | At least the size that the function needs. |
 | `detail` | `RmLindbladErrorDetail *` | none | Optional error detail. NULL discards it. | May be NULL. |
 
 **Result:** `out` holds the matrix, row by row. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `spin_lower.c`. Build it as shown in [Install](#install).
 
@@ -1530,14 +1530,14 @@ int32_t rm_lindblad_spin_raise(size_t d, RmLindbladComplex * out, size_t out_len
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `out` | `RmLindbladComplex *` | as result | Result storage. Written only on success. | Not NULL. |
 | `out_len` | `size_t` | count | Entry count of `out`. | At least the size that the function needs. |
 | `detail` | `RmLindbladErrorDetail *` | none | Optional error detail. NULL discards it. | May be NULL. |
 
 **Result:** `out` holds the matrix, row by row. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `spin_raise.c`. Build it as shown in [Install](#install).
 
@@ -1590,14 +1590,14 @@ int32_t rm_lindblad_spin_x(size_t d, RmLindbladComplex * out, size_t out_len, Rm
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `out` | `RmLindbladComplex *` | as result | Result storage. Written only on success. | Not NULL. |
 | `out_len` | `size_t` | count | Entry count of `out`. | At least the size that the function needs. |
 | `detail` | `RmLindbladErrorDetail *` | none | Optional error detail. NULL discards it. | May be NULL. |
 
 **Result:** `out` holds the matrix, row by row. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `spin_x.c`. Build it as shown in [Install](#install).
 
@@ -1650,14 +1650,14 @@ int32_t rm_lindblad_spin_y(size_t d, RmLindbladComplex * out, size_t out_len, Rm
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `out` | `RmLindbladComplex *` | as result | Result storage. Written only on success. | Not NULL. |
 | `out_len` | `size_t` | count | Entry count of `out`. | At least the size that the function needs. |
 | `detail` | `RmLindbladErrorDetail *` | none | Optional error detail. NULL discards it. | May be NULL. |
 
 **Result:** `out` holds the matrix, row by row. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `spin_y.c`. Build it as shown in [Install](#install).
 
@@ -1710,14 +1710,14 @@ int32_t rm_lindblad_spin_z(size_t d, RmLindbladComplex * out, size_t out_len, Rm
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `out` | `RmLindbladComplex *` | as result | Result storage. Written only on success. | Not NULL. |
 | `out_len` | `size_t` | count | Entry count of `out`. | At least the size that the function needs. |
 | `detail` | `RmLindbladErrorDetail *` | none | Optional error detail. NULL discards it. | May be NULL. |
 
 **Result:** `out` holds the matrix, row by row. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `spin_z.c`. Build it as shown in [Install](#install).
 
@@ -1770,7 +1770,7 @@ int32_t rm_lindblad_thermal_state(size_t d, double nbar, RmLindbladComplex * out
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `nbar` | `double` | count | Mean number of quanta. | Finite numbers. |
 | `out` | `RmLindbladComplex *` | as result | Result storage. Written only on success. | Not NULL. |
 | `out_len` | `size_t` | count | Entry count of `out`. | At least the size that the function needs. |
@@ -1778,7 +1778,7 @@ int32_t rm_lindblad_thermal_state(size_t d, double nbar, RmLindbladComplex * out
 
 **Result:** `out` holds a diagonal matrix with trace 1. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `d` is 0 or above 16, `nbar` is negative or not finite, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `d` is 0 or above 16, `nbar` is negative or not finite, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `thermal_state.c`. Build it as shown in [Install](#install).
 
@@ -1838,7 +1838,7 @@ int32_t rm_lindblad_correlation_series(size_t d, const RmLindbladComplex * h, si
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `h` | `const RmLindbladComplex *` | energy | Energy matrix (Hamiltonian), d*d entries, row by row. | Not NULL. |
 | `h_len` | `size_t` | count | Entry count of `h`. | At least the size that the function needs. |
 | `jumps` | `const RmLindbladComplex *` | rate-free | Loss matrices, one d*d block after the other. | Not NULL. |
@@ -1860,7 +1860,7 @@ int32_t rm_lindblad_correlation_series(size_t d, const RmLindbladComplex * h, si
 
 **Result:** `out[m]` holds C(m times dtau). The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. An input is not finite; `dtau` is negative; `out` is empty; `work` is too short; the exponential overflows. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: an input is not finite; `dtau` is negative; `out` is empty; `work` is too short; the exponential overflows. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `correlation_series.c`. Build it as shown in [Install](#install).
 
@@ -1916,7 +1916,7 @@ int32_t rm_lindblad_evolve_exact(size_t d, const RmLindbladComplex * h, size_t h
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `h` | `const RmLindbladComplex *` | energy | Energy matrix (Hamiltonian), d*d entries, row by row. | Not NULL. |
 | `h_len` | `size_t` | count | Entry count of `h`. | At least the size that the function needs. |
 | `jumps` | `const RmLindbladComplex *` | rate-free | Loss matrices, one d*d block after the other. | Not NULL. |
@@ -1934,7 +1934,7 @@ int32_t rm_lindblad_evolve_exact(size_t d, const RmLindbladComplex * h, size_t h
 
 **Result:** `out` holds the state at time t. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `rho0` or `t` is not finite; a slice is too short; the result overflows. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `rho0` or `t` is not finite; a slice is too short; the result overflows. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `evolve_exact.c`. Build it as shown in [Install](#install).
 
@@ -1987,7 +1987,7 @@ int32_t rm_lindblad_propagator(size_t d, const RmLindbladComplex * h, size_t h_l
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `h` | `const RmLindbladComplex *` | energy | Energy matrix (Hamiltonian), d*d entries, row by row. | Not NULL. |
 | `h_len` | `size_t` | count | Entry count of `h`. | At least the size that the function needs. |
 | `jumps` | `const RmLindbladComplex *` | rate-free | Loss matrices, one d*d block after the other. | Not NULL. |
@@ -2003,7 +2003,7 @@ int32_t rm_lindblad_propagator(size_t d, const RmLindbladComplex * h, size_t h_l
 
 **Result:** The matrix exp(S t) of the Liouvillian S. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `t` is not finite; a slice is too short; the result overflows. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `t` is not finite; a slice is too short; the result overflows. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `propagator.c`. Build it as shown in [Install](#install).
 
@@ -2067,7 +2067,7 @@ int32_t rm_lindblad_two_time_correlation(size_t d, const RmLindbladComplex * h, 
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `h` | `const RmLindbladComplex *` | energy | Energy matrix (Hamiltonian), d*d entries, row by row. | Not NULL. |
 | `h_len` | `size_t` | count | Entry count of `h`. | At least the size that the function needs. |
 | `jumps` | `const RmLindbladComplex *` | rate-free | Loss matrices, one d*d block after the other. | Not NULL. |
@@ -2088,7 +2088,7 @@ int32_t rm_lindblad_two_time_correlation(size_t d, const RmLindbladComplex * h, 
 
 **Result:** One complex number, C(tau). The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. An input is not finite; `tau` is negative; `work` is too short; the exponential overflows. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: an input is not finite; `tau` is negative; `work` is too short; the exponential overflows. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `two_time_correlation.c`. Build it as shown in [Install](#install).
 
@@ -2149,7 +2149,7 @@ int32_t rm_lindblad_bloch_state(double x, double y, double z, RmLindbladComplex 
 
 **Result:** `out` holds the state. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. A coordinate is not finite, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: a coordinate is not finite, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `bloch_state.c`. Build it as shown in [Install](#install).
 
@@ -2205,7 +2205,7 @@ int32_t rm_lindblad_bloch_vector(const RmLindbladComplex * rho, size_t rho_len, 
 
 **Result:** `out` holds x, y and z. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `rho` is not Hermitian or not finite, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `rho` is not Hermitian or not finite, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `bloch_vector.c`. Build it as shown in [Install](#install).
 
@@ -2263,7 +2263,7 @@ int32_t rm_lindblad_driven_qubit_steady_state(double omega_rabi, double detuning
 
 **Result:** `out` holds the steady state. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `gamma1` is 0 or negative; `gamma_phi` is negative; an input is not finite; `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `gamma1` is 0 or negative; `gamma_phi` is negative; an input is not finite; `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `driven_qubit_steady_state.c`. Build it as shown in [Install](#install).
 
@@ -2323,7 +2323,7 @@ int32_t rm_lindblad_qubit_relaxation(double gamma1, double gamma_phi, double ome
 
 **Result:** `out` holds the state at time t. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. A rate is negative, `omega` or `t` is not finite or negative, `rho0` is not Hermitian, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: a rate is negative, `omega` or `t` is not finite or negative, `rho0` is not Hermitian, or `out` is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `qubit_relaxation.c`. Build it as shown in [Install](#install).
 
@@ -2385,7 +2385,7 @@ int32_t rm_lindblad_qubit_thermal_relaxation(double gamma1, double nbar, double 
 
 **Result:** `out` holds the state at time t. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. A rate or `nbar` is negative; `omega` or `t` is not finite; `rho0` is not Hermitian; `out` is too short; a result is not finite. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: a rate or `nbar` is negative; `omega` or `t` is not finite; `rho0` is not Hermitian; `out` is too short; a result is not finite. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `qubit_thermal_relaxation.c`. Build it as shown in [Install](#install).
 
@@ -2434,7 +2434,7 @@ int32_t rm_lindblad_evolve_rk4(size_t d, const RmLindbladComplex * h, size_t h_l
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `h` | `const RmLindbladComplex *` | energy | Energy matrix (Hamiltonian), d*d entries, row by row. | Not NULL. |
 | `h_len` | `size_t` | count | Entry count of `h`. | At least the size that the function needs. |
 | `jumps` | `const RmLindbladComplex *` | rate-free | Loss matrices, one d*d block after the other. | Not NULL. |
@@ -2453,7 +2453,7 @@ int32_t rm_lindblad_evolve_rk4(size_t d, const RmLindbladComplex * h, size_t h_l
 
 **Result:** `out` holds the state at time t. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `rho0` or `t` is not finite; `steps` is 0 or above 1048576; a slice is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `rho0` or `t` is not finite; `steps` is 0 or above 1048576; a slice is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `evolve_rk4.c`. Build it as shown in [Install](#install).
 
@@ -2506,7 +2506,7 @@ int32_t rm_lindblad_evolve_rk4_driven(size_t d, const RmLindbladComplex * h, siz
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `h` | `const RmLindbladComplex *` | energy | Energy matrix (Hamiltonian), d*d entries, row by row. | Not NULL. |
 | `h_len` | `size_t` | count | Entry count of `h`. | At least the size that the function needs. |
 | `jumps` | `const RmLindbladComplex *` | rate-free | Loss matrices, one d*d block after the other. | Not NULL. |
@@ -2528,7 +2528,7 @@ int32_t rm_lindblad_evolve_rk4_driven(size_t d, const RmLindbladComplex * h, siz
 
 **Result:** `out` holds the state at time t. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `h1` is not Hermitian; `omega`, `rho0` or `t` is not finite; `steps` is out of range; a slice is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `h1` is not Hermitian; `omega`, `rho0` or `t` is not finite; `steps` is out of range; a slice is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `evolve_rk4_driven.c`. Build it as shown in [Install](#install).
 
@@ -2582,7 +2582,7 @@ int32_t rm_lindblad_steady_state(size_t d, const RmLindbladComplex * h, size_t h
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `h` | `const RmLindbladComplex *` | energy | Energy matrix (Hamiltonian), d*d entries, row by row. | Not NULL. |
 | `h_len` | `size_t` | count | Entry count of `h`. | At least the size that the function needs. |
 | `jumps` | `const RmLindbladComplex *` | rate-free | Loss matrices, one d*d block after the other. | Not NULL. |
@@ -2597,7 +2597,7 @@ int32_t rm_lindblad_steady_state(size_t d, const RmLindbladComplex * h, size_t h
 
 **Result:** `out` holds the steady state, with trace 1. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. A slice is too short, or the steady state is not unique (for example a model with no loss). Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: a slice is too short, or the steady state is not unique (for example a model with no loss). Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `steady_state.c`. Build it as shown in [Install](#install).
 
@@ -2649,7 +2649,7 @@ int32_t rm_lindblad_jump_trajectory(size_t d, const RmLindbladComplex * h, size_
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `h` | `const RmLindbladComplex *` | energy | Energy matrix (Hamiltonian), d*d entries, row by row. | Not NULL. |
 | `h_len` | `size_t` | count | Entry count of `h`. | At least the size that the function needs. |
 | `jumps` | `const RmLindbladComplex *` | rate-free | Loss matrices, one d*d block after the other. | Not NULL. |
@@ -2670,7 +2670,7 @@ int32_t rm_lindblad_jump_trajectory(size_t d, const RmLindbladComplex * h, size_
 
 **Result:** `out` holds the vector at time t, with length 1. The function returns the number of jumps. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. An input is not valid; a slice is too short; `psi0` is the zero vector; the random numbers run out; there are more than 4096 jumps. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: an input is not valid; a slice is too short; `psi0` is the zero vector; the random numbers run out; there are more than 4096 jumps. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `jump_trajectory.c`. Build it as shown in [Install](#install).
 
@@ -2725,7 +2725,7 @@ int32_t rm_lindblad_no_jump_evolve(size_t d, const RmLindbladComplex * h, size_t
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16 (n to 256 for `complex_expm`). |
+| `d` | `size_t` | count | Matrix size. The state has d rows and d columns. | 1 to 16. |
 | `h` | `const RmLindbladComplex *` | energy | Energy matrix (Hamiltonian), d*d entries, row by row. | Not NULL. |
 | `h_len` | `size_t` | count | Entry count of `h`. | At least the size that the function needs. |
 | `jumps` | `const RmLindbladComplex *` | rate-free | Loss matrices, one d*d block after the other. | Not NULL. |
@@ -2744,7 +2744,7 @@ int32_t rm_lindblad_no_jump_evolve(size_t d, const RmLindbladComplex * h, size_t
 
 **Result:** `out` holds the vector, not scaled. The function returns its squared length: the chance of no jump up to time t. The return value is an `int32_t` status code. `0` means success. The output buffers change only on success.
 
-**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. `psi` or `t` is not finite; `t` is negative; a slice is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
+**Errors:** The call returns a non-zero code when it fails. Read the kind with `rm_lindblad_error_kind(code)`. It fails when: `psi` or `t` is not finite; `t` is negative; a slice is too short. Kind 3 (`RM_LINDBLAD_NULL_POINTER`) means that a required pointer is `NULL`. To fix an error, correct the input that the code position names. See the table in [Errors](#errors).
 
 **Example:** Save this as `no_jump_evolve.c`. Build it as shown in [Install](#install).
 
