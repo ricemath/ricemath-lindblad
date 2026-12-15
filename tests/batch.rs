@@ -210,6 +210,8 @@ fn kernel_name() {
     let name = batch_kernel();
     if cfg!(all(feature = "simd", target_arch = "x86_64")) {
         assert!(name == "avx2" || name == "scalar");
+    } else if cfg!(all(feature = "simd", target_arch = "aarch64")) {
+        assert_eq!(name, "neon");
     } else {
         assert_eq!(name, "scalar");
     }
