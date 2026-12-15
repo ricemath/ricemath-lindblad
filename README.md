@@ -74,7 +74,10 @@ let rho0 = [z, z, z, Complex::one()];
 let mut rho = [z; 4];
 let mut work = [z; 512];
 evolve_exact(&model, &rho0, 1.0, &mut rho, &mut work)?;
-println!("excited population: {:.6}", rho.iter().map(|c| c.re).last().unwrap_or(0.0));
+println!(
+    "excited population: {:.6}",
+    rho.iter().map(|c| c.re).last().unwrap_or(0.0),
+);
 ```
 
 Printed result:
@@ -214,7 +217,12 @@ The source is [docs/validation-report.json](https://github.com/ricemath/ricemath
 - **Call:**
 
 ```rust,ignore
-pub fn new(d: usize, h: &'a [Complex<T>], jumps: &'a [Complex<T>], rates: &'a [T]) -> Result<Self, Error>;
+pub fn new(
+    d: usize,
+    h: &'a [Complex<T>],
+    jumps: &'a [Complex<T>],
+    rates: &'a [T],
+) -> Result<Self, Error>;
 ```
 
 - **Inputs:**
@@ -384,7 +392,10 @@ use ricemath_lindblad::{Complex, Model};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-println!("{:.4?}", model.jump(0).iter().map(|c| c.re).collect::<Vec<_>>());
+println!(
+    "{:.4?}",
+    model.jump(0).iter().map(|c| c.re).collect::<Vec<_>>(),
+);
 ```
 
 Printed result:
@@ -437,7 +448,12 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn lindblad_rhs<T: Float>(model: &Model<'_, T>, rho: &[Complex<T>], out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn lindblad_rhs<T: Float>(
+    model: &Model<'_, T>,
+    rho: &[Complex<T>],
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -479,7 +495,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn liouvillian<T: Float>(model: &Model<'_, T>, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn liouvillian<T: Float>(
+    model: &Model<'_, T>,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -501,7 +521,10 @@ let model = Model::new(2, &h, &lower, &[1.0])?;
 let mut out = [z; 16];
 let mut work = [z; 512];
 liouvillian(&model, &mut out, &mut work)?;
-println!("{:.4?}", out.iter().take(4).map(|c| c.re).collect::<Vec<_>>());
+println!(
+    "{:.4?}",
+    out.iter().take(4).map(|c| c.re).collect::<Vec<_>>(),
+);
 ```
 
 Printed result:
@@ -519,7 +542,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn effective_hamiltonian<T: Float>(model: &Model<'_, T>, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn effective_hamiltonian<T: Float>(
+    model: &Model<'_, T>,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -557,7 +583,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn destroy<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -593,7 +622,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn create<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -629,7 +661,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn number_operator<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -665,7 +700,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn thermal_state<T: Float>(
+    d: usize,
+    nbar: T,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -684,7 +723,10 @@ use ricemath_lindblad::{Complex, thermal_state};
 let z = Complex::<f64>::zero();
 let mut out = [z; 9];
 thermal_state(3, 0.5, &mut out)?;
-println!("{:.4?}", out.iter().step_by(4).map(|c| c.re).collect::<Vec<_>>());
+println!(
+    "{:.4?}",
+    out.iter().step_by(4).map(|c| c.re).collect::<Vec<_>>(),
+);
 ```
 
 Printed result:
@@ -702,7 +744,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn coherent_ket<T: Float>(d: usize, alpha: Complex<T>, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn coherent_ket<T: Float>(
+    d: usize,
+    alpha: Complex<T>,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -739,7 +785,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn spin_z<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn spin_z<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -757,7 +806,10 @@ use ricemath_lindblad::{Complex, spin_z};
 let z = Complex::<f64>::zero();
 let mut out = [z; 9];
 spin_z(3, &mut out)?;
-println!("{:.4?}", out.iter().step_by(4).map(|c| c.re).collect::<Vec<_>>());
+println!(
+    "{:.4?}",
+    out.iter().step_by(4).map(|c| c.re).collect::<Vec<_>>(),
+);
 ```
 
 Printed result:
@@ -775,7 +827,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn spin_raise<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn spin_raise<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -811,7 +866,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn spin_lower<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn spin_lower<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -847,7 +905,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn spin_x<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn spin_x<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -883,7 +944,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn spin_y<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn spin_y<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -919,7 +983,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn expectation<T: Float>(d: usize, op: &[Complex<T>], rho: &[Complex<T>]) -> Result<Complex<T>, Error>;
+pub fn expectation<T: Float>(
+    d: usize,
+    op: &[Complex<T>],
+    rho: &[Complex<T>],
+) -> Result<Complex<T>, Error>;
 ```
 
 - **Inputs:**
@@ -958,7 +1026,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Error>;
+pub fn trace_of<T: Float>(
+    d: usize,
+    a: &[Complex<T>],
+) -> Result<Complex<T>, Error>;
 ```
 
 - **Inputs:**
@@ -993,7 +1064,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn hermiticity_defect<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error>;
+pub fn hermiticity_defect<T: Float>(
+    d: usize,
+    a: &[Complex<T>],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
@@ -1028,7 +1102,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn purity_of<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error>;
+pub fn purity_of<T: Float>(
+    d: usize,
+    rho: &[Complex<T>],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
@@ -1064,7 +1141,12 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn hermitian_eigenvalues<T: Float>(d: usize, a: &[Complex<T>], out: &mut [T], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn hermitian_eigenvalues<T: Float>(
+    d: usize,
+    a: &[Complex<T>],
+    out: &mut [T],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -1107,7 +1189,13 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn hermitian_eigensystem<T: Float>(d: usize, a: &[Complex<T>], values: &mut [T], vectors: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn hermitian_eigensystem<T: Float>(
+    d: usize,
+    a: &[Complex<T>],
+    values: &mut [T],
+    vectors: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -1128,7 +1216,8 @@ use ricemath_lindblad::{Complex, hermitian_eigensystem, spin_x};
 let z = Complex::<f64>::zero();
 let mut a = [z; 4];
 spin_x(2, &mut a)?;
-let (mut values, mut vectors, mut work) = ([0.0_f64; 2], [z; 4], [z; 64]);
+let (mut values, mut vectors, mut work) =
+    ([0.0_f64; 2], [z; 4], [z; 64]);
 hermitian_eigensystem(2, &a, &mut values, &mut vectors, &mut work)?;
 println!("{:.4?}", values);
 ```
@@ -1148,7 +1237,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn von_neumann_entropy<T: Float>(d: usize, rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>;
+pub fn von_neumann_entropy<T: Float>(
+    d: usize,
+    rho: &[Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
@@ -1189,7 +1282,12 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn trace_distance<T: Float>(d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>;
+pub fn trace_distance<T: Float>(
+    d: usize,
+    rho: &[Complex<T>],
+    sigma: &[Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
@@ -1231,7 +1329,12 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn state_fidelity<T: Float>(d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>;
+pub fn state_fidelity<T: Float>(
+    d: usize,
+    rho: &[Complex<T>],
+    sigma: &[Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
@@ -1273,7 +1376,13 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn complex_expm<T: Float>(n: usize, a: &[Complex<T>], t: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn complex_expm<T: Float>(
+    n: usize,
+    a: &[Complex<T>],
+    t: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -1299,7 +1408,10 @@ let a = [z, z, z, Complex::real(-1.0)];
 let mut out = [z; 4];
 let mut work = [z; 512];
 complex_expm(2, &a, 1.0, &mut out, &mut work)?;
-println!("{:.4?}", out.iter().step_by(3).map(|c| c.re).collect::<Vec<_>>());
+println!(
+    "{:.4?}",
+    out.iter().step_by(3).map(|c| c.re).collect::<Vec<_>>(),
+);
 ```
 
 Printed result:
@@ -1317,7 +1429,12 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn propagator<T: Float>(model: &Model<'_, T>, t: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn propagator<T: Float>(
+    model: &Model<'_, T>,
+    t: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -1342,7 +1459,10 @@ let model = Model::new(2, &h, &lower, &[1.0])?;
 let mut out = [z; 16];
 let mut work = [z; 512];
 propagator(&model, 1.0, &mut out, &mut work)?;
-println!("{:.4?}", out.iter().step_by(5).map(|c| c.re).collect::<Vec<_>>());
+println!(
+    "{:.4?}",
+    out.iter().step_by(5).map(|c| c.re).collect::<Vec<_>>(),
+);
 ```
 
 Printed result:
@@ -1360,7 +1480,13 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn evolve_exact<T: Float>(model: &Model<'_, T>, rho0: &[Complex<T>], t: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn evolve_exact<T: Float>(
+    model: &Model<'_, T>,
+    rho0: &[Complex<T>],
+    t: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -1405,7 +1531,14 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn evolve_rk4<T: Float>(model: &Model<'_, T>, rho0: &[Complex<T>], t: T, steps: usize, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn evolve_rk4<T: Float>(
+    model: &Model<'_, T>,
+    rho0: &[Complex<T>],
+    t: T,
+    steps: usize,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -1451,7 +1584,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn evolve_rk4_driven<T: Float>(model: &Model<'_, T>, h1: &[Complex<T>], omega: T, rho0: &[Complex<T>], t: T, steps: usize, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn evolve_rk4_driven<T: Float>(
+    model: &Model<'_, T>,
+    h1: &[Complex<T>],
+    omega: T,
+    rho0: &[Complex<T>],
+    t: T,
+    steps: usize,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -1482,8 +1624,20 @@ let rho0 = [z, z, z, Complex::one()];
 let h1 = [z, Complex::one(), Complex::one(), z];
 let mut out = [z; 4];
 let mut work = [z; 512];
-evolve_rk4_driven(&model, &h1, 1.0, &rho0, 1.0, 100, &mut out, &mut work)?;
-println!("{:.4?}", out.iter().step_by(3).map(|c| c.re).collect::<Vec<_>>());
+evolve_rk4_driven(
+    &model,
+    &h1,
+    1.0,
+    &rho0,
+    1.0,
+    100,
+    &mut out,
+    &mut work,
+)?;
+println!(
+    "{:.4?}",
+    out.iter().step_by(3).map(|c| c.re).collect::<Vec<_>>(),
+);
 ```
 
 Printed result:
@@ -1501,7 +1655,14 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn evolve_adaptive<T: Float>(model: &Model<'_, T>, rho0: &[Complex<T>], t: T, tol: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<usize, Error>;
+pub fn evolve_adaptive<T: Float>(
+    model: &Model<'_, T>,
+    rho0: &[Complex<T>],
+    t: T,
+    tol: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<usize, Error>;
 ```
 
 - **Inputs:**
@@ -1530,7 +1691,14 @@ let model = Model::new(2, &h, &lower, &[1.0])?;
 let rho0 = [z, z, z, Complex::one()];
 let mut out = [z; 4];
 let mut work = [z; 512];
-let steps = evolve_adaptive(&model, &rho0, 1.0, 1e-8, &mut out, &mut work)?;
+let steps = evolve_adaptive(
+    &model,
+    &rho0,
+    1.0,
+    1e-8,
+    &mut out,
+    &mut work,
+)?;
 println!("{} steps", steps);
 println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 ```
@@ -1551,7 +1719,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn steady_state<T: Float>(model: &Model<'_, T>, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn steady_state<T: Float>(
+    model: &Model<'_, T>,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -1591,7 +1763,14 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn two_time_correlation<T: Float>(model: &Model<'_, T>, a: &[Complex<T>], b: &[Complex<T>], rho: &[Complex<T>], tau: T, work: &mut [Complex<T>]) -> Result<Complex<T>, Error>;
+pub fn two_time_correlation<T: Float>(
+    model: &Model<'_, T>,
+    a: &[Complex<T>],
+    b: &[Complex<T>],
+    rho: &[Complex<T>],
+    tau: T,
+    work: &mut [Complex<T>],
+) -> Result<Complex<T>, Error>;
 ```
 
 - **Inputs:**
@@ -1619,7 +1798,14 @@ let model = Model::new(2, &h, &lower, &[1.0])?;
 let rho0 = [z, z, z, Complex::one()];
 let raise = [z, z, Complex::one(), z];
 let mut work = [z; 512];
-let c = two_time_correlation(&model, &raise, &lower, &rho0, 1.0, &mut work)?;
+let c = two_time_correlation(
+    &model,
+    &raise,
+    &lower,
+    &rho0,
+    1.0,
+    &mut work,
+)?;
 println!("{:.4} {:.4}", c.re, c.im);
 ```
 
@@ -1638,7 +1824,15 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn correlation_series<T: Float>(model: &Model<'_, T>, a: &[Complex<T>], b: &[Complex<T>], rho: &[Complex<T>], dtau: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn correlation_series<T: Float>(
+    model: &Model<'_, T>,
+    a: &[Complex<T>],
+    b: &[Complex<T>],
+    rho: &[Complex<T>],
+    dtau: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -1669,7 +1863,15 @@ let rho0 = [z, z, z, Complex::one()];
 let raise = [z, z, Complex::one(), z];
 let mut out = [z; 3];
 let mut work = [z; 512];
-correlation_series(&model, &raise, &lower, &rho0, 0.5, &mut out, &mut work)?;
+correlation_series(
+    &model,
+    &raise,
+    &lower,
+    &rho0,
+    0.5,
+    &mut out,
+    &mut work,
+)?;
 println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 ```
 
@@ -1688,7 +1890,14 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn qubit_relaxation<T: Float>(gamma1: T, gamma_phi: T, omega: T, rho0: &[Complex<T>], t: T, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn qubit_relaxation<T: Float>(
+    gamma1: T,
+    gamma_phi: T,
+    omega: T,
+    rho0: &[Complex<T>],
+    t: T,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -1729,7 +1938,15 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn qubit_thermal_relaxation<T: Float>(gamma1: T, nbar: T, gamma_phi: T, omega: T, rho0: &[Complex<T>], t: T, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn qubit_thermal_relaxation<T: Float>(
+    gamma1: T,
+    nbar: T,
+    gamma_phi: T,
+    omega: T,
+    rho0: &[Complex<T>],
+    t: T,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -1775,7 +1992,13 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn driven_qubit_steady_state<T: Float>(omega_rabi: T, detuning: T, gamma1: T, gamma_phi: T, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn driven_qubit_steady_state<T: Float>(
+    omega_rabi: T,
+    detuning: T,
+    gamma1: T,
+    gamma_phi: T,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -1817,7 +2040,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), Error>;
+pub fn bloch_vector<T: Float>(
+    rho: &[Complex<T>],
+    out: &mut [T],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -1854,7 +2080,12 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn bloch_state<T: Float>(x: T, y: T, z: T, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn bloch_state<T: Float>(
+    x: T,
+    y: T,
+    z: T,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -1892,7 +2123,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn normalize_ket<T: Float>(d: usize, psi: &[Complex<T>], out: &mut [Complex<T>]) -> Result<T, Error>;
+pub fn normalize_ket<T: Float>(
+    d: usize,
+    psi: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
@@ -1935,7 +2170,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn jump_probabilities<T: Float>(model: &Model<'_, T>, psi: &[Complex<T>], out: &mut [T]) -> Result<T, Error>;
+pub fn jump_probabilities<T: Float>(
+    model: &Model<'_, T>,
+    psi: &[Complex<T>],
+    out: &mut [T],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
@@ -1975,7 +2214,12 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn apply_jump<T: Float>(model: &Model<'_, T>, which: usize, psi: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn apply_jump<T: Float>(
+    model: &Model<'_, T>,
+    which: usize,
+    psi: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
@@ -2019,7 +2263,13 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn no_jump_evolve<T: Float>(model: &Model<'_, T>, psi: &[Complex<T>], t: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>;
+pub fn no_jump_evolve<T: Float>(
+    model: &Model<'_, T>,
+    psi: &[Complex<T>],
+    t: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
@@ -2064,7 +2314,14 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn jump_trajectory<T: Float>(model: &Model<'_, T>, psi0: &[Complex<T>], t: T, uniforms: &[T], out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<usize, Error>;
+pub fn jump_trajectory<T: Float>(
+    model: &Model<'_, T>,
+    psi0: &[Complex<T>],
+    t: T,
+    uniforms: &[T],
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<usize, Error>;
 ```
 
 - **Inputs:**
@@ -2094,7 +2351,14 @@ let psi = [z, Complex::one()];
 let uniforms = [0.5, 0.5, 0.5, 0.5];
 let mut out = [z; 2];
 let mut work = [z; 512];
-let jumps = jump_trajectory(&model, &psi, 1.0, &uniforms, &mut out, &mut work)?;
+let jumps = jump_trajectory(
+    &model,
+    &psi,
+    1.0,
+    &uniforms,
+    &mut out,
+    &mut work,
+)?;
 println!("{} jump", jumps);
 println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 ```
