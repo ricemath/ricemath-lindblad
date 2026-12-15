@@ -78,11 +78,11 @@ fn no_input_table_header_is_left() {
 fn every_inputs_label_has_a_list_of_items() {
     let mut lists = input_lists();
     assert_eq!(lists.len(), README.matches("**Inputs:**").count());
-    assert!(!lists.is_empty());
+    assert_ne!(lists.len(), 0);
     // A function without inputs has a sentence that starts with "None." and no list.
     lists.retain(|(_, lines)| !lines.first().is_some_and(|l| l.starts_with("None.")));
     for (before, lines) in lists {
-        assert!(!lines.is_empty());
+        assert_ne!(lines.len(), 0);
         let items: Vec<Item<'_>> = lines
             .iter()
             .map(|l| parse(l).unwrap_or_else(|| panic!("bad item: {l}")))
@@ -108,7 +108,7 @@ fn empty_units_read_no_unit_and_limits_add_to_the_meaning() {
                 item.unit
             );
             if let Some(limits) = item.limits {
-                assert!(!limits.is_empty());
+                assert_ne!(limits, "");
                 assert!(!limits.eq_ignore_ascii_case(item.meaning), "{}", item.name);
             }
         }
