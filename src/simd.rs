@@ -13,10 +13,3 @@ pub(crate) mod x86_64;
     reason = "NEON intrinsics need unsafe; each block has a SAFETY comment"
 )]
 pub(crate) mod aarch64;
-
-#[cfg(target_arch = "aarch64")]
-#[expect(
-    unsafe_code,
-    reason = "NEON intrinsics need unsafe; each block has a SAFETY comment"
-)]
-pub(crate) mod aarch64;

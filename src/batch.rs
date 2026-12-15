@@ -16,10 +16,10 @@ mod kernel;
 
 #[cfg(all(feature = "simd", target_arch = "x86_64"))]
 pub(crate) use kernel::avx2;
-#[cfg(all(feature = "simd", target_arch = "aarch64"))]
-pub(crate) use kernel::neon;
 #[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
 pub(crate) use kernel::is_f64;
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
+pub(crate) use kernel::neon;
 pub use kernel::{batch_kernel, force_scalar_kernel};
 
 use crate::complex::Complex;

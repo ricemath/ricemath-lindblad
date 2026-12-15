@@ -2,7 +2,10 @@
 
 use core::sync::atomic::{AtomicBool, Ordering};
 
-#[cfg(any(all(feature = "simd", target_arch = "x86_64"), all(feature = "simd", target_arch = "aarch64")))]
+#[cfg(any(
+    all(feature = "simd", target_arch = "x86_64"),
+    all(feature = "simd", target_arch = "aarch64")
+))]
 use crate::float::Float;
 
 /// The most lanes in one chunk.
@@ -82,14 +85,20 @@ fn neon() -> bool {
 }
 
 /// True when `T` is `f64`: the only type with an AVX2 kernel.
-#[cfg(any(all(feature = "simd", target_arch = "x86_64"), all(feature = "simd", target_arch = "aarch64")))]
+#[cfg(any(
+    all(feature = "simd", target_arch = "x86_64"),
+    all(feature = "simd", target_arch = "aarch64")
+))]
 pub(crate) fn is_f64<T: Float>() -> bool {
     T::MANTISSA_DIGITS == 53
 }
 
 /// The AVX2 kernels run for each full group of four valid lanes, from the start. Each function
 /// returns the number of lanes done; the caller runs the other lanes with the scalar function.
-#[cfg(not(any(all(feature = "simd", target_arch = "x86_64"), all(feature = "simd", target_arch = "aarch64"))))]
+#[cfg(not(any(
+    all(feature = "simd", target_arch = "x86_64"),
+    all(feature = "simd", target_arch = "aarch64")
+)))]
 mod fast {
     use crate::complex::Complex;
     use crate::float::Float;
@@ -113,15 +122,18 @@ mod fast {
     }
 }
 
-#[cfg(all(feature = "simd", target_arch = "x86_64"))]
-pub(crate) use crate::simd::x86_64::{
-    driven as fast_driven, state as fast_state, vector as fast_vector,
-};
 #[cfg(all(feature = "simd", target_arch = "aarch64"))]
 pub(crate) use crate::simd::aarch64::{
     driven as fast_driven, state as fast_state, vector as fast_vector,
 };
-#[cfg(not(any(all(feature = "simd", target_arch = "x86_64"), all(feature = "simd", target_arch = "aarch64"))))]
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+pub(crate) use crate::simd::x86_64::{
+    driven as fast_driven, state as fast_state, vector as fast_vector,
+};
+#[cfg(not(any(
+    all(feature = "simd", target_arch = "x86_64"),
+    all(feature = "simd", target_arch = "aarch64")
+)))]
 pub(crate) use fast::{driven as fast_driven, state as fast_state, vector as fast_vector};
 
 /// Runs `lane` for each lane in order, one chunk of at most 64 lanes at a time.
