@@ -57,8 +57,13 @@ fn parameters(text: &str) -> Vec<(&str, &str)> {
     else {
         return Vec::new();
     };
+    // Split at the commas outside `<...>`, so `&Model<'_, T>` stays whole.
+    let mut depth = 0_i32;
     args.0
-        .split(',')
+        .split(move |c| {
+            depth += i32::from(c == '<') - i32::from(c == '>');
+            c == ',' && depth == 0
+        })
         .filter_map(|p| p.split_once(':'))
         .map(|(n, t)| (n.trim(), t.trim()))
         .collect()
