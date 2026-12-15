@@ -56,7 +56,6 @@ while ( $text =~ /^=head2[ ]+(\w+)\s*\n(.*?)(?=^=head[12]|^=cut)/xmsg ) {
 my @exports = @Math::RiceMath::Lindblad::EXPORT_OK;
 ok( scalar @exports, 'EXPORT_OK is not empty' );
 for my $name (@exports) {
-    next if $name =~ /_f32\z/xms;
     ok( defined $doc{$name} && $doc{$name} =~ /\S/xms, "POD documents $name" );
 }
 
