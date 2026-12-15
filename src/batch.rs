@@ -14,7 +14,9 @@
 
 mod kernel;
 
-pub use kernel::batch_kernel;
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+pub(crate) use kernel::{avx2, is_f64};
+pub use kernel::{batch_kernel, force_scalar_kernel};
 
 use crate::complex::Complex;
 use crate::error::Error;
@@ -55,9 +57,12 @@ fn want(name: &'static str, expected: usize, actual: usize) -> Result<(), BatchE
     }
 }
 
-fn finish(failed: Option<(usize, Error)>) -> Result<(), BatchError> {
-    failed.map_or(Ok(()), |(index, error)| {
-        Err(BatchError::Lane { index, error })
+fn finish(failed: Option<(usize, Error)>, skipped: usize) -> Result<(), BatchError> {
+    failed.map_or(Ok(()), |(i, error)| {
+        Err(BatchError::Lane {
+            index: i + skipped,
+            error,
+        })
     })
 }
 
@@ -93,10 +98,17 @@ pub fn bloch_state_batch<T: Float>(
     want("y", x.len(), y.len())?;
     want("z", x.len(), z.len())?;
     want("out", x.len() * 4, out.len())?;
-    let lanes = x.iter().zip(y).zip(z).zip(out.chunks_exact_mut(4));
-    finish(kernel::run(lanes, |(((a, b), c), o)| {
-        bloch_state(*a, *b, *c, o)
-    }))
+    let done = kernel::fast_state(x, y, z, out);
+    let lanes = x
+        .iter()
+        .zip(y)
+        .zip(z)
+        .zip(out.chunks_exact_mut(4))
+        .skip(done);
+    finish(
+        kernel::run(lanes, |(((a, b), c), o)| bloch_state(*a, *b, *c, o)),
+        done,
+    )
 }
 
 /// Writes [`bloch_vector`] for each lane: `rho` has four entries per lane and `out` has three.
@@ -127,8 +139,9 @@ pub fn bloch_state_batch<T: Float>(
 pub fn bloch_vector_batch<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), BatchError> {
     want("out", out.len() / 3 * 3, out.len())?;
     want("rho", out.len() / 3 * 4, rho.len())?;
-    let lanes = rho.chunks_exact(4).zip(out.chunks_exact_mut(3));
-    finish(kernel::run(lanes, |(r, o)| bloch_vector(r, o)))
+    let done = kernel::fast_vector(rho, out);
+    let lanes = rho.chunks_exact(4).zip(out.chunks_exact_mut(3)).skip(done);
+    finish(kernel::run(lanes, |(r, o)| bloch_vector(r, o)), done)
 }
 
 /// Writes [`driven_qubit_steady_state`] for each lane: lane `i` is `out[4*i..4*i+4]`.
@@ -167,13 +180,18 @@ pub fn driven_qubit_steady_state_batch<T: Float>(
     want("gamma1", n, gamma1.len())?;
     want("gamma_phi", n, gamma_phi.len())?;
     want("out", n * 4, out.len())?;
+    let done = kernel::fast_driven(omega_rabi, detuning, gamma1, gamma_phi, out);
     let lanes = omega_rabi
         .iter()
         .zip(detuning)
         .zip(gamma1)
         .zip(gamma_phi)
-        .zip(out.chunks_exact_mut(4));
-    finish(kernel::run(lanes, |((((w, d), g), p), o)| {
-        driven_qubit_steady_state(*w, *d, *g, *p, o)
-    }))
+        .zip(out.chunks_exact_mut(4))
+        .skip(done);
+    finish(
+        kernel::run(lanes, |((((w, d), g), p), o)| {
+            driven_qubit_steady_state(*w, *d, *g, *p, o)
+        }),
+        done,
+    )
 }

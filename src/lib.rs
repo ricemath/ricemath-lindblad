@@ -75,7 +75,8 @@
 //! assert!((norm - excited).abs() < 1e-12);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 mod complex;
 mod error;
@@ -94,6 +95,8 @@ pub mod operators;
 pub mod propagate;
 pub mod qubit;
 pub mod rk4;
+#[cfg(feature = "simd")]
+mod simd;
 pub mod steady;
 pub mod trajectory;
 
