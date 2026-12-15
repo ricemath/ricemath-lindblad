@@ -206,6 +206,7 @@ fn measurements() -> io::Result<()> {
             force_scalar_kernel(false);
             let simd = measure(|| inputs.run(function, false), repeats);
             assert_eq!(inputs.bits(), expected);
+            let name = function.name();
             writeln!(
                 stdout,
                 "| `{name}` | {n} | {scalar:.1} | {batch:.1} | {simd:.1} |"
