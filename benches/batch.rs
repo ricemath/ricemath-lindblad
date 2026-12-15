@@ -59,11 +59,22 @@ use ricemath_lindblad::{Complex, bloch_state, bloch_vector, driven_qubit_steady_
 use std::io::{self, Write};
 use std::time::Instant;
 
-const FUNCTIONS: [&str; 3] = [
-    "bloch_state_batch",
-    "bloch_vector_batch",
-    "driven_qubit_steady_state_batch",
-];
+#[derive(Clone, Copy)]
+enum Function {
+    State,
+    Vector,
+    Driven,
+}
+
+impl Function {
+    fn name(self) -> &'static str {
+        match self {
+            Self::State => "bloch_state_batch",
+            Self::Vector => "bloch_vector_batch",
+            Self::Driven => "driven_qubit_steady_state_batch",
+        }
+    }
+}
 
 struct Inputs {
     x: Vec<f64>,
@@ -78,13 +89,13 @@ struct Inputs {
 impl Inputs {
     fn new(n: usize) -> Self {
         let x: Vec<_> = (0..n)
-            .map(|i| 0.125 + f64::from(u8::try_from(i % 31).unwrap()) / 128.0)
+            .map(|i| 0.125 + f64::from(u8::try_from(i % 31).unwrap_or(0)) / 128.0)
             .collect();
         let y: Vec<_> = x.iter().map(|v| -v * 0.5).collect();
         let z = vec![-0.5; n];
         let mut rho = vec![Complex::zero(); 4 * n];
         for (((a, b), c), out) in x.iter().zip(&y).zip(&z).zip(rho.chunks_exact_mut(4)) {
-            bloch_state(*a, *b, *c, out).unwrap();
+            assert!(bloch_state(*a, *b, *c, out).is_ok());
         }
         Self {
             x,
@@ -97,7 +108,7 @@ impl Inputs {
         }
     }
 
-    fn run(&mut self, function: &str, scalar: bool) {
+    fn run(&mut self, function: Function, scalar: bool) {
         let Self {
             x,
             y,
@@ -108,28 +119,27 @@ impl Inputs {
             vector,
         } = black_box(self);
         match (function, scalar) {
-            ("bloch_state_batch", true) => {
+            (Function::State, true) => {
                 for (((a, b), c), o) in x.iter().zip(&*y).zip(&*z).zip(out.chunks_exact_mut(4)) {
-                    bloch_state(*a, *b, *c, o).unwrap();
+                    assert!(bloch_state(*a, *b, *c, o).is_ok());
                 }
             }
-            ("bloch_state_batch", false) => bloch_state_batch(x, y, z, out).unwrap(),
-            ("bloch_vector_batch", true) => {
+            (Function::State, false) => assert!(bloch_state_batch(x, y, z, out).is_ok()),
+            (Function::Vector, true) => {
                 for (r, o) in rho.chunks_exact(4).zip(vector.chunks_exact_mut(3)) {
-                    bloch_vector(r, o).unwrap();
+                    assert!(bloch_vector(r, o).is_ok());
                 }
             }
-            ("bloch_vector_batch", false) => bloch_vector_batch(rho, vector).unwrap(),
-            ("driven_qubit_steady_state_batch", true) => {
+            (Function::Vector, false) => assert!(bloch_vector_batch(rho, vector).is_ok()),
+            (Function::Driven, true) => {
                 for (((a, b), g), o) in x.iter().zip(&*y).zip(&*rates).zip(out.chunks_exact_mut(4))
                 {
-                    driven_qubit_steady_state(*a, *b, *g, 0.125, o).unwrap();
+                    assert!(driven_qubit_steady_state(*a, *b, *g, 0.125, o).is_ok());
                 }
             }
-            ("driven_qubit_steady_state_batch", false) => {
-                driven_qubit_steady_state_batch(x, y, rates, z, out).unwrap();
+            (Function::Driven, false) => {
+                assert!(driven_qubit_steady_state_batch(x, y, rates, z, out).is_ok());
             }
-            _ => panic!("unknown benchmark function"),
         }
         black_box(out);
         black_box(vector);
@@ -179,11 +189,11 @@ fn measurements() -> io::Result<()> {
         "| Function | Elements | Scalar loop ns | Batch scalar ns | Batch SIMD ns |"
     )?;
     writeln!(stdout, "|---|---:|---:|---:|---:|")?;
-    for function in FUNCTIONS {
+    for function in [Function::State, Function::Vector, Function::Driven] {
         for n in [64, 1_000, 100_000] {
             let mut inputs = Inputs::new(n);
             // Use a valid dephasing rate in the driven-state case.
-            if function == "driven_qubit_steady_state_batch" {
+            if matches!(function, Function::Driven) {
                 inputs.z.fill(0.125);
             }
             let repeats = u32::try_from(1_000_000 / n).unwrap();
@@ -198,7 +208,7 @@ fn measurements() -> io::Result<()> {
             assert_eq!(inputs.bits(), expected);
             writeln!(
                 stdout,
-                "| `{function}` | {n} | {scalar:.1} | {batch:.1} | {simd:.1} |"
+                "| `{name}` | {n} | {scalar:.1} | {batch:.1} | {simd:.1} |"
             )?;
         }
     }
