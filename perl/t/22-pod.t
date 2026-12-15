@@ -25,23 +25,33 @@ sub slurp {
     return $text;
 }
 
-# Given every .pm file under lib/, when Pod::Checker runs, then there are 0 errors and 0 warnings.
-my @modules;
-find( { wanted => sub { push @modules, $File::Find::name if /[.]pm\z/xms }, no_chdir => 1 }, $lib );
-ok( scalar @modules, 'found .pm files under lib/' );
-for my $file ( sort @modules ) {
-    my $checker = Pod::Checker->new( -warnings => 2 );
-    open my $null, '>', File::Spec->devnull or croak "devnull: $!";
-    $checker->parse_from_file( $file, $null );
-    close $null or croak "close: $!";
-    is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "Pod::Checker is clean for $file" );
+# Given every module, when Pod::Checker runs, then it reports no errors or warnings.
+sub check_modules {
+    my @modules;
+    find( { wanted => sub { push @modules, $File::Find::name if /[.]pm\z/xms }, no_chdir => 1 },
+        $lib );
+    ok( scalar @modules, 'found .pm files under lib/' );
+    for my $file ( sort @modules ) {
+        my $checker = Pod::Checker->new( -warnings => 2 );
+        open my $null, '>', File::Spec->devnull or croak "devnull: $!";
+        $checker->parse_from_file( $file, $null );
+        close $null or croak "close: $!";
+        is( [ $checker->num_errors, $checker->num_warnings ],
+            [ 0,                    0 ],
+            "Pod::Checker is clean for $file"
+        );
+    }
+    return;
 }
+check_modules();
 
 # Given the main module, when its headings are read, then all 13 sections exist in order.
 my $text     = slurp($main);
 my @expected = (
-    'NAME',    'VERSION',            'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION', 'EXPORTS', 'FUNCTIONS',
-    'ERRORS',  'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE',
 );
 my @heads = $text =~ /^=head1[ ]+(.+?)\s*$/xmsg;
 is( \@heads, \@expected, 'the 13 required =head1 sections are present in order' );
@@ -59,29 +69,41 @@ for my $name (@exports) {
     ok( defined $doc{$name} && $doc{$name} =~ /\S/xms, "POD documents $name" );
 }
 
-# Given the SYNOPSIS code block, when it runs with this Perl, then it exits 0 and prints text.
-my ($syn) = $text =~ /^=head1[ ]SYNOPSIS\s*\n(.*?)^=head1/xms;
-my @code;
-for my $line ( split /\n/xms, $syn // q{} ) {
-    last if @code && $line =~ /\S/xms && $line !~ /\A[ ]/xms;
-    push @code, $line =~ s/\A[ ]{4}//xmsr if $line =~ /\A[ ]{4}/xms || ( @code && $line eq q{} );
-}
-my $code = join "\n", @code;
-like( $code, qr/use[ ]Math::RiceMath::Lindblad/xms, 'SYNOPSIS imports the module' );
-unlike( $code, qr/print[^\n]*\$VERSION|VERSION[ ]*;/xms, 'SYNOPSIS does not just print $VERSION' );
-like( $code, qr/printf?[ ]/xms, 'SYNOPSIS prints results' );
-my $have_lib = $ENV{RICEMATH_LINDBLAD_LIB} && -f $ENV{RICEMATH_LINDBLAD_LIB};
-if ($have_lib) {
+# Given the SYNOPSIS, when executed, then it exits 0 and prints the documented output.
+sub check_synopsis {
+    my ($pod)   = @_;
+    my ($syn)   = $pod            =~ /^=head1[ ]SYNOPSIS\s*\n(.*?)^=head1/xms;
+    my ($block) = ( $syn // q{} ) =~ /((?:^[ ]{4}[^\n]*\n|^\n)+)/xms;
+    my $code    = $block // q{};
+    $code =~ s/^[ ]{4}//gxms;
+    like( $code, qr/use[ ]strict;/xms,                  'SYNOPSIS enables strict' );
+    like( $code, qr/use[ ]warnings;/xms,                'SYNOPSIS enables warnings' );
+    like( $code, qr/use[ ]Math::RiceMath::Lindblad/xms, 'SYNOPSIS imports the module' );
+    unlike( $code, qr/\$VERSION/xms, 'SYNOPSIS computes results instead of printing VERSION' );
+    like( $code, qr/printf?[ ]/xms, 'SYNOPSIS prints results' );
+    my $native = eval { Math::RiceMath::Lindblad::FFI::find_library() };
+    my $error  = $@;
+
+    if ( !$native && !defined $ENV{RICEMATH_LINDBLAD_LIB} ) {
+        isa_ok( $error, ['Math::RiceMath::Lindblad::Error::LibraryNotFound'] );
+    SKIP: { skip 'no native library found on this machine', 2; }
+        return;
+    }
     my ( $fh, $script ) = tempfile( 'synopsis-XXXXXX', SUFFIX => '.pl', TMPDIR => 1, UNLINK => 1 );
     print {$fh} $code or croak "write: $!";
-    close $fh or croak "close: $!";
-    my $output = qx{"$^X" "-I$lib" "$script" 2>&1};
+    close $fh         or croak "close: $!";
+    open my $run, '-|', $^X, "-I$lib", $script or croak "run synopsis: $!";
+    my $output = do { local $/ = undef; <$run> };
+    my $closed = close $run;
     is( $?, 0, 'SYNOPSIS exits 0' );
-    like( $output, qr/\S/xms, 'SYNOPSIS prints non-empty output' );
+    my ($expected) = ( $syn // q{} ) =~ /The[ ]program[ ]prints:\n\n(.*)/xms;
+    $expected //= q{};
+    $expected =~ s/^[ ]{4}//gxms;
+    $expected =~ s/\s+\z/\n/xms;
+    ok( $closed && $output && $output eq $expected, 'SYNOPSIS prints its concrete results' );
+    return;
 }
-else {
-    note('RICEMATH_LINDBLAD_LIB names no native library; SYNOPSIS run skipped');
-}
+check_synopsis($text);
 
 # Given the dist, when Changes is read, then it mentions the current version.
 my $changes = File::Spec->catfile( $dist, 'Changes' );
