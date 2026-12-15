@@ -342,6 +342,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "cargo test --features simd (AVX2 kernels, bit-identical to the scalar kernels)"
+cargo test --offline --locked $J --features simd
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
@@ -458,11 +461,11 @@ printf '%s\n' "$build_status" > target/pyo3/build-status.txt
 cargo metadata --offline --no-deps --format-version 1 > target/pyo3/root-metadata.json
 : > target/pyo3/root-cargo.diff
 : > target/pyo3/root-base.txt
-# The base is the parent of the commit that added python/pyo3/Cargo.toml (a local main
-# branch can be stale, so a merge base with it would show other rows' changes).
+# Compare the commit that added python/pyo3/Cargo.toml with its parent.
+# Later changes, such as new features, are outside this historical check.
 added=$(git log --format=%H --diff-filter=A -- python/pyo3/Cargo.toml 2>/dev/null | tail -n 1 || true)
 if [ -n "$added" ] && base=$(git rev-parse --verify --quiet "$added^"); then
-  git diff -U0 "$base" -- Cargo.toml > target/pyo3/root-cargo.diff
+  git diff -U0 "$base" "$added" -- Cargo.toml > target/pyo3/root-cargo.diff
   printf '%s\n' "$base" > target/pyo3/root-base.txt
 fi
 step "Python: package tests under pytest (ctypes over the C library)"
