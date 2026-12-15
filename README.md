@@ -10,7 +10,7 @@ All formulas use `hbar = 1`.
 
 - `no_std` (disable the default `std` feature).
 - No allocation: the caller supplies all storage.
-- No unsafe code.
+- No unsafe code with the default features.
 - `f32` and `f64`.
 - All transcendental math uses `libm`.
 
@@ -34,6 +34,22 @@ ricemath-lindblad = "0.1"
 - Import line: `use ricemath_lindblad::{Complex, Model, evolve_exact};` (the crate root exports every function).
 
 Releases on crates.io: 0.1.0 and 0.1.1, both on 2026-12-08.
+
+### Optional SIMD feature
+
+Enable `simd` in a checkout dependency:
+
+```toml
+ricemath-lindblad = { path = "path/to/ricemath-lindblad", features = ["simd"] }
+```
+
+The feature is off by default. It adds AVX2 kernels on x86-64 and NEON kernels on ARM64
+for `bloch_state_batch`, `bloch_vector_batch`, and `driven_qubit_steady_state_batch`.
+These kernels use `f64`. Other types and unsupported processors use the scalar kernel.
+Each result has the same bits as a call to the scalar function for that element.
+The kernels use no fused multiply-add and keep the scalar order of operations.
+The feature compiles small unsafe blocks for the processor intrinsics.
+See [the measured batch benchmarks](docs/benchmarks.md) for timings and the repeat command.
 
 ### Use from other languages
 

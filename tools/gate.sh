@@ -339,6 +339,9 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
