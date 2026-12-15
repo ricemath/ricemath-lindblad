@@ -138,6 +138,11 @@ Each function has an C<_f32> twin with the same arguments. The twin works in
 single precision (about 7 digits). The other functions use double precision
 (about 16 digits).
 
+A function that only writes arrays returns C<undef>. A real scalar result is
+a Perl number. A complex scalar result is a hash reference with C<re> and
+C<im>. Step counts and jump counts are Perl integers. Each return value and
+output array is described below.
+
 =head2 complex_expm
 
 Computes e to the power of a matrix times a number. Use it for exact evolution or for your own linear systems.

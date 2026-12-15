@@ -89,6 +89,7 @@ sub check_synopsis {
     SKIP: { skip 'no native library found on this machine', 2; }
         return;
     }
+    local $ENV{RICEMATH_LINDBLAD_LIB} = $ENV{RICEMATH_LINDBLAD_LIB} // $native;
     my ( $fh, $script ) = tempfile( 'synopsis-XXXXXX', SUFFIX => '.pl', TMPDIR => 1, UNLINK => 1 );
     print {$fh} $code or croak "write: $!";
     close $fh         or croak "close: $!";
