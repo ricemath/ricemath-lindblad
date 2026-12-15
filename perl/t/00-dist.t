@@ -60,14 +60,18 @@ is( scalar @Math::RiceMath::Lindblad::EXPORT_OK, 82, 'all functions export both 
 my $workflow = File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );
 ok( -f $workflow, 'CPAN workflow exists' );
 my $workflow_text = read_text($workflow);
-like( $workflow_text, qr/tags:\s*\[['"]v\*['"],\s*['"]perl-v\*['"]\]/xms,
-    'workflow triggers on v* and perl-v* tags' );
-like( $workflow_text, qr/^\s*workflow_dispatch\s*:/xms,
-    'workflow supports manual test runs' );
-like( $workflow_text, qr/^\s*environment:\s*cpan\s*$/xms,
-    'publish uses the cpan environment' );
-like( $workflow_text, qr{https://fastapi[.]metacpan[.]org}xms,
-    'publish checks MetaCPAN for an existing release' );
+like(
+    $workflow_text,
+    qr/tags:\s*\[['"]v\*['"],\s*['"]perl-v\*['"]\]/xms,
+    'workflow triggers on v* and perl-v* tags'
+);
+like( $workflow_text, qr/^\s*workflow_dispatch\s*:/xms,   'workflow supports manual test runs' );
+like( $workflow_text, qr/^\s*environment:\s*cpan\s*$/xms, 'publish uses the cpan environment' );
+like(
+    $workflow_text,
+    qr{https://fastapi[.]metacpan[.]org}xms,
+    'publish checks MetaCPAN for an existing release'
+);
 like(
     $workflow_text,
     qr/if:\s*github[.]event_name\s*==\s*'push'\s*&&/xms,
@@ -75,10 +79,16 @@ like(
 );
 like( $workflow_text, qr{startsWith\(github[.]ref,\s*'refs/tags/v'\)}xms,
     'publish accepts v tags' );
-like( $workflow_text, qr{startsWith\(github[.]ref,\s*'refs/tags/perl-v'\)}xms,
-    'publish accepts perl-v tags' );
-like( $workflow_text, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
-    'workflow uploads with cpan-upload' );
+like(
+    $workflow_text,
+    qr{startsWith\(github[.]ref,\s*'refs/tags/perl-v'\)}xms,
+    'publish accepts perl-v tags'
+);
+like(
+    $workflow_text,
+    qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
+    'workflow uploads with cpan-upload'
+);
 
 done_testing;
 
