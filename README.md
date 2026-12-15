@@ -40,7 +40,7 @@ Releases on crates.io: 0.1.0 and 0.1.1, both on 2026-12-08.
 Enable `simd` in a checkout dependency:
 
 ```toml
-ricemath-lindblad = { path = "path/to/ricemath-lindblad", features = ["simd"] }
+ricemath-lindblad = { path = "../ricemath-lindblad", features = ["simd"] }
 ```
 
 The feature is off by default. It adds AVX2 kernels on x86-64 and NEON kernels on ARM64
