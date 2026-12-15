@@ -293,6 +293,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: plain words, Languages line, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -337,6 +341,25 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "cargo test --features simd (AVX2 kernels, bit-identical to the scalar kernels)"
+cargo test --offline --locked $J --features simd
+
+step "ARM64 (NEON): clippy for aarch64-unknown-linux-gnu with the feature, batch tests under qemu-aarch64"
+A64=aarch64-unknown-linux-gnu
+if rustup target list --installed 2>/dev/null | grep -qx "$A64"; then
+    cargo clippy --offline --locked $J --target "$A64" --features simd --lib -- -D warnings
+else
+    echo "SKIPPED: ARM64: Rust target $A64 is not installed (clippy)"
+fi
+if command -v qemu-aarch64 >/dev/null && command -v aarch64-linux-gnu-gcc >/dev/null \
+    && rustup target list --installed 2>/dev/null | grep -qx "$A64"; then
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+        CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+        cargo test --offline --locked $J --target "$A64" --features simd --test batch
+else
+    echo "SKIPPED: ARM64: qemu-aarch64, aarch64-linux-gnu-gcc or the Rust target is not installed (batch tests)"
+fi
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -454,11 +477,11 @@ printf '%s\n' "$build_status" > target/pyo3/build-status.txt
 cargo metadata --offline --no-deps --format-version 1 > target/pyo3/root-metadata.json
 : > target/pyo3/root-cargo.diff
 : > target/pyo3/root-base.txt
-# The base is the parent of the commit that added python/pyo3/Cargo.toml (a local main
-# branch can be stale, so a merge base with it would show other rows' changes).
+# Compare the commit that added python/pyo3/Cargo.toml with its parent.
+# Later changes, such as new features, are outside this historical check.
 added=$(git log --format=%H --diff-filter=A -- python/pyo3/Cargo.toml 2>/dev/null | tail -n 1 || true)
 if [ -n "$added" ] && base=$(git rev-parse --verify --quiet "$added^"); then
-  git diff -U0 "$base" -- Cargo.toml > target/pyo3/root-cargo.diff
+  git diff -U0 "$base" "$added" -- Cargo.toml > target/pyo3/root-cargo.diff
   printf '%s\n' "$base" > target/pyo3/root-base.txt
 fi
 step "Python: package tests under pytest (ctypes over the C library)"
@@ -481,7 +504,7 @@ if command -v maturin >/dev/null 2>&1; then
   shopt -u nullglob
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in target/wheels, found ${#wheels[@]}"
   case "${wheels[0]##*/}" in
-    pyrmathlindblad-0.1.1-cp311-abi3-*.whl) ;;
+    pyrmathlindblad-0.1.2-cp311-abi3-*.whl) ;;
     *) fail "unexpected wheel name (not abi3): ${wheels[0]}" ;;
   esac
   python3 -m venv --clear --system-site-packages target/wheel-venv
@@ -563,6 +586,15 @@ else
   mkdir -p target/perl
   cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/perl/fixture_results.tsv
   RICEMATH_LINDBLAD_LIB="$PWD/target/release/libricemath_lindblad_capi.so" RICEMATH_LINDBLAD_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+  step "Perl: standalone CPAN tarball test outside the repository"
+  PWD_GATE="$PWD"
+  cpan_src="$(mktemp -d)"
+  cpan_out="$(mktemp -d)"
+  cp -R perl "$cpan_src/perl"
+  (cd "$cpan_src/perl" && perl Makefile.PL && make distcheck && make dist)
+  tar -xzf "$cpan_src/perl/Math-RiceMath-Lindblad-v0.1.2.tar.gz" -C "$cpan_out"
+  (cd "$cpan_out/Math-RiceMath-Lindblad-v0.1.2" && perl Makefile.PL && RICEMATH_LINDBLAD_LIB="$PWD_GATE/target/release/libricemath_lindblad_capi.so" make test)
 fi
 
 step "MATLAB: generated files match the C header"

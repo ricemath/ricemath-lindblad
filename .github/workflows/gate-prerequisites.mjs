@@ -217,7 +217,7 @@ function assertGateContract(source) {
   assert.equal(source.includes('have_go'), false, source);
   assert.equal(source.includes('have()'), false, source);
   const skipped = source.split('\n').filter((line) => line.includes('SKIPPED'));
-  assert.deepEqual(skipped.filter((line) => !/SKIPPED: (MATLAB|Excel|XLL):/.test(line)), [
+  assert.deepEqual(skipped.filter((line) => !/SKIPPED: (MATLAB|Excel|XLL|ARM64):/.test(line)), [
     'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
     'if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"',
     '  echo "SKIPPED: setuptools or wheel is not installed"',
@@ -471,6 +471,29 @@ test('a filled doi in CITATION.cff fails the release step', () => {
     name === 'CITATION.cff' ? `${text}doi: "10.1/x"\n` : text);
   assert.ifError(result.error);
   assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+});
+
+// Given each tool that the gate needs, when the setup is read, then the setup installs it or the runner image has it.
+const imageTools = ['c++', 'cargo', 'cc', 'g++', 'gcc', 'nm', 'node', 'python3', 'rustup', 'go'];
+const installers = {
+  'clang-tidy': 'clang-tidy',
+  cppcheck: 'cppcheck.git',
+  gofumpt: 'mvdan.cc/gofumpt@v',
+  goimports: 'x/tools/cmd/goimports@v',
+  'golangci-lint': 'golangci-lint@v',
+  ruff: 'ruff==',
+  staticcheck: 'staticcheck@v',
+  tsc: 'typescript@',
+};
+test('setup installs every tool that the gate uses, with a fixed version', () => {
+  const setup = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8');
+  for (const tool of tools) {
+    if (imageTools.includes(tool)) continue;
+    assert.ok(installers[tool], 'no installer is known for tool ' + tool);
+    assert.ok(setup.includes(installers[tool]), 'setup does not install tool ' + tool);
+  }
+  assert.ok(setup.includes('--branch 2.19.0'), 'cppcheck version is not fixed');
+  for (const target of targets) assert.ok(setup.includes(target), 'setup lacks target ' + target);
 });
 
 // Given the release workflow, when inspected, then it provisions and runs the complete gate.

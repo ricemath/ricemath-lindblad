@@ -183,6 +183,24 @@ Output types shown are for `double`; `_f32` substitutes `float` and
 | `rm_lindblad_error_kind_name` | `int32_t code` | Static `const char *` kind name | C boundary helper |
 | `rm_lindblad_version` | `void` | Static `const char *` version | `VERSION` |
 
+## Prebuilt archives
+
+Prebuilt archives are on the release page: https://github.com/ricemath/ricemath-lindblad/releases
+
+The archive name is `ricemath-lindblad-capi-<version>-<target>.tar.gz`. On Windows the archive is `.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive holds `include/ricemath_lindblad.h`, the shared and static libraries in `lib/`, and the license files.
+
+To verify the files, download `SHA256SUMS.txt` and the archive. Then run `sha256sum -c SHA256SUMS.txt`.
+
 ## Example
 
 [example.c](../capi/examples/example.c) calls oscillator, observation, jump,

@@ -8,7 +8,7 @@ is never code-signed. There is no signing step or certificate placeholder in the
 
 ## Which route
 
-Use the [Office.js add-in](excel.md) where available: Excel on the web, Mac and Windows.
+Use the [Office.js add-in](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md) where available: Excel on the web, Mac and Windows.
 The XLL is for Windows desktop Excel, needs no web server and can be faster on large sheets;
 no comparative benchmark is supplied. Both routes use the same `LINDBLAD.<ID>` names, so
 load only one route in an Excel session.
@@ -18,7 +18,7 @@ load only one route in an Excel session.
 The table gives Excel arguments in order and the double-precision C function. XLL models
 use four separate arguments, `d,h,jumps,rates`, rather than the Office.js model record.
 C buffer lengths, output, workspace and detail arguments are managed by the XLL.
-See [the C API](c-api.md) for C signatures and validation rules.
+See [the C API](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md) for C signatures and validation rules.
 
 Complex ranges contain alternating real and imaginary parts, row by row, two cells per
 complex entry. A row or column is convenient; rectangular ranges are flattened row by row.
@@ -148,7 +148,7 @@ Do not load the Office.js route at the same time. The XLL needs no local web ser
 
 ## The declarations
 
-[excel-xll/src/xll_abi.h](../excel-xll/src/xll_abi.h) contains this project's own declarations
+[excel-xll/src/xll_abi.h](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/../excel-xll/src/xll_abi.h) contains this project's own declarations
 written from the public C API reference. No Microsoft SDK file is in the tree, fetched, read
 or copied. These declarations are project text under the repository's `MIT OR Apache-2.0`
 licence, not an imported SDK. No further reference locator is claimed here.

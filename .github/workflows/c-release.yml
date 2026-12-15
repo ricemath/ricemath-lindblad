@@ -1,0 +1,132 @@
+name: c-release
+
+on:
+  push:
+    tags: ['v*', 'c-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            shared: libricemath_lindblad_capi.so
+            static: libricemath_lindblad_capi.a
+            ext: tar.gz
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            shared: libricemath_lindblad_capi.so
+            static: libricemath_lindblad_capi.a
+            ext: tar.gz
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            shared: libricemath_lindblad_capi.dylib
+            static: libricemath_lindblad_capi.a
+            ext: tar.gz
+          - target: aarch64-apple-darwin
+            os: macos-15
+            shared: libricemath_lindblad_capi.dylib
+            static: libricemath_lindblad_capi.a
+            ext: tar.gz
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            shared: ricemath_lindblad_capi.dll
+            static: ricemath_lindblad_capi.lib
+            ext: zip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Add the Rust target
+        shell: bash
+        run: rustup target add "${{ matrix.target }}"
+      - name: Build
+        shell: bash
+        run: cargo build --locked --release --target "${{ matrix.target }}" -p ricemath-lindblad-capi
+      - name: Stage and pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          VER=$(sed -n 's/^version = "\(.*\)"/\1/p' capi/Cargo.toml | head -n 1)
+          NAME="ricemath-lindblad-capi-${VER}-${{ matrix.target }}"
+          OUT="target/${{ matrix.target }}/release"
+          mkdir -p "dist/${NAME}/include" "dist/${NAME}/lib"
+          cp capi/include/ricemath_lindblad.h "dist/${NAME}/include/"
+          cp "${OUT}/${{ matrix.shared }}" "dist/${NAME}/lib/"
+          if [ "${{ matrix.ext }}" = "zip" ]; then
+            cp "${OUT}/ricemath_lindblad_capi.dll.lib" "dist/${NAME}/lib/"
+            if [ -f "${OUT}/ricemath_lindblad_capi.lib" ]; then cp "${OUT}/ricemath_lindblad_capi.lib" "dist/${NAME}/lib/"; fi
+          else
+            cp "${OUT}/${{ matrix.static }}" "dist/${NAME}/lib/"
+          fi
+          cp LICENSE-MIT LICENSE-APACHE NOTICE "dist/${NAME}/"
+          cd dist
+          if [ "${{ matrix.ext }}" = "zip" ]; then
+            7z a "${NAME}.zip" "${NAME}"
+          else
+            tar -czf "${NAME}.tar.gz" "${NAME}"
+          fi
+      - name: Smoke compile and link
+        if: matrix.target == 'x86_64-unknown-linux-gnu' || matrix.target == 'aarch64-apple-darwin'
+        shell: bash
+        run: |
+          set -euo pipefail
+          VER=$(sed -n 's/^version = "\(.*\)"/\1/p' capi/Cargo.toml | head -n 1)
+          NAME="ricemath-lindblad-capi-${VER}-${{ matrix.target }}"
+          cd dist
+          tar -xzf "${NAME}.tar.gz"
+          printf '#include "ricemath_lindblad.h"\nint main(void) { return 0; }\n' > smoke.c
+          cc -std=c99 -I"${NAME}/include" smoke.c "${NAME}/lib/libricemath_lindblad_capi.a" -o smoke_static -lm -ldl -lpthread
+          ./smoke_static
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archive-${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Check the tag against Cargo.toml
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME#c-}"
+          TAG="${TAG#v}"
+          VER=$(sed -n 's/^version = "\(.*\)"/\1/p' capi/Cargo.toml | head -n 1)
+          [ "$TAG" = "$VER" ] || { echo "tag $TAG differs from Cargo.toml $VER"; exit 1; }
+      - name: Write SHA256SUMS.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd artifacts
+          sha256sum ricemath-lindblad-capi-* > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Upload to the GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd artifacts
+          if ! gh release view "${{ github.ref_name }}" >/dev/null 2>&1; then
+            gh release create "${{ github.ref_name }}" --title "${{ github.ref_name }}" --notes "Prebuilt C archives. Verify with sha256sum -c SHA256SUMS.txt."
+          fi
+          gh release upload "${{ github.ref_name }}" ricemath-lindblad-capi-* SHA256SUMS.txt --clobber
