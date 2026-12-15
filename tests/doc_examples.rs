@@ -25,7 +25,7 @@ fn readme_function_index_covers_root_exports() {
         }
         for name in exports.trim_matches(['{', '}']).split(", ") {
             assert_eq!(
-                readme.matches(&format!("| [`{name}`](#{name}) | ")).count(),
+                readme.matches(&format!("- [`{name}`](#{name}): returns ")).count(),
                 1
             );
         }
