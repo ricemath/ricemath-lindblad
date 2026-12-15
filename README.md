@@ -56,7 +56,8 @@ See [the measured batch benchmarks](docs/benchmarks.md) for timings and the repe
 - Python: `pip install pyrmathlindblad` (0.1.1, released 2026-12-11). See [docs/python.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python.md).
 - JavaScript and TypeScript: `npm install @ricemath/lindblad` (0.1.1, released 2026-12-12). See [docs/wasm.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/wasm.md).
 - Go: not released yet, and `go get` does not work yet. Build it from a checkout of the repository with `go build ./...` in the `go/` folder. See [docs/go.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/go.md).
-- C, Perl, MATLAB and Octave, Excel: in the repository only, in no package registry. Build them from a checkout. See [docs/c-api.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md), [docs/perl.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md), [docs/matlab.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md) and [docs/excel-xll.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel-xll.md).
+- C, MATLAB and Octave, Excel: in the repository only, in no package registry. Build them from a checkout. See [docs/c-api.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md), [docs/matlab.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md).
+- Perl: `cpanm Math::RiceMath::Lindblad`. See [docs/perl.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md).
 
 ## Quick start
 
