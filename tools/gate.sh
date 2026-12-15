@@ -345,6 +345,22 @@ cargo test --offline --locked $J --workspace
 step "cargo test --features simd (AVX2 kernels, bit-identical to the scalar kernels)"
 cargo test --offline --locked $J --features simd
 
+step "ARM64 (NEON): clippy for aarch64-unknown-linux-gnu with the feature, batch tests under qemu-aarch64"
+A64=aarch64-unknown-linux-gnu
+if rustup target list --installed 2>/dev/null | grep -qx "$A64"; then
+    cargo clippy --offline --locked $J --target "$A64" --features simd --lib -- -D warnings
+else
+    echo "SKIPPED: ARM64: Rust target $A64 is not installed (clippy)"
+fi
+if command -v qemu-aarch64 >/dev/null && command -v aarch64-linux-gnu-gcc >/dev/null \
+    && rustup target list --installed 2>/dev/null | grep -qx "$A64"; then
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+        CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+        cargo test --offline --locked $J --target "$A64" --features simd --test batch
+else
+    echo "SKIPPED: ARM64: qemu-aarch64, aarch64-linux-gnu-gcc or the Rust target is not installed (batch tests)"
+fi
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
