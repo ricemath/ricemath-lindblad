@@ -82,8 +82,11 @@ else {
         qr/if:\s*github[.]event_name\s*==\s*'push'\s*&&/xms,
         'publish requires a tag push'
     );
-    like( $workflow_text, qr{startsWith\(github[.]ref,\s*'refs/tags/v'\)}xms,
-        'publish accepts v tags' );
+    like(
+        $workflow_text,
+        qr{startsWith\(github[.]ref,\s*'refs/tags/v'\)}xms,
+        'publish accepts v tags'
+    );
     like(
         $workflow_text,
         qr{startsWith\(github[.]ref,\s*'refs/tags/perl-v'\)}xms,
