@@ -39,7 +39,12 @@ fn input_lists() -> Vec<(&'static str, Vec<&'static str>)> {
     README
         .split("\n### ")
         .filter_map(|s| s.split_once("\n- **Inputs:**\n\n"))
-        .map(|(before, after)| (before, after.lines().take_while(|l| !l.is_empty()).collect()))
+        .map(|(before, after)| {
+            (
+                before,
+                after.lines().take_while(|l| !l.is_empty()).collect(),
+            )
+        })
         .collect()
 }
 
@@ -71,7 +76,7 @@ fn every_inputs_label_has_a_list_of_items() {
     assert!(!lists.is_empty());
     for (before, lines) in lists {
         assert!(!lines.is_empty());
-        let items: Vec<Item> = lines
+        let items: Vec<Item<'_>> = lines
             .iter()
             .map(|l| parse(l).unwrap_or_else(|| panic!("bad item: {l}")))
             .collect();
