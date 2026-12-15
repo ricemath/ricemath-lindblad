@@ -13,11 +13,13 @@ use crate::complex::Complex;
 use crate::error::check_hermitian;
 use crate::float::Float;
 
+#[target_feature(enable = "neon")]
 fn ld(a: &[f64; 2]) -> float64x2_t {
     // SAFETY: `a` is a reference to 2 f64, and the load has no alignment need.
     unsafe { vld1q_f64(a.as_ptr()) }
 }
 
+#[target_feature(enable = "neon")]
 fn st(v: float64x2_t) -> [f64; 2] {
     let mut a = [0.0; 2];
     // SAFETY: `a` has room for 2 f64, and the store has no alignment need.
@@ -47,6 +49,7 @@ fn two(s: &[f64]) -> Option<&[f64; 2]> {
 }
 
 /// `bloch_state` for 2 lanes. Returns false, and writes nothing, when a lane is not finite.
+#[target_feature(enable = "neon")]
 fn state2(x: &[f64], y: &[f64], z: &[f64], out: &mut [Complex<f64>]) -> bool {
     let (Some(x), Some(y), Some(z)) = (two(x), two(y), two(z)) else {
         return false;
@@ -68,6 +71,7 @@ fn state2(x: &[f64], y: &[f64], z: &[f64], out: &mut [Complex<f64>]) -> bool {
 }
 
 /// `bloch_vector` for 2 lanes (8 entries of `rho`); the caller checked them.
+#[target_feature(enable = "neon")]
 fn vector2(rho: &[Complex<f64>], out: &mut [f64]) {
     let pick = |i: usize, im: bool| -> [f64; 2] {
         let mut a = [0.0; 2];
@@ -92,6 +96,7 @@ fn vector2(rho: &[Complex<f64>], out: &mut [f64]) {
 
 /// `driven_qubit_steady_state` for 2 lanes. Returns false, and writes nothing, when a lane is
 /// invalid. The scaling by a power of two is exact and runs per lane; the rest is vector code.
+#[target_feature(enable = "neon")]
 fn driven2(w: &[f64], d: &[f64], g1: &[f64], gp: &[f64], out: &mut [Complex<f64>]) -> bool {
     let (Some(w), Some(d), Some(g1), Some(gp)) = (two(w), two(d), two(g1), two(gp)) else {
         return false;
@@ -150,7 +155,8 @@ pub(crate) fn state<T: Float>(x: &[T], y: &[T], z: &[T], out: &mut [Complex<T>])
             .zip(z.chunks_exact(2));
         for (((a, b), c), o) in groups.zip(out.chunks_exact_mut(8)) {
             let mut tmp = [Complex::<f64>::zero(); 8];
-            if !state2(&f(a), &f(b), &f(c), &mut tmp) {
+            // SAFETY: NEON is always present on ARM64.
+            if !unsafe { state2(&f(a), &f(b), &f(c), &mut tmp) } {
                 break;
             }
             back(&tmp, o);
@@ -175,7 +181,8 @@ pub(crate) fn vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> usize {
                 *d = Complex::new(v.re.to_f64(), v.im.to_f64());
             }
             let mut res = [0.0_f64; 6];
-            vector2(&tmp, &mut res);
+            // SAFETY: NEON is always present on ARM64.
+            unsafe { vector2(&tmp, &mut res) };
             for (d, v) in o.iter_mut().zip(res) {
                 *d = T::from_f64(v);
             }
@@ -198,7 +205,8 @@ pub(crate) fn driven<T: Float>(
             let at = |s: &[T]| f(s.get(2 * k..).unwrap_or_default());
             let (a, b, c, e) = (at(w), at(d), at(g), at(p));
             let mut tmp = [Complex::<f64>::zero(); 8];
-            if !driven2(&a, &b, &c, &e, &mut tmp) {
+            // SAFETY: NEON is always present on ARM64.
+            if !unsafe { driven2(&a, &b, &c, &e, &mut tmp) } {
                 break;
             }
             back(&tmp, o);

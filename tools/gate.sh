@@ -345,6 +345,19 @@ cargo test --offline --locked $J --workspace
 step "cargo test --features simd (AVX2 kernels, bit-identical to the scalar kernels)"
 cargo test --offline --locked $J --features simd
 
+step "cargo clippy --features simd for aarch64-unknown-linux-gnu (NEON kernels)"
+if rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-linux-gnu; then
+  cargo clippy --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --lib --test batch -- -D warnings
+else echo "SKIPPED: NEON: Rust target aarch64-unknown-linux-gnu is not installed"; fi
+
+step "batch tests under qemu-aarch64 (NEON kernels, bit-identical to the scalar kernels)"
+if command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1 \
+  && rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-linux-gnu; then
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+    cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
+else echo "SKIPPED: NEON: qemu-aarch64, aarch64-linux-gnu-gcc or the Rust target is missing"; fi
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
