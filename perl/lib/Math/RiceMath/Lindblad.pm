@@ -170,25 +170,25 @@ Inputs:
 
 =over
 
-=item C<< n >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size. Limits: a whole number from 1 to 256.
+C<< n >> - Type: integer. Unit: none (count). Meaning: matrix size. Limits: a whole number from 1 to 256.
 
-=item C<< a >>
+=item *
 
-Type: array reference. Unit: none. Meaning: a matrix. Limits: C<< n*n >> complex numbers, all finite.
+C<< a >> - Type: array reference. Unit: none. Meaning: a matrix. Limits: C<< n*n >> complex numbers, all finite.
 
-=item C<< t >>
+=item *
 
-Type: number. Unit: time. Meaning: a real number. Limits: finite, any sign.
+C<< t >> - Type: number. Unit: time. Meaning: a real number. Limits: finite, any sign.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< n*n >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< n*n >> complex numbers. Limits: finite numbers only.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space (at least the size the function needs; a shorter slice gives an error). Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space (at least the size the function needs; a shorter slice gives an error). Limits: finite numbers only.
 
 =back
 
@@ -221,21 +221,21 @@ Inputs:
 
 =over
 
-=item C<< model >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
+C<< model >> - Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
 
-=item C<< rho >>
+=item *
 
-Type: array reference. Unit: none. Meaning: the state. Limits: C<< d*d >> complex numbers, trace 1 in normal use, all finite.
+C<< rho >> - Type: array reference. Unit: none. Meaning: the state. Limits: C<< d*d >> complex numbers, trace 1 in normal use, all finite.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> results. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> results. Limits: finite numbers only.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space of complex numbers (at least the size the function needs; a shorter slice gives an error). Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space of complex numbers (at least the size the function needs; a shorter slice gives an error). Limits: finite numbers only.
 
 =back
 
@@ -269,17 +269,17 @@ Inputs:
 
 =over
 
-=item C<< model >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
+C<< model >> - Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d^2 * d^2 >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d^2 * d^2 >> complex numbers. Limits: finite numbers only.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space. Limits: finite numbers only.
 
 =back
 
@@ -312,13 +312,13 @@ Inputs:
 
 =over
 
-=item C<< model >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
+C<< model >> - Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -350,29 +350,29 @@ Inputs:
 
 =over
 
-=item C<< model >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
+C<< model >> - Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
 
-=item C<< rho0 >>
+=item *
 
-Type: array reference. Unit: none. Meaning: the start state. Limits: C<< d*d >> complex numbers.
+C<< rho0 >> - Type: array reference. Unit: none. Meaning: the start state. Limits: C<< d*d >> complex numbers.
 
-=item C<< t >>
+=item *
 
-Type: number. Unit: time. Meaning: time. Limits: finite, at least 0.
+C<< t >> - Type: number. Unit: time. Meaning: time. Limits: finite, at least 0.
 
-=item C<< tol >>
+=item *
 
-Type: number. Unit: none (error size). Meaning: the error limit. Limits: relative, finite, from 64 times the machine precision to 1/16.
+C<< tol >> - Type: number. Unit: none (error size). Meaning: the error limit. Limits: relative, finite, from 64 times the machine precision to 1/16.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space. Limits: finite numbers only.
 
 =back
 
@@ -406,17 +406,17 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< psi >>
+=item *
 
-Type: array reference. Unit: none. Meaning: a vector. Limits: C<< d >> complex numbers, finite.
+C<< psi >> - Type: array reference. Unit: none. Meaning: a vector. Limits: C<< d >> complex numbers, finite.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -448,17 +448,17 @@ Inputs:
 
 =over
 
-=item C<< model >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
+C<< model >> - Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
 
-=item C<< psi >>
+=item *
 
-Type: array reference. Unit: none. Meaning: a state vector. Limits: C<< d >> complex numbers.
+C<< psi >> - Type: array reference. Unit: none. Meaning: a state vector. Limits: C<< d >> complex numbers.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for one real number for each jump matrix. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for one real number for each jump matrix. Limits: finite numbers only.
 
 =back
 
@@ -491,21 +491,21 @@ Inputs:
 
 =over
 
-=item C<< model >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
+C<< model >> - Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
 
-=item C<< which >>
+=item *
 
-Type: integer. Unit: none (index from 0). Meaning: the channel number. Limits: below C<< jump_count >>.
+C<< which >> - Type: integer. Unit: none (index from 0). Meaning: the channel number. Limits: below C<< jump_count >>.
 
-=item C<< psi >>
+=item *
 
-Type: array reference. Unit: none. Meaning: a state vector. Limits: C<< d >> complex numbers.
+C<< psi >> - Type: array reference. Unit: none. Meaning: a state vector. Limits: C<< d >> complex numbers.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -538,17 +538,17 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< op >>
+=item *
 
-Type: array reference. Unit: none. Meaning: the measurement matrix. Limits: C<< d*d >> complex numbers.
+C<< op >> - Type: array reference. Unit: none. Meaning: the measurement matrix. Limits: C<< d*d >> complex numbers.
 
-=item C<< rho >>
+=item *
 
-Type: array reference. Unit: none. Meaning: the state. Limits: C<< d*d >> complex numbers.
+C<< rho >> - Type: array reference. Unit: none. Meaning: the state. Limits: C<< d*d >> complex numbers.
 
 =back
 
@@ -580,13 +580,13 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< a >>
+=item *
 
-Type: array reference. Unit: none. Meaning: a matrix. Limits: C<< d*d >> complex numbers.
+C<< a >> - Type: array reference. Unit: none. Meaning: a matrix. Limits: C<< d*d >> complex numbers.
 
 =back
 
@@ -617,13 +617,13 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< a >>
+=item *
 
-Type: array reference. Unit: none. Meaning: a matrix. Limits: C<< d*d >> complex numbers.
+C<< a >> - Type: array reference. Unit: none. Meaning: a matrix. Limits: C<< d*d >> complex numbers.
 
 =back
 
@@ -654,13 +654,13 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< rho >>
+=item *
 
-Type: array reference. Unit: none. Meaning: the state. Limits: C<< d*d >> complex numbers.
+C<< rho >> - Type: array reference. Unit: none. Meaning: the state. Limits: C<< d*d >> complex numbers.
 
 =back
 
@@ -691,21 +691,21 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< a >>
+=item *
 
-Type: array reference. Unit: none. Meaning: a Hermitian matrix. Limits: C<< d*d >> complex numbers.
+C<< a >> - Type: array reference. Unit: none. Meaning: a Hermitian matrix. Limits: C<< d*d >> complex numbers.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d >> real numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d >> real numbers. Limits: finite numbers only.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space of C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space of C<< d*d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -738,17 +738,17 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< rho >>
+=item *
 
-Type: array reference. Unit: none. Meaning: the state. Limits: Hermitian, C<< d*d >> complex numbers.
+C<< rho >> - Type: array reference. Unit: none. Meaning: the state. Limits: Hermitian, C<< d*d >> complex numbers.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space of C<< d*d + d >> complex numbers. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space of C<< d*d + d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -780,17 +780,17 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< rho >>
+=item *
 
-Type: array reference. Unit: none. Meaning: . Limits: C<< sigma >>: two Hermitian states, C<< d*d >> complex numbers each.
+C<< rho >> - Type: array reference. Unit: none. Meaning: . Limits: C<< sigma >>: two Hermitian states, C<< d*d >> complex numbers each.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space of C<< d*d + d >> complex numbers. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space of C<< d*d + d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -823,25 +823,25 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< a >>
+=item *
 
-Type: array reference. Unit: none. Meaning: a Hermitian matrix. Limits: C<< d*d >> complex numbers.
+C<< a >> - Type: array reference. Unit: none. Meaning: a Hermitian matrix. Limits: C<< d*d >> complex numbers.
 
-=item C<< values >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d >> real numbers. Limits: finite numbers only.
+C<< values >> - Type: array reference. Unit: none. Meaning: room for C<< d >> real numbers. Limits: finite numbers only.
 
-=item C<< vectors >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< vectors >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space of C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space of C<< d*d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -875,17 +875,17 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< rho >>
+=item *
 
-Type: array reference. Unit: none. Meaning: . Limits: C<< sigma >>: two Hermitian states, C<< d*d >> complex numbers each.
+C<< rho >> - Type: array reference. Unit: none. Meaning: . Limits: C<< sigma >>: two Hermitian states, C<< d*d >> complex numbers each.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space of C<< 4*d*d >> complex numbers. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space of C<< 4*d*d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -918,13 +918,13 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -955,13 +955,13 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -992,13 +992,13 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -1029,17 +1029,17 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< nbar >>
+=item *
 
-Type: number. Unit: none (mean count). Meaning: the mean number of quanta (no unit). Limits: finite, at least 0.
+C<< nbar >> - Type: number. Unit: none (mean count). Meaning: the mean number of quanta (no unit). Limits: finite, at least 0.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -1070,17 +1070,17 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< alpha >>
+=item *
 
-Type: number or C<< {re, im} >> hash. Unit: none. Meaning: a complex number. Limits: finite, with size at most 64.
+C<< alpha >> - Type: number or C<< {re, im} >> hash. Unit: none. Meaning: a complex number. Limits: finite, with size at most 64.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -1111,13 +1111,13 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -1148,13 +1148,13 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -1185,13 +1185,13 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -1222,13 +1222,13 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -1259,13 +1259,13 @@ Inputs:
 
 =over
 
-=item C<< d >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+C<< d >> - Type: integer. Unit: none (count). Meaning: matrix size (a count, no unit). Limits: a whole number from 1 to 16.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -1296,21 +1296,21 @@ Inputs:
 
 =over
 
-=item C<< model >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
+C<< model >> - Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
 
-=item C<< t >>
+=item *
 
-Type: number. Unit: time. Meaning: time. Limits: finite, any sign.
+C<< t >> - Type: number. Unit: time. Meaning: time. Limits: finite, any sign.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d^2 * d^2 >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d^2 * d^2 >> complex numbers. Limits: finite numbers only.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space. Limits: finite numbers only.
 
 =back
 
@@ -1343,25 +1343,25 @@ Inputs:
 
 =over
 
-=item C<< model >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
+C<< model >> - Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
 
-=item C<< rho0 >>
+=item *
 
-Type: array reference. Unit: none. Meaning: the start state. Limits: C<< d*d >> complex numbers, all finite.
+C<< rho0 >> - Type: array reference. Unit: none. Meaning: the start state. Limits: C<< d*d >> complex numbers, all finite.
 
-=item C<< t >>
+=item *
 
-Type: number. Unit: time. Meaning: time. Limits: finite, any sign.
+C<< t >> - Type: number. Unit: time. Meaning: time. Limits: finite, any sign.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space. Limits: finite numbers only.
 
 =back
 
@@ -1395,25 +1395,25 @@ Inputs:
 
 =over
 
-=item C<< model >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
+C<< model >> - Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
 
-=item C<< a >>
+=item *
 
-Type: array reference. Unit: none. Meaning: . Limits: C<< b >>: two measurement matrices, C<< d*d >> complex numbers each.
+C<< a >> - Type: array reference. Unit: none. Meaning: . Limits: C<< b >>: two measurement matrices, C<< d*d >> complex numbers each.
 
-=item C<< rho >>
+=item *
 
-Type: array reference. Unit: none. Meaning: the state. Limits: C<< d*d >> complex numbers.
+C<< rho >> - Type: array reference. Unit: none. Meaning: the state. Limits: C<< d*d >> complex numbers.
 
-=item C<< tau >>
+=item *
 
-Type: number. Unit: time. Meaning: the delay. Limits: finite, at least 0.
+C<< tau >> - Type: number. Unit: time. Meaning: the delay. Limits: finite, at least 0.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space of C<< 4*d^4 + 2*d^2 >> complex numbers. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space of C<< 4*d^4 + 2*d^2 >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -1448,29 +1448,29 @@ Inputs:
 
 =over
 
-=item C<< model >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
+C<< model >> - Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
 
-=item C<< a >>
+=item *
 
-Type: array reference. Unit: none. Meaning: . Limits: C<< b >>: two measurement matrices, C<< d*d >> complex numbers each.
+C<< a >> - Type: array reference. Unit: none. Meaning: . Limits: C<< b >>: two measurement matrices, C<< d*d >> complex numbers each.
 
-=item C<< rho >>
+=item *
 
-Type: array reference. Unit: none. Meaning: the state. Limits: C<< d*d >> complex numbers.
+C<< rho >> - Type: array reference. Unit: none. Meaning: the state. Limits: C<< d*d >> complex numbers.
 
-=item C<< dtau >>
+=item *
 
-Type: number. Unit: time. Meaning: the gap between delays. Limits: finite, at least 0.
+C<< dtau >> - Type: number. Unit: time. Meaning: the gap between delays. Limits: finite, at least 0.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for one complex number for each delay. Limits: it must hold at least 1.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for one complex number for each delay. Limits: it must hold at least 1.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space of C<< 4*d^4 + 2*d^2 >> complex numbers. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space of C<< 4*d^4 + 2*d^2 >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -1506,29 +1506,29 @@ Inputs:
 
 =over
 
-=item C<< model >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
+C<< model >> - Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
 
-=item C<< rho0 >>
+=item *
 
-Type: array reference. Unit: none. Meaning: the start state. Limits: C<< d*d >> complex numbers.
+C<< rho0 >> - Type: array reference. Unit: none. Meaning: the start state. Limits: C<< d*d >> complex numbers.
 
-=item C<< t >>
+=item *
 
-Type: number. Unit: time. Meaning: time. Limits: finite.
+C<< t >> - Type: number. Unit: time. Meaning: time. Limits: finite.
 
-=item C<< steps >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: number of steps. Limits: a whole number from 1 to 1048576.
+C<< steps >> - Type: integer. Unit: none (count). Meaning: number of steps. Limits: a whole number from 1 to 1048576.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space of C<< 5*d*d >> complex numbers. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space of C<< 5*d*d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -1562,37 +1562,37 @@ Inputs:
 
 =over
 
-=item C<< model >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
+C<< model >> - Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
 
-=item C<< h1 >>
+=item *
 
-Type: array reference. Unit: radians per time. Meaning: the drive matrix. Limits: Hermitian, C<< d*d >> complex numbers, same unit as C<< h >>.
+C<< h1 >> - Type: array reference. Unit: radians per time. Meaning: the drive matrix. Limits: Hermitian, C<< d*d >> complex numbers, same unit as C<< h >>.
 
-=item C<< omega >>
+=item *
 
-Type: number. Unit: radians per time. Meaning: drive angular frequency. Limits: rad per unit time, finite, any sign.
+C<< omega >> - Type: number. Unit: radians per time. Meaning: drive angular frequency. Limits: rad per unit time, finite, any sign.
 
-=item C<< rho0 >>
+=item *
 
-Type: array reference. Unit: none. Meaning: the start state. Limits: C<< d*d >> complex numbers.
+C<< rho0 >> - Type: array reference. Unit: none. Meaning: the start state. Limits: C<< d*d >> complex numbers.
 
-=item C<< t >>
+=item *
 
-Type: number. Unit: time. Meaning: time. Limits: finite.
+C<< t >> - Type: number. Unit: time. Meaning: time. Limits: finite.
 
-=item C<< steps >>
+=item *
 
-Type: integer. Unit: none (count). Meaning: whole number from 1 to 1048576. Limits: finite numbers only.
+C<< steps >> - Type: integer. Unit: none (count). Meaning: whole number from 1 to 1048576. Limits: finite numbers only.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space of C<< 5*d*d >> complex numbers. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space of C<< 5*d*d >> complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -1627,17 +1627,17 @@ Inputs:
 
 =over
 
-=item C<< model >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
+C<< model >> - Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d*d >> complex numbers. Limits: finite numbers only.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space. Limits: finite numbers only.
 
 =back
 
@@ -1670,25 +1670,25 @@ Inputs:
 
 =over
 
-=item C<< model >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
+C<< model >> - Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
 
-=item C<< psi >>
+=item *
 
-Type: array reference. Unit: none. Meaning: a state vector. Limits: C<< d >> complex numbers.
+C<< psi >> - Type: array reference. Unit: none. Meaning: a state vector. Limits: C<< d >> complex numbers.
 
-=item C<< t >>
+=item *
 
-Type: number. Unit: time. Meaning: time. Limits: finite, at least 0.
+C<< t >> - Type: number. Unit: time. Meaning: time. Limits: finite, at least 0.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d >> complex numbers. Limits: finite numbers only.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space. Limits: finite numbers only.
 
 =back
 
@@ -1722,29 +1722,29 @@ Inputs:
 
 =over
 
-=item C<< model >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
+C<< model >> - Type: hash reference. Unit: none. Meaning: the model. Limits: finite numbers only.
 
-=item C<< psi0 >>
+=item *
 
-Type: array reference. Unit: none. Meaning: the start vector. Limits: C<< d >> complex numbers.
+C<< psi0 >> - Type: array reference. Unit: none. Meaning: the start vector. Limits: C<< d >> complex numbers.
 
-=item C<< t >>
+=item *
 
-Type: number. Unit: time. Meaning: time. Limits: finite, at least 0.
+C<< t >> - Type: number. Unit: time. Meaning: time. Limits: finite, at least 0.
 
-=item C<< uniforms >>
+=item *
 
-Type: array reference. Unit: none (0 to 1). Meaning: random numbers. Limits: each above 0 and below 1; use two for each jump and the list must be long enough.
+C<< uniforms >> - Type: array reference. Unit: none (0 to 1). Meaning: random numbers. Limits: each above 0 and below 1; use two for each jump and the list must be long enough.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for C<< d >> complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for C<< d >> complex numbers. Limits: finite numbers only.
 
-=item C<< work >>
+=item *
 
-Type: array reference. Unit: none. Meaning: scratch space. Limits: finite numbers only.
+C<< work >> - Type: array reference. Unit: none. Meaning: scratch space. Limits: finite numbers only.
 
 =back
 
@@ -1779,29 +1779,29 @@ Inputs:
 
 =over
 
-=item C<< gamma1 >>
+=item *
 
-Type: number. Unit: 1 per time. Meaning: decay rate. Limits: 1 per unit time, at least 0.
+C<< gamma1 >> - Type: number. Unit: 1 per time. Meaning: decay rate. Limits: 1 per unit time, at least 0.
 
-=item C<< gamma_phi >>
+=item *
 
-Type: number. Unit: 1 per time. Meaning: dephasing rate. Limits: 1 per unit time, at least 0.
+C<< gamma_phi >> - Type: number. Unit: 1 per time. Meaning: dephasing rate. Limits: 1 per unit time, at least 0.
 
-=item C<< omega >>
+=item *
 
-Type: number. Unit: radians per time. Meaning: qubit angular frequency. Limits: rad per unit time, finite.
+C<< omega >> - Type: number. Unit: radians per time. Meaning: qubit angular frequency. Limits: rad per unit time, finite.
 
-=item C<< rho0 >>
+=item *
 
-Type: array reference. Unit: none. Meaning: the start state. Limits: 4 complex numbers, Hermitian.
+C<< rho0 >> - Type: array reference. Unit: none. Meaning: the start state. Limits: 4 complex numbers, Hermitian.
 
-=item C<< t >>
+=item *
 
-Type: number. Unit: time. Meaning: time. Limits: finite, at least 0.
+C<< t >> - Type: number. Unit: time. Meaning: time. Limits: finite, at least 0.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for 4 complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for 4 complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -1833,25 +1833,25 @@ Inputs:
 
 =over
 
-=item C<< omega_rabi >>
+=item *
 
-Type: number. Unit: radians per time. Meaning: drive strength. Limits: rad per unit time, finite.
+C<< omega_rabi >> - Type: number. Unit: radians per time. Meaning: drive strength. Limits: rad per unit time, finite.
 
-=item C<< detuning >>
+=item *
 
-Type: number. Unit: radians per time. Meaning: drive minus qubit frequency. Limits: rad per unit time, finite.
+C<< detuning >> - Type: number. Unit: radians per time. Meaning: drive minus qubit frequency. Limits: rad per unit time, finite.
 
-=item C<< gamma1 >>
+=item *
 
-Type: number. Unit: 1 per time. Meaning: decay rate. Limits: above 0.
+C<< gamma1 >> - Type: number. Unit: 1 per time. Meaning: decay rate. Limits: above 0.
 
-=item C<< gamma_phi >>
+=item *
 
-Type: number. Unit: 1 per time. Meaning: dephasing rate. Limits: at least 0.
+C<< gamma_phi >> - Type: number. Unit: 1 per time. Meaning: dephasing rate. Limits: at least 0.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for 4 complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for 4 complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -1882,33 +1882,33 @@ Inputs:
 
 =over
 
-=item C<< gamma1 >>
+=item *
 
-Type: number. Unit: 1 per time. Meaning: decay rate. Limits: 1 per unit time, at least 0.
+C<< gamma1 >> - Type: number. Unit: 1 per time. Meaning: decay rate. Limits: 1 per unit time, at least 0.
 
-=item C<< nbar >>
+=item *
 
-Type: number. Unit: none (mean count). Meaning: mean number of bath quanta. Limits: at least 0.
+C<< nbar >> - Type: number. Unit: none (mean count). Meaning: mean number of bath quanta. Limits: at least 0.
 
-=item C<< gamma_phi >>
+=item *
 
-Type: number. Unit: 1 per time. Meaning: dephasing rate. Limits: at least 0.
+C<< gamma_phi >> - Type: number. Unit: 1 per time. Meaning: dephasing rate. Limits: at least 0.
 
-=item C<< omega >>
+=item *
 
-Type: number. Unit: radians per time. Meaning: angular frequency. Limits: finite.
+C<< omega >> - Type: number. Unit: radians per time. Meaning: angular frequency. Limits: finite.
 
-=item C<< rho0 >>
+=item *
 
-Type: array reference. Unit: none. Meaning: the start state. Limits: 4 complex numbers, Hermitian.
+C<< rho0 >> - Type: array reference. Unit: none. Meaning: the start state. Limits: 4 complex numbers, Hermitian.
 
-=item C<< t >>
+=item *
 
-Type: number. Unit: time. Meaning: time. Limits: finite, at least 0.
+C<< t >> - Type: number. Unit: time. Meaning: time. Limits: finite, at least 0.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for 4 complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for 4 complex numbers. Limits: finite numbers only.
 
 =back
 
@@ -1940,13 +1940,13 @@ Inputs:
 
 =over
 
-=item C<< rho >>
+=item *
 
-Type: array reference. Unit: none. Meaning: the state. Limits: 4 complex numbers, Hermitian.
+C<< rho >> - Type: array reference. Unit: none. Meaning: the state. Limits: 4 complex numbers, Hermitian.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for 3 real numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for 3 real numbers. Limits: finite numbers only.
 
 =back
 
@@ -1978,13 +1978,13 @@ Inputs:
 
 =over
 
-=item C<< x >>
+=item *
 
-Type: number. Unit: none. Meaning: . Limits: C<< y >>, C<< z >>: the coordinates, finite.
+C<< x >> - Type: number. Unit: none. Meaning: . Limits: C<< y >>, C<< z >>: the coordinates, finite.
 
-=item C<< out >>
+=item *
 
-Type: array reference. Unit: none. Meaning: room for 4 complex numbers. Limits: finite numbers only.
+C<< out >> - Type: array reference. Unit: none. Meaning: room for 4 complex numbers. Limits: finite numbers only.
 
 =back
 
