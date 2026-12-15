@@ -71,9 +71,11 @@ fn no_input_table_header_is_left() {
 
 #[test]
 fn every_inputs_label_has_a_list_of_items() {
-    let lists = input_lists();
+    let mut lists = input_lists();
     assert_eq!(lists.len(), README.matches("**Inputs:**").count());
     assert!(!lists.is_empty());
+    // A function without inputs has a sentence that starts with "None." and no list.
+    lists.retain(|(_, lines)| !lines.first().is_some_and(|l| l.starts_with("None.")));
     for (before, lines) in lists {
         assert!(!lines.is_empty());
         let items: Vec<Item<'_>> = lines
