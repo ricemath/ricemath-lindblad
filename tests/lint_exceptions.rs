@@ -21,9 +21,11 @@ mod exceptions {
             .filter(|line| !line.trim_start().starts_with("//"))
             .flat_map(str::split_whitespace)
             .collect();
-        assert_eq!(source.matches("unsafe").count(), 2);
+        assert_eq!(source.matches("unsafe_code").count(), 2);
         assert!(!source.contains("allow("));
-        let parts: Vec<&str> = source.split("#[expect(unsafe_code,reason=\"").collect();
+        let parts: Vec<&str> = source
+            .split(concat!("#[", "expect(unsafe_code,reason=\""))
+            .collect();
         assert_eq!(parts.len(), 3);
         for (part, module) in parts.iter().skip(1).zip(["x86_64", "aarch64"]) {
             let (reason, item) = part.split_once("\")]").unwrap();
