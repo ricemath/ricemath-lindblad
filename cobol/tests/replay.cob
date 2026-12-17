@@ -290,9 +290,8 @@ dispatch.
             by reference rm-lindblad-error-detail returning rc
     when "complex_expm"
         perform counted-split
-        compute dd = tok(ix)
         call "rm_lindblad_complex_expm" using by value ud by reference tok(3)
-            by value uo by value dd by reference outv(1) by value ul
+            by value uo by value tok(ix) by reference outv(1) by value ul
             by reference wkv(1) by value wk-len by reference rm-lindblad-error-detail returning rc
     when "qubit_relaxation"
         compute uo = function integer(tok(4))
