@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 # Every tool folder the gate adds, once, before any build.
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -338,6 +338,9 @@ step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
+
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
@@ -751,5 +754,24 @@ else
     wine target/xll/harness.exe target/xll/ricemath_lindblad.xll target/xll/fixture_results.tsv tests/fixtures
 fi
 printf 'XLL steps: %s seconds\n' "$((SECONDS - xll_start))"
+
+step "R: generated files match r/tools/gen_r.py (r/)"
+python3 -I r/tools/gen_r.py --check
+step "R: package installs and testthat passes, same bits as the C library"
+for tool in R Rscript; do
+  require_tool "$tool"
+done
+Rscript -e 'stopifnot(requireNamespace("testthat", quietly = TRUE))' || fail "required R package testthat is not installed"
+cargo build --offline --locked $J --release -p ricemath-lindblad-capi
+mkdir -p target/r
+r_tmp=$(mktemp -d "$PWD/target/r/gate.XXXXXX")
+mkdir "$r_tmp/lib"
+cp -R r "$r_tmp/pkg"
+cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > "$r_tmp/fixture_results.tsv"
+RICEMATH_LINDBLAD_ROOT="$PWD" R CMD INSTALL -l "$r_tmp/lib" "$r_tmp/pkg"
+(
+  cd "$r_tmp/pkg/tests"
+  R_LIBS="$r_tmp/lib" RICEMATH_LINDBLAD_RESULTS="$r_tmp/fixture_results.tsv" Rscript testthat.R
+)
 
 printf '\nGATE GREEN\n'

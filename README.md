@@ -1,6 +1,6 @@
 # ricemath-lindblad
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-lindblad/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-lindblad/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-lindblad/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-lindblad/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-lindblad/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-lindblad/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-lindblad/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-lindblad/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-lindblad/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you work out how a small quantum system changes when it is not alone. Such a system leaks energy to its surroundings. For example, an atom in an excited state sends out light and falls to its ground state. The library takes a description of the system and gives you the state at a later time, or the state it settles into at the end. It also gives you a way to follow one random history of the system. Physicists, students and engineers who build quantum devices use it. A concrete example: you give it a two-level atom that decays at the rate 1. It tells you that after one unit of time the chance to find the atom still excited is about 0.37. The library works for `f32` and `f64` numbers. It uses no heap memory, and it has no other dependency.
 
@@ -10,7 +10,7 @@ All formulas use `hbar = 1`.
 
 - `no_std` (disable the default `std` feature).
 - No allocation: the caller supplies all storage.
-- No unsafe code.
+- No unsafe code with the default features.
 - `f32` and `f64`.
 - All transcendental math uses `libm`.
 
@@ -35,12 +35,29 @@ ricemath-lindblad = "0.1"
 
 Releases on crates.io: 0.1.0 and 0.1.1 on 2026-12-08, 0.1.2 on 2026-12-14.
 
+### Optional SIMD feature
+
+Enable `simd` in a checkout dependency:
+
+```toml
+ricemath-lindblad = { path = "../ricemath-lindblad", features = ["simd"] }
+```
+
+The feature is off by default. It adds AVX2 kernels on x86-64 and NEON kernels on ARM64
+for `bloch_state_batch`, `bloch_vector_batch`, and `driven_qubit_steady_state_batch`.
+These kernels use `f64`. Other types and unsupported processors use the scalar kernel.
+Each result has the same bits as a call to the scalar function for that element.
+The kernels use no fused multiply-add and keep the scalar order of operations.
+The feature compiles small unsafe blocks for the processor intrinsics.
+See [the measured batch benchmarks](docs/benchmarks.md) for timings and the repeat command.
+
 ### Use from other languages
 
 - Python: `pip install pyrmathlindblad` (0.1.1, released 2026-12-11). See [docs/python.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python.md).
 - JavaScript and TypeScript: `npm install @ricemath/lindblad` (0.1.1, released 2026-12-12). See [docs/wasm.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/wasm.md).
 - Go: not released yet, and `go get` does not work yet. Build it from a checkout of the repository with `go build ./...` in the `go/` folder. See [docs/go.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/go.md).
-- C, Perl, MATLAB and Octave, Excel: in the repository only, in no package registry. Build them from a checkout. See [docs/c-api.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md), [docs/perl.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md), [docs/matlab.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md) and [docs/excel-xll.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel-xll.md).
+- C, MATLAB and Octave, Excel: in the repository only, in no package registry. Build them from a checkout. See [docs/c-api.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md), [docs/matlab.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md).
+- Perl: `cpanm Math::RiceMath::Lindblad`. See [docs/perl.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md).
 
 ## Quick start
 
@@ -57,7 +74,10 @@ let rho0 = [z, z, z, Complex::one()];
 let mut rho = [z; 4];
 let mut work = [z; 512];
 evolve_exact(&model, &rho0, 1.0, &mut rho, &mut work)?;
-println!("excited population: {:.6}", rho.iter().map(|c| c.re).last().unwrap_or(0.0));
+println!(
+    "excited population: {:.6}",
+    rho.iter().map(|c| c.re).last().unwrap_or(0.0),
+);
 ```
 
 Printed result:
@@ -136,48 +156,47 @@ The index below lists every function. Each name links to its section.
 The error columns give the largest error found against an independent 60-digit calculation, in units of `eps * scale`, for f64 and f32.
 The source is [docs/validation-report.json](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/validation-report.json). "not measured" means that no such comparison exists yet.
 
-| Function | Result or output (units) | Main inputs (units) | Note | Stated range | f64 error (`eps * scale`) | f32 error (`eps * scale`) |
-| [`lindblad_rhs`](#lindblad_rhs) | Writes `d rho/dt` (`U`) | Model (`H`, rates: `U`), `rho` (dimensionless) | Lindblad commutator and dissipator. | Model::new: d in 1..=MAX_DIM | 0.144 | 0.318 |
-| [`liouvillian`](#liouvillian) | Writes superoperator `S` (`U`) | Model (`H`, rates: `U`) | `d² × d²`; row-major vectorization. | Model::new: d in 1..=MAX_DIM | 0.128 | 0.343 |
-| [`effective_hamiltonian`](#effective_hamiltonian) | Writes `H_eff` (`U`) | Model (`H`, rates: `U`) | `H - i sum gamma L†L / 2`. | Model::new: d in 1..=MAX_DIM | 0.201 | 0.116 |
-| [`destroy`](#destroy) | Writes annihilation operator (dimensionless) | `d` (level count) | Truncated Fock basis. | d in 1..=MAX_DIM (else InvalidInput d) | 0.000 | 0.283 |
-| [`create`](#create) | Writes creation operator (dimensionless) | `d` (level count) | Transpose of `destroy`. | d in 1..=MAX_DIM (else InvalidInput d) | 0.000 | 0.283 |
-| [`number_operator`](#number_operator) | Writes occupation operator (dimensionless) | `d` (level count) | Diagonal Fock occupations. | d in 1..=MAX_DIM (else InvalidInput d) | 0.000 | 0.000 |
-| [`thermal_state`](#thermal_state) | Writes normalized density matrix (dimensionless) | `d`, `nbar` (dimensionless mean occupation parameter) | Thermal distribution, renormalized over the retained levels. | d in 1..=MAX_DIM (else InvalidInput d) | 0.500 | 0.600 |
-| [`coherent_ket`](#coherent_ket) | Writes normalized ket (dimensionless) | `d`, `alpha` (dimensionless complex amplitude) | Coherent state, renormalized over the retained levels. | d in 1..=MAX_DIM (else InvalidInput d) | 0.875 | 1.365 |
-| [`expectation`](#expectation) | Returns complex `Tr(op rho)` (operator units) | `d`, `op` (operator units), `rho` (dimensionless) | No Hermitian check. | d in 1..=MAX_DIM (else InvalidInput d) | 0.171 | 0.351 |
-| [`trace_of`](#trace_of) | Returns complex trace (input units) | `d`, `a` (matrix units) | No normalization check. | d in 1..=MAX_DIM (else InvalidInput d) | 0.000 | 0.388 |
-| [`purity_of`](#purity_of) | Returns real `Tr(rho²)` (dimensionless for a state) | `d`, `rho` (dimensionless) | Real part only; no positivity check. | d in 1..=MAX_DIM (else InvalidInput d) | 0.282 | 0.630 |
-| [`hermiticity_defect`](#hermiticity_defect) | Returns `max abs(a_ij - conj(a_ji))` (input units) | `d`, `a` (matrix units) | Deviation from Hermiticity. | d in 1..=MAX_DIM (else InvalidInput d) | 0.000 | 0.210 |
-| [`complex_expm`](#complex_expm) | Writes `exp(t A)` (dimensionless) | `n`, `a` (`U`), `t` (`U^-1`) | Scaling and squaring with a Taylor polynomial; `t A` must be dimensionless. | n in 1..=MAX_SUPER (else InvalidInput n) | 170.500 | 118.360 |
-| [`propagator`](#propagator) | Writes `exp(S t)` (dimensionless) | Model (`H`, rates: `U`), `t` (`U^-1`) | Exponential propagation; negative time is permitted. | model as Model::new | 2.500 | 5.473 |
-| [`evolve_exact`](#evolve_exact) | Writes `rho(t)` (dimensionless) | Model, `rho0` (dimensionless), `t` (`U^-1`) | Numerical matrix exponential, with rounding error. | model as Model::new | 2775.000 | 1599.748 |
-| [`evolve_rk4`](#evolve_rk4) | Writes approximate `rho(t)` (dimensionless) | Model, `rho0`, `t` (`U^-1`), `steps` (count) | Classical fixed-step Runge-Kutta 4; negative time is permitted. | model as Model::new | 2.500 | 1.264 |
-| [`evolve_adaptive`](#evolve_adaptive) | Writes `rho(t)`; returns accepted steps (count) | Model, `rho0`, `t` (`U^-1`), `tol` (dimensionless) | Dormand-Prince 5(4) with step control. | model as Model::new | 1651601581018.551 | 3076.383 |
-| [`steady_state`](#steady_state) | Writes trace-one `rho` (dimensionless) | Model (`H`, rates: `U`) | Gaussian elimination with partial pivoting. | model as Model::new | 1.250 | 0.512 |
-| [`qubit_relaxation`](#qubit_relaxation) | Writes qubit `rho(t)` (dimensionless) | `gamma1`, `gamma_phi`, `omega` (`U`), `rho0`, `t` (`U^-1`) | Closed form; the coherence decay rate is `gamma1/2 + gamma_phi`. | gamma1, gamma_phi finite and >= 0 | 0.125 | 0.288 |
-| [`driven_qubit_steady_state`](#driven_qubit_steady_state) | Writes qubit steady state (dimensionless) | Rabi frequency, detuning, `gamma1`, `gamma_phi` (`U`) | Optical Bloch closed form; needs `gamma1 > 0`. | gamma1, gamma_phi finite and >= 0 | 0.500 | 0.205 |
-| [`normalize_ket`](#normalize_ket) | Writes unit ket; returns original norm (dimensionless) | `d`, `psi` (dimensionless amplitudes) | Scales before it calculates the norm. | d in 1..=MAX_DIM (else InvalidInput d) | 0.968 | 0.568 |
-| [`jump_probabilities`](#jump_probabilities) | Writes channel rates; returns their sum (`U`) | Model, `psi` (dimensionless) | Rates, not probabilities; does not normalize `psi`. | d in 1..=MAX_DIM (else InvalidInput d) | 0.101 | 0.135 |
-| [`apply_jump`](#apply_jump) | Writes normalized post-jump ket (dimensionless) | Model, `which` (channel index), `psi` (dimensionless) | Normalizes `L_which psi`. | d in 1..=MAX_DIM (else InvalidInput d) | 0.500 | 0.689 |
-| [`no_jump_evolve`](#no_jump_evolve) | Writes unnormalized ket; returns squared norm (dimensionless) | Model, `psi` (dimensionless), `t` (`U^-1`) | Survival probability for a normalized start ket. | model as Model::new | 2.000 | 1.673 |
-| [`jump_trajectory`](#jump_trajectory) | Writes normalized final ket; returns jumps (count) | Model, `psi0`, `t` (`U^-1`), uniforms (dimensionless) | The caller supplies randomness and averages the trajectories. | model as Model::new | 12.531 | 30.633 |
-| [`spin_x`](#spin_x) | Writes spin matrix `J_x` (hbar) | `d` (level count) | Spin `j = (d-1)/2`; `d = 1` gives zero. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
-| [`spin_y`](#spin_y) | Writes spin matrix `J_y` (hbar) | `d` (level count) | Spin `j = (d-1)/2`; `d = 1` gives zero. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
-| [`spin_z`](#spin_z) | Writes spin matrix `J_z` (hbar) | `d` (level count) | Spin `j = (d-1)/2`; `d = 1` gives zero. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
-| [`spin_raise`](#spin_raise) | Writes spin raising matrix (hbar) | `d` (level count) | Spin `j = (d-1)/2`; `d = 1` gives zero. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
-| [`spin_lower`](#spin_lower) | Writes spin lowering matrix (hbar) | `d` (level count) | Spin `j = (d-1)/2`; `d = 1` gives zero. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
-| [`hermitian_eigenvalues`](#hermitian_eigenvalues) | Writes real eigenvalues (input units) | `d`, `a` (matrix units) | Cyclic Jacobi method; Hermitian input. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
-| [`hermitian_eigensystem`](#hermitian_eigensystem) | Writes eigenvalues (input units) and eigenvectors (dimensionless) | `d`, `a` (matrix units) | Cyclic Jacobi method; Hermitian input. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
-| [`von_neumann_entropy`](#von_neumann_entropy) | Returns `-Tr(rho ln rho)` (dimensionless, nats) | `d`, `rho` (dimensionless) | A unit state of dimension one has entropy zero. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
-| [`trace_distance`](#trace_distance) | Returns trace distance (dimensionless) | `d`, `rho`, `sigma` (dimensionless) | Identical states have distance zero. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
-| [`state_fidelity`](#state_fidelity) | Returns fidelity (dimensionless) | `d`, `rho`, `sigma` (dimensionless) | Identical normalized states have fidelity one. | d in 1..=MAX_DIM (else InvalidInput d) | not measured | not measured |
-| [`qubit_thermal_relaxation`](#qubit_thermal_relaxation) | Writes qubit `rho(t)` (dimensionless) | `gamma1`, `gamma_phi`, `omega` (`U`), `rho0`, `t` (`U^-1`) | Closed form with thermal relaxation. | rates finite and >= 0 | not measured | not measured |
-| [`bloch_vector`](#bloch_vector) | Writes Bloch coordinates (dimensionless) | `rho` (dimensionless qubit state) | Coordinates in `[-1, 1]` for a density matrix. | qubit state of 4 entries | not measured | not measured |
-| [`bloch_state`](#bloch_state) | Writes qubit `rho` (dimensionless) | `x`, `y`, `z` (dimensionless) | Inverse of `bloch_vector`. | finite coordinates | not measured | not measured |
-| [`two_time_correlation`](#two_time_correlation) | Returns complex two-time correlation (operator units) | Model, `tau` (`U^-1`), operators and `rho` | Quantum regression formula. | model as Model::new | not measured | not measured |
-| [`correlation_series`](#correlation_series) | Writes a series of correlation values (operator units) | Model, `dtau` (`U^-1`), operators and `rho` | Quantum regression formula at equal steps. | model as Model::new | not measured | not measured |
-| [`evolve_rk4_driven`](#evolve_rk4_driven) | Writes approximate `rho(t)` (dimensionless) | Model, `rho0`, `t` (`U^-1`), `steps` (count), periodic drive | Classical fixed-step Runge-Kutta 4 with a periodic drive. | model as Model::new | not measured | not measured |
+- [`lindblad_rhs`](#lindblad_rhs): returns writes `d rho/dt` (`U`); inputs Model (`H`, rates: `U`), `rho` (dimensionless). Lindblad commutator and dissipator. Stated range: Model::new: d in 1..=MAX_DIM. f64 error (`eps * scale`): 0.144. f32 error (`eps * scale`): 0.318.
+- [`liouvillian`](#liouvillian): returns writes superoperator `S` (`U`); inputs Model (`H`, rates: `U`). `d² × d²`; row-major vectorization. Stated range: Model::new: d in 1..=MAX_DIM. f64 error (`eps * scale`): 0.128. f32 error (`eps * scale`): 0.343.
+- [`effective_hamiltonian`](#effective_hamiltonian): returns writes `H_eff` (`U`); inputs Model (`H`, rates: `U`). `H - i sum gamma L†L / 2`. Stated range: Model::new: d in 1..=MAX_DIM. f64 error (`eps * scale`): 0.201. f32 error (`eps * scale`): 0.116.
+- [`destroy`](#destroy): returns writes annihilation operator (dimensionless); inputs `d` (level count). Truncated Fock basis. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): 0.000. f32 error (`eps * scale`): 0.283.
+- [`create`](#create): returns writes creation operator (dimensionless); inputs `d` (level count). Transpose of `destroy`. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): 0.000. f32 error (`eps * scale`): 0.283.
+- [`number_operator`](#number_operator): returns writes occupation operator (dimensionless); inputs `d` (level count). Diagonal Fock occupations. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): 0.000. f32 error (`eps * scale`): 0.000.
+- [`thermal_state`](#thermal_state): returns writes normalized density matrix (dimensionless); inputs `d`, `nbar` (dimensionless mean occupation parameter). Thermal distribution, renormalized over the retained levels. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): 0.500. f32 error (`eps * scale`): 0.600.
+- [`coherent_ket`](#coherent_ket): returns writes normalized ket (dimensionless); inputs `d`, `alpha` (dimensionless complex amplitude). Coherent state, renormalized over the retained levels. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): 0.875. f32 error (`eps * scale`): 1.365.
+- [`expectation`](#expectation): returns complex `Tr(op rho)` (operator units); inputs `d`, `op` (operator units), `rho` (dimensionless). No Hermitian check. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): 0.171. f32 error (`eps * scale`): 0.351.
+- [`trace_of`](#trace_of): returns complex trace (input units); inputs `d`, `a` (matrix units). No normalization check. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): 0.000. f32 error (`eps * scale`): 0.388.
+- [`purity_of`](#purity_of): returns real `Tr(rho²)` (dimensionless for a state); inputs `d`, `rho` (dimensionless). Real part only; no positivity check. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): 0.282. f32 error (`eps * scale`): 0.630.
+- [`hermiticity_defect`](#hermiticity_defect): returns `max abs(a_ij - conj(a_ji))` (input units); inputs `d`, `a` (matrix units). Deviation from Hermiticity. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): 0.000. f32 error (`eps * scale`): 0.210.
+- [`complex_expm`](#complex_expm): returns writes `exp(t A)` (dimensionless); inputs `n`, `a` (`U`), `t` (`U^-1`). Scaling and squaring with a Taylor polynomial; `t A` must be dimensionless. Stated range: n in 1..=MAX_SUPER (else InvalidInput n). f64 error (`eps * scale`): 170.500. f32 error (`eps * scale`): 118.360.
+- [`propagator`](#propagator): returns writes `exp(S t)` (dimensionless); inputs Model (`H`, rates: `U`), `t` (`U^-1`). Exponential propagation; negative time is permitted. Stated range: model as Model::new. f64 error (`eps * scale`): 2.500. f32 error (`eps * scale`): 5.473.
+- [`evolve_exact`](#evolve_exact): returns writes `rho(t)` (dimensionless); inputs Model, `rho0` (dimensionless), `t` (`U^-1`). Numerical matrix exponential, with rounding error. Stated range: model as Model::new. f64 error (`eps * scale`): 2775.000. f32 error (`eps * scale`): 1599.748.
+- [`evolve_rk4`](#evolve_rk4): returns writes approximate `rho(t)` (dimensionless); inputs Model, `rho0`, `t` (`U^-1`), `steps` (count). Classical fixed-step Runge-Kutta 4; negative time is permitted. Stated range: model as Model::new. f64 error (`eps * scale`): 2.500. f32 error (`eps * scale`): 1.264.
+- [`evolve_adaptive`](#evolve_adaptive): returns writes `rho(t)`; returns accepted steps (count); inputs Model, `rho0`, `t` (`U^-1`), `tol` (dimensionless). Dormand-Prince 5(4) with step control. Stated range: model as Model::new. f64 error (`eps * scale`): 1651601581018.551. f32 error (`eps * scale`): 3076.383.
+- [`steady_state`](#steady_state): returns writes trace-one `rho` (dimensionless); inputs Model (`H`, rates: `U`). Gaussian elimination with partial pivoting. Stated range: model as Model::new. f64 error (`eps * scale`): 1.250. f32 error (`eps * scale`): 0.512.
+- [`qubit_relaxation`](#qubit_relaxation): returns writes qubit `rho(t)` (dimensionless); inputs `gamma1`, `gamma_phi`, `omega` (`U`), `rho0`, `t` (`U^-1`). Closed form; the coherence decay rate is `gamma1/2 + gamma_phi`. Stated range: gamma1, gamma_phi finite and >= 0. f64 error (`eps * scale`): 0.125. f32 error (`eps * scale`): 0.288.
+- [`driven_qubit_steady_state`](#driven_qubit_steady_state): returns writes qubit steady state (dimensionless); inputs Rabi frequency, detuning, `gamma1`, `gamma_phi` (`U`). Optical Bloch closed form; needs `gamma1 > 0`. Stated range: gamma1, gamma_phi finite and >= 0. f64 error (`eps * scale`): 0.500. f32 error (`eps * scale`): 0.205.
+- [`normalize_ket`](#normalize_ket): returns writes unit ket; returns original norm (dimensionless); inputs `d`, `psi` (dimensionless amplitudes). Scales before it calculates the norm. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): 0.968. f32 error (`eps * scale`): 0.568.
+- [`jump_probabilities`](#jump_probabilities): returns writes channel rates; returns their sum (`U`); inputs Model, `psi` (dimensionless). Rates, not probabilities; does not normalize `psi`. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): 0.101. f32 error (`eps * scale`): 0.135.
+- [`apply_jump`](#apply_jump): returns writes normalized post-jump ket (dimensionless); inputs Model, `which` (channel index), `psi` (dimensionless). Normalizes `L_which psi`. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): 0.500. f32 error (`eps * scale`): 0.689.
+- [`no_jump_evolve`](#no_jump_evolve): returns writes unnormalized ket; returns squared norm (dimensionless); inputs Model, `psi` (dimensionless), `t` (`U^-1`). Survival probability for a normalized start ket. Stated range: model as Model::new. f64 error (`eps * scale`): 2.000. f32 error (`eps * scale`): 1.673.
+- [`jump_trajectory`](#jump_trajectory): returns writes normalized final ket; returns jumps (count); inputs Model, `psi0`, `t` (`U^-1`), uniforms (dimensionless). The caller supplies randomness and averages the trajectories. Stated range: model as Model::new. f64 error (`eps * scale`): 12.531. f32 error (`eps * scale`): 30.633.
+- [`spin_x`](#spin_x): returns writes spin matrix `J_x` (hbar); inputs `d` (level count). Spin `j = (d-1)/2`; `d = 1` gives zero. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
+- [`spin_y`](#spin_y): returns writes spin matrix `J_y` (hbar); inputs `d` (level count). Spin `j = (d-1)/2`; `d = 1` gives zero. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
+- [`spin_z`](#spin_z): returns writes spin matrix `J_z` (hbar); inputs `d` (level count). Spin `j = (d-1)/2`; `d = 1` gives zero. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
+- [`spin_raise`](#spin_raise): returns writes spin raising matrix (hbar); inputs `d` (level count). Spin `j = (d-1)/2`; `d = 1` gives zero. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
+- [`spin_lower`](#spin_lower): returns writes spin lowering matrix (hbar); inputs `d` (level count). Spin `j = (d-1)/2`; `d = 1` gives zero. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
+- [`hermitian_eigenvalues`](#hermitian_eigenvalues): returns writes real eigenvalues (input units); inputs `d`, `a` (matrix units). Cyclic Jacobi method; Hermitian input. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
+- [`hermitian_eigensystem`](#hermitian_eigensystem): returns writes eigenvalues (input units) and eigenvectors (dimensionless); inputs `d`, `a` (matrix units). Cyclic Jacobi method; Hermitian input. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
+- [`von_neumann_entropy`](#von_neumann_entropy): returns `-Tr(rho ln rho)` (dimensionless, nats); inputs `d`, `rho` (dimensionless). A unit state of dimension one has entropy zero. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
+- [`trace_distance`](#trace_distance): returns trace distance (dimensionless); inputs `d`, `rho`, `sigma` (dimensionless). Identical states have distance zero. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
+- [`state_fidelity`](#state_fidelity): returns fidelity (dimensionless); inputs `d`, `rho`, `sigma` (dimensionless). Identical normalized states have fidelity one. Stated range: d in 1..=MAX_DIM (else InvalidInput d). f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
+- [`qubit_thermal_relaxation`](#qubit_thermal_relaxation): returns writes qubit `rho(t)` (dimensionless); inputs `gamma1`, `gamma_phi`, `omega` (`U`), `rho0`, `t` (`U^-1`). Closed form with thermal relaxation. Stated range: rates finite and >= 0. f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
+- [`bloch_vector`](#bloch_vector): returns writes Bloch coordinates (dimensionless); inputs `rho` (dimensionless qubit state). Coordinates in `[-1, 1]` for a density matrix. Stated range: qubit state of 4 entries. f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
+- [`bloch_state`](#bloch_state): returns writes qubit `rho` (dimensionless); inputs `x`, `y`, `z` (dimensionless). Inverse of `bloch_vector`. Stated range: finite coordinates. f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
+- [`two_time_correlation`](#two_time_correlation): returns complex two-time correlation (operator units); inputs Model, `tau` (`U^-1`), operators and `rho`. Quantum regression formula. Stated range: model as Model::new. f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
+- [`correlation_series`](#correlation_series): returns writes a series of correlation values (operator units); inputs Model, `dtau` (`U^-1`), operators and `rho`. Quantum regression formula at equal steps. Stated range: model as Model::new. f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
+- [`evolve_rk4_driven`](#evolve_rk4_driven): returns writes approximate `rho(t)` (dimensionless); inputs Model, `rho0`, `t` (`U^-1`), `steps` (count), periodic drive. Classical fixed-step Runge-Kutta 4 with a periodic drive. Stated range: model as Model::new. f64 error (`eps * scale`): not measured. f32 error (`eps * scale`): not measured.
 | Cited source | Used for |
 | Lindblad, *On the generators of quantum dynamical semigroups* (1976); Gorini, Kossakowski and Sudarshan, *Completely positive dynamical semigroups of N-level systems* (1976) | Lindblad generator. |
 | Breuer and Petruccione, *The Theory of Open Quantum Systems* | Master equation, propagation, steady state and qubits. |
@@ -198,17 +217,20 @@ The source is [docs/validation-report.json](https://github.com/ricemath/ricemath
 - **Call:**
 
 ```rust,ignore
-pub fn new(d: usize, h: &'a [Complex<T>], jumps: &'a [Complex<T>], rates: &'a [T]) -> Result<Self, Error>;
+pub fn new(
+    d: usize,
+    h: &'a [Complex<T>],
+    jumps: &'a [Complex<T>],
+    rates: &'a [T],
+) -> Result<Self, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `h` | `&'a [Complex<T>]` | U | the energy matrix | `d*d` complex numbers, row by row, in angular frequency units (rad per unit time); it must be Hermitian (see Words to know) |
-| `jumps` | `&'a [Complex<T>]` | none | all jump matrices one after the other | `rates.len()*d*d` complex numbers, no unit |
-| `rates` | `&'a [T]` | U | one rate for each jump matrix | in 1 per unit time, each at least 0 |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `h` (`&'a [Complex<T>]`, unit U): the energy matrix. Limits: `d*d` complex numbers, row by row, in angular frequency units (rad per unit time); it must be Hermitian (see Words to know).
+- `jumps` (`&'a [Complex<T>]`, no unit): all jump matrices one after the other. Limits: `rates.len()*d*d` complex numbers, no unit.
+- `rates` (`&'a [T]`, unit U): one rate for each jump matrix. Limits: in 1 per unit time, each at least 0.
 
 - **Result:** `Result<Self, Error>`. A `Model` that borrows your slices.
 - **Errors:**
@@ -358,9 +380,7 @@ pub fn jump(&self, k: usize) -> &'a [Complex<T>];
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `k` | `usize` | count | the number of the jump matrix | from 0 to `jump_count - 1` |
+- `k` (`usize`, unit count): the number of the jump matrix. Limits: from 0 to `jump_count - 1`.
 
 - **Result:** `&'a [Complex<T>]`. The slice of `d*d` complex numbers, row by row.
 - **Errors:**
@@ -372,7 +392,10 @@ use ricemath_lindblad::{Complex, Model};
 let z = Complex::<f64>::zero();
 let (h, lower) = ([z; 4], [z, Complex::one(), z, z]);
 let model = Model::new(2, &h, &lower, &[1.0])?;
-println!("{:.4?}", model.jump(0).iter().map(|c| c.re).collect::<Vec<_>>());
+println!(
+    "{:.4?}",
+    model.jump(0).iter().map(|c| c.re).collect::<Vec<_>>(),
+);
 ```
 
 Printed result:
@@ -395,9 +418,7 @@ pub fn rate(&self, k: usize) -> T;
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `k` | `usize` | count | the number of the jump matrix | from 0 to `jump_count - 1` |
+- `k` (`usize`, unit count): the number of the jump matrix. Limits: from 0 to `jump_count - 1`.
 
 - **Result:** `T`. The rate, in 1 per unit time.
 - **Errors:**
@@ -427,17 +448,20 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn lindblad_rhs<T: Float>(model: &Model<'_, T>, rho: &[Complex<T>], out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn lindblad_rhs<T: Float>(
+    model: &Model<'_, T>,
+    rho: &[Complex<T>],
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&Model<'_, T>` | see Model::new | the model | none stated |
-| `rho` | `&[Complex<T>]` | none | the state | `d*d` complex numbers, trace 1 in normal use, all finite |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` results | none stated |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space of complex numbers (the Rust docs give the size) | none stated |
+- `model` (`&Model<'_, T>`, unit see Model::new): the model. Limits: none stated.
+- `rho` (`&[Complex<T>]`, no unit): the state. Limits: `d*d` complex numbers, trace 1 in normal use, all finite.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` results. Limits: none stated.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space of complex numbers (the Rust docs give the size). Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the rate of change of `rho`, per unit time.
 - **Errors:**
@@ -471,16 +495,18 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn liouvillian<T: Float>(model: &Model<'_, T>, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn liouvillian<T: Float>(
+    model: &Model<'_, T>,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&Model<'_, T>` | see Model::new | the model | none stated |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d^2 * d^2` complex numbers | none stated |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space | none stated |
+- `model` (`&Model<'_, T>`, unit see Model::new): the model. Limits: none stated.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d^2 * d^2` complex numbers. Limits: none stated.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. The Liouvillian matrix, row by row, for the row-by-row layout of the state.
 - **Errors:**
@@ -495,7 +521,10 @@ let model = Model::new(2, &h, &lower, &[1.0])?;
 let mut out = [z; 16];
 let mut work = [z; 512];
 liouvillian(&model, &mut out, &mut work)?;
-println!("{:.4?}", out.iter().take(4).map(|c| c.re).collect::<Vec<_>>());
+println!(
+    "{:.4?}",
+    out.iter().take(4).map(|c| c.re).collect::<Vec<_>>(),
+);
 ```
 
 Printed result:
@@ -513,15 +542,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn effective_hamiltonian<T: Float>(model: &Model<'_, T>, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn effective_hamiltonian<T: Float>(
+    model: &Model<'_, T>,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&Model<'_, T>` | see Model::new | the model | none stated |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` complex numbers | none stated |
+- `model` (`&Model<'_, T>`, unit see Model::new): the model. Limits: none stated.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. The effective energy matrix (not Hermitian when a rate is above 0).
 - **Errors:**
@@ -553,15 +583,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn destroy<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the matrix, row by row.
 - **Errors:**
@@ -591,15 +622,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn create<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the matrix, row by row.
 - **Errors:**
@@ -629,15 +661,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn number_operator<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the matrix, row by row.
 - **Errors:**
@@ -667,16 +700,18 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn thermal_state<T: Float>(
+    d: usize,
+    nbar: T,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `nbar` | `T` | none | the mean number of quanta (no unit) | finite, at least 0 |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `nbar` (`T`, no unit): the mean number of quanta (no unit). Limits: finite, at least 0.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds a diagonal matrix with trace 1.
 - **Errors:**
@@ -688,7 +723,10 @@ use ricemath_lindblad::{Complex, thermal_state};
 let z = Complex::<f64>::zero();
 let mut out = [z; 9];
 thermal_state(3, 0.5, &mut out)?;
-println!("{:.4?}", out.iter().step_by(4).map(|c| c.re).collect::<Vec<_>>());
+println!(
+    "{:.4?}",
+    out.iter().step_by(4).map(|c| c.re).collect::<Vec<_>>(),
+);
 ```
 
 Printed result:
@@ -706,16 +744,18 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn coherent_ket<T: Float>(d: usize, alpha: Complex<T>, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn coherent_ket<T: Float>(
+    d: usize,
+    alpha: Complex<T>,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `alpha` | `Complex<T>` | none | a complex number | finite, with size at most 64 |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `alpha` (`Complex<T>`, no unit): a complex number. Limits: finite, with size at most 64.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds a vector with length 1.
 - **Errors:**
@@ -745,15 +785,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn spin_z<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn spin_z<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the matrix, row by row.
 - **Errors:**
@@ -765,7 +806,10 @@ use ricemath_lindblad::{Complex, spin_z};
 let z = Complex::<f64>::zero();
 let mut out = [z; 9];
 spin_z(3, &mut out)?;
-println!("{:.4?}", out.iter().step_by(4).map(|c| c.re).collect::<Vec<_>>());
+println!(
+    "{:.4?}",
+    out.iter().step_by(4).map(|c| c.re).collect::<Vec<_>>(),
+);
 ```
 
 Printed result:
@@ -783,15 +827,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn spin_raise<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn spin_raise<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the matrix, row by row.
 - **Errors:**
@@ -821,15 +866,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn spin_lower<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn spin_lower<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the matrix, row by row.
 - **Errors:**
@@ -859,15 +905,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn spin_x<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn spin_x<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the matrix, row by row.
 - **Errors:**
@@ -897,15 +944,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn spin_y<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn spin_y<T: Float>(
+    d: usize,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the matrix, row by row.
 - **Errors:**
@@ -935,16 +983,18 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn expectation<T: Float>(d: usize, op: &[Complex<T>], rho: &[Complex<T>]) -> Result<Complex<T>, Error>;
+pub fn expectation<T: Float>(
+    d: usize,
+    op: &[Complex<T>],
+    rho: &[Complex<T>],
+) -> Result<Complex<T>, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `op` | `&[Complex<T>]` | operator units | the measurement matrix | `d*d` complex numbers |
-| `rho` | `&[Complex<T>]` | none | the state | `d*d` complex numbers |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `op` (`&[Complex<T>]`, unit operator units): the measurement matrix. Limits: `d*d` complex numbers.
+- `rho` (`&[Complex<T>]`, no unit): the state. Limits: `d*d` complex numbers.
 
 - **Result:** `Result<Complex<T>, Error>`. One complex number, Tr(op rho). For a Hermitian `op` the imaginary part is near 0.
 - **Errors:**
@@ -976,15 +1026,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Error>;
+pub fn trace_of<T: Float>(
+    d: usize,
+    a: &[Complex<T>],
+) -> Result<Complex<T>, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `a` | `&[Complex<T>]` | matrix units | a matrix | `d*d` complex numbers |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `a` (`&[Complex<T>]`, unit matrix units): a matrix. Limits: `d*d` complex numbers.
 
 - **Result:** `Result<Complex<T>, Error>`. One complex number.
 - **Errors:**
@@ -1013,15 +1064,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn hermiticity_defect<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error>;
+pub fn hermiticity_defect<T: Float>(
+    d: usize,
+    a: &[Complex<T>],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `a` | `&[Complex<T>]` | matrix units | a matrix | `d*d` complex numbers |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `a` (`&[Complex<T>]`, unit matrix units): a matrix. Limits: `d*d` complex numbers.
 
 - **Result:** `Result<T, Error>`. A real number at least 0; 0 means Hermitian.
 - **Errors:**
@@ -1050,15 +1102,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn purity_of<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error>;
+pub fn purity_of<T: Float>(
+    d: usize,
+    rho: &[Complex<T>],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `rho` | `&[Complex<T>]` | none | the state | `d*d` complex numbers |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `rho` (`&[Complex<T>]`, no unit): the state. Limits: `d*d` complex numbers.
 
 - **Result:** `Result<T, Error>`. A real number, 1/d to 1 for a true state.
 - **Errors:**
@@ -1088,17 +1141,20 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn hermitian_eigenvalues<T: Float>(d: usize, a: &[Complex<T>], out: &mut [T], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn hermitian_eigenvalues<T: Float>(
+    d: usize,
+    a: &[Complex<T>],
+    out: &mut [T],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `a` | `&[Complex<T>]` | matrix units | a Hermitian matrix | `d*d` complex numbers |
-| `out` | `&mut [T]` | as the result | room for `d` real numbers | none stated |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space of `d*d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `a` (`&[Complex<T>]`, unit matrix units): a Hermitian matrix. Limits: `d*d` complex numbers.
+- `out` (`&mut [T]`, unit as the result): room for `d` real numbers. Limits: none stated.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space of `d*d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the eigenvalues in rising order.
 - **Errors:**
@@ -1133,18 +1189,22 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn hermitian_eigensystem<T: Float>(d: usize, a: &[Complex<T>], values: &mut [T], vectors: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn hermitian_eigensystem<T: Float>(
+    d: usize,
+    a: &[Complex<T>],
+    values: &mut [T],
+    vectors: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `a` | `&[Complex<T>]` | matrix units | a Hermitian matrix | `d*d` complex numbers |
-| `values` | `&mut [T]` | input units | room for `d` real numbers | none stated |
-| `vectors` | `&mut [Complex<T>]` | none | room for `d*d` complex numbers | none stated |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space of `d*d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `a` (`&[Complex<T>]`, unit matrix units): a Hermitian matrix. Limits: `d*d` complex numbers.
+- `values` (`&mut [T]`, unit input units): room for `d` real numbers. Limits: none stated.
+- `vectors` (`&mut [Complex<T>]`, no unit): room for `d*d` complex numbers. Limits: none stated.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space of `d*d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `values` in rising order; column k of `vectors` belongs to value k.
 - **Errors:**
@@ -1156,7 +1216,8 @@ use ricemath_lindblad::{Complex, hermitian_eigensystem, spin_x};
 let z = Complex::<f64>::zero();
 let mut a = [z; 4];
 spin_x(2, &mut a)?;
-let (mut values, mut vectors, mut work) = ([0.0_f64; 2], [z; 4], [z; 64]);
+let (mut values, mut vectors, mut work) =
+    ([0.0_f64; 2], [z; 4], [z; 64]);
 hermitian_eigensystem(2, &a, &mut values, &mut vectors, &mut work)?;
 println!("{:.4?}", values);
 ```
@@ -1176,16 +1237,18 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn von_neumann_entropy<T: Float>(d: usize, rho: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>;
+pub fn von_neumann_entropy<T: Float>(
+    d: usize,
+    rho: &[Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `rho` | `&[Complex<T>]` | none | the state | Hermitian, `d*d` complex numbers |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space of `d*d + d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `rho` (`&[Complex<T>]`, no unit): the state. Limits: Hermitian, `d*d` complex numbers.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space of `d*d + d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<T, Error>`. A real number from 0 to ln(d), in natural units.
 - **Errors:**
@@ -1219,17 +1282,20 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn trace_distance<T: Float>(d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>;
+pub fn trace_distance<T: Float>(
+    d: usize,
+    rho: &[Complex<T>],
+    sigma: &[Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `rho` | `&[Complex<T>]` | none | two Hermitian states | `d*d` complex numbers each |
-| `sigma` | `&[Complex<T>]` | none | two Hermitian states | `d*d` complex numbers each |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space of `d*d + d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `rho` (`&[Complex<T>]`, no unit): two Hermitian states. Limits: `d*d` complex numbers each.
+- `sigma` (`&[Complex<T>]`, no unit): two Hermitian states. Limits: `d*d` complex numbers each.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space of `d*d + d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<T, Error>`. A real number from 0 to 1 for true states.
 - **Errors:**
@@ -1263,17 +1329,20 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn state_fidelity<T: Float>(d: usize, rho: &[Complex<T>], sigma: &[Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>;
+pub fn state_fidelity<T: Float>(
+    d: usize,
+    rho: &[Complex<T>],
+    sigma: &[Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `rho` | `&[Complex<T>]` | none | two Hermitian states | `d*d` complex numbers each |
-| `sigma` | `&[Complex<T>]` | none | two Hermitian states | `d*d` complex numbers each |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space of `4*d*d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `rho` (`&[Complex<T>]`, no unit): two Hermitian states. Limits: `d*d` complex numbers each.
+- `sigma` (`&[Complex<T>]`, no unit): two Hermitian states. Limits: `d*d` complex numbers each.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space of `4*d*d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<T, Error>`. A real number from 0 to 1 for true states (the squared Uhlmann fidelity).
 - **Errors:**
@@ -1307,18 +1376,22 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn complex_expm<T: Float>(n: usize, a: &[Complex<T>], t: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn complex_expm<T: Float>(
+    n: usize,
+    a: &[Complex<T>],
+    t: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `usize` | count | matrix size | a whole number from 1 to 256 |
-| `a` | `&[Complex<T>]` | matrix units | a matrix | `n*n` complex numbers, all finite |
-| `t` | `T` | U^-1 (time) | a real number | finite, any sign |
-| `out` | `&mut [Complex<T>]` | as the result | room for `n*n` complex numbers | none stated |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space (the Rust docs give the size) | none stated |
+- `n` (`usize`, unit count): matrix size. Limits: a whole number from 1 to 256.
+- `a` (`&[Complex<T>]`, unit matrix units): a matrix. Limits: `n*n` complex numbers, all finite.
+- `t` (`T`, unit U^-1 (time)): a real number. Limits: finite, any sign.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `n*n` complex numbers. Limits: none stated.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space (the Rust docs give the size). Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds exp(t a).
 - **Errors:**
@@ -1335,7 +1408,10 @@ let a = [z, z, z, Complex::real(-1.0)];
 let mut out = [z; 4];
 let mut work = [z; 512];
 complex_expm(2, &a, 1.0, &mut out, &mut work)?;
-println!("{:.4?}", out.iter().step_by(3).map(|c| c.re).collect::<Vec<_>>());
+println!(
+    "{:.4?}",
+    out.iter().step_by(3).map(|c| c.re).collect::<Vec<_>>(),
+);
 ```
 
 Printed result:
@@ -1353,17 +1429,20 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn propagator<T: Float>(model: &Model<'_, T>, t: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn propagator<T: Float>(
+    model: &Model<'_, T>,
+    t: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&Model<'_, T>` | see Model::new | the model | none stated |
-| `t` | `T` | U^-1 (time) | time | finite, any sign |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d^2 * d^2` complex numbers | none stated |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space | none stated |
+- `model` (`&Model<'_, T>`, unit see Model::new): the model. Limits: none stated.
+- `t` (`T`, unit U^-1 (time)): time. Limits: finite, any sign.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d^2 * d^2` complex numbers. Limits: none stated.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. The matrix exp(S t) of the Liouvillian S.
 - **Errors:**
@@ -1380,7 +1459,10 @@ let model = Model::new(2, &h, &lower, &[1.0])?;
 let mut out = [z; 16];
 let mut work = [z; 512];
 propagator(&model, 1.0, &mut out, &mut work)?;
-println!("{:.4?}", out.iter().step_by(5).map(|c| c.re).collect::<Vec<_>>());
+println!(
+    "{:.4?}",
+    out.iter().step_by(5).map(|c| c.re).collect::<Vec<_>>(),
+);
 ```
 
 Printed result:
@@ -1398,18 +1480,22 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn evolve_exact<T: Float>(model: &Model<'_, T>, rho0: &[Complex<T>], t: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn evolve_exact<T: Float>(
+    model: &Model<'_, T>,
+    rho0: &[Complex<T>],
+    t: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&Model<'_, T>` | see Model::new | the model | none stated |
-| `rho0` | `&[Complex<T>]` | none | the start state | `d*d` complex numbers, all finite |
-| `t` | `T` | U^-1 (time) | time | finite, any sign |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` complex numbers | none stated |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space | none stated |
+- `model` (`&Model<'_, T>`, unit see Model::new): the model. Limits: none stated.
+- `rho0` (`&[Complex<T>]`, no unit): the start state. Limits: `d*d` complex numbers, all finite.
+- `t` (`T`, unit U^-1 (time)): time. Limits: finite, any sign.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` complex numbers. Limits: none stated.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the state at time t.
 - **Errors:**
@@ -1445,19 +1531,24 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn evolve_rk4<T: Float>(model: &Model<'_, T>, rho0: &[Complex<T>], t: T, steps: usize, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn evolve_rk4<T: Float>(
+    model: &Model<'_, T>,
+    rho0: &[Complex<T>],
+    t: T,
+    steps: usize,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&Model<'_, T>` | see Model::new | the model | none stated |
-| `rho0` | `&[Complex<T>]` | none | the start state | `d*d` complex numbers |
-| `t` | `T` | U^-1 (time) | time | finite |
-| `steps` | `usize` | count | number of steps | a whole number from 1 to 1048576 |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` complex numbers | none stated |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space of `5*d*d` complex numbers | none stated |
+- `model` (`&Model<'_, T>`, unit see Model::new): the model. Limits: none stated.
+- `rho0` (`&[Complex<T>]`, no unit): the start state. Limits: `d*d` complex numbers.
+- `t` (`T`, unit U^-1 (time)): time. Limits: finite.
+- `steps` (`usize`, unit count): number of steps. Limits: a whole number from 1 to 1048576.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` complex numbers. Limits: none stated.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space of `5*d*d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the state at time t.
 - **Errors:**
@@ -1493,21 +1584,28 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn evolve_rk4_driven<T: Float>(model: &Model<'_, T>, h1: &[Complex<T>], omega: T, rho0: &[Complex<T>], t: T, steps: usize, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn evolve_rk4_driven<T: Float>(
+    model: &Model<'_, T>,
+    h1: &[Complex<T>],
+    omega: T,
+    rho0: &[Complex<T>],
+    t: T,
+    steps: usize,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&Model<'_, T>` | see Model::new | the model | none stated |
-| `h1` | `&[Complex<T>]` | U | the drive matrix | Hermitian, `d*d` complex numbers, same unit as `h` |
-| `omega` | `T` | U | drive angular frequency | rad per unit time, finite, any sign |
-| `rho0` | `&[Complex<T>]` | none | the start state | `d*d` complex numbers |
-| `t` | `T` | U^-1 (time) | time | finite |
-| `steps` | `usize` | count | whole number from 1 to 1048576 | none stated |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` complex numbers | none stated |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space of `5*d*d` complex numbers | none stated |
+- `model` (`&Model<'_, T>`, unit see Model::new): the model. Limits: none stated.
+- `h1` (`&[Complex<T>]`, unit U): the drive matrix. Limits: Hermitian, `d*d` complex numbers, same unit as `h`.
+- `omega` (`T`, unit U): drive angular frequency. Limits: rad per unit time, finite, any sign.
+- `rho0` (`&[Complex<T>]`, no unit): the start state. Limits: `d*d` complex numbers.
+- `t` (`T`, unit U^-1 (time)): time. Limits: finite.
+- `steps` (`usize`, unit count): whole number from 1 to 1048576. Limits: none stated.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` complex numbers. Limits: none stated.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space of `5*d*d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the state at time t.
 - **Errors:**
@@ -1526,8 +1624,20 @@ let rho0 = [z, z, z, Complex::one()];
 let h1 = [z, Complex::one(), Complex::one(), z];
 let mut out = [z; 4];
 let mut work = [z; 512];
-evolve_rk4_driven(&model, &h1, 1.0, &rho0, 1.0, 100, &mut out, &mut work)?;
-println!("{:.4?}", out.iter().step_by(3).map(|c| c.re).collect::<Vec<_>>());
+evolve_rk4_driven(
+    &model,
+    &h1,
+    1.0,
+    &rho0,
+    1.0,
+    100,
+    &mut out,
+    &mut work,
+)?;
+println!(
+    "{:.4?}",
+    out.iter().step_by(3).map(|c| c.re).collect::<Vec<_>>(),
+);
 ```
 
 Printed result:
@@ -1545,19 +1655,24 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn evolve_adaptive<T: Float>(model: &Model<'_, T>, rho0: &[Complex<T>], t: T, tol: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<usize, Error>;
+pub fn evolve_adaptive<T: Float>(
+    model: &Model<'_, T>,
+    rho0: &[Complex<T>],
+    t: T,
+    tol: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<usize, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&Model<'_, T>` | see Model::new | the model | none stated |
-| `rho0` | `&[Complex<T>]` | none | the start state | `d*d` complex numbers |
-| `t` | `T` | U^-1 (time) | time | finite, at least 0 |
-| `tol` | `T` | none | the error limit | relative, finite, from 64 times the machine precision to 1/16 |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` complex numbers | none stated |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space | none stated |
+- `model` (`&Model<'_, T>`, unit see Model::new): the model. Limits: none stated.
+- `rho0` (`&[Complex<T>]`, no unit): the start state. Limits: `d*d` complex numbers.
+- `t` (`T`, unit U^-1 (time)): time. Limits: finite, at least 0.
+- `tol` (`T`, no unit): the error limit. Limits: relative, finite, from 64 times the machine precision to 1/16.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` complex numbers. Limits: none stated.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space. Limits: none stated.
 
 - **Result:** `Result<usize, Error>`. `out` holds the state at time t. The function returns the number of accepted steps.
 - **Errors:**
@@ -1576,7 +1691,14 @@ let model = Model::new(2, &h, &lower, &[1.0])?;
 let rho0 = [z, z, z, Complex::one()];
 let mut out = [z; 4];
 let mut work = [z; 512];
-let steps = evolve_adaptive(&model, &rho0, 1.0, 1e-8, &mut out, &mut work)?;
+let steps = evolve_adaptive(
+    &model,
+    &rho0,
+    1.0,
+    1e-8,
+    &mut out,
+    &mut work,
+)?;
 println!("{} steps", steps);
 println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 ```
@@ -1597,16 +1719,18 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn steady_state<T: Float>(model: &Model<'_, T>, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn steady_state<T: Float>(
+    model: &Model<'_, T>,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&Model<'_, T>` | see Model::new | the model | none stated |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d*d` complex numbers | none stated |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space | none stated |
+- `model` (`&Model<'_, T>`, unit see Model::new): the model. Limits: none stated.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d*d` complex numbers. Limits: none stated.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the steady state, with trace 1.
 - **Errors:**
@@ -1639,19 +1763,24 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn two_time_correlation<T: Float>(model: &Model<'_, T>, a: &[Complex<T>], b: &[Complex<T>], rho: &[Complex<T>], tau: T, work: &mut [Complex<T>]) -> Result<Complex<T>, Error>;
+pub fn two_time_correlation<T: Float>(
+    model: &Model<'_, T>,
+    a: &[Complex<T>],
+    b: &[Complex<T>],
+    rho: &[Complex<T>],
+    tau: T,
+    work: &mut [Complex<T>],
+) -> Result<Complex<T>, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&Model<'_, T>` | see Model::new | the model | none stated |
-| `a` | `&[Complex<T>]` | matrix units | two measurement matrices | `d*d` complex numbers each |
-| `b` | `&[Complex<T>]` | matrix units | two measurement matrices | `d*d` complex numbers each |
-| `rho` | `&[Complex<T>]` | none | the state | `d*d` complex numbers |
-| `tau` | `T` | U^-1 (time) | the delay | finite, at least 0 |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space of `4*d^4 + 2*d^2` complex numbers | none stated |
+- `model` (`&Model<'_, T>`, unit see Model::new): the model. Limits: none stated.
+- `a` (`&[Complex<T>]`, unit matrix units): two measurement matrices. Limits: `d*d` complex numbers each.
+- `b` (`&[Complex<T>]`, unit matrix units): two measurement matrices. Limits: `d*d` complex numbers each.
+- `rho` (`&[Complex<T>]`, no unit): the state. Limits: `d*d` complex numbers.
+- `tau` (`T`, unit U^-1 (time)): the delay. Limits: finite, at least 0.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space of `4*d^4 + 2*d^2` complex numbers. Limits: none stated.
 
 - **Result:** `Result<Complex<T>, Error>`. One complex number, C(tau).
 - **Errors:**
@@ -1669,7 +1798,14 @@ let model = Model::new(2, &h, &lower, &[1.0])?;
 let rho0 = [z, z, z, Complex::one()];
 let raise = [z, z, Complex::one(), z];
 let mut work = [z; 512];
-let c = two_time_correlation(&model, &raise, &lower, &rho0, 1.0, &mut work)?;
+let c = two_time_correlation(
+    &model,
+    &raise,
+    &lower,
+    &rho0,
+    1.0,
+    &mut work,
+)?;
 println!("{:.4} {:.4}", c.re, c.im);
 ```
 
@@ -1688,20 +1824,26 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn correlation_series<T: Float>(model: &Model<'_, T>, a: &[Complex<T>], b: &[Complex<T>], rho: &[Complex<T>], dtau: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn correlation_series<T: Float>(
+    model: &Model<'_, T>,
+    a: &[Complex<T>],
+    b: &[Complex<T>],
+    rho: &[Complex<T>],
+    dtau: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&Model<'_, T>` | see Model::new | the model | none stated |
-| `a` | `&[Complex<T>]` | matrix units | two measurement matrices | `d*d` complex numbers each |
-| `b` | `&[Complex<T>]` | matrix units | two measurement matrices | `d*d` complex numbers each |
-| `rho` | `&[Complex<T>]` | none | the state | `d*d` complex numbers |
-| `dtau` | `T` | U^-1 (time) | the gap between delays | finite, at least 0 |
-| `out` | `&mut [Complex<T>]` | as the result | room for one complex number for each delay | it must hold at least 1 |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space of `4*d^4 + 2*d^2` complex numbers | none stated |
+- `model` (`&Model<'_, T>`, unit see Model::new): the model. Limits: none stated.
+- `a` (`&[Complex<T>]`, unit matrix units): two measurement matrices. Limits: `d*d` complex numbers each.
+- `b` (`&[Complex<T>]`, unit matrix units): two measurement matrices. Limits: `d*d` complex numbers each.
+- `rho` (`&[Complex<T>]`, no unit): the state. Limits: `d*d` complex numbers.
+- `dtau` (`T`, unit U^-1 (time)): the gap between delays. Limits: finite, at least 0.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for one complex number for each delay. Limits: it must hold at least 1.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space of `4*d^4 + 2*d^2` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out[m]` holds C(m times dtau).
 - **Errors:**
@@ -1721,7 +1863,15 @@ let rho0 = [z, z, z, Complex::one()];
 let raise = [z, z, Complex::one(), z];
 let mut out = [z; 3];
 let mut work = [z; 512];
-correlation_series(&model, &raise, &lower, &rho0, 0.5, &mut out, &mut work)?;
+correlation_series(
+    &model,
+    &raise,
+    &lower,
+    &rho0,
+    0.5,
+    &mut out,
+    &mut work,
+)?;
 println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 ```
 
@@ -1740,19 +1890,24 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn qubit_relaxation<T: Float>(gamma1: T, gamma_phi: T, omega: T, rho0: &[Complex<T>], t: T, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn qubit_relaxation<T: Float>(
+    gamma1: T,
+    gamma_phi: T,
+    omega: T,
+    rho0: &[Complex<T>],
+    t: T,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma1` | `T` | U | decay rate | 1 per unit time, at least 0 |
-| `gamma_phi` | `T` | U | dephasing rate | 1 per unit time, at least 0 |
-| `omega` | `T` | U | qubit angular frequency | rad per unit time, finite |
-| `rho0` | `&[Complex<T>]` | none | the start state | 4 complex numbers, Hermitian |
-| `t` | `T` | U^-1 (time) | time | finite, at least 0 |
-| `out` | `&mut [Complex<T>]` | as the result | room for 4 complex numbers | none stated |
+- `gamma1` (`T`, unit U): decay rate. Limits: 1 per unit time, at least 0.
+- `gamma_phi` (`T`, unit U): dephasing rate. Limits: 1 per unit time, at least 0.
+- `omega` (`T`, unit U): qubit angular frequency. Limits: rad per unit time, finite.
+- `rho0` (`&[Complex<T>]`, no unit): the start state. Limits: 4 complex numbers, Hermitian.
+- `t` (`T`, unit U^-1 (time)): time. Limits: finite, at least 0.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for 4 complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the state at time t.
 - **Errors:**
@@ -1783,20 +1938,26 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn qubit_thermal_relaxation<T: Float>(gamma1: T, nbar: T, gamma_phi: T, omega: T, rho0: &[Complex<T>], t: T, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn qubit_thermal_relaxation<T: Float>(
+    gamma1: T,
+    nbar: T,
+    gamma_phi: T,
+    omega: T,
+    rho0: &[Complex<T>],
+    t: T,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma1` | `T` | U | decay rate | 1 per unit time, at least 0 |
-| `nbar` | `T` | none | mean number of bath quanta | at least 0 |
-| `gamma_phi` | `T` | U | dephasing rate | at least 0 |
-| `omega` | `T` | U | angular frequency | finite |
-| `rho0` | `&[Complex<T>]` | none | the start state | 4 complex numbers, Hermitian |
-| `t` | `T` | U^-1 (time) | time | finite, at least 0 |
-| `out` | `&mut [Complex<T>]` | as the result | room for 4 complex numbers | none stated |
+- `gamma1` (`T`, unit U): decay rate. Limits: 1 per unit time, at least 0.
+- `nbar` (`T`, no unit): mean number of bath quanta. Limits: at least 0.
+- `gamma_phi` (`T`, unit U): dephasing rate. Limits: at least 0.
+- `omega` (`T`, unit U): angular frequency. Limits: finite.
+- `rho0` (`&[Complex<T>]`, no unit): the start state. Limits: 4 complex numbers, Hermitian.
+- `t` (`T`, unit U^-1 (time)): time. Limits: finite, at least 0.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for 4 complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the state at time t.
 - **Errors:**
@@ -1831,18 +1992,22 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn driven_qubit_steady_state<T: Float>(omega_rabi: T, detuning: T, gamma1: T, gamma_phi: T, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn driven_qubit_steady_state<T: Float>(
+    omega_rabi: T,
+    detuning: T,
+    gamma1: T,
+    gamma_phi: T,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `omega_rabi` | `T` | U | drive strength | rad per unit time, finite |
-| `detuning` | `T` | U | drive minus qubit frequency | rad per unit time, finite |
-| `gamma1` | `T` | U | decay rate | above 0 |
-| `gamma_phi` | `T` | U | dephasing rate | at least 0 |
-| `out` | `&mut [Complex<T>]` | as the result | room for 4 complex numbers | none stated |
+- `omega_rabi` (`T`, unit U): drive strength. Limits: rad per unit time, finite.
+- `detuning` (`T`, unit U): drive minus qubit frequency. Limits: rad per unit time, finite.
+- `gamma1` (`T`, unit U): decay rate. Limits: above 0.
+- `gamma_phi` (`T`, unit U): dephasing rate. Limits: at least 0.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for 4 complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the steady state.
 - **Errors:**
@@ -1875,15 +2040,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), Error>;
+pub fn bloch_vector<T: Float>(
+    rho: &[Complex<T>],
+    out: &mut [T],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rho` | `&[Complex<T>]` | none | the state | 4 complex numbers, Hermitian |
-| `out` | `&mut [T]` | as the result | room for 3 real numbers | none stated |
+- `rho` (`&[Complex<T>]`, no unit): the state. Limits: 4 complex numbers, Hermitian.
+- `out` (`&mut [T]`, unit as the result): room for 3 real numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds x, y and z.
 - **Errors:**
@@ -1914,17 +2080,20 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn bloch_state<T: Float>(x: T, y: T, z: T, out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn bloch_state<T: Float>(
+    x: T,
+    y: T,
+    z: T,
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | none | the coordinates | finite |
-| `y` | `T` | none | the coordinates | finite |
-| `z` | `T` | none | the coordinates | finite |
-| `out` | `&mut [Complex<T>]` | as the result | room for 4 complex numbers | none stated |
+- `x` (`T`, no unit): the coordinates. Limits: finite.
+- `y` (`T`, no unit): the coordinates. Limits: finite.
+- `z` (`T`, no unit): the coordinates. Limits: finite.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for 4 complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the state.
 - **Errors:**
@@ -1954,16 +2123,18 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn normalize_ket<T: Float>(d: usize, psi: &[Complex<T>], out: &mut [Complex<T>]) -> Result<T, Error>;
+pub fn normalize_ket<T: Float>(
+    d: usize,
+    psi: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `usize` | count | matrix size (a count | no unit), a whole number from 1 to 16 |
-| `psi` | `&[Complex<T>]` | none | a vector | `d` complex numbers, finite |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d` complex numbers | none stated |
+- `d` (`usize`, unit count): matrix size (a count, no unit). Limits: a whole number from 1 to 16.
+- `psi` (`&[Complex<T>]`, no unit): a vector. Limits: `d` complex numbers, finite.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<T, Error>`. `out` holds the scaled vector. The function returns the old length.
 - **Errors:**
@@ -1999,16 +2170,18 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn jump_probabilities<T: Float>(model: &Model<'_, T>, psi: &[Complex<T>], out: &mut [T]) -> Result<T, Error>;
+pub fn jump_probabilities<T: Float>(
+    model: &Model<'_, T>,
+    psi: &[Complex<T>],
+    out: &mut [T],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&Model<'_, T>` | see Model::new | the model | none stated |
-| `psi` | `&[Complex<T>]` | none | a state vector | `d` complex numbers |
-| `out` | `&mut [T]` | as the result | room for one real number for each jump matrix | none stated |
+- `model` (`&Model<'_, T>`, unit see Model::new): the model. Limits: none stated.
+- `psi` (`&[Complex<T>]`, no unit): a state vector. Limits: `d` complex numbers.
+- `out` (`&mut [T]`, unit as the result): room for one real number for each jump matrix. Limits: none stated.
 
 - **Result:** `Result<T, Error>`. `out[k]` is the rate of channel k, in 1 per unit time. The function returns the total.
 - **Errors:**
@@ -2041,17 +2214,20 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn apply_jump<T: Float>(model: &Model<'_, T>, which: usize, psi: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error>;
+pub fn apply_jump<T: Float>(
+    model: &Model<'_, T>,
+    which: usize,
+    psi: &[Complex<T>],
+    out: &mut [Complex<T>],
+) -> Result<(), Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&Model<'_, T>` | see Model::new | the model | none stated |
-| `which` | `usize` | count | the channel number | below `jump_count` |
-| `psi` | `&[Complex<T>]` | none | a state vector | `d` complex numbers |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d` complex numbers | none stated |
+- `model` (`&Model<'_, T>`, unit see Model::new): the model. Limits: none stated.
+- `which` (`usize`, unit count): the channel number. Limits: below `jump_count`.
+- `psi` (`&[Complex<T>]`, no unit): a state vector. Limits: `d` complex numbers.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d` complex numbers. Limits: none stated.
 
 - **Result:** `Result<(), Error>`. `out` holds the new vector with length 1.
 - **Errors:**
@@ -2087,18 +2263,22 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn no_jump_evolve<T: Float>(model: &Model<'_, T>, psi: &[Complex<T>], t: T, out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<T, Error>;
+pub fn no_jump_evolve<T: Float>(
+    model: &Model<'_, T>,
+    psi: &[Complex<T>],
+    t: T,
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<T, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&Model<'_, T>` | see Model::new | the model | none stated |
-| `psi` | `&[Complex<T>]` | none | a state vector | `d` complex numbers |
-| `t` | `T` | U^-1 (time) | time | finite, at least 0 |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d` complex numbers | none stated |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space | none stated |
+- `model` (`&Model<'_, T>`, unit see Model::new): the model. Limits: none stated.
+- `psi` (`&[Complex<T>]`, no unit): a state vector. Limits: `d` complex numbers.
+- `t` (`T`, unit U^-1 (time)): time. Limits: finite, at least 0.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d` complex numbers. Limits: none stated.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space. Limits: none stated.
 
 - **Result:** `Result<T, Error>`. `out` holds the vector, not scaled. The function returns its squared length: the chance of no jump up to time t.
 - **Errors:**
@@ -2134,19 +2314,24 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn jump_trajectory<T: Float>(model: &Model<'_, T>, psi0: &[Complex<T>], t: T, uniforms: &[T], out: &mut [Complex<T>], work: &mut [Complex<T>]) -> Result<usize, Error>;
+pub fn jump_trajectory<T: Float>(
+    model: &Model<'_, T>,
+    psi0: &[Complex<T>],
+    t: T,
+    uniforms: &[T],
+    out: &mut [Complex<T>],
+    work: &mut [Complex<T>],
+) -> Result<usize, Error>;
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&Model<'_, T>` | see Model::new | the model | none stated |
-| `psi0` | `&[Complex<T>]` | none | the start vector | `d` complex numbers |
-| `t` | `T` | U^-1 (time) | time | finite, at least 0 |
-| `uniforms` | `&[T]` | none | random numbers | each above 0 and below 1; use two for each jump and the list must be long enough |
-| `out` | `&mut [Complex<T>]` | as the result | room for `d` complex numbers | none stated |
-| `work` | `&mut [Complex<T>]` | scratch | scratch space | none stated |
+- `model` (`&Model<'_, T>`, unit see Model::new): the model. Limits: none stated.
+- `psi0` (`&[Complex<T>]`, no unit): the start vector. Limits: `d` complex numbers.
+- `t` (`T`, unit U^-1 (time)): time. Limits: finite, at least 0.
+- `uniforms` (`&[T]`, no unit): random numbers. Limits: each above 0 and below 1; use two for each jump and the list must be long enough.
+- `out` (`&mut [Complex<T>]`, unit as the result): room for `d` complex numbers. Limits: none stated.
+- `work` (`&mut [Complex<T>]`, unit scratch): scratch space. Limits: none stated.
 
 - **Result:** `Result<usize, Error>`. `out` holds the vector at time t, with length 1. The function returns the number of jumps.
 - **Errors:**
@@ -2166,7 +2351,14 @@ let psi = [z, Complex::one()];
 let uniforms = [0.5, 0.5, 0.5, 0.5];
 let mut out = [z; 2];
 let mut work = [z; 512];
-let jumps = jump_trajectory(&model, &psi, 1.0, &uniforms, &mut out, &mut work)?;
+let jumps = jump_trajectory(
+    &model,
+    &psi,
+    1.0,
+    &uniforms,
+    &mut out,
+    &mut work,
+)?;
 println!("{} jump", jumps);
 println!("{:.4?}", out.iter().map(|c| c.re).collect::<Vec<_>>());
 ```
