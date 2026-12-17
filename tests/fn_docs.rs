@@ -6,7 +6,7 @@ use std::process::Command;
 
 /// True when `python3` runs. The tests of the repository tools skip when it does not.
 fn python_available() -> bool {
-    let ok = std::process::Command::new("python3")
+    let ok = Command::new("python3")
         .arg("--version")
         .output()
         .is_ok_and(|o| o.status.success());
