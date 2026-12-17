@@ -1,0 +1,13 @@
+Package: ricemathlindblad
+Type: Package
+Title: Lindblad Master Equation for Small Quantum Systems
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "justanyone@gmail.com")
+Description: Time evolution, steady states, operators and state measures of open
+    quantum systems, computed by the 'ricemath-lindblad' C library.
+License: MIT + file LICENSE | Apache License 2.0
+URL: https://github.com/ricemath/ricemath-lindblad/tree/main/r
+SystemRequirements: GNU make, Rust (to build the C library of 'ricemath-lindblad')
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Encoding: UTF-8
