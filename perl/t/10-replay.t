@@ -14,6 +14,11 @@ if ( !-e File::Spec->catfile( $top, '.git' ) && !defined $ENV{RICEMATH_LINDBLAD_
     plan( skip_all => 'repository checkout or RICEMATH_LINDBLAD_RESULTS required' );
 }
 
+# Given no native library, when the test starts, then it skips and names the variable.
+use NativeLib;
+my $native_skip = NativeLib::skip_reason();
+plan( skip_all => $native_skip ) if defined $native_skip;
+
 # Given no results variable, when loading rows, then the error names the variable.
 {
     local $ENV{RICEMATH_LINDBLAD_RESULTS} = undef;

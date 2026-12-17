@@ -5,6 +5,13 @@ use warnings;
 use Test2::V0;
 use Math::RiceMath::Lindblad;
 use autodie qw(open close);
+use FindBin qw($Bin);
+use lib "$Bin/lib";
+use NativeLib;
+
+# Given no native library, when the test starts, then it skips and names the variable.
+my $native_skip = NativeLib::skip_reason();
+plan( skip_all => $native_skip ) if defined $native_skip;
 
 my @names = qw(destroy create number_operator thermal_state coherent_ket spin_z spin_raise
     spin_lower spin_x spin_y propagator evolve_exact two_time_correlation correlation_series

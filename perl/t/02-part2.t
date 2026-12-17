@@ -5,6 +5,13 @@ use warnings;
 use Test2::V0;
 use Math::RiceMath::Lindblad;
 use autodie qw(open close);
+use FindBin qw($Bin);
+use lib "$Bin/lib";
+use NativeLib;
+
+# Given no native library, when the test starts, then it skips and names the variable.
+my $native_skip = NativeLib::skip_reason();
+plan( skip_all => $native_skip ) if defined $native_skip;
 
 my @signatures
     = qw(n:a:t:out:work model:rho:out:work model:out:work model:out model:rho0:t:tol:out:work d:psi:out model:psi:out model:which:psi:out d:op:rho d:a d:a d:rho d:a:out:work d:rho:work d:rho:sigma:work d:a:values:vectors:work d:rho:sigma:work);
