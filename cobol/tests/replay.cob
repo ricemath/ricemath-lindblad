@@ -71,7 +71,7 @@ copy RMLDETL.
 01 uw binary-double unsigned.
 01 dd usage comp-2.
 01 dtot usage comp-2.
-01 ch pic 9(9) comp-5.
+01 nch pic 9(9) comp-5.
 01 pj pic 9(9) comp-5.
 01 cj pic 9(9) comp-5.
 01 pr pic 9(9) comp-5.
@@ -120,6 +120,9 @@ one-row.
     perform parse-inputs
     perform parse-expected
     compute st = function numval(f7)
+    if st not = 0
+        move 2000 to nexp
+    end-if
     move low-values to outs
     move low-values to wk
     initialize rm-lindblad-error-detail
@@ -191,113 +194,113 @@ dispatch.
     evaluate fname
     when "purity_of"
         call "rm_lindblad_purity_of" using by value ud by reference tok(2)
-            by value un by reference outv(1) rm-lindblad-error-detail returning rc
+            by value un by reference outv(1) by reference rm-lindblad-error-detail returning rc
     when "hermiticity_defect"
         call "rm_lindblad_hermiticity_defect" using by value ud by reference tok(2)
-            by value un by reference outv(1) rm-lindblad-error-detail returning rc
+            by value un by reference outv(1) by reference rm-lindblad-error-detail returning rc
     when "trace_of"
         call "rm_lindblad_trace_of" using by value ud by reference tok(2)
-            by value un by reference outv(1) rm-lindblad-error-detail returning rc
+            by value un by reference outv(1) by reference rm-lindblad-error-detail returning rc
     when "normalize_ket"
         call "rm_lindblad_normalize_ket" using by value ud by reference tok(2)
-            by value un by reference outv(3) by value un by reference outv(1)
-            rm-lindblad-error-detail returning rc
+            by value un by reference outv(2) by value un by reference outv(1)
+            by reference rm-lindblad-error-detail returning rc
     when "hermitian_eigenvalues"
         call "rm_lindblad_hermitian_eigenvalues" using by value ud by reference tok(2)
             by value un by reference outv(1) by value ud by reference wkv(1)
-            by value wk-len rm-lindblad-error-detail returning rc
+            by value wk-len by reference rm-lindblad-error-detail returning rc
     when "von_neumann_entropy"
         call "rm_lindblad_von_neumann_entropy" using by value ud by reference tok(2)
             by value un by reference wkv(1) by value wk-len by reference outv(1)
-            rm-lindblad-error-detail returning rc
+            by reference rm-lindblad-error-detail returning rc
     when "hermitian_eigensystem"
         compute ul = nexp / 2
-        compute uo = ul - ud
+        compute uo = (nexp - ud) / 2
         call "rm_lindblad_hermitian_eigensystem" using by value ud by reference tok(2)
             by value un by reference wkv(1) by value wk-len
             by reference outv(1) by value ud by reference outv(ud + 1) by value uo
-            rm-lindblad-error-detail returning rc
+            by reference rm-lindblad-error-detail returning rc
     when "expectation"
         perform counted-split
         call "rm_lindblad_expectation" using by value ud by reference tok(3)
             by value uo by reference tok(ix) by value ur
-            by reference outv(1) rm-lindblad-error-detail returning rc
+            by reference outv(1) by reference rm-lindblad-error-detail returning rc
     when "trace_distance"
         perform counted-split
         call "rm_lindblad_trace_distance" using by value ud by reference tok(3)
             by value uo by reference tok(ix) by value ur
             by reference wkv(1) by value wk-len by reference outv(1)
-            rm-lindblad-error-detail returning rc
+            by reference rm-lindblad-error-detail returning rc
     when "state_fidelity"
         perform counted-split
         call "rm_lindblad_state_fidelity" using by value ud by reference tok(3)
             by value uo by reference tok(ix) by value ur
             by reference wkv(1) by value wk-len by reference outv(1)
-            rm-lindblad-error-detail returning rc
+            by reference rm-lindblad-error-detail returning rc
     when "destroy"
         perform square-len
         call "rm_lindblad_destroy" using by value ud by reference outv(1)
-            by value ul rm-lindblad-error-detail returning rc
+            by value ul by reference rm-lindblad-error-detail returning rc
     when "create"
         perform square-len
         call "rm_lindblad_create" using by value ud by reference outv(1)
-            by value ul rm-lindblad-error-detail returning rc
+            by value ul by reference rm-lindblad-error-detail returning rc
     when "number_operator"
         perform square-len
         call "rm_lindblad_number_operator" using by value ud by reference outv(1)
-            by value ul rm-lindblad-error-detail returning rc
+            by value ul by reference rm-lindblad-error-detail returning rc
     when "spin_z"
         perform square-len
         call "rm_lindblad_spin_z" using by value ud by reference outv(1)
-            by value ul rm-lindblad-error-detail returning rc
+            by value ul by reference rm-lindblad-error-detail returning rc
     when "spin_raise"
         perform square-len
         call "rm_lindblad_spin_raise" using by value ud by reference outv(1)
-            by value ul rm-lindblad-error-detail returning rc
+            by value ul by reference rm-lindblad-error-detail returning rc
     when "spin_lower"
         perform square-len
         call "rm_lindblad_spin_lower" using by value ud by reference outv(1)
-            by value ul rm-lindblad-error-detail returning rc
+            by value ul by reference rm-lindblad-error-detail returning rc
     when "spin_x"
         perform square-len
         call "rm_lindblad_spin_x" using by value ud by reference outv(1)
-            by value ul rm-lindblad-error-detail returning rc
+            by value ul by reference rm-lindblad-error-detail returning rc
     when "spin_y"
         perform square-len
         call "rm_lindblad_spin_y" using by value ud by reference outv(1)
-            by value ul rm-lindblad-error-detail returning rc
+            by value ul by reference rm-lindblad-error-detail returning rc
     when "thermal_state"
         perform square-len
         call "rm_lindblad_thermal_state" using by value ud by value tok(2)
-            by reference outv(1) by value ul rm-lindblad-error-detail returning rc
+            by reference outv(1) by value ul by reference rm-lindblad-error-detail returning rc
     when "coherent_ket"
         move ud to ul
         call "rm_lindblad_coherent_ket" using by value ud by value tok(2) by value tok(3)
-            by reference outv(1) by value ul rm-lindblad-error-detail returning rc
+            by reference outv(1) by value ul by reference rm-lindblad-error-detail returning rc
     when "bloch_vector"
         compute un = nin / 2
         call "rm_lindblad_bloch_vector" using by reference tok(1) by value un
-            by reference outv(1) by value 3 rm-lindblad-error-detail returning rc
+            by reference outv(1) by value 3 by reference rm-lindblad-error-detail returning rc
     when "bloch_state"
         call "rm_lindblad_bloch_state" using by value tok(1) by value tok(2) by value tok(3)
-            by reference outv(1) by value 4 rm-lindblad-error-detail returning rc
+            by reference outv(1) by value 4 by reference rm-lindblad-error-detail returning rc
     when "driven_qubit_steady_state"
         call "rm_lindblad_driven_qubit_steady_state" using by value tok(1) by value tok(2)
             by value tok(3) by value tok(4) by reference outv(1) by value 4
-            rm-lindblad-error-detail returning rc
+            by reference rm-lindblad-error-detail returning rc
     when "complex_expm"
         perform counted-split
         compute dd = tok(ix)
         call "rm_lindblad_complex_expm" using by value ud by reference tok(3)
             by value uo by value dd by reference outv(1) by value ul
-            by reference wkv(1) by value wk-len rm-lindblad-error-detail returning rc
+            by reference wkv(1) by value wk-len by reference rm-lindblad-error-detail returning rc
     when "qubit_relaxation"
         compute uo = function integer(tok(4))
         compute ix = 5 + 2 * uo
         compute ul = nexp / 2
         call "rm_lindblad_qubit_relaxation" using by value tok(1) by value tok(2)
             by value tok(3) by reference tok(5) by value uo by value tok(ix)
-            by reference outv(1) by value ul rm-lindblad-error-detail returning rc
+            by reference outv(1) by value ul by reference rm-lindblad-error-detail returning rc
     when "lindblad_rhs"
     when "liouvillian"
     when "effective_hamiltonian"
@@ -329,13 +332,13 @@ square-len.
 
 model-split.
     *> Layout: d, count, h entries, count, jump entries, count, rates, then the rest.
-    compute ch = function integer(tok(2))
-    compute pj = 3 + 2 * ch
+    compute nch = function integer(tok(2))
+    compute pj = 3 + 2 * nch
     compute cj = function integer(tok(pj))
     compute pr = pj + 1 + 2 * cj
     compute cr = function integer(tok(pr))
     compute prest = pr + 1 + cr
-    move ch to uo
+    move nch to uo
     move cj to ur
     move cr to ux
     compute uy = (nin - prest + 1) / 2
@@ -349,26 +352,26 @@ dispatch-model.
         call "rm_lindblad_lindblad_rhs" using by value ud by reference tok(3)
             by value uo by reference tok(ix) by value ur by reference tok(kx) by value ux
             by reference tok(prest) by value uy by reference outv(1) by value ul
-            by reference wkv(1) by value wk-len rm-lindblad-error-detail returning rc
+            by reference wkv(1) by value wk-len by reference rm-lindblad-error-detail returning rc
     when "liouvillian"
         call "rm_lindblad_liouvillian" using by value ud by reference tok(3)
             by value uo by reference tok(ix) by value ur by reference tok(kx) by value ux
             by reference outv(1) by value ul
-            by reference wkv(1) by value wk-len rm-lindblad-error-detail returning rc
+            by reference wkv(1) by value wk-len by reference rm-lindblad-error-detail returning rc
     when "effective_hamiltonian"
         call "rm_lindblad_effective_hamiltonian" using by value ud by reference tok(3)
             by value uo by reference tok(ix) by value ur by reference tok(kx) by value ux
-            by reference outv(1) by value ul rm-lindblad-error-detail returning rc
+            by reference outv(1) by value ul by reference rm-lindblad-error-detail returning rc
     when "steady_state"
         call "rm_lindblad_steady_state" using by value ud by reference tok(3)
             by value uo by reference tok(ix) by value ur by reference tok(kx) by value ux
             by reference outv(1) by value ul
-            by reference wkv(1) by value wk-len rm-lindblad-error-detail returning rc
+            by reference wkv(1) by value wk-len by reference rm-lindblad-error-detail returning rc
     when "propagator"
         call "rm_lindblad_propagator" using by value ud by reference tok(3)
             by value uo by reference tok(ix) by value ur by reference tok(kx) by value ux
             by value tok(prest) by reference outv(1) by value ul
-            by reference wkv(1) by value wk-len rm-lindblad-error-detail returning rc
+            by reference wkv(1) by value wk-len by reference rm-lindblad-error-detail returning rc
     when "evolve_exact"
         compute uw = function integer(tok(prest))
         compute kx = prest + 1 + 2 * uw
@@ -378,7 +381,7 @@ dispatch-model.
             by value uo by reference tok(uy) by value ur by reference tok(ix) by value ux
             by reference tok(prest + 1) by value uw by value tok(kx)
             by reference outv(1) by value ul
-            by reference wkv(1) by value wk-len rm-lindblad-error-detail returning rc
+            by reference wkv(1) by value wk-len by reference rm-lindblad-error-detail returning rc
     when "no_jump_evolve"
         compute uw = function integer(tok(prest))
         compute kx = prest + 1 + 2 * uw
@@ -390,14 +393,14 @@ dispatch-model.
             by reference tok(prest + 1) by value uw by value tok(kx)
             by reference outv(2) by value ul
             by reference wkv(1) by value wk-len by reference outv(1)
-            rm-lindblad-error-detail returning rc
+            by reference rm-lindblad-error-detail returning rc
     when "jump_probabilities"
         compute ul = nexp - 1
         compute ix = pj + 1
         call "rm_lindblad_jump_probabilities" using by value ud by reference tok(3)
             by value uo by reference tok(ix) by value ur by reference tok(kx) by value ux
             by reference tok(prest) by value uy by reference outv(2) by value ul
-            by reference outv(1) rm-lindblad-error-detail returning rc
+            by reference outv(1) by reference rm-lindblad-error-detail returning rc
     when "apply_jump"
         compute uw = function integer(tok(prest))
         compute ix = pj + 1
@@ -406,10 +409,11 @@ dispatch-model.
         call "rm_lindblad_apply_jump" using by value ud by reference tok(3)
             by value uo by reference tok(ix) by value ur by reference tok(kx) by value ux
             by value uw by reference tok(prest + 1) by value uy
-            by reference outv(1) by value ul rm-lindblad-error-detail returning rc
+            by reference outv(1) by value ul by reference rm-lindblad-error-detail returning rc
     end-evaluate.
 
 verify.
+    inspect rm-detail-field replacing all x"00" by space
     if st = 0
         if rc not = 0
             display "FAIL " fname " " fcase ": status " rc " expected 0"
