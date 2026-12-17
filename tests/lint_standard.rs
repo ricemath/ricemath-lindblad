@@ -86,8 +86,23 @@ mod checker {
         );
     }
 
+    /// True when `python3` runs. The tests of the repository tools skip when it does not.
+    fn python_available() -> bool {
+        let ok = std::process::Command::new("python3")
+            .arg("--version")
+            .output()
+            .is_ok_and(|o| o.status.success());
+        if !ok {
+            eprintln!("SKIP: python3 is not available, so the repository tool test cannot run");
+        }
+        ok
+    }
+
     #[test]
     fn self_test_accepts_config_and_rejects_weakened_rules() {
+        if !python_available() {
+            return;
+        }
         // Given the prescribed config, when its self-test runs, then mutations are rejected.
         let repository = Repository::new();
         require_success(&repository.run(true));
@@ -95,6 +110,9 @@ mod checker {
 
     #[test]
     fn ruff_execution_failure_cannot_pass_as_an_empty_baseline() {
+        if !python_available() {
+            return;
+        }
         // Given no Ruff findings, when Ruff fails, then the checker reports a fault.
         let repository = Repository::new();
         fs::write(
