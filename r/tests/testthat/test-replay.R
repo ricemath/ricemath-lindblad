@@ -99,7 +99,7 @@ replay <- function(line) {
   if (!is.null(d)) {
     args$d <- d
   } else if ("d" %in% names(formals(fun)) && substr(layout, 1, 1) == "i") {
-    names(args)[1] <- "d"
+    names(args) <- c("d", character(length(args) - 1))
   }
   args$single <- single
   status <- 0L
