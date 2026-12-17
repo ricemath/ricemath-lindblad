@@ -1,0 +1,7 @@
+# LINDBLAD-REFACTORY-9-SIMD
+
+Intent: keep the two accepted `#[expect(unsafe_code)]` lines in src/simd.rs and the baseline count 2. Previous review rejected tests/lint_exceptions.rs as outside packet scope, then the revert left no diff against base.
+
+Plan: read AGENTS.md, PLAN.md, src/simd.rs, tools/lint/baseline.txt, and how other accepted lint exceptions are recorded. Put the exception record only on an allowed path so the head has a diff and tests/lint_exceptions.rs stays gone.
+
+Next: open those files and the lint checker before editing.
