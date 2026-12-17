@@ -1,0 +1,9 @@
+# The C library: build it first with
+#   cargo build --release -p ricemath-lindblad-capi
+# RICEMATH_LINDBLAD_ROOT names the source folder of the library (default: the folder above r/).
+ifeq ($(strip $(RICEMATH_LINDBLAD_ROOT)),)
+RICEMATH_LINDBLAD_ROOT = ../..
+endif
+PKG_CPPFLAGS = -I"$(RICEMATH_LINDBLAD_ROOT)/capi/include"
+PKG_CFLAGS = -pthread
+PKG_LIBS = "$(RICEMATH_LINDBLAD_ROOT)/target/release/libricemath_lindblad_capi.a" -ldl -lpthread -lm
