@@ -15,8 +15,6 @@ ROOT = Path(__file__).resolve().parents[3]
 # tools/gate.sh sets this to the built wheel when pytest runs in the venv of the installed wheel.
 WHEEL = os.environ.get("RICEMATH_LINDBLAD_WHEEL", "")
 NAME = "pyrmathlindblad._native_pyo3"
-# The runners of the base workflow (cibuildwheel) before the maturin switch.
-BASE_RUNNERS = {"ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2022"}
 installed = pytest.mark.skipif(not WHEEL, reason="runs in the wheel step of tools/gate.sh")
 
 
@@ -85,9 +83,10 @@ def test_workflow_builds_without_publish() -> None:
     Trusted publishing, no secret.
     """
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
-    require(re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text))
+    # The build jobs call the shared wheel workflow at a full commit id.
+    require(re.search(r"uses: \S+/\.github/workflows/platform-wheels\.yml@[0-9a-f]{40} ", text))
     require("cibuildwheel" not in text)
-    require(set(re.findall(r"- os: (\S+)", text)) == BASE_RUNNERS)
+    require(not set(re.findall(r"macos-1[34]\b", text)))
     require("secrets." not in text)
     for word in ("maturin publish", "maturin upload", "twine", "command: publish"):
         require(word not in text, word)
