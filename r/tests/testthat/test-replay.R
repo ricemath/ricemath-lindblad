@@ -49,14 +49,15 @@ arguments <- function(layout, data) {
             imaginary = a[seq(2, by = 2, length.out = n)])
   }
   args <- list()
+  model_d <- NULL
   for (kind in strsplit(layout, "")[[1]]) {
     rest <- length(data) - position
     if (kind == "m") {
-      d <- take(1)
+      model_d <- take(1)
       h <- pairs(take(1))
       jumps <- pairs(take(1))
       args <- c(args, list(h, jumps, take(take(1))))
-      attr(args, "d") <- d
+      stopifnot(!is.null(model_d))
     } else {
       value <- switch(kind, i = take(1), r = take(1), u = take(rest), z = pairs(1),
                       c = pairs(take(1)), v = pairs(rest %/% 2))
@@ -64,7 +65,7 @@ arguments <- function(layout, data) {
     }
   }
   stopifnot(position == length(data))
-  args
+  list(args = args, d = model_d)
 }
 
 flat <- function(x) if (is.matrix(x)) as.vector(t(x)) else x
@@ -91,9 +92,9 @@ replay <- function(line) {
   name <- strsplit(cells[4], ":", fixed = TRUE)[[1]][3]
   layout <- layouts[[name]]
   data <- decode(cells[5])
-  args <- arguments(layout, data)
-  d <- attr(args, "d")
-  attr(args, "d") <- NULL
+  read <- arguments(layout, data)
+  args <- read$args
+  d <- read$d
   fun <- getExportedValue("ricemathlindblad", name)
   if (!is.null(d)) {
     args$d <- d
