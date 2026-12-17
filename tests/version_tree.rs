@@ -17,6 +17,17 @@ fn in_repository() -> bool {
     root().join("python/pyproject.toml").is_file()
 }
 
+/// True when `python3` runs. The tests of the repository tools skip when it does not.
+fn python_available() -> bool {
+    let ok = Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| o.status.success());
+    if !ok {
+        eprintln!("SKIP: python3 is not available, so the repository tool test cannot run");
+    }
+    ok
+}
 fn read(path: &str) -> String {
     fs::read_to_string(root().join(path)).unwrap()
 }
@@ -47,6 +58,9 @@ fn check_passes(name: &str, pyproject: &str) -> bool {
 
 #[test]
 fn gate_check_fails_when_the_python_version_differs() {
+    if !python_available() {
+        return;
+    }
     if !in_repository() {
         return;
     }

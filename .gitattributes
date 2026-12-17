@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.gz binary
+*.whl binary
+*.so binary
+*.dll binary
+*.dylib binary
+*.a binary

@@ -4,8 +4,22 @@ mod common;
 
 use std::process::Command;
 
+/// True when `python3` runs. The tests of the repository tools skip when it does not.
+fn python_available() -> bool {
+    let ok = Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| o.status.success());
+    if !ok {
+        eprintln!("SKIP: python3 is not available, so the repository tool test cannot run");
+    }
+    ok
+}
 #[test]
 fn public_function_sections_and_edge_cases() {
+    if !python_available() {
+        return;
+    }
     // Given declarations, when checked, then only attached, unfenced sections count.
     let program = r##"
 import runpy
@@ -46,6 +60,9 @@ assert check(docs + 'pub fn callback<F: Fn()>(f: F) -> Result<(), Error> {}')[0]
 
 #[test]
 fn crate_public_function_docs_pass() {
+    if !python_available() {
+        return;
+    }
     // Given the crate, when the gate checker runs, then every public function passes.
     let result = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])
