@@ -15,3 +15,15 @@ sub skip_reason {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+NativeLib - skip reason for tests that need the C library
+
+=head1 DESCRIPTION
+
+C<skip_reason> returns a message that names RICEMATH_LINDBLAD_LIB when the C library is not found. It returns undef when the library is found.
+
+=cut
