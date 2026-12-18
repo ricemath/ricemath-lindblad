@@ -1,6 +1,7 @@
 """Write r/R/functions.R, r/NAMESPACE, r/man and r/README.md. Use --check to compare.
 
-The plain words come from docs/pages/functions.md, the rest of the page from README.in.md."""
+The plain words come from docs/pages/functions.md, the rest of the page from README.in.md.
+"""
 
 import re
 import sys
@@ -173,7 +174,7 @@ def documents(root: Path) -> dict[str, str]:
     """Return the help pages and the README."""
     text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
     pattern = r"^### (\w+)\n\n\*\*In plain words:\*\*[ ]*(.*?)\n\n"
-    words = dict(re.findall(pattern, text, re.M | re.S))
+    words = dict(re.findall(pattern, text, re.MULTILINE | re.DOTALL))
     files: dict[str, str] = {}
     blocks = []
     for name, args, dd, *_ in F:
@@ -204,15 +205,16 @@ def outputs() -> dict[str, str]:
         signature = args + (f", d = {dd}" if dd else "") + ", single = FALSE"
         has_d = dd is not None or args.split(", ")[0] == "d"
         dim = "d" if has_d else "2"
+        value = result
         if result == "mat":
-            result = f".mat(res$out, {dim})"
+            value = f".mat(res$out, {dim})"
         elif result == "super":
-            result = ".mat(res$out, d * d)"
+            value = ".mat(res$out, d * d)"
         code.append(
             f"{name} <- function({signature}) {{\n"
             f'  res <- .run("{name}", single, {dim}, {count}, {out_len},\n'
             f"              {arrays}, c({reals}))\n"
-            f"  {result}\n}}\n"
+            f"  {value}\n}}\n"
         )
     names = [f[0] for f in F] + ["lindblad_version", "error_kind", "error_kind_name"]
     space = ['useDynLib(ricemathlindblad, .registration = TRUE, .fixes = "C_")']
