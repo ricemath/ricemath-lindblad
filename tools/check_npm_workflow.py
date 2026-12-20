@@ -71,7 +71,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check the tag matches the package version
         if: github.ref_type == 'tag'
         run: |
@@ -98,7 +98,7 @@ CASES = {
     "wrong tag pattern": ("tags: ['npm-v*']", "tags: ['v*']", "tag pattern"),
     "no version check": ("npm-v$version", "x$version", "tag/version check"),
     "unpinned action": (
-        "11bd71901bbe5b1630ceea73d27597364c9af683", "v4", "40-character",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1", "v4", "40-character",
     ),
 }
 
