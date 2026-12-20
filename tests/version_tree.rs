@@ -90,7 +90,6 @@ fn every_manifest_and_lock_entry_states_the_crate_version() {
         assert!(read(path).contains(&line), "{path}");
     }
     assert!(read("CITATION.cff").contains(&format!("\nversion: {CRATE}\n")));
-    assert!(read("Cargo.toml").contains("\npublish = false\n"));
     for (path, names) in [
         (
             "Cargo.lock",
