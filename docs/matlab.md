@@ -59,7 +59,7 @@ fprintf('error: %s (%s), empty value %d\n', fault.message, fault.kind_name, isem
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
-version 0.1.1
+version 0.1.2
 spin_z diagonal -0.5 0.5
 thermal trace 1
 thermal purity 0.538461538462
@@ -1369,7 +1369,7 @@ Every function is `ricemath.lindblad.<name>`. Each call takes `double` arrays, o
   ```
 
   ```text
-  0.1.1
+  0.1.2
   ```
 - **Method:** It calls the C library and returns the value.
 

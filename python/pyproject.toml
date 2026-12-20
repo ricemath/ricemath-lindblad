@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathlindblad"
-version = "0.1.1"
+version = "0.1.2"
 description = "Calculate how small quantum systems change over time and lose energy to their surroundings."
 keywords = ["quantum", "lindblad", "quantum-optics", "density-matrix", "open-quantum-systems"]
 readme = "README.md"

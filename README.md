@@ -33,7 +33,7 @@ ricemath-lindblad = "0.1"
 - For `no_std`, add `default-features = false` to the dependency. The default `std` feature is enabled.
 - Import line: `use ricemath_lindblad::{Complex, Model, evolve_exact};` (the crate root exports every function).
 
-Releases on crates.io: 0.1.0 and 0.1.1, both on 2026-12-08.
+Releases on crates.io: 0.1.0 and 0.1.1 on 2026-12-08, 0.1.2 on 2026-12-14.
 
 ### Optional SIMD feature
 
@@ -2435,7 +2435,7 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-lindblad/blob/main/PROV
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-lindblad/blob/main/CHANGELOG.md).
 
-### Unreleased
+### 0.1.2 (2026-12-14)
 
 - Sixteen new functions in the Rust crate: `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `hermitian_eigenvalues`, `hermitian_eigensystem`, `von_neumann_entropy`, `trace_distance`, `state_fidelity`, `evolve_rk4_driven`, `two_time_correlation`, `correlation_series`, `qubit_thermal_relaxation`, `bloch_vector` and `bloch_state`.
 

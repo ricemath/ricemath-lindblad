@@ -7,6 +7,10 @@
 - A WebAssembly module with 41 operations in both precisions, with a checked Node example in [docs/wasm.md](docs/wasm.md).
 - Python, Go, Perl, MATLAB and Octave, and Excel pages in [docs/](docs/). See [docs/pages/functions.md](docs/pages/functions.md) for a plain-words guide to every function.
 
+## 0.1.2 (Rust and Python, 2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+
 ## 0.1.1 (Rust 2026-12-08, Python 2026-12-11, JavaScript 2026-12-12)
 
 - Rust crate `ricemath-lindblad` 0.1.1 on crates.io.
