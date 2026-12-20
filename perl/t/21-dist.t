@@ -35,7 +35,7 @@ my @tarballs = glob File::Spec->catfile( $copy, '*.tar.gz' );
 is( scalar @tarballs, 1, 'make dist wrote one tarball' );
 like(
     $tarballs[0] // q{},
-    qr/Math-RiceMath-Lindblad-v0[.]1[.]1[.]tar[.]gz\z/xms,
+    qr/Math-RiceMath-Lindblad-v0[.]1[.]2[.]tar[.]gz\z/xms,
     'tarball has the expected name'
 );
 
