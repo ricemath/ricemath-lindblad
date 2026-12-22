@@ -222,7 +222,7 @@ public final class ReplayTest {
         } catch (InvocationTargetException wrapped) {
             if (!(wrapped.getCause() instanceof LindbladException error)) throw wrapped;
             require(error.detail().code() == Integer.parseInt(row[6]), row[3] + ": " + error);
-            require(error.field().equals(row[7]), row[3] + ": " + error);
+            require((error.field().isEmpty() ? "-" : error.field()).equals(row[7]), row[3] + ": " + error);
             return;
         }
         double[] expected = bits(row[5]);
