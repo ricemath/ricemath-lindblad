@@ -17,3 +17,4 @@ Confirmed launcher git shim emits a truncated archive; system git produces a val
 Gate retry is progressing with sandbox cache and read-only archive workarounds; no task source changes needed.
 Gate retry is progressing with sandbox cache and read-only archive workarounds; no task source changes needed.
 Gate retry is progressing with sandbox cache and read-only archive workarounds; no task source changes needed.
+Gate passed C, wasm, Python and wheel tests, then Perl file discovery failed because a launcher tool transformed the NUL-separated file list. Inspecting read-only find/sort output.
