@@ -30,6 +30,8 @@ final class NativeCall implements AutoCloseable {
     private static final class Library {
         private static final SymbolLookup LOOKUP = load();
 
+        // Loading a native library is the intentional FFM boundary.
+        @SuppressWarnings("restricted")
         private static SymbolLookup load() {
             String filename = System.mapLibraryName("ricemath_lindblad_capi");
             String property = System.getProperty("ricemath.lindblad.lib");
@@ -165,6 +167,8 @@ final class NativeCall implements AutoCloseable {
         return (int) call(name, FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT), code);
     }
 
+    // The header guarantees a static NUL-terminated string at this address.
+    @SuppressWarnings("restricted")
     static String text(String name, Object... args) {
         MemoryLayout[] parameters = args.length == 0 ? new MemoryLayout[0]
                 : new MemoryLayout[] { ValueLayout.JAVA_INT };
@@ -174,6 +178,8 @@ final class NativeCall implements AutoCloseable {
         return pointer.reinterpret(1024).getString(0);
     }
 
+    // Descriptors are derived from the checked C declarations.
+    @SuppressWarnings("restricted")
     private static Object call(String name, FunctionDescriptor descriptor, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
                 Library.LOOKUP.find(key).orElseThrow(() -> new UnsatisfiedLinkError(key)), descriptor));

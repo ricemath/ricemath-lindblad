@@ -39,7 +39,7 @@ public final class LindbladException extends RuntimeException {
      * @param reason native explanation
      */
     public record Detail(int code, int set, long expected, long found, long index,
-                         double expectedValue, double foundValue, String field, String reason) {}
+                         double expectedValue, double foundValue, String field, String reason) implements java.io.Serializable {}
 
     private final Detail detail;
 
