@@ -163,6 +163,43 @@ public final class ReplayTest {
         else throw new AssertionError(value);
     }
 
+    private static final java.util.concurrent.ConcurrentHashMap<String, List<String[]>> ORACLES =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    static void oracle(String[] row, String name, List<Double> actual, boolean single) {
+        String[] id = row[3].split(":");
+        List<String[]> table = ORACLES.computeIfAbsent(id[0], stem -> {
+            Path path = Path.of(stem.startsWith("values") ? "tests/fixtures" : "tests/data", stem + ".tsv");
+            try {
+                return Files.readAllLines(path).stream().filter(line -> !line.isEmpty() && !line.startsWith("#"))
+                        .map(line -> line.split("\\t")).toList();
+            } catch (java.io.IOException failure) {
+                throw new java.io.UncheckedIOException(failure);
+            }
+        });
+        String[] source = table.get(Integer.parseInt(id[1]));
+        List<String> header = Arrays.asList(table.getFirst());
+        require(source[header.indexOf("function")].equals(name), row[3]);
+        // Buffer-error rows use ample replay buffers; BindingTest covers native buffer errors.
+        if (!source[header.indexOf("error")].equals("-")) return;
+        double[] expected = Arrays.stream(source[header.indexOf("o")].split(";"))
+                .mapToDouble(Double::parseDouble).toArray();
+        double bound = Double.parseDouble(source[header.indexOf("k")])
+                * Math.scalb(1.0, single ? -23 : -52)
+                * Double.parseDouble(source[header.indexOf("scale")]);
+        int offset = name.equals("evolve_adaptive") ? 1 : 0;
+        require(actual.size() - offset >= expected.length, row[3] + " oracle length");
+        String x = source[header.indexOf("x")];
+        double[] independent = x.equals("-") ? new double[0]
+                : Arrays.stream(x.split(";")).mapToDouble(Double::parseDouble).toArray();
+        for (int i = 0; i < expected.length; i++) {
+            double value = actual.get(i + offset);
+            require(Math.abs(value - expected[i]) <= bound, row[3] + " oracle tolerance at " + i);
+            if (independent.length > 0) require(Math.abs(value - independent[i])
+                    <= bound + Math.abs(independent[i] - expected[i]), row[3] + " independent tolerance at " + i);
+        }
+    }
+
     static void replay(String line) throws Exception {
         String[] row = line.split("\t");
         require(row.length == 8 && row[0].equals("R"), "invalid row");
@@ -225,6 +262,7 @@ public final class ReplayTest {
             require((error.field().isEmpty() ? "-" : error.field()).equals(row[7]), row[3] + ": " + error);
             return;
         }
+        oracle(row, name, actual, single);
         double[] expected = bits(row[5]);
         require(actual.size() == expected.length, row[3] + " output length " + actual.size() + "/" + expected.length);
         for (int i = 0; i < expected.length; i++) {
