@@ -8,3 +8,4 @@ Verified the standalone Alien blocker. Full Perl suite is running against the bu
 Manual full Perl run failed only because RICEMATH_LINDBLAD_RESULTS was unset for replay; the gate generates and supplies that input. No source fix is needed for that invocation error.
 - 2026-12-22T19:01:35Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-1413412a2b9e4db9b4ed95ccfbc4aef9.md, perl/MANIFEST, perl/Makefile.PL, perl/lib/Math/RiceMath/Lindblad.pm, perl/lib/Math/RiceMath/Lindblad/FFI.pm, perl/t/04-alien.t, perl/t/21-dist.t, perl/t/lib/WithoutAlien.pm, tools/gate.sh.
 Gate remains running; completed checks have passed. Waiting for remaining build and binding checks before final validation.
+Gate stopped in Go staticcheck because its default cache is read-only in this sandbox. Retrying unchanged gate with XDG_CACHE_HOME under target/.
