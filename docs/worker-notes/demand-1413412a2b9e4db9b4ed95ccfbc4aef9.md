@@ -22,3 +22,4 @@ Confirmed find shim truncates NUL-separated output. Retrying unchanged gate usin
 Gate continues with read-only tool output workarounds; waiting for final Perl and remaining binding checks.
 Gate continues with read-only tool output workarounds; waiting for final Perl and remaining binding checks.
 Gate continues with read-only tool output workarounds; waiting for final Perl and remaining binding checks.
+Gate continues with read-only tool output workarounds; waiting for final Perl and remaining binding checks.
