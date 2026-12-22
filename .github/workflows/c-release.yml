@@ -1,4 +1,4 @@
-name: c-release
+name: C archives
 
 on:
   push:
