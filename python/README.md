@@ -2053,7 +2053,7 @@ for the per-function measurements.
 
 ## Release notes
 
-**Unreleased**
+**0.1.2 — 2026-12-14**
 
 - Python pages include installation, wheel and usage notes.
 - The plain-language function guide covers the available calculations.

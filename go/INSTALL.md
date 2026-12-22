@@ -11,10 +11,10 @@
 go get ricemath.com/lindblad@latest
 ```
 
-For a fixed version, use `@v0.1.1`:
+For a fixed version, use `@v0.1.2`:
 
 ```sh
-go get ricemath.com/lindblad@v0.1.1
+go get ricemath.com/lindblad@v0.1.2
 ```
 
 Import the package:

@@ -507,7 +507,7 @@ if command -v maturin >/dev/null 2>&1; then
   shopt -u nullglob
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in target/wheels, found ${#wheels[@]}"
   case "${wheels[0]##*/}" in
-    pyrmathlindblad-0.1.1-cp311-abi3-*.whl) ;;
+    pyrmathlindblad-0.1.2-cp311-abi3-*.whl) ;;
     *) fail "unexpected wheel name (not abi3): ${wheels[0]}" ;;
   esac
   python3 -m venv --clear --system-site-packages target/wheel-venv
@@ -596,8 +596,8 @@ else
   cpan_out="$(mktemp -d)"
   cp -R perl "$cpan_src/perl"
   (cd "$cpan_src/perl" && perl Makefile.PL && make distcheck && make dist)
-  tar -xzf "$cpan_src/perl/Math-RiceMath-Lindblad-v0.1.1.tar.gz" -C "$cpan_out"
-  (cd "$cpan_out/Math-RiceMath-Lindblad-v0.1.1" && perl Makefile.PL && RICEMATH_LINDBLAD_LIB="$PWD_GATE/target/release/libricemath_lindblad_capi.so" make test)
+  tar -xzf "$cpan_src/perl/Math-RiceMath-Lindblad-v0.1.2.tar.gz" -C "$cpan_out"
+  (cd "$cpan_out/Math-RiceMath-Lindblad-v0.1.2" && perl Makefile.PL && RICEMATH_LINDBLAD_LIB="$PWD_GATE/target/release/libricemath_lindblad_capi.so" make test)
 fi
 
 step "MATLAB: generated files match the C header"
