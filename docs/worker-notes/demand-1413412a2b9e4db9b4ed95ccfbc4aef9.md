@@ -11,3 +11,5 @@ Gate remains running; completed checks have passed. Waiting for remaining build 
 Gate stopped in Go staticcheck because its default cache is read-only in this sandbox. Retrying unchanged gate with XDG_CACHE_HOME under target/.
 Gate retry continues with writable cache; waiting for remaining checks and standalone Perl distribution validation.
 Gate retry continues with writable cache; waiting for remaining checks and standalone Perl distribution validation.
+Gate retry continues with writable cache; waiting for remaining checks and standalone Perl distribution validation.
+Writable cache fixed Go static analysis; gate then stopped at the standalone Go copy because tar rejected its input. Inspecting the copy command before retrying.
