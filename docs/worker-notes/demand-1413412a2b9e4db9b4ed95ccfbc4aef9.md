@@ -24,3 +24,6 @@ Gate continues with read-only tool output workarounds; waiting for final Perl an
 Gate continues with read-only tool output workarounds; waiting for final Perl and remaining binding checks.
 Gate continues with read-only tool output workarounds; waiting for final Perl and remaining binding checks.
 Gate continues with read-only tool output workarounds; waiting for final Perl and remaining binding checks.
+Final validation: full gate exited 0 and ended GATE GREEN; Perl suite passed 689 tests, unpacked tarball passed 407 tests with Alien blocked and the explicit C library path set.
+Reproduction in this sandbox used XDG_CACHE_HOME="$PWD/target/task-cache", exported find() { /usr/bin/find "$@"; }, and exported git() delegating only archive to /usr/bin/git, then nice -n 10 tools/gate.sh. These avoid read-only cache and truncated binary/NUL output from launcher shims; no repository gate checks were weakened.
+Finished: exact Alien filename selection, library_for preference, runtime metadata, installation text, regression tests and standalone fallback validation are complete.
