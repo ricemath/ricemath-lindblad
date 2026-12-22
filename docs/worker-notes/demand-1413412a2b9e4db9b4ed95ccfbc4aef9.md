@@ -15,3 +15,4 @@ Gate retry continues with writable cache; waiting for remaining checks and stand
 Writable cache fixed Go static analysis; gate then stopped at the standalone Go copy because tar rejected its input. Inspecting the copy command before retrying.
 Confirmed launcher git shim emits a truncated archive; system git produces a valid 1.7 MB archive. Retrying with only read-only git archive delegated to system git and writable XDG cache.
 Gate retry is progressing with sandbox cache and read-only archive workarounds; no task source changes needed.
+Gate retry is progressing with sandbox cache and read-only archive workarounds; no task source changes needed.
