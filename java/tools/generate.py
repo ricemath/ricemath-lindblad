@@ -9,7 +9,7 @@ HEADER = ROOT / "capi/include/ricemath_lindblad.h"
 DEST = ROOT / "java/src/main/java/com/ricemath/lindblad/Lindblad.java"
 
 
-def camel(text):
+def camel(text: str) -> str:
     """Convert one C operation name to Java spelling."""
     first, *rest = text.split("_")
     return first + "".join(part.title() for part in rest)
@@ -67,24 +67,24 @@ class Wrapper:
     """Accumulate one wrapper's Java arguments and native invocation."""
 
     single: bool
-    public: list = field(default_factory=list)
-    native: list = field(default_factory=list)
+    public: list[tuple[str, str]] = field(default_factory=list)
+    native: list[str] = field(default_factory=list)
     signature: str = ""
-    setup: list = field(default_factory=list)
+    setup: list[str] = field(default_factory=list)
     result: str = "void"
     retval: str = ""
 
     @property
-    def real(self):
+    def real(self) -> str:
         """Java floating point type for this precision."""
         return "float" if self.single else "double"
 
     @property
-    def complex_type(self):
+    def complex_type(self) -> str:
         """Java complex record type for this precision."""
         return "Complex32" if self.single else "Complex"
 
-    def scalar_output(self, typ, name):
+    def scalar_output(self, typ: str, name: str) -> None:
         """Allocate and decode one caller-owned scalar output."""
         if "Complex" in typ:
             layout = "c.complexLayout()"
@@ -103,7 +103,7 @@ class Wrapper:
         self.setup.append(f"MemorySegment {name} = c.allocate({layout});")
         self.native.append(name)
 
-    def pointer_argument(self, typ, pname, types):
+    def pointer_argument(self, typ: str, pname: str, types: dict[str, str]) -> None:
         """Marshal a scalar output or a Java array argument."""
         name = camel(pname)
         if pname + "_len" not in types:
@@ -114,7 +114,7 @@ class Wrapper:
         complex_type = str("Complex" in typ).lower()
         self.native.append(f"c.array({name}, {writable}, {complex_type})")
 
-    def argument(self, typ, pname, types):
+    def argument(self, typ: str, pname: str, types: dict[str, str]) -> None:
         """Classify a C parameter and append its native signature entry."""
         name = camel(pname)
         if pname == "detail":
@@ -142,7 +142,7 @@ class Wrapper:
             self.signature += "r"
 
 
-def parameter_label(name):
+def parameter_label(name: str) -> str:
     """Describe a public array or input parameter in Javadoc."""
     if name == "work":
         return "scratch array"
@@ -151,7 +151,7 @@ def parameter_label(name):
     return "input " + name
 
 
-def documentation(comment, wrapper):
+def documentation(comment: str, wrapper: Wrapper) -> str:
     """Render the documentation for one public wrapper."""
     docs = [
         f"    /** {comment}",
@@ -173,7 +173,7 @@ def documentation(comment, wrapper):
     return "\n".join(docs)
 
 
-def render_wrapper(comment, name, params):
+def render_wrapper(comment: str, name: str, params: str) -> str:
     """Render one header declaration as a Java method."""
     wrapper = Wrapper(single=name.endswith("_f32"))
     parsed = [param.rsplit(" ", 1) for param in params.split(", ")]
@@ -187,8 +187,7 @@ def render_wrapper(comment, name, params):
         f"\n    public static {wrapper.result} {camel(base)}({arguments}) {{\n",
         f"        try (NativeCall c = new NativeCall({str(wrapper.single).lower()})) {{\n",
     ]
-    for line in wrapper.setup:
-        chunks.append("            " + line + "\n")
+    chunks.extend("            " + line + "\n" for line in wrapper.setup)
     chunks.append(
         f'            c.invoke("rm_lindblad_{name}", "{wrapper.signature}", '
         + ", ".join(wrapper.native)
@@ -200,7 +199,7 @@ def render_wrapper(comment, name, params):
     return "".join(chunks)
 
 
-def generate():
+def generate() -> str:
     """Render the public wrappers, deriving every native signature from the header."""
     chunks = [JAVA_PREAMBLE]
     for comment, name, params in re.findall(
