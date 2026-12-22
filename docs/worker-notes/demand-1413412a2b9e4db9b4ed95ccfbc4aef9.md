@@ -4,3 +4,5 @@ Will update runtime metadata and installation documentation, then run focused ch
 Regression tests fail on the original loader (unlisted sibling and library_for); generated metadata test also added before implementation.
 Loader now filters listed files by exact platform basename and prefers library_for; focused tests and perlcritic pass. Standalone gate now blocks Alien while using the explicit library path.
 Full gate is running; prerequisite regressions, source checks, documentation checks and formatting have passed so far.
+Verified the standalone Alien blocker. Full Perl suite is running against the built C library; the gate has reached Rust tests after passing language lint checks.
+Manual full Perl run failed only because RICEMATH_LINDBLAD_RESULTS was unset for replay; the gate generates and supplies that input. No source fix is needed for that invocation error.
