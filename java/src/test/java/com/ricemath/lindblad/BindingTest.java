@@ -27,7 +27,7 @@ public final class BindingTest {
         } catch (LindbladException error) {
             var detail = error.detail();
             if (!error.field().equals("out") || (detail.set() & 3) != 3
-                    || detail.expected() != 4 || detail.found() != 0) throw new AssertionError(error);
+                    || detail.expected() != 4 || detail.found() != 0) throw new AssertionError(detail);
         }
         try {
             Lindblad.thermalState(2, -1.0, out);
