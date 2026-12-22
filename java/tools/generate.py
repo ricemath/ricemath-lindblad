@@ -62,6 +62,8 @@ public final class Lindblad {
     }
 ''']
     for comment, name, params in re.findall(r"/\* ([^\n]*?) \*/ int32_t rm_lindblad_(\w+)\(([^;]+)\);", HEADER.read_text()):
+        if name in {"error_kind", "error_kind_name", "version"}:
+            continue
         single = name.endswith("_f32")
         base = name.removesuffix("_f32")
         real = "float" if single else "double"

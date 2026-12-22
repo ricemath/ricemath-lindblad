@@ -1258,14 +1258,4 @@ public final class Lindblad {
             c.invoke("rm_lindblad_bloch_state_f32", "rrrpsp", x, y, z, c.array(out, true, true), (long) out.length / 2, c.detail());
         }
     }
-    /** Return the low-byte error kind.
-     * Arrays use row order; complex entries are real/imaginary pairs.
-     * @param code input code
-     * @throws LindbladException if native input validation or computation fails
-     */
-    public static void errorKind(double code) {
-        try (NativeCall c = new NativeCall(false)) {
-            c.invoke("rm_lindblad_error_kind", "r", code);
-        }
-    }
 }
