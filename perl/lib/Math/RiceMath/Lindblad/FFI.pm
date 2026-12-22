@@ -5,7 +5,7 @@ use warnings;
 use FFI::Platypus;
 use Carp                  qw(croak);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
-use File::Basename        qw(dirname);
+use File::Basename        qw(basename dirname);
 use File::Spec;
 use Math::RiceMath::Lindblad::Error;
 {
@@ -78,7 +78,16 @@ sub find_library {
     my @steps = (
         sub {
             require Alien::RiceMath;
-            first_in( [ map { dirname($_) } Alien::RiceMath->dynamic_libs ], \@names );
+            my @files
+                = Alien::RiceMath->can('library_for')
+                ? Alien::RiceMath->library_for('ricemath_lindblad_capi')
+                : Alien::RiceMath->dynamic_libs;
+            for my $file (@files) {
+                next if !defined $file || !-f $file;
+                my $base = basename($file);
+                return $file if grep { $_ eq $base } @names;
+            }
+            return;
         },
         sub { first_in( \@share, \@names ) },
         sub { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_lindblad_capi' ) },

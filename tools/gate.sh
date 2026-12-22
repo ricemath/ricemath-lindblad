@@ -613,7 +613,7 @@ else
   cp -R perl "$cpan_src/perl"
   (cd "$cpan_src/perl" && perl Makefile.PL && make distcheck && make dist)
   tar -xzf "$cpan_src/perl/Math-RiceMath-Lindblad-v0.1.2.tar.gz" -C "$cpan_out"
-  (cd "$cpan_out/Math-RiceMath-Lindblad-v0.1.2" && perl Makefile.PL && RICEMATH_LINDBLAD_LIB="$PWD_GATE/target/release/libricemath_lindblad_capi.so" make test)
+  (cd "$cpan_out/Math-RiceMath-Lindblad-v0.1.2" && perl Makefile.PL && RICEMATH_LINDBLAD_LIB="$PWD_GATE/target/release/libricemath_lindblad_capi.so" PERL5OPT="-I$PWD/t/lib -MWithoutAlien" make test)
 fi
 
 step "MATLAB: generated files match the C header"
