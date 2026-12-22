@@ -19,5 +19,5 @@ Changes
 LICENSE
 README.md
 t/01-smoke.t
-
 t/04-alien.t
+t/lib/WithoutAlien.pm

@@ -46,35 +46,43 @@ my %env = ( RICEMATH_LINDBLAD_LIB => q{}, NO_OPTIONAL => 0, OS => 'linux' );
 
 # Given another module first, when Alien is queried, then the listed Lindblad file is selected.
 local @Alien::RiceMath::LIBS = ( $other, $own );
-is( Math::RiceMath::Lindblad::FFI::find_library(%env), $own, 'selects Lindblad after another module' );
+is( Math::RiceMath::Lindblad::FFI::find_library(%env),
+    $own, 'selects Lindblad after another module' );
 
 # Given only another module beside an unlisted Lindblad file, when queried, then share is next.
 @Alien::RiceMath::LIBS = ($other);
-is( Math::RiceMath::Lindblad::FFI::find_library(%env), $fallback, 'ignores unlisted sibling library' );
+is( Math::RiceMath::Lindblad::FFI::find_library(%env),
+    $fallback, 'ignores unlisted sibling library' );
 
 # Given library_for, when queried, then the module key is passed and dynamic_libs is not called.
 {
     my @keys;
-    my $mock = mock 'Alien::RiceMath' => (
-        add => [ library_for => sub { push @keys, $_[1]; return $own; } ],
-    );
+    my $mock = mock 'Alien::RiceMath' =>
+        ( add => [ library_for => sub { push @keys, $_[1]; return $own; } ], );
     local $Alien::RiceMath::FAIL = 1;
-    is( Math::RiceMath::Lindblad::FFI::find_library(%env), $own, 'uses library_for when available' );
+    is( Math::RiceMath::Lindblad::FFI::find_library(%env), $own,
+        'uses library_for when available' );
     is( \@keys, ['ricemath_lindblad_capi'], 'requests the Lindblad library key' );
 }
 
 # Given a wrong, absent or missing library_for result, when queried, then the next loader step runs.
-for my $result ( $other, undef, File::Spec->catfile( $tmp, 'missing', 'libricemath_lindblad_capi.so' ) ) {
+for my $result ( $other, undef,
+    File::Spec->catfile( $tmp, 'missing', 'libricemath_lindblad_capi.so' ) )
+{
     my $mock = mock 'Alien::RiceMath' => ( add => [ library_for => sub { return $result; } ] );
-    is( Math::RiceMath::Lindblad::FFI::find_library(%env), $fallback, 'rejects unusable library_for result' );
+    is( Math::RiceMath::Lindblad::FFI::find_library(%env),
+        $fallback, 'rejects unusable library_for result' );
 }
 
 # Given Alien dies, when either method runs, then the loader continues to the share step.
 {
     local $Alien::RiceMath::FAIL = 1;
-    is( Math::RiceMath::Lindblad::FFI::find_library(%env), $fallback, 'dynamic_libs failure falls back' );
-    my $mock = mock 'Alien::RiceMath' => ( add => [ library_for => sub { die "lookup failed\n"; } ] );
-    is( Math::RiceMath::Lindblad::FFI::find_library(%env), $fallback, 'library_for failure falls back' );
+    is( Math::RiceMath::Lindblad::FFI::find_library(%env),
+        $fallback, 'dynamic_libs failure falls back' );
+    my $mock
+        = mock 'Alien::RiceMath' => ( add => [ library_for => sub { die "lookup failed\n"; } ] );
+    is( Math::RiceMath::Lindblad::FFI::find_library(%env),
+        $fallback, 'library_for failure falls back' );
 }
 
 # Given an explicit path, when Alien would die, then the explicit path still wins.

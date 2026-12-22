@@ -10,6 +10,7 @@ use Cwd            qw(getcwd);
 use File::Basename qw(dirname);
 use File::Spec;
 use File::Temp qw(tempdir);
+use JSON::PP   qw(decode_json);
 
 my $dist = File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), '..' ) );
 my $top  = File::Spec->catdir( $dist, '..' );
@@ -30,6 +31,13 @@ chdir $copy or croak "chdir: $!";
 for my $step ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist' ] ) {
     is( system( @{$step} ), 0, "@{$step} works" );
 }
+
+# Given generated metadata, when runtime requirements are read, then Alien is required.
+open my $meta_fh, '<', 'MYMETA.json' or croak "open metadata: $!";
+my $metadata = decode_json( do { local $/ = undef; <$meta_fh> } );
+close $meta_fh or croak "close metadata: $!";
+ok( exists $metadata->{prereqs}{runtime}{requires}{'Alien::RiceMath'},
+    'Alien::RiceMath is a runtime prerequisite' );
 chdir $start or croak "chdir: $!";
 my @tarballs = glob File::Spec->catfile( $copy, '*.tar.gz' );
 is( scalar @tarballs, 1, 'make dist wrote one tarball' );

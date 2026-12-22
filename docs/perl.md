@@ -6,13 +6,12 @@ This library helps you work out how a small quantum system changes when it is no
 
 ## Install
 
-Install the prebuilt C library from the [project releases](https://github.com/ricemath/ricemath-lindblad/releases), or install the C library on your system. Set `RICEMATH_LINDBLAD_LIB` to its full path when it is not in the default location. Then install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Lindblad):
-
+Install the module with `cpanm`. It installs the C library through the runtime dependency `Alien::RiceMath`:
 ```sh
 cpanm Math::RiceMath::Lindblad
 ```
 
-To build from source, build the C library, then run Perl with `perl/lib` on the include path:
+To use an existing C library, set `RICEMATH_LINDBLAD_LIB` to its full path. To build from source, build the C library, then run Perl with `perl/lib` on the include path:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-lindblad
@@ -21,7 +20,7 @@ cargo build --offline --locked --release -p ricemath-lindblad-capi
 perl -Iperl/lib perl/examples/example.pl
 ```
 
-- Perl version: 5.20 or later. The module needs FFI::Platypus 2.00. The tests need Test2::V0.
+- Perl version: 5.20 or later. The module needs FFI::Platypus 2.00 and Alien::RiceMath. The tests need Test2::V0.
 - Platforms: Linux. The loader reads `target/release/libricemath_lindblad_capi.so`. Set `RICEMATH_LINDBLAD_LIB` to use another library file.
 - Import line: `use Math::RiceMath::Lindblad qw(function_name);`. List the functions that you need.
 

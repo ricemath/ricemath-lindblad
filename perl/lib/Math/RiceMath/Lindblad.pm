@@ -115,15 +115,15 @@ that uses single precision.
 
 =head1 INSTALLATION
 
-Install the prebuilt C<ricemath-lindblad-capi> shared library from
-L<https://github.com/ricemath/ricemath-lindblad/releases>. Set
-C<RICEMATH_LINDBLAD_LIB> to its full path when it is not in the default
-location. Then install the module:
+Install the module with C<cpanm>. It installs the C library through the
+runtime dependency C<Alien::RiceMath>:
 
     cpanm Math::RiceMath::Lindblad
 
-The module needs Perl 5.20 or later and C<FFI::Platypus> 2.00 or later. The
-tests need C<Test2::V0>.
+To use an existing C library, set C<RICEMATH_LINDBLAD_LIB> to its full path.
+
+The module needs Perl 5.20 or later, C<FFI::Platypus> 2.00 or later and
+C<Alien::RiceMath>. The tests need C<Test2::V0>.
 
 =head1 EXPORTS
 
