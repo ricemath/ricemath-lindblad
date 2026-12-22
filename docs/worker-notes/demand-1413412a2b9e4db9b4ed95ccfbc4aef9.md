@@ -10,3 +10,4 @@ Manual full Perl run failed only because RICEMATH_LINDBLAD_RESULTS was unset for
 Gate remains running; completed checks have passed. Waiting for remaining build and binding checks before final validation.
 Gate stopped in Go staticcheck because its default cache is read-only in this sandbox. Retrying unchanged gate with XDG_CACHE_HOME under target/.
 Gate retry continues with writable cache; waiting for remaining checks and standalone Perl distribution validation.
+Gate retry continues with writable cache; waiting for remaining checks and standalone Perl distribution validation.
