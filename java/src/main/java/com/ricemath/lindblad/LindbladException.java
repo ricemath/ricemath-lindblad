@@ -41,6 +41,7 @@ public final class LindbladException extends RuntimeException {
     public record Detail(int code, int set, long expected, long found, long index,
                          double expectedValue, double foundValue, String field, String reason) implements java.io.Serializable {}
 
+    /** Complete serialized native failure detail. */
     private final Detail detail;
 
     LindbladException(Detail detail) {
