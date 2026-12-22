@@ -83,8 +83,9 @@ def test_workflow_builds_without_publish() -> None:
     Trusted publishing, no secret.
     """
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
-    # The build jobs call the shared wheel workflow at a full commit id.
-    require(re.search(r"uses: \S+/\.github/workflows/platform-wheels\.yml@[0-9a-f]{40} ", text))
+    # The build jobs are in this file: no workflow of another repository is called.
+    require(not re.search(r"uses: \S+/\.github/workflows/", text))
+    require("maturin" in text and "RUSTUP_TOOLCHAIN" in text)
     require("cibuildwheel" not in text)
     require(not set(re.findall(r"macos-1[34]\b", text)))
     require("secrets." not in text)
@@ -93,7 +94,7 @@ def test_workflow_builds_without_publish() -> None:
     # The only upload is the PyPI trusted publisher, in the publish job gated to py-v tags.
     require("pypa/gh-action-pypi-publish@" in text)
     require("refs/tags/py-v" in text)
-    require("tags: ['py-v*']" in text)
+    require(re.search(r"tags: \[[\"']py-v\*[\"']\]", text))
 
 
 def test_docs_name_the_compiled_module() -> None:
