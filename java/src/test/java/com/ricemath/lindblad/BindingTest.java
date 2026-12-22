@@ -26,8 +26,10 @@ public final class BindingTest {
             throw new AssertionError("short buffer accepted");
         } catch (LindbladException error) {
             var detail = error.detail();
-            if (!error.field().equals("out") || (detail.set() & 3) != 3
-                    || detail.expected() != 4 || detail.found() != 0) throw new AssertionError(detail);
+            if (!error.field().equals("out") || detail.set() != 0
+                    || detail.expected() != 0 || detail.found() != 0 || detail.index() != 0
+                    || Double.doubleToRawLongBits(detail.expectedValue()) != 0
+                    || Double.doubleToRawLongBits(detail.foundValue()) != 0) throw new AssertionError(detail);
         }
         try {
             Lindblad.thermalState(2, -1.0, out);
