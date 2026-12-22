@@ -430,6 +430,7 @@ cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixt
 java --enable-native-access=ALL-UNNAMED -Xss16m -Dricemath.lindblad.lib="$PWD/target/release/libricemath_lindblad_capi.so" -cp target/java/classes com.ricemath.lindblad.BindingTest
 java --enable-native-access=ALL-UNNAMED -Xss16m -Dricemath.lindblad.lib="$PWD/target/release/libricemath_lindblad_capi.so" -cp target/java/classes com.ricemath.lindblad.ReplayTest target/java/fixture_results.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.lindblad.lib="$PWD/target/release/libricemath_lindblad_capi.so" -cp target/java/classes com.ricemath.lindblad.UserPageTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.lindblad.lib="$PWD/target/release/libricemath_lindblad_capi.so" -cp target/java/classes com.ricemath.lindblad.LoaderTest
 step "Java: javadoc with full doclint and warnings as errors"
 javadoc -quiet -Xdoclint:all -Werror -d target/java/javadoc java/src/main/java/com/ricemath/lindblad/*.java
 
