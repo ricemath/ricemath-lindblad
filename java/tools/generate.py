@@ -16,7 +16,8 @@ def camel(text):
 
 def generate():
     """Render the public wrappers, deriving every native signature from the header."""
-    chunks = ['''package com.ricemath.lindblad;
+    chunks = [
+        """package com.ricemath.lindblad;
 
 import java.lang.foreign.MemorySegment;
 
@@ -60,8 +61,11 @@ public final class Lindblad {
     public static String errorKindName(int code) {
         return NativeCall.text("rm_lindblad_error_kind_name", code);
     }
-''']
-    for comment, name, params in re.findall(r"/\* ([^\n]*?) \*/ int32_t rm_lindblad_(\w+)\(([^;]+)\);", HEADER.read_text()):
+"""
+    ]
+    for comment, name, params in re.findall(
+        r"/\* ([^\n]*?) \*/ int32_t rm_lindblad_(\w+)\(([^;]+)\);", HEADER.read_text()
+    ):
         if name in {"error_kind", "error_kind_name", "version"}:
             continue
         single = name.endswith("_f32")
@@ -91,13 +95,25 @@ public final class Lindblad {
                 sig += "p"
                 scalar = pname + "_len" not in types
                 if scalar:
-                    pre.append(f"MemorySegment {jname} = c.allocate({'c.complexLayout()' if complex_type else 'NativeCall.SIZE' if 'size_t' in typ else 'c.realLayout()'});")
-                    result = ctype if complex_type else "long" if "size_t" in typ else real
-                    retval = f"c.{ 'complex32' if single else 'complex' }({jname})" if complex_type else f"c.readSize({jname})" if "size_t" in typ else f"{ '(float) ' if single else ''}c.readReal({jname})"
+                    pre.append(
+                        f"MemorySegment {jname} = c.allocate({'c.complexLayout()' if complex_type else 'NativeCall.SIZE' if 'size_t' in typ else 'c.realLayout()'});"
+                    )
+                    result = (
+                        ctype if complex_type else "long" if "size_t" in typ else real
+                    )
+                    retval = (
+                        f"c.{'complex32' if single else 'complex'}({jname})"
+                        if complex_type
+                        else f"c.readSize({jname})"
+                        if "size_t" in typ
+                        else f"{'(float) ' if single else ''}c.readReal({jname})"
+                    )
                     native.append(jname)
                 else:
                     public.append((real + "[]", jname))
-                    native.append(f"c.array({jname}, {str('const' not in typ).lower()}, {str(complex_type).lower()})")
+                    native.append(
+                        f"c.array({jname}, {str('const' not in typ).lower()}, {str(complex_type).lower()})"
+                    )
             elif typ == "size_t":
                 public.append(("long", jname))
                 native.append(f"c.size({jname})")
@@ -110,18 +126,48 @@ public final class Lindblad {
                 public.append((real, jname))
                 native.append(jname)
                 sig += "r"
-        docs = [f"    /** {comment}", "     * Arrays use row order; complex entries are real/imaginary pairs."]
+        docs = [
+            f"    /** {comment}",
+            "     * Arrays use row order; complex entries are real/imaginary pairs.",
+        ]
         for typ, pname in public:
-            label = "scratch array" if pname == "work" else "output array" if pname in {"out", "values", "vectors"} else "input " + pname
+            label = (
+                "scratch array"
+                if pname == "work"
+                else "output array"
+                if pname in {"out", "values", "vectors"}
+                else "input " + pname
+            )
             docs.append(f"     * @param {pname} {label}")
         if result != "void":
-            docs.append("     * @return computed " + ("complex value" if result.startswith("Complex") else "scalar or count"))
-        docs += ["     * @throws LindbladException if native input validation or computation fails", "     */"]
-        chunks.append("\n".join(docs) + f"\n    public static {result} {camel(base)}(" + ", ".join(t + " " + p for t,p in public) + ") {\n")
-        chunks.append(f"        try (NativeCall c = new NativeCall({str(single).lower()})) {{\n")
+            docs.append(
+                "     * @return computed "
+                + (
+                    "complex value"
+                    if result.startswith("Complex")
+                    else "scalar or count"
+                )
+            )
+        docs += [
+            "     * @throws LindbladException if native input validation or computation fails",
+            "     */",
+        ]
+        chunks.append(
+            "\n".join(docs)
+            + f"\n    public static {result} {camel(base)}("
+            + ", ".join(t + " " + p for t, p in public)
+            + ") {\n"
+        )
+        chunks.append(
+            f"        try (NativeCall c = new NativeCall({str(single).lower()})) {{\n"
+        )
         for line in pre + post:
             chunks.append("            " + line + "\n")
-        chunks.append(f'            c.invoke("rm_lindblad_{name}", "{sig}", ' + ", ".join(native) + ");\n")
+        chunks.append(
+            f'            c.invoke("rm_lindblad_{name}", "{sig}", '
+            + ", ".join(native)
+            + ");\n"
+        )
         if result != "void":
             chunks.append("            return " + retval + ";\n")
         chunks.append("        }\n    }\n")
@@ -135,6 +181,8 @@ if __name__ == "__main__":
     rendered = generate()
     if "--check" in sys.argv:
         if DEST.read_text() != rendered:
-            sys.exit("Java declarations differ from the C header; run java/tools/generate.py")
+            sys.exit(
+                "Java declarations differ from the C header; run java/tools/generate.py"
+            )
     else:
         DEST.write_text(rendered)
