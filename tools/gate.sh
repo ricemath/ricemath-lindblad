@@ -402,7 +402,9 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+# Preserve the archive bytes before extraction, including through command wrappers.
+git archive --format=tar HEAD go > "$tmp/go.tar"
+tar -xf "$tmp/go.tar" -C "$tmp"
 (
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
@@ -420,6 +422,20 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-lindblad-capi
 mkdir -p target/capi
+step "Java: required tools, Java 22 declarations and strict compilation"
+for tool in javac java javadoc; do require_tool "$tool"; done
+python3 -I java/tools/generate.py --check
+mkdir -p target/java/classes target/java/javadoc
+javac --release 22 -parameters -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/lindblad/*.java java/src/test/java/com/ricemath/lindblad/*.java
+step "Java: header coverage, native replay, errors and four threads"
+cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/java/fixture_results.tsv
+java --enable-native-access=ALL-UNNAMED -Xss16m -Dricemath.lindblad.lib="$PWD/target/release/libricemath_lindblad_capi.so" -cp target/java/classes com.ricemath.lindblad.BindingTest
+java --enable-native-access=ALL-UNNAMED -Xss16m -Dricemath.lindblad.lib="$PWD/target/release/libricemath_lindblad_capi.so" -cp target/java/classes com.ricemath.lindblad.ReplayTest target/java/fixture_results.tsv
+java --enable-native-access=ALL-UNNAMED -Dricemath.lindblad.lib="$PWD/target/release/libricemath_lindblad_capi.so" -cp target/java/classes com.ricemath.lindblad.UserPageTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.lindblad.lib="$PWD/target/release/libricemath_lindblad_capi.so" -cp target/java/classes com.ricemath.lindblad.LoaderTest
+step "Java: javadoc with full doclint and warnings as errors"
+javadoc -quiet -Xdoclint:all -Werror -d target/java/javadoc java/src/main/java/com/ricemath/lindblad/*.java
+
 step "C library: header names equal the exported symbols"
 nm -D --defined-only target/release/libricemath_lindblad_capi.so | awk '$3 ~ /^rm_lindblad_/ { print $3 }' | sort > target/capi/exported.txt
 sed -n 's/.* \(rm_lindblad_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_lindblad.h | sort > target/capi/declared.txt
@@ -597,7 +613,7 @@ else
   cp -R perl "$cpan_src/perl"
   (cd "$cpan_src/perl" && perl Makefile.PL && make distcheck && make dist)
   tar -xzf "$cpan_src/perl/Math-RiceMath-Lindblad-v0.1.2.tar.gz" -C "$cpan_out"
-  (cd "$cpan_out/Math-RiceMath-Lindblad-v0.1.2" && perl Makefile.PL && RICEMATH_LINDBLAD_LIB="$PWD_GATE/target/release/libricemath_lindblad_capi.so" make test)
+  (cd "$cpan_out/Math-RiceMath-Lindblad-v0.1.2" && perl Makefile.PL && RICEMATH_LINDBLAD_LIB="$PWD_GATE/target/release/libricemath_lindblad_capi.so" PERL5OPT="-I$PWD/t/lib -MWithoutAlien" make test)
 fi
 
 step "MATLAB: generated files match the C header"

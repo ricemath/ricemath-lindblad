@@ -15,7 +15,7 @@ LANGUAGES = (
     f"[Rust]({B}README.md) | [Go]({B}go/README.md) | [Python]({B}python/README.md) | "
     f"[JavaScript and TypeScript]({B}wasm/js/README.md) | [C]({B}docs/c-api.md) | "
     f"[R]({B}r/README.md) | [Perl]({B}docs/perl.md) | "
-    f"[Java (under construction)]({U}java) | [Ada (under construction)]({U}ada) | "
+    f"[Java]({B}java/README.md) | [Ada (under construction)]({U}ada) | "
     f"[Kotlin (under construction)]({U}kotlin) | [Fortran]({B}fortran/README.md) | "
     f"[MATLAB and Octave]({B}docs/matlab.md) | [C# and .NET (under construction)]({U}csharp) | "
     f"[Excel]({B}docs/excel.md) | [PHP (under construction)]({U}php) | "
@@ -50,6 +50,7 @@ PAGES = [
     "go/README.md",
     "r/README.md",
     "fortran/README.md",
+    "java/README.md",
 ]
 M = re.MULTILINE
 MS = re.MULTILINE | re.DOTALL
