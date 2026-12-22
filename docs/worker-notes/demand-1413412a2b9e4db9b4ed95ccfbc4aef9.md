@@ -20,3 +20,4 @@ Gate retry is progressing with sandbox cache and read-only archive workarounds; 
 Gate passed C, wasm, Python and wheel tests, then Perl file discovery failed because a launcher tool transformed the NUL-separated file list. Inspecting read-only find/sort output.
 Confirmed find shim truncates NUL-separated output. Retrying unchanged gate using system find for read-only discovery, alongside the archive and cache workarounds.
 Gate continues with read-only tool output workarounds; waiting for final Perl and remaining binding checks.
+Gate continues with read-only tool output workarounds; waiting for final Perl and remaining binding checks.
