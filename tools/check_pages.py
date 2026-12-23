@@ -17,7 +17,7 @@ LANGUAGES = (
     f"[R]({B}r/README.md) | [Perl]({B}docs/perl.md) | "
     f"[Java]({B}java/README.md) | [Ada (under construction)]({U}ada) | "
     f"[Kotlin (under construction)]({U}kotlin) | [Fortran]({B}fortran/README.md) | "
-    f"[MATLAB and Octave]({B}docs/matlab.md) | [C# and .NET (under construction)]({U}csharp) | "
+    f"[MATLAB and Octave]({B}docs/matlab.md) | [C# and .NET]({B}csharp/README.md) | "
     f"[Excel]({B}docs/excel.md) | [PHP (under construction)]({U}php) | "
     f"[Swift (under construction)]({U}swift) | [Visual Basic (under construction)]({U}vb)"
 )
@@ -51,6 +51,7 @@ PAGES = [
     "r/README.md",
     "fortran/README.md",
     "java/README.md",
+    "csharp/README.md",
 ]
 M = re.MULTILINE
 MS = re.MULTILINE | re.DOTALL
