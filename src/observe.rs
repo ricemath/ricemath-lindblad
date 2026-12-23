@@ -39,6 +39,9 @@ use crate::float::Float;
 use crate::matrix::{get, herm_at, set};
 use crate::types::MAX_DIM;
 
+/// Computes the mean of a measurement matrix in a state.
+/// Use it to predict a measurement average.
+///
 /// Computes `Tr(op rho) = sum_ij op_ij rho_ji` in ascending row, then column order.
 ///
 /// # Usage
@@ -69,6 +72,9 @@ use crate::types::MAX_DIM;
 ///
 /// [`crate::trace_of`] checks normalization; [`crate::purity_of`] measures mixedness.
 ///
+/// Use [`trace_of`] to check the state's normalization.
+/// Reading: [Wikipedia: Expectation value (quantum mechanics)](https://en.wikipedia.org/wiki/Expectation_value_(quantum_mechanics)).
+///
 /// # Notes
 /// f32: the same sums in single precision; errors scale with the f32 epsilon.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
@@ -89,6 +95,9 @@ pub fn expectation<T: Float>(
     Ok(sum)
 }
 
+/// Sums the diagonal entries of a matrix.
+/// Use it to check density-matrix normalization.
+///
 /// Computes `Tr(a) = sum_i a_ii` in ascending diagonal order.
 ///
 /// # Usage
@@ -117,6 +126,9 @@ pub fn expectation<T: Float>(
 ///
 /// [`crate::hermiticity_defect`] checks Hermiticity; [`crate::purity_of`] computes purity.
 ///
+/// Use [`hermiticity_defect`] to also check symmetry after evolution.
+/// Reading: [Wikipedia: Trace (linear algebra)](https://en.wikipedia.org/wiki/Trace_(linear_algebra)).
+///
 /// # Notes
 /// f32: the same sum in single precision; errors scale with the f32 epsilon.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
@@ -130,6 +142,9 @@ pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Erro
     Ok(sum)
 }
 
+/// Measures the largest mismatch from conjugate symmetry.
+/// Use it to check whether numerical evolution has drifted from Hermiticity.
+///
 /// Computes `max_ij |a_ij - conj(a_ji)|`, using `hypot` for each modulus.
 ///
 /// # Usage
@@ -159,6 +174,9 @@ pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Erro
 ///
 /// [`crate::trace_of`] checks normalization; [`crate::purity_of`] measures mixedness.
 ///
+/// Use [`trace_of`] to check normalization as well.
+/// Reading: [Wikipedia: Hermitian matrix](https://en.wikipedia.org/wiki/Hermitian_matrix).
+///
 /// # Notes
 /// f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
@@ -174,6 +192,9 @@ pub fn hermiticity_defect<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Err
     Ok(defect)
 }
 
+/// Computes a measure of how mixed a state is.
+/// Use it to distinguish a pure state from a mixture.
+///
 /// Computes `re Tr(rho rho)` with the complex sum in ascending row, then column order.
 ///
 /// # Usage
@@ -204,6 +225,9 @@ pub fn hermiticity_defect<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Err
 /// [`crate::trace_of`] checks normalization; [`crate::hermiticity_defect`] measures
 /// Hermiticity drift before interpreting purity as a state diagnostic.
 ///
+/// Use [`von_neumann_entropy`] to measure mixedness through entropy.
+/// Reading: [Wikipedia: Purity (quantum mechanics)](https://en.wikipedia.org/wiki/Purity_(quantum_mechanics)).
+///
 /// # Notes
 /// f32: the same sum in single precision; errors scale with the f32 epsilon.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
@@ -222,6 +246,9 @@ pub fn purity_of<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error> {
 const NO_SPECTRUM: Error = Error::NoValue {
     reason: "spectral overflow or nonconvergence",
 };
+/// Computes the sorted spectrum of a Hermitian matrix.
+/// Use it to inspect energy levels or state eigenvalues without eigenvectors.
+///
 /// # Usage
 /// Ascending cyclic-Jacobi eigenvalues: `a` has `d*d` C7 Hermitian entries; `out` needs `d`, `work` needs `d*d`; tails are untouched.
 /// # Errors
@@ -236,6 +263,9 @@ const NO_SPECTRUM: Error = Error::NoValue {
 /// ```
 /// # See also
 /// [`von_neumann_entropy`], [`trace_distance`].
+///
+/// Use [`hermitian_eigensystem`] to also obtain the eigenvectors.
+/// Reading: [Wikipedia: Jacobi eigenvalue algorithm](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm).
 ///
 /// # Notes
 /// Units: the eigenvalues have the unit of `a`. f32: the same algorithm in single
@@ -345,6 +375,9 @@ fn jacobi<T: Float>(
     }
     Err(NO_SPECTRUM)
 }
+/// Computes the natural-logarithm entropy of a density matrix.
+/// Use it to quantify how mixed a physical state is.
+///
 /// # Usage
 /// Natural entropy `-sum(v ln v)` for `v>0`: `rho` has `d*d` C7 Hermitian entries, `work` needs `d*d+d`; positivity/unit trace are unchecked.
 /// # Errors
@@ -358,6 +391,9 @@ fn jacobi<T: Float>(
 /// ```
 /// # See also
 /// [`hermitian_eigenvalues`], [`trace_distance`].
+///
+/// Use [`purity_of`] to obtain another measure of mixedness.
+/// Reading: [Wikipedia: Von Neumann entropy](https://en.wikipedia.org/wiki/Von_Neumann_entropy).
 ///
 /// # Notes
 /// Units: dimensionless, in nats (natural logarithm). f32: the same algorithm in single
@@ -379,6 +415,9 @@ pub fn von_neumann_entropy<T: Float>(
         .fold(T::ZERO, |s, v| s - *v * v.ln());
     sum.is_finite().then_some(sum).ok_or(NO_SPECTRUM)
 }
+/// Computes the trace distance between two Hermitian states.
+/// Use it to measure how distinguishable two physical states are.
+///
 /// # Usage
 /// Half the absolute eigenvalue sum of `rho-sigma`; each state has `d*d` C7 Hermitian entries; `work` needs `d*d+d`; density-state distance is in `[0,1]`.
 /// # Errors
@@ -394,6 +433,9 @@ pub fn von_neumann_entropy<T: Float>(
 /// ```
 /// # See also
 /// [`hermitian_eigenvalues`], [`von_neumann_entropy`].
+///
+/// Use [`state_fidelity`] to compare their overlap instead.
+/// Reading: [Wikipedia: Trace distance](https://en.wikipedia.org/wiki/Trace_distance).
 ///
 /// # Notes
 /// Units: dimensionless for dimensionless states. f32: the same algorithm in single precision.
@@ -422,6 +464,9 @@ pub fn trace_distance<T: Float>(
         .fold(T::ZERO, |s, v| s + v.re.abs() * T::HALF);
     sum.is_finite().then_some(sum).ok_or(NO_SPECTRUM)
 }
+/// Computes sorted eigenvalues and their eigenvectors for a Hermitian matrix.
+/// Use it to obtain both levels and their state directions.
+///
 /// # Usage
 /// Ascending Hermitian eigenvalues and orthonormal eigenvectors in columns of a row-major matrix.
 /// C7 Hermitian `a` needs `d*d` entries, `values` needs `d`, `vectors`/`work` need `d*d`.
@@ -440,6 +485,9 @@ pub fn trace_distance<T: Float>(
 /// ```
 /// # See also
 /// [`hermitian_eigenvalues`], [`state_fidelity`].
+///
+/// Use [`hermitian_eigenvalues`] to obtain only the spectrum.
+/// Reading: [Wikipedia: Jacobi eigenvalue algorithm](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm).
 ///
 /// # Notes
 /// Units: the eigenvalues have the unit of `a`; the eigenvectors are dimensionless.
@@ -477,6 +525,9 @@ pub fn hermitian_eigensystem<T: Float>(
     }
     Ok(())
 }
+/// Computes the squared overlap measure for two density matrices.
+/// Use it to compare how close two physical states are.
+///
 /// # Usage
 /// Squared Uhlmann fidelity `(Tr sqrt(sqrt(rho) sigma sqrt(rho)))^2`.
 /// Inputs have exactly `d*d` finite C7 Hermitian entries; `work` needs `4*d*d` entries.
@@ -494,6 +545,9 @@ pub fn hermitian_eigensystem<T: Float>(
 /// ```
 /// # See also
 /// [`hermitian_eigensystem`], [`trace_distance`].
+///
+/// Use [`trace_distance`] to compare distinguishability instead.
+/// Reading: [Wikipedia: Fidelity of quantum states](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states).
 ///
 /// # Notes
 /// Units: dimensionless for dimensionless states. f32: the same algorithm in single precision.

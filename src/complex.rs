@@ -30,6 +30,9 @@ pub struct Complex<T> {
 }
 
 impl<T: Float> Complex<T> {
+    /// Builds a complex number from its real and imaginary parts.
+    /// Use it to supply a matrix entry with both parts.
+    ///
     /// `re + i im`.
     ///
     /// # Usage
@@ -45,6 +48,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::real`].
     ///
+    /// Use [`Self::real`] to construct a value whose imaginary part is zero.
+    /// Reading: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
+    ///
     /// # Notes
     /// Units: each part keeps the unit of its input; no unit is attached.
     /// f32: the same operation in single precision.
@@ -54,6 +60,9 @@ impl<T: Float> Complex<T> {
         Self { re, im }
     }
 
+    /// Builds a complex number from a real value.
+    /// Use it to supply a real matrix entry.
+    ///
     /// The real number `re + i 0`.
     ///
     /// # Usage
@@ -69,6 +78,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::new`].
     ///
+    /// Use [`Self::new`] to supply both real and imaginary parts.
+    /// Reading: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
+    ///
     /// # Notes
     /// Units: each part keeps the unit of its input; no unit is attached.
     /// f32: the same operation in single precision.
@@ -78,6 +90,9 @@ impl<T: Float> Complex<T> {
         Self { re, im: T::ZERO }
     }
 
+    /// Returns the complex additive identity.
+    /// Use it to initialize zero entries in matrices and work buffers.
+    ///
     /// 0.
     ///
     /// # Usage
@@ -93,6 +108,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::one`].
     ///
+    /// Use [`Self::one`] to construct the multiplicative identity.
+    /// Reading: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
+    ///
     /// # Notes
     /// Units: dimensionless; zero has the unit of its use.
     /// f32: the same value in single precision.
@@ -102,6 +120,9 @@ impl<T: Float> Complex<T> {
         Self::real(T::ZERO)
     }
 
+    /// Returns the complex multiplicative identity.
+    /// Use it to build identity matrices or unit amplitudes.
+    ///
     /// 1.
     ///
     /// # Usage
@@ -117,6 +138,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::zero`].
     ///
+    /// Use [`Self::zero`] to initialize the other matrix entries.
+    /// Reading: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
+    ///
     /// # Notes
     /// Units: dimensionless.
     /// f32: the same value in single precision.
@@ -126,6 +150,9 @@ impl<T: Float> Complex<T> {
         Self::real(T::ONE)
     }
 
+    /// Reverses the sign of the imaginary part.
+    /// Use it to form conjugates in quantum-state calculations.
+    ///
     /// The complex conjugate `re - i im`.
     ///
     /// # Usage
@@ -141,6 +168,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::norm_sqr`].
     ///
+    /// Use [`Self::norm_sqr`] to compute the corresponding squared magnitude.
+    /// Reading: [Wikipedia: Complex conjugate](https://en.wikipedia.org/wiki/Complex_conjugate).
+    ///
     /// # Notes
     /// Units: the result has the unit of `self`.
     /// f32: the same operation in single precision; it is exact.
@@ -153,6 +183,9 @@ impl<T: Float> Complex<T> {
         }
     }
 
+    /// Computes the squared magnitude of a complex number.
+    /// Use it to sum probability weights when the squares remain representable.
+    ///
     /// `re^2 + im^2`.
     ///
     /// # Usage
@@ -168,6 +201,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::abs`].
     ///
+    /// Use [`Self::abs`] to compute the magnitude while protecting the intermediate squares.
+    /// Reading: [Wikipedia: Absolute value](https://en.wikipedia.org/wiki/Absolute_value).
+    ///
     /// # Notes
     /// Units: the square of the unit of `self`.
     /// f32: the same operations in single precision; overflow starts near `2^64` in f32.
@@ -177,6 +213,9 @@ impl<T: Float> Complex<T> {
         self.re * self.re + self.im * self.im
     }
 
+    /// Computes the magnitude of a complex number.
+    /// Use it to measure its size while avoiding overflow of intermediate squares.
+    ///
     /// The modulus `|z|`, computed with `hypot`.
     ///
     /// # Usage
@@ -192,6 +231,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::norm_sqr`].
     ///
+    /// Use [`Self::norm_sqr`] to obtain the squared magnitude directly.
+    /// Reading: [Wikipedia: Hypot](https://en.wikipedia.org/wiki/Hypot).
+    ///
     /// # Notes
     /// Units: the unit of `self`.
     /// f32: the same operation in single precision, through the f32 `hypot`.
@@ -201,6 +243,9 @@ impl<T: Float> Complex<T> {
         self.re.hypot(self.im)
     }
 
+    /// Multiplies both parts of a complex number by a real factor.
+    /// Use it to scale amplitudes or matrix entries.
+    ///
     /// The product with a real number: `(re s, im s)`.
     ///
     /// # Usage
@@ -216,6 +261,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::div_real`].
     ///
+    /// Use [`Self::div_real`] to divide both parts by a real factor.
+    /// Reading: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
+    ///
     /// # Notes
     /// Units: the unit of `self` times the unit of `s`.
     /// f32: the same operations in single precision.
@@ -228,6 +276,9 @@ impl<T: Float> Complex<T> {
         }
     }
 
+    /// Divides both parts of a complex number by a real divisor.
+    /// Use it to normalize amplitudes or matrix entries.
+    ///
     /// The quotient by a real number: `(re / s, im / s)`.
     ///
     /// # Usage
@@ -243,6 +294,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::scale`].
     ///
+    /// Use [`Self::scale`] to multiply both parts by a real factor.
+    /// Reading: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
+    ///
     /// # Notes
     /// Units: the unit of `self` divided by the unit of `s`.
     /// f32: the same operations in single precision.
@@ -255,6 +309,9 @@ impl<T: Float> Complex<T> {
         }
     }
 
+    /// Rotates a complex number by a negative quarter turn.
+    /// Use it to apply the energy term in a quantum evolution equation.
+    ///
     /// The product with `-i`: `(im, -re)`. Exact.
     ///
     /// # Usage
@@ -270,6 +327,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::conj`].
     ///
+    /// Use [`Self::conj`] to reverse the imaginary part instead.
+    /// Reading: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
+    ///
     /// # Notes
     /// Units: the unit of `self`.
     /// f32: the same operation in single precision; it is exact.
@@ -282,6 +342,9 @@ impl<T: Float> Complex<T> {
         }
     }
 
+    /// Returns the larger absolute component of a complex number.
+    /// Use it to obtain a cheap size bound for scaling or pivot selection.
+    ///
     /// The larger of `|re|` and `|im|` (a cheap modulus bound, used for pivots and scaling).
     ///
     /// # Usage
@@ -297,6 +360,9 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::abs`].
     ///
+    /// Use [`Self::abs`] to compute the full magnitude.
+    /// Reading: [Wikipedia: Absolute value](https://en.wikipedia.org/wiki/Absolute_value).
+    ///
     /// # Notes
     /// Units: the unit of `self`.
     /// f32: the same operation in single precision; it is exact.
@@ -306,6 +372,9 @@ impl<T: Float> Complex<T> {
         self.re.abs().max(self.im.abs())
     }
 
+    /// Checks that both components of a complex number are finite.
+    /// Use it to validate a computed amplitude or matrix entry.
+    ///
     /// True when both parts are finite.
     ///
     /// # Usage
@@ -320,6 +389,9 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::new`].
+    ///
+    /// Use [`Self::max_part`] to measure its component size.
+    /// Reading: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     ///
     /// # Notes
     /// Units: the result has no unit; it is a `bool`.

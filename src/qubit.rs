@@ -58,6 +58,9 @@ fn write_qubit<T: Float>(out: &mut [Complex<T>], ground: T, coherence: Complex<T
     set(out, 3, Complex::real(excited));
 }
 
+/// Computes the state of a free qubit during energy loss and dephasing.
+/// Use it to obtain a direct solution without numerical time steps.
+///
 /// Relaxation and dephasing of a free qubit.
 ///
 /// # Usage
@@ -92,6 +95,9 @@ fn write_qubit<T: Float>(out: &mut [Complex<T>], ground: T, coherence: Complex<T
 ///
 /// - [`crate::driven_qubit_steady_state`]: the stationary state with a drive.
 /// - [`crate::evolve_exact`]: exponential propagation for a general model.
+///
+/// Use [`qubit_thermal_relaxation`] to include thermal excitation.
+/// Reading: [Wikipedia: Quantum decoherence](https://en.wikipedia.org/wiki/Quantum_decoherence).
 ///
 /// # Notes
 /// f32: the same closed form in single precision; errors scale with the f32 epsilon.
@@ -128,6 +134,9 @@ pub fn qubit_relaxation<T: Float>(
     Ok(())
 }
 
+/// Computes the settled state of a driven, damped qubit.
+/// Use it to obtain a direct steady solution for the stated drive convention.
+///
 /// Steady state of a driven damped qubit (the optical Bloch equations).
 ///
 /// # Usage
@@ -161,6 +170,9 @@ pub fn qubit_relaxation<T: Float>(
 ///
 /// - [`crate::steady_state`]: solve a general model by elimination.
 /// - [`crate::qubit_relaxation`]: free-qubit evolution from an initial state.
+///
+/// Use [`crate::steady_state`] to solve a more general constant model.
+/// Reading: [Wikipedia: Bloch equations](https://en.wikipedia.org/wiki/Bloch_equations).
 ///
 /// # Notes
 /// Provenance: no text was read for this item; it is the closed form above, with no citation.
@@ -208,6 +220,9 @@ pub fn driven_qubit_steady_state<T: Float>(
     Ok(())
 }
 
+/// Computes qubit relaxation with both energy loss and thermal excitation.
+/// Use it to follow a free qubit in a thermal environment.
+///
 /// Thermal relaxation with downward/upward rates `gamma1*(nbar+1)` and `gamma1*nbar`.
 /// # Usage
 /// Pass a Hermitian 2 by 2 state; its real trace is preserved. Output tails are untouched.
@@ -228,6 +243,9 @@ pub fn driven_qubit_steady_state<T: Float>(
 /// ```
 /// # See also
 /// [`qubit_relaxation`], [`bloch_vector`]
+///
+/// Use [`qubit_relaxation`] to follow relaxation without thermal excitation.
+/// Reading: [Wikipedia: Quantum decoherence](https://en.wikipedia.org/wiki/Quantum_decoherence).
 ///
 /// # Notes
 /// Units: `gamma1`, `gamma_phi` and `omega` are in inverse time units and `t` in the matching
@@ -271,6 +289,9 @@ pub fn qubit_thermal_relaxation<T: Float>(
     Ok(())
 }
 
+/// Converts a qubit density matrix into three real coordinates.
+/// Use it to inspect or plot a qubit state.
+///
 /// Writes `(2 Re rho10, 2 Im rho10, rho11 - rho00)` in the qubit basis.
 /// # Usage
 /// Reads the lower triangle and real diagonal. Output tails are untouched.
@@ -290,6 +311,9 @@ pub fn qubit_thermal_relaxation<T: Float>(
 /// # See also
 /// [`bloch_state`]
 ///
+/// Use [`bloch_state`] to convert coordinates back to a density matrix.
+/// Reading: [Wikipedia: Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere).
+///
 /// # Notes
 /// Units: dimensionless coordinates in `[-1, 1]` for a density matrix. f32: the same
 /// operations in single precision.
@@ -304,6 +328,9 @@ pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), E
     Ok(())
 }
 
+/// Converts three Bloch coordinates into a qubit density matrix.
+/// Use it to prepare a state for a qubit calculation.
+///
 /// Writes the trace-one qubit matrix with Bloch coordinates `(x, y, z)`.
 /// # Usage
 /// Uses `sigma_z=diag(-1,1)` and `sigma_y=[[0,-i],[i,0]]`; output tails are untouched.
@@ -321,6 +348,9 @@ pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), E
 /// ```
 /// # See also
 /// [`bloch_vector`]
+///
+/// Use [`bloch_vector`] to recover coordinates from a density matrix.
+/// Reading: [Wikipedia: Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere).
 ///
 /// # Notes
 /// Units: `x`, `y` and `z` are dimensionless Bloch coordinates. f32: the same operations in

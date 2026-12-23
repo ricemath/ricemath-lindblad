@@ -70,6 +70,9 @@ fn finish(failed: Option<(usize, Error)>, skipped: usize) -> Result<(), BatchErr
     })
 }
 
+/// Builds a qubit density matrix for every lane of coordinates.
+/// Use it to prepare many independent qubit states.
+///
 /// Writes [`bloch_state`] for each lane: lane `i` is `out[4*i..4*i+4]`.
 ///
 /// # Errors
@@ -93,6 +96,10 @@ fn finish(failed: Option<(usize, Error)>, skipped: usize) -> Result<(), BatchErr
 /// # See also
 ///
 /// [`bloch_state`]
+///
+/// Use [`bloch_state`] to prepare a single state.
+/// Reading: [Wikipedia: Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere).
+///
 pub fn bloch_state_batch<T: Float>(
     x: &[T],
     y: &[T],
@@ -115,6 +122,9 @@ pub fn bloch_state_batch<T: Float>(
     )
 }
 
+/// Converts each qubit matrix into three real coordinates.
+/// Use it to inspect many independent qubit states.
+///
 /// Writes [`bloch_vector`] for each lane: `rho` has four entries per lane and `out` has three.
 ///
 /// # Errors
@@ -140,6 +150,10 @@ pub fn bloch_state_batch<T: Float>(
 /// # See also
 ///
 /// [`bloch_vector`]
+///
+/// Use [`bloch_vector`] to convert a single state.
+/// Reading: [Wikipedia: Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere).
+///
 pub fn bloch_vector_batch<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), BatchError> {
     want("out", out.len() / 3 * 3, out.len())?;
     want("rho", out.len() / 3 * 4, rho.len())?;
@@ -148,6 +162,9 @@ pub fn bloch_vector_batch<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result
     finish(kernel::run(lanes, |(r, o)| bloch_vector(r, o)), done)
 }
 
+/// Computes a driven qubit's settled state in every lane.
+/// Use it to compare many independent drive and decay settings.
+///
 /// Writes [`driven_qubit_steady_state`] for each lane: lane `i` is `out[4*i..4*i+4]`.
 ///
 /// # Errors
@@ -172,6 +189,10 @@ pub fn bloch_vector_batch<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result
 /// # See also
 ///
 /// [`driven_qubit_steady_state`]
+///
+/// Use [`driven_qubit_steady_state`] to solve a single set of parameters.
+/// Reading: [Wikipedia: Bloch equations](https://en.wikipedia.org/wiki/Bloch_equations).
+///
 pub fn driven_qubit_steady_state_batch<T: Float>(
     omega_rabi: &[T],
     detuning: &[T],

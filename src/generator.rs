@@ -28,6 +28,9 @@ use crate::float::Float;
 use crate::matrix::{get, herm_at, set};
 use crate::model::Model;
 
+/// Computes the current rate of change of a density matrix.
+/// Use it to supply the derivative to a time-stepping calculation.
+///
 /// The right side `L(rho)` of the master equation for the `d x d` matrix `rho`, in
 /// `out[..d * d]`.
 ///
@@ -65,6 +68,9 @@ use crate::model::Model;
 /// [`crate::liouvillian`] represents the same derivative as a matrix;
 /// [`crate::evolve_adaptive`] integrates it with step-size control.
 ///
+/// Use [`crate::evolve_rk4`] to advance the state through a complete time interval.
+/// Reading: [Wikipedia: Lindblad equation](https://en.wikipedia.org/wiki/Lindblad_equation).
+///
 /// # Notes
 /// f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is the master equation of [`crate::Model`], with no citation.
@@ -82,6 +88,9 @@ pub fn lindblad_rhs<T: Float>(
     Ok(())
 }
 
+/// Builds the matrix that maps a flattened state to its rate of change.
+/// Use it to inspect the full rule or construct a propagator.
+///
 /// The Liouvillian `S` (`n x n`, `n = d^2`, row-major) with `vec(L(rho)) = S vec(rho)` for
 /// the row-major vectorization `vec(rho)_{i d + j} = rho_ij`, in `out[..d^4]`.
 ///
@@ -117,6 +126,9 @@ pub fn lindblad_rhs<T: Float>(
 /// [`crate::lindblad_rhs`] acts directly on a state; [`crate::propagator`] exponentiates
 /// the Liouvillian for a specified time.
 ///
+/// Use [`lindblad_rhs`] to evaluate the same rule without building this matrix.
+/// Reading: [Wikipedia: Lindbladian](https://en.wikipedia.org/wiki/Lindbladian).
+///
 /// # Notes
 /// f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is the master equation of [`crate::Model`], with no citation.
@@ -132,6 +144,9 @@ pub fn liouvillian<T: Float>(
     Ok(())
 }
 
+/// Builds the energy matrix including survival loss between jumps.
+/// Use it to prepare evolution of a ket during an interval without a jump.
+///
 /// The effective Hamiltonian `H_eff = H - (i/2) sum_k gamma_k L_k^dagger L_k` of the quantum
 /// jump method, in `out[..d * d]`.
 ///
@@ -164,6 +179,9 @@ pub fn liouvillian<T: Float>(
 ///
 /// [`crate::no_jump_evolve`] evolves with this Hamiltonian; [`crate::liouvillian`]
 /// includes the jump terms for density-matrix evolution.
+///
+/// Use [`crate::no_jump_evolve`] to apply this evolution to a ket.
+/// Reading: [Wikipedia: Quantum jump method](https://en.wikipedia.org/wiki/Quantum_jump_method).
 ///
 /// # Notes
 /// f32: the same operations in single precision.

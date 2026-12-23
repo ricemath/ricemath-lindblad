@@ -40,6 +40,9 @@ pub struct Model<'a, T> {
 }
 
 impl<'a, T: Float> Model<'a, T> {
+    /// Validates and borrows the energy matrix and environmental channels.
+    /// Use it to prepare a model before solving its dynamics.
+    ///
     /// Checks the inputs and makes the model. The number of jump operators is
     /// `m = rates.len()` (0 is allowed: a closed system).
     ///
@@ -77,6 +80,9 @@ impl<'a, T: Float> Model<'a, T> {
     /// [`Self::hamiltonian`] returns the original Hamiltonian; [`Self::jump`] returns one
     /// operator block; [`crate::lindblad_rhs`] evaluates the model derivative.
     ///
+    /// Use [`crate::evolve_exact`] to advance a state after constructing the model.
+    /// Reading: [Wikipedia: Lindblad equation](https://en.wikipedia.org/wiki/Lindblad_equation).
+    ///
     /// # Notes
     /// f32: the same checks in single precision; the Hermiticity bound uses the f32 epsilon.
     /// Provenance: no text was read for this item; it is a design choice of `PLAN.md` (C6).
@@ -95,6 +101,9 @@ impl<'a, T: Float> Model<'a, T> {
         Ok(Self { d, h, jumps, rates })
     }
 
+    /// Returns the number of basis levels in the model.
+    /// Use it to size state matrices and kets.
+    ///
     /// The dimension `d`.
     ///
     /// # Usage
@@ -116,6 +125,9 @@ impl<'a, T: Float> Model<'a, T> {
     ///
     /// [`Self::jump_count`] counts channels; [`Self::new`] validates the dimension.
     ///
+    /// Use [`Self::new`] to validate the dimension when building the model.
+    /// Reading: [Wikipedia: Basis (linear algebra)](https://en.wikipedia.org/wiki/Basis_(linear_algebra)).
+    ///
     /// # Notes
     /// f32: the same count for f32 and f64.
     /// Provenance: no text was read for this item; it returns a stored value, with no citation.
@@ -124,6 +136,9 @@ impl<'a, T: Float> Model<'a, T> {
         self.d
     }
 
+    /// Returns the number of environmental channels in the model.
+    /// Use it to size channel arrays or iterate over channels.
+    ///
     /// The number of jump operators `m`.
     ///
     /// # Usage
@@ -147,6 +162,9 @@ impl<'a, T: Float> Model<'a, T> {
     ///
     /// [`Self::jump`] gets an operator; [`Self::rate`] gets its coefficient.
     ///
+    /// Use [`Self::jump`] to inspect each channel matrix.
+    /// Reading: [Wikipedia: Lindblad equation](https://en.wikipedia.org/wiki/Lindblad_equation).
+    ///
     /// # Notes
     /// f32: the same count for f32 and f64.
     /// Provenance: no text was read for this item; it returns a stored value, with no citation.
@@ -155,6 +173,9 @@ impl<'a, T: Float> Model<'a, T> {
         self.rates.len()
     }
 
+    /// Borrows the original energy matrix of the model.
+    /// Use it to inspect the energies and couplings supplied at construction.
+    ///
     /// The Hamiltonian as given (`d * d` entries).
     ///
     /// # Usage
@@ -178,6 +199,9 @@ impl<'a, T: Float> Model<'a, T> {
     ///
     /// [`crate::effective_hamiltonian`] includes the imaginary loss term; [`Self::jump`] gets one operator.
     ///
+    /// Use [`crate::effective_hamiltonian`] to include survival loss between jumps.
+    /// Reading: [Wikipedia: Hamiltonian (quantum mechanics)](https://en.wikipedia.org/wiki/Hamiltonian_(quantum_mechanics)).
+    ///
     /// # Notes
     /// f32: a `Model<f32>` returns its f32 entries unchanged.
     /// Provenance: no text was read for this item; it returns a stored slice, with no citation.
@@ -186,6 +210,9 @@ impl<'a, T: Float> Model<'a, T> {
         self.h
     }
 
+    /// Borrows the matrix for one environmental channel.
+    /// Use it to inspect how that channel changes a ket.
+    ///
     /// The jump operator `k` (`d * d` entries); an empty slice for `k >= m`.
     ///
     /// # Usage
@@ -212,6 +239,9 @@ impl<'a, T: Float> Model<'a, T> {
     /// [`Self::jump_count`] bounds the channel index; [`Self::rate`] returns its coefficient;
     /// [`crate::apply_jump`] applies the operator and normalizes the result.
     ///
+    /// Use [`Self::rate`] to inspect the coefficient of the same channel.
+    /// Reading: [Wikipedia: Lindblad equation](https://en.wikipedia.org/wiki/Lindblad_equation).
+    ///
     /// # Notes
     /// Units: the entries are dimensionless operator elements; the rate carries the unit.
     /// f32: a `Model<f32>` returns its f32 entries unchanged.
@@ -222,6 +252,9 @@ impl<'a, T: Float> Model<'a, T> {
         self.jumps.get(k * dd..(k + 1) * dd).unwrap_or(&[])
     }
 
+    /// Returns the coefficient for one environmental channel.
+    /// Use it to inspect how strongly that channel acts.
+    ///
     /// The rate `gamma_k`; 0 for `k >= m`.
     ///
     /// # Usage
@@ -246,6 +279,9 @@ impl<'a, T: Float> Model<'a, T> {
     ///
     /// [`Self::jump`] returns the corresponding operator; [`Self::jump_count`] bounds the index;
     /// [`crate::jump_probabilities`] includes the state-dependent operator norm.
+    ///
+    /// Use [`Self::jump`] to inspect the matrix of the same channel.
+    /// Reading: [Wikipedia: Lindblad equation](https://en.wikipedia.org/wiki/Lindblad_equation).
     ///
     /// # Notes
     /// f32: a `Model<f32>` returns its f32 rate unchanged.

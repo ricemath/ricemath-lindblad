@@ -136,6 +136,81 @@ fn numerical_methods_have_specific_reading_aids_and_limits() {
 }
 
 #[test]
+fn introduction_maps_topics_and_call_order() {
+    // Given the introduction, when read, then it offers short context and linked routes.
+    let intro = PAGE.split_once("## In plain words\n").unwrap().1;
+    let opening = intro.trim_start().split("\n\n").next().unwrap();
+    let mut visible = String::new();
+    let mut in_tag = false;
+    for character in opening.chars() {
+        match character {
+            '<' => in_tag = true,
+            '>' => in_tag = false,
+            _ if !in_tag => visible.push(character),
+            _ => {}
+        }
+    }
+    assert!(visible.matches('.').count() <= 2);
+    for label in ["What you can do with it", "Who uses it", "Main topics"] {
+        let body = intro.split_once(&format!("**{label}:**")).unwrap().1;
+        assert!(body.lines().any(|line| line.starts_with("- ")));
+    }
+    let topics = intro.split_once("**Main topics:**").unwrap().1;
+    for topic in topics.split("**Worked example:").next().unwrap().lines() {
+        if topic.starts_with("- ") {
+            assert!(topic.contains("https://en.wikipedia.org/wiki/"), "{topic}");
+        }
+    }
+    let flow = PAGE.split_once("## How the parts fit together").unwrap().1;
+    let flow = flow.split("\n## ").next().unwrap();
+    for target in [
+        "modelnew",
+        "evolve_exact",
+        "steady_state",
+        "expectation",
+        "jump_trajectory",
+    ] {
+        assert!(flow.contains(&format!("](#{target})")), "{target}");
+    }
+}
+
+#[test]
+fn diagrams_are_accessible_local_and_inert() {
+    // Given the diagrams, when parsed, then they have descriptions and no active content.
+    let program = r"
+import pathlib
+import re
+import xml.etree.ElementTree as ET
+
+page = pathlib.Path('docs/pages/functions.md').read_text()
+for path in pathlib.Path('docs/images').glob('*.svg'):
+    data = path.read_bytes()
+    assert len(data) <= 40 * 1024, path
+    root = ET.fromstring(data)
+    tags = [node.tag.rsplit('}', 1)[-1].lower() for node in root.iter()]
+    for tag in ('title', 'desc'):
+        assert any(node.tag.rsplit('}', 1)[-1] == tag and (node.text or '').strip()
+                   for node in root.iter()), (path, tag)
+    assert 'script' not in tags, path
+    for node in root.iter():
+        for key, value in node.attrib.items():
+            key = key.rsplit('}', 1)[-1].lower()
+            assert not key.startswith('on'), (path, key)
+            assert key != 'href' or value.startswith('#'), (path, value)
+    assert re.search(r'!\[[^\]\n]+\]\(\.\./images/' + re.escape(path.name) + r'\)', page), path
+";
+    let result = std::process::Command::new("python3")
+        .args(["-I", "-c", program])
+        .output()
+        .expect("check SVG structure with the Python standard library");
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+}
+
+#[test]
 #[ignore = "requires live Wikipedia access; the project gate runs offline"]
 fn wikipedia_reading_links_resolve_to_articles() {
     // Given reading URLs, when fetched with redirects, then they resolve to real articles.
@@ -147,7 +222,8 @@ import urllib.request
 from pathlib import Path
 
 signal.alarm(50)
-page = Path('docs/pages/functions.md').read_text()
+paths = [Path('docs/pages/functions.md'), *Path('src').rglob('*.rs')]
+page = '\n'.join(path.read_text() for path in paths)
 urls = sorted(set(re.findall(
     r'https://en\.wikipedia\.org/wiki/(?:[^()\s<>]+|\([^()\s<>]*\))+', page)))
 assert urls
