@@ -104,9 +104,11 @@ internal static class Program
     {
         var error = Assert<LindbladException>(() => LindbladMath.Destroy(17, new double[600]));
         Check.Require(error.Kind == LindbladErrorKind.InvalidInput, "kind " + error.Kind);
+        string shown = $"{error.Kind}: {error.Field}: {error.Reason}\n";
+        Check.Require(Readme().Contains("```text\n" + shown + "```", StringComparison.Ordinal), "README error output differs: " + shown);
         Check.Require(error.Field == "d" && error.Reason.Length > 0 && (error.Code & 0xff) == 1, error.Message);
         var shortBuffer = Assert<LindbladException>(() => LindbladMath.Destroy(3, new double[2]));
-        Check.Require(shortBuffer.Kind == LindbladErrorKind.InvalidInput && shortBuffer.Set != 0, shortBuffer.Message);
+        Check.Require(shortBuffer.Kind == LindbladErrorKind.InvalidInput && shortBuffer.Field == "out", shortBuffer.Message);
         var negative = Assert<LindbladException>(() => LindbladMath.Destroy(-1, new double[8]));
         Check.Require(negative.Kind == LindbladErrorKind.InvalidInput, negative.Message);
         Assert<ArgumentException>(() => LindbladMath.Destroy(2, new double[7]));
