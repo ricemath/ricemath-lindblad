@@ -153,7 +153,13 @@ fn introduction_maps_topics_and_call_order() {
     }
     let flow = PAGE.split_once("## How the parts fit together").unwrap().1;
     let flow = flow.split("\n## ").next().unwrap();
-    for target in ["modelnew", "evolve_exact", "steady_state", "expectation", "jump_trajectory"] {
+    for target in [
+        "modelnew",
+        "evolve_exact",
+        "steady_state",
+        "expectation",
+        "jump_trajectory",
+    ] {
         assert!(flow.contains(&format!("](#{target})")), "{target}");
     }
 }
@@ -187,7 +193,11 @@ for path in pathlib.Path('docs/images').glob('*.svg'):
         .args(["-I", "-c", program])
         .output()
         .expect("check SVG structure with the Python standard library");
-    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
 }
 
 #[test]
