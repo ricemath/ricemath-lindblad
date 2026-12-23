@@ -4,7 +4,7 @@
 
 ## In plain words
 
-This library calculates how a small quantum system changes as it exchanges energy or information with its surroundings.
+This library calculates how a small <abbr title="A system described by quantum mechanics, such as an atom or a few energy levels.">quantum system</abbr> changes as it exchanges energy or information with its surroundings.
 It can predict what you will measure later or what the system settles into.
 
 **What you can do with it:**
@@ -98,7 +98,44 @@ The links below are English Wikipedia reading aids, not source citations.
 - **[Propagator](https://en.wikipedia.org/wiki/Propagator):** a matrix that advances a state through a chosen time interval.
 - **[Correlation function](https://en.wikipedia.org/wiki/Correlation_function_(statistical_mechanics)):** a quantity relating measurements at different times.
 - **[Row by row](https://en.wikipedia.org/wiki/Row-_and_column-major_order):** store a matrix as one list, with its first row first, then its second row, and so on.
-- **Scratch space:** temporary storage you supply for a calculation.
+- **<abbr title="Temporary storage you supply for a calculation.">Scratch space</abbr>:** temporary storage you supply for a calculation.
+
+
+- **[Basis](https://en.wikipedia.org/wiki/Basis_(linear_algebra)):** the ordered set of levels used to describe vectors and matrices. The dimension d counts those levels.
+- **[Quantum](https://en.wikipedia.org/wiki/Quantum_mechanics):** relating to the laws that describe atoms and other systems where energy and measurement follow quantum mechanics.
+- **[Operator](https://en.wikipedia.org/wiki/Operator_(physics)):** a linear rule acting on a state vector. This library represents it as a matrix.
+- **[Quantum harmonic oscillator](https://en.wikipedia.org/wiki/Quantum_harmonic_oscillator):** a model with equally spaced energy levels. A mode is one such independent pattern of oscillation.
+- **[Quantum and quanta](https://en.wikipedia.org/wiki/Quantum):** one discrete unit of excitation, and the plural of that unit.
+- **[Ladder operator](https://en.wikipedia.org/wiki/Ladder_operator):** a matrix that moves a state between adjacent levels with a specified weight.
+- **[Spin](https://en.wikipedia.org/wiki/Spin_(physics)):** intrinsic angular momentum. Here j labels the spin and fixes the number of levels as twice j plus one.
+- **[Population](https://en.wikipedia.org/wiki/Density_matrix):** a diagonal entry of a density matrix, giving a level probability for a physical state.
+- **[Coherence](https://en.wikipedia.org/wiki/Quantum_coherence):** an off-diagonal density-matrix entry that carries information about relative phase.
+- **[Phase](https://en.wikipedia.org/wiki/Phase_(waves)):** the position within an oscillation cycle.
+- **[Spectrum](https://en.wikipedia.org/wiki/Spectrum_(functional_analysis)):** the set of eigenvalues of a matrix in this finite-dimensional setting.
+- **[Derivative](https://en.wikipedia.org/wiki/Derivative):** an instantaneous rate of change. The right-hand side of the evolution equation gives this rate.
+- **[Dagger](https://en.wikipedia.org/wiki/Conjugate_transpose):** notation for the conjugate transpose of a matrix.
+- **[Norm](https://en.wikipedia.org/wiki/Norm_(mathematics)):** a measure of size. A ket's length is the square root of the sum of its squared component magnitudes.
+- **[Identity matrix](https://en.wikipedia.org/wiki/Identity_matrix):** the matrix that leaves a vector unchanged when it multiplies it.
+- **[Positive semidefinite](https://en.wikipedia.org/wiki/Definite_matrix):** Hermitian with no negative eigenvalues. A physical density matrix has this property and trace 1.
+- **[Floating-point rounding](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** the small changes caused by keeping only a finite number of significant digits.
+- **[Machine precision](https://en.wikipedia.org/wiki/Machine_epsilon):** the gap between 1 and the next larger representable number for the chosen float type, also called epsilon.
+- **[Overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow):** a calculation exceeds the available number range. Underflow occurs at the small-magnitude end of that range.
+- **[NaN](https://en.wikipedia.org/wiki/NaN):** a floating-point marker meaning not a number. Finite entries exclude both NaN and infinity.
+- **[Taylor polynomial](https://en.wikipedia.org/wiki/Taylor_series):** a finite sum of powers used to approximate a function such as the exponential.
+- **[Jacobi method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm):** repeated coordinate rotations that reduce a Hermitian matrix toward diagonal form. A sweep visits every pair of coordinates.
+- **[Gaussian elimination](https://en.wikipedia.org/wiki/Gaussian_elimination):** row operations that reduce a linear system so its unknowns can be found in reverse order.
+- **[Pivot](https://en.wikipedia.org/wiki/Pivot_element):** an entry used to divide a row during elimination. Partial pivoting selects a large available entry in the current column.
+- **[Singular system](https://en.wikipedia.org/wiki/Invertible_matrix):** a linear system whose matrix has no inverse. A nearly singular system can amplify rounding errors.
+- **[Convergence](https://en.wikipedia.org/wiki/Convergence_of_numerical_methods):** approaching the desired result as an iterative calculation continues or its steps become smaller.
+- **[Local and global error](https://en.wikipedia.org/wiki/Truncation_error_(numerical_integration)):** the error introduced in one time step, and the accumulated error at the final time.
+- **[Dormand–Prince method](https://en.wikipedia.org/wiki/Dormand%E2%80%93Prince_method):** a Runge–Kutta pair that uses two orders of approximation to estimate the local error.
+- **[Bisection](https://en.wikipedia.org/wiki/Bisection_method):** a search that repeatedly halves an interval containing a solution.
+- **[Uniform random number](https://en.wikipedia.org/wiki/Continuous_uniform_distribution):** a random value with equal probability density across its allowed interval. Trajectories use values strictly between 0 and 1.
+- **[Ensemble](https://en.wikipedia.org/wiki/Statistical_ensemble_(mathematical_physics)):** a collection of independently sampled histories used to estimate an average state.
+- **[Residual](https://en.wikipedia.org/wiki/Errors_and_residuals):** the mismatch left when a computed answer is inserted into its defining equation.
+- **[Natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm):** logarithm to base e, written ln. Entropy using this logarithm is measured in nats.
+- **[Rabi frequency](https://en.wikipedia.org/wiki/Rabi_frequency):** the angular-frequency scale of a drive coupling two levels. Detuning is the difference between the drive and qubit frequencies in the convention listed below.
+- **[Quantum regression rule](https://en.wikipedia.org/wiki/Correlation_function_(quantum_statistical_mechanics)):** the rule used here to evolve a measurement-weighted state when computing an ordered two-time correlation.
 
 ## How the parts fit together
 
@@ -1052,7 +1089,7 @@ In the jump method you follow one random history of the system instead of the wh
 
 **In plain words:** Follows one random history of the system up to time t. You give the random numbers.
 
-**More detail:** The result is one normalized random history, rather than an average density matrix. The [quantum jump method](https://en.wikipedia.org/wiki/Quantum_jump_method) compares survival probability with a caller-supplied uniform number. A [bisection search](https://en.wikipedia.org/wiki/Bisection_method) locates the waiting time, then another uniform number selects a channel by its rate weight. The waiting-time interval stops at a width of at most four times machine precision times the remaining time, or after 64 halvings. Reaching 4096 jumps or exhausting uniform numbers gives a failure. Average many histories separately when you need an ensemble prediction.
+**More detail:** The result is one normalized random history, rather than an average density matrix. The [quantum jump method](https://en.wikipedia.org/wiki/Quantum_jump_method) compares survival probability with a caller-supplied uniform number. A [bisection search](https://en.wikipedia.org/wiki/Bisection_method) locates the waiting time, then another uniform number selects a channel by its rate weight. The waiting-time interval stops at a width of at most four times machine precision times the remaining time, or after 200 halvings. Reaching 4096 jumps or exhausting uniform numbers gives a failure. Average many histories separately when you need an ensemble prediction.
 
 **How it fits:** Use [no_jump_evolve](#no_jump_evolve) and [apply_jump](#apply_jump) for separate control of the steps. Compare an ensemble with [evolve_exact](#evolve_exact) for the same model.
 

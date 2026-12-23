@@ -13,8 +13,9 @@ fn functions() -> Vec<(&'static str, &'static str)> {
 }
 
 fn paragraph<'a>(body: &'a str, label: &str) -> &'a str {
-    body.split_once(label)
-        .map_or("", |(_, rest)| rest.split("\n\n").next().unwrap_or(rest).trim())
+    body.split_once(label).map_or("", |(_, rest)| {
+        rest.split("\n\n").next().unwrap_or(rest).trim()
+    })
 }
 
 #[test]
@@ -39,7 +40,10 @@ fn every_function_explains_the_computation_in_order() {
             remaining = remaining.split_once(label).map_or("", |(_, rest)| rest);
         }
         let detail = paragraph(body, "**More detail:**");
-        assert!((2..=6).contains(&detail.matches(". ").count().saturating_add(1)), "{name}");
+        assert!(
+            (2..=6).contains(&detail.matches(". ").count().saturating_add(1)),
+            "{name}"
+        );
         assert!(detail.ends_with('.'), "{name}");
     }
 }
@@ -54,13 +58,26 @@ fn every_workflow_links_another_existing_function() {
         .collect();
     for (name, body) in &sections {
         let fit = paragraph(body, "**How it fits:**");
-        assert!((1..=3).contains(&fit.matches(". ").count().saturating_add(1)), "{name}");
-        let links: Vec<_> = fit.split("](#").skip(1)
-            .filter_map(|part| part.split_once(')').map(|(anchor, _)| anchor)).collect();
+        assert!(
+            (1..=3).contains(&fit.matches(". ").count().saturating_add(1)),
+            "{name}"
+        );
+        let links: Vec<_> = fit
+            .split("](#")
+            .skip(1)
+            .filter_map(|part| part.split_once(')').map(|(anchor, _)| anchor))
+            .collect();
         assert!(!links.is_empty(), "{name}: missing function link");
         for anchor in links {
-            assert!(anchors.iter().any(|target| target == anchor), "{name}: {anchor}");
-            assert_ne!(anchor, name.to_lowercase().replace(':', ""), "{name}: self-link");
+            assert!(
+                anchors.iter().any(|target| target == anchor),
+                "{name}: {anchor}"
+            );
+            assert_ne!(
+                anchor,
+                name.to_lowercase().replace(':', ""),
+                "{name}: self-link"
+            );
         }
     }
 }
@@ -68,7 +85,10 @@ fn every_workflow_links_another_existing_function() {
 #[test]
 fn reading_aids_and_hover_definitions_are_well_formed() {
     // Given reading aids, when inspected offline, then URLs and hover markup are complete.
-    assert_eq!(PAGE.matches("<abbr title=\"").count(), PAGE.matches("</abbr>").count());
+    assert_eq!(
+        PAGE.matches("<abbr title=\"").count(),
+        PAGE.matches("</abbr>").count()
+    );
     for part in PAGE.split("<abbr title=\"").skip(1) {
         let (title, rest) = part.split_once("\">").unwrap_or(("", ""));
         assert!(!title.is_empty());
