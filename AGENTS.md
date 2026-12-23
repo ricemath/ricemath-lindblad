@@ -106,6 +106,7 @@
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
 12. The Java package `java/` uses Java 22 FFM over `capi/` with no third-party dependency. Java rows edit only `java/`, the Java gate steps, and the named user pages. Compile with `--release 22 -Xlint:all -Werror`, run plain Java main tests with native access enabled, and keep `javadoc -Xdoclint:all` warning free.
+13. The C# assembly `csharp/` (`RiceMath.Lindblad`, `net10.0`) uses source-generated P/Invoke over `capi/` with no third-party package. C# rows edit only `csharp/`, the C# gate steps, and the named user pages. Warnings are errors, `dotnet format --verify-no-changes` stays clean, and `csharp/tools/generate.py --check` stays green. Do not commit `obj/` or `bin/`.
 
 ## 7. Where things are
 
