@@ -74,7 +74,7 @@ The links below are English Wikipedia reading aids, not source citations.
 - **[Conjugate transpose](https://en.wikipedia.org/wiki/Conjugate_transpose):** exchange rows with columns and reverse the sign of each imaginary part.
 - **[Hamiltonian](https://en.wikipedia.org/wiki/Hamiltonian_(quantum_mechanics)):** the energy matrix of the system.
 - **[Jump operator](https://en.wikipedia.org/wiki/Lindblad_equation):** a matrix describing one way the system loses energy or information to its surroundings. Such channels can also describe energy gained from the surroundings.
-- **Rate:** how fast a channel acts, in 1 per unit time.
+- **[Rate](https://en.wikipedia.org/wiki/Rate_(mathematics)):** how fast a channel acts, in 1 per unit time.
 - **[Angular frequency](https://en.wikipedia.org/wiki/Angular_frequency):** the rate of phase rotation, in radians per unit time.
 - **[Dephasing](https://en.wikipedia.org/wiki/Quantum_decoherence):** loss of the relative phase information between levels.
 - **[Lindblad equation](https://en.wikipedia.org/wiki/Lindblad_equation):** the rule for how the state changes in time, using the energy matrix and the environmental channels.
