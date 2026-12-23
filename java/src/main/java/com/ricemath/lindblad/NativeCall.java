@@ -41,9 +41,15 @@ final class NativeCall implements AutoCloseable {
                 if (selected != null && !selected.isBlank()) {
                     return SymbolLookup.libraryLookup(Path.of(selected).toAbsolutePath(), Arena.global());
                 }
-                String resource = resourceName(System.getProperty("os.name"),
-                        System.getProperty("os.arch"), filename);
-                try (InputStream stream = NativeCall.class.getResourceAsStream(resource)) {
+                String resource;
+                try {
+                    resource = resourceName(System.getProperty("os.name"),
+                            System.getProperty("os.arch"), filename);
+                } catch (UnsatisfiedLinkError unknown) {
+                    resource = null;
+                }
+                try (InputStream stream = resource == null ? null
+                        : NativeCall.class.getResourceAsStream(resource)) {
                     if (stream != null) {
                         Path folder = Files.createTempDirectory("ricemath-lindblad-");
                         Path extracted = folder.resolve(filename);

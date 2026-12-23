@@ -57,13 +57,25 @@ public final class LoaderTest {
                 Files.copy(file, jar);
                 jar.closeEntry();
             }
-            jar.putNextEntry(new JarEntry("native/" + library.getFileName()));
+            jar.putNextEntry(new JarEntry("native/" + NativeCall.platformName(
+                    System.getProperty("os.name"), System.getProperty("os.arch")) + "/" + library.getFileName()));
             Files.copy(library, jar);
             jar.closeEntry();
         }
         child(packed.toString(), null, null, "", true);
         // Environment selection precedes a packed library.
         child(packed.toString(), null, missing.toString(), "", false);
+        try {
+            NativeCall.resourceName("Plan9", "riscv64", "x.so");
+            ReplayTest.require(false, "unknown platform accepted");
+        } catch (UnsatisfiedLinkError expected) {
+            ReplayTest.require(expected.getMessage().contains("plan9-riscv64")
+                    && expected.getMessage().contains("ricemath.lindblad.lib"), expected.getMessage());
+        }
+        ReplayTest.require(NativeCall.resourceName("Mac OS X", "aarch64", "l.dylib")
+                .equals("/native/macos-aarch64/l.dylib"), "macos name");
+        ReplayTest.require(NativeCall.resourceName("Windows 11", "amd64", "r.dll")
+                .equals("/native/windows-x86_64/r.dll"), "windows name");
         System.out.println("Java loader: property, environment, jar, system and missing-library checks passed");
     }
 }
