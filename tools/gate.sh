@@ -477,6 +477,25 @@ PY
 dotnet build csharp/package-tests/RiceMath.Lindblad.PackageTests.csproj -nologo -v q \
   -p:RestoreSources="$PWD/target/csharp/pkg" -p:RestorePackagesPath="$PWD/target/csharp/packages"
 env -u RICEMATH_LINDBLAD_LIB dotnet target/csharp/bin/RiceMath.Lindblad.PackageTests/Debug/net10.0/RiceMath.Lindblad.Tests.dll target/csharp/fixture_results.tsv
+step "C#: nuget.yml publishes only on a v* tag, pins each action, uses no foreign workflow"
+python3 -I - <<'PYEOF'
+import re, sys
+workflow = open(".github/workflows/nuget.yml", encoding="utf-8").read()
+errors = []
+if re.findall(r"^\s*(?:-\s+)?uses:\s*[^\s@/]+/[^\s@/]+/\.github/workflows/", workflow, re.M):
+    errors.append("nuget.yml uses a workflow of another repository")
+for ref in re.findall(r"^\s*(?:-\s+)?uses:\s*(\S+)", workflow, re.M):
+    if not re.fullmatch(r"[^@\s]+@[0-9a-f]{40}", ref):
+        errors.append("nuget.yml action without a full commit id: " + ref)
+if "tags: ['v*']" not in workflow or "if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')" not in workflow:
+    errors.append("nuget.yml does not publish on a v* tag only")
+if workflow.count("dotnet nuget push") != 1 or "environment: nuget" not in workflow:
+    errors.append("nuget.yml push or environment is wrong")
+if errors:
+    sys.exit("gate: " + "; ".join(errors))
+print("nuget.yml: ok")
+PYEOF
+
 step "Java: javadoc with full doclint and warnings as errors"
 javadoc -quiet -Xdoclint:all -Werror -d target/java/javadoc java/src/main/java/com/ricemath/lindblad/*.java
 
