@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="560" viewBox="0 0 840 560" role="img" aria-labelledby="title description">
+  <title id="title">Choose a calculation, then inspect its result</title>
+  <desc id="description">Energy, environmental channels and rates form a model. With a starting density matrix, choose time evolution or a direct steady-state solve. Alternatively, supply a ket and uniform numbers to a jump trajectory. Density matrices feed measurement helpers; convert a final ket to a density matrix yourself first.</desc>
+  <rect x="1" y="1" width="838" height="558" rx="16" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <g font-family="sans-serif" font-size="17" fill="#172033" text-anchor="middle">
+    <text x="420" y="34" font-size="22" font-weight="bold">Choose a route through the library</text>
+    <rect x="190" y="54" width="460" height="60" rx="10" fill="#e8f0fc" stroke="#294c80" stroke-width="2"/>
+    <text x="420" y="79">Energy matrix + jump matrices + rates</text>
+    <text x="420" y="101">Model::new</text>
+    <rect x="32" y="168" width="368" height="60" rx="10" fill="#e8f0fc" stroke="#294c80" stroke-width="2"/>
+    <text x="216" y="193">Model + starting density matrix</text>
+    <text x="216" y="216">Choose a density-matrix calculation</text>
+    <rect x="440" y="168" width="368" height="60" rx="10" fill="#eaf5ee" stroke="#256442" stroke-width="2"/>
+    <text x="624" y="193">Model + ket + uniform numbers</text>
+    <text x="624" y="216">Choose an individual random history</text>
+    <rect x="32" y="278" width="368" height="82" rx="10" fill="#e8f0fc" stroke="#294c80" stroke-width="2"/>
+    <text x="216" y="303">Time evolution OR steady-state solve</text>
+    <text x="216" y="328">Result: density matrix</text>
+    <text x="216" y="350" font-size="15">Steady-state solve needs no time stepping</text>
+    <rect x="440" y="278" width="368" height="82" rx="10" fill="#eaf5ee" stroke="#256442" stroke-width="2"/>
+    <text x="624" y="303">jump_trajectory</text>
+    <text x="624" y="328">Result: final ket and jump count</text>
+    <text x="624" y="350" font-size="15">Average histories yourself if needed</text>
+    <text x="624" y="398" font-size="15">Form a density matrix yourself</text>
+    <rect x="190" y="444" width="460" height="60" rx="10" fill="#fff2d9" stroke="#805b19" stroke-width="2"/>
+    <text x="420" y="469">Measurement averages and state checks</text>
+    <text x="420" y="492">expectation, trace_of, purity_of, ...</text>
+    <text x="420" y="538" font-size="14">Call relationships only — illustration, not to scale.</text>
+  </g>
+  <g fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round">
+    <path d="M420 114 V140 H216 V160 M208 151 L216 160 L224 151"/>
+    <path d="M420 140 H624 V160 M616 151 L624 160 L632 151"/>
+    <path d="M216 228 V270 M208 261 L216 270 L224 261"/>
+    <path d="M624 228 V270 M616 261 L624 270 L632 261"/>
+    <path d="M216 360 V416 H330 V436 M322 427 L330 436 L338 427"/>
+    <path d="M624 360 V376 M624 406 V416 H510 V436 M502 427 L510 436 L518 427"/>
+  </g>
+</svg>

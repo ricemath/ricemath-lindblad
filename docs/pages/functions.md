@@ -4,32 +4,121 @@
 
 ## In plain words
 
-This library helps you work out how a small quantum system changes when it is not alone. Such a system leaks energy to its surroundings. For example, an atom in an excited state sends out light and falls to its ground state. The library takes a description of the system and gives you the state at a later time, or the state it settles into at the end. It also gives you a way to follow one random history of the system. Physicists, students and engineers who build quantum devices use it. A concrete example: you give it a two-level atom that decays at the rate 1. It tells you that after one unit of time the chance to find the atom still excited is about 0.37. The library works for `f32` and `f64` numbers. It uses no heap memory, and it has no other dependency.
+This library calculates how a small quantum system changes as it exchanges energy or information with its surroundings.
+It can predict what you will measure later or what the system settles into.
+
+**What you can do with it:**
+
+- [Build a model](#modelnew) from an energy table and descriptions of the surroundings.
+- [Prepare a starting <abbr title="The description of a quantum system at one time.">state</abbr>](#operators-and-states), the description of the system at one time.
+- [Follow change over time](#time-evolution) to predict the state later.
+- [Find a <abbr title="A state that no longer changes in time.">steady state</abbr>](#steady_state), a state that no longer changes.
+- [Calculate a measurement average](#expectation) or [compare two states](#state_fidelity).
+- [Follow one random history](#jump_trajectory) with sudden changes at random times.
+- [Compare measurements at two times](#two_time_correlation).
+
+**Who uses it:**
+
+- Physics students explore how an excited atom emits light and loses energy.
+- Quantum physicists calculate how a small system responds to a drive and its surroundings.
+- Device engineers estimate how loss affects a two-level device.
+
+**Main topics:**
+
+These English Wikipedia links are optional reading aids.
+They are separate from the mathematical source citations in the specifications.
+Hover over a marked term for a short definition.
+
+- **Models:** describe the energy and environmental effects in the [<abbr title="The rule for change using the system energy and environmental channels.">Lindblad equation</abbr>](https://en.wikipedia.org/wiki/Lindblad_equation), the rule for change used here.
+- **Rules for change:** build the <abbr title="The rule for change written as one large matrix acting on a flattened state.">Liouvillian</abbr> from the model; see the [Liouvillian](https://en.wikipedia.org/wiki/Lindbladian).
+- **Operators and starting states:** make tables for adding or removing energy units and prepare states; see the [quantum harmonic oscillator](https://en.wikipedia.org/wiki/Quantum_harmonic_oscillator).
+- **Measurements and checks:** calculate averages and compare states stored as a <abbr title="A square table of complex numbers describing a quantum state; its diagonal gives level probabilities.">density matrix</abbr>; see the [density matrix](https://en.wikipedia.org/wiki/Density_matrix).
+- **Matrix calculations:** compute the <abbr title="The matrix version of e raised to a power, used to advance a constant rule in time.">matrix exponential</abbr>, which advances a constant rule in time; see the [matrix exponential](https://en.wikipedia.org/wiki/Matrix_exponential).
+- **Time evolution:** advance a state directly or in small steps with a <abbr title="A numerical method that advances a changing quantity through time in small steps.">Runge–Kutta method</abbr>; see [Runge–Kutta methods](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods).
+- **Steady states:** solve for a state that no longer changes; see a [stationary state](https://en.wikipedia.org/wiki/Stationary_state).
+- **Two-time measurements:** find how measurements at different times relate; see [quantum correlation functions](https://en.wikipedia.org/wiki/Correlation_function_(statistical_mechanics)).
+- **Two-level systems:** use direct formulas for a <abbr title="A quantum system with two levels.">qubit</abbr>; see the [qubit](https://en.wikipedia.org/wiki/Qubit).
+- **Random histories:** follow a <abbr title="One random history of a quantum system with sudden changes at random times.">quantum jump trajectory</abbr>; see the [quantum jump method](https://en.wikipedia.org/wiki/Quantum_jump_method).
+
+**Worked example: an atom losing energy**
+
+Start with a two-level atom in its excited state.
+The ground state is its lower-energy level.
+Use [qubit_relaxation](#qubit_relaxation) with `gamma1 = 1` per unit time, `gamma_phi = 0`, `omega = 0` and `t = 1` unit of time.
+Here `gamma1` is the energy-loss <abbr title="How fast a channel acts, in inverse time units.">rate</abbr>.
+`gamma_phi` controls <abbr title="Loss of the relative phase information between levels.">dephasing</abbr>, the loss of relative phase information.
+`omega` is the <abbr title="The rate of phase rotation, measured in radians per unit time.">angular frequency</abbr>.
+
+The input is `rho0 = [0, 0, 0, 1]` in <abbr title="Store the first row, then the second row, and so on in one list.">row-by-row</abbr> order.
+Each entry is a <abbr title="A number with a real part and an imaginary part.">complex number</abbr> with imaginary part zero.
+The excited-level probability is `exp(-gamma1 * t) = exp(-1)`, about `0.36787944117144233`.
+Rounded to two decimal places, this is about `0.37`.
+The ground-level probability is `1 - exp(-1)`, about `0.6321205588285577`.
+Thus `out` is approximately `[0.6321205588285577, 0, 0, 0.36787944117144233]`.
+The probabilities sum to 1.
+These results follow the closed formula in [the implementation](../../src/qubit.rs) and are checked against the implementation during validation.
+
+The library supports `f32` and `f64`, the Rust types for 32-bit and 64-bit floating-point numbers.
+It uses no heap memory: you supply the storage for inputs, outputs and temporary work.
+Its only library dependency is `libm`, which supplies mathematical functions.
 
 ## Words to know
 
-- **State:** the full description of a quantum system at one time, kept as a matrix (the density matrix).
-- **Density matrix:** a square table of complex numbers. Its diagonal holds the chances to find each level. Its total (the trace) is 1.
-- **Complex number:** a number with a real part and an imaginary part.
-- **Hermitian matrix:** a matrix that is equal to its own conjugate transpose. Energies and measurements use such matrices.
-- **Hamiltonian:** the energy matrix of the system.
-- **Jump operator:** a matrix that describes one way the system loses energy or information to its surroundings.
-- **Rate:** how fast a loss channel acts, in 1 per unit time.
-- **Lindblad equation:** the rule that gives how the state changes in time, with the energy matrix and the loss channels.
-- **Liouvillian:** the Lindblad rule written as one large matrix that acts on the state written as a long vector.
-- **Steady state:** the state that no longer changes.
-- **Trace:** the sum of the diagonal entries of a matrix.
-- **Purity:** a number that tells if a state is pure (1) or mixed (less than 1).
-- **Eigenvalue and eigenvector:** a number and a direction that a matrix only scales and does not turn.
-- **Entropy:** a number that tells how mixed a state is.
-- **Fidelity:** a number that tells how close two states are.
-- **Qubit:** a system with two levels.
-- **Bloch vector:** three real numbers that give the state of a qubit as a point in a ball.
-- **Kronecker product:** a way to join two matrices into one larger matrix.
-- **Quantum jump trajectory:** one random history of a system, in which sudden jumps happen at random times.
-- **Runge-Kutta:** a common way to follow a change in small time steps.
-- **Matrix exponential:** e to the power of a matrix. It gives the exact change for a rule that stays the same in time.
-- **Row by row:** a matrix is stored as one list. The first row comes first, then the second row, and so on.
+The links below are English Wikipedia reading aids, not source citations.
+
+- **[State](https://en.wikipedia.org/wiki/Quantum_state):** the full description of a quantum system at one time, kept here as a density matrix or a state vector.
+- **[Density matrix](https://en.wikipedia.org/wiki/Density_matrix):** a square table of complex numbers describing a state. Its diagonal holds the chances to find each level. For a normalized physical state, its trace is 1.
+- **[Matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)):** a rectangular table of numbers. A square matrix has as many rows as columns.
+- **[Complex number](https://en.wikipedia.org/wiki/Complex_number):** a number with a real part and an imaginary part.
+- **[Hermitian matrix](https://en.wikipedia.org/wiki/Hermitian_matrix):** a matrix equal to its conjugate transpose. Energies and measurements use such matrices.
+- **[Conjugate transpose](https://en.wikipedia.org/wiki/Conjugate_transpose):** exchange rows with columns and reverse the sign of each imaginary part.
+- **[Hamiltonian](https://en.wikipedia.org/wiki/Hamiltonian_(quantum_mechanics)):** the energy matrix of the system.
+- **[Jump operator](https://en.wikipedia.org/wiki/Lindblad_equation):** a matrix describing one way the system loses energy or information to its surroundings. Such channels can also describe energy gained from the surroundings.
+- **[Rate](https://en.wikipedia.org/wiki/Rate_(mathematics)):** how fast a channel acts, in 1 per unit time.
+- **[Angular frequency](https://en.wikipedia.org/wiki/Angular_frequency):** the rate of phase rotation, in radians per unit time.
+- **[Dephasing](https://en.wikipedia.org/wiki/Quantum_decoherence):** loss of the relative phase information between levels.
+- **[Lindblad equation](https://en.wikipedia.org/wiki/Lindblad_equation):** the rule for how the state changes in time, using the energy matrix and the environmental channels.
+- **[Liouvillian](https://en.wikipedia.org/wiki/Lindbladian):** the Lindblad rule written as one large matrix acting on the state written as a long vector.
+- **[Steady state](https://en.wikipedia.org/wiki/Stationary_state):** a state that no longer changes.
+- **[Trace](https://en.wikipedia.org/wiki/Trace_(linear_algebra)):** the sum of the diagonal entries of a matrix.
+- **[Purity](https://en.wikipedia.org/wiki/Purity_(quantum_mechanics)):** a number that tells whether a state is pure (1) or mixed (less than 1).
+- **[Eigenvalue and eigenvector](https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors):** a number and a direction that a matrix only scales and does not turn.
+- **[Entropy](https://en.wikipedia.org/wiki/Von_Neumann_entropy):** a number that tells how mixed a state is.
+- **[Fidelity](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states):** a number that tells how close two states are.
+- **[Trace distance](https://en.wikipedia.org/wiki/Trace_distance):** a measure of how distinguishable two states are.
+- **[Qubit](https://en.wikipedia.org/wiki/Qubit):** a system with two levels.
+- **[Bloch vector](https://en.wikipedia.org/wiki/Bloch_sphere):** three real numbers giving the state of a qubit as a point in a ball.
+- **[Kronecker product](https://en.wikipedia.org/wiki/Kronecker_product):** a way to join two matrices into one larger matrix.
+- **[Quantum jump trajectory](https://en.wikipedia.org/wiki/Quantum_jump_method):** one random history of a system, with sudden jumps at random times.
+- **[Ket](https://en.wikipedia.org/wiki/Bra%E2%80%93ket_notation):** a state vector, written as a column of complex numbers.
+- **[Normalization](https://en.wikipedia.org/wiki/Quantum_state):** scaling a state so its total probability is 1. A normalized ket has length 1.
+- **[Runge–Kutta](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods):** a way to follow a change in small time steps.
+- **[Adaptive step](https://en.wikipedia.org/wiki/Adaptive_step_size):** a time step whose size changes to keep an estimated error within a chosen bound.
+- **[Matrix exponential](https://en.wikipedia.org/wiki/Matrix_exponential):** e to the power of a matrix. It gives the exact change for a rule that stays the same in time, up to numerical rounding and approximation.
+- **[Propagator](https://en.wikipedia.org/wiki/Propagator):** a matrix that advances a state through a chosen time interval.
+- **[Correlation function](https://en.wikipedia.org/wiki/Correlation_function_(statistical_mechanics)):** a quantity relating measurements at different times.
+- **[Row by row](https://en.wikipedia.org/wiki/Row-_and_column-major_order):** store a matrix as one list, with its first row first, then its second row, and so on.
+- **Scratch space:** temporary storage you supply for a calculation.
+
+## How the parts fit together
+
+- **Prepare the inputs.** Use [operators and states](#operators-and-states) to build a starting density matrix or a ket. Combine a Hamiltonian, jump operators and rates with [Model::new](#modelnew). The model borrows your input storage.
+- **Inspect the rule if needed.** [lindblad_rhs](#lindblad_rhs) gives the current rate of change. [liouvillian](#liouvillian) makes the large matrix for the same rule. [effective_hamiltonian](#effective_hamiltonian) prepares the energy-and-loss matrix for a jump calculation.
+- **Choose one way to advance a density matrix.** [evolve_exact](#evolve_exact) applies the matrix exponential for a constant model. Use [propagator](#propagator) when you want to keep the advance matrix. [evolve_rk4](#evolve_rk4) uses fixed steps. [evolve_adaptive](#evolve_adaptive) chooses its step sizes. [evolve_rk4_driven](#evolve_rk4_driven) accepts a drive that changes with time.
+- **Choose a different destination if needed.** [steady_state](#steady_state) solves directly for a state that no longer changes. It does not require a time-evolution run first. The [one-qubit formulas](#one-qubit) give direct alternatives for the models they cover. [complex_expm](#complex_expm) also works on general complex matrices without a model.
+- **Read the result.** Pass the resulting density matrix to [expectation](#expectation) for an average. Use [trace_of](#trace_of), [hermiticity_defect](#hermiticity_defect) and [purity_of](#purity_of) to check it. Use the [other state tools](#look-at-a-state) for eigenvalues, entropy, distance or fidelity. The [Bloch tools](#bloch_vector) convert between a qubit state and its three coordinates.
+- **Relate two times.** [two_time_correlation](#two_time_correlation) takes a model, two measurement matrices, a state and a delay. [correlation_series](#correlation_series) repeats this for a list of delays.
+- **Follow individual histories instead.** [normalize_ket](#normalize_ket) prepares a ket. [jump_trajectory](#jump_trajectory) takes the model, ket and uniform numbers you supply. It fills your output ket and returns the number of jumps. [jump_probabilities](#jump_probabilities), [apply_jump](#apply_jump) and [no_jump_evolve](#no_jump_evolve) let you build a custom loop. You average histories yourself.
+- **Supply storage throughout.** Inputs flow into the model and the chosen solver. A density-matrix solver fills your output matrix; a trajectory solver fills your output ket. Supply scratch space where the function asks for it. Matrix entries are stored row by row.
+
+![Model inputs lead to either density-matrix calculations or individual ket histories; both lead to measurements.](../images/lindblad-call-flow.svg)
+
+The arrows show alternative routes through the library, not a requirement to call every function.
+For a ket history, form a density matrix yourself before using the density-matrix measurement helpers.
+
+![A two-by-two matrix with symbolic entries a, b, c and d is stored as the list a, b, c, d, taking the top row first.](../images/row-major-storage.svg)
+
+The letters are symbolic entries, not measured values: illustration, not to scale.
 
 ## Build a model
 
