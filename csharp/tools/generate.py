@@ -124,16 +124,17 @@ def native_type(p: Param) -> str:
     return p.real
 
 
+CDECL = "[UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]"
+
+
 def gen_native(funcs: list[dict]) -> str:
     out = [MARK, "using System.Runtime.InteropServices;\n", "namespace RiceMath.Lindblad;\n",
            "internal static unsafe partial class Native", "{", '    internal const string Library = "ricemath_lindblad_capi";\n']
     for f in funcs:
         args = ", ".join(f"{native_type(p)} {p.cs}" for p in f["params"])
-        out += [f'    [LibraryImport(Library, EntryPoint = "rm_lindblad_{f["name"]}")]',
-                "    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]",
-                f"    internal static partial int {pascal(f['name'])}({args});\n"]
-    out += ['    [LibraryImport(Library, EntryPoint = "rm_lindblad_version")]',
-            "    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]",
+        out += [f'    [LibraryImport(Library, EntryPoint = "rm_lindblad_{f["name"]}")] {CDECL}',
+                f"    internal static partial int {pascal(f['name'])}({args});"]
+    out += ['', f'    [LibraryImport(Library, EntryPoint = "rm_lindblad_version")] {CDECL}',
             "    internal static partial byte* Version();", "}", ""]
     return "\n".join(out)
 
@@ -168,9 +169,7 @@ def gen_math(funcs: list[dict]) -> str:
             arr = [re.sub(r"(?:ReadOnly)?Span<(\w+)>", r"\1[]", x) for x in public]
             names = [("(" + x.rsplit(" ", 1)[0] + ")" if "Span<" in x else "") + x.split()[-1] for x in public]
             call = f"{pascal(f['base'])}({', '.join(names)})"
-            out.append(f"    /// <summary>{esc(f['doc'])} This overload takes arrays, for languages that cannot use spans.</summary>")
-            out.append(f"    public static {rt} {pascal(f['base'])}({', '.join(arr)})")
-            out.extend((f"        => {call};", ""))
+            out.append(f"    public static {rt} {pascal(f['base'])}({', '.join(arr)}) => {call};")
     out += ["}", ""]
     return "\n".join(out)
 

@@ -11,335 +11,171 @@ internal static unsafe partial class Native
 {
     internal const string Library = "ricemath_lindblad_capi";
 
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_complex_expm")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_complex_expm")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int ComplexExpm(nuint n, double* a, nuint aLen, double t, double* output, nuint outLen, double* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_complex_expm_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_complex_expm_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int ComplexExpmF32(nuint n, float* a, nuint aLen, float t, float* output, nuint outLen, float* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_lindblad_rhs")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_lindblad_rhs")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int LindbladRhs(nuint d, double* h, nuint hLen, double* jumps, nuint jumpsLen, double* rates, nuint ratesLen, double* rho, nuint rhoLen, double* output, nuint outLen, double* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_lindblad_rhs_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_lindblad_rhs_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int LindbladRhsF32(nuint d, float* h, nuint hLen, float* jumps, nuint jumpsLen, float* rates, nuint ratesLen, float* rho, nuint rhoLen, float* output, nuint outLen, float* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_liouvillian")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_liouvillian")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int Liouvillian(nuint d, double* h, nuint hLen, double* jumps, nuint jumpsLen, double* rates, nuint ratesLen, double* output, nuint outLen, double* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_liouvillian_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_liouvillian_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int LiouvillianF32(nuint d, float* h, nuint hLen, float* jumps, nuint jumpsLen, float* rates, nuint ratesLen, float* output, nuint outLen, float* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_effective_hamiltonian")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_effective_hamiltonian")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int EffectiveHamiltonian(nuint d, double* h, nuint hLen, double* jumps, nuint jumpsLen, double* rates, nuint ratesLen, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_effective_hamiltonian_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_effective_hamiltonian_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int EffectiveHamiltonianF32(nuint d, float* h, nuint hLen, float* jumps, nuint jumpsLen, float* rates, nuint ratesLen, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_adaptive")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_adaptive")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int EvolveAdaptive(nuint d, double* h, nuint hLen, double* jumps, nuint jumpsLen, double* rates, nuint ratesLen, double* rho0, nuint rho0Len, double t, double tol, double* output, nuint outLen, double* work, nuint workLen, nuint* steps, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_adaptive_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_adaptive_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int EvolveAdaptiveF32(nuint d, float* h, nuint hLen, float* jumps, nuint jumpsLen, float* rates, nuint ratesLen, float* rho0, nuint rho0Len, float t, float tol, float* output, nuint outLen, float* work, nuint workLen, nuint* steps, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_normalize_ket")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_normalize_ket")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int NormalizeKet(nuint d, double* psi, nuint psiLen, double* output, nuint outLen, double* norm, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_normalize_ket_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_normalize_ket_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int NormalizeKetF32(nuint d, float* psi, nuint psiLen, float* output, nuint outLen, float* norm, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_jump_probabilities")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_jump_probabilities")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int JumpProbabilities(nuint d, double* h, nuint hLen, double* jumps, nuint jumpsLen, double* rates, nuint ratesLen, double* psi, nuint psiLen, double* output, nuint outLen, double* total, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_jump_probabilities_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_jump_probabilities_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int JumpProbabilitiesF32(nuint d, float* h, nuint hLen, float* jumps, nuint jumpsLen, float* rates, nuint ratesLen, float* psi, nuint psiLen, float* output, nuint outLen, float* total, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_apply_jump")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_apply_jump")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int ApplyJump(nuint d, double* h, nuint hLen, double* jumps, nuint jumpsLen, double* rates, nuint ratesLen, nuint which, double* psi, nuint psiLen, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_apply_jump_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_apply_jump_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int ApplyJumpF32(nuint d, float* h, nuint hLen, float* jumps, nuint jumpsLen, float* rates, nuint ratesLen, nuint which, float* psi, nuint psiLen, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_expectation")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_expectation")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int Expectation(nuint d, double* op, nuint opLen, double* rho, nuint rhoLen, double* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_expectation_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_expectation_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int ExpectationF32(nuint d, float* op, nuint opLen, float* rho, nuint rhoLen, float* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_trace_of")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_trace_of")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int TraceOf(nuint d, double* a, nuint aLen, double* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_trace_of_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_trace_of_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int TraceOfF32(nuint d, float* a, nuint aLen, float* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_hermiticity_defect")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_hermiticity_defect")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int HermiticityDefect(nuint d, double* a, nuint aLen, double* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_hermiticity_defect_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_hermiticity_defect_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int HermiticityDefectF32(nuint d, float* a, nuint aLen, float* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_purity_of")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_purity_of")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int PurityOf(nuint d, double* rho, nuint rhoLen, double* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_purity_of_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_purity_of_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int PurityOfF32(nuint d, float* rho, nuint rhoLen, float* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_hermitian_eigenvalues")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_hermitian_eigenvalues")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int HermitianEigenvalues(nuint d, double* a, nuint aLen, double* output, nuint outLen, double* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_hermitian_eigenvalues_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_hermitian_eigenvalues_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int HermitianEigenvaluesF32(nuint d, float* a, nuint aLen, float* output, nuint outLen, float* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_von_neumann_entropy")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_von_neumann_entropy")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int VonNeumannEntropy(nuint d, double* rho, nuint rhoLen, double* work, nuint workLen, double* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_von_neumann_entropy_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_von_neumann_entropy_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int VonNeumannEntropyF32(nuint d, float* rho, nuint rhoLen, float* work, nuint workLen, float* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_trace_distance")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_trace_distance")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int TraceDistance(nuint d, double* rho, nuint rhoLen, double* sigma, nuint sigmaLen, double* work, nuint workLen, double* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_trace_distance_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_trace_distance_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int TraceDistanceF32(nuint d, float* rho, nuint rhoLen, float* sigma, nuint sigmaLen, float* work, nuint workLen, float* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_hermitian_eigensystem")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_hermitian_eigensystem")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int HermitianEigensystem(nuint d, double* a, nuint aLen, double* work, nuint workLen, double* values, nuint valuesLen, double* vectors, nuint vectorsLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_hermitian_eigensystem_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_hermitian_eigensystem_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int HermitianEigensystemF32(nuint d, float* a, nuint aLen, float* work, nuint workLen, float* values, nuint valuesLen, float* vectors, nuint vectorsLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_state_fidelity")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_state_fidelity")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int StateFidelity(nuint d, double* rho, nuint rhoLen, double* sigma, nuint sigmaLen, double* work, nuint workLen, double* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_state_fidelity_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_state_fidelity_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int StateFidelityF32(nuint d, float* rho, nuint rhoLen, float* sigma, nuint sigmaLen, float* work, nuint workLen, float* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_destroy")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_destroy")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int Destroy(nuint d, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_destroy_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_destroy_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int DestroyF32(nuint d, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_create")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_create")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int Create(nuint d, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_create_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_create_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int CreateF32(nuint d, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_number_operator")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_number_operator")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int NumberOperator(nuint d, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_number_operator_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_number_operator_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int NumberOperatorF32(nuint d, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_thermal_state")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_thermal_state")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int ThermalState(nuint d, double nbar, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_thermal_state_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_thermal_state_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int ThermalStateF32(nuint d, float nbar, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_coherent_ket")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_coherent_ket")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int CoherentKet(nuint d, Complex alpha, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_coherent_ket_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_coherent_ket_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int CoherentKetF32(nuint d, Complex32 alpha, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_z")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_z")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int SpinZ(nuint d, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_z_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_z_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int SpinZF32(nuint d, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_raise")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_raise")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int SpinRaise(nuint d, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_raise_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_raise_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int SpinRaiseF32(nuint d, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_lower")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_lower")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int SpinLower(nuint d, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_lower_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_lower_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int SpinLowerF32(nuint d, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_x")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_x")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int SpinX(nuint d, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_x_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_x_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int SpinXF32(nuint d, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_y")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_y")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int SpinY(nuint d, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_y_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_spin_y_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int SpinYF32(nuint d, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_propagator")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_propagator")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int Propagator(nuint d, double* h, nuint hLen, double* jumps, nuint jumpsLen, double* rates, nuint ratesLen, double t, double* output, nuint outLen, double* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_propagator_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_propagator_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int PropagatorF32(nuint d, float* h, nuint hLen, float* jumps, nuint jumpsLen, float* rates, nuint ratesLen, float t, float* output, nuint outLen, float* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_exact")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_exact")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int EvolveExact(nuint d, double* h, nuint hLen, double* jumps, nuint jumpsLen, double* rates, nuint ratesLen, double* rho0, nuint rho0Len, double t, double* output, nuint outLen, double* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_exact_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_exact_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int EvolveExactF32(nuint d, float* h, nuint hLen, float* jumps, nuint jumpsLen, float* rates, nuint ratesLen, float* rho0, nuint rho0Len, float t, float* output, nuint outLen, float* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_two_time_correlation")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_two_time_correlation")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int TwoTimeCorrelation(nuint d, double* h, nuint hLen, double* jumps, nuint jumpsLen, double* rates, nuint ratesLen, double* a, nuint aLen, double* b, nuint bLen, double* rho, nuint rhoLen, double tau, double* work, nuint workLen, double* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_two_time_correlation_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_two_time_correlation_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int TwoTimeCorrelationF32(nuint d, float* h, nuint hLen, float* jumps, nuint jumpsLen, float* rates, nuint ratesLen, float* a, nuint aLen, float* b, nuint bLen, float* rho, nuint rhoLen, float tau, float* work, nuint workLen, float* output, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_correlation_series")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_correlation_series")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int CorrelationSeries(nuint d, double* h, nuint hLen, double* jumps, nuint jumpsLen, double* rates, nuint ratesLen, double* a, nuint aLen, double* b, nuint bLen, double* rho, nuint rhoLen, double dtau, double* output, nuint outLen, double* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_correlation_series_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_correlation_series_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int CorrelationSeriesF32(nuint d, float* h, nuint hLen, float* jumps, nuint jumpsLen, float* rates, nuint ratesLen, float* a, nuint aLen, float* b, nuint bLen, float* rho, nuint rhoLen, float dtau, float* output, nuint outLen, float* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_rk4")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_rk4")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int EvolveRk4(nuint d, double* h, nuint hLen, double* jumps, nuint jumpsLen, double* rates, nuint ratesLen, double* rho0, nuint rho0Len, double t, nuint steps, double* output, nuint outLen, double* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_rk4_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_rk4_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int EvolveRk4F32(nuint d, float* h, nuint hLen, float* jumps, nuint jumpsLen, float* rates, nuint ratesLen, float* rho0, nuint rho0Len, float t, nuint steps, float* output, nuint outLen, float* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_rk4_driven")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_rk4_driven")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int EvolveRk4Driven(nuint d, double* h, nuint hLen, double* jumps, nuint jumpsLen, double* rates, nuint ratesLen, double* h1, nuint h1Len, double omega, double* rho0, nuint rho0Len, double t, nuint steps, double* output, nuint outLen, double* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_rk4_driven_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_evolve_rk4_driven_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int EvolveRk4DrivenF32(nuint d, float* h, nuint hLen, float* jumps, nuint jumpsLen, float* rates, nuint ratesLen, float* h1, nuint h1Len, float omega, float* rho0, nuint rho0Len, float t, nuint steps, float* output, nuint outLen, float* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_steady_state")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_steady_state")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int SteadyState(nuint d, double* h, nuint hLen, double* jumps, nuint jumpsLen, double* rates, nuint ratesLen, double* output, nuint outLen, double* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_steady_state_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_steady_state_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int SteadyStateF32(nuint d, float* h, nuint hLen, float* jumps, nuint jumpsLen, float* rates, nuint ratesLen, float* output, nuint outLen, float* work, nuint workLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_no_jump_evolve")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_no_jump_evolve")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int NoJumpEvolve(nuint d, double* h, nuint hLen, double* jumps, nuint jumpsLen, double* rates, nuint ratesLen, double* psi, nuint psiLen, double t, double* output, nuint outLen, double* work, nuint workLen, double* survival, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_no_jump_evolve_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_no_jump_evolve_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int NoJumpEvolveF32(nuint d, float* h, nuint hLen, float* jumps, nuint jumpsLen, float* rates, nuint ratesLen, float* psi, nuint psiLen, float t, float* output, nuint outLen, float* work, nuint workLen, float* survival, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_jump_trajectory")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_jump_trajectory")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int JumpTrajectory(nuint d, double* h, nuint hLen, double* jumps, nuint jumpsLen, double* rates, nuint ratesLen, double* psi0, nuint psi0Len, double t, double* uniforms, nuint uniformsLen, double* output, nuint outLen, double* work, nuint workLen, nuint* count, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_jump_trajectory_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_jump_trajectory_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int JumpTrajectoryF32(nuint d, float* h, nuint hLen, float* jumps, nuint jumpsLen, float* rates, nuint ratesLen, float* psi0, nuint psi0Len, float t, float* uniforms, nuint uniformsLen, float* output, nuint outLen, float* work, nuint workLen, nuint* count, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_qubit_relaxation")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_qubit_relaxation")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int QubitRelaxation(double gamma1, double gammaPhi, double omega, double* rho0, nuint rho0Len, double t, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_qubit_relaxation_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_qubit_relaxation_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int QubitRelaxationF32(float gamma1, float gammaPhi, float omega, float* rho0, nuint rho0Len, float t, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_driven_qubit_steady_state")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_driven_qubit_steady_state")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int DrivenQubitSteadyState(double omegaRabi, double detuning, double gamma1, double gammaPhi, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_driven_qubit_steady_state_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_driven_qubit_steady_state_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int DrivenQubitSteadyStateF32(float omegaRabi, float detuning, float gamma1, float gammaPhi, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_qubit_thermal_relaxation")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_qubit_thermal_relaxation")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int QubitThermalRelaxation(double gamma1, double nbar, double gammaPhi, double omega, double* rho0, nuint rho0Len, double t, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_qubit_thermal_relaxation_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_qubit_thermal_relaxation_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int QubitThermalRelaxationF32(float gamma1, float nbar, float gammaPhi, float omega, float* rho0, nuint rho0Len, float t, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_bloch_vector")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_bloch_vector")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int BlochVector(double* rho, nuint rhoLen, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_bloch_vector_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_bloch_vector_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int BlochVectorF32(float* rho, nuint rhoLen, float* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_bloch_state")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_bloch_state")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int BlochState(double x, double y, double z, double* output, nuint outLen, NativeDetail* detail);
-
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_bloch_state_f32")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_bloch_state_f32")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int BlochStateF32(float x, float y, float z, float* output, nuint outLen, NativeDetail* detail);
 
-    [LibraryImport(Library, EntryPoint = "rm_lindblad_version")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    [LibraryImport(Library, EntryPoint = "rm_lindblad_version")] [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial byte* Version();
 }
