@@ -10,7 +10,36 @@ All formulas use `hbar = 1`. Choose a time unit; rates and angular frequencies u
 ## Install
 
 Use Java 22 or later. The package has no third-party dependency.
-Obtain the Java sources and the matching C library from
+The jar on Maven Central holds the C library for each platform, so there is no C library to install.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-lindblad</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle (Groovy: `implementation 'com.ricemath:ricemath-lindblad:0.1.2'`; Kotlin DSL):
+
+```kotlin
+implementation("com.ricemath:ricemath-lindblad:0.1.2")
+```
+
+Platforms in the jar, as `native/<os>-<arch>/<file>`:
+
+- `linux-x86_64` and `linux-aarch64` (`libricemath_lindblad_capi.so`)
+- `macos-x86_64` and `macos-aarch64` (`libricemath_lindblad_capi.dylib`)
+- `windows-x86_64` (`ricemath_lindblad_capi.dll`)
+
+The loader writes the file for the running platform to a private temporary folder, loads it and
+removes it when Java exits. On another platform it raises an error that names the platform and the
+property `ricemath.lindblad.lib`; set that property to your own build of the C library.
+Run Java with `--enable-native-access=ALL-UNNAMED`.
+
+To build from source instead, obtain the Java sources and the matching C library from
 [the Java directory](https://github.com/ricemath/ricemath-lindblad/tree/main/java).
 Compile the classes and put them in a jar:
 

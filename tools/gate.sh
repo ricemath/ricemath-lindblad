@@ -436,6 +436,70 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.lindblad.lib="$PWD/target/rel
 step "Java: javadoc with full doclint and warnings as errors"
 javadoc -quiet -Xdoclint:all -Werror -d target/java/javadoc java/src/main/java/com/ricemath/lindblad/*.java
 
+step "Java: jar with the C library, replay from the jar with no property and no library path"
+case "$(uname -m)" in
+  x86_64|amd64) java_arch=x86_64 ;;
+  aarch64|arm64) java_arch=aarch64 ;;
+  *) fail "Java jar: unknown machine $(uname -m)" ;;
+esac
+java_platform="linux-$java_arch"
+rm -rf target/java/jar
+mkdir -p target/java/jar/classes "target/java/jar/classes/native/$java_platform" target/java/jar/tests
+javac --release 22 -parameters -Xlint:all -Werror -d target/java/jar/classes java/src/main/java/com/ricemath/lindblad/*.java
+cp target/release/libricemath_lindblad_capi.so "target/java/jar/classes/native/$java_platform/"
+jar --create --file target/java/jar/ricemath-lindblad.jar -C target/java/jar/classes .
+javac --release 22 -Xlint:all -Werror -cp target/java/jar/ricemath-lindblad.jar -d target/java/jar/tests java/src/test/java/com/ricemath/lindblad/BindingTest.java java/src/test/java/com/ricemath/lindblad/ReplayTest.java
+(
+  unset RICEMATH_LINDBLAD_LIB
+  java --enable-native-access=ALL-UNNAMED -Xss16m -Djava.library.path= -cp target/java/jar/ricemath-lindblad.jar:target/java/jar/tests com.ricemath.lindblad.BindingTest
+  java --enable-native-access=ALL-UNNAMED -Xss16m -Djava.library.path= -cp target/java/jar/ricemath-lindblad.jar:target/java/jar/tests com.ricemath.lindblad.ReplayTest target/java/fixture_results.tsv
+) || fail "Java replay from the jar failed"
+step "Java: pom.xml is well formed, has the Maven Central fields and the Cargo.toml version"
+python3 -I - <<'PYEOF' || fail "java/pom.xml check failed"
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse("java/pom.xml").getroot()
+
+
+def text(path):
+    node = root.find(path, ns)
+    return node.text.strip() if node is not None and node.text else ""
+
+
+errors = []
+for path in ("m:groupId", "m:artifactId", "m:version", "m:name", "m:description", "m:url",
+             "m:scm/m:url", "m:scm/m:connection", "m:developers/m:developer/m:name"):
+    if not text(path):
+        errors.append("missing " + path)
+if text("m:groupId") != "com.ricemath" or text("m:artifactId") != "ricemath-lindblad":
+    errors.append("wrong coordinates")
+if root.find("m:dependencies", ns) is not None:
+    errors.append("pom.xml has a dependency")
+licences = [n.text for n in root.findall("m:licenses/m:license/m:name", ns)]
+if len(licences) != 2 or not any("MIT" in n for n in licences) or not any("Apache" in n for n in licences):
+    errors.append("licences are not MIT and Apache-2.0")
+plugins = ET.tostring(root, encoding="unicode")
+for plugin in ("maven-source-plugin", "maven-javadoc-plugin"):
+    if plugin not in plugins:
+        errors.append("missing " + plugin)
+cargo = re.search(r'^version = "([^"]*)"', open("Cargo.toml", encoding="utf-8").read(), re.M).group(1)
+if text("m:version") != cargo:
+    errors.append("pom version %s, Cargo.toml version %s" % (text("m:version"), cargo))
+workflow = open(".github/workflows/maven.yml", encoding="utf-8").read()
+if re.findall(r"^\s*(?:-\s+)?uses:\s*[^\s@/]+/[^\s@/]+/\.github/workflows/", workflow, re.M):
+    errors.append("maven.yml uses a workflow of another repository")
+if "tags: ['v*']" not in workflow or "startsWith(github.ref, 'refs/tags/v')" not in workflow:
+    errors.append("maven.yml does not publish on a v* tag")
+if "environment: maven-central" not in workflow:
+    errors.append("maven.yml has no maven-central environment")
+if errors:
+    sys.exit("gate: " + "; ".join(errors))
+print("java/pom.xml: ok, version " + cargo)
+PYEOF
+
 step "C library: header names equal the exported symbols"
 nm -D --defined-only target/release/libricemath_lindblad_capi.so | awk '$3 ~ /^rm_lindblad_/ { print $3 }' | sort > target/capi/exported.txt
 sed -n 's/.* \(rm_lindblad_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_lindblad.h | sort > target/capi/declared.txt
