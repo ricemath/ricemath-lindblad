@@ -147,7 +147,8 @@ def gen_math(funcs: list[dict]) -> str:
         out.append(f"    /// <summary>{esc(f['doc'])}</summary>")
         out.extend((f"    public static {rt} {pascal(f['base'])}({', '.join(public)})", "    {"))
         for c in checks:
-            out.extend((f'        RequireEven({c}.Length, "{c}");', "        NativeDetail detail = default;"))
+            out.append(f'        RequireEven({c}.Length, "{c}");')
+        out.append("        NativeDetail detail = default;")
         if ret:
             out.append(f"        {'nuint' if ret[0] == 'long' else ret[0]} result = {ret[1]};")
         spans = [p for p in f["params"] if p.ptr and p.name + "_len" in {x.name for x in f["params"]}]
@@ -158,7 +159,8 @@ def gen_math(funcs: list[dict]) -> str:
             out.append("        {")
             out.extend((f"            status = {call};", "        }"))
         else:
-            out.extend((f"        status = {call};", "        Check(status, in detail);"))
+            out.append(f"        status = {call};")
+        out.append("        Check(status, in detail);")
         if ret:
             out.append("        return " + ("checked((long)result);" if ret[0] == "long" else "result;"))
         out += ["    }", ""]

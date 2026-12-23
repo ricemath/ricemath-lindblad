@@ -13,9 +13,7 @@ public static unsafe partial class LindbladMath
     public static void ComplexExpm(long n, ReadOnlySpan<double> a, double t, Span<double> output, Span<double> work)
     {
         RequireEven(a.Length, "a");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -23,6 +21,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.ComplexExpm(unchecked((nuint)n), Ptr(a_p), (nuint)(a.Length / 2), t, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Compute exp(t A); t has the inverse unit of A. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -33,9 +32,7 @@ public static unsafe partial class LindbladMath
     public static void ComplexExpm(long n, ReadOnlySpan<float> a, float t, Span<float> output, Span<float> work)
     {
         RequireEven(a.Length, "a");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -43,6 +40,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.ComplexExpmF32(unchecked((nuint)n), Ptr(a_p), (nuint)(a.Length / 2), t, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Compute exp(t A); t has the inverse unit of A. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -53,13 +51,9 @@ public static unsafe partial class LindbladMath
     public static void LindbladRhs(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> rho, Span<double> output, Span<double> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(rho.Length, "rho");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -67,6 +61,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.LindbladRhs(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(rho_p), (nuint)(rho.Length / 2), Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Evaluate the Lindblad right-hand side for the model and state rho. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -77,13 +72,9 @@ public static unsafe partial class LindbladMath
     public static void LindbladRhs(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> rho, Span<float> output, Span<float> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(rho.Length, "rho");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -91,6 +82,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.LindbladRhsF32(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(rho_p), (nuint)(rho.Length / 2), Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Evaluate the Lindblad right-hand side for the model and state rho. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -101,11 +93,8 @@ public static unsafe partial class LindbladMath
     public static void Liouvillian(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, Span<double> output, Span<double> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -113,6 +102,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.Liouvillian(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the Liouvillian of the model; out has d^4 entries. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -123,11 +113,8 @@ public static unsafe partial class LindbladMath
     public static void Liouvillian(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, Span<float> output, Span<float> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -135,6 +122,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.LiouvillianF32(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the Liouvillian of the model; out has d^4 entries. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -145,9 +133,7 @@ public static unsafe partial class LindbladMath
     public static void EffectiveHamiltonian(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, Span<double> output)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
         NativeDetail detail = default;
         int status;
@@ -155,6 +141,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.EffectiveHamiltonian(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the effective non-Hermitian Hamiltonian of the model. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -165,9 +152,7 @@ public static unsafe partial class LindbladMath
     public static void EffectiveHamiltonian(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, Span<float> output)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
         NativeDetail detail = default;
         int status;
@@ -175,6 +160,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.EffectiveHamiltonianF32(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the effective non-Hermitian Hamiltonian of the model. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -185,13 +171,9 @@ public static unsafe partial class LindbladMath
     public static long EvolveAdaptive(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> rho0, double t, double tol, Span<double> output, Span<double> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(rho0.Length, "rho0");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         nuint result = 0;
@@ -200,6 +182,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.EvolveAdaptive(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(rho0_p), (nuint)(rho0.Length / 2), t, tol, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return checked((long)result);
     }
 
@@ -211,13 +194,9 @@ public static unsafe partial class LindbladMath
     public static long EvolveAdaptive(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> rho0, float t, float tol, Span<float> output, Span<float> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(rho0.Length, "rho0");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         nuint result = 0;
@@ -226,6 +205,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.EvolveAdaptiveF32(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(rho0_p), (nuint)(rho0.Length / 2), t, tol, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return checked((long)result);
     }
 
@@ -237,7 +217,6 @@ public static unsafe partial class LindbladMath
     public static double NormalizeKet(long d, ReadOnlySpan<double> psi, Span<double> output)
     {
         RequireEven(psi.Length, "psi");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
         NativeDetail detail = default;
         double result = 0;
@@ -246,6 +225,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.NormalizeKet(unchecked((nuint)d), Ptr(psi_p), (nuint)(psi.Length / 2), Ptr(output_p), (nuint)(output.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -257,7 +237,6 @@ public static unsafe partial class LindbladMath
     public static float NormalizeKet(long d, ReadOnlySpan<float> psi, Span<float> output)
     {
         RequireEven(psi.Length, "psi");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
         NativeDetail detail = default;
         float result = 0;
@@ -266,6 +245,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.NormalizeKetF32(unchecked((nuint)d), Ptr(psi_p), (nuint)(psi.Length / 2), Ptr(output_p), (nuint)(output.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -277,9 +257,7 @@ public static unsafe partial class LindbladMath
     public static double JumpProbabilities(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> psi, Span<double> output)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(psi.Length, "psi");
         NativeDetail detail = default;
         double result = 0;
@@ -288,6 +266,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.JumpProbabilities(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(psi_p), (nuint)(psi.Length / 2), Ptr(output_p), (nuint)output.Length, &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -299,9 +278,7 @@ public static unsafe partial class LindbladMath
     public static float JumpProbabilities(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> psi, Span<float> output)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(psi.Length, "psi");
         NativeDetail detail = default;
         float result = 0;
@@ -310,6 +287,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.JumpProbabilitiesF32(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(psi_p), (nuint)(psi.Length / 2), Ptr(output_p), (nuint)output.Length, &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -321,11 +299,8 @@ public static unsafe partial class LindbladMath
     public static void ApplyJump(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, long which, ReadOnlySpan<double> psi, Span<double> output)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(psi.Length, "psi");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
         NativeDetail detail = default;
         int status;
@@ -333,6 +308,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.ApplyJump(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, unchecked((nuint)which), Ptr(psi_p), (nuint)(psi.Length / 2), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the normalized state after jump `which`. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -343,11 +319,8 @@ public static unsafe partial class LindbladMath
     public static void ApplyJump(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, long which, ReadOnlySpan<float> psi, Span<float> output)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(psi.Length, "psi");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
         NativeDetail detail = default;
         int status;
@@ -355,6 +328,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.ApplyJumpF32(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, unchecked((nuint)which), Ptr(psi_p), (nuint)(psi.Length / 2), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the normalized state after jump `which`. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -365,7 +339,6 @@ public static unsafe partial class LindbladMath
     public static Complex Expectation(long d, ReadOnlySpan<double> op, ReadOnlySpan<double> rho)
     {
         RequireEven(op.Length, "op");
-        NativeDetail detail = default;
         RequireEven(rho.Length, "rho");
         NativeDetail detail = default;
         Complex result = default;
@@ -374,6 +347,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.Expectation(unchecked((nuint)d), Ptr(op_p), (nuint)(op.Length / 2), Ptr(rho_p), (nuint)(rho.Length / 2), (double*)&result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -385,7 +359,6 @@ public static unsafe partial class LindbladMath
     public static Complex32 Expectation(long d, ReadOnlySpan<float> op, ReadOnlySpan<float> rho)
     {
         RequireEven(op.Length, "op");
-        NativeDetail detail = default;
         RequireEven(rho.Length, "rho");
         NativeDetail detail = default;
         Complex32 result = default;
@@ -394,6 +367,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.ExpectationF32(unchecked((nuint)d), Ptr(op_p), (nuint)(op.Length / 2), Ptr(rho_p), (nuint)(rho.Length / 2), (float*)&result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -412,6 +386,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.TraceOf(unchecked((nuint)d), Ptr(a_p), (nuint)(a.Length / 2), (double*)&result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -430,6 +405,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.TraceOfF32(unchecked((nuint)d), Ptr(a_p), (nuint)(a.Length / 2), (float*)&result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -448,6 +424,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.HermiticityDefect(unchecked((nuint)d), Ptr(a_p), (nuint)(a.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -466,6 +443,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.HermiticityDefectF32(unchecked((nuint)d), Ptr(a_p), (nuint)(a.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -484,6 +462,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.PurityOf(unchecked((nuint)d), Ptr(rho_p), (nuint)(rho.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -502,6 +481,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.PurityOfF32(unchecked((nuint)d), Ptr(rho_p), (nuint)(rho.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -513,7 +493,6 @@ public static unsafe partial class LindbladMath
     public static void HermitianEigenvalues(long d, ReadOnlySpan<double> a, Span<double> output, Span<double> work)
     {
         RequireEven(a.Length, "a");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -521,6 +500,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.HermitianEigenvalues(unchecked((nuint)d), Ptr(a_p), (nuint)(a.Length / 2), Ptr(output_p), (nuint)output.Length, Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the d ascending eigenvalues of a Hermitian matrix. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -531,7 +511,6 @@ public static unsafe partial class LindbladMath
     public static void HermitianEigenvalues(long d, ReadOnlySpan<float> a, Span<float> output, Span<float> work)
     {
         RequireEven(a.Length, "a");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -539,6 +518,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.HermitianEigenvaluesF32(unchecked((nuint)d), Ptr(a_p), (nuint)(a.Length / 2), Ptr(output_p), (nuint)output.Length, Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the d ascending eigenvalues of a Hermitian matrix. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -549,7 +529,6 @@ public static unsafe partial class LindbladMath
     public static double VonNeumannEntropy(long d, ReadOnlySpan<double> rho, Span<double> work)
     {
         RequireEven(rho.Length, "rho");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         double result = 0;
@@ -558,6 +537,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.VonNeumannEntropy(unchecked((nuint)d), Ptr(rho_p), (nuint)(rho.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -569,7 +549,6 @@ public static unsafe partial class LindbladMath
     public static float VonNeumannEntropy(long d, ReadOnlySpan<float> rho, Span<float> work)
     {
         RequireEven(rho.Length, "rho");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         float result = 0;
@@ -578,6 +557,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.VonNeumannEntropyF32(unchecked((nuint)d), Ptr(rho_p), (nuint)(rho.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -589,9 +569,7 @@ public static unsafe partial class LindbladMath
     public static double TraceDistance(long d, ReadOnlySpan<double> rho, ReadOnlySpan<double> sigma, Span<double> work)
     {
         RequireEven(rho.Length, "rho");
-        NativeDetail detail = default;
         RequireEven(sigma.Length, "sigma");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         double result = 0;
@@ -600,6 +578,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.TraceDistance(unchecked((nuint)d), Ptr(rho_p), (nuint)(rho.Length / 2), Ptr(sigma_p), (nuint)(sigma.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -611,9 +590,7 @@ public static unsafe partial class LindbladMath
     public static float TraceDistance(long d, ReadOnlySpan<float> rho, ReadOnlySpan<float> sigma, Span<float> work)
     {
         RequireEven(rho.Length, "rho");
-        NativeDetail detail = default;
         RequireEven(sigma.Length, "sigma");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         float result = 0;
@@ -622,6 +599,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.TraceDistanceF32(unchecked((nuint)d), Ptr(rho_p), (nuint)(rho.Length / 2), Ptr(sigma_p), (nuint)(sigma.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -633,9 +611,7 @@ public static unsafe partial class LindbladMath
     public static void HermitianEigensystem(long d, ReadOnlySpan<double> a, Span<double> work, Span<double> values, Span<double> vectors)
     {
         RequireEven(a.Length, "a");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
-        NativeDetail detail = default;
         RequireEven(vectors.Length, "vectors");
         NativeDetail detail = default;
         int status;
@@ -643,6 +619,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.HermitianEigensystem(unchecked((nuint)d), Ptr(a_p), (nuint)(a.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), Ptr(values_p), (nuint)values.Length, Ptr(vectors_p), (nuint)(vectors.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the eigenvalues and eigenvectors (columns) of a Hermitian matrix. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -653,9 +630,7 @@ public static unsafe partial class LindbladMath
     public static void HermitianEigensystem(long d, ReadOnlySpan<float> a, Span<float> work, Span<float> values, Span<float> vectors)
     {
         RequireEven(a.Length, "a");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
-        NativeDetail detail = default;
         RequireEven(vectors.Length, "vectors");
         NativeDetail detail = default;
         int status;
@@ -663,6 +638,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.HermitianEigensystemF32(unchecked((nuint)d), Ptr(a_p), (nuint)(a.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), Ptr(values_p), (nuint)values.Length, Ptr(vectors_p), (nuint)(vectors.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the eigenvalues and eigenvectors (columns) of a Hermitian matrix. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -673,9 +649,7 @@ public static unsafe partial class LindbladMath
     public static double StateFidelity(long d, ReadOnlySpan<double> rho, ReadOnlySpan<double> sigma, Span<double> work)
     {
         RequireEven(rho.Length, "rho");
-        NativeDetail detail = default;
         RequireEven(sigma.Length, "sigma");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         double result = 0;
@@ -684,6 +658,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.StateFidelity(unchecked((nuint)d), Ptr(rho_p), (nuint)(rho.Length / 2), Ptr(sigma_p), (nuint)(sigma.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -695,9 +670,7 @@ public static unsafe partial class LindbladMath
     public static float StateFidelity(long d, ReadOnlySpan<float> rho, ReadOnlySpan<float> sigma, Span<float> work)
     {
         RequireEven(rho.Length, "rho");
-        NativeDetail detail = default;
         RequireEven(sigma.Length, "sigma");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         float result = 0;
@@ -706,6 +679,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.StateFidelityF32(unchecked((nuint)d), Ptr(rho_p), (nuint)(rho.Length / 2), Ptr(sigma_p), (nuint)(sigma.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -723,6 +697,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.Destroy(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the oscillator annihilation operator. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -739,6 +714,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.DestroyF32(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the oscillator annihilation operator. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -755,6 +731,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.Create(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the oscillator creation operator. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -771,6 +748,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.CreateF32(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the oscillator creation operator. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -787,6 +765,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.NumberOperator(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the oscillator number operator. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -803,6 +782,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.NumberOperatorF32(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write the oscillator number operator. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -819,6 +799,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.ThermalState(unchecked((nuint)d), nbar, Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write a normalized truncated thermal state. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -835,6 +816,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.ThermalStateF32(unchecked((nuint)d), nbar, Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write a normalized truncated thermal state. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -851,6 +833,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.CoherentKet(unchecked((nuint)d), alpha, Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write a normalized truncated coherent ket. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -867,6 +850,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.CoherentKetF32(unchecked((nuint)d), alpha, Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write a normalized truncated coherent ket. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -883,6 +867,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.SpinZ(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write J_z in ascending magnetic order. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -899,6 +884,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.SpinZF32(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write J_z in ascending magnetic order. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -915,6 +901,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.SpinRaise(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write J_+ in ascending magnetic order. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -931,6 +918,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.SpinRaiseF32(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write J_+ in ascending magnetic order. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -947,6 +935,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.SpinLower(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write J_- in ascending magnetic order. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -963,6 +952,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.SpinLowerF32(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write J_- in ascending magnetic order. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -979,6 +969,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.SpinX(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write J_x in ascending magnetic order. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -995,6 +986,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.SpinXF32(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write J_x in ascending magnetic order. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1011,6 +1003,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.SpinY(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write J_y in ascending magnetic order. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1027,6 +1020,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.SpinYF32(unchecked((nuint)d), Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Write J_y in ascending magnetic order. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1037,11 +1031,8 @@ public static unsafe partial class LindbladMath
     public static void Propagator(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, double t, Span<double> output, Span<double> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -1049,6 +1040,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.Propagator(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, t, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core propagator; scratch is caller-owned and outputs are written on success. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1059,11 +1051,8 @@ public static unsafe partial class LindbladMath
     public static void Propagator(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, float t, Span<float> output, Span<float> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -1071,6 +1060,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.PropagatorF32(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, t, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core propagator; scratch is caller-owned and outputs are written on success. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1081,13 +1071,9 @@ public static unsafe partial class LindbladMath
     public static void EvolveExact(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> rho0, double t, Span<double> output, Span<double> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(rho0.Length, "rho0");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -1095,6 +1081,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.EvolveExact(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(rho0_p), (nuint)(rho0.Length / 2), t, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core evolve_exact; scratch is caller-owned and outputs are written on success. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1105,13 +1092,9 @@ public static unsafe partial class LindbladMath
     public static void EvolveExact(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> rho0, float t, Span<float> output, Span<float> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(rho0.Length, "rho0");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -1119,6 +1102,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.EvolveExactF32(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(rho0_p), (nuint)(rho0.Length / 2), t, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core evolve_exact; scratch is caller-owned and outputs are written on success. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1129,15 +1113,10 @@ public static unsafe partial class LindbladMath
     public static Complex TwoTimeCorrelation(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> a, ReadOnlySpan<double> b, ReadOnlySpan<double> rho, double tau, Span<double> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(a.Length, "a");
-        NativeDetail detail = default;
         RequireEven(b.Length, "b");
-        NativeDetail detail = default;
         RequireEven(rho.Length, "rho");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         Complex result = default;
@@ -1146,6 +1125,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.TwoTimeCorrelation(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(a_p), (nuint)(a.Length / 2), Ptr(b_p), (nuint)(b.Length / 2), Ptr(rho_p), (nuint)(rho.Length / 2), tau, Ptr(work_p), (nuint)(work.Length / 2), (double*)&result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -1157,15 +1137,10 @@ public static unsafe partial class LindbladMath
     public static Complex32 TwoTimeCorrelation(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> a, ReadOnlySpan<float> b, ReadOnlySpan<float> rho, float tau, Span<float> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(a.Length, "a");
-        NativeDetail detail = default;
         RequireEven(b.Length, "b");
-        NativeDetail detail = default;
         RequireEven(rho.Length, "rho");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         Complex32 result = default;
@@ -1174,6 +1149,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.TwoTimeCorrelationF32(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(a_p), (nuint)(a.Length / 2), Ptr(b_p), (nuint)(b.Length / 2), Ptr(rho_p), (nuint)(rho.Length / 2), tau, Ptr(work_p), (nuint)(work.Length / 2), (float*)&result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -1185,17 +1161,11 @@ public static unsafe partial class LindbladMath
     public static void CorrelationSeries(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> a, ReadOnlySpan<double> b, ReadOnlySpan<double> rho, double dtau, Span<double> output, Span<double> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(a.Length, "a");
-        NativeDetail detail = default;
         RequireEven(b.Length, "b");
-        NativeDetail detail = default;
         RequireEven(rho.Length, "rho");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -1203,6 +1173,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.CorrelationSeries(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(a_p), (nuint)(a.Length / 2), Ptr(b_p), (nuint)(b.Length / 2), Ptr(rho_p), (nuint)(rho.Length / 2), dtau, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core correlation_series; scratch is caller-owned and outputs are written on success. At most 65536 samples are supported. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1213,17 +1184,11 @@ public static unsafe partial class LindbladMath
     public static void CorrelationSeries(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> a, ReadOnlySpan<float> b, ReadOnlySpan<float> rho, float dtau, Span<float> output, Span<float> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(a.Length, "a");
-        NativeDetail detail = default;
         RequireEven(b.Length, "b");
-        NativeDetail detail = default;
         RequireEven(rho.Length, "rho");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -1231,6 +1196,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.CorrelationSeriesF32(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(a_p), (nuint)(a.Length / 2), Ptr(b_p), (nuint)(b.Length / 2), Ptr(rho_p), (nuint)(rho.Length / 2), dtau, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core correlation_series; scratch is caller-owned and outputs are written on success. At most 65536 samples are supported. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1241,13 +1207,9 @@ public static unsafe partial class LindbladMath
     public static void EvolveRk4(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> rho0, double t, long steps, Span<double> output, Span<double> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(rho0.Length, "rho0");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -1255,6 +1217,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.EvolveRk4(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(rho0_p), (nuint)(rho0.Length / 2), t, unchecked((nuint)steps), Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core evolve_rk4; scratch is caller-owned and outputs are written on success. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1265,13 +1228,9 @@ public static unsafe partial class LindbladMath
     public static void EvolveRk4(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> rho0, float t, long steps, Span<float> output, Span<float> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(rho0.Length, "rho0");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -1279,6 +1238,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.EvolveRk4F32(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(rho0_p), (nuint)(rho0.Length / 2), t, unchecked((nuint)steps), Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core evolve_rk4; scratch is caller-owned and outputs are written on success. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1289,15 +1249,10 @@ public static unsafe partial class LindbladMath
     public static void EvolveRk4Driven(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> h1, double omega, ReadOnlySpan<double> rho0, double t, long steps, Span<double> output, Span<double> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(h1.Length, "h1");
-        NativeDetail detail = default;
         RequireEven(rho0.Length, "rho0");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -1305,6 +1260,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.EvolveRk4Driven(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(h1_p), (nuint)(h1.Length / 2), omega, Ptr(rho0_p), (nuint)(rho0.Length / 2), t, unchecked((nuint)steps), Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core evolve_rk4_driven; scratch is caller-owned and outputs are written on success. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1315,15 +1271,10 @@ public static unsafe partial class LindbladMath
     public static void EvolveRk4Driven(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> h1, float omega, ReadOnlySpan<float> rho0, float t, long steps, Span<float> output, Span<float> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(h1.Length, "h1");
-        NativeDetail detail = default;
         RequireEven(rho0.Length, "rho0");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -1331,6 +1282,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.EvolveRk4DrivenF32(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(h1_p), (nuint)(h1.Length / 2), omega, Ptr(rho0_p), (nuint)(rho0.Length / 2), t, unchecked((nuint)steps), Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core evolve_rk4_driven; scratch is caller-owned and outputs are written on success. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1341,11 +1293,8 @@ public static unsafe partial class LindbladMath
     public static void SteadyState(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, Span<double> output, Span<double> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -1353,6 +1302,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.SteadyState(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core steady_state; scratch is caller-owned and outputs are written on success. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1363,11 +1313,8 @@ public static unsafe partial class LindbladMath
     public static void SteadyState(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, Span<float> output, Span<float> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         int status;
@@ -1375,6 +1322,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.SteadyStateF32(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core steady_state; scratch is caller-owned and outputs are written on success. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1385,13 +1333,9 @@ public static unsafe partial class LindbladMath
     public static double NoJumpEvolve(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> psi, double t, Span<double> output, Span<double> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(psi.Length, "psi");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         double result = 0;
@@ -1400,6 +1344,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.NoJumpEvolve(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(psi_p), (nuint)(psi.Length / 2), t, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -1411,13 +1356,9 @@ public static unsafe partial class LindbladMath
     public static float NoJumpEvolve(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> psi, float t, Span<float> output, Span<float> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(psi.Length, "psi");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         float result = 0;
@@ -1426,6 +1367,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.NoJumpEvolveF32(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(psi_p), (nuint)(psi.Length / 2), t, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return result;
     }
 
@@ -1437,13 +1379,9 @@ public static unsafe partial class LindbladMath
     public static long JumpTrajectory(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> psi0, double t, ReadOnlySpan<double> uniforms, Span<double> output, Span<double> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(psi0.Length, "psi0");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         nuint result = 0;
@@ -1452,6 +1390,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.JumpTrajectory(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(psi0_p), (nuint)(psi0.Length / 2), t, Ptr(uniforms_p), (nuint)uniforms.Length, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return checked((long)result);
     }
 
@@ -1463,13 +1402,9 @@ public static unsafe partial class LindbladMath
     public static long JumpTrajectory(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> psi0, float t, ReadOnlySpan<float> uniforms, Span<float> output, Span<float> work)
     {
         RequireEven(h.Length, "h");
-        NativeDetail detail = default;
         RequireEven(jumps.Length, "jumps");
-        NativeDetail detail = default;
         RequireEven(psi0.Length, "psi0");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
-        NativeDetail detail = default;
         RequireEven(work.Length, "work");
         NativeDetail detail = default;
         nuint result = 0;
@@ -1478,6 +1413,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.JumpTrajectoryF32(unchecked((nuint)d), Ptr(h_p), (nuint)(h.Length / 2), Ptr(jumps_p), (nuint)(jumps.Length / 2), Ptr(rates_p), (nuint)rates.Length, Ptr(psi0_p), (nuint)(psi0.Length / 2), t, Ptr(uniforms_p), (nuint)uniforms.Length, Ptr(output_p), (nuint)(output.Length / 2), Ptr(work_p), (nuint)(work.Length / 2), &result, &detail);
         }
+        Check(status, in detail);
         return checked((long)result);
     }
 
@@ -1489,7 +1425,6 @@ public static unsafe partial class LindbladMath
     public static void QubitRelaxation(double gamma1, double gammaPhi, double omega, ReadOnlySpan<double> rho0, double t, Span<double> output)
     {
         RequireEven(rho0.Length, "rho0");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
         NativeDetail detail = default;
         int status;
@@ -1497,6 +1432,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.QubitRelaxation(gamma1, gammaPhi, omega, Ptr(rho0_p), (nuint)(rho0.Length / 2), t, Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core qubit_relaxation; output tails are untouched. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1507,7 +1443,6 @@ public static unsafe partial class LindbladMath
     public static void QubitRelaxation(float gamma1, float gammaPhi, float omega, ReadOnlySpan<float> rho0, float t, Span<float> output)
     {
         RequireEven(rho0.Length, "rho0");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
         NativeDetail detail = default;
         int status;
@@ -1515,6 +1450,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.QubitRelaxationF32(gamma1, gammaPhi, omega, Ptr(rho0_p), (nuint)(rho0.Length / 2), t, Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core qubit_relaxation; output tails are untouched. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1531,6 +1467,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.DrivenQubitSteadyState(omegaRabi, detuning, gamma1, gammaPhi, Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core driven_qubit_steady_state; output tails are untouched. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1547,6 +1484,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.DrivenQubitSteadyStateF32(omegaRabi, detuning, gamma1, gammaPhi, Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core driven_qubit_steady_state; output tails are untouched. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1557,7 +1495,6 @@ public static unsafe partial class LindbladMath
     public static void QubitThermalRelaxation(double gamma1, double nbar, double gammaPhi, double omega, ReadOnlySpan<double> rho0, double t, Span<double> output)
     {
         RequireEven(rho0.Length, "rho0");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
         NativeDetail detail = default;
         int status;
@@ -1565,6 +1502,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.QubitThermalRelaxation(gamma1, nbar, gammaPhi, omega, Ptr(rho0_p), (nuint)(rho0.Length / 2), t, Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core qubit_thermal_relaxation; output tails are untouched. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1575,7 +1513,6 @@ public static unsafe partial class LindbladMath
     public static void QubitThermalRelaxation(float gamma1, float nbar, float gammaPhi, float omega, ReadOnlySpan<float> rho0, float t, Span<float> output)
     {
         RequireEven(rho0.Length, "rho0");
-        NativeDetail detail = default;
         RequireEven(output.Length, "output");
         NativeDetail detail = default;
         int status;
@@ -1583,6 +1520,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.QubitThermalRelaxationF32(gamma1, nbar, gammaPhi, omega, Ptr(rho0_p), (nuint)(rho0.Length / 2), t, Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core qubit_thermal_relaxation; output tails are untouched. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1599,6 +1537,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.BlochVector(Ptr(rho_p), (nuint)(rho.Length / 2), Ptr(output_p), (nuint)output.Length, &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core bloch_vector; output tails are untouched. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1615,6 +1554,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.BlochVectorF32(Ptr(rho_p), (nuint)(rho.Length / 2), Ptr(output_p), (nuint)output.Length, &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core bloch_vector; output tails are untouched. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1631,6 +1571,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.BlochState(x, y, z, Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core bloch_state; output tails are untouched. This overload takes arrays, for languages that cannot use spans.</summary>
@@ -1647,6 +1588,7 @@ public static unsafe partial class LindbladMath
         {
             status = Native.BlochStateF32(x, y, z, Ptr(output_p), (nuint)(output.Length / 2), &detail);
         }
+        Check(status, in detail);
     }
 
     /// <summary>Call core bloch_state; output tails are untouched. This overload takes arrays, for languages that cannot use spans.</summary>
