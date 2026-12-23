@@ -157,8 +157,7 @@ def gen_math(funcs: list[dict]) -> str:
         out.append("        int status;")
         if spans:
             out.append("        fixed (" + "; ".join(f"{p.real}* {p.cs}_p = {p.cs}" for p in spans).replace("; ", ") fixed (") + ")")
-            out.append("        {")
-            out.extend((f"            status = {call};", "        }"))
+            out.extend(("        {", f"            status = {call};", "        }"))
         else:
             out.append(f"        status = {call};")
         out.append("        Check(status, in detail);")
