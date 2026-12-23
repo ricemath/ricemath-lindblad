@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The same replay as csharp/tests, built against the package from a local folder, not the project. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Lindblad.Tests</AssemblyName>
+    <RootNamespace>RiceMath.Lindblad.Tests</RootNamespace>
+    <CargoText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml'))</CargoText>
+    <CargoVersion>$([System.Text.RegularExpressions.Regex]::Match('$(CargoText)', '(?m)^version = "([^"]+)"').Groups[1].Value)</CargoVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/*.cs" />
+    <PackageReference Include="RiceMath.Lindblad" Version="$(CargoVersion)" />
+  </ItemGroup>
+</Project>
