@@ -91,7 +91,7 @@ fn reading_aids_and_hover_definitions_are_well_formed() {
     );
     for part in PAGE.split("<abbr title=\"").skip(1) {
         let (title, rest) = part.split_once("\">").unwrap_or(("", ""));
-        assert!(!title.is_empty());
+        assert_ne!(title, "");
         assert!(rest.contains("</abbr>"));
     }
     for part in PAGE.split("https://en.wikipedia.org/wiki/").skip(1) {
@@ -120,4 +120,45 @@ fn numerical_methods_have_specific_reading_aids_and_limits() {
         }
         assert!(detail.contains("https://en.wikipedia.org/wiki/"), "{name}");
     }
+}
+
+#[test]
+#[ignore = "requires live Wikipedia access; the project gate runs offline"]
+fn wikipedia_reading_links_resolve_to_articles() {
+    // Given reading URLs, when fetched with redirects, then they resolve to real articles.
+    let program = r#"
+import concurrent.futures
+import re
+import urllib.request
+from pathlib import Path
+
+page = Path('docs/pages/functions.md').read_text()
+urls = sorted(set(re.findall(
+    r'https://en\.wikipedia\.org/wiki/(?:[^()\s<>]+|\([^()\s<>]*\))+', page)))
+assert urls
+
+def fetch(url):
+    request = urllib.request.Request(url, headers={'User-Agent': 'ReferenceLinkCheck/1.0'})
+    with urllib.request.urlopen(request, timeout=4) as response:
+        assert response.status == 200, (url, response.status)
+        html = response.read(500000).decode('utf-8', 'replace')
+        assert re.search(r'"wgNamespaceNumber"\s*:\s*0\b', html), url
+        assert 'noarticletext' not in html, url
+    return url
+
+with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+    checked = list(pool.map(fetch, urls))
+assert len(checked) == len(urls)
+print(f'{len(checked)} Wikipedia reading links resolve to existing articles')
+"#;
+    let result = std::process::Command::new("python3")
+        .args(["-I", "-c", program])
+        .output()
+        .expect("run live article checks with the Python standard library");
+    assert!(
+        result.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
 }
