@@ -1,7 +1,0 @@
-LINDBLAD-JAVA-2: jar with the C library for each platform, pom.xml and Maven workflow
-
-Loader reads native/<os>-<arch>/<file> from the jar into a private temporary folder.
-Adds java/pom.xml, .github/workflows/maven.yml and a gate step that builds the jar,
-replays from it with no library property, and checks pom.xml against Cargo.toml.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
