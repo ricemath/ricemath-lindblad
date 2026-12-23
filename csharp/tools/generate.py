@@ -54,44 +54,62 @@ def parse() -> list[dict]:
     return funcs
 
 
+def _span_param(p: Param, public: list, native: list, checks: list) -> None:
+    span = "ReadOnlySpan" if p.const else "Span"
+    public.append(f"{span}<{p.real}> {p.cs}")
+    if p.complex:
+        checks.append(p.cs)
+    native.append(f"Ptr({p.cs}_p)")
+
+
+def _result_param(p: Param) -> tuple:
+    if p.complex:
+        return ("Complex32" if p.single else "Complex", "default", f"({p.real}*)&result")
+    if p.ctype == "size_t":
+        return ("long", "0", "&result")
+    return (p.real, "0", "&result")
+
+
+def _plain_param(p: Param) -> tuple[str, str]:
+    if p.ctype == "size_t":
+        return f"long {p.cs}", f"unchecked((nuint){p.cs})"
+    if p.complex:
+        return f"{'Complex32' if p.single else 'Complex'} {p.cs}", p.cs
+    return f"{p.real} {p.cs}", p.cs
+
+
+def _len_arg(f: dict, p: Param) -> str:
+    q = p.name[:-4]
+    qp = next(x for x in f["params"] if x.name == q)
+    qn = camel(q if q != "out" else "output")
+    return f"(nuint)({qn}.Length / 2)" if qp.complex else f"(nuint){qn}.Length"
+
+
+def _one(f: dict, p: Param, names: set, acc: tuple) -> None:
+    public, native, ret, checks = acc
+    if p.ctype == "RmLindbladErrorDetail":
+        native.append("&detail")
+    elif p.name.endswith("_len") and p.name[:-4] in f["ptrs"]:
+        native.append(_len_arg(f, p))
+    elif p.ptr and p.name + "_len" in names:
+        _span_param(p, public, native, checks)
+    elif p.ptr:
+        assert not ret, f["name"]
+        ret.append(_result_param(p))
+        native.append(ret[0][2])
+    else:
+        pub, nat = _plain_param(p)
+        public.append(pub)
+        native.append(nat)
+
+
 def layout(f: dict):
     """Return (public params, native args, return spec). Return spec is None or (cs type, local init, native cast)."""
-    public, native, ret, checks = [], [], None, []
-    ptrs = f["ptrs"]
+    acc = ([], [], [], [])
+    names = {x.name for x in f["params"]}
     for p in f["params"]:
-        if p.ctype == "RmLindbladErrorDetail":
-            native.append("&detail")
-        elif p.name.endswith("_len") and p.name[:-4] in ptrs:
-            q = p.name[:-4]
-            qp = next(x for x in f["params"] if x.name == q)
-            qn = camel(q if q != "out" else "output")
-            native.append(f"(nuint)({qn}.Length / 2)" if qp.complex else f"(nuint){qn}.Length")
-        elif p.ptr and p.name + "_len" in {x.name for x in f["params"]}:
-            span = "ReadOnlySpan" if p.const else "Span"
-            t = f"{span}<{p.real}>"
-            public.append(f"{t} {p.cs}")
-            if p.complex:
-                checks.append(p.cs)
-            native.append(f"Ptr({p.cs}_p)")
-        elif p.ptr:
-            assert ret is None, f["name"]
-            if p.complex:
-                ret = ("Complex32" if p.single else "Complex", "default", f"({p.real}*)&result")
-            elif p.ctype == "size_t":
-                ret = ("long", "0", "&result")
-            else:
-                ret = (p.real, "0", "&result")
-            native.append(ret[2])
-        elif p.ctype == "size_t":
-            public.append(f"long {p.cs}")
-            native.append(f"unchecked((nuint){p.cs})")
-        elif p.complex:
-            public.append(f"{'Complex32' if p.single else 'Complex'} {p.cs}")
-            native.append(p.cs)
-        else:
-            public.append(f"{p.real} {p.cs}")
-            native.append(p.cs)
-    return public, native, ret, checks
+        _one(f, p, names, acc)
+    return acc[0], acc[1], (acc[2][0] if acc[2] else None), acc[3]
 
 
 def native_type(p: Param) -> str:
@@ -127,11 +145,9 @@ def gen_math(funcs: list[dict]) -> str:
         public, native, ret, checks = layout(f)
         rt = ret[0] if ret else "void"
         out.append(f"    /// <summary>{esc(f['doc'])}</summary>")
-        out.append(f"    public static {rt} {pascal(f['base'])}({', '.join(public)})")
-        out.append("    {")
+        out.extend((f"    public static {rt} {pascal(f['base'])}({', '.join(public)})", "    {"))
         for c in checks:
-            out.append(f'        RequireEven({c}.Length, "{c}");')
-        out.append("        NativeDetail detail = default;")
+            out.extend((f'        RequireEven({c}.Length, "{c}");', "        NativeDetail detail = default;"))
         if ret:
             out.append(f"        {'nuint' if ret[0] == 'long' else ret[0]} result = {ret[1]};")
         spans = [p for p in f["params"] if p.ptr and p.name + "_len" in {x.name for x in f["params"]}]
@@ -140,11 +156,9 @@ def gen_math(funcs: list[dict]) -> str:
         if spans:
             out.append("        fixed (" + "; ".join(f"{p.real}* {p.cs}_p = {p.cs}" for p in spans).replace("; ", ") fixed (") + ")")
             out.append("        {")
-            out.append(f"            status = {call};")
-            out.append("        }")
+            out.extend((f"            status = {call};", "        }"))
         else:
-            out.append(f"        status = {call};")
-        out.append("        Check(status, in detail);")
+            out.extend((f"        status = {call};", "        Check(status, in detail);"))
         if ret:
             out.append("        return " + ("checked((long)result);" if ret[0] == "long" else "result;"))
         out += ["    }", ""]
@@ -154,8 +168,7 @@ def gen_math(funcs: list[dict]) -> str:
             call = f"{pascal(f['base'])}({', '.join(names)})"
             out.append(f"    /// <summary>{esc(f['doc'])} This overload takes arrays, for languages that cannot use spans.</summary>")
             out.append(f"    public static {rt} {pascal(f['base'])}({', '.join(arr)})")
-            out.append(f"        => {call};")
-            out.append("")
+            out.extend((f"        => {call};", ""))
     out += ["}", ""]
     return "\n".join(out)
 
@@ -184,8 +197,7 @@ def gen_dispatch(funcs: list[dict]) -> str:
             i += 1
         _, _, ret, _ = layout(f)
         call = f"LindbladMath.{pascal(f['base'])}({', '.join(args)})"
-        out.append(f'            case "{f["base"]}|{"f32" if f["single"] else "f64"}":')
-        out.append(f"                {'return ' + call if ret else call + '; return null'};")
+        out.extend((f'            case "{f["base"]}|{"f32" if f["single"] else "f64"}":', f"                {'return ' + call if ret else call + '; return null'};"))
     out += ["            default:", "                throw new ArgumentException(name);", "        }", "    }", "}", ""]
     return "\n".join(out)
 
