@@ -105,7 +105,6 @@ use crate::model::Model;
 /// [`crate::evolve_exact`] uses the exponential; [`crate::evolve_rk4`] uses fixed steps.
 /// [`crate::lindblad_rhs`] evaluates the derivative without evolving the state.
 ///
-///
 /// Use [`crate::evolve_exact`] to compare against matrix-exponential evolution.
 /// Reading: [Wikipedia: Dormand%E2%80%93Prince method](https://en.wikipedia.org/wiki/Dormand%E2%80%93Prince_method).
 ///

@@ -176,7 +176,6 @@ fn back_substitute<T: Float>(matrix: &[Complex<T>], right: &mut [Complex<T>], n:
 /// - [`crate::lindblad_rhs`]: check that the computed state's derivative vanishes.
 /// - [`crate::thermal_state`]: a reference state for a thermal oscillator.
 ///
-///
 /// Use [`crate::lindblad_rhs`] to check the residual rate of change.
 /// Reading: [Wikipedia: Gaussian elimination](https://en.wikipedia.org/wiki/Gaussian_elimination).
 ///

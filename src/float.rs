@@ -126,58 +126,198 @@ pub trait Float:
     /// The number of significand bits, the hidden bit included (24 or 53).
     const MANTISSA_DIGITS: u32;
 
+    /// Converts a double-precision value to the chosen float type.
+    /// Use it to bring a real parameter into a generic calculation.
+    ///
     /// The value nearest to `v`.
+    ///
+    /// # See also
+    /// Use [`Self::to_f64`] to convert a result back to double precision.
+    /// Reading: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     fn from_f64(v: f64) -> Self;
+    /// Converts an unsigned integer to the chosen float type.
+    /// Use it to turn an integer coefficient into a real factor.
+    ///
     /// The value of an unsigned integer (exact for `f64`; nearest for `f32` when `v > 2^24`).
+    ///
+    /// # See also
+    /// Use [`Self::from_usize`] to convert a slice count.
+    /// Reading: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     fn from_u32(v: u32) -> Self;
+    /// Converts a count to the chosen float type.
+    /// Use it to turn a dimension or loop count into a real factor.
+    ///
     /// The value of a count (exact up to `2^24` for `f32`); infinity when `v > u32::MAX`.
+    ///
+    /// # See also
+    /// Use [`Self::from_u32`] to convert a bounded unsigned integer.
+    /// Reading: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     fn from_usize(v: usize) -> Self;
+    /// Converts the value to double precision exactly.
+    /// Use it to inspect a generic result as a double-precision value.
+    ///
     /// The value as `f64` (exact).
+    ///
+    /// # See also
+    /// Use [`Self::from_f64`] to convert in the other direction.
+    /// Reading: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     fn to_f64(self) -> f64;
+    /// Returns the magnitude of a real value.
+    /// Use it to compare an error or coefficient without its sign.
+    ///
     /// The absolute value.
+    ///
+    /// # See also
+    /// Use [`Self::hypot`] to compute the magnitude of two components.
+    /// Reading: [Wikipedia: Absolute value](https://en.wikipedia.org/wiki/Absolute_value).
     #[must_use]
     fn abs(self) -> Self;
+    /// Selects the smaller of two real values.
+    /// Use it to impose an upper bound in a calculation.
+    ///
     /// The smaller of two values (`other` when `self` is NaN).
+    ///
+    /// # See also
+    /// Use [`Self::max`] to impose a lower bound.
+    /// Reading: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     #[must_use]
     fn min(self, other: Self) -> Self;
+    /// Selects the larger of two real values.
+    /// Use it to impose a lower bound in a calculation.
+    ///
     /// The larger of two values (`other` when `self` is NaN).
+    ///
+    /// # See also
+    /// Use [`Self::min`] to impose an upper bound.
+    /// Reading: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     #[must_use]
     fn max(self, other: Self) -> Self;
+    /// Computes the square root of a real value.
+    /// Use it to recover a length from its square.
+    ///
     /// The square root (libm).
+    ///
+    /// # See also
+    /// Use [`Self::hypot`] to combine two components without squaring them directly.
+    /// Reading: [Wikipedia: Square root](https://en.wikipedia.org/wiki/Square_root).
     #[must_use]
     fn sqrt(self) -> Self;
+    /// Computes the length of a pair of real components.
+    /// Use it to protect intermediate squares from overflow or underflow.
+    ///
     /// `sqrt(self^2 + other^2)` without overflow or underflow of the squares (libm).
+    ///
+    /// # See also
+    /// Use [`Self::sqrt`] to take the square root of an already computed value.
+    /// Reading: [Wikipedia: Hypot](https://en.wikipedia.org/wiki/Hypot).
     #[must_use]
     fn hypot(self, other: Self) -> Self;
+    /// Computes the real exponential.
+    /// Use it to describe exponential growth or decay.
+    ///
     /// `e` raised to the power `self` (libm).
+    ///
+    /// # See also
+    /// Use [`Self::exp_m1`] to accurately subtract unity near zero.
+    /// Reading: [Wikipedia: Exponential function](https://en.wikipedia.org/wiki/Exponential_function).
     #[must_use]
     fn exp(self) -> Self;
+    /// Computes the real exponential minus unity.
+    /// Use it to retain accuracy for small arguments.
+    ///
     /// `e^self - 1`, accurate for small `self` (libm `expm1`).
+    ///
+    /// # See also
+    /// Use [`Self::exp`] to obtain the exponential itself.
+    /// Reading: [Wikipedia: Exponential function](https://en.wikipedia.org/wiki/Exponential_function).
     #[must_use]
     fn exp_m1(self) -> Self;
+    /// Computes the sine of an angle.
+    /// Use it to describe the imaginary part of a phase rotation.
+    ///
     /// The sine (libm; the argument in radians).
+    ///
+    /// # See also
+    /// Use [`Self::cos`] to compute the real part of the same rotation.
+    /// Reading: [Wikipedia: Sine and cosine](https://en.wikipedia.org/wiki/Sine_and_cosine).
     #[must_use]
     fn sin(self) -> Self;
+    /// Computes the cosine of an angle.
+    /// Use it to describe the real part of a phase rotation.
+    ///
     /// The cosine (libm; the argument in radians).
+    ///
+    /// # See also
+    /// Use [`Self::sin`] to compute the imaginary part of the same rotation.
+    /// Reading: [Wikipedia: Sine and cosine](https://en.wikipedia.org/wiki/Sine_and_cosine).
     #[must_use]
     fn cos(self) -> Self;
+    /// Computes the natural logarithm.
+    /// Use it to calculate entropy or invert a real exponential.
+    ///
     /// The natural logarithm (libm).
+    ///
+    /// # See also
+    /// Use [`Self::exp`] to apply the inverse real function.
+    /// Reading: [Wikipedia: Natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm).
     #[must_use]
     fn ln(self) -> Self;
+    /// Computes the logarithm to base two.
+    /// Use it to estimate a binary scale for a calculation.
+    ///
     /// The base-2 logarithm (libm).
+    ///
+    /// # See also
+    /// Use [`Self::scale_pow2`] to apply an integer binary scale.
+    /// Reading: [Wikipedia: Binary logarithm](https://en.wikipedia.org/wiki/Binary_logarithm).
     #[must_use]
     fn log2(self) -> Self;
+    /// Raises a real value to a real power.
+    /// Use it to evaluate powers with a noninteger exponent.
+    ///
     /// `self` raised to the power `y` (libm).
+    ///
+    /// # See also
+    /// Use [`Self::sqrt`] to compute a square root directly.
+    /// Reading: [Wikipedia: Exponentiation](https://en.wikipedia.org/wiki/Exponentiation).
     #[must_use]
     fn powf(self, y: Self) -> Self;
+    /// Extracts the binary exponent of a real value.
+    /// Use it to choose a scale that keeps intermediate values representable.
+    ///
     /// The exponent `e` with `self = f 2^e` and `|f|` in `[1/2, 1)` (libm `frexp`); 0 for 0.
+    ///
+    /// # See also
+    /// Use [`Self::scale_pow2`] to apply the chosen scale.
+    /// Reading: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     fn exponent(self) -> i32;
+    /// Scales a real value by an integer power of two.
+    /// Use it to rescale intermediate values while limiting rounding.
+    ///
     /// `self 2^n`, exact unless the result overflows or is subnormal (libm `scalbn`).
+    ///
+    /// # See also
+    /// Use [`Self::exponent`] to inspect the current binary scale.
+    /// Reading: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     #[must_use]
     fn scale_pow2(self, n: i32) -> Self;
+    /// Checks whether a real value is not a number.
+    /// Use it to detect an undefined floating-point result.
+    ///
     /// True for NaN.
+    ///
+    /// # See also
+    /// Use [`Self::is_finite`] to also reject infinities.
+    /// Reading: [Wikipedia: NaN](https://en.wikipedia.org/wiki/NaN).
     fn is_nan(self) -> bool;
+    /// Checks whether a real value is finite.
+    /// Use it to reject infinities and undefined results.
+    ///
     /// True when the value is neither infinite nor NaN.
+    ///
+    /// # See also
+    /// Use [`Self::is_nan`] to test specifically for a not-a-number result.
+    /// Reading: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     fn is_finite(self) -> bool;
 }
 

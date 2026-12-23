@@ -86,7 +86,6 @@ use crate::types::MAX_SUPER;
 /// [`crate::propagator`] builds the model propagator; [`crate::evolve_exact`] applies it
 /// to a density matrix; [`crate::no_jump_evolve`] evolves a ket with the effective Hamiltonian.
 ///
-///
 /// Use [`crate::propagator`] to build the advance matrix directly from a model.
 /// Reading: [Wikipedia: Matrix exponential](https://en.wikipedia.org/wiki/Matrix_exponential).
 ///

@@ -96,7 +96,6 @@ fn write_qubit<T: Float>(out: &mut [Complex<T>], ground: T, coherence: Complex<T
 /// - [`crate::driven_qubit_steady_state`]: the stationary state with a drive.
 /// - [`crate::evolve_exact`]: exponential propagation for a general model.
 ///
-///
 /// Use [`qubit_thermal_relaxation`] to include thermal excitation.
 /// Reading: [Wikipedia: Quantum decoherence](https://en.wikipedia.org/wiki/Quantum_decoherence).
 ///
@@ -172,7 +171,6 @@ pub fn qubit_relaxation<T: Float>(
 /// - [`crate::steady_state`]: solve a general model by elimination.
 /// - [`crate::qubit_relaxation`]: free-qubit evolution from an initial state.
 ///
-///
 /// Use [`crate::steady_state`] to solve a more general constant model.
 /// Reading: [Wikipedia: Bloch equations](https://en.wikipedia.org/wiki/Bloch_equations).
 ///
@@ -246,7 +244,6 @@ pub fn driven_qubit_steady_state<T: Float>(
 /// # See also
 /// [`qubit_relaxation`], [`bloch_vector`]
 ///
-///
 /// Use [`qubit_relaxation`] to follow relaxation without thermal excitation.
 /// Reading: [Wikipedia: Quantum decoherence](https://en.wikipedia.org/wiki/Quantum_decoherence).
 ///
@@ -314,7 +311,6 @@ pub fn qubit_thermal_relaxation<T: Float>(
 /// # See also
 /// [`bloch_state`]
 ///
-///
 /// Use [`bloch_state`] to convert coordinates back to a density matrix.
 /// Reading: [Wikipedia: Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere).
 ///
@@ -352,7 +348,6 @@ pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), E
 /// ```
 /// # See also
 /// [`bloch_vector`]
-///
 ///
 /// Use [`bloch_vector`] to recover coordinates from a density matrix.
 /// Reading: [Wikipedia: Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere).

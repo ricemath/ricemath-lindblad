@@ -77,7 +77,6 @@ use crate::{Complex, Error, Float, MAX_DIM};
 /// - [`crate::create`]: the raising operator.
 /// - [`crate::number_operator`]: the occupation observable.
 ///
-///
 /// Use [`create`] to build the matching raising matrix.
 /// Reading: [Wikipedia: Ladder operator](https://en.wikipedia.org/wiki/Ladder_operator).
 ///
@@ -127,7 +126,6 @@ pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> 
 /// - [`crate::destroy`]: the lowering operator.
 /// - [`crate::number_operator`]: the occupation observable.
 ///
-///
 /// Use [`destroy`] to build the matching lowering matrix.
 /// Reading: [Wikipedia: Ladder operator](https://en.wikipedia.org/wiki/Ladder_operator).
 ///
@@ -176,7 +174,6 @@ pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 ///
 /// - [`crate::expectation`]: evaluate the occupation in a density matrix.
 /// - [`crate::thermal_state`]: prepare a diagonal oscillator state.
-///
 ///
 /// Use [`crate::expectation`] to calculate the mean occupation with this matrix.
 /// Reading: [Wikipedia: Number operator](https://en.wikipedia.org/wiki/Number_operator).
@@ -229,7 +226,6 @@ pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(),
 /// - [`crate::coherent_ket`]: a normalized pure state vector.
 /// - [`crate::number_operator`]: the observable for occupation.
 /// - [`crate::trace_of`]: check density-matrix normalization.
-///
 ///
 /// Use [`number_operator`] to measure the retained occupation.
 /// Reading: [Wikipedia: Density matrix](https://en.wikipedia.org/wiki/Density_matrix).
@@ -293,7 +289,6 @@ pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Res
 /// - [`crate::normalize_ket`]: normalize an arbitrary ket.
 /// - [`crate::destroy`]: the annihilation operator in the same basis.
 ///
-///
 /// Use [`crate::jump_trajectory`] to evolve this starting ket.
 /// Reading: [Wikipedia: Coherent state](https://en.wikipedia.org/wiki/Coherent_state).
 ///
@@ -349,7 +344,6 @@ pub fn coherent_ket<T: Float>(
 /// # See also
 /// [`spin_raise`], [`spin_lower`], [`spin_x`], [`spin_y`].
 ///
-///
 /// Use [`spin_x`] to build a transverse spin component.
 /// Reading: [Wikipedia: Spin (physics)](https://en.wikipedia.org/wiki/Spin_(physics)).
 ///
@@ -383,7 +377,6 @@ pub fn spin_z<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 /// ```
 /// # See also
 /// [`spin_lower`], [`spin_z`].
-///
 ///
 /// Use [`spin_lower`] to build the reverse transition.
 /// Reading: [Wikipedia: Ladder operator](https://en.wikipedia.org/wiki/Ladder_operator).
@@ -423,7 +416,6 @@ pub fn spin_raise<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Erro
 /// # See also
 /// [`spin_raise`], [`spin_z`].
 ///
-///
 /// Use [`spin_raise`] to build the reverse transition.
 /// Reading: [Wikipedia: Ladder operator](https://en.wikipedia.org/wiki/Ladder_operator).
 ///
@@ -457,7 +449,6 @@ pub fn spin_lower<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Erro
 /// ```
 /// # See also
 /// [`spin_y`], [`spin_z`], [`spin_raise`].
-///
 ///
 /// Use [`spin_z`] to build the diagonal spin component.
 /// Reading: [Wikipedia: Spin (physics)](https://en.wikipedia.org/wiki/Spin_(physics)).
@@ -493,7 +484,6 @@ pub fn spin_x<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 /// ```
 /// # See also
 /// [`spin_x`], [`spin_z`], [`spin_lower`].
-///
 ///
 /// Use [`spin_x`] to build the other transverse component.
 /// Reading: [Wikipedia: Spin (physics)](https://en.wikipedia.org/wiki/Spin_(physics)).

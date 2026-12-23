@@ -72,7 +72,6 @@ use crate::types::MAX_DIM;
 ///
 /// [`crate::trace_of`] checks normalization; [`crate::purity_of`] measures mixedness.
 ///
-///
 /// Use [`trace_of`] to check the state's normalization.
 /// Reading: [Wikipedia: Expectation value (quantum mechanics)](https://en.wikipedia.org/wiki/Expectation_value_(quantum_mechanics)).
 ///
@@ -127,7 +126,6 @@ pub fn expectation<T: Float>(
 ///
 /// [`crate::hermiticity_defect`] checks Hermiticity; [`crate::purity_of`] computes purity.
 ///
-///
 /// Use [`hermiticity_defect`] to also check symmetry after evolution.
 /// Reading: [Wikipedia: Trace (linear algebra)](https://en.wikipedia.org/wiki/Trace_(linear_algebra)).
 ///
@@ -175,7 +173,6 @@ pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Erro
 /// # See also
 ///
 /// [`crate::trace_of`] checks normalization; [`crate::purity_of`] measures mixedness.
-///
 ///
 /// Use [`trace_of`] to check normalization as well.
 /// Reading: [Wikipedia: Hermitian matrix](https://en.wikipedia.org/wiki/Hermitian_matrix).
@@ -228,7 +225,6 @@ pub fn hermiticity_defect<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Err
 /// [`crate::trace_of`] checks normalization; [`crate::hermiticity_defect`] measures
 /// Hermiticity drift before interpreting purity as a state diagnostic.
 ///
-///
 /// Use [`von_neumann_entropy`] to measure mixedness through entropy.
 /// Reading: [Wikipedia: Purity (quantum mechanics)](https://en.wikipedia.org/wiki/Purity_(quantum_mechanics)).
 ///
@@ -267,7 +263,6 @@ const NO_SPECTRUM: Error = Error::NoValue {
 /// ```
 /// # See also
 /// [`von_neumann_entropy`], [`trace_distance`].
-///
 ///
 /// Use [`hermitian_eigensystem`] to also obtain the eigenvectors.
 /// Reading: [Wikipedia: Jacobi eigenvalue algorithm](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm).
@@ -397,7 +392,6 @@ fn jacobi<T: Float>(
 /// # See also
 /// [`hermitian_eigenvalues`], [`trace_distance`].
 ///
-///
 /// Use [`purity_of`] to obtain another measure of mixedness.
 /// Reading: [Wikipedia: Von Neumann entropy](https://en.wikipedia.org/wiki/Von_Neumann_entropy).
 ///
@@ -439,7 +433,6 @@ pub fn von_neumann_entropy<T: Float>(
 /// ```
 /// # See also
 /// [`hermitian_eigenvalues`], [`von_neumann_entropy`].
-///
 ///
 /// Use [`state_fidelity`] to compare their overlap instead.
 /// Reading: [Wikipedia: Trace distance](https://en.wikipedia.org/wiki/Trace_distance).
@@ -492,7 +485,6 @@ pub fn trace_distance<T: Float>(
 /// ```
 /// # See also
 /// [`hermitian_eigenvalues`], [`state_fidelity`].
-///
 ///
 /// Use [`hermitian_eigenvalues`] to obtain only the spectrum.
 /// Reading: [Wikipedia: Jacobi eigenvalue algorithm](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm).
@@ -553,7 +545,6 @@ pub fn hermitian_eigensystem<T: Float>(
 /// ```
 /// # See also
 /// [`hermitian_eigensystem`], [`trace_distance`].
-///
 ///
 /// Use [`trace_distance`] to compare distinguishability instead.
 /// Reading: [Wikipedia: Fidelity of quantum states](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states).

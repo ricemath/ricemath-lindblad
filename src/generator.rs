@@ -68,7 +68,6 @@ use crate::model::Model;
 /// [`crate::liouvillian`] represents the same derivative as a matrix;
 /// [`crate::evolve_adaptive`] integrates it with step-size control.
 ///
-///
 /// Use [`crate::evolve_rk4`] to advance the state through a complete time interval.
 /// Reading: [Wikipedia: Lindblad equation](https://en.wikipedia.org/wiki/Lindblad_equation).
 ///
@@ -127,7 +126,6 @@ pub fn lindblad_rhs<T: Float>(
 /// [`crate::lindblad_rhs`] acts directly on a state; [`crate::propagator`] exponentiates
 /// the Liouvillian for a specified time.
 ///
-///
 /// Use [`lindblad_rhs`] to evaluate the same rule without building this matrix.
 /// Reading: [Wikipedia: Lindbladian](https://en.wikipedia.org/wiki/Lindbladian).
 ///
@@ -181,7 +179,6 @@ pub fn liouvillian<T: Float>(
 ///
 /// [`crate::no_jump_evolve`] evolves with this Hamiltonian; [`crate::liouvillian`]
 /// includes the jump terms for density-matrix evolution.
-///
 ///
 /// Use [`crate::no_jump_evolve`] to apply this evolution to a ket.
 /// Reading: [Wikipedia: Quantum jump method](https://en.wikipedia.org/wiki/Quantum_jump_method).

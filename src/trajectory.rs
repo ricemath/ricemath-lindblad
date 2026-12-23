@@ -96,7 +96,6 @@ use crate::types::MAX_DIM;
 /// - [`crate::effective_hamiltonian`]: build the Hamiltonian governing no-jump motion.
 /// - [`crate::normalize_ket`]: normalize the conditional state afterwards.
 ///
-///
 /// Use [`crate::apply_jump`] to update the ket when a channel fires.
 /// Reading: [Wikipedia: Quantum jump method](https://en.wikipedia.org/wiki/Quantum_jump_method).
 ///
@@ -163,7 +162,6 @@ pub fn no_jump_evolve<T: Float>(
 /// - [`crate::jump_probabilities`]: instantaneous channel weights.
 /// - [`crate::apply_jump`]: apply a selected jump and normalize.
 /// - [`crate::evolve_exact`]: deterministic density-matrix evolution.
-///
 ///
 /// Use [`crate::jump_probabilities`] to inspect the channel rates at a ket.
 /// Reading: [Wikipedia: Quantum jump method](https://en.wikipedia.org/wiki/Quantum_jump_method).

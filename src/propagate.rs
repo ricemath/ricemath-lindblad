@@ -67,7 +67,6 @@ use crate::model::Model;
 /// # See also
 /// [`evolve_exact`], [`crate::liouvillian`], [`crate::complex_expm`].
 ///
-///
 /// Use [`evolve_exact`] to advance a single state directly.
 /// Reading: [Wikipedia: Matrix exponential](https://en.wikipedia.org/wiki/Matrix_exponential).
 ///
@@ -127,7 +126,6 @@ pub fn propagator<T: Float>(
 /// # See also
 /// [`propagator`], [`crate::evolve_rk4`], [`crate::evolve_adaptive`].
 ///
-///
 /// Use [`propagator`] to retain the advance matrix for reuse.
 /// Reading: [Wikipedia: Matrix exponential](https://en.wikipedia.org/wiki/Matrix_exponential).
 ///
@@ -180,7 +178,6 @@ pub fn evolve_exact<T: Float>(
 /// # See also
 /// [`propagator`], [`correlation_series`].
 ///
-///
 /// Use [`correlation_series`] to sample several equally spaced delays.
 /// Reading: [Wikipedia: Correlation function (statistical mechanics)](https://en.wikipedia.org/wiki/Correlation_function_(statistical_mechanics)).
 ///
@@ -222,7 +219,6 @@ pub fn two_time_correlation<T: Float>(
 /// ```
 /// # See also
 /// [`two_time_correlation`], [`propagator`].
-///
 ///
 /// Use [`two_time_correlation`] to evaluate a single delay.
 /// Reading: [Wikipedia: Correlation function (statistical mechanics)](https://en.wikipedia.org/wiki/Correlation_function_(statistical_mechanics)).

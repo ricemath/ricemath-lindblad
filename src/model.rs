@@ -80,7 +80,6 @@ impl<'a, T: Float> Model<'a, T> {
     /// [`Self::hamiltonian`] returns the original Hamiltonian; [`Self::jump`] returns one
     /// operator block; [`crate::lindblad_rhs`] evaluates the model derivative.
     ///
-    ///
     /// Use [`crate::evolve_exact`] to advance a state after constructing the model.
     /// Reading: [Wikipedia: Lindblad equation](https://en.wikipedia.org/wiki/Lindblad_equation).
     ///
@@ -126,7 +125,6 @@ impl<'a, T: Float> Model<'a, T> {
     ///
     /// [`Self::jump_count`] counts channels; [`Self::new`] validates the dimension.
     ///
-    ///
     /// Use [`Self::new`] to validate the dimension when building the model.
     /// Reading: [Wikipedia: Basis (linear algebra)](https://en.wikipedia.org/wiki/Basis_(linear_algebra)).
     ///
@@ -164,7 +162,6 @@ impl<'a, T: Float> Model<'a, T> {
     ///
     /// [`Self::jump`] gets an operator; [`Self::rate`] gets its coefficient.
     ///
-    ///
     /// Use [`Self::jump`] to inspect each channel matrix.
     /// Reading: [Wikipedia: Lindblad equation](https://en.wikipedia.org/wiki/Lindblad_equation).
     ///
@@ -201,7 +198,6 @@ impl<'a, T: Float> Model<'a, T> {
     /// # See also
     ///
     /// [`crate::effective_hamiltonian`] includes the imaginary loss term; [`Self::jump`] gets one operator.
-    ///
     ///
     /// Use [`crate::effective_hamiltonian`] to include survival loss between jumps.
     /// Reading: [Wikipedia: Hamiltonian (quantum mechanics)](https://en.wikipedia.org/wiki/Hamiltonian_(quantum_mechanics)).
@@ -243,7 +239,6 @@ impl<'a, T: Float> Model<'a, T> {
     /// [`Self::jump_count`] bounds the channel index; [`Self::rate`] returns its coefficient;
     /// [`crate::apply_jump`] applies the operator and normalizes the result.
     ///
-    ///
     /// Use [`Self::rate`] to inspect the coefficient of the same channel.
     /// Reading: [Wikipedia: Lindblad equation](https://en.wikipedia.org/wiki/Lindblad_equation).
     ///
@@ -284,7 +279,6 @@ impl<'a, T: Float> Model<'a, T> {
     ///
     /// [`Self::jump`] returns the corresponding operator; [`Self::jump_count`] bounds the index;
     /// [`crate::jump_probabilities`] includes the state-dependent operator norm.
-    ///
     ///
     /// Use [`Self::jump`] to inspect the matrix of the same channel.
     /// Reading: [Wikipedia: Lindblad equation](https://en.wikipedia.org/wiki/Lindblad_equation).

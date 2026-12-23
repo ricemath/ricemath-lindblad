@@ -80,7 +80,6 @@ use crate::types::MAX_DIM;
 /// [`crate::apply_jump`] applies and normalizes a selected jump;
 /// [`crate::jump_probabilities`] computes rates without normalizing its input.
 ///
-///
 /// Use [`jump_probabilities`] to inspect the normalized ket's channel rates.
 /// Reading: [Wikipedia: Quantum state](https://en.wikipedia.org/wiki/Quantum_state).
 ///
@@ -134,7 +133,6 @@ pub fn normalize_ket<T: Float>(
 ///
 /// [`crate::normalize_ket`] normalizes the input; [`crate::apply_jump`] applies a selected
 /// jump; [`crate::jump_trajectory`] samples a path from caller-supplied uniforms.
-///
 ///
 /// Use [`apply_jump`] to update the ket after selecting a channel.
 /// Reading: [Wikipedia: Quantum jump method](https://en.wikipedia.org/wiki/Quantum_jump_method).
@@ -202,7 +200,6 @@ pub fn jump_probabilities<T: Float>(
 ///
 /// [`crate::jump_probabilities`] computes selection rates; [`crate::normalize_ket`]
 /// normalizes without applying an operator; [`crate::no_jump_evolve`] evolves between jumps.
-///
 ///
 /// Use [`crate::no_jump_evolve`] to advance between jumps.
 /// Reading: [Wikipedia: Quantum jump method](https://en.wikipedia.org/wiki/Quantum_jump_method).

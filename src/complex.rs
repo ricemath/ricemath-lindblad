@@ -48,7 +48,6 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::real`].
     ///
-    ///
     /// Use [`Self::real`] to construct a value whose imaginary part is zero.
     /// Reading: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
     ///
@@ -78,7 +77,6 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::new`].
-    ///
     ///
     /// Use [`Self::new`] to supply both real and imaginary parts.
     /// Reading: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
@@ -110,7 +108,6 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::one`].
     ///
-    ///
     /// Use [`Self::one`] to construct the multiplicative identity.
     /// Reading: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
     ///
@@ -141,7 +138,6 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::zero`].
     ///
-    ///
     /// Use [`Self::zero`] to initialize the other matrix entries.
     /// Reading: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
     ///
@@ -171,7 +167,6 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::norm_sqr`].
-    ///
     ///
     /// Use [`Self::norm_sqr`] to compute the corresponding squared magnitude.
     /// Reading: [Wikipedia: Complex conjugate](https://en.wikipedia.org/wiki/Complex_conjugate).
@@ -206,7 +201,6 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::abs`].
     ///
-    ///
     /// Use [`Self::abs`] to compute the magnitude while protecting the intermediate squares.
     /// Reading: [Wikipedia: Absolute value](https://en.wikipedia.org/wiki/Absolute_value).
     ///
@@ -237,7 +231,6 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::norm_sqr`].
     ///
-    ///
     /// Use [`Self::norm_sqr`] to obtain the squared magnitude directly.
     /// Reading: [Wikipedia: Hypot](https://en.wikipedia.org/wiki/Hypot).
     ///
@@ -267,7 +260,6 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::div_real`].
-    ///
     ///
     /// Use [`Self::div_real`] to divide both parts by a real factor.
     /// Reading: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
@@ -302,7 +294,6 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::scale`].
     ///
-    ///
     /// Use [`Self::scale`] to multiply both parts by a real factor.
     /// Reading: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
     ///
@@ -335,7 +326,6 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::conj`].
-    ///
     ///
     /// Use [`Self::conj`] to reverse the imaginary part instead.
     /// Reading: [Wikipedia: Complex number](https://en.wikipedia.org/wiki/Complex_number).
@@ -370,7 +360,6 @@ impl<T: Float> Complex<T> {
     /// # See also
     /// [`Self::abs`].
     ///
-    ///
     /// Use [`Self::abs`] to compute the full magnitude.
     /// Reading: [Wikipedia: Absolute value](https://en.wikipedia.org/wiki/Absolute_value).
     ///
@@ -400,7 +389,6 @@ impl<T: Float> Complex<T> {
     ///
     /// # See also
     /// [`Self::new`].
-    ///
     ///
     /// Use [`Self::max_part`] to measure its component size.
     /// Reading: [Wikipedia: Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
