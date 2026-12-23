@@ -57,9 +57,9 @@ Use the same architecture for Java and the C library. To build the C library fro
 The loader first uses the file given by `-Dricemath.lindblad.lib=/absolute/path/to/library`.
 If that property is empty, it uses `RICEMATH_LINDBLAD_LIB`. An explicit file that fails to load
 raises an error. Without either setting, it looks in the jar at
-`/native/<os.name in lower case, spaces replaced by hyphens>/<os.arch>/<library filename>`,
-then `/native/<library filename>`, then the system library path (`java.library.path`).
-A library in a jar is extracted to a temporary file and removed when Java exits.
+`/native/<os>-<arch>/<library filename>` (os: linux, macos, windows; arch: x86_64, aarch64),
+then the system library path (`java.library.path`).
+A library in a jar is written to a private temporary folder and removed when Java exits.
 The source jar above needs a separate C library.
 
 ## Quick start
