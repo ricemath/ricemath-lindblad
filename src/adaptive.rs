@@ -63,6 +63,9 @@ use crate::generator::rhs_into;
 use crate::matrix::{get, set};
 use crate::model::Model;
 
+/// Advances a density matrix while adjusting the time step.
+/// Use it to control estimated local error for a constant model.
+///
 /// Approximates `rho(t) = exp(S t) vec(rho0)` with the Dormand–Prince 5(4) pair.
 /// Returns the number of accepted steps, with local error bounded by
 /// `tol max(1, max |rho_ij|)` as described in the module documentation.
@@ -101,6 +104,10 @@ use crate::model::Model;
 ///
 /// [`crate::evolve_exact`] uses the exponential; [`crate::evolve_rk4`] uses fixed steps.
 /// [`crate::lindblad_rhs`] evaluates the derivative without evolving the state.
+///
+///
+/// Use [`crate::evolve_exact`] to compare against matrix-exponential evolution.
+/// Reading: [Wikipedia: Dormand%E2%80%93Prince method](https://en.wikipedia.org/wiki/Dormand%E2%80%93Prince_method).
 ///
 /// # Notes
 /// Provenance: no text was read for this item; it is written from the stated step rule, with no citation.

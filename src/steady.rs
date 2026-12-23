@@ -134,6 +134,9 @@ fn back_substitute<T: Float>(matrix: &[Complex<T>], right: &mut [Complex<T>], n:
     }
 }
 
+/// Finds the unique normalized state that no longer changes.
+/// Use it to solve for the long-time destination without time stepping.
+///
 /// The unique steady state of `model`: `L(rho) = 0` and `Tr rho = 1`.
 ///
 /// # Usage
@@ -172,6 +175,10 @@ fn back_substitute<T: Float>(matrix: &[Complex<T>], right: &mut [Complex<T>], n:
 /// - [`crate::driven_qubit_steady_state`]: the analytic driven-qubit solution.
 /// - [`crate::lindblad_rhs`]: check that the computed state's derivative vanishes.
 /// - [`crate::thermal_state`]: a reference state for a thermal oscillator.
+///
+///
+/// Use [`crate::lindblad_rhs`] to check the residual rate of change.
+/// Reading: [Wikipedia: Gaussian elimination](https://en.wikipedia.org/wiki/Gaussian_elimination).
 ///
 /// # Notes
 /// Provenance: no text was read for this item; it is written from the stated method, with no citation.

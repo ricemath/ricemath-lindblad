@@ -37,6 +37,9 @@ use crate::float::Float;
 use crate::matrix::{get, set};
 use crate::model::Model;
 
+/// Builds the matrix that advances a constant model through time.
+/// Use it to reuse the same time interval for several states.
+///
 /// Writes `exp(S t)` for the model's Liouvillian `S`, in row-major order with `n = d^2`.
 ///
 /// # Usage
@@ -64,6 +67,10 @@ use crate::model::Model;
 /// # See also
 /// [`evolve_exact`], [`crate::liouvillian`], [`crate::complex_expm`].
 ///
+///
+/// Use [`evolve_exact`] to advance a single state directly.
+/// Reading: [Wikipedia: Matrix exponential](https://en.wikipedia.org/wiki/Matrix_exponential).
+///
 /// # Notes
 /// Units: `t` is in the inverse unit of `H` and the rates (`hbar = 1`); the entries are
 /// dimensionless. f32: the same algorithm in single precision.
@@ -86,6 +93,9 @@ pub fn propagator<T: Float>(
     crate::expm::expm_into(n, s, t, out, scratch)
 }
 
+/// Advances a density matrix with a matrix exponential.
+/// Use it to solve a constant model without choosing time steps.
+///
 /// Writes `rho(t)` with `vec(rho(t)) = exp(S t) vec(rho0)`, using row-major vectorization.
 ///
 /// # Usage
@@ -117,6 +127,10 @@ pub fn propagator<T: Float>(
 /// # See also
 /// [`propagator`], [`crate::evolve_rk4`], [`crate::evolve_adaptive`].
 ///
+///
+/// Use [`propagator`] to retain the advance matrix for reuse.
+/// Reading: [Wikipedia: Matrix exponential](https://en.wikipedia.org/wiki/Matrix_exponential).
+///
 /// # Notes
 /// Units: `t` is in the inverse unit of `H` and the rates (`hbar = 1`); `out` has the unit
 /// of `rho0`. f32: the same algorithm in single precision.
@@ -146,6 +160,9 @@ pub fn evolve_exact<T: Float>(
     Ok(())
 }
 
+/// Relates two measurement matrices at a chosen time delay.
+/// Use it to compute an ordered correlation for one delay.
+///
 /// Evaluates `Tr(A exp(S tau) vec(B rho))` by quantum regression.
 /// # Usage
 /// `a`, `b`, `rho`: `d^2` finite entries; `tau`: finite, nonnegative; `work`: `4 d^4 + 2 d^2` entries.
@@ -162,6 +179,10 @@ pub fn evolve_exact<T: Float>(
 /// ```
 /// # See also
 /// [`propagator`], [`correlation_series`].
+///
+///
+/// Use [`correlation_series`] to sample several equally spaced delays.
+/// Reading: [Wikipedia: Correlation function (statistical mechanics)](https://en.wikipedia.org/wiki/Correlation_function_(statistical_mechanics)).
 ///
 /// # Notes
 /// Units: `tau` is in the inverse unit of `H` and the rates (`hbar = 1`); the result has
@@ -182,6 +203,9 @@ pub fn two_time_correlation<T: Float>(
     Ok(get(&out, 1))
 }
 
+/// Computes ordered measurement correlations at equally spaced delays.
+/// Use it to build a correlation curve while reusing a propagator.
+///
 /// Writes correlations at delays `m dtau`, starting at zero, reusing one propagator.
 /// # Usage
 /// `a`, `b`, `rho`: exactly `d^2` finite entries; `dtau`: finite, nonnegative.
@@ -198,6 +222,10 @@ pub fn two_time_correlation<T: Float>(
 /// ```
 /// # See also
 /// [`two_time_correlation`], [`propagator`].
+///
+///
+/// Use [`two_time_correlation`] to evaluate a single delay.
+/// Reading: [Wikipedia: Correlation function (statistical mechanics)](https://en.wikipedia.org/wiki/Correlation_function_(statistical_mechanics)).
 ///
 /// # Notes
 /// Units: `dtau` is in the inverse unit of `H` and the rates (`hbar = 1`); each value has

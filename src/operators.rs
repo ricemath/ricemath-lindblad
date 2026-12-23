@@ -46,6 +46,9 @@ use crate::error::{check_nonneg, check_range, check_room, invalid};
 use crate::matrix::{get, set};
 use crate::{Complex, Error, Float, MAX_DIM};
 
+/// Builds the matrix that removes one oscillator excitation.
+/// Use it to model energy loss between adjacent levels.
+///
 /// Writes `a[n-1, n] = sqrt(n)`, with all other entries zero.
 ///
 /// # Usage
@@ -74,6 +77,10 @@ use crate::{Complex, Error, Float, MAX_DIM};
 /// - [`crate::create`]: the raising operator.
 /// - [`crate::number_operator`]: the occupation observable.
 ///
+///
+/// Use [`create`] to build the matching raising matrix.
+/// Reading: [Wikipedia: Ladder operator](https://en.wikipedia.org/wiki/Ladder_operator).
+///
 /// # Notes
 /// f32: the entries are exact in single precision up to the f32 square root.
 /// Provenance: no text was read for this item; it is the standard ladder matrix, with no citation.
@@ -89,6 +96,9 @@ pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> 
     Ok(())
 }
 
+/// Builds the matrix that adds one oscillator excitation.
+/// Use it to describe an oscillator drive or excitation channel.
+///
 /// Writes `a_dagger[n, n-1] = sqrt(n)`, with all other entries zero.
 ///
 /// # Usage
@@ -117,6 +127,10 @@ pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> 
 /// - [`crate::destroy`]: the lowering operator.
 /// - [`crate::number_operator`]: the occupation observable.
 ///
+///
+/// Use [`destroy`] to build the matching lowering matrix.
+/// Reading: [Wikipedia: Ladder operator](https://en.wikipedia.org/wiki/Ladder_operator).
+///
 /// # Notes
 /// f32: the entries are exact in single precision up to the f32 square root.
 /// Provenance: no text was read for this item; it is the standard ladder matrix, with no citation.
@@ -132,6 +146,9 @@ pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     Ok(())
 }
 
+/// Builds the matrix that counts oscillator excitations.
+/// Use it to measure the mean occupation of a state.
+///
 /// Writes the number operator `diag(0, 1, ..., d-1)`.
 ///
 /// # Usage
@@ -160,6 +177,10 @@ pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 /// - [`crate::expectation`]: evaluate the occupation in a density matrix.
 /// - [`crate::thermal_state`]: prepare a diagonal oscillator state.
 ///
+///
+/// Use [`crate::expectation`] to calculate the mean occupation with this matrix.
+/// Reading: [Wikipedia: Number operator](https://en.wikipedia.org/wiki/Number_operator).
+///
 /// # Notes
 /// f32: the diagonal entries are small integers, exact in single precision.
 /// Provenance: no text was read for this item; it is the standard number matrix, with no citation.
@@ -175,6 +196,9 @@ pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(),
     Ok(())
 }
 
+/// Prepares an oscillator mixture in heat balance within the retained levels.
+/// Use it to start with a thermal population distribution.
+///
 /// Writes the diagonal state `p_n = q^n / sum_m q^m`, `q = nbar/(1+nbar)`.
 ///
 /// # Usage
@@ -206,6 +230,10 @@ pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(),
 /// - [`crate::number_operator`]: the observable for occupation.
 /// - [`crate::trace_of`]: check density-matrix normalization.
 ///
+///
+/// Use [`number_operator`] to measure the retained occupation.
+/// Reading: [Wikipedia: Density matrix](https://en.wikipedia.org/wiki/Density_matrix).
+///
 /// # Notes
 /// f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is the standard thermal distribution, with no citation.
@@ -230,6 +258,9 @@ pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Res
     Ok(())
 }
 
+/// Prepares a normalized oscillator state with a chosen complex amplitude.
+/// Use it to start a trajectory from a coherent state.
+///
 /// Writes `c_n` proportional to `alpha^n / sqrt(n!)`, normalized over `d` levels.
 ///
 /// # Usage
@@ -261,6 +292,10 @@ pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Res
 /// - [`crate::thermal_state`]: a mixed oscillator state as a density matrix.
 /// - [`crate::normalize_ket`]: normalize an arbitrary ket.
 /// - [`crate::destroy`]: the annihilation operator in the same basis.
+///
+///
+/// Use [`crate::jump_trajectory`] to evolve this starting ket.
+/// Reading: [Wikipedia: Coherent state](https://en.wikipedia.org/wiki/Coherent_state).
 ///
 /// # Notes
 /// Provenance: no text was read for this item; it is the standard coherent state, with no citation.
@@ -295,6 +330,9 @@ pub fn coherent_ket<T: Float>(
     Ok(())
 }
 
+/// Builds the matrix for the spin component along the z axis.
+/// Use it to describe a spin energy splitting.
+///
 /// Writes `J_z[k,k] = k - (d-1)/2` in ascending magnetic order.
 /// # Usage
 /// Provide a row-major matrix of at least `d*d` entries, `1 <= d <= MAX_DIM`.
@@ -311,6 +349,10 @@ pub fn coherent_ket<T: Float>(
 /// # See also
 /// [`spin_raise`], [`spin_lower`], [`spin_x`], [`spin_y`].
 ///
+///
+/// Use [`spin_x`] to build a transverse spin component.
+/// Reading: [Wikipedia: Spin (physics)](https://en.wikipedia.org/wiki/Spin_(physics)).
+///
 /// # Notes
 /// Units: a dimensionless matrix in units of hbar. f32: the entries are exact for small `d` in single precision.
 /// Provenance: no text was read for this item; it is the standard spin matrix, with no citation.
@@ -323,6 +365,9 @@ pub fn spin_z<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     Ok(())
 }
 
+/// Builds the matrix that raises the spin level.
+/// Use it to describe upward transitions between spin levels.
+///
 /// Writes `J_+[k+1,k] = sqrt((k+1)(d-1-k))`.
 /// # Usage
 /// Use ascending magnetic order for spin `j = (d-1)/2`, `1 <= d <= MAX_DIM`.
@@ -338,6 +383,10 @@ pub fn spin_z<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 /// ```
 /// # See also
 /// [`spin_lower`], [`spin_z`].
+///
+///
+/// Use [`spin_lower`] to build the reverse transition.
+/// Reading: [Wikipedia: Ladder operator](https://en.wikipedia.org/wiki/Ladder_operator).
 ///
 /// # Notes
 /// Units: a dimensionless matrix in units of hbar. f32: the same operations in single precision.
@@ -355,6 +404,9 @@ pub fn spin_raise<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Erro
     Ok(())
 }
 
+/// Builds the matrix that lowers the spin level.
+/// Use it to describe downward transitions between spin levels.
+///
 /// Writes `J_-`, the transpose of `J_+` in ascending magnetic order.
 /// # Usage
 /// Supply at least `d*d` row-major entries, `1 <= d <= MAX_DIM`.
@@ -371,6 +423,10 @@ pub fn spin_raise<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Erro
 /// # See also
 /// [`spin_raise`], [`spin_z`].
 ///
+///
+/// Use [`spin_raise`] to build the reverse transition.
+/// Reading: [Wikipedia: Ladder operator](https://en.wikipedia.org/wiki/Ladder_operator).
+///
 /// # Notes
 /// Units: a dimensionless matrix in units of hbar. f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is the standard spin matrix, with no citation.
@@ -383,6 +439,9 @@ pub fn spin_lower<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Erro
     Ok(())
 }
 
+/// Builds the matrix for the spin component along the x axis.
+/// Use it to describe a transverse spin drive.
+///
 /// Writes `J_x = (J_+ + J_-)/2`.
 /// # Usage
 /// Supply at least `d*d` row-major entries in ascending magnetic order.
@@ -399,6 +458,10 @@ pub fn spin_lower<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Erro
 /// # See also
 /// [`spin_y`], [`spin_z`], [`spin_raise`].
 ///
+///
+/// Use [`spin_z`] to build the diagonal spin component.
+/// Reading: [Wikipedia: Spin (physics)](https://en.wikipedia.org/wiki/Spin_(physics)).
+///
 /// # Notes
 /// Units: a dimensionless matrix in units of hbar. f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is the standard spin matrix, with no citation.
@@ -412,6 +475,9 @@ pub fn spin_x<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     Ok(())
 }
 
+/// Builds the matrix for the spin component along the y axis.
+/// Use it to describe a transverse spin drive with a different phase.
+///
 /// Writes `J_y = (J_+ - J_-)/(2i)`, with upper entry `+i/2` at `d = 2`.
 /// # Usage
 /// Supply at least `d*d` row-major entries in ascending magnetic order.
@@ -427,6 +493,10 @@ pub fn spin_x<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 /// ```
 /// # See also
 /// [`spin_x`], [`spin_z`], [`spin_lower`].
+///
+///
+/// Use [`spin_x`] to build the other transverse component.
+/// Reading: [Wikipedia: Spin (physics)](https://en.wikipedia.org/wiki/Spin_(physics)).
 ///
 /// # Notes
 /// Units: a dimensionless matrix in units of hbar. f32: the same operations in single precision.

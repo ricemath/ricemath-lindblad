@@ -44,6 +44,9 @@ use crate::generator::rhs_into;
 use crate::matrix::{get, herm_at, set};
 use crate::model::Model;
 
+/// Advances a density matrix with fixed time steps.
+/// Use it to choose the step count for a constant model.
+///
 /// Evolves `rho0` through `steps` equal classical RK4 steps of `d rho / dt = L(rho)`.
 ///
 /// # Usage
@@ -82,6 +85,10 @@ use crate::model::Model;
 /// - [`crate::evolve_exact`]: propagate with the matrix exponential.
 /// - [`crate::lindblad_rhs`]: evaluate the derivative used by each stage.
 ///
+///
+/// Use [`crate::evolve_adaptive`] to choose step sizes from an error estimate instead.
+/// Reading: [Wikipedia: Runge%E2%80%93Kutta methods](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods).
+///
 /// # Notes
 /// f32: the same steps in single precision; errors scale with the f32 epsilon.
 /// Provenance: no text was read for this item; it is written from the stated step rule, with no citation.
@@ -98,6 +105,9 @@ pub fn evolve_rk4<T: Float>(
     })
 }
 
+/// Advances a density matrix with a sinusoidal energy drive.
+/// Use it to follow a model whose extra drive varies in time.
+///
 /// Evolves with `H(s) = H + cos(omega*s) H1` using classical RK4.
 ///
 /// # Usage
@@ -124,6 +134,10 @@ pub fn evolve_rk4<T: Float>(
 /// # See also
 ///
 /// [`evolve_rk4`] evolves an autonomous Hamiltonian.
+///
+///
+/// Use [`evolve_rk4`] to advance a constant model.
+/// Reading: [Wikipedia: Runge%E2%80%93Kutta methods](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods).
 ///
 /// # Notes
 /// f32: the same steps in single precision; errors scale with the f32 epsilon.

@@ -47,6 +47,9 @@ use crate::float::Float;
 use crate::matrix::{get, set};
 use crate::types::MAX_SUPER;
 
+/// Advances a constant matrix rule by computing its exponential.
+/// Use it to advance a state or build a propagator.
+///
 /// The exponential `exp(t A)` of a general complex `n x n` matrix, in `out[..n * n]`.
 ///
 /// # Usage
@@ -82,6 +85,10 @@ use crate::types::MAX_SUPER;
 ///
 /// [`crate::propagator`] builds the model propagator; [`crate::evolve_exact`] applies it
 /// to a density matrix; [`crate::no_jump_evolve`] evolves a ket with the effective Hamiltonian.
+///
+///
+/// Use [`crate::propagator`] to build the advance matrix directly from a model.
+/// Reading: [Wikipedia: Matrix exponential](https://en.wikipedia.org/wiki/Matrix_exponential).
 ///
 /// # Notes
 /// Provenance: no text was read for this item; it is written from the stated method, with no citation.

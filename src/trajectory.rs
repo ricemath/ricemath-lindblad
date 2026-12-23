@@ -55,6 +55,9 @@ use crate::matrix::{get, set};
 use crate::model::Model;
 use crate::types::MAX_DIM;
 
+/// Advances a ket between jumps and returns its survival weight.
+/// Use it to follow an interval conditioned on no jump.
+///
 /// Writes `phi = exp(-i H_eff t) psi`, returning `sum |phi_i|^2`.
 ///
 /// # Usage
@@ -93,6 +96,10 @@ use crate::types::MAX_DIM;
 /// - [`crate::effective_hamiltonian`]: build the Hamiltonian governing no-jump motion.
 /// - [`crate::normalize_ket`]: normalize the conditional state afterwards.
 ///
+///
+/// Use [`crate::apply_jump`] to update the ket when a channel fires.
+/// Reading: [Wikipedia: Quantum jump method](https://en.wikipedia.org/wiki/Quantum_jump_method).
+///
 /// # Notes
 /// f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is written from the stated formula, with no citation.
@@ -112,6 +119,9 @@ pub fn no_jump_evolve<T: Float>(
     evolve(d, psi, t, out, work)
 }
 
+/// Samples one state history from caller-supplied random numbers.
+/// Use it to follow individual jumps rather than an averaged density matrix.
+///
 /// Writes a normalized quantum jump trajectory and returns its jump count.
 ///
 /// # Usage
@@ -153,6 +163,10 @@ pub fn no_jump_evolve<T: Float>(
 /// - [`crate::jump_probabilities`]: instantaneous channel weights.
 /// - [`crate::apply_jump`]: apply a selected jump and normalize.
 /// - [`crate::evolve_exact`]: deterministic density-matrix evolution.
+///
+///
+/// Use [`crate::jump_probabilities`] to inspect the channel rates at a ket.
+/// Reading: [Wikipedia: Quantum jump method](https://en.wikipedia.org/wiki/Quantum_jump_method).
 ///
 /// # Notes
 /// f32: the same operations in single precision.

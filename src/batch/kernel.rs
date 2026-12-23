@@ -11,6 +11,9 @@ use crate::float::Float;
 /// The most lanes in one chunk.
 pub(crate) const CHUNK: usize = 64;
 
+/// Reports which implementation runs the batch calculations.
+/// Use it to inspect the selected batch kernel.
+///
 /// Names the kernel that runs the batch functions.
 ///
 /// # Usage
@@ -27,6 +30,10 @@ pub(crate) const CHUNK: usize = 64;
 /// # See also
 ///
 /// [`bloch_state_batch`](super::bloch_state_batch)
+///
+/// Use [`super::bloch_state_batch`] to calculate a batch of qubit states.
+/// Reading: [Wikipedia: SIMD](https://en.wikipedia.org/wiki/SIMD).
+///
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     if avx2() {
@@ -40,6 +47,9 @@ pub fn batch_kernel() -> &'static str {
 
 static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 
+/// Selects scalar execution or restores automatic kernel selection.
+/// Use it to compare batch implementations during tests.
+///
 /// Forces the scalar kernel (`true`) or lets the run-time check choose (`false`). A test hook:
 /// every kernel gives the same bits.
 ///
@@ -59,6 +69,10 @@ static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 /// # See also
 ///
 /// [`batch_kernel`]
+///
+/// Use [`batch_kernel`] to inspect the resulting kernel selection.
+/// Reading: [Wikipedia: SIMD](https://en.wikipedia.org/wiki/SIMD).
+///
 pub fn force_scalar_kernel(on: bool) {
     FORCE_SCALAR.store(on, Ordering::Relaxed);
 }
