@@ -5,7 +5,7 @@ mod common;
 #[test]
 fn every_public_function_has_an_opening_use_case_and_related_reading() {
     // Given the public API, when rustdoc is inspected, then openings and related reading exist.
-    let program = r#"
+    let program = r"
 import pathlib
 import re
 import runpy
@@ -36,7 +36,7 @@ for path in sorted(pathlib.Path('src').rglob('*.rs')):
         count += 1
 assert count >= 80, count
 print(f'{count} public functions have opening use cases and related reading')
-"#;
+";
     let result = std::process::Command::new("python3")
         .args(["-I", "-c", program])
         .output()

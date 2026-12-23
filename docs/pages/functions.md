@@ -118,14 +118,14 @@ The links below are English Wikipedia reading aids, not source citations.
 - **[Positive semidefinite](https://en.wikipedia.org/wiki/Definite_matrix):** Hermitian with no negative eigenvalues. A physical density matrix has this property and trace 1.
 - **[Floating-point rounding](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** the small changes caused by keeping only a finite number of significant digits.
 - **[Machine precision](https://en.wikipedia.org/wiki/Machine_epsilon):** the gap between 1 and the next larger representable number for the chosen float type, also called epsilon.
-- **[Overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow):** a calculation exceeds the available number range. Underflow occurs at the small-magnitude end of that range.
+- **[Overflow](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a calculation exceeds the available number range. Underflow occurs at the small-magnitude end of that range.
 - **[NaN](https://en.wikipedia.org/wiki/NaN):** a floating-point marker meaning not a number. Finite entries exclude both NaN and infinity.
 - **[Taylor polynomial](https://en.wikipedia.org/wiki/Taylor_series):** a finite sum of powers used to approximate a function such as the exponential.
 - **[Jacobi method](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm):** repeated coordinate rotations that reduce a Hermitian matrix toward diagonal form. A sweep visits every pair of coordinates.
 - **[Gaussian elimination](https://en.wikipedia.org/wiki/Gaussian_elimination):** row operations that reduce a linear system so its unknowns can be found in reverse order.
 - **[Pivot](https://en.wikipedia.org/wiki/Pivot_element):** an entry used to divide a row during elimination. Partial pivoting selects a large available entry in the current column.
 - **[Singular system](https://en.wikipedia.org/wiki/Invertible_matrix):** a linear system whose matrix has no inverse. A nearly singular system can amplify rounding errors.
-- **[Convergence](https://en.wikipedia.org/wiki/Convergence_of_numerical_methods):** approaching the desired result as an iterative calculation continues or its steps become smaller.
+- **[Convergence](https://en.wikipedia.org/wiki/Rate_of_convergence):** approaching the desired result as an iterative calculation continues or its steps become smaller.
 - **[Local and global error](https://en.wikipedia.org/wiki/Truncation_error_(numerical_integration)):** the error introduced in one time step, and the accumulated error at the final time.
 - **[Dormand–Prince method](https://en.wikipedia.org/wiki/Dormand%E2%80%93Prince_method):** a Runge–Kutta pair that uses two orders of approximation to estimate the local error.
 - **[Bisection](https://en.wikipedia.org/wiki/Bisection_method):** a search that repeatedly halves an interval containing a solution.

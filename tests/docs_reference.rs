@@ -140,7 +140,17 @@ fn introduction_maps_topics_and_call_order() {
     // Given the introduction, when read, then it offers short context and linked routes.
     let intro = PAGE.split_once("## In plain words\n").unwrap().1;
     let opening = intro.trim_start().split("\n\n").next().unwrap();
-    assert!(opening.matches('.').count() <= 2);
+    let mut visible = String::new();
+    let mut in_tag = false;
+    for character in opening.chars() {
+        match character {
+            '<' => in_tag = true,
+            '>' => in_tag = false,
+            _ if !in_tag => visible.push(character),
+            _ => {}
+        }
+    }
+    assert!(visible.matches('.').count() <= 2);
     for label in ["What you can do with it", "Who uses it", "Main topics"] {
         let body = intro.split_once(&format!("**{label}:**")).unwrap().1;
         assert!(body.lines().any(|line| line.starts_with("- ")));
@@ -167,7 +177,7 @@ fn introduction_maps_topics_and_call_order() {
 #[test]
 fn diagrams_are_accessible_local_and_inert() {
     // Given the diagrams, when parsed, then they have descriptions and no active content.
-    let program = r#"
+    let program = r"
 import pathlib
 import re
 import xml.etree.ElementTree as ET
@@ -188,7 +198,7 @@ for path in pathlib.Path('docs/images').glob('*.svg'):
             assert not key.startswith('on'), (path, key)
             assert key != 'href' or value.startswith('#'), (path, value)
     assert re.search(r'!\[[^\]\n]+\]\(\.\./images/' + re.escape(path.name) + r'\)', page), path
-"#;
+";
     let result = std::process::Command::new("python3")
         .args(["-I", "-c", program])
         .output()
