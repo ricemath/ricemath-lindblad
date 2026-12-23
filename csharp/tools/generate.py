@@ -150,7 +150,7 @@ def gen_math(funcs: list[dict]) -> str:
         out += ["    }", ""]
         if any("Span<" in x for x in public):
             arr = [re.sub(r"(?:ReadOnly)?Span<(\w+)>", r"\1[]", x) for x in public]
-            names = [x.split()[-1] for x in public]
+            names = [("(" + x.rsplit(" ", 1)[0] + ")" if "Span<" in x else "") + x.split()[-1] for x in public]
             call = f"{pascal(f['base'])}({', '.join(names)})"
             out.append(f"    /// <summary>{esc(f['doc'])} This overload takes arrays, for languages that cannot use spans.</summary>")
             out.append(f"    public static {rt} {pascal(f['base'])}({', '.join(arr)})")
