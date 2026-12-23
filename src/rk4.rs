@@ -86,7 +86,7 @@ use crate::model::Model;
 /// - [`crate::lindblad_rhs`]: evaluate the derivative used by each stage.
 ///
 /// Use [`crate::evolve_adaptive`] to choose step sizes from an error estimate instead.
-/// Reading: [Wikipedia: Runge%E2%80%93Kutta methods](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods).
+/// Reading: [Wikipedia: Runge–Kutta methods](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods).
 ///
 /// # Notes
 /// f32: the same steps in single precision; errors scale with the f32 epsilon.
@@ -135,7 +135,7 @@ pub fn evolve_rk4<T: Float>(
 /// [`evolve_rk4`] evolves an autonomous Hamiltonian.
 ///
 /// Use [`evolve_rk4`] to advance a constant model.
-/// Reading: [Wikipedia: Runge%E2%80%93Kutta methods](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods).
+/// Reading: [Wikipedia: Runge–Kutta methods](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods).
 ///
 /// # Notes
 /// f32: the same steps in single precision; errors scale with the f32 epsilon.

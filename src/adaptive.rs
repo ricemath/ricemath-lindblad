@@ -106,7 +106,7 @@ use crate::model::Model;
 /// [`crate::lindblad_rhs`] evaluates the derivative without evolving the state.
 ///
 /// Use [`crate::evolve_exact`] to compare against matrix-exponential evolution.
-/// Reading: [Wikipedia: Dormand%E2%80%93Prince method](https://en.wikipedia.org/wiki/Dormand%E2%80%93Prince_method).
+/// Reading: [Wikipedia: Dormand–Prince method](https://en.wikipedia.org/wiki/Dormand%E2%80%93Prince_method).
 ///
 /// # Notes
 /// Provenance: no text was read for this item; it is written from the stated step rule, with no citation.
