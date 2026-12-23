@@ -94,7 +94,7 @@ A complex array with an odd length throws `ArgumentException` before the call.
 ```csharp
 try
 {
-    LindbladMath.Destroy(0, new double[0]);
+    LindbladMath.Destroy(17, new double[600]);
 }
 catch (LindbladException error)
 {

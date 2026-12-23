@@ -102,7 +102,7 @@ internal static class Program
 
     private static void Errors()
     {
-        var error = Assert<LindbladException>(() => LindbladMath.Destroy(0, new double[0]));
+        var error = Assert<LindbladException>(() => LindbladMath.Destroy(17, new double[600]));
         Check.Require(error.Kind == LindbladErrorKind.InvalidInput, "kind " + error.Kind);
         Check.Require(error.Field == "d" && error.Reason.Length > 0 && (error.Code & 0xff) == 1, error.Message);
         var shortBuffer = Assert<LindbladException>(() => LindbladMath.Destroy(3, new double[2]));
@@ -111,7 +111,7 @@ internal static class Program
         Check.Require(negative.Kind == LindbladErrorKind.InvalidInput, negative.Message);
         Assert<ArgumentException>(() => LindbladMath.Destroy(2, new double[7]));
         double[] untouched = { 7, 7, 7, 7, 7, 7, 7, 7 };
-        Assert<LindbladException>(() => LindbladMath.Destroy(0, untouched));
+        Assert<LindbladException>(() => LindbladMath.Destroy(17, untouched));
         Check.Require(untouched.All(v => v == 7), "output changed after a failure");
         Check.Require(LindbladMath.Version().Length > 0, "version");
         Console.WriteLine("C# errors: ok");
