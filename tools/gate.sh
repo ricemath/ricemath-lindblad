@@ -433,6 +433,15 @@ java --enable-native-access=ALL-UNNAMED -Xss16m -Dricemath.lindblad.lib="$PWD/ta
 java --enable-native-access=ALL-UNNAMED -Xss16m -Dricemath.lindblad.lib="$PWD/target/release/libricemath_lindblad_capi.so" -cp target/java/classes com.ricemath.lindblad.ReplayTest target/java/fixture_results.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.lindblad.lib="$PWD/target/release/libricemath_lindblad_capi.so" -cp target/java/classes com.ricemath.lindblad.UserPageTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.lindblad.lib="$PWD/target/release/libricemath_lindblad_capi.so" -cp target/java/classes com.ricemath.lindblad.LoaderTest
+step "C#: required tool, generated declarations, build with no package source, format"
+require_tool dotnet
+python3 -I csharp/tools/generate.py --check
+mkdir -p target/csharp
+dotnet build csharp/tests/RiceMath.Lindblad.Tests.csproj -nologo -v q
+dotnet format csharp/tests/RiceMath.Lindblad.Tests.csproj --verify-no-changes --no-restore
+step "C#: header coverage, native replay, errors, loader, README example and four threads"
+cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/csharp/fixture_results.tsv
+RICEMATH_LINDBLAD_LIB="$PWD/target/release/libricemath_lindblad_capi.so" dotnet target/csharp/bin/RiceMath.Lindblad.Tests/Debug/net10.0/RiceMath.Lindblad.Tests.dll target/csharp/fixture_results.tsv
 step "Java: javadoc with full doclint and warnings as errors"
 javadoc -quiet -Xdoclint:all -Werror -d target/java/javadoc java/src/main/java/com/ricemath/lindblad/*.java
 
