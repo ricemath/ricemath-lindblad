@@ -100,7 +100,6 @@ The links below are English Wikipedia reading aids, not source citations.
 - **[Row by row](https://en.wikipedia.org/wiki/Row-_and_column-major_order):** store a matrix as one list, with its first row first, then its second row, and so on.
 - **<abbr title="Temporary storage you supply for a calculation.">Scratch space</abbr>:** temporary storage you supply for a calculation.
 
-
 - **[Basis](https://en.wikipedia.org/wiki/Basis_(linear_algebra)):** the ordered set of levels used to describe vectors and matrices. The dimension d counts those levels.
 - **[Quantum](https://en.wikipedia.org/wiki/Quantum_mechanics):** relating to the laws that describe atoms and other systems where energy and measurement follow quantum mechanics.
 - **[Operator](https://en.wikipedia.org/wiki/Operator_(physics)):** a linear rule acting on a state vector. This library represents it as a matrix.
@@ -427,7 +426,7 @@ These functions fill a matrix or a vector that you often need.
 
 **In plain words:** Builds the spin matrix for the z direction, for spin j = (d-1)/2. Use it as an energy term in a magnetic field.
 
-**More detail:** The result is diagonal in the basis ordered from minus j to plus j. For [spin angular momentum](https://en.wikipedia.org/wiki/Spin_(physics)), j is half of d minus one. The diagonal increases by one at each level. The implementation supports 1 to 16 levels and uses units with hbar equal to 1.
+**More detail:** The result is diagonal in the basis ordered from minus j to plus j. For [spin angular momentum](https://en.wikipedia.org/wiki/Spin_(physics)), j is half of d minus one. The diagonal increases by one at each level. The implementation supports 1 to 16 levels and uses units with <abbr title="The reduced Planck constant, set to 1 in this library.">hbar</abbr> equal to 1.
 
 **How it fits:** Combine this matrix with [spin_x](#spin_x) or [spin_y](#spin_y) to build an energy matrix. Supply that matrix to [Model::new](#modelnew).
 

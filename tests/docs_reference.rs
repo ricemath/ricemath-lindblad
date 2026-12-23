@@ -129,9 +129,11 @@ fn wikipedia_reading_links_resolve_to_articles() {
     let program = r#"
 import concurrent.futures
 import re
+import signal
 import urllib.request
 from pathlib import Path
 
+signal.alarm(50)
 page = Path('docs/pages/functions.md').read_text()
 urls = sorted(set(re.findall(
     r'https://en\.wikipedia\.org/wiki/(?:[^()\s<>]+|\([^()\s<>]*\))+', page)))
