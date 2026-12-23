@@ -30,13 +30,13 @@ They are separate from the mathematical source citations in the specifications.
 Hover over a marked term for a short definition.
 
 - **Models:** describe the energy and environmental effects in the [<abbr title="The rule for change using the system energy and environmental channels.">Lindblad equation</abbr>](https://en.wikipedia.org/wiki/Lindblad_equation), the rule for change used here.
-- **Rules for change:** build the <abbr title="The rule for change written as one large matrix acting on a flattened state.">Liouvillian</abbr> from the model; see the [Liouvillian](https://en.wikipedia.org/wiki/Liouvillian_(quantum_mechanics)).
+- **Rules for change:** build the <abbr title="The rule for change written as one large matrix acting on a flattened state.">Liouvillian</abbr> from the model; see the [Liouvillian](https://en.wikipedia.org/wiki/Lindbladian).
 - **Operators and starting states:** make tables for adding or removing energy units and prepare states; see the [quantum harmonic oscillator](https://en.wikipedia.org/wiki/Quantum_harmonic_oscillator).
 - **Measurements and checks:** calculate averages and compare states stored as a <abbr title="A square table of complex numbers describing a quantum state; its diagonal gives level probabilities.">density matrix</abbr>; see the [density matrix](https://en.wikipedia.org/wiki/Density_matrix).
 - **Matrix calculations:** compute the <abbr title="The matrix version of e raised to a power, used to advance a constant rule in time.">matrix exponential</abbr>, which advances a constant rule in time; see the [matrix exponential](https://en.wikipedia.org/wiki/Matrix_exponential).
 - **Time evolution:** advance a state directly or in small steps with a <abbr title="A numerical method that advances a changing quantity through time in small steps.">Runge–Kutta method</abbr>; see [Runge–Kutta methods](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods).
 - **Steady states:** solve for a state that no longer changes; see a [stationary state](https://en.wikipedia.org/wiki/Stationary_state).
-- **Two-time measurements:** find how measurements at different times relate; see [quantum correlation functions](https://en.wikipedia.org/wiki/Correlation_function_(quantum_statistical_mechanics)).
+- **Two-time measurements:** find how measurements at different times relate; see [quantum correlation functions](https://en.wikipedia.org/wiki/Correlation_function_(statistical_mechanics)).
 - **Two-level systems:** use direct formulas for a <abbr title="A quantum system with two levels.">qubit</abbr>; see the [qubit](https://en.wikipedia.org/wiki/Qubit).
 - **Random histories:** follow a <abbr title="One random history of a quantum system with sudden changes at random times.">quantum jump trajectory</abbr>; see the [quantum jump method](https://en.wikipedia.org/wiki/Quantum_jump_method).
 
@@ -78,7 +78,7 @@ The links below are English Wikipedia reading aids, not source citations.
 - **[Angular frequency](https://en.wikipedia.org/wiki/Angular_frequency):** the rate of phase rotation, in radians per unit time.
 - **[Dephasing](https://en.wikipedia.org/wiki/Quantum_decoherence):** loss of the relative phase information between levels.
 - **[Lindblad equation](https://en.wikipedia.org/wiki/Lindblad_equation):** the rule for how the state changes in time, using the energy matrix and the environmental channels.
-- **[Liouvillian](https://en.wikipedia.org/wiki/Liouvillian_(quantum_mechanics)):** the Lindblad rule written as one large matrix acting on the state written as a long vector.
+- **[Liouvillian](https://en.wikipedia.org/wiki/Lindbladian):** the Lindblad rule written as one large matrix acting on the state written as a long vector.
 - **[Steady state](https://en.wikipedia.org/wiki/Stationary_state):** a state that no longer changes.
 - **[Trace](https://en.wikipedia.org/wiki/Trace_(linear_algebra)):** the sum of the diagonal entries of a matrix.
 - **[Purity](https://en.wikipedia.org/wiki/Purity_(quantum_mechanics)):** a number that tells whether a state is pure (1) or mixed (less than 1).
@@ -96,7 +96,7 @@ The links below are English Wikipedia reading aids, not source citations.
 - **[Adaptive step](https://en.wikipedia.org/wiki/Adaptive_step_size):** a time step whose size changes to keep an estimated error within a chosen bound.
 - **[Matrix exponential](https://en.wikipedia.org/wiki/Matrix_exponential):** e to the power of a matrix. It gives the exact change for a rule that stays the same in time, up to numerical rounding and approximation.
 - **[Propagator](https://en.wikipedia.org/wiki/Propagator):** a matrix that advances a state through a chosen time interval.
-- **[Correlation function](https://en.wikipedia.org/wiki/Correlation_function_(quantum_statistical_mechanics)):** a quantity relating measurements at different times.
+- **[Correlation function](https://en.wikipedia.org/wiki/Correlation_function_(statistical_mechanics)):** a quantity relating measurements at different times.
 - **[Row by row](https://en.wikipedia.org/wiki/Row-_and_column-major_order):** store a matrix as one list, with its first row first, then its second row, and so on.
 - **Scratch space:** temporary storage you supply for a calculation.
 
