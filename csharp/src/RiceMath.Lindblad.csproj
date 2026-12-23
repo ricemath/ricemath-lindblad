@@ -3,9 +3,27 @@
     <AssemblyName>RiceMath.Lindblad</AssemblyName>
     <RootNamespace>RiceMath.Lindblad</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <Description>Dense open quantum systems (Lindblad master equation), calling the ricemath_lindblad_capi C library.</Description>
+    <CargoText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml'))</CargoText>
+    <CargoVersion>$([System.Text.RegularExpressions.Regex]::Match('$(CargoText)', '(?m)^version = "([^"]+)"').Groups[1].Value)</CargoVersion>
+    <Version>$(CargoVersion)</Version>
+    <PackageId>RiceMath.Lindblad</PackageId>
+    <Authors>RiceMath</Authors>
+    <Description>Dense open quantum systems (Lindblad master equation), calling the ricemath_lindblad_capi C library. The package holds the C library for each platform that the release builds.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-lindblad</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>lindblad;quantum;master-equation;open-quantum-systems</PackageTags>
+    <IncludeBuildOutput>true</IncludeBuildOutput>
+    <NoWarn>$(NoWarn);NU5100</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <!-- NativeStage is a folder that holds runtimes/<rid>/native/<library file>. -->
+  <ItemGroup Condition="'$(NativeStage)' != ''">
+    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes" />
   </ItemGroup>
 </Project>

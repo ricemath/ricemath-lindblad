@@ -442,6 +442,60 @@ dotnet format csharp/tests/RiceMath.Lindblad.Tests.csproj --verify-no-changes --
 step "C#: header coverage, native replay, errors, loader, README example and four threads"
 cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/csharp/fixture_results.tsv
 RICEMATH_LINDBLAD_LIB="$PWD/target/release/libricemath_lindblad_capi.so" dotnet target/csharp/bin/RiceMath.Lindblad.Tests/Debug/net10.0/RiceMath.Lindblad.Tests.dll target/csharp/fixture_results.tsv
+step "C#: NuGet package for this platform, replay against it from a local folder"
+cargo_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) nuget_rid=linux-x64 ;;
+  Linux-aarch64 | Linux-arm64) nuget_rid=linux-arm64 ;;
+  *) fail "the C# package step runs on Linux in this gate" ;;
+esac
+rm -rf target/csharp/stage target/csharp/pkg target/csharp/packages target/csharp/unpacked
+mkdir -p "target/csharp/stage/runtimes/$nuget_rid/native" target/csharp/pkg target/csharp/unpacked
+cp target/release/libricemath_lindblad_capi.so "target/csharp/stage/runtimes/$nuget_rid/native/"
+dotnet pack csharp/src/RiceMath.Lindblad.csproj -nologo -v q -c Release -p:NativeStage="$PWD/target/csharp/stage" -o target/csharp/pkg
+nupkg="target/csharp/pkg/RiceMath.Lindblad.$cargo_version.nupkg"
+test -s "$nupkg" || fail "the package version is not the version of Cargo.toml: $nupkg is missing"
+python3 -I - "$nupkg" "$cargo_version" "$nuget_rid" <<'PY'
+import re, sys, zipfile
+path, version, rid = sys.argv[1:]
+z = zipfile.ZipFile(path)
+names = z.namelist()
+nuspec = z.read([n for n in names if n.endswith(".nuspec")][0]).decode()
+def field(tag):
+    m = re.search(r"<%s[^>]*>([^<]*)</%s>" % (tag, tag), nuspec)
+    return m.group(1) if m else None
+assert field("id") == "RiceMath.Lindblad", "package id"
+assert field("version") == version, "package version differs from Cargo.toml"
+assert field("license") == "MIT OR Apache-2.0", "licence expression"
+assert field("readme") == "README.md" and "README.md" in names, "readme"
+assert "<repository " in nuspec and "https://github.com/ricemath/ricemath-lindblad" in nuspec, "repository"
+assert field("projectUrl").rstrip("/") == "https://ricemath.com", "project url"
+assert "<dependency " not in nuspec, "package dependency"
+assert "runtimes/%s/native/libricemath_lindblad_capi.so" % rid in names, "native library"
+assert any(n.endswith("RiceMath.Lindblad.xml") for n in names), "XML documentation"
+PY
+dotnet build csharp/package-tests/RiceMath.Lindblad.PackageTests.csproj -nologo -v q \
+  -p:RestoreSources="$PWD/target/csharp/pkg" -p:RestorePackagesPath="$PWD/target/csharp/packages"
+env -u RICEMATH_LINDBLAD_LIB dotnet target/csharp/bin/RiceMath.Lindblad.PackageTests/Debug/net10.0/RiceMath.Lindblad.Tests.dll target/csharp/fixture_results.tsv
+step "C#: nuget.yml publishes only on a v* tag, pins each action, uses no foreign workflow"
+python3 -I - <<'PYEOF'
+import re, sys
+workflow = open(".github/workflows/nuget.yml", encoding="utf-8").read()
+errors = []
+if re.findall(r"^\s*(?:-\s+)?uses:\s*[^\s@/]+/[^\s@/]+/\.github/workflows/", workflow, re.M):
+    errors.append("nuget.yml uses a workflow of another repository")
+for ref in re.findall(r"^\s*(?:-\s+)?uses:\s*(\S+)", workflow, re.M):
+    if not re.fullmatch(r"[^@\s]+@[0-9a-f]{40}", ref):
+        errors.append("nuget.yml action without a full commit id: " + ref)
+if "tags: ['v*']" not in workflow or "if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')" not in workflow:
+    errors.append("nuget.yml does not publish on a v* tag only")
+if workflow.count("dotnet nuget push") != 1 or "environment: nuget" not in workflow:
+    errors.append("nuget.yml push or environment is wrong")
+if errors:
+    sys.exit("gate: " + "; ".join(errors))
+print("nuget.yml: ok")
+PYEOF
+
 step "Java: javadoc with full doclint and warnings as errors"
 javadoc -quiet -Xdoclint:all -Werror -d target/java/javadoc java/src/main/java/com/ricemath/lindblad/*.java
 
