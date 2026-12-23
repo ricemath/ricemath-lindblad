@@ -69,7 +69,7 @@ public final class LoaderTest {
             NativeCall.resourceName("Plan9", "riscv64", "x.so");
             ReplayTest.require(false, "unknown platform accepted");
         } catch (UnsatisfiedLinkError expected) {
-            ReplayTest.require(expected.getMessage().contains("plan9-riscv64")
+            ReplayTest.require(expected.getMessage().contains("Plan9-riscv64")
                     && expected.getMessage().contains("ricemath.lindblad.lib"), expected.getMessage());
         }
         ReplayTest.require(NativeCall.resourceName("Mac OS X", "aarch64", "l.dylib")
