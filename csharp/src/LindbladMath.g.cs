@@ -24,7 +24,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void ComplexExpm(long n, double[] a, double t, double[] output, double[] work) => ComplexExpm(n, (ReadOnlySpan<double>)a, t, (Span<double>)output, (Span<double>)work);
+    /// <summary>Compute exp(t A); t has the inverse unit of A. Array overload.</summary> public static void ComplexExpm(long n, double[] a, double t, double[] output, double[] work) => ComplexExpm(n, (ReadOnlySpan<double>)a, t, (Span<double>)output, (Span<double>)work);
     /// <summary>Compute exp(t A); t has the inverse unit of A.</summary>
     public static void ComplexExpm(long n, ReadOnlySpan<float> a, float t, Span<float> output, Span<float> work)
     {
@@ -40,7 +40,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void ComplexExpm(long n, float[] a, float t, float[] output, float[] work) => ComplexExpm(n, (ReadOnlySpan<float>)a, t, (Span<float>)output, (Span<float>)work);
+    /// <summary>Compute exp(t A); t has the inverse unit of A. Array overload.</summary> public static void ComplexExpm(long n, float[] a, float t, float[] output, float[] work) => ComplexExpm(n, (ReadOnlySpan<float>)a, t, (Span<float>)output, (Span<float>)work);
     /// <summary>Evaluate the Lindblad right-hand side for the model and state rho.</summary>
     public static void LindbladRhs(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> rho, Span<double> output, Span<double> work)
     {
@@ -58,7 +58,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void LindbladRhs(long d, double[] h, double[] jumps, double[] rates, double[] rho, double[] output, double[] work) => LindbladRhs(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)rho, (Span<double>)output, (Span<double>)work);
+    /// <summary>Evaluate the Lindblad right-hand side for the model and state rho. Array overload.</summary> public static void LindbladRhs(long d, double[] h, double[] jumps, double[] rates, double[] rho, double[] output, double[] work) => LindbladRhs(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)rho, (Span<double>)output, (Span<double>)work);
     /// <summary>Evaluate the Lindblad right-hand side for the model and state rho.</summary>
     public static void LindbladRhs(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> rho, Span<float> output, Span<float> work)
     {
@@ -76,7 +76,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void LindbladRhs(long d, float[] h, float[] jumps, float[] rates, float[] rho, float[] output, float[] work) => LindbladRhs(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)rho, (Span<float>)output, (Span<float>)work);
+    /// <summary>Evaluate the Lindblad right-hand side for the model and state rho. Array overload.</summary> public static void LindbladRhs(long d, float[] h, float[] jumps, float[] rates, float[] rho, float[] output, float[] work) => LindbladRhs(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)rho, (Span<float>)output, (Span<float>)work);
     /// <summary>Write the Liouvillian of the model; out has d^4 entries.</summary>
     public static void Liouvillian(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, Span<double> output, Span<double> work)
     {
@@ -93,7 +93,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void Liouvillian(long d, double[] h, double[] jumps, double[] rates, double[] output, double[] work) => Liouvillian(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (Span<double>)output, (Span<double>)work);
+    /// <summary>Write the Liouvillian of the model; out has d^4 entries. Array overload.</summary> public static void Liouvillian(long d, double[] h, double[] jumps, double[] rates, double[] output, double[] work) => Liouvillian(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (Span<double>)output, (Span<double>)work);
     /// <summary>Write the Liouvillian of the model; out has d^4 entries.</summary>
     public static void Liouvillian(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, Span<float> output, Span<float> work)
     {
@@ -110,7 +110,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void Liouvillian(long d, float[] h, float[] jumps, float[] rates, float[] output, float[] work) => Liouvillian(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (Span<float>)output, (Span<float>)work);
+    /// <summary>Write the Liouvillian of the model; out has d^4 entries. Array overload.</summary> public static void Liouvillian(long d, float[] h, float[] jumps, float[] rates, float[] output, float[] work) => Liouvillian(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (Span<float>)output, (Span<float>)work);
     /// <summary>Write the effective non-Hermitian Hamiltonian of the model.</summary>
     public static void EffectiveHamiltonian(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, Span<double> output)
     {
@@ -126,7 +126,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void EffectiveHamiltonian(long d, double[] h, double[] jumps, double[] rates, double[] output) => EffectiveHamiltonian(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (Span<double>)output);
+    /// <summary>Write the effective non-Hermitian Hamiltonian of the model. Array overload.</summary> public static void EffectiveHamiltonian(long d, double[] h, double[] jumps, double[] rates, double[] output) => EffectiveHamiltonian(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (Span<double>)output);
     /// <summary>Write the effective non-Hermitian Hamiltonian of the model.</summary>
     public static void EffectiveHamiltonian(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, Span<float> output)
     {
@@ -142,7 +142,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void EffectiveHamiltonian(long d, float[] h, float[] jumps, float[] rates, float[] output) => EffectiveHamiltonian(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (Span<float>)output);
+    /// <summary>Write the effective non-Hermitian Hamiltonian of the model. Array overload.</summary> public static void EffectiveHamiltonian(long d, float[] h, float[] jumps, float[] rates, float[] output) => EffectiveHamiltonian(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (Span<float>)output);
     /// <summary>Integrate rho0 to time t with step control; steps gets the accepted step count.</summary>
     public static long EvolveAdaptive(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> rho0, double t, double tol, Span<double> output, Span<double> work)
     {
@@ -162,7 +162,7 @@ public static unsafe partial class LindbladMath
         return checked((long)result);
     }
 
-    public static long EvolveAdaptive(long d, double[] h, double[] jumps, double[] rates, double[] rho0, double t, double tol, double[] output, double[] work) => EvolveAdaptive(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)rho0, t, tol, (Span<double>)output, (Span<double>)work);
+    /// <summary>Integrate rho0 to time t with step control; steps gets the accepted step count. Array overload.</summary> public static long EvolveAdaptive(long d, double[] h, double[] jumps, double[] rates, double[] rho0, double t, double tol, double[] output, double[] work) => EvolveAdaptive(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)rho0, t, tol, (Span<double>)output, (Span<double>)work);
     /// <summary>Integrate rho0 to time t with step control; steps gets the accepted step count.</summary>
     public static long EvolveAdaptive(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> rho0, float t, float tol, Span<float> output, Span<float> work)
     {
@@ -182,7 +182,7 @@ public static unsafe partial class LindbladMath
         return checked((long)result);
     }
 
-    public static long EvolveAdaptive(long d, float[] h, float[] jumps, float[] rates, float[] rho0, float t, float tol, float[] output, float[] work) => EvolveAdaptive(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)rho0, t, tol, (Span<float>)output, (Span<float>)work);
+    /// <summary>Integrate rho0 to time t with step control; steps gets the accepted step count. Array overload.</summary> public static long EvolveAdaptive(long d, float[] h, float[] jumps, float[] rates, float[] rho0, float t, float tol, float[] output, float[] work) => EvolveAdaptive(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)rho0, t, tol, (Span<float>)output, (Span<float>)work);
     /// <summary>Write psi / |psi| and its norm.</summary>
     public static double NormalizeKet(long d, ReadOnlySpan<double> psi, Span<double> output)
     {
@@ -199,7 +199,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static double NormalizeKet(long d, double[] psi, double[] output) => NormalizeKet(d, (ReadOnlySpan<double>)psi, (Span<double>)output);
+    /// <summary>Write psi / |psi| and its norm. Array overload.</summary> public static double NormalizeKet(long d, double[] psi, double[] output) => NormalizeKet(d, (ReadOnlySpan<double>)psi, (Span<double>)output);
     /// <summary>Write psi / |psi| and its norm.</summary>
     public static float NormalizeKet(long d, ReadOnlySpan<float> psi, Span<float> output)
     {
@@ -216,7 +216,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static float NormalizeKet(long d, float[] psi, float[] output) => NormalizeKet(d, (ReadOnlySpan<float>)psi, (Span<float>)output);
+    /// <summary>Write psi / |psi| and its norm. Array overload.</summary> public static float NormalizeKet(long d, float[] psi, float[] output) => NormalizeKet(d, (ReadOnlySpan<float>)psi, (Span<float>)output);
     /// <summary>Write the jump rates (one per operator) and their sum.</summary>
     public static double JumpProbabilities(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> psi, Span<double> output)
     {
@@ -234,7 +234,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static double JumpProbabilities(long d, double[] h, double[] jumps, double[] rates, double[] psi, double[] output) => JumpProbabilities(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)psi, (Span<double>)output);
+    /// <summary>Write the jump rates (one per operator) and their sum. Array overload.</summary> public static double JumpProbabilities(long d, double[] h, double[] jumps, double[] rates, double[] psi, double[] output) => JumpProbabilities(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)psi, (Span<double>)output);
     /// <summary>Write the jump rates (one per operator) and their sum.</summary>
     public static float JumpProbabilities(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> psi, Span<float> output)
     {
@@ -252,7 +252,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static float JumpProbabilities(long d, float[] h, float[] jumps, float[] rates, float[] psi, float[] output) => JumpProbabilities(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)psi, (Span<float>)output);
+    /// <summary>Write the jump rates (one per operator) and their sum. Array overload.</summary> public static float JumpProbabilities(long d, float[] h, float[] jumps, float[] rates, float[] psi, float[] output) => JumpProbabilities(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)psi, (Span<float>)output);
     /// <summary>Write the normalized state after jump `which`.</summary>
     public static void ApplyJump(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, long which, ReadOnlySpan<double> psi, Span<double> output)
     {
@@ -269,7 +269,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void ApplyJump(long d, double[] h, double[] jumps, double[] rates, long which, double[] psi, double[] output) => ApplyJump(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, which, (ReadOnlySpan<double>)psi, (Span<double>)output);
+    /// <summary>Write the normalized state after jump `which`. Array overload.</summary> public static void ApplyJump(long d, double[] h, double[] jumps, double[] rates, long which, double[] psi, double[] output) => ApplyJump(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, which, (ReadOnlySpan<double>)psi, (Span<double>)output);
     /// <summary>Write the normalized state after jump `which`.</summary>
     public static void ApplyJump(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, long which, ReadOnlySpan<float> psi, Span<float> output)
     {
@@ -286,7 +286,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void ApplyJump(long d, float[] h, float[] jumps, float[] rates, long which, float[] psi, float[] output) => ApplyJump(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, which, (ReadOnlySpan<float>)psi, (Span<float>)output);
+    /// <summary>Write the normalized state after jump `which`. Array overload.</summary> public static void ApplyJump(long d, float[] h, float[] jumps, float[] rates, long which, float[] psi, float[] output) => ApplyJump(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, which, (ReadOnlySpan<float>)psi, (Span<float>)output);
     /// <summary>Write Tr(op rho).</summary>
     public static Complex Expectation(long d, ReadOnlySpan<double> op, ReadOnlySpan<double> rho)
     {
@@ -303,7 +303,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static Complex Expectation(long d, double[] op, double[] rho) => Expectation(d, (ReadOnlySpan<double>)op, (ReadOnlySpan<double>)rho);
+    /// <summary>Write Tr(op rho). Array overload.</summary> public static Complex Expectation(long d, double[] op, double[] rho) => Expectation(d, (ReadOnlySpan<double>)op, (ReadOnlySpan<double>)rho);
     /// <summary>Write Tr(op rho).</summary>
     public static Complex32 Expectation(long d, ReadOnlySpan<float> op, ReadOnlySpan<float> rho)
     {
@@ -320,7 +320,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static Complex32 Expectation(long d, float[] op, float[] rho) => Expectation(d, (ReadOnlySpan<float>)op, (ReadOnlySpan<float>)rho);
+    /// <summary>Write Tr(op rho). Array overload.</summary> public static Complex32 Expectation(long d, float[] op, float[] rho) => Expectation(d, (ReadOnlySpan<float>)op, (ReadOnlySpan<float>)rho);
     /// <summary>Write the trace of a.</summary>
     public static Complex TraceOf(long d, ReadOnlySpan<double> a)
     {
@@ -336,7 +336,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static Complex TraceOf(long d, double[] a) => TraceOf(d, (ReadOnlySpan<double>)a);
+    /// <summary>Write the trace of a. Array overload.</summary> public static Complex TraceOf(long d, double[] a) => TraceOf(d, (ReadOnlySpan<double>)a);
     /// <summary>Write the trace of a.</summary>
     public static Complex32 TraceOf(long d, ReadOnlySpan<float> a)
     {
@@ -352,7 +352,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static Complex32 TraceOf(long d, float[] a) => TraceOf(d, (ReadOnlySpan<float>)a);
+    /// <summary>Write the trace of a. Array overload.</summary> public static Complex32 TraceOf(long d, float[] a) => TraceOf(d, (ReadOnlySpan<float>)a);
     /// <summary>Write the largest entry of |a - a^H|.</summary>
     public static double HermiticityDefect(long d, ReadOnlySpan<double> a)
     {
@@ -368,7 +368,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static double HermiticityDefect(long d, double[] a) => HermiticityDefect(d, (ReadOnlySpan<double>)a);
+    /// <summary>Write the largest entry of |a - a^H|. Array overload.</summary> public static double HermiticityDefect(long d, double[] a) => HermiticityDefect(d, (ReadOnlySpan<double>)a);
     /// <summary>Write the largest entry of |a - a^H|.</summary>
     public static float HermiticityDefect(long d, ReadOnlySpan<float> a)
     {
@@ -384,7 +384,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static float HermiticityDefect(long d, float[] a) => HermiticityDefect(d, (ReadOnlySpan<float>)a);
+    /// <summary>Write the largest entry of |a - a^H|. Array overload.</summary> public static float HermiticityDefect(long d, float[] a) => HermiticityDefect(d, (ReadOnlySpan<float>)a);
     /// <summary>Write the purity Re Tr(rho rho).</summary>
     public static double PurityOf(long d, ReadOnlySpan<double> rho)
     {
@@ -400,7 +400,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static double PurityOf(long d, double[] rho) => PurityOf(d, (ReadOnlySpan<double>)rho);
+    /// <summary>Write the purity Re Tr(rho rho). Array overload.</summary> public static double PurityOf(long d, double[] rho) => PurityOf(d, (ReadOnlySpan<double>)rho);
     /// <summary>Write the purity Re Tr(rho rho).</summary>
     public static float PurityOf(long d, ReadOnlySpan<float> rho)
     {
@@ -416,7 +416,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static float PurityOf(long d, float[] rho) => PurityOf(d, (ReadOnlySpan<float>)rho);
+    /// <summary>Write the purity Re Tr(rho rho). Array overload.</summary> public static float PurityOf(long d, float[] rho) => PurityOf(d, (ReadOnlySpan<float>)rho);
     /// <summary>Write the d ascending eigenvalues of a Hermitian matrix.</summary>
     public static void HermitianEigenvalues(long d, ReadOnlySpan<double> a, Span<double> output, Span<double> work)
     {
@@ -431,7 +431,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void HermitianEigenvalues(long d, double[] a, double[] output, double[] work) => HermitianEigenvalues(d, (ReadOnlySpan<double>)a, (Span<double>)output, (Span<double>)work);
+    /// <summary>Write the d ascending eigenvalues of a Hermitian matrix. Array overload.</summary> public static void HermitianEigenvalues(long d, double[] a, double[] output, double[] work) => HermitianEigenvalues(d, (ReadOnlySpan<double>)a, (Span<double>)output, (Span<double>)work);
     /// <summary>Write the d ascending eigenvalues of a Hermitian matrix.</summary>
     public static void HermitianEigenvalues(long d, ReadOnlySpan<float> a, Span<float> output, Span<float> work)
     {
@@ -446,7 +446,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void HermitianEigenvalues(long d, float[] a, float[] output, float[] work) => HermitianEigenvalues(d, (ReadOnlySpan<float>)a, (Span<float>)output, (Span<float>)work);
+    /// <summary>Write the d ascending eigenvalues of a Hermitian matrix. Array overload.</summary> public static void HermitianEigenvalues(long d, float[] a, float[] output, float[] work) => HermitianEigenvalues(d, (ReadOnlySpan<float>)a, (Span<float>)output, (Span<float>)work);
     /// <summary>Write the von Neumann entropy of rho.</summary>
     public static double VonNeumannEntropy(long d, ReadOnlySpan<double> rho, Span<double> work)
     {
@@ -463,7 +463,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static double VonNeumannEntropy(long d, double[] rho, double[] work) => VonNeumannEntropy(d, (ReadOnlySpan<double>)rho, (Span<double>)work);
+    /// <summary>Write the von Neumann entropy of rho. Array overload.</summary> public static double VonNeumannEntropy(long d, double[] rho, double[] work) => VonNeumannEntropy(d, (ReadOnlySpan<double>)rho, (Span<double>)work);
     /// <summary>Write the von Neumann entropy of rho.</summary>
     public static float VonNeumannEntropy(long d, ReadOnlySpan<float> rho, Span<float> work)
     {
@@ -480,7 +480,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static float VonNeumannEntropy(long d, float[] rho, float[] work) => VonNeumannEntropy(d, (ReadOnlySpan<float>)rho, (Span<float>)work);
+    /// <summary>Write the von Neumann entropy of rho. Array overload.</summary> public static float VonNeumannEntropy(long d, float[] rho, float[] work) => VonNeumannEntropy(d, (ReadOnlySpan<float>)rho, (Span<float>)work);
     /// <summary>Write the trace distance of two states.</summary>
     public static double TraceDistance(long d, ReadOnlySpan<double> rho, ReadOnlySpan<double> sigma, Span<double> work)
     {
@@ -498,7 +498,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static double TraceDistance(long d, double[] rho, double[] sigma, double[] work) => TraceDistance(d, (ReadOnlySpan<double>)rho, (ReadOnlySpan<double>)sigma, (Span<double>)work);
+    /// <summary>Write the trace distance of two states. Array overload.</summary> public static double TraceDistance(long d, double[] rho, double[] sigma, double[] work) => TraceDistance(d, (ReadOnlySpan<double>)rho, (ReadOnlySpan<double>)sigma, (Span<double>)work);
     /// <summary>Write the trace distance of two states.</summary>
     public static float TraceDistance(long d, ReadOnlySpan<float> rho, ReadOnlySpan<float> sigma, Span<float> work)
     {
@@ -516,7 +516,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static float TraceDistance(long d, float[] rho, float[] sigma, float[] work) => TraceDistance(d, (ReadOnlySpan<float>)rho, (ReadOnlySpan<float>)sigma, (Span<float>)work);
+    /// <summary>Write the trace distance of two states. Array overload.</summary> public static float TraceDistance(long d, float[] rho, float[] sigma, float[] work) => TraceDistance(d, (ReadOnlySpan<float>)rho, (ReadOnlySpan<float>)sigma, (Span<float>)work);
     /// <summary>Write the eigenvalues and eigenvectors (columns) of a Hermitian matrix.</summary>
     public static void HermitianEigensystem(long d, ReadOnlySpan<double> a, Span<double> work, Span<double> values, Span<double> vectors)
     {
@@ -532,7 +532,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void HermitianEigensystem(long d, double[] a, double[] work, double[] values, double[] vectors) => HermitianEigensystem(d, (ReadOnlySpan<double>)a, (Span<double>)work, (Span<double>)values, (Span<double>)vectors);
+    /// <summary>Write the eigenvalues and eigenvectors (columns) of a Hermitian matrix. Array overload.</summary> public static void HermitianEigensystem(long d, double[] a, double[] work, double[] values, double[] vectors) => HermitianEigensystem(d, (ReadOnlySpan<double>)a, (Span<double>)work, (Span<double>)values, (Span<double>)vectors);
     /// <summary>Write the eigenvalues and eigenvectors (columns) of a Hermitian matrix.</summary>
     public static void HermitianEigensystem(long d, ReadOnlySpan<float> a, Span<float> work, Span<float> values, Span<float> vectors)
     {
@@ -548,7 +548,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void HermitianEigensystem(long d, float[] a, float[] work, float[] values, float[] vectors) => HermitianEigensystem(d, (ReadOnlySpan<float>)a, (Span<float>)work, (Span<float>)values, (Span<float>)vectors);
+    /// <summary>Write the eigenvalues and eigenvectors (columns) of a Hermitian matrix. Array overload.</summary> public static void HermitianEigensystem(long d, float[] a, float[] work, float[] values, float[] vectors) => HermitianEigensystem(d, (ReadOnlySpan<float>)a, (Span<float>)work, (Span<float>)values, (Span<float>)vectors);
     /// <summary>Write the fidelity of two states.</summary>
     public static double StateFidelity(long d, ReadOnlySpan<double> rho, ReadOnlySpan<double> sigma, Span<double> work)
     {
@@ -566,7 +566,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static double StateFidelity(long d, double[] rho, double[] sigma, double[] work) => StateFidelity(d, (ReadOnlySpan<double>)rho, (ReadOnlySpan<double>)sigma, (Span<double>)work);
+    /// <summary>Write the fidelity of two states. Array overload.</summary> public static double StateFidelity(long d, double[] rho, double[] sigma, double[] work) => StateFidelity(d, (ReadOnlySpan<double>)rho, (ReadOnlySpan<double>)sigma, (Span<double>)work);
     /// <summary>Write the fidelity of two states.</summary>
     public static float StateFidelity(long d, ReadOnlySpan<float> rho, ReadOnlySpan<float> sigma, Span<float> work)
     {
@@ -584,7 +584,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static float StateFidelity(long d, float[] rho, float[] sigma, float[] work) => StateFidelity(d, (ReadOnlySpan<float>)rho, (ReadOnlySpan<float>)sigma, (Span<float>)work);
+    /// <summary>Write the fidelity of two states. Array overload.</summary> public static float StateFidelity(long d, float[] rho, float[] sigma, float[] work) => StateFidelity(d, (ReadOnlySpan<float>)rho, (ReadOnlySpan<float>)sigma, (Span<float>)work);
     /// <summary>Write the oscillator annihilation operator.</summary>
     public static void Destroy(long d, Span<double> output)
     {
@@ -598,7 +598,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void Destroy(long d, double[] output) => Destroy(d, (Span<double>)output);
+    /// <summary>Write the oscillator annihilation operator. Array overload.</summary> public static void Destroy(long d, double[] output) => Destroy(d, (Span<double>)output);
     /// <summary>Write the oscillator annihilation operator.</summary>
     public static void Destroy(long d, Span<float> output)
     {
@@ -612,7 +612,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void Destroy(long d, float[] output) => Destroy(d, (Span<float>)output);
+    /// <summary>Write the oscillator annihilation operator. Array overload.</summary> public static void Destroy(long d, float[] output) => Destroy(d, (Span<float>)output);
     /// <summary>Write the oscillator creation operator.</summary>
     public static void Create(long d, Span<double> output)
     {
@@ -626,7 +626,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void Create(long d, double[] output) => Create(d, (Span<double>)output);
+    /// <summary>Write the oscillator creation operator. Array overload.</summary> public static void Create(long d, double[] output) => Create(d, (Span<double>)output);
     /// <summary>Write the oscillator creation operator.</summary>
     public static void Create(long d, Span<float> output)
     {
@@ -640,7 +640,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void Create(long d, float[] output) => Create(d, (Span<float>)output);
+    /// <summary>Write the oscillator creation operator. Array overload.</summary> public static void Create(long d, float[] output) => Create(d, (Span<float>)output);
     /// <summary>Write the oscillator number operator.</summary>
     public static void NumberOperator(long d, Span<double> output)
     {
@@ -654,7 +654,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void NumberOperator(long d, double[] output) => NumberOperator(d, (Span<double>)output);
+    /// <summary>Write the oscillator number operator. Array overload.</summary> public static void NumberOperator(long d, double[] output) => NumberOperator(d, (Span<double>)output);
     /// <summary>Write the oscillator number operator.</summary>
     public static void NumberOperator(long d, Span<float> output)
     {
@@ -668,7 +668,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void NumberOperator(long d, float[] output) => NumberOperator(d, (Span<float>)output);
+    /// <summary>Write the oscillator number operator. Array overload.</summary> public static void NumberOperator(long d, float[] output) => NumberOperator(d, (Span<float>)output);
     /// <summary>Write a normalized truncated thermal state.</summary>
     public static void ThermalState(long d, double nbar, Span<double> output)
     {
@@ -682,7 +682,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void ThermalState(long d, double nbar, double[] output) => ThermalState(d, nbar, (Span<double>)output);
+    /// <summary>Write a normalized truncated thermal state. Array overload.</summary> public static void ThermalState(long d, double nbar, double[] output) => ThermalState(d, nbar, (Span<double>)output);
     /// <summary>Write a normalized truncated thermal state.</summary>
     public static void ThermalState(long d, float nbar, Span<float> output)
     {
@@ -696,7 +696,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void ThermalState(long d, float nbar, float[] output) => ThermalState(d, nbar, (Span<float>)output);
+    /// <summary>Write a normalized truncated thermal state. Array overload.</summary> public static void ThermalState(long d, float nbar, float[] output) => ThermalState(d, nbar, (Span<float>)output);
     /// <summary>Write a normalized truncated coherent ket.</summary>
     public static void CoherentKet(long d, Complex alpha, Span<double> output)
     {
@@ -710,7 +710,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void CoherentKet(long d, Complex alpha, double[] output) => CoherentKet(d, alpha, (Span<double>)output);
+    /// <summary>Write a normalized truncated coherent ket. Array overload.</summary> public static void CoherentKet(long d, Complex alpha, double[] output) => CoherentKet(d, alpha, (Span<double>)output);
     /// <summary>Write a normalized truncated coherent ket.</summary>
     public static void CoherentKet(long d, Complex32 alpha, Span<float> output)
     {
@@ -724,7 +724,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void CoherentKet(long d, Complex32 alpha, float[] output) => CoherentKet(d, alpha, (Span<float>)output);
+    /// <summary>Write a normalized truncated coherent ket. Array overload.</summary> public static void CoherentKet(long d, Complex32 alpha, float[] output) => CoherentKet(d, alpha, (Span<float>)output);
     /// <summary>Write J_z in ascending magnetic order.</summary>
     public static void SpinZ(long d, Span<double> output)
     {
@@ -738,7 +738,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void SpinZ(long d, double[] output) => SpinZ(d, (Span<double>)output);
+    /// <summary>Write J_z in ascending magnetic order. Array overload.</summary> public static void SpinZ(long d, double[] output) => SpinZ(d, (Span<double>)output);
     /// <summary>Write J_z in ascending magnetic order.</summary>
     public static void SpinZ(long d, Span<float> output)
     {
@@ -752,7 +752,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void SpinZ(long d, float[] output) => SpinZ(d, (Span<float>)output);
+    /// <summary>Write J_z in ascending magnetic order. Array overload.</summary> public static void SpinZ(long d, float[] output) => SpinZ(d, (Span<float>)output);
     /// <summary>Write J_+ in ascending magnetic order.</summary>
     public static void SpinRaise(long d, Span<double> output)
     {
@@ -766,7 +766,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void SpinRaise(long d, double[] output) => SpinRaise(d, (Span<double>)output);
+    /// <summary>Write J_+ in ascending magnetic order. Array overload.</summary> public static void SpinRaise(long d, double[] output) => SpinRaise(d, (Span<double>)output);
     /// <summary>Write J_+ in ascending magnetic order.</summary>
     public static void SpinRaise(long d, Span<float> output)
     {
@@ -780,7 +780,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void SpinRaise(long d, float[] output) => SpinRaise(d, (Span<float>)output);
+    /// <summary>Write J_+ in ascending magnetic order. Array overload.</summary> public static void SpinRaise(long d, float[] output) => SpinRaise(d, (Span<float>)output);
     /// <summary>Write J_- in ascending magnetic order.</summary>
     public static void SpinLower(long d, Span<double> output)
     {
@@ -794,7 +794,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void SpinLower(long d, double[] output) => SpinLower(d, (Span<double>)output);
+    /// <summary>Write J_- in ascending magnetic order. Array overload.</summary> public static void SpinLower(long d, double[] output) => SpinLower(d, (Span<double>)output);
     /// <summary>Write J_- in ascending magnetic order.</summary>
     public static void SpinLower(long d, Span<float> output)
     {
@@ -808,7 +808,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void SpinLower(long d, float[] output) => SpinLower(d, (Span<float>)output);
+    /// <summary>Write J_- in ascending magnetic order. Array overload.</summary> public static void SpinLower(long d, float[] output) => SpinLower(d, (Span<float>)output);
     /// <summary>Write J_x in ascending magnetic order.</summary>
     public static void SpinX(long d, Span<double> output)
     {
@@ -822,7 +822,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void SpinX(long d, double[] output) => SpinX(d, (Span<double>)output);
+    /// <summary>Write J_x in ascending magnetic order. Array overload.</summary> public static void SpinX(long d, double[] output) => SpinX(d, (Span<double>)output);
     /// <summary>Write J_x in ascending magnetic order.</summary>
     public static void SpinX(long d, Span<float> output)
     {
@@ -836,7 +836,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void SpinX(long d, float[] output) => SpinX(d, (Span<float>)output);
+    /// <summary>Write J_x in ascending magnetic order. Array overload.</summary> public static void SpinX(long d, float[] output) => SpinX(d, (Span<float>)output);
     /// <summary>Write J_y in ascending magnetic order.</summary>
     public static void SpinY(long d, Span<double> output)
     {
@@ -850,7 +850,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void SpinY(long d, double[] output) => SpinY(d, (Span<double>)output);
+    /// <summary>Write J_y in ascending magnetic order. Array overload.</summary> public static void SpinY(long d, double[] output) => SpinY(d, (Span<double>)output);
     /// <summary>Write J_y in ascending magnetic order.</summary>
     public static void SpinY(long d, Span<float> output)
     {
@@ -864,7 +864,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void SpinY(long d, float[] output) => SpinY(d, (Span<float>)output);
+    /// <summary>Write J_y in ascending magnetic order. Array overload.</summary> public static void SpinY(long d, float[] output) => SpinY(d, (Span<float>)output);
     /// <summary>Call core propagator; scratch is caller-owned and outputs are written on success.</summary>
     public static void Propagator(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, double t, Span<double> output, Span<double> work)
     {
@@ -881,7 +881,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void Propagator(long d, double[] h, double[] jumps, double[] rates, double t, double[] output, double[] work) => Propagator(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, t, (Span<double>)output, (Span<double>)work);
+    /// <summary>Call core propagator; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static void Propagator(long d, double[] h, double[] jumps, double[] rates, double t, double[] output, double[] work) => Propagator(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, t, (Span<double>)output, (Span<double>)work);
     /// <summary>Call core propagator; scratch is caller-owned and outputs are written on success.</summary>
     public static void Propagator(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, float t, Span<float> output, Span<float> work)
     {
@@ -898,7 +898,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void Propagator(long d, float[] h, float[] jumps, float[] rates, float t, float[] output, float[] work) => Propagator(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, t, (Span<float>)output, (Span<float>)work);
+    /// <summary>Call core propagator; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static void Propagator(long d, float[] h, float[] jumps, float[] rates, float t, float[] output, float[] work) => Propagator(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, t, (Span<float>)output, (Span<float>)work);
     /// <summary>Call core evolve_exact; scratch is caller-owned and outputs are written on success.</summary>
     public static void EvolveExact(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> rho0, double t, Span<double> output, Span<double> work)
     {
@@ -916,7 +916,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void EvolveExact(long d, double[] h, double[] jumps, double[] rates, double[] rho0, double t, double[] output, double[] work) => EvolveExact(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)rho0, t, (Span<double>)output, (Span<double>)work);
+    /// <summary>Call core evolve_exact; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static void EvolveExact(long d, double[] h, double[] jumps, double[] rates, double[] rho0, double t, double[] output, double[] work) => EvolveExact(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)rho0, t, (Span<double>)output, (Span<double>)work);
     /// <summary>Call core evolve_exact; scratch is caller-owned and outputs are written on success.</summary>
     public static void EvolveExact(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> rho0, float t, Span<float> output, Span<float> work)
     {
@@ -934,7 +934,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void EvolveExact(long d, float[] h, float[] jumps, float[] rates, float[] rho0, float t, float[] output, float[] work) => EvolveExact(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)rho0, t, (Span<float>)output, (Span<float>)work);
+    /// <summary>Call core evolve_exact; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static void EvolveExact(long d, float[] h, float[] jumps, float[] rates, float[] rho0, float t, float[] output, float[] work) => EvolveExact(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)rho0, t, (Span<float>)output, (Span<float>)work);
     /// <summary>Call core two_time_correlation; scratch is caller-owned and outputs are written on success.</summary>
     public static Complex TwoTimeCorrelation(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> a, ReadOnlySpan<double> b, ReadOnlySpan<double> rho, double tau, Span<double> work)
     {
@@ -955,7 +955,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static Complex TwoTimeCorrelation(long d, double[] h, double[] jumps, double[] rates, double[] a, double[] b, double[] rho, double tau, double[] work) => TwoTimeCorrelation(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)a, (ReadOnlySpan<double>)b, (ReadOnlySpan<double>)rho, tau, (Span<double>)work);
+    /// <summary>Call core two_time_correlation; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static Complex TwoTimeCorrelation(long d, double[] h, double[] jumps, double[] rates, double[] a, double[] b, double[] rho, double tau, double[] work) => TwoTimeCorrelation(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)a, (ReadOnlySpan<double>)b, (ReadOnlySpan<double>)rho, tau, (Span<double>)work);
     /// <summary>Call core two_time_correlation; scratch is caller-owned and outputs are written on success.</summary>
     public static Complex32 TwoTimeCorrelation(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> a, ReadOnlySpan<float> b, ReadOnlySpan<float> rho, float tau, Span<float> work)
     {
@@ -976,7 +976,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static Complex32 TwoTimeCorrelation(long d, float[] h, float[] jumps, float[] rates, float[] a, float[] b, float[] rho, float tau, float[] work) => TwoTimeCorrelation(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)a, (ReadOnlySpan<float>)b, (ReadOnlySpan<float>)rho, tau, (Span<float>)work);
+    /// <summary>Call core two_time_correlation; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static Complex32 TwoTimeCorrelation(long d, float[] h, float[] jumps, float[] rates, float[] a, float[] b, float[] rho, float tau, float[] work) => TwoTimeCorrelation(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)a, (ReadOnlySpan<float>)b, (ReadOnlySpan<float>)rho, tau, (Span<float>)work);
     /// <summary>Call core correlation_series; scratch is caller-owned and outputs are written on success. At most 65536 samples are supported.</summary>
     public static void CorrelationSeries(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> a, ReadOnlySpan<double> b, ReadOnlySpan<double> rho, double dtau, Span<double> output, Span<double> work)
     {
@@ -996,7 +996,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void CorrelationSeries(long d, double[] h, double[] jumps, double[] rates, double[] a, double[] b, double[] rho, double dtau, double[] output, double[] work) => CorrelationSeries(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)a, (ReadOnlySpan<double>)b, (ReadOnlySpan<double>)rho, dtau, (Span<double>)output, (Span<double>)work);
+    /// <summary>Call core correlation_series; scratch is caller-owned and outputs are written on success. At most 65536 samples are supported. Array overload.</summary> public static void CorrelationSeries(long d, double[] h, double[] jumps, double[] rates, double[] a, double[] b, double[] rho, double dtau, double[] output, double[] work) => CorrelationSeries(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)a, (ReadOnlySpan<double>)b, (ReadOnlySpan<double>)rho, dtau, (Span<double>)output, (Span<double>)work);
     /// <summary>Call core correlation_series; scratch is caller-owned and outputs are written on success. At most 65536 samples are supported.</summary>
     public static void CorrelationSeries(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> a, ReadOnlySpan<float> b, ReadOnlySpan<float> rho, float dtau, Span<float> output, Span<float> work)
     {
@@ -1016,7 +1016,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void CorrelationSeries(long d, float[] h, float[] jumps, float[] rates, float[] a, float[] b, float[] rho, float dtau, float[] output, float[] work) => CorrelationSeries(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)a, (ReadOnlySpan<float>)b, (ReadOnlySpan<float>)rho, dtau, (Span<float>)output, (Span<float>)work);
+    /// <summary>Call core correlation_series; scratch is caller-owned and outputs are written on success. At most 65536 samples are supported. Array overload.</summary> public static void CorrelationSeries(long d, float[] h, float[] jumps, float[] rates, float[] a, float[] b, float[] rho, float dtau, float[] output, float[] work) => CorrelationSeries(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)a, (ReadOnlySpan<float>)b, (ReadOnlySpan<float>)rho, dtau, (Span<float>)output, (Span<float>)work);
     /// <summary>Call core evolve_rk4; scratch is caller-owned and outputs are written on success.</summary>
     public static void EvolveRk4(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> rho0, double t, long steps, Span<double> output, Span<double> work)
     {
@@ -1034,7 +1034,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void EvolveRk4(long d, double[] h, double[] jumps, double[] rates, double[] rho0, double t, long steps, double[] output, double[] work) => EvolveRk4(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)rho0, t, steps, (Span<double>)output, (Span<double>)work);
+    /// <summary>Call core evolve_rk4; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static void EvolveRk4(long d, double[] h, double[] jumps, double[] rates, double[] rho0, double t, long steps, double[] output, double[] work) => EvolveRk4(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)rho0, t, steps, (Span<double>)output, (Span<double>)work);
     /// <summary>Call core evolve_rk4; scratch is caller-owned and outputs are written on success.</summary>
     public static void EvolveRk4(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> rho0, float t, long steps, Span<float> output, Span<float> work)
     {
@@ -1052,7 +1052,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void EvolveRk4(long d, float[] h, float[] jumps, float[] rates, float[] rho0, float t, long steps, float[] output, float[] work) => EvolveRk4(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)rho0, t, steps, (Span<float>)output, (Span<float>)work);
+    /// <summary>Call core evolve_rk4; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static void EvolveRk4(long d, float[] h, float[] jumps, float[] rates, float[] rho0, float t, long steps, float[] output, float[] work) => EvolveRk4(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)rho0, t, steps, (Span<float>)output, (Span<float>)work);
     /// <summary>Call core evolve_rk4_driven; scratch is caller-owned and outputs are written on success.</summary>
     public static void EvolveRk4Driven(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> h1, double omega, ReadOnlySpan<double> rho0, double t, long steps, Span<double> output, Span<double> work)
     {
@@ -1071,7 +1071,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void EvolveRk4Driven(long d, double[] h, double[] jumps, double[] rates, double[] h1, double omega, double[] rho0, double t, long steps, double[] output, double[] work) => EvolveRk4Driven(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)h1, omega, (ReadOnlySpan<double>)rho0, t, steps, (Span<double>)output, (Span<double>)work);
+    /// <summary>Call core evolve_rk4_driven; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static void EvolveRk4Driven(long d, double[] h, double[] jumps, double[] rates, double[] h1, double omega, double[] rho0, double t, long steps, double[] output, double[] work) => EvolveRk4Driven(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)h1, omega, (ReadOnlySpan<double>)rho0, t, steps, (Span<double>)output, (Span<double>)work);
     /// <summary>Call core evolve_rk4_driven; scratch is caller-owned and outputs are written on success.</summary>
     public static void EvolveRk4Driven(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> h1, float omega, ReadOnlySpan<float> rho0, float t, long steps, Span<float> output, Span<float> work)
     {
@@ -1090,7 +1090,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void EvolveRk4Driven(long d, float[] h, float[] jumps, float[] rates, float[] h1, float omega, float[] rho0, float t, long steps, float[] output, float[] work) => EvolveRk4Driven(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)h1, omega, (ReadOnlySpan<float>)rho0, t, steps, (Span<float>)output, (Span<float>)work);
+    /// <summary>Call core evolve_rk4_driven; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static void EvolveRk4Driven(long d, float[] h, float[] jumps, float[] rates, float[] h1, float omega, float[] rho0, float t, long steps, float[] output, float[] work) => EvolveRk4Driven(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)h1, omega, (ReadOnlySpan<float>)rho0, t, steps, (Span<float>)output, (Span<float>)work);
     /// <summary>Call core steady_state; scratch is caller-owned and outputs are written on success.</summary>
     public static void SteadyState(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, Span<double> output, Span<double> work)
     {
@@ -1107,7 +1107,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void SteadyState(long d, double[] h, double[] jumps, double[] rates, double[] output, double[] work) => SteadyState(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (Span<double>)output, (Span<double>)work);
+    /// <summary>Call core steady_state; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static void SteadyState(long d, double[] h, double[] jumps, double[] rates, double[] output, double[] work) => SteadyState(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (Span<double>)output, (Span<double>)work);
     /// <summary>Call core steady_state; scratch is caller-owned and outputs are written on success.</summary>
     public static void SteadyState(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, Span<float> output, Span<float> work)
     {
@@ -1124,7 +1124,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void SteadyState(long d, float[] h, float[] jumps, float[] rates, float[] output, float[] work) => SteadyState(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (Span<float>)output, (Span<float>)work);
+    /// <summary>Call core steady_state; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static void SteadyState(long d, float[] h, float[] jumps, float[] rates, float[] output, float[] work) => SteadyState(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (Span<float>)output, (Span<float>)work);
     /// <summary>Call core no_jump_evolve; scratch is caller-owned and outputs are written on success.</summary>
     public static double NoJumpEvolve(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> psi, double t, Span<double> output, Span<double> work)
     {
@@ -1144,7 +1144,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static double NoJumpEvolve(long d, double[] h, double[] jumps, double[] rates, double[] psi, double t, double[] output, double[] work) => NoJumpEvolve(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)psi, t, (Span<double>)output, (Span<double>)work);
+    /// <summary>Call core no_jump_evolve; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static double NoJumpEvolve(long d, double[] h, double[] jumps, double[] rates, double[] psi, double t, double[] output, double[] work) => NoJumpEvolve(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)psi, t, (Span<double>)output, (Span<double>)work);
     /// <summary>Call core no_jump_evolve; scratch is caller-owned and outputs are written on success.</summary>
     public static float NoJumpEvolve(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> psi, float t, Span<float> output, Span<float> work)
     {
@@ -1164,7 +1164,7 @@ public static unsafe partial class LindbladMath
         return result;
     }
 
-    public static float NoJumpEvolve(long d, float[] h, float[] jumps, float[] rates, float[] psi, float t, float[] output, float[] work) => NoJumpEvolve(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)psi, t, (Span<float>)output, (Span<float>)work);
+    /// <summary>Call core no_jump_evolve; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static float NoJumpEvolve(long d, float[] h, float[] jumps, float[] rates, float[] psi, float t, float[] output, float[] work) => NoJumpEvolve(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)psi, t, (Span<float>)output, (Span<float>)work);
     /// <summary>Call core jump_trajectory; scratch is caller-owned and outputs are written on success.</summary>
     public static long JumpTrajectory(long d, ReadOnlySpan<double> h, ReadOnlySpan<double> jumps, ReadOnlySpan<double> rates, ReadOnlySpan<double> psi0, double t, ReadOnlySpan<double> uniforms, Span<double> output, Span<double> work)
     {
@@ -1184,7 +1184,7 @@ public static unsafe partial class LindbladMath
         return checked((long)result);
     }
 
-    public static long JumpTrajectory(long d, double[] h, double[] jumps, double[] rates, double[] psi0, double t, double[] uniforms, double[] output, double[] work) => JumpTrajectory(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)psi0, t, (ReadOnlySpan<double>)uniforms, (Span<double>)output, (Span<double>)work);
+    /// <summary>Call core jump_trajectory; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static long JumpTrajectory(long d, double[] h, double[] jumps, double[] rates, double[] psi0, double t, double[] uniforms, double[] output, double[] work) => JumpTrajectory(d, (ReadOnlySpan<double>)h, (ReadOnlySpan<double>)jumps, (ReadOnlySpan<double>)rates, (ReadOnlySpan<double>)psi0, t, (ReadOnlySpan<double>)uniforms, (Span<double>)output, (Span<double>)work);
     /// <summary>Call core jump_trajectory; scratch is caller-owned and outputs are written on success.</summary>
     public static long JumpTrajectory(long d, ReadOnlySpan<float> h, ReadOnlySpan<float> jumps, ReadOnlySpan<float> rates, ReadOnlySpan<float> psi0, float t, ReadOnlySpan<float> uniforms, Span<float> output, Span<float> work)
     {
@@ -1204,7 +1204,7 @@ public static unsafe partial class LindbladMath
         return checked((long)result);
     }
 
-    public static long JumpTrajectory(long d, float[] h, float[] jumps, float[] rates, float[] psi0, float t, float[] uniforms, float[] output, float[] work) => JumpTrajectory(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)psi0, t, (ReadOnlySpan<float>)uniforms, (Span<float>)output, (Span<float>)work);
+    /// <summary>Call core jump_trajectory; scratch is caller-owned and outputs are written on success. Array overload.</summary> public static long JumpTrajectory(long d, float[] h, float[] jumps, float[] rates, float[] psi0, float t, float[] uniforms, float[] output, float[] work) => JumpTrajectory(d, (ReadOnlySpan<float>)h, (ReadOnlySpan<float>)jumps, (ReadOnlySpan<float>)rates, (ReadOnlySpan<float>)psi0, t, (ReadOnlySpan<float>)uniforms, (Span<float>)output, (Span<float>)work);
     /// <summary>Call core qubit_relaxation; output tails are untouched.</summary>
     public static void QubitRelaxation(double gamma1, double gammaPhi, double omega, ReadOnlySpan<double> rho0, double t, Span<double> output)
     {
@@ -1219,7 +1219,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void QubitRelaxation(double gamma1, double gammaPhi, double omega, double[] rho0, double t, double[] output) => QubitRelaxation(gamma1, gammaPhi, omega, (ReadOnlySpan<double>)rho0, t, (Span<double>)output);
+    /// <summary>Call core qubit_relaxation; output tails are untouched. Array overload.</summary> public static void QubitRelaxation(double gamma1, double gammaPhi, double omega, double[] rho0, double t, double[] output) => QubitRelaxation(gamma1, gammaPhi, omega, (ReadOnlySpan<double>)rho0, t, (Span<double>)output);
     /// <summary>Call core qubit_relaxation; output tails are untouched.</summary>
     public static void QubitRelaxation(float gamma1, float gammaPhi, float omega, ReadOnlySpan<float> rho0, float t, Span<float> output)
     {
@@ -1234,7 +1234,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void QubitRelaxation(float gamma1, float gammaPhi, float omega, float[] rho0, float t, float[] output) => QubitRelaxation(gamma1, gammaPhi, omega, (ReadOnlySpan<float>)rho0, t, (Span<float>)output);
+    /// <summary>Call core qubit_relaxation; output tails are untouched. Array overload.</summary> public static void QubitRelaxation(float gamma1, float gammaPhi, float omega, float[] rho0, float t, float[] output) => QubitRelaxation(gamma1, gammaPhi, omega, (ReadOnlySpan<float>)rho0, t, (Span<float>)output);
     /// <summary>Call core driven_qubit_steady_state; output tails are untouched.</summary>
     public static void DrivenQubitSteadyState(double omegaRabi, double detuning, double gamma1, double gammaPhi, Span<double> output)
     {
@@ -1248,7 +1248,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void DrivenQubitSteadyState(double omegaRabi, double detuning, double gamma1, double gammaPhi, double[] output) => DrivenQubitSteadyState(omegaRabi, detuning, gamma1, gammaPhi, (Span<double>)output);
+    /// <summary>Call core driven_qubit_steady_state; output tails are untouched. Array overload.</summary> public static void DrivenQubitSteadyState(double omegaRabi, double detuning, double gamma1, double gammaPhi, double[] output) => DrivenQubitSteadyState(omegaRabi, detuning, gamma1, gammaPhi, (Span<double>)output);
     /// <summary>Call core driven_qubit_steady_state; output tails are untouched.</summary>
     public static void DrivenQubitSteadyState(float omegaRabi, float detuning, float gamma1, float gammaPhi, Span<float> output)
     {
@@ -1262,7 +1262,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void DrivenQubitSteadyState(float omegaRabi, float detuning, float gamma1, float gammaPhi, float[] output) => DrivenQubitSteadyState(omegaRabi, detuning, gamma1, gammaPhi, (Span<float>)output);
+    /// <summary>Call core driven_qubit_steady_state; output tails are untouched. Array overload.</summary> public static void DrivenQubitSteadyState(float omegaRabi, float detuning, float gamma1, float gammaPhi, float[] output) => DrivenQubitSteadyState(omegaRabi, detuning, gamma1, gammaPhi, (Span<float>)output);
     /// <summary>Call core qubit_thermal_relaxation; output tails are untouched.</summary>
     public static void QubitThermalRelaxation(double gamma1, double nbar, double gammaPhi, double omega, ReadOnlySpan<double> rho0, double t, Span<double> output)
     {
@@ -1277,7 +1277,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void QubitThermalRelaxation(double gamma1, double nbar, double gammaPhi, double omega, double[] rho0, double t, double[] output) => QubitThermalRelaxation(gamma1, nbar, gammaPhi, omega, (ReadOnlySpan<double>)rho0, t, (Span<double>)output);
+    /// <summary>Call core qubit_thermal_relaxation; output tails are untouched. Array overload.</summary> public static void QubitThermalRelaxation(double gamma1, double nbar, double gammaPhi, double omega, double[] rho0, double t, double[] output) => QubitThermalRelaxation(gamma1, nbar, gammaPhi, omega, (ReadOnlySpan<double>)rho0, t, (Span<double>)output);
     /// <summary>Call core qubit_thermal_relaxation; output tails are untouched.</summary>
     public static void QubitThermalRelaxation(float gamma1, float nbar, float gammaPhi, float omega, ReadOnlySpan<float> rho0, float t, Span<float> output)
     {
@@ -1292,7 +1292,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void QubitThermalRelaxation(float gamma1, float nbar, float gammaPhi, float omega, float[] rho0, float t, float[] output) => QubitThermalRelaxation(gamma1, nbar, gammaPhi, omega, (ReadOnlySpan<float>)rho0, t, (Span<float>)output);
+    /// <summary>Call core qubit_thermal_relaxation; output tails are untouched. Array overload.</summary> public static void QubitThermalRelaxation(float gamma1, float nbar, float gammaPhi, float omega, float[] rho0, float t, float[] output) => QubitThermalRelaxation(gamma1, nbar, gammaPhi, omega, (ReadOnlySpan<float>)rho0, t, (Span<float>)output);
     /// <summary>Call core bloch_vector; output tails are untouched.</summary>
     public static void BlochVector(ReadOnlySpan<double> rho, Span<double> output)
     {
@@ -1306,7 +1306,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void BlochVector(double[] rho, double[] output) => BlochVector((ReadOnlySpan<double>)rho, (Span<double>)output);
+    /// <summary>Call core bloch_vector; output tails are untouched. Array overload.</summary> public static void BlochVector(double[] rho, double[] output) => BlochVector((ReadOnlySpan<double>)rho, (Span<double>)output);
     /// <summary>Call core bloch_vector; output tails are untouched.</summary>
     public static void BlochVector(ReadOnlySpan<float> rho, Span<float> output)
     {
@@ -1320,7 +1320,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void BlochVector(float[] rho, float[] output) => BlochVector((ReadOnlySpan<float>)rho, (Span<float>)output);
+    /// <summary>Call core bloch_vector; output tails are untouched. Array overload.</summary> public static void BlochVector(float[] rho, float[] output) => BlochVector((ReadOnlySpan<float>)rho, (Span<float>)output);
     /// <summary>Call core bloch_state; output tails are untouched.</summary>
     public static void BlochState(double x, double y, double z, Span<double> output)
     {
@@ -1334,7 +1334,7 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void BlochState(double x, double y, double z, double[] output) => BlochState(x, y, z, (Span<double>)output);
+    /// <summary>Call core bloch_state; output tails are untouched. Array overload.</summary> public static void BlochState(double x, double y, double z, double[] output) => BlochState(x, y, z, (Span<double>)output);
     /// <summary>Call core bloch_state; output tails are untouched.</summary>
     public static void BlochState(float x, float y, float z, Span<float> output)
     {
@@ -1348,5 +1348,5 @@ public static unsafe partial class LindbladMath
         Check(status, in detail);
     }
 
-    public static void BlochState(float x, float y, float z, float[] output) => BlochState(x, y, z, (Span<float>)output);
+    /// <summary>Call core bloch_state; output tails are untouched. Array overload.</summary> public static void BlochState(float x, float y, float z, float[] output) => BlochState(x, y, z, (Span<float>)output);
 }

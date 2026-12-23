@@ -169,7 +169,7 @@ def gen_math(funcs: list[dict]) -> str:
             arr = [re.sub(r"(?:ReadOnly)?Span<(\w+)>", r"\1[]", x) for x in public]
             names = [("(" + x.rsplit(" ", 1)[0] + ")" if "Span<" in x else "") + x.split()[-1] for x in public]
             call = f"{pascal(f['base'])}({', '.join(names)})"
-            out.append(f"    public static {rt} {pascal(f['base'])}({', '.join(arr)}) => {call};")
+            out.append(f"    /// <summary>{esc(f['doc'])} Array overload.</summary> public static {rt} {pascal(f['base'])}({', '.join(arr)}) => {call};")
     out += ["}", ""]
     return "\n".join(out)
 
