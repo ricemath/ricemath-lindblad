@@ -41,19 +41,18 @@ final class NativeCall implements AutoCloseable {
                 if (selected != null && !selected.isBlank()) {
                     return SymbolLookup.libraryLookup(Path.of(selected).toAbsolutePath(), Arena.global());
                 }
-                String[] resources = {
-                    "/native/" + System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
-                            .replace(' ', '-') + "/" + System.getProperty("os.arch") + "/" + filename,
-                    "/native/" + filename
-                };
-                for (String resource : resources) {
-                    try (InputStream stream = NativeCall.class.getResourceAsStream(resource)) {
-                        if (stream != null) {
-                            Path extracted = Files.createTempFile("ricemath-lindblad-", "-" + filename);
-                            extracted.toFile().deleteOnExit();
-                            Files.copy(stream, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                            return SymbolLookup.libraryLookup(extracted, Arena.global());
-                        }
+                String resource = resourceName(System.getProperty("os.name"),
+                        System.getProperty("os.arch"), filename);
+                try (InputStream stream = NativeCall.class.getResourceAsStream(resource)) {
+                    if (stream != null) {
+                        Path folder = Files.createTempDirectory("ricemath-lindblad-");
+                        Path extracted = folder.resolve(filename);
+                        Files.copy(stream, extracted);
+                        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                            extracted.toFile().delete();
+                            folder.toFile().delete();
+                        }));
+                        return SymbolLookup.libraryLookup(extracted, Arena.global());
                     }
                 }
                 for (String directory : System.getProperty("java.library.path", "").split(
@@ -66,12 +65,35 @@ final class NativeCall implements AutoCloseable {
                 return SymbolLookup.libraryLookup(filename, Arena.global());
             } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError failure) {
                 UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + filename
-                        + "; set -Dricemath.lindblad.lib=/path/to/" + filename
+                        + " for platform " + platformName(System.getProperty("os.name"),
+                                System.getProperty("os.arch")) + "; set -Dricemath.lindblad.lib=/path/to/" + filename
                         + " or RICEMATH_LINDBLAD_LIB (selected: " + selected + ")");
                 error.initCause(failure);
                 throw error;
             }
         }
+    }
+
+    /** Normalised platform name, such as linux-x86_64, or the raw names when unknown. */
+    static String platformName(String osName, String osArch) {
+        String name = osName == null ? "" : osName.toLowerCase(java.util.Locale.ROOT);
+        String os = name.contains("linux") ? "linux" : name.contains("mac") || name.contains("darwin")
+                ? "macos" : name.contains("windows") ? "windows" : null;
+        String machine = osArch == null ? "" : osArch.toLowerCase(java.util.Locale.ROOT);
+        String arch = machine.equals("amd64") || machine.equals("x86_64") ? "x86_64"
+                : machine.equals("aarch64") || machine.equals("arm64") ? "aarch64" : null;
+        return os == null || arch == null ? osName + "-" + osArch : os + "-" + arch;
+    }
+
+    /** Jar entry of the library for a platform; throws for a platform the loader does not know. */
+    static String resourceName(String osName, String osArch, String filename) {
+        String platform = platformName(osName, osArch);
+        if (!java.util.List.of("linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-aarch64",
+                "windows-x86_64", "windows-aarch64").contains(platform)) {
+            throw new UnsatisfiedLinkError("Platform " + platform + " is not supported by the jar;"
+                    + " set -Dricemath.lindblad.lib=/path/to/" + filename + " or RICEMATH_LINDBLAD_LIB");
+        }
+        return "/native/" + platform + "/" + filename;
     }
 
     NativeCall(boolean single) { this.single = single; }
