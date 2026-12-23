@@ -10,9 +10,9 @@ It can predict what you will measure later or what the system settles into.
 **What you can do with it:**
 
 - [Build a model](#modelnew) from an energy table and descriptions of the surroundings.
-- [Prepare a starting state](#operators-and-states), the description of the system at one time.
+- [Prepare a starting <abbr title="The description of a quantum system at one time.">state</abbr>](#operators-and-states), the description of the system at one time.
 - [Follow change over time](#time-evolution) to predict the state later.
-- [Find a steady state](#steady_state), a state that no longer changes.
+- [Find a <abbr title="A state that no longer changes in time.">steady state</abbr>](#steady_state), a state that no longer changes.
 - [Calculate a measurement average](#expectation) or [compare two states](#state_fidelity).
 - [Follow one random history](#jump_trajectory) with sudden changes at random times.
 - [Compare measurements at two times](#two_time_correlation).
@@ -29,7 +29,7 @@ These English Wikipedia links are optional reading aids.
 They are separate from the mathematical source citations in the specifications.
 Hover over a marked term for a short definition.
 
-- **Models:** describe the energy and environmental effects in the [Lindblad equation](https://en.wikipedia.org/wiki/Lindblad_equation), the rule for change used here.
+- **Models:** describe the energy and environmental effects in the [<abbr title="The rule for change using the system energy and environmental channels.">Lindblad equation</abbr>](https://en.wikipedia.org/wiki/Lindblad_equation), the rule for change used here.
 - **Rules for change:** build the <abbr title="The rule for change written as one large matrix acting on a flattened state.">Liouvillian</abbr> from the model; see the [Liouvillian](https://en.wikipedia.org/wiki/Liouvillian_(quantum_mechanics)).
 - **Operators and starting states:** make tables for adding or removing energy units and prepare states; see the [quantum harmonic oscillator](https://en.wikipedia.org/wiki/Quantum_harmonic_oscillator).
 - **Measurements and checks:** calculate averages and compare states stored as a <abbr title="A square table of complex numbers describing a quantum state; its diagonal gives level probabilities.">density matrix</abbr>; see the [density matrix](https://en.wikipedia.org/wiki/Density_matrix).
@@ -52,7 +52,7 @@ Here `gamma1` is the energy-loss <abbr title="How fast a channel acts, in invers
 The input is `rho0 = [0, 0, 0, 1]` in <abbr title="Store the first row, then the second row, and so on in one list.">row-by-row</abbr> order.
 Each entry is a <abbr title="A number with a real part and an imaginary part.">complex number</abbr> with imaginary part zero.
 The excited-level probability is `exp(-gamma1 * t) = exp(-1)`, about `0.36787944117144233`.
-This is about `0.37`, as in the atom example above.
+Rounded to two decimal places, this is about `0.37`.
 The ground-level probability is `1 - exp(-1)`, about `0.6321205588285577`.
 Thus `out` is approximately `[0.6321205588285577, 0, 0, 0.36787944117144233]`.
 The probabilities sum to 1.
@@ -73,7 +73,7 @@ The links below are English Wikipedia reading aids, not source citations.
 - **[Hermitian matrix](https://en.wikipedia.org/wiki/Hermitian_matrix):** a matrix equal to its conjugate transpose. Energies and measurements use such matrices.
 - **[Conjugate transpose](https://en.wikipedia.org/wiki/Conjugate_transpose):** exchange rows with columns and reverse the sign of each imaginary part.
 - **[Hamiltonian](https://en.wikipedia.org/wiki/Hamiltonian_(quantum_mechanics)):** the energy matrix of the system.
-- **[Jump operator](https://en.wikipedia.org/wiki/Lindblad_equation):** a matrix describing one way the surroundings change the system's energy or information.
+- **[Jump operator](https://en.wikipedia.org/wiki/Lindblad_equation):** a matrix describing one way the system loses energy or information to its surroundings. Such channels can also describe energy gained from the surroundings.
 - **Rate:** how fast a channel acts, in 1 per unit time.
 - **[Angular frequency](https://en.wikipedia.org/wiki/Angular_frequency):** the rate of phase rotation, in radians per unit time.
 - **[Dephasing](https://en.wikipedia.org/wiki/Quantum_decoherence):** loss of the relative phase information between levels.
@@ -108,7 +108,7 @@ The links below are English Wikipedia reading aids, not source citations.
 - **Choose a different destination if needed.** [steady_state](#steady_state) solves directly for a state that no longer changes. It does not require a time-evolution run first. The [one-qubit formulas](#one-qubit) give direct alternatives for the models they cover. [complex_expm](#complex_expm) also works on general complex matrices without a model.
 - **Read the result.** Pass the resulting density matrix to [expectation](#expectation) for an average. Use [trace_of](#trace_of), [hermiticity_defect](#hermiticity_defect) and [purity_of](#purity_of) to check it. Use the [other state tools](#look-at-a-state) for eigenvalues, entropy, distance or fidelity. The [Bloch tools](#bloch_vector) convert between a qubit state and its three coordinates.
 - **Relate two times.** [two_time_correlation](#two_time_correlation) takes a model, two measurement matrices, a state and a delay. [correlation_series](#correlation_series) repeats this for a list of delays.
-- **Follow individual histories instead.** [normalize_ket](#normalize_ket) prepares a ket. [jump_trajectory](#jump_trajectory) takes the model, ket and uniform numbers you supply. It returns a final ket and counts how many jumps and numbers it used. [jump_probabilities](#jump_probabilities), [apply_jump](#apply_jump) and [no_jump_evolve](#no_jump_evolve) let you build a custom loop. You average histories yourself.
+- **Follow individual histories instead.** [normalize_ket](#normalize_ket) prepares a ket. [jump_trajectory](#jump_trajectory) takes the model, ket and uniform numbers you supply. It fills your output ket and returns the number of jumps. [jump_probabilities](#jump_probabilities), [apply_jump](#apply_jump) and [no_jump_evolve](#no_jump_evolve) let you build a custom loop. You average histories yourself.
 - **Supply storage throughout.** Inputs flow into the model and the chosen solver. A density-matrix solver fills your output matrix; a trajectory solver fills your output ket. Supply scratch space where the function asks for it. Matrix entries are stored row by row.
 
 ![Model inputs lead to either density-matrix calculations or individual ket histories; both lead to measurements.](../images/lindblad-call-flow.svg)

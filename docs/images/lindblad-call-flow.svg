@@ -19,7 +19,7 @@
     <text x="216" y="350" font-size="15">Steady-state solve needs no time stepping</text>
     <rect x="440" y="278" width="368" height="82" rx="10" fill="#eaf5ee" stroke="#256442" stroke-width="2"/>
     <text x="624" y="303">jump_trajectory</text>
-    <text x="624" y="328">Result: final ket and usage counts</text>
+    <text x="624" y="328">Result: final ket and jump count</text>
     <text x="624" y="350" font-size="15">Average histories yourself if needed</text>
     <text x="624" y="398" font-size="15">Form a density matrix yourself</text>
     <rect x="190" y="444" width="460" height="60" rx="10" fill="#fff2d9" stroke="#805b19" stroke-width="2"/>
