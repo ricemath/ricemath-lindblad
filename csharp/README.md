@@ -9,9 +9,17 @@ All formulas use `hbar = 1`. Choose a time unit; rates and angular frequencies u
 
 ## Install
 
-Use .NET 10 or later. The assembly is `RiceMath.Lindblad`. It has no third-party package.
-It calls the C library `ricemath_lindblad_capi`. Build the library from the repository with
-`cargo build --release -p ricemath-lindblad-capi`, then add the project to your solution:
+Use .NET 10 or later. The package is `RiceMath.Lindblad`. It has no package dependency and it holds the
+C library `ricemath_lindblad_capi`, so you install nothing else:
+
+```sh
+dotnet add package RiceMath.Lindblad
+```
+
+The package has the C library for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and
+`win-x64`. It has no library for `win-arm64`: the release does not build that platform. On a platform that
+is not in the list, build the library with `cargo build --release -p ricemath-lindblad-capi` and set
+`RICEMATH_LINDBLAD_LIB`. To use the source, build the library the same way and add the project:
 
 ```sh
 dotnet add reference csharp/src/RiceMath.Lindblad.csproj
