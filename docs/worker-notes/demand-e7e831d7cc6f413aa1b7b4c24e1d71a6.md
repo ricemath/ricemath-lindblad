@@ -1,2 +1,3 @@
 Added NuGet pack props, package-tests project, nuget.yml, gate steps, README install. Running full gate.
 - 2026-12-23T17:55:12Z launcher: no commit for 60 s; 216 s elapsed. Files changed so far: .github/workflows/nuget.yml, csharp/README.md, csharp/package-tests/RiceMath.Lindblad.PackageTests.csproj, csharp/src/RiceMath.Lindblad.csproj, csharp/tests/Program.cs, docs/worker-notes/demand-e7e831d7cc6f413aa1b7b4c24e1d71a6.md, tools/gate.sh.
+- 2026-12-23T17:56:15Z launcher: no commit for 60 s; 280 s elapsed. Files changed so far: .github/workflows/nuget.yml, csharp/README.md, csharp/package-tests/RiceMath.Lindblad.PackageTests.csproj, csharp/src/RiceMath.Lindblad.csproj, csharp/tests/Program.cs, docs/worker-notes/demand-e7e831d7cc6f413aa1b7b4c24e1d71a6.md, tools/gate.sh.
