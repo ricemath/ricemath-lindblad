@@ -4,6 +4,7 @@
 
 - Sixteen new functions in the Rust crate: `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `hermitian_eigenvalues`, `hermitian_eigensystem`, `von_neumann_entropy`, `trace_distance`, `state_fidelity`, `evolve_rk4_driven`, `two_time_correlation`, `correlation_series`, `qubit_thermal_relaxation`, `bloch_vector` and `bloch_state`.
 - A C# and .NET binding in `csharp/` with replay tests and a user page, over the C library.
+- A NuGet package `RiceMath.Lindblad` with the C library for each built platform, and the workflow `.github/workflows/nuget.yml` that publishes it on a `v*` tag.
 - A C library with 85 functions, with a checked C99 example in [docs/c-api.md](docs/c-api.md).
 - A WebAssembly module with 41 operations in both precisions, with a checked Node example in [docs/wasm.md](docs/wasm.md).
 - Python, Go, Perl, MATLAB and Octave, and Excel pages in [docs/](docs/). See [docs/pages/functions.md](docs/pages/functions.md) for a plain-words guide to every function.
