@@ -134,7 +134,7 @@ The links below are English Wikipedia reading aids, not source citations.
 - **[Residual](https://en.wikipedia.org/wiki/Errors_and_residuals):** the mismatch left when a computed answer is inserted into its defining equation.
 - **[Natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm):** logarithm to base e, written ln. Entropy using this logarithm is measured in nats.
 - **[Rabi frequency](https://en.wikipedia.org/wiki/Rabi_frequency):** the angular-frequency scale of a drive coupling two levels. Detuning is the difference between the drive and qubit frequencies in the convention listed below.
-- **[Quantum regression rule](https://en.wikipedia.org/wiki/Correlation_function_(quantum_statistical_mechanics)):** the rule used here to evolve a measurement-weighted state when computing an ordered two-time correlation.
+- **[Quantum regression rule](https://en.wikipedia.org/wiki/Correlation_function_(statistical_mechanics)):** the rule used here to evolve a measurement-weighted state when computing an ordered two-time correlation.
 
 ## How the parts fit together
 
@@ -352,7 +352,7 @@ These functions fill a matrix or a vector that you often need.
 
 **In plain words:** Builds the matrix that adds one quantum to a mode. Use it with `destroy` to build drive terms.
 
-**More detail:** The result raises a level numbered n to level n plus one with weight square root of n plus one. It is the conjugate transpose of the oscillator [ladder operator](https://en.wikipedia.org/wiki/Ladder_operator) that lowers levels. The highest retained level maps to zero because the matrix has only d levels. Truncation therefore changes the infinite-oscillator algebra at that boundary.
+**More detail:** The result raises a level numbered n to level n plus one with weight equal to the square root of the destination level number. It is the conjugate transpose of the oscillator [ladder operator](https://en.wikipedia.org/wiki/Ladder_operator) that lowers levels. The highest retained level maps to zero because the matrix has only d levels. Truncation therefore changes the infinite-oscillator algebra at that boundary.
 
 **How it fits:** Combine it with [destroy](#destroy) to form an oscillator drive. Use [number_operator](#number_operator) to measure level occupation.
 
@@ -856,7 +856,7 @@ These functions tell how a value at one time relates to a value at a later time.
 
 **In plain words:** Tells you how a measurement now relates to a measurement after a delay. Use it for spectra and decay times.
 
-**More detail:** The result is the ordered correlation of measurement a after a delay with measurement b at the starting time. The [quantum regression rule](https://en.wikipedia.org/wiki/Correlation_function_(quantum_statistical_mechanics)) first multiplies b by rho. It evolves that product with the same constant-model propagator and takes the trace after multiplying by a. The delay must be nonnegative, and the result inherits matrix-exponential approximation and rounding errors. Its units are the product of the two measurement units.
+**More detail:** The result is the ordered correlation of measurement a after a delay with measurement b at the starting time. The [quantum regression rule](https://en.wikipedia.org/wiki/Correlation_function_(statistical_mechanics)) first multiplies b by rho. It evolves that product with the same constant-model propagator and takes the trace after multiplying by a. The delay must be nonnegative, and the result inherits matrix-exponential approximation and rounding errors. Its units are the product of the two measurement units.
 
 **How it fits:** Use [correlation_series](#correlation_series) for many equally spaced delays. Use [expectation](#expectation) when you need only a single-time average.
 
@@ -877,7 +877,7 @@ These functions tell how a value at one time relates to a value at a later time.
 
 **In plain words:** Does the same for many equally spaced delays. Use it to draw a whole curve.
 
-**More detail:** The result is a list of ordered correlations starting at zero delay. The [quantum regression rule](https://en.wikipedia.org/wiki/Correlation_function_(quantum_statistical_mechanics)) starts from b times rho. One propagator advances this product repeatedly by dtau. Each output is the trace after multiplication by a. Reusing the propagator saves exponential calculations, while rounding can accumulate along the series. The output must contain at least one entry, and dtau may be zero.
+**More detail:** The result is a list of ordered correlations starting at zero delay. The [quantum regression rule](https://en.wikipedia.org/wiki/Correlation_function_(statistical_mechanics)) starts from b times rho. One propagator advances this product repeatedly by dtau. Each output is the trace after multiplication by a. Reusing the propagator saves exponential calculations, while rounding can accumulate along the series. The output must contain at least one entry, and dtau may be zero.
 
 **How it fits:** Use [two_time_correlation](#two_time_correlation) for one delay. [propagator](#propagator) provides the repeated advance used by this series.
 
@@ -925,7 +925,7 @@ A qubit is a system with two levels. These functions give closed formulas for it
 
 **In plain words:** Tells you how a qubit in a warm bath moves to heat balance.
 
-**More detail:** The result includes both downward and upward transitions in a [thermal bath](https://en.wikipedia.org/wiki/Heat_bath). Their rates are gamma1 times nbar plus one and gamma1 times nbar, respectively. The excited population approaches nbar divided by twice nbar plus one at total rate gamma1 times twice nbar plus one. Coherence decays at half that total rate plus gamma_phi. The code rejects nonfinite output, including overflow in the thermal-rate calculation.
+**More detail:** The result includes both downward and upward transitions in a [thermal bath](https://en.wikipedia.org/wiki/Heat_bath). The downward rate is gamma1 multiplied by (nbar + 1). The upward rate is gamma1 multiplied by nbar. The excited population approaches nbar divided by twice nbar plus one at total rate gamma1 times twice nbar plus one. Coherence decays at half that total rate plus gamma_phi. The code rejects nonfinite output, including overflow in the thermal-rate calculation.
 
 **How it fits:** Use [qubit_relaxation](#qubit_relaxation) for the zero-temperature case. Use [bloch_vector](#bloch_vector) to display the returned state.
 

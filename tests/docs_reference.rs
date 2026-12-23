@@ -100,6 +100,19 @@ fn reading_aids_and_hover_definitions_are_well_formed() {
         assert!(!article.contains("Special:"));
     }
     assert!(PAGE.contains("reading aids, not source citations"));
+    let glossary = PAGE
+        .split("## Words to know")
+        .nth(1)
+        .unwrap_or("")
+        .split("## How the parts fit together")
+        .next()
+        .unwrap_or("");
+    for entry in glossary.lines().filter(|line| line.starts_with("- **")) {
+        assert!(
+            entry.contains("https://en.wikipedia.org/wiki/") || entry.contains("<abbr title="),
+            "{entry}"
+        );
+    }
 }
 
 #[test]
