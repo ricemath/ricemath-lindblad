@@ -192,7 +192,6 @@ static int32_t matrices(const char *f, Pool *p, Result *res, RmLindbladErrorDeta
     size_t n = d * d;
     size_t len;
     const RmLindbladComplex *a;
-    const RmLindbladComplex *b;
     if (is(f, "complex_expm")) {
         double t;
         len = integer(p->in);
