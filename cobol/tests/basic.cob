@@ -18,7 +18,6 @@ copy RMLDETL.
 01 kind-ptr usage pointer.
 01 ver-ptr usage pointer.
 01 tz binary-double unsigned value 1.
-01 nbar-f usage comp-1 value 0.5.
 01 th.
    05 th-e occurs 4.
       10 th-re usage comp-1.
@@ -73,12 +72,13 @@ main.
         display "FAIL: version is empty"
         add 1 to fails
     end-if
-    *> A float scalar BY VALUE as COMP-1: thermal state, nbar 0.5, d 2: 0.75 and 0.25.
-    call "rm_lindblad_thermal_state_f32" using by value pd by value nbar-f
-        by reference th by value th-n by reference rm-lindblad-error-detail returning rc
-    compute diff = function abs(th-re(1) - 0.75)
+    *> A single-precision call with no scalar float: J_z of d 2 is diag(-0.5, 0.5), ascending.
+    *> A scalar float BY VALUE is not possible: GnuCOBOL passes COMP-1 BY VALUE as a double.
+    call "rm_lindblad_spin_z_f32" using by value pd by reference th by value th-n
+        by reference rm-lindblad-error-detail returning rc
+    compute diff = function abs(th-re(1) + 0.5) + function abs(th-re(4) - 0.5)
     if rc not = RM-LINDBLAD-OK or diff > 0.000001
-        display "FAIL: thermal_state_f32 " rc " " th-re(1)
+        display "FAIL: spin_z_f32 " rc " " th-re(1) " " th-re(4)
         add 1 to fails
     end-if
     if fails = 0
