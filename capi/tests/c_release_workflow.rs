@@ -107,15 +107,19 @@ fn workflow_has_ten_matrix_entries_and_levels() {
         for lv in ["x86-64-v3", "x86-64-v4"] {
             let entry = format!("          - target: {t}\n");
             let found = wf.split(&entry).skip(1).any(|r| {
-                r.lines().take(4).any(|l| l.trim() == format!("level: {lv}"))
+                r.lines()
+                    .take(4)
+                    .any(|l| l.trim() == format!("level: {lv}"))
             });
             assert!(found, "{t} {lv}");
         }
     }
     assert!(wf.contains("target: aarch64-pc-windows-msvc"));
     assert!(wf.contains("os: windows-11-arm"));
-    assert!(wf.contains("-C target-cpu=${LEVEL} -C target-feature=-fma")
-        || wf.contains("-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(
+        wf.contains("-C target-cpu=${LEVEL} -C target-feature=-fma")
+            || wf.contains("-C target-cpu=$LEVEL -C target-feature=-fma")
+    );
     assert!(!wf.contains("target-cpu=native"));
     assert!(wf.contains("test \"${#archives[@]}\" -eq 10"));
     assert!(!wf.contains("-eq 5"));
