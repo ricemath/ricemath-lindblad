@@ -1,0 +1,5 @@
+LINDBLAD-REFACTORY-11-GENERATE: clear ruff findings in csharp/tools/generate.py
+
+Docstrings, wrapped lines, keyword-only bool, list extend. Generated C# files unchanged (--check ok).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
