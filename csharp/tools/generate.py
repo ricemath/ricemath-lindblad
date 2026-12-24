@@ -1,7 +1,9 @@
 """Generate the C# declarations from the C header of this repository. Standard library only."""
 
+import importlib.util
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,10 +25,19 @@ def pascal(name: str) -> str:
     return "".join(part.title() for part in name.split("_"))
 
 
-def camel(name: str) -> str:
-    """Return the camelCase form of a snake_case name."""
-    first, *rest = name.split("_")
-    return first + "".join(part.title() for part in rest)
+def _load_java_camel() -> Callable[[str], str]:
+    """Load the shared camel function from the Java generator."""
+    path = ROOT / "java/tools/generate.py"
+    spec = importlib.util.spec_from_file_location("java_generate", path)
+    if spec is None or spec.loader is None:
+        message = f"cannot load {path}"
+        raise ImportError(message)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.camel
+
+
+camel = _load_java_camel()
 
 
 def esc(text: str) -> str:
