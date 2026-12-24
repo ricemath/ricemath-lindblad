@@ -924,4 +924,25 @@ RICEMATH_LINDBLAD_ROOT="$PWD" R CMD INSTALL -l "$r_tmp/lib" "$r_tmp/pkg"
   R_LIBS="$r_tmp/lib" RICEMATH_LINDBLAD_RESULTS="$r_tmp/fixture_results.tsv" Rscript testthat.R
 )
 
+step "Fortran: build and run the tests of fortran/ against the C library"
+require_tool gfortran
+cargo build --offline --locked $J --release -p ricemath-lindblad-capi
+mkdir -p target/fortran
+gfortran -Wall -Jtarget/fortran fortran/src/ricemath_lindblad.f90 fortran/test/check.f90 \
+  -Ltarget/release -lricemath_lindblad_capi -ldl -lpthread -lm -o target/fortran/check
+LD_LIBRARY_PATH="$PWD/target/release" target/fortran/check
+
+step "COBOL: build and run the tests of cobol/ against the C library (GnuCOBOL 3 or later)"
+require_tool cobc
+cobc_major=$(cobc --version | sed -n '1s/^[^0-9]*\([0-9][0-9]*\)\..*/\1/p')
+[ "${cobc_major:-0}" -ge 3 ] || fail "required GnuCOBOL 3 or later (cobc --version)"
+mkdir -p target/cobol
+cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/cobol/fixture_results.tsv
+for cob_test in basic replay; do
+  bash cobol/tests/build.sh "cobol/tests/$cob_test.cob" target/cobol
+  LD_LIBRARY_PATH="$PWD/target/release" RICEMATH_LINDBLAD_RESULTS="$PWD/target/cobol/fixture_results.tsv" "target/cobol/$cob_test"
+done
+bash cobol/tests/build.sh cobol/examples/example.cob target/cobol
+LD_LIBRARY_PATH="$PWD/target/release" target/cobol/example
+
 printf '\nGATE GREEN\n'
