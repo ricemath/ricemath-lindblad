@@ -202,6 +202,7 @@ static int32_t matrices(const char *f, Pool *p, Result *res, RmLindbladErrorDeta
     }
     if (is(f, "expectation") || is(f, "trace_distance") || is(f, "state_fidelity")) {
         size_t other;
+        const RmLindbladComplex *b;
         len = integer(p->in);
         a = cx(p, len);
         other = remaining(p->in) / 2;
@@ -565,7 +566,6 @@ static int32_t matrices_f32(const char *f, Pool_f32 *p, Result *res, RmLindbladE
     size_t n = d * d;
     size_t len;
     const RmLindbladComplex_f32 *a;
-    const RmLindbladComplex_f32 *b;
     if (is(f, "complex_expm")) {
         float t;
         len = integer(p->in);
@@ -576,6 +576,7 @@ static int32_t matrices_f32(const char *f, Pool_f32 *p, Result *res, RmLindbladE
     }
     if (is(f, "expectation") || is(f, "trace_distance") || is(f, "state_fidelity")) {
         size_t other;
+        const RmLindbladComplex_f32 *b;
         len = integer(p->in);
         a = cx_f32(p, len);
         other = remaining(p->in) / 2;
