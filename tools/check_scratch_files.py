@@ -7,8 +7,8 @@ With `--walk`, the paths are every file under the current folder except `target/
 
 import fnmatch
 import sys
-from pathlib import Path
 from collections.abc import Iterable
+from pathlib import Path
 
 # Glob patterns in gitignore style. A pattern with a slash is anchored at the root;
 # one without matches any path component. A trailing slash matches folders only.
