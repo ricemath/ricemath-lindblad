@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The gate now builds and runs the tests of `fortran/` and `cobol/`, and `cobol/README.md` is a user page. COBOL cannot call a single-precision function with a scalar real input, and its page says so.
 - Sixteen new functions in the Rust crate: `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `hermitian_eigenvalues`, `hermitian_eigensystem`, `von_neumann_entropy`, `trace_distance`, `state_fidelity`, `evolve_rk4_driven`, `two_time_correlation`, `correlation_series`, `qubit_thermal_relaxation`, `bloch_vector` and `bloch_state`.
 - A C# and .NET binding in `csharp/` with replay tests and a user page, over the C library.
 - A NuGet package `RiceMath.Lindblad` with the C library for each built platform, and the workflow `.github/workflows/nuget.yml` that publishes it on a `v*` tag.
