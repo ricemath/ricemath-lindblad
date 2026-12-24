@@ -8,7 +8,13 @@ This library helps you work out how a small quantum system changes when it is no
 
 ## Install
 
-The package is not released yet, so `go get` does not work today. Build it from a checkout of the repository:
+Install the package from the module proxy:
+
+```sh
+go get ricemath.com/lindblad@v0.1.2
+```
+
+Or build it from a checkout of the repository:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-lindblad
@@ -2097,7 +2103,7 @@ The library was compared with an independent calculation at high precision (60 d
 
 Newest first. The notes show only what a Go user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-lindblad/blob/main/CHANGELOG.md).
 
-- **Unreleased:** The Go package `ricemath.com/lindblad` has all 41 functions, in `float64` and `float32`. It has no release yet, so `go get` does not work. Build it from a checkout.
+- **v0.1.2:** The Go package `ricemath.com/lindblad` has all 41 functions, in `float64` and `float32`. It is on the Go module proxy: `go get ricemath.com/lindblad@v0.1.2`. You can also build it from a checkout.
 - The Rust crate `ricemath-lindblad` 0.1.1 and 0.1.0 are on crates.io. They are not part of the Go package.
 
 ## Help
