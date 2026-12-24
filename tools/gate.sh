@@ -39,6 +39,9 @@ cargo clippy --version >/dev/null || fail "required Rust component clippy is not
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "no tracked scratch, build or binary file (standard-library check)"
+python3 -I tools/check_scratch_files.py || fail "a tracked file is scratch, build output or a binary"
+
 step "workflow actions are pinned by full commit hash"
 pin_re='^(-[[:space:]]+)?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*@[0-9a-fA-F]{40}[[:space:]]+#[[:space:]]*[^[:space:]]+[[:space:]]*$'
 shopt -s nullglob
