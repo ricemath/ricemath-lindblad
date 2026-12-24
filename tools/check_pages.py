@@ -50,6 +50,7 @@ PAGES = [
     "go/README.md",
     "r/README.md",
     "fortran/README.md",
+    "cobol/README.md",
     "java/README.md",
     "csharp/README.md",
 ]
