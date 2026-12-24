@@ -8,7 +8,7 @@ With `--walk`, the paths are every file under the current folder except `target/
 import fnmatch
 import sys
 from pathlib import Path
-from typing import Iterable, Optional
+from collections.abc import Iterable
 
 # Glob patterns in gitignore style. A pattern with a slash is anchored at the root;
 # one without matches any path component. A trailing slash matches folders only.
@@ -24,7 +24,7 @@ SCRATCH_PATTERNS = (
     "obj/",
 )
 BINARY_SUFFIXES = (".o", ".so", ".a", ".dll", ".exe", ".class", ".pyc")
-SKIPPED_FOLDERS = (".git", "target")
+SKIPPED_FOLDERS = (".git", "target", "__pycache__")
 
 
 def matches(path: str, pattern: str) -> bool:
@@ -43,7 +43,7 @@ def matches(path: str, pattern: str) -> bool:
     return False
 
 
-def offending(path: str) -> Optional[str]:
+def offending(path: str) -> str | None:
     """Return the reason the path must not be in git, or None when it may stay."""
     if path.endswith(BINARY_SUFFIXES):
         return "compiled binary"
@@ -77,7 +77,7 @@ def check(paths: Iterable[str]) -> int:
 def main(argv: list[str]) -> int:
     """Read the paths from the chosen source and check them."""
     if "--walk" in argv:
-        paths = walked_files(Path("."))
+        paths = walked_files(Path())
     else:
         paths = [line.strip() for line in sys.stdin if line.strip()]
     paths.extend(a for a in argv if a != "--walk")
