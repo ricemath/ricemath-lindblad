@@ -252,12 +252,22 @@ def gen_dispatch(funcs: list[dict]) -> str:
             i += 1
         _, _, ret, _ = layout(f)
         call = f"LindbladMath.{pascal(f['base'])}({', '.join(args)})"
-        out.extend((f'            case "{f["base"]}|{"f32" if f["single"] else "f64"}":', f"                {'return ' + call if ret else call + '; return null'};"))
-    out += ["            default:", "                throw new ArgumentException(name);", "        }", "    }", "}", ""]
+        suffix = "f32" if f["single"] else "f64"
+        body = "return " + call if ret else call + "; return null"
+        out.extend((f'            case "{f["base"]}|{suffix}":', f"                {body};"))
+    out += [
+        "            default:",
+        "                throw new ArgumentException(name);",
+        "        }",
+        "    }",
+        "}",
+        "",
+    ]
     return "\n".join(out)
 
 
 def main() -> int:
+    """Write the generated files, or with --check compare them."""
     funcs = parse()
     assert len(funcs) == 82, len(funcs)
     outputs = {NATIVE: gen_native(funcs), MATH: gen_math(funcs), DISPATCH: gen_dispatch(funcs)}
