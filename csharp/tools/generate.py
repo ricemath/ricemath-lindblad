@@ -62,10 +62,19 @@ def parse() -> list[dict]:
         if ret != "int32_t" or name in SKIPPED:
             continue
         single = name.endswith("_f32")
-        params = [] if args == "void" else [Param(p, single) for p in args.split(", ")]
+        params = [] if args == "void" else [Param(p, single=single) for p in args.split(", ")]
         ptrs = {p.name for p in params if p.ptr}
         base = name[:-4] if single else name
-        funcs.append({"doc": doc, "name": name, "base": base, "single": single, "params": params, "ptrs": ptrs})
+        funcs.append(
+            {
+                "doc": doc,
+                "name": name,
+                "base": base,
+                "single": single,
+                "params": params,
+                "ptrs": ptrs,
+            },
+        )
     return funcs
 
 
@@ -118,8 +127,11 @@ def _one(f: dict, p: Param, names: set, acc: tuple) -> None:
         native.append(nat)
 
 
-def layout(f: dict):
-    """Return (public params, native args, return spec). Return spec is None or (cs type, local init, native cast)."""
+def layout(f: dict) -> tuple:
+    """Return (public params, native args, return spec, checks).
+
+    The return spec is None or (cs type, local init, native cast).
+    """
     acc = ([], [], [], [])
     names = {x.name for x in f["params"]}
     for p in f["params"]:
@@ -128,6 +140,7 @@ def layout(f: dict):
 
 
 def native_type(p: Param) -> str:
+    """Return the C# native type of a parameter."""
     if p.ctype == "RmLindbladErrorDetail":
         return "NativeDetail*"
     if p.ptr:
@@ -139,22 +152,38 @@ def native_type(p: Param) -> str:
     return p.real
 
 
-CDECL = "[UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]"
+CDECL = (
+    "[UnmanagedCallConv(CallConvs = new[] "
+    "{ typeof(System.Runtime.CompilerServices.CallConvCdecl) })]"
+)
 
 
 def gen_native(funcs: list[dict]) -> str:
-    out = [MARK, "using System.Runtime.InteropServices;\n", "namespace RiceMath.Lindblad;\n",
-           "internal static unsafe partial class Native", "{", '    internal const string Library = "ricemath_lindblad_capi";\n']
+    """Generate Native.g.cs."""
+    out = [
+        MARK,
+        "using System.Runtime.InteropServices;\n",
+        "namespace RiceMath.Lindblad;\n",
+        "internal static unsafe partial class Native",
+        "{",
+        '    internal const string Library = "ricemath_lindblad_capi";\n',
+    ]
     for f in funcs:
         args = ", ".join(f"{native_type(p)} {p.cs}" for p in f["params"])
         out += [f'    [LibraryImport(Library, EntryPoint = "rm_lindblad_{f["name"]}")] {CDECL}',
                 f"    internal static partial int {pascal(f['name'])}({args});"]
-    out += ['', f'    [LibraryImport(Library, EntryPoint = "rm_lindblad_version")] {CDECL}',
-            "    internal static partial byte* Version();", "}", ""]
+    out += [
+        "",
+        f'    [LibraryImport(Library, EntryPoint = "rm_lindblad_version")] {CDECL}',
+        "    internal static partial byte* Version();",
+        "}",
+        "",
+    ]
     return "\n".join(out)
 
 
 def gen_math(funcs: list[dict]) -> str:
+    """Generate LindbladMath.g.cs."""
     out = [MARK, "using System.Runtime.InteropServices;\n", "namespace RiceMath.Lindblad;\n",
            "public static unsafe partial class LindbladMath", "{"]
     for f in funcs:
@@ -162,33 +191,42 @@ def gen_math(funcs: list[dict]) -> str:
         rt = ret[0] if ret else "void"
         out.append(f"    /// <summary>{esc(f['doc'])}</summary>")
         out.extend((f"    public static {rt} {pascal(f['base'])}({', '.join(public)})", "    {"))
-        for c in checks:
-            out.append(f'        RequireEven({c}.Length, "{c}");')
+        out.extend(f'        RequireEven({c}.Length, "{c}");' for c in checks)
         out.append("        NativeDetail detail = default;")
         if ret:
             out.append(f"        {'nuint' if ret[0] == 'long' else ret[0]} result = {ret[1]};")
-        spans = [p for p in f["params"] if p.ptr and p.name + "_len" in {x.name for x in f["params"]}]
+        all_names = {x.name for x in f["params"]}
+        spans = [p for p in f["params"] if p.ptr and p.name + "_len" in all_names]
         call = f"Native.{pascal(f['name'])}({', '.join(native)})"
         out.append("        int status;")
         if spans:
-            out.append("        fixed (" + "; ".join(f"{p.real}* {p.cs}_p = {p.cs}" for p in spans).replace("; ", ") fixed (") + ")")
+            decls = "; ".join(f"{p.real}* {p.cs}_p = {p.cs}" for p in spans)
+            out.append("        fixed (" + decls.replace("; ", ") fixed (") + ")")
             out.extend(("        {", f"            status = {call};", "        }"))
         else:
             out.append(f"        status = {call};")
         out.append("        Check(status, in detail);")
         if ret:
-            out.append("        return " + ("checked((long)result);" if ret[0] == "long" else "result;"))
+            tail = "checked((long)result);" if ret[0] == "long" else "result;"
+            out.append("        return " + tail)
         out += ["    }", ""]
         if any("Span<" in x for x in public):
             arr = [re.sub(r"(?:ReadOnly)?Span<(\w+)>", r"\1[]", x) for x in public]
-            names = [("(" + x.rsplit(" ", 1)[0] + ")" if "Span<" in x else "") + x.split()[-1] for x in public]
+            names = [
+                ("(" + x.rsplit(" ", 1)[0] + ")" if "Span<" in x else "") + x.split()[-1]
+                for x in public
+            ]
             call = f"{pascal(f['base'])}({', '.join(names)})"
-            out.append(f"    /** <summary>{esc(f['doc'])} Array overload.</summary> */ public static {rt} {pascal(f['base'])}({', '.join(arr)}) => {call};")
+            out.append(
+                f"    /** <summary>{esc(f['doc'])} Array overload.</summary> */ "
+                f"public static {rt} {pascal(f['base'])}({', '.join(arr)}) => {call};",
+            )
     out += ["}", ""]
     return "\n".join(out)
 
 
 def gen_dispatch(funcs: list[dict]) -> str:
+    """Generate Dispatch.g.cs."""
     out = [MARK, "using RiceMath.Lindblad;\n", "namespace RiceMath.Lindblad.Tests;\n",
            "internal static class Dispatch", "{",
            "    internal static object? Run(string name, bool single, object?[] a)", "    {",
@@ -197,7 +235,9 @@ def gen_dispatch(funcs: list[dict]) -> str:
         args = []
         i = 0
         for p in f["params"]:
-            if p.ctype == "RmLindbladErrorDetail" or (p.name.endswith("_len") and p.name[:-4] in f["ptrs"]):
+            if p.ctype == "RmLindbladErrorDetail":
+                continue
+            if p.name.endswith("_len") and p.name[:-4] in f["ptrs"]:
                 continue
             if p.ptr and p.name + "_len" not in {x.name for x in f["params"]}:
                 continue
