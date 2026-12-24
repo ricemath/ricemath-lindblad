@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The C release has archives for Windows on ARM64 and, for Linux and Windows on x86-64, builds for the processor levels x86-64-v3 and x86-64-v4; the normal archives stay baseline. See [docs/c-api.md](docs/c-api.md).
 - The gate now builds and runs the tests of `fortran/` and `cobol/`, and `cobol/README.md` is a user page. COBOL cannot call a single-precision function with a scalar real input, and its page says so.
 - Sixteen new functions in the Rust crate: `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `hermitian_eigenvalues`, `hermitian_eigensystem`, `von_neumann_entropy`, `trace_distance`, `state_fidelity`, `evolve_rk4_driven`, `two_time_correlation`, `correlation_series`, `qubit_thermal_relaxation`, `bloch_vector` and `bloch_state`.
 - A C# and .NET binding in `csharp/` with replay tests and a user page, over the C library.

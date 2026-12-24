@@ -32,7 +32,24 @@ cc -std=c99 -I capi/include quick.c target/release/libricemath_lindblad_capi.a -
 
 Prebuilt archives are on the release page: https://github.com/ricemath/ricemath-lindblad/releases
 
-The archive name is `ricemath-lindblad-capi-<version>-<target>.tar.gz`. On Windows the archive is `.zip`.
+The normal archive is `ricemath-lindblad-capi-<version>-<target>.tar.gz`. On Windows the archive is `.zip`. Use the normal archive unless you need a build for a fixed processor level.
+
+| Archive | Target | Processor level | Use |
+| --- | --- | --- | --- |
+| `ricemath-lindblad-capi-<version>-x86_64-unknown-linux-gnu` | Linux, x86-64 | baseline | Normal. Recommended. |
+| `ricemath-lindblad-capi-<version>-aarch64-unknown-linux-gnu` | Linux, ARM64 | baseline | Normal. Recommended. |
+| `ricemath-lindblad-capi-<version>-x86_64-apple-darwin` | macOS, Intel | baseline | Normal. Recommended. |
+| `ricemath-lindblad-capi-<version>-aarch64-apple-darwin` | macOS, Apple silicon | baseline | Normal. Recommended. |
+| `ricemath-lindblad-capi-<version>-x86_64-pc-windows-msvc` | Windows, x86-64 | baseline | Normal. Recommended. |
+| `ricemath-lindblad-capi-<version>-aarch64-pc-windows-msvc` | Windows, ARM64 | baseline | Normal. Recommended. |
+| `ricemath-lindblad-capi-<version>-<target>-x86-64-v3` | Linux or Windows, x86-64 | x86-64-v3 | Only for a processor with AVX2. |
+| `ricemath-lindblad-capi-<version>-<target>-x86-64-v4` | Linux or Windows, x86-64 | x86-64-v4 | Only for a processor with AVX-512. |
+
+The level archives are built with `-C target-feature=-fma`, so that no fused multiply-add can change a result bit. They give the same bits as the normal archive. A level build that the release runner could not run has the line `<target> <level>: built and not run` in the release text.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end shows the levels that the processor supports, for example `x86-64-v3 (supported, searched)`.
+
+A program stops on a processor below the level of its archive. Do not use a level archive on a processor that you have not checked.
 
 These targets are supported:
 
@@ -41,6 +58,7 @@ These targets are supported:
 - `x86_64-apple-darwin`
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
 
 Each archive holds `include/ricemath_lindblad.h`, the shared and static libraries in `lib/`, and the license files.
 

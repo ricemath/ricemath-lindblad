@@ -97,6 +97,10 @@ jobs:
       - name: Check the processor level
         run: |
           mkdir -p target/level dist-notes
+          if [[ "$LEVEL" == baseline ]]; then
+            echo "LEVEL_RUN=yes" >> "$GITHUB_ENV"
+            exit 0
+          fi
           rustc -O tests/c-archives/cpu.rs --out-dir target/level
           if [[ "$RUNNER_OS" == Windows ]]; then cpu=target/level/cpu.exe; else cpu=target/level/cpu; fi
           if "$cpu" "$LEVEL"; then
@@ -170,8 +174,10 @@ jobs:
           results="$PWD/fixture_results.tsv"
           if [[ "$RUNNER_OS" == Windows ]]; then lib=$(cygpath -m "$lib"); results=$(cygpath -m "$results"); fi
           mkdir -p replay-run && cd replay-run
-          # The ctypes layer reads the library of the archive; -k ctypes leaves out the pyo3 module.
-          RICEMATH_FLUID_CHANNEL_LIB="$lib" RICEMATH_FLUID_CHANNEL_RESULTS="$results" PYTHONPATH="$GITHUB_WORKSPACE/python" python -m pytest -q -p no:cacheprovider -k ctypes "$GITHUB_WORKSPACE/python/tests/test_replay.py"
+          export PYTHONPATH="$GITHUB_WORKSPACE/python" RICEMATH_LINDBLAD_LIB="$lib" RICEMATH_LINDBLAD_RESULTS="$results"
+          # The test must use the ctypes layer on the library of the archive, not the pyo3 module.
+          python -c "import pyrmathlindblad as r; assert r.BACKEND == 'ctypes', r.BACKEND"
+          python -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py"
       - name: Pack with stable entry order and timestamps
         run: |
           python - <<'PY'
