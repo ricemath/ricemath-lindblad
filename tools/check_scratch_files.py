@@ -1,18 +1,18 @@
-#!/usr/bin/env python3
 """Fail when a tracked file is scratch, build output or a compiled binary.
 
-Run with no arguments: the list comes from `git ls-files`. In a copy without git the
-list is every file under the repository root, except `target/` and `.git/`.
-Run with paths as arguments: only those paths are checked (used by the self-test).
+Paths come on standard input, one per line: `git ls-files | check_scratch_files.py --stdin`.
+With `--walk`, the paths are every file under the current folder except `target/` and `.git/`
+(used in a copy without git). Paths given as arguments are checked as well (self-test).
 """
-import fnmatch
-import os
-import subprocess
-import sys
 
-# Glob patterns, gitignore style: a pattern with a slash is anchored at the root,
-# a pattern without one matches any path component. A trailing slash matches directories only.
-SCRATCH_PATTERNS = [
+import fnmatch
+import sys
+from pathlib import Path
+from typing import Iterable, Optional
+
+# Glob patterns in gitignore style. A pattern with a slash is anchored at the root;
+# one without matches any path component. A trailing slash matches folders only.
+SCRATCH_PATTERNS = (
     "*.orig",
     "*.tmp",
     ".grok-write-*",
@@ -22,12 +22,13 @@ SCRATCH_PATTERNS = [
     "perl/MYMETA.*",
     "python/build/",
     "obj/",
-]
+)
 BINARY_SUFFIXES = (".o", ".so", ".a", ".dll", ".exe", ".class", ".pyc")
+SKIPPED_FOLDERS = (".git", "target")
 
 
-def matches(path, pattern):
-    """Return True when the pattern matches the path or one of its directories."""
+def matches(path: str, pattern: str) -> bool:
+    """Return True when the pattern matches the path or one of its folders."""
     dir_only = pattern.endswith("/")
     body = pattern.rstrip("/")
     anchored = "/" in body
@@ -42,8 +43,8 @@ def matches(path, pattern):
     return False
 
 
-def offending(path):
-    """Return the reason a tracked path must not be in git, or None."""
+def offending(path: str) -> Optional[str]:
+    """Return the reason the path must not be in git, or None when it may stay."""
     if path.endswith(BINARY_SUFFIXES):
         return "compiled binary"
     for pattern in SCRATCH_PATTERNS:
@@ -52,44 +53,35 @@ def offending(path):
     return None
 
 
-def tracked_files(root):
-    try:
-        out = subprocess.run(
-            ["git", "-C", root, "ls-files", "-z"],
-            capture_output=True,
-            check=True,
-        ).stdout
-        return [p for p in out.decode("utf-8").split("\0") if p]
-    except (OSError, subprocess.CalledProcessError):
-        pass
+def walked_files(root: Path) -> list[str]:
+    """Return every file under root, leaving out the skipped folders."""
     files = []
-    for dirpath, dirnames, filenames in os.walk(root):
-        rel = os.path.relpath(dirpath, root)
-        dirnames[:] = [
-            d
-            for d in dirnames
-            if d not in (".git", "target")
-            and not (rel == "." and d == "target")
-        ]
-        for name in filenames:
-            full = os.path.join(rel, name) if rel != "." else name
-            files.append(full.replace(os.sep, "/"))
+    for item in root.rglob("*"):
+        rel = item.relative_to(root)
+        if any(part in SKIPPED_FOLDERS for part in rel.parts[:-1]):
+            continue
+        if item.is_file():
+            files.append(rel.as_posix())
     return files
 
 
-def main(argv):
-    if argv:
-        paths = argv
-    else:
-        paths = tracked_files(".")
-    bad = []
-    for path in paths:
-        reason = offending(path)
-        if reason:
-            bad.append((path, reason))
+def check(paths: Iterable[str]) -> int:
+    """Print each offending path to standard error; return 1 when any is found."""
+    bad = [(p, offending(p)) for p in paths if offending(p)]
     for path, reason in bad:
-        print("gate: tracked file must not be in git: " + path + " (" + reason + ")", file=sys.stderr)
+        msg = "gate: tracked file must not be in git: " + path
+        print(msg + " (" + str(reason) + ")", file=sys.stderr)
     return 1 if bad else 0
+
+
+def main(argv: list[str]) -> int:
+    """Read the paths from the chosen source and check them."""
+    if "--walk" in argv:
+        paths = walked_files(Path("."))
+    else:
+        paths = [line.strip() for line in sys.stdin if line.strip()]
+    paths.extend(a for a in argv if a != "--walk")
+    return check(paths)
 
 
 if __name__ == "__main__":
