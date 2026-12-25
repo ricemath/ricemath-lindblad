@@ -55,6 +55,12 @@ impl<T: Float> Complex<T> {
     /// Units: each part keeps the unit of its input; no unit is attached.
     /// f32: the same operation in single precision.
     /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/complex.md#complexnew`.
+    /// Status: complete.
     #[must_use]
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
@@ -85,6 +91,12 @@ impl<T: Float> Complex<T> {
     /// Units: each part keeps the unit of its input; no unit is attached.
     /// f32: the same operation in single precision.
     /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/complex.md#complexreal`.
+    /// Status: complete.
     #[must_use]
     pub fn real(re: T) -> Self {
         Self { re, im: T::ZERO }
@@ -115,6 +127,12 @@ impl<T: Float> Complex<T> {
     /// Units: dimensionless; zero has the unit of its use.
     /// f32: the same value in single precision.
     /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/complex.md#complexzero`.
+    /// Status: complete.
     #[must_use]
     pub fn zero() -> Self {
         Self::real(T::ZERO)
@@ -145,6 +163,12 @@ impl<T: Float> Complex<T> {
     /// Units: dimensionless.
     /// f32: the same value in single precision.
     /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/complex.md#complexone`.
+    /// Status: complete.
     #[must_use]
     pub fn one() -> Self {
         Self::real(T::ONE)
@@ -175,6 +199,12 @@ impl<T: Float> Complex<T> {
     /// Units: the result has the unit of `self`.
     /// f32: the same operation in single precision; it is exact.
     /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/complex.md#complexconj`.
+    /// Status: complete.
     #[must_use]
     pub fn conj(self) -> Self {
         Self {
@@ -208,6 +238,12 @@ impl<T: Float> Complex<T> {
     /// Units: the square of the unit of `self`.
     /// f32: the same operations in single precision; overflow starts near `2^64` in f32.
     /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/complex.md#complexnorm_sqr`.
+    /// Status: complete.
     #[must_use]
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
@@ -238,6 +274,12 @@ impl<T: Float> Complex<T> {
     /// Units: the unit of `self`.
     /// f32: the same operation in single precision, through the f32 `hypot`.
     /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/complex.md#complexabs`.
+    /// Status: complete.
     #[must_use]
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
@@ -268,6 +310,12 @@ impl<T: Float> Complex<T> {
     /// Units: the unit of `self` times the unit of `s`.
     /// f32: the same operations in single precision.
     /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/complex.md#complexscale`.
+    /// Status: complete.
     #[must_use]
     pub fn scale(self, s: T) -> Self {
         Self {
@@ -301,6 +349,12 @@ impl<T: Float> Complex<T> {
     /// Units: the unit of `self` divided by the unit of `s`.
     /// f32: the same operations in single precision.
     /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/complex.md#complexdiv_real`.
+    /// Status: complete.
     #[must_use]
     pub fn div_real(self, s: T) -> Self {
         Self {
@@ -334,6 +388,12 @@ impl<T: Float> Complex<T> {
     /// Units: the unit of `self`.
     /// f32: the same operation in single precision; it is exact.
     /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/complex.md#complexmul_neg_i`.
+    /// Status: complete.
     #[must_use]
     pub fn mul_neg_i(self) -> Self {
         Self {
@@ -367,6 +427,12 @@ impl<T: Float> Complex<T> {
     /// Units: the unit of `self`.
     /// f32: the same operation in single precision; it is exact.
     /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/complex.md#complexmax_part`.
+    /// Status: complete.
     #[must_use]
     pub fn max_part(self) -> T {
         self.re.abs().max(self.im.abs())
@@ -397,6 +463,12 @@ impl<T: Float> Complex<T> {
     /// Units: the result has no unit; it is a `bool`.
     /// f32: the same test on f32 parts.
     /// Provenance: no text was read for this item; it is the plain formula above, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/complex.md#complexis_finite`.
+    /// Status: complete.
     #[must_use]
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()

@@ -180,6 +180,8 @@ A model holds the energy matrix, the jump matrices and the rates of one small qu
 
 **Method:** It checks each input and stores the slices; it copies nothing.
 
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/model.md#modelnew](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/model.md#modelnew).
+
 ### Model::dim
 
 **In plain words:** Tells you the size of the system. Use it when you only hold the model and need the size.
@@ -196,6 +198,8 @@ A model holds the energy matrix, the jump matrices and the rates of one small qu
 **It fails when:** It never fails.
 
 **Method:** It returns the stored size.
+
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/model.md#model-accessors](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/model.md#model-accessors).
 
 ### Model::jump_count
 
@@ -214,6 +218,8 @@ A model holds the energy matrix, the jump matrices and the rates of one small qu
 
 **Method:** It returns the stored count.
 
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/model.md#model-accessors](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/model.md#model-accessors).
+
 ### Model::hamiltonian
 
 **In plain words:** Gives you back the energy matrix that you put in. Use it to check what a model holds.
@@ -230,6 +236,8 @@ A model holds the energy matrix, the jump matrices and the rates of one small qu
 **It fails when:** It never fails.
 
 **Method:** It returns the stored slice.
+
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/model.md#model-accessors](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/model.md#model-accessors).
 
 ### Model::jump
 
@@ -248,6 +256,8 @@ A model holds the energy matrix, the jump matrices and the rates of one small qu
 
 **Method:** It returns the slice at position `k`.
 
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/model.md#model-accessors](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/model.md#model-accessors).
+
 ### Model::rate
 
 **In plain words:** Gives you the rate of one loss channel. Use it to check the rates that a model holds.
@@ -264,6 +274,8 @@ A model holds the energy matrix, the jump matrices and the rates of one small qu
 **It fails when:** `k` is too large. The call stops the program, so check `k` first.
 
 **Method:** It returns the stored rate at position `k`.
+
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/model.md#model-accessors](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/model.md#model-accessors).
 
 ## Generator and Liouvillian
 
@@ -289,6 +301,8 @@ These functions give the rule that says how a state changes in one moment.
 
 **Method:** It adds the energy term and one loss term for each jump matrix.
 
+**Sources:** a definition, written out in the method page; see-also: Lindblad, G. (1976), not read; see-also: Gorini, V. and others (1976), not read; see-also: Breuer, H.-P. and Petruccione, F. (2002), not read; status: complete. Method and equations: [docs/methods/generator.md#lindblad_rhs](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/generator.md#lindblad_rhs).
+
 ### liouvillian
 
 **In plain words:** Builds one big matrix that does the same job as the rule above. Use it when you want to study the rule with linear algebra.
@@ -308,6 +322,8 @@ These functions give the rule that says how a state changes in one moment.
 
 **Method:** It sums the Kronecker products (see Words to know) of the energy and jump matrices.
 
+**Sources:** derived in this repository, the derivation is in the method page; see-also: Lindblad, G. (1976), not read; see-also: Breuer, H.-P. and Petruccione, F. (2002), not read; status: complete. Method and equations: [docs/methods/generator.md#liouvillian](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/generator.md#liouvillian).
+
 ### effective_hamiltonian
 
 **In plain words:** Gives the energy matrix with the losses added as a decay. Use it for quantum jump work.
@@ -325,6 +341,8 @@ These functions give the rule that says how a state changes in one moment.
 **It fails when:** `out` is too short.
 
 **Method:** It subtracts half of i times each rate times jump-dagger-jump from the energy matrix.
+
+**Sources:** a definition, written out in the method page; see-also: Dalibard, J. and others (1992), not read; status: complete. Method and equations: [docs/methods/generator.md#effective_hamiltonian](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/generator.md#effective_hamiltonian).
 
 ## Operators and states
 
@@ -348,6 +366,8 @@ These functions fill a matrix or a vector that you often need.
 
 **Method:** It puts the square root of n on the line just above the diagonal.
 
+**Sources:** a definition, written out in the method page; see-also: Walls, D. F. and Milburn, G. J. (1994), not read; see-also: Gerry, C. C. and Knight, P. L. (2005), not read; status: complete. Method and equations: [docs/methods/operators.md#destroy](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/operators.md#destroy).
+
 ### create
 
 **In plain words:** Builds the matrix that adds one quantum to a mode. Use it with `destroy` to build drive terms.
@@ -366,6 +386,8 @@ These functions fill a matrix or a vector that you often need.
 
 **Method:** It puts the square root of n on the line just below the diagonal.
 
+**Sources:** a definition, written out in the method page; see-also: Walls, D. F. and Milburn, G. J. (1994), not read; see-also: Gerry, C. C. and Knight, P. L. (2005), not read; status: complete. Method and equations: [docs/methods/operators.md#create](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/operators.md#create).
+
 ### number_operator
 
 **In plain words:** Builds the matrix that counts the quanta. Use it to read the mean number of quanta with `expectation`.
@@ -383,6 +405,8 @@ These functions fill a matrix or a vector that you often need.
 **It fails when:** `d` is 0 or above 16, or `out` is too short.
 
 **Method:** It puts 0, 1, 2 and so on on the diagonal.
+
+**Sources:** a definition, written out in the method page; see-also: Walls, D. F. and Milburn, G. J. (1994), not read; see-also: Gerry, C. C. and Knight, P. L. (2005), not read; status: complete. Method and equations: [docs/methods/operators.md#number_operator](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/operators.md#number_operator).
 
 ### thermal_state
 
@@ -403,6 +427,8 @@ These functions fill a matrix or a vector that you often need.
 
 **Method:** It uses weights q^n with q = nbar/(1+nbar) and scales them to sum 1.
 
+**Sources:** a definition, written out in the method page; see-also: Walls, D. F. and Milburn, G. J. (1994), not read; see-also: Gerry, C. C. and Knight, P. L. (2005), not read; status: complete. Method and equations: [docs/methods/operators.md#thermal_state](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/operators.md#thermal_state).
+
 ### coherent_ket
 
 **In plain words:** Builds the state of a mode that acts most like a classical wave. Use it as a start state.
@@ -422,6 +448,8 @@ These functions fill a matrix or a vector that you often need.
 
 **Method:** It uses alpha^n / sqrt(n!) and scales the vector to length 1 over the `d` levels.
 
+**Sources:** a definition, written out in the method page; see-also: Walls, D. F. and Milburn, G. J. (1994), not read; see-also: Gerry, C. C. and Knight, P. L. (2005), not read; status: complete. Method and equations: [docs/methods/operators.md#coherent_ket](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/operators.md#coherent_ket).
+
 ### spin_z
 
 **In plain words:** Builds the spin matrix for the z direction, for spin j = (d-1)/2. Use it as an energy term in a magnetic field.
@@ -439,6 +467,8 @@ These functions fill a matrix or a vector that you often need.
 **It fails when:** `d` is 0 or above 16, or `out` is too short.
 
 **Method:** It puts the values from -j to +j on the diagonal.
+
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/operators.md#spin_z](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/operators.md#spin_z).
 
 ### spin_raise
 
@@ -458,6 +488,8 @@ These functions fill a matrix or a vector that you often need.
 
 **Method:** It fills the line below the diagonal with sqrt((k+1)(d-1-k)).
 
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/operators.md#spin_raise](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/operators.md#spin_raise).
+
 ### spin_lower
 
 **In plain words:** Builds the spin matrix that lowers the spin value by one step. Use it as a loss channel for a spin.
@@ -475,6 +507,8 @@ These functions fill a matrix or a vector that you often need.
 **It fails when:** `d` is 0 or above 16, or `out` is too short.
 
 **Method:** It is the transpose of `spin_raise`.
+
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/operators.md#spin_lower](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/operators.md#spin_lower).
 
 ### spin_x
 
@@ -494,6 +528,8 @@ These functions fill a matrix or a vector that you often need.
 
 **Method:** It is half of the sum of `spin_raise` and `spin_lower`.
 
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/operators.md#spin_x](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/operators.md#spin_x).
+
 ### spin_y
 
 **In plain words:** Builds the spin matrix for the y direction. Use it as a drive term.
@@ -511,6 +547,8 @@ These functions fill a matrix or a vector that you often need.
 **It fails when:** `d` is 0 or above 16, or `out` is too short.
 
 **Method:** It is the difference of `spin_raise` and `spin_lower`, divided by 2i.
+
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/operators.md#spin_y](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/operators.md#spin_y).
 
 ## Look at a state
 
@@ -535,6 +573,8 @@ These functions measure a state that you have.
 
 **Method:** It sums op[i][j] times rho[j][i].
 
+**Sources:** a definition, written out in the method page; see-also: Nielsen, M. A. and Chuang, I. L. (2000), not read; status: complete. Method and equations: [docs/methods/observe.md#expectation](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/observe.md#expectation).
+
 ### trace_of
 
 **In plain words:** Tells you the total of the diagonal. Use it to check that a state still has total 1.
@@ -552,6 +592,8 @@ These functions measure a state that you have.
 **It fails when:** `d` is 0 or above 16, or an entry is NaN or infinite.
 
 **Method:** It sums the diagonal.
+
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/observe.md#trace_of](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/observe.md#trace_of).
 
 ### hermiticity_defect
 
@@ -571,6 +613,8 @@ These functions measure a state that you have.
 
 **Method:** It takes the largest size of a[i][j] minus the conjugate of a[j][i].
 
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/observe.md#hermiticity_defect](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/observe.md#hermiticity_defect).
+
 ### purity_of
 
 **In plain words:** Tells you if a state is pure or mixed. 1 means pure; a lower number means more mixed.
@@ -588,6 +632,8 @@ These functions measure a state that you have.
 **It fails when:** `d` is 0 or above 16, or an entry is NaN or infinite.
 
 **Method:** It sums rho[i][j] times rho[j][i] and takes the real part.
+
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/observe.md#purity_of](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/observe.md#purity_of).
 
 ### hermitian_eigenvalues
 
@@ -608,6 +654,8 @@ These functions measure a state that you have.
 **It fails when:** `d` is 0 or above 16; `a` is not Hermitian or has a NaN or infinite entry; a slice is too short; the method does not converge.
 
 **Method:** It uses the cyclic Jacobi method with at most 64 sweeps.
+
+**Sources:** algorithm: Golub, G. H. and Van Loan, C. F. (2013), not read; status: open: algorithm (cyclic Jacobi); Golub and Van Loan was not read (read: none). Method and equations: [docs/methods/observe.md#hermitian_eigenvalues](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/observe.md#hermitian_eigenvalues).
 
 ### hermitian_eigensystem
 
@@ -630,6 +678,8 @@ These functions measure a state that you have.
 
 **Method:** It uses the cyclic Jacobi method and keeps the rotations.
 
+**Sources:** algorithm: Golub, G. H. and Van Loan, C. F. (2013), not read; status: open: algorithm (cyclic Jacobi with vectors); Golub and Van Loan was not read (read: none). Method and equations: [docs/methods/observe.md#hermitian_eigensystem](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/observe.md#hermitian_eigensystem).
+
 ### von_neumann_entropy
 
 **In plain words:** Tells you how mixed a state is, in one number. 0 means pure; larger means more mixed.
@@ -648,6 +698,8 @@ These functions measure a state that you have.
 **It fails when:** `d` is 0 or above 16; `rho` is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge.
 
 **Method:** It finds the eigenvalues and sums minus lambda times ln(lambda).
+
+**Sources:** a definition, written out in the method page; see-also: Nielsen, M. A. and Chuang, I. L. (2000), not read; status: complete. Method and equations: [docs/methods/observe.md#von_neumann_entropy](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/observe.md#von_neumann_entropy).
 
 ### trace_distance
 
@@ -668,6 +720,8 @@ These functions measure a state that you have.
 
 **Method:** It takes half of the sum of the sizes of the eigenvalues of rho minus sigma.
 
+**Sources:** a definition, written out in the method page; see-also: Nielsen, M. A. and Chuang, I. L. (2000), not read; status: complete. Method and equations: [docs/methods/observe.md#trace_distance](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/observe.md#trace_distance).
+
 ### state_fidelity
 
 **In plain words:** Tells you how close two states are. 1 means equal; 0 means fully different.
@@ -686,6 +740,8 @@ These functions measure a state that you have.
 **It fails when:** `d` is 0 or above 16; an input is not Hermitian or has a NaN or infinite entry; `work` is too short; the method does not converge.
 
 **Method:** It computes the square of the sum of the square roots of the eigenvalues of sqrt(rho) sigma sqrt(rho).
+
+**Sources:** no source named; status: open: published formula (Uhlmann, Jozsa); the sources are not in the register and were not read. Method and equations: [docs/methods/observe.md#state_fidelity](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/observe.md#state_fidelity).
 
 ## Matrix exponential
 
@@ -712,6 +768,8 @@ This function is the base of the exact time evolution.
 
 **Method:** It scales the matrix down, sums a Taylor polynomial and squares the result back.
 
+**Sources:** algorithm: Moler, C. and Van Loan, C. (2003), not read; algorithm: Higham, N. J. (2005), not read; status: open: algorithm; Moler and Van Loan, and Higham, were not read (read: none). Method and equations: [docs/methods/expm.md#complex_expm](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/expm.md#complex_expm).
+
 ## Time evolution
 
 These functions give the state at a later time.
@@ -736,6 +794,8 @@ These functions give the state at a later time.
 
 **Method:** It takes the matrix exponential of the Liouvillian times t.
 
+**Sources:** derived in this repository, the derivation is in the method page; see-also: Breuer, H.-P. and Petruccione, F. (2002), not read; status: complete. Method and equations: [docs/methods/propagate.md#propagator](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/propagate.md#propagator).
+
 ### evolve_exact
 
 **In plain words:** Gives the state after a time t, with no step error. Use it for small systems when you want the best answer.
@@ -756,6 +816,8 @@ These functions give the state at a later time.
 **It fails when:** `rho0` or `t` is not finite; a slice is too short; the result overflows.
 
 **Method:** It applies the propagator to the start state.
+
+**Sources:** derived in this repository, the derivation is in the method page; see-also: Breuer, H.-P. and Petruccione, F. (2002), not read; status: complete. Method and equations: [docs/methods/propagate.md#evolve_exact](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/propagate.md#evolve_exact).
 
 ### evolve_rk4
 
@@ -778,6 +840,8 @@ These functions give the state at a later time.
 **It fails when:** `rho0` or `t` is not finite; `steps` is 0 or above 1048576; a slice is too short.
 
 **Method:** It uses the classical fourth-order Runge-Kutta method.
+
+**Sources:** algorithm: Butcher, J. C. (2016), not read; see-also: Breuer, H.-P. and Petruccione, F. (2002), not read; status: open: algorithm (classical Runge-Kutta 4); the books were not read (read: none). Method and equations: [docs/methods/rk4.md#evolve_rk4](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/rk4.md#evolve_rk4).
 
 ### evolve_rk4_driven
 
@@ -803,6 +867,8 @@ These functions give the state at a later time.
 
 **Method:** It uses the fourth-order Runge-Kutta method with the energy H + cos(omega s) H1.
 
+**Sources:** algorithm: Butcher, J. C. (2016), not read; status: open: algorithm (classical Runge-Kutta 4 with a driven term); the book was not read (read: none). Method and equations: [docs/methods/rk4.md#evolve_rk4_driven](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/rk4.md#evolve_rk4_driven).
+
 ### evolve_adaptive
 
 **In plain words:** Gives the state after a time t, and picks the step size for you to meet an error limit. Use it when you do not know a good step size.
@@ -824,6 +890,8 @@ These functions give the state at a later time.
 **It fails when:** `t` is negative; `tol` is out of range; `rho0` is not finite; a slice is too short; the method needs more than 100000 attempts.
 
 **Method:** It uses the Dormand-Prince 5(4) pair and changes the step size from the error estimate.
+
+**Sources:** algorithm: Dormand, J. R. and Prince, P. J. (1980), not read; see-also: Hairer, E. and others (1993), not read; status: open: algorithm; the Dormand-Prince paper and the book were not read (read: none). Method and equations: [docs/methods/adaptive.md#evolve_adaptive](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/adaptive.md#evolve_adaptive).
 
 ## Steady state
 
@@ -847,6 +915,8 @@ This function finds the state that does not change any more.
 **It fails when:** A slice is too short, or the steady state is not unique (for example a model with no loss).
 
 **Method:** It solves the Liouvillian equation with the trace row by Gaussian elimination.
+
+**Sources:** algorithm: Golub, G. H. and Van Loan, C. F. (2013), not read; see-also: Breuer, H.-P. and Petruccione, F. (2002), not read; status: open: algorithm (Gaussian elimination with pivoting); the books were not read (read: none). Method and equations: [docs/methods/steady.md#steady_state](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/steady.md#steady_state).
 
 ## Correlations
 
@@ -873,6 +943,8 @@ These functions tell how a value at one time relates to a value at a later time.
 
 **Method:** It uses the quantum regression rule with the propagator.
 
+**Sources:** formula: Breuer, H.-P. and Petruccione, F. (2002), not read; status: open: published rule (quantum regression); Breuer and Petruccione was not read (read: none). Method and equations: [docs/methods/propagate.md#two_time_correlation](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/propagate.md#two_time_correlation).
+
 ### correlation_series
 
 **In plain words:** Does the same for many equally spaced delays. Use it to draw a whole curve.
@@ -894,6 +966,8 @@ These functions tell how a value at one time relates to a value at a later time.
 **It fails when:** An input is not finite; `dtau` is negative; `out` is empty; `work` is too short; the exponential overflows.
 
 **Method:** It computes the propagator for `dtau` once and applies it again for each next delay.
+
+**Sources:** the same calculation as two_time_correlation; status: open: same as two_time_correlation, which is open.
 
 ## One qubit
 
@@ -921,6 +995,8 @@ A qubit is a system with two levels. These functions give closed formulas for it
 
 **Method:** It uses the closed formulas with exp(-gamma1 t) and exp(-gamma2 t).
 
+**Sources:** formula: Breuer, H.-P. and Petruccione, F. (2002), not read; formula: Allen, L. and Eberly, J. H. (1975), not read; status: open: published closed form; the books were not read (read: none). Method and equations: [docs/methods/qubit.md#qubit_relaxation](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/qubit.md#qubit_relaxation).
+
 ### qubit_thermal_relaxation
 
 **In plain words:** Tells you how a qubit in a warm bath moves to heat balance.
@@ -944,6 +1020,8 @@ A qubit is a system with two levels. These functions give closed formulas for it
 
 **Method:** It uses the closed formulas with the total rate gamma1 (2 nbar + 1).
 
+**Sources:** formula: Breuer, H.-P. and Petruccione, F. (2002), not read; status: open: published closed form; the book was not read (read: none). Method and equations: [docs/methods/qubit.md#qubit_thermal_relaxation](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/qubit.md#qubit_thermal_relaxation).
+
 ### driven_qubit_steady_state
 
 **In plain words:** Tells you the state that a qubit reaches under a steady drive with loss.
@@ -965,6 +1043,8 @@ A qubit is a system with two levels. These functions give closed formulas for it
 
 **Method:** It uses the closed solution of the optical Bloch equations.
 
+**Sources:** formula: Allen, L. and Eberly, J. H. (1975), not read; see-also: Breuer, H.-P. and Petruccione, F. (2002), not read; status: open: published closed form (optical Bloch equations); the books were not read (read: none). Method and equations: [docs/methods/qubit.md#driven_qubit_steady_state](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/qubit.md#driven_qubit_steady_state).
+
 ### bloch_vector
 
 **In plain words:** Turns a qubit state into three coordinates on a ball. Use it to draw the state.
@@ -983,6 +1063,8 @@ A qubit is a system with two levels. These functions give closed formulas for it
 
 **Method:** It takes x = 2 Re r10, y = 2 Im r10 and z = r11 - r00.
 
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/qubit.md#bloch_vector](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/qubit.md#bloch_vector).
+
 ### bloch_state
 
 **In plain words:** Turns three ball coordinates into a qubit state. It is the reverse of `bloch_vector`.
@@ -1000,6 +1082,8 @@ A qubit is a system with two levels. These functions give closed formulas for it
 **It fails when:** A coordinate is not finite, or `out` is too short.
 
 **Method:** It puts (1-z)/2 and (1+z)/2 on the diagonal and (x + i y)/2 below it.
+
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/qubit.md#bloch_state](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/qubit.md#bloch_state).
 
 ## Quantum jumps
 
@@ -1024,6 +1108,8 @@ In the jump method you follow one random history of the system instead of the wh
 
 **Method:** It divides the vector by its length.
 
+**Sources:** a definition, written out in the method page; status: complete. Method and equations: [docs/methods/jumps.md#normalize_ket](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/jumps.md#normalize_ket).
+
 ### jump_probabilities
 
 **In plain words:** Tells you how likely each loss channel is to fire now.
@@ -1042,6 +1128,8 @@ In the jump method you follow one random history of the system instead of the wh
 **It fails when:** `psi` is not finite, or `out` is too short.
 
 **Method:** It takes rate k times the squared length of jump matrix k applied to `psi`.
+
+**Sources:** a definition, written out in the method page; see-also: Dalibard, J. and others (1992), not read; see-also: Plenio, M. B. and Knight, P. L. (1998), not read; status: complete. Method and equations: [docs/methods/jumps.md#jump_probabilities](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/jumps.md#jump_probabilities).
 
 ### apply_jump
 
@@ -1062,6 +1150,8 @@ In the jump method you follow one random history of the system instead of the wh
 **It fails when:** `which` is too large; `psi` is not finite; `out` is too short; the channel gives the zero vector.
 
 **Method:** It applies the jump matrix and scales the result to length 1.
+
+**Sources:** a definition, written out in the method page; see-also: Dalibard, J. and others (1992), not read; see-also: Plenio, M. B. and Knight, P. L. (1998), not read; status: complete. Method and equations: [docs/methods/jumps.md#apply_jump](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/jumps.md#apply_jump).
 
 ### no_jump_evolve
 

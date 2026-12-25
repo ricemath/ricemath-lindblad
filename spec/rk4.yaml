@@ -12,9 +12,11 @@ formula: "y_{n+1} = y_n + (h/6)(k1 + 2 k2 + 2 k3 + k4), k1 = L(y), k2 = L(y + h 
 range_note: "model as Model::new; rho0 with d*d finite entries (else InvalidInput rho0); t finite (else InvalidInput t); steps in 1..=1048576 (else InvalidInput steps); out, work long enough"
 citations:
   - source: "Butcher, J. C., Numerical Methods for Ordinary Differential Equations (book) (not read in the seed session)"
+    work: butcher2016
     locator: "missing"
     read: none
   - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (book) (not read in the seed session)"
+    work: breuer2002
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

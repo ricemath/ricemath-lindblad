@@ -12,9 +12,11 @@ formula: "S vec(rho) = 0 and Tr rho = 1: row 0 of S replaced by vec(I)^T, right 
 range_note: "model as Model::new; out, work long enough (else InvalidInput with their name); NoValue when a pivot is at most n eps max |A| (the steady state is not unique)"
 citations:
   - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (book) (not read in the seed session)"
+    work: breuer2002
     locator: "missing"
     read: none
   - source: "Golub, G. H. and Van Loan, C. F., Matrix Computations (book) (not read in the seed session)"
+    work: golub2013
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

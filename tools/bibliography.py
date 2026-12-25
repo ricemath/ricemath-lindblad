@@ -415,7 +415,11 @@ def with_sources(text: str, reg: Register) -> str:
 
 def with_readme(text: str, reg: Register) -> str:
     """Set the one README line at the end of the Sources part."""
-    lines = [x for x in text.split("\n") if not x.startswith("Sources and methods:")]
+    lines = text.split("\n")
+    for number, line in enumerate(lines):
+        if line.startswith("Sources and methods:"):
+            del lines[number - 1:number + 1]
+            break
     for number, line in enumerate(lines):
         if line == "## Release notes":
             at = number - 1

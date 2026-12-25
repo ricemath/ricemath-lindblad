@@ -91,6 +91,13 @@ use crate::model::Model;
 /// # Notes
 /// f32: the same steps in single precision; errors scale with the f32 epsilon.
 /// Provenance: no text was read for this item; it is written from the stated step rule, with no citation.
+///
+/// # References
+///
+/// - Butcher, J. C. (2016), Numerical Methods for Ordinary Differential Equations, Wiley. Role: algorithm. Locator: missing. Read: none.
+/// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: see-also. Locator: missing. Read: none.
+/// Method: `docs/methods/rk4.md#evolve_rk4`.
+/// Status: open: algorithm (classical Runge-Kutta 4); the books were not read (read: none).
 pub fn evolve_rk4<T: Float>(
     model: &Model<'_, T>,
     rho0: &[Complex<T>],
@@ -140,6 +147,12 @@ pub fn evolve_rk4<T: Float>(
 /// # Notes
 /// f32: the same steps in single precision; errors scale with the f32 epsilon.
 /// Provenance: no text was read for this item; it is written from the stated step rule, with no citation.
+///
+/// # References
+///
+/// - Butcher, J. C. (2016), Numerical Methods for Ordinary Differential Equations, Wiley. Role: algorithm. Locator: missing. Read: none.
+/// Method: `docs/methods/rk4.md#evolve_rk4_driven`.
+/// Status: open: algorithm (classical Runge-Kutta 4 with a driven term); the book was not read (read: none).
 pub fn evolve_rk4_driven<T: Float>(
     model: &Model<'_, T>,
     h1: &[Complex<T>],

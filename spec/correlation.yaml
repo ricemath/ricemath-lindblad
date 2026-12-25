@@ -12,6 +12,7 @@ formula: "C(tau) = Tr(A Y), vec(Y) = exp(S tau) vec(B rho); series samples m dta
 range_note: "a,b,rho: d*d finite entries, checked in order; tau/dtau finite nonnegative; series out nonempty; work >= 4 d^4 + 2 d^2; NoValue from expm_into"
 citations:
   - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (book)"
+    work: breuer2002
     locator: "missing"
     read: none
 validation:

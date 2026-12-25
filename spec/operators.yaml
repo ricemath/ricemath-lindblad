@@ -16,9 +16,11 @@ formula: "a|n> = sqrt(n)|n-1>; a^dagger = transpose of a; N = diag(0..d-1); ther
 range_note: "d in 1..=MAX_DIM (else InvalidInput d); nbar finite and >= 0 (else InvalidInput nbar); alpha finite with |alpha| <= 64 (else InvalidInput alpha); out long enough (else InvalidInput out)"
 citations:
   - source: "Walls, D. F. and Milburn, G. J., Quantum Optics (book) (not read in the seed session)"
+    work: walls1994
     locator: "missing"
     read: none
   - source: "Gerry, C. C. and Knight, P. L., Introductory Quantum Optics (book) (not read in the seed session)"
+    work: gerry2005
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

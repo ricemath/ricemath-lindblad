@@ -83,6 +83,13 @@ use crate::{Complex, Error, Float, MAX_DIM};
 /// # Notes
 /// f32: the entries are exact in single precision up to the f32 square root.
 /// Provenance: no text was read for this item; it is the standard ladder matrix, with no citation.
+///
+/// # References
+///
+/// - Walls, D. F. and Milburn, G. J. (1994), Quantum Optics, Springer. Role: see-also. Locator: missing. Read: none.
+/// - Gerry, C. C. and Knight, P. L. (2005), Introductory Quantum Optics, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+/// Method: `docs/methods/operators.md#destroy`.
+/// Status: complete.
 pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_room("out", out.len(), d * d)?;
@@ -132,6 +139,13 @@ pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> 
 /// # Notes
 /// f32: the entries are exact in single precision up to the f32 square root.
 /// Provenance: no text was read for this item; it is the standard ladder matrix, with no citation.
+///
+/// # References
+///
+/// - Walls, D. F. and Milburn, G. J. (1994), Quantum Optics, Springer. Role: see-also. Locator: missing. Read: none.
+/// - Gerry, C. C. and Knight, P. L. (2005), Introductory Quantum Optics, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+/// Method: `docs/methods/operators.md#create`.
+/// Status: complete.
 pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_room("out", out.len(), d * d)?;
@@ -181,6 +195,13 @@ pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 /// # Notes
 /// f32: the diagonal entries are small integers, exact in single precision.
 /// Provenance: no text was read for this item; it is the standard number matrix, with no citation.
+///
+/// # References
+///
+/// - Walls, D. F. and Milburn, G. J. (1994), Quantum Optics, Springer. Role: see-also. Locator: missing. Read: none.
+/// - Gerry, C. C. and Knight, P. L. (2005), Introductory Quantum Optics, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+/// Method: `docs/methods/operators.md#number_operator`.
+/// Status: complete.
 pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_room("out", out.len(), d * d)?;
@@ -233,6 +254,13 @@ pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(),
 /// # Notes
 /// f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is the standard thermal distribution, with no citation.
+///
+/// # References
+///
+/// - Walls, D. F. and Milburn, G. J. (1994), Quantum Optics, Springer. Role: see-also. Locator: missing. Read: none.
+/// - Gerry, C. C. and Knight, P. L. (2005), Introductory Quantum Optics, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+/// Method: `docs/methods/operators.md#thermal_state`.
+/// Status: complete.
 pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_nonneg("nbar", nbar)?;
@@ -294,6 +322,13 @@ pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Res
 ///
 /// # Notes
 /// Provenance: no text was read for this item; it is the standard coherent state, with no citation.
+///
+/// # References
+///
+/// - Walls, D. F. and Milburn, G. J. (1994), Quantum Optics, Springer. Role: see-also. Locator: missing. Read: none.
+/// - Gerry, C. C. and Knight, P. L. (2005), Introductory Quantum Optics, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+/// Method: `docs/methods/operators.md#coherent_ket`.
+/// Status: complete.
 pub fn coherent_ket<T: Float>(
     d: usize,
     alpha: Complex<T>,
@@ -350,6 +385,12 @@ pub fn coherent_ket<T: Float>(
 /// # Notes
 /// Units: a dimensionless matrix in units of hbar. f32: the entries are exact for small `d` in single precision.
 /// Provenance: no text was read for this item; it is the standard spin matrix, with no citation.
+///
+/// # References
+///
+/// No outside source is needed: it is a definition or simple helper.
+/// Method: `docs/methods/operators.md#spin_z`.
+/// Status: complete.
 pub fn spin_z<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     number_operator(d, out)?;
     let j = T::from_usize(d - 1) * T::HALF;
@@ -384,6 +425,12 @@ pub fn spin_z<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 /// # Notes
 /// Units: a dimensionless matrix in units of hbar. f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is the standard spin matrix, with no citation.
+///
+/// # References
+///
+/// No outside source is needed: it is a definition or simple helper.
+/// Method: `docs/methods/operators.md#spin_raise`.
+/// Status: complete.
 pub fn spin_raise<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_room("out", out.len(), d * d)?;
@@ -422,6 +469,12 @@ pub fn spin_raise<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Erro
 /// # Notes
 /// Units: a dimensionless matrix in units of hbar. f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is the standard spin matrix, with no citation.
+///
+/// # References
+///
+/// No outside source is needed: it is a definition or simple helper.
+/// Method: `docs/methods/operators.md#spin_lower`.
+/// Status: complete.
 pub fn spin_lower<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     spin_raise(d, out)?;
     for k in 0..d - 1 {
@@ -456,6 +509,12 @@ pub fn spin_lower<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Erro
 /// # Notes
 /// Units: a dimensionless matrix in units of hbar. f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is the standard spin matrix, with no citation.
+///
+/// # References
+///
+/// No outside source is needed: it is a definition or simple helper.
+/// Method: `docs/methods/operators.md#spin_x`.
+/// Status: complete.
 pub fn spin_x<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     spin_raise(d, out)?;
     for k in 0..d - 1 {
@@ -491,6 +550,12 @@ pub fn spin_x<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 /// # Notes
 /// Units: a dimensionless matrix in units of hbar. f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is the standard spin matrix, with no citation.
+///
+/// # References
+///
+/// No outside source is needed: it is a definition or simple helper.
+/// Method: `docs/methods/operators.md#spin_y`.
+/// Status: complete.
 pub fn spin_y<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     spin_x(d, out)?;
     for k in 0..d - 1 {

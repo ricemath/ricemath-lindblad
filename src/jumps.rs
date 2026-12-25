@@ -85,6 +85,12 @@ use crate::types::MAX_DIM;
 ///
 /// # Notes
 /// Provenance: no text was read for this item; it is written from the stated formula, with no citation.
+///
+/// # References
+///
+/// No outside source is needed: it is a definition or simple helper.
+/// Method: `docs/methods/jumps.md#normalize_ket`.
+/// Status: complete.
 pub fn normalize_ket<T: Float>(
     d: usize,
     psi: &[Complex<T>],
@@ -140,6 +146,13 @@ pub fn normalize_ket<T: Float>(
 /// # Notes
 /// f32: the same sums in single precision; errors scale with the f32 epsilon.
 /// Provenance: no text was read for this item; it is written from the stated formula, with no citation.
+///
+/// # References
+///
+/// - Dalibard, J. and others (1992), Wave-function approach to dissipative processes in quantum optics, Physical Review Letters 68 (5), 580-583, doi 10.1103/physrevlett.68.580. Role: see-also. Locator: missing. Read: none.
+/// - Plenio, M. B. and Knight, P. L. (1998), The quantum-jump approach to dissipative dynamics in quantum optics, Reviews of Modern Physics 70 (1), 101-144, doi 10.1103/revmodphys.70.101. Role: see-also. Locator: missing. Read: none.
+/// Method: `docs/methods/jumps.md#jump_probabilities`.
+/// Status: complete.
 pub fn jump_probabilities<T: Float>(
     model: &Model<'_, T>,
     psi: &[Complex<T>],
@@ -207,6 +220,13 @@ pub fn jump_probabilities<T: Float>(
 /// # Notes
 /// f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is written from the stated formula, with no citation.
+///
+/// # References
+///
+/// - Dalibard, J. and others (1992), Wave-function approach to dissipative processes in quantum optics, Physical Review Letters 68 (5), 580-583, doi 10.1103/physrevlett.68.580. Role: see-also. Locator: missing. Read: none.
+/// - Plenio, M. B. and Knight, P. L. (1998), The quantum-jump approach to dissipative dynamics in quantum optics, Reviews of Modern Physics 70 (1), 101-144, doi 10.1103/revmodphys.70.101. Role: see-also. Locator: missing. Read: none.
+/// Method: `docs/methods/jumps.md#apply_jump`.
+/// Status: complete.
 pub fn apply_jump<T: Float>(
     model: &Model<'_, T>,
     which: usize,

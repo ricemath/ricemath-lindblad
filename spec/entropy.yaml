@@ -10,6 +10,7 @@ formula: "Cyclic Jacobi pairs p<q in row order, phase removal then real rotation
 range_note: "Check d in 1..=16; exact d*d finite Hermitian inputs in argument order (C7 lower triangle and real diagonal); out >= d; work >= d*d for eigenvalues and d*d+d for entropy/distance. Tails untouched. Positivity and normalization not checked. Scale by largest input part before rotations; NoValue on nonconvergence or nonfinite result."
 citations:
   - source: "Golub and Van Loan, Matrix Computations (book; not read)"
+    work: golub2013
     locator: missing
     read: none
 validation:

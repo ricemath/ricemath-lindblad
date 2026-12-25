@@ -124,7 +124,7 @@ method = "docs/methods/model.md#modelnew"
 
 ["Model::*"]
 kind = "definition"
-method = "docs/methods/model.md#model accessors"
+method = "docs/methods/model.md#model-accessors"
 
 ["expectation"]
 kind = "definition"

@@ -16,6 +16,7 @@ citations:
     locator: missing
     read: none
   - source: "Golub and Van Loan, Matrix Computations (book; not read)"
+    work: golub2013
     locator: missing
     read: none
 validation:

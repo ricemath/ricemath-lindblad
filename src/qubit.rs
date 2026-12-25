@@ -102,6 +102,13 @@ fn write_qubit<T: Float>(out: &mut [Complex<T>], ground: T, coherence: Complex<T
 /// # Notes
 /// f32: the same closed form in single precision; errors scale with the f32 epsilon.
 /// Provenance: no text was read for this item; it is the closed form above, with no citation.
+///
+/// # References
+///
+/// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: formula. Locator: missing. Read: none.
+/// - Allen, L. and Eberly, J. H. (1975), Optical Resonance and Two-Level Atoms, Wiley. Role: formula. Locator: missing. Read: none.
+/// Method: `docs/methods/qubit.md#qubit_relaxation`.
+/// Status: open: published closed form; the books were not read (read: none).
 pub fn qubit_relaxation<T: Float>(
     gamma1: T,
     gamma_phi: T,
@@ -176,6 +183,13 @@ pub fn qubit_relaxation<T: Float>(
 ///
 /// # Notes
 /// Provenance: no text was read for this item; it is the closed form above, with no citation.
+///
+/// # References
+///
+/// - Allen, L. and Eberly, J. H. (1975), Optical Resonance and Two-Level Atoms, Wiley. Role: formula. Locator: missing. Read: none.
+/// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: see-also. Locator: missing. Read: none.
+/// Method: `docs/methods/qubit.md#driven_qubit_steady_state`.
+/// Status: open: published closed form (optical Bloch equations); the books were not read (read: none).
 pub fn driven_qubit_steady_state<T: Float>(
     omega_rabi: T,
     detuning: T,
@@ -251,6 +265,12 @@ pub fn driven_qubit_steady_state<T: Float>(
 /// Units: `gamma1`, `gamma_phi` and `omega` are in inverse time units and `t` in the matching
 /// time unit (`hbar = 1`); `nbar` is dimensionless. f32: the same closed form in single precision.
 /// Provenance: no text was read for this item; it is the closed form above, with no citation.
+///
+/// # References
+///
+/// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: formula. Locator: missing. Read: none.
+/// Method: `docs/methods/qubit.md#qubit_thermal_relaxation`.
+/// Status: open: published closed form; the book was not read (read: none).
 pub fn qubit_thermal_relaxation<T: Float>(
     gamma1: T,
     nbar: T,
@@ -318,6 +338,12 @@ pub fn qubit_thermal_relaxation<T: Float>(
 /// Units: dimensionless coordinates in `[-1, 1]` for a density matrix. f32: the same
 /// operations in single precision.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
+///
+/// # References
+///
+/// No outside source is needed: it is a definition or simple helper.
+/// Method: `docs/methods/qubit.md#bloch_vector`.
+/// Status: complete.
 pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), Error> {
     check_hermitian("rho", 2, rho)?;
     check_room("out", out.len(), 3)?;
@@ -356,6 +382,12 @@ pub fn bloch_vector<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), E
 /// Units: `x`, `y` and `z` are dimensionless Bloch coordinates. f32: the same operations in
 /// single precision.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
+///
+/// # References
+///
+/// No outside source is needed: it is a definition or simple helper.
+/// Method: `docs/methods/qubit.md#bloch_state`.
+/// Status: complete.
 pub fn bloch_state<T: Float>(x: T, y: T, z: T, out: &mut [Complex<T>]) -> Result<(), Error> {
     check_finite("x", x)?;
     check_finite("y", y)?;

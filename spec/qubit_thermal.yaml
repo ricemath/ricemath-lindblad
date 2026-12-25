@@ -10,6 +10,7 @@ formula: "G=gamma1*(2*nbar+1); q=nbar/(2*nbar+1); e=exp(-G*t); m=-expm1(-G*t); t
 range_note: "Argument-order checks: nonnegative finite gamma1,nbar,gamma_phi,t; finite omega,x,y,z; exact 4-entry Hermitian rho0/rho using C7 lower triangle; out >=4 (>=3 for vector). No positivity or normalization check; tails untouched. Nonfinite G or thermal result gives NoValue."
 citations:
   - source: "Breuer and Petruccione, The Theory of Open Quantum Systems (book; not read)"
+    work: breuer2002
     locator: missing
     read: none
 validation:
