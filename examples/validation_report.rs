@@ -1,5 +1,6 @@
-//! The validation report of release 0.1: replays every fixture row of the 25 functions for
-//! `f64` and `f32` through the root re-exports and prints one JSON object with sorted keys.
+//! The validation report: replays every fixture row of the 25 functions of release 0.1 (in
+//! `tests/fixtures/values*.tsv`) and of the 16 later functions (in `tests/data/*.tsv`) for
+//! `f64` and `f32` and prints one JSON object with sorted keys.
 //!
 //! `cargo run --offline --example validation_report > docs/validation-report.json`
 //!
@@ -46,6 +47,34 @@ const FUNCTIONS: [&str; 25] = [
     "thermal_state",
     "trace_of",
 ];
+
+/// The later functions, each with the reference file of its test in `tests/data/`.
+const DATA_FUNCTIONS: [(&str, &str); 16] = [
+    ("bloch_state", "qubit_thermal"),
+    ("bloch_vector", "qubit_thermal"),
+    ("correlation_series", "correlation"),
+    ("evolve_rk4_driven", "driven"),
+    ("hermitian_eigensystem", "fidelity"),
+    ("hermitian_eigenvalues", "entropy"),
+    ("qubit_thermal_relaxation", "qubit_thermal"),
+    ("spin_lower", "spin"),
+    ("spin_raise", "spin"),
+    ("spin_x", "spin"),
+    ("spin_y", "spin"),
+    ("spin_z", "spin"),
+    ("state_fidelity", "fidelity"),
+    ("trace_distance", "entropy"),
+    ("two_time_correlation", "correlation"),
+    ("von_neumann_entropy", "entropy"),
+];
+
+/// The reference file stem of a later function, or `None` for a function of release 0.1.
+fn data_stem(function: &str) -> Option<&'static str> {
+    DATA_FUNCTIONS
+        .iter()
+        .find(|(name, _)| *name == function)
+        .map(|(_, stem)| *stem)
+}
 
 /// A float argument (zero past the end of a short row).
 fn val<T: Float>(a: &[T], n: usize) -> T {
@@ -128,17 +157,19 @@ struct Table {
 }
 
 impl Table {
-    /// Reads the fixture for the selected precision.
-    fn read<T: Float>() -> io::Result<Self> {
-        let name = if T::MANTISSA_DIGITS == 53 {
-            "values.tsv"
-        } else {
-            "values_f32.tsv"
+    /// Reads the fixture of `function` for the selected precision.
+    fn read<T: Float>(function: &str) -> io::Result<Self> {
+        let single = T::MANTISSA_DIGITS != 53;
+        let (dir, name) = match (data_stem(function), single) {
+            (Some(stem), false) => ("tests/data", format!("{stem}.tsv")),
+            (Some(stem), true) => ("tests/data", format!("{stem}_f32.tsv")),
+            (None, false) => ("tests/fixtures", "values.tsv".to_string()),
+            (None, true) => ("tests/fixtures", "values_f32.tsv".to_string()),
         };
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/fixtures")
-            .join(name);
-        Self::parse(name, &std::fs::read_to_string(path)?)
+            .join(dir)
+            .join(&name);
+        Self::parse(&name, &std::fs::read_to_string(path)?)
     }
 
     /// Checks the table shape before reading any fields.
@@ -227,7 +258,7 @@ fn replay<T: Float, F: Fn(&[usize], &[T]) -> Result<Vec<T>, Error>>(
     function: &str,
     f: F,
 ) -> io::Result<(Report, f64)> {
-    let t = Table::read::<T>()?;
+    let t = Table::read::<T>(function)?;
     let (cf, cv, cc, ci, ca) = (
         t.col("function")?,
         t.col("variant")?,
@@ -474,9 +505,138 @@ fn kets<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
     Ok(result)
 }
 
+/// The observables: eigenvalues, eigenvectors, entropy, distance and fidelity.
+fn observables<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
+    let d = int(i, 0);
+    let (rho, rest) = split(a, 2 * int(i, 1));
+    let rho = cm(rho);
+    let sigma = cm(split(rest, 2 * int(i, 2)).0);
+    let mut out = vec![T::ZERO; int(i, 3)];
+    match name {
+        "hermitian_eigenvalues" => {
+            lb::observe::hermitian_eigenvalues(d, &rho, &mut out, &mut zeros(int(i, 4)))?;
+            out.truncate(d);
+            Ok(out)
+        }
+        "von_neumann_entropy" => Ok(vec![lb::observe::von_neumann_entropy(
+            d,
+            &rho,
+            &mut zeros(int(i, 4)),
+        )?]),
+        "trace_distance" => Ok(vec![lb::observe::trace_distance(
+            d,
+            &rho,
+            &sigma,
+            &mut zeros(int(i, 4)),
+        )?]),
+        "hermitian_eigensystem" => {
+            let mut vectors = zeros(int(i, 4));
+            let mut work = zeros(int(i, 5));
+            lb::observe::hermitian_eigensystem(d, &rho, &mut out, &mut vectors, &mut work)?;
+            out.truncate(d);
+            Ok(out)
+        }
+        _ => Ok(vec![lb::observe::state_fidelity(
+            d,
+            &rho,
+            &sigma,
+            &mut zeros(int(i, 5)),
+        )?]),
+    }
+}
+
+/// The spin operators; the output is the first `d * d` entries.
+fn spin<T: Float>(name: &str, i: &[usize]) -> Result<Vec<T>, Error> {
+    let d = int(i, 0);
+    let mut out = zeros(int(i, 1));
+    match name {
+        "spin_z" => lb::operators::spin_z(d, &mut out)?,
+        "spin_raise" => lb::operators::spin_raise(d, &mut out)?,
+        "spin_lower" => lb::operators::spin_lower(d, &mut out)?,
+        "spin_x" => lb::operators::spin_x(d, &mut out)?,
+        _ => lb::operators::spin_y(d, &mut out)?,
+    }
+    out.truncate(d * d);
+    Ok(flat(&out))
+}
+
+/// The correlations and the driven RK4 step, which take a model and extra operators.
+fn dynamics<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
+    let p = parts(i, a)?;
+    let m = p.model()?;
+    let nn = int(i, 0) * int(i, 0);
+    let mut work = zeros(int(i, if name == "evolve_rk4_driven" { 8 } else { 5 }));
+    if name == "evolve_rk4_driven" {
+        let (drive, tail) = split(&p.rest, 2 * int(i, 5));
+        let (omega, tail) = split(tail, 1);
+        let (rho, tail) = split(tail, 2 * int(i, 6));
+        let t = tail.last().copied().unwrap_or(T::ZERO);
+        let mut out = zeros(int(i, 7));
+        let (drive, rho) = (cm(drive), cm(rho));
+        lb::rk4::evolve_rk4_driven(
+            &m,
+            &drive,
+            val(omega, 0),
+            &rho,
+            t,
+            int(i, 4),
+            &mut out,
+            &mut work,
+        )?;
+        return Ok(flat(&out));
+    }
+    let (ab, tail) = split(&p.rest, 4 * nn);
+    let (a_op, b_op) = split(ab, 2 * nn);
+    let (rho, tail) = split(tail, 2 * nn);
+    let (a_op, b_op, rho) = (cm(a_op), cm(b_op), cm(rho));
+    let delay = val(tail, 0);
+    if name == "two_time_correlation" {
+        let z = lb::propagate::two_time_correlation(&m, &a_op, &b_op, &rho, delay, &mut work)?;
+        return Ok(flat(&[z]));
+    }
+    let mut out = zeros(int(i, 4));
+    lb::propagate::correlation_series(&m, &a_op, &b_op, &rho, delay, &mut out, &mut work)?;
+    Ok(flat(&out))
+}
+
+/// The one-qubit functions of the thermal reference file.
+fn bloch<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
+    let len = int(i, 1);
+    match name {
+        "bloch_vector" => {
+            let mut v = vec![T::ZERO; len];
+            lb::qubit::bloch_vector(&cm(split(a, 2 * int(i, 0)).0), &mut v)?;
+            v.truncate(3);
+            Ok(v)
+        }
+        _ => {
+            let mut out = zeros(len);
+            if name == "bloch_state" {
+                lb::qubit::bloch_state(val(a, 0), val(a, 1), val(a, 2), &mut out)?;
+            } else {
+                let rho = cm(split(split(a, 4).1, 2 * int(i, 0)).0);
+                let (g, n, w, d) = (val(a, 0), val(a, 1), val(a, 2), val(a, 3));
+                lb::qubit::qubit_thermal_relaxation(g, n, w, d, &rho, val(a, 12), &mut out)?;
+            }
+            out.truncate(4);
+            Ok(flat(&out))
+        }
+    }
+}
+
 /// Calls `name` with the argument layout of the fixture header.
 fn call<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
     match name {
+        "hermitian_eigenvalues"
+        | "hermitian_eigensystem"
+        | "von_neumann_entropy"
+        | "trace_distance"
+        | "state_fidelity" => observables(name, i, a),
+        "spin_z" | "spin_raise" | "spin_lower" | "spin_x" | "spin_y" => spin(name, i),
+        "two_time_correlation" | "correlation_series" | "evolve_rk4_driven" => {
+            dynamics(name, i, a)
+        }
+        "bloch_state" | "bloch_vector" | "qubit_thermal_relaxation" => bloch(name, i, a),
         "lindblad_rhs"
         | "liouvillian"
         | "effective_hamiltonian"
@@ -505,7 +665,9 @@ fn entry<T: Float>(name: &str) -> io::Result<String> {
 fn report() -> io::Result<String> {
     let entries: BTreeMap<&str, (String, String)> = FUNCTIONS
         .iter()
-        .map(|&name| Ok((name, (entry::<f32>(name)?, entry::<f64>(name)?))))
+        .copied()
+        .chain(DATA_FUNCTIONS.iter().map(|(name, _)| *name))
+        .map(|name| Ok((name, (entry::<f32>(name)?, entry::<f64>(name)?))))
         .collect::<io::Result<_>>()?;
     let body: Vec<String> = entries
         .iter()
@@ -581,7 +743,7 @@ mod tests {
 
     #[test]
     fn value_checks_reject_nan_and_wrong_length() {
-        let table = super::Table::read::<f64>().unwrap();
+        let table = super::Table::read::<f64>("trace_of").unwrap();
         let function = table.col("function").unwrap();
         let error = table.col("error").unwrap();
         let row = table
