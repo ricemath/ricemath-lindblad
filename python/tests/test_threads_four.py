@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Four threads replay the rows with the bits of one thread; the import keeps the GIL off."""
 
@@ -34,7 +35,11 @@ def test_import_keeps_the_gil_off() -> None:
         "    print('off')\n"
     )
     done = subprocess.run(
-        [sys.executable, "-c", program], capture_output=True, text=True, check=False
+        args=[sys.executable, "-c", program],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
     )
     require(done.returncode == 0, done.stdout + done.stderr)
     if done.stdout.strip() == "skip":

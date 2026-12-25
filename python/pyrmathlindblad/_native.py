@@ -107,7 +107,8 @@ def load() -> ct.CDLL:
     if lib is None:
         message = (
             f"RICEMATH_LINDBLAD_LIB={explicit or '(unset)'}; installed library={packaged}; "
-            f"repository library={fallback}; pyo3 module file={module_file() or '(none)'}: " + "; ".join(errors)
+            f"repository library={fallback}; pyo3 module file={module_file() or '(none)'}: "
+            + "; ".join(errors)
         )
         raise LibraryNotFoundError(message)
     for row in PROTOTYPES:
