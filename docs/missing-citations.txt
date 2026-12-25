@@ -11,8 +11,6 @@ qubit_thermal_relaxation	published closed form; the book was not read (read: non
 evolve_rk4	algorithm (classical Runge-Kutta 4); the books were not read (read: none)
 evolve_rk4_driven	algorithm (classical Runge-Kutta 4 with a driven term); the book was not read (read: none)
 steady_state	algorithm (Gaussian elimination with pivoting); the books were not read (read: none)
-no_jump_evolve	next part
-jump_trajectory	next part
-bloch_state_batch	next part
-bloch_vector_batch	next part
-driven_qubit_steady_state_batch	next part
+no_jump_evolve	algorithm (quantum jump method); Dalibard, Castin and Molmer was not read (read: none)
+jump_trajectory	algorithm (quantum jump method); Dalibard, Castin and Molmer, and Dum, Zoller and Ritsch, were not read (read: none)
+driven_qubit_steady_state_batch	same as `driven_qubit_steady_state`, which is open

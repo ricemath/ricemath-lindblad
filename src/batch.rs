@@ -100,6 +100,11 @@ fn finish(failed: Option<(usize, Error)>, skipped: usize) -> Result<(), BatchErr
 /// Use [`bloch_state`] to prepare a single state.
 /// Reading: [Wikipedia: Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere).
 ///
+///
+/// # References
+///
+/// Same calculation as `bloch_state`.
+/// Status: complete.
 pub fn bloch_state_batch<T: Float>(
     x: &[T],
     y: &[T],
@@ -154,6 +159,11 @@ pub fn bloch_state_batch<T: Float>(
 /// Use [`bloch_vector`] to convert a single state.
 /// Reading: [Wikipedia: Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere).
 ///
+///
+/// # References
+///
+/// Same calculation as `bloch_vector`.
+/// Status: complete.
 pub fn bloch_vector_batch<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), BatchError> {
     want("out", out.len() / 3 * 3, out.len())?;
     want("rho", out.len() / 3 * 4, rho.len())?;
@@ -193,6 +203,11 @@ pub fn bloch_vector_batch<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result
 /// Use [`driven_qubit_steady_state`] to solve a single set of parameters.
 /// Reading: [Wikipedia: Bloch equations](https://en.wikipedia.org/wiki/Bloch_equations).
 ///
+///
+/// # References
+///
+/// Same calculation as `driven_qubit_steady_state`.
+/// Status: open: same as `driven_qubit_steady_state`, which is open.
 pub fn driven_qubit_steady_state_batch<T: Float>(
     omega_rabi: &[T],
     detuning: &[T],

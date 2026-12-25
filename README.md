@@ -2431,7 +2431,7 @@ The books and papers that name these methods are cited. PROVENANCE.md says for e
 The tools mpmath, NumPy and SciPy (BSD-3-Clause) gave reference values for the tests.
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-lindblad/blob/main/PROVENANCE.md) for the citation table with its "Read" column and for the details.
 
-Sources and methods: 46 of 64 public functions show a complete source or derivation and a method page; the others are listed as open in the [bibliography](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/bibliography.md).
+Sources and methods: 48 of 64 public functions show a complete source or derivation and a method page; the others are listed as open in the [bibliography](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/bibliography.md).
 
 ## Release notes
 

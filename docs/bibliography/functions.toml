@@ -321,3 +321,30 @@ refs = [
   { work = "golub2013", locator = "missing", read = "none", role = "algorithm" },
   { work = "breuer2002", locator = "missing", read = "none", role = "see-also" },
 ]
+
+["no_jump_evolve"]
+kind = "algorithm"
+method = "docs/methods/trajectory.md#no_jump_evolve"
+refs = [
+  { work = "dalibard1992", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["jump_trajectory"]
+kind = "algorithm"
+method = "docs/methods/trajectory.md#jump_trajectory"
+refs = [
+  { work = "dalibard1992", locator = "missing", read = "none", role = "algorithm" },
+  { work = "dum1992", locator = "missing", read = "none", role = "see-also" },
+]
+
+["bloch_state_batch"]
+kind = "same-as"
+of = "bloch_state"
+
+["bloch_vector_batch"]
+kind = "same-as"
+of = "bloch_vector"
+
+["driven_qubit_steady_state_batch"]
+kind = "same-as"
+of = "driven_qubit_steady_state"

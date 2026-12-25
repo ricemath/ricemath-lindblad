@@ -102,6 +102,13 @@ use crate::types::MAX_DIM;
 /// # Notes
 /// f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is written from the stated formula, with no citation.
+///
+/// # References
+///
+/// - Dalibard, J. and others (1992), Wave-function approach to dissipative processes in quantum optics, Physical Review Letters 68 (5), 580-583, doi 10.1103/physrevlett.68.580. Role: algorithm. Locator: missing. Read: none.
+///
+/// Method: `docs/methods/trajectory.md#no_jump_evolve`.
+/// Status: open: algorithm (quantum jump method); Dalibard, Castin and Molmer was not read (read: none).
 pub fn no_jump_evolve<T: Float>(
     model: &Model<'_, T>,
     psi: &[Complex<T>],
@@ -169,6 +176,14 @@ pub fn no_jump_evolve<T: Float>(
 /// # Notes
 /// f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is written from the stated formula, with no citation.
+///
+/// # References
+///
+/// - Dalibard, J. and others (1992), Wave-function approach to dissipative processes in quantum optics, Physical Review Letters 68 (5), 580-583, doi 10.1103/physrevlett.68.580. Role: algorithm. Locator: missing. Read: none.
+/// - Dum, R. and others (1992), Monte Carlo simulation of the atomic master equation for spontaneous emission, Physical Review A 45 (7), 4879-4887, doi 10.1103/physreva.45.4879. Role: see-also. Locator: missing. Read: none.
+///
+/// Method: `docs/methods/trajectory.md#jump_trajectory`.
+/// Status: open: algorithm (quantum jump method); Dalibard, Castin and Molmer, and Dum, Zoller and Ritsch, were not read (read: none).
 pub fn jump_trajectory<T: Float>(
     model: &Model<'_, T>,
     psi0: &[Complex<T>],

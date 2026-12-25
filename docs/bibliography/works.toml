@@ -151,3 +151,15 @@ title = "Quantum Computation and Quantum Information"
 year = 2000
 publisher = "Cambridge University Press"
 checked = "no"
+
+[dum1992]
+kind = "paper"
+authors = ["Dum, R.", "Zoller, P.", "Ritsch, H."]
+title = "Monte Carlo simulation of the atomic master equation for spontaneous emission"
+year = 1992
+container = "Physical Review A"
+volume = 45
+issue = 7
+pages = "4879-4887"
+doi = "10.1103/physreva.45.4879"
+checked = "Crossref register, 2026-12-25"

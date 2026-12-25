@@ -17,6 +17,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Dum, R., Zoller, P. and Ritsch, H., Monte Carlo simulation of the atomic master equation for spontaneous emission (1992) (not read in the seed session)"
+    work: dum1992
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

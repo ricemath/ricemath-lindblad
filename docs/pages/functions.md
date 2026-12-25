@@ -1174,6 +1174,8 @@ In the jump method you follow one random history of the system instead of the wh
 
 **Method:** It applies exp(-i H_eff t) to the vector.
 
+**Sources:** algorithm: Dalibard, J. and others (1992), not read; status: open: algorithm (quantum jump method); Dalibard, Castin and Molmer was not read (read: none). Method and equations: [docs/methods/trajectory.md#no_jump_evolve](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/trajectory.md#no_jump_evolve).
+
 ### jump_trajectory
 
 **In plain words:** Follows one random history of the system up to time t. You give the random numbers.
@@ -1195,6 +1197,8 @@ In the jump method you follow one random history of the system instead of the wh
 **It fails when:** An input is not valid; a slice is too short; `psi0` is the zero vector; the random numbers run out; there are more than 4096 jumps.
 
 **Method:** It finds each waiting time by bisection and picks the channel from the second random number.
+
+**Sources:** algorithm: Dalibard, J. and others (1992), not read; see-also: Dum, R. and others (1992), not read; status: open: algorithm (quantum jump method); Dalibard, Castin and Molmer, and Dum, Zoller and Ritsch, were not read (read: none). Method and equations: [docs/methods/trajectory.md#jump_trajectory](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/methods/trajectory.md#jump_trajectory).
 
 ## Release notes
 

@@ -42,7 +42,7 @@ Publication data checked: Crossref register, 2026-12-25.
 
 Read state: none (nobody read this work; only its publication data are checked).
 
-Used by: `apply_jump`, `effective_hamiltonian`, `jump_probabilities`.
+Used by: `apply_jump`, `effective_hamiltonian`, `jump_probabilities`, `jump_trajectory`, `no_jump_evolve`.
 
 ## dormand1980
 
@@ -53,6 +53,16 @@ Publication data checked: Crossref register, 2026-12-25.
 Read state: none (nobody read this work; only its publication data are checked).
 
 Used by: `evolve_adaptive`.
+
+## dum1992
+
+Dum, R. and others (1992), Monte Carlo simulation of the atomic master equation for spontaneous emission, Physical Review A 45 (7), 4879-4887, doi 10.1103/physreva.45.4879.
+
+Publication data checked: Crossref register, 2026-12-25.
+
+Read state: none (nobody read this work; only its publication data are checked).
+
+Used by: `jump_trajectory`.
 
 ## gerry2005
 
