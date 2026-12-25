@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 mod functions;
+mod keep;
 
 use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
 use pyo3::prelude::*;
@@ -139,8 +140,8 @@ fn new_class<'py>(
 }
 
 /// The module `pyrmathlindblad._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let base_bases = PyTuple::new(py, [py.get_type::<PyException>()])?;
