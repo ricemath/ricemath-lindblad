@@ -602,26 +602,22 @@ fn dynamics<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error>
 /// The one-qubit functions of the thermal reference file.
 fn bloch<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
     let len = int(i, 1);
-    match name {
-        "bloch_vector" => {
-            let mut v = vec![T::ZERO; len];
-            lb::qubit::bloch_vector(&cm(split(a, 2 * int(i, 0)).0), &mut v)?;
-            v.truncate(3);
-            Ok(v)
-        }
-        _ => {
-            let mut out = zeros(len);
-            if name == "bloch_state" {
-                lb::qubit::bloch_state(val(a, 0), val(a, 1), val(a, 2), &mut out)?;
-            } else {
-                let rho = cm(split(split(a, 4).1, 2 * int(i, 0)).0);
-                let (g, n, w, d) = (val(a, 0), val(a, 1), val(a, 2), val(a, 3));
-                lb::qubit::qubit_thermal_relaxation(g, n, w, d, &rho, val(a, 12), &mut out)?;
-            }
-            out.truncate(4);
-            Ok(flat(&out))
-        }
+    if name == "bloch_vector" {
+        let mut v = vec![T::ZERO; len];
+        lb::qubit::bloch_vector(&cm(split(a, 2 * int(i, 0)).0), &mut v)?;
+        v.truncate(3);
+        return Ok(v);
     }
+    let mut out = zeros(len);
+    if name == "bloch_state" {
+        lb::qubit::bloch_state(val(a, 0), val(a, 1), val(a, 2), &mut out)?;
+    } else {
+        let rho = cm(split(split(a, 4).1, 2 * int(i, 0)).0);
+        let (g, n, w, d) = (val(a, 0), val(a, 1), val(a, 2), val(a, 3));
+        lb::qubit::qubit_thermal_relaxation(g, n, w, d, &rho, val(a, 12), &mut out)?;
+    }
+    out.truncate(4);
+    Ok(flat(&out))
 }
 
 /// Calls `name` with the argument layout of the fixture header.
