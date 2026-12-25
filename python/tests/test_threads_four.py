@@ -31,14 +31,16 @@ def test_import_keeps_the_gil_off() -> None:
         [
             sys.executable,
             "-c",
-            "import sys\n"
-            "check = getattr(sys, '_is_gil_enabled', None)\n"
-            "if check is None or check():\n"
-            "    print('skip')\n"
-            "else:\n"
-            "    import pyrmathlindblad\n"
-            "    assert not sys._is_gil_enabled(), 'the import turned the GIL on'\n"
-            "    print('off')\n",
+            (
+                "import sys\n"
+                "check = getattr(sys, '_is_gil_enabled', None)\n"
+                "if check is None or check():\n"
+                "    print('skip')\n"
+                "else:\n"
+                "    import pyrmathlindblad\n"
+                "    assert not sys._is_gil_enabled(), 'the import turned the GIL on'\n"
+                "    print('off')\n"
+            ),
         ],
         capture_output=True,
         text=True,
