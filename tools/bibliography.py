@@ -118,19 +118,23 @@ class Register:
         """Return the faults of the method section of one entry."""
         method = entry.get("method")
         if not method:
-            return [f"{key}: write method = \"docs/methods/<module>.md#<heading>\""]
+            return [f'{key}: write method = "docs/methods/<module>.md#<heading>"']
         text = section(self.root, method)
         if text is None:
             return [f"{key}: heading missing for {method}; write the section"]
         last = LAST_LABEL.get(entry.get("kind"), "Source")
-        need = [x for x in (*LABELS, last) if not re.search(rf"^\*\*{x}\.\*\*", text, re.M)]
+        need = [x for x in (*LABELS, last) if not re.search(rf"^\*\*{x}\.\*\*", text, re.MULTILINE)]
         return [f"{key}: section {method} lacks the paragraph **{x}.**" for x in need]
 
     def rank(self, work: str) -> int:
         """Return the strongest `read` of a work over all refs."""
         return max(
-            (READS.get(r.get("read"), 0) for e in self.funcs.values() for r in e.get("refs", [])
-             if r.get("work") == work),
+            (
+                READS.get(r.get("read"), 0)
+                for e in self.funcs.values()
+                for r in e.get("refs", [])
+                if r.get("work") == work
+            ),
             default=0,
         )
 
@@ -145,28 +149,38 @@ class Register:
             elif key not in self.public:
                 out.append(f"{key}: not in src/; remove the entry or write the right name")
             out += self.entry_faults(key, entry)
+        return out + self.gap_faults() + self.spec_faults()
+
+    def gap_faults(self) -> list[str]:
+        """Return the faults of the gap lists and of the works table."""
+        out: list[str] = []
         for name in self.public:
             if not self.entry(name) and name not in self.gaps:
-                out.append(f"{name}: public function without an entry; write one in "
-                           "functions.toml, or add a line to docs/missing-citations.txt")
+                out.append(
+                    f"{name}: public function without an entry; write one in "
+                    "functions.toml, or add a line to docs/missing-citations.txt"
+                )
             elif self.entry(name) and not self.complete(name) and name not in self.gaps:
-                out.append(f"{name}: not complete; write `{name}<TAB>reason` in "
-                           "docs/missing-citations.txt")
+                out.append(
+                    f"{name}: not complete; write `{name}<TAB>reason` in docs/missing-citations.txt"
+                )
             elif self.entry(name) and self.complete(name) and name in self.gaps:
                 out.append(f"{name}: complete but in docs/missing-citations.txt; remove the line")
         for name in self.gaps:
             if name not in self.public:
                 out.append(f"{name}: in the gap list but not in src/; remove the line")
             if name not in self.first:
-                out.append(f"{name}: not in docs/bibliography/first-gaps.txt; "
-                           "that list only gets shorter, close the gap instead")
+                out.append(
+                    f"{name}: not in docs/bibliography/first-gaps.txt; "
+                    "that list only gets shorter, close the gap instead"
+                )
         for name in self.first - set(self.public):
             out.append(f"{name}: in first-gaps.txt but not in src/; remove the line")
         for key, work in self.works.items():
             for field in ("kind", "authors", "title", "year", "checked"):
                 if field not in work:
                     out.append(f"works.toml [{key}]: write {field}")
-        return out + self.spec_faults()
+        return out
 
     def entry_faults(self, key: str, entry: dict) -> list[str]:
         """Return the faults of one function entry."""
@@ -195,7 +209,7 @@ class Register:
             if read in ("direct", "via") and locator in ("", "missing"):
                 out.append(f"{key}: ref {work}: a {read} ref needs a locator that was read")
             if read == "none" and locator != "missing":
-                out.append(f"{key}: ref {work}: read is none; write locator = \"missing\"")
+                out.append(f'{key}: ref {work}: read is none; write locator = "missing"')
         return out
 
     def spec_faults(self) -> list[str]:
@@ -203,14 +217,16 @@ class Register:
         out: list[str] = []
         for path in sorted((self.root / "spec").glob("*.yaml")):
             text = path.read_text(encoding="utf-8")
-            for block in re.split(r"^  - source:", text, flags=re.M)[1:]:
-                work = re.search(r"^\s+work:\s*(\S+)", block, re.M)
-                read = re.search(r"^\s+read:\s*(\S+)", block, re.M)
+            for block in re.split(r"^  - source:", text, flags=re.MULTILINE)[1:]:
+                work = re.search(r"^\s+work:\s*(\S+)", block, re.MULTILINE)
+                read = re.search(r"^\s+read:\s*(\S+)", block, re.MULTILINE)
                 if work and work.group(1) not in self.works:
                     out.append(f"{path.name}: citation work {work.group(1)} is not in works.toml")
                 elif work and read and READS.get(read.group(1), 0) > self.rank(work.group(1)):
-                    out.append(f"{path.name}: citation {work.group(1)} says read: {read.group(1)};"
-                               " the register says less")
+                    out.append(
+                        f"{path.name}: citation {work.group(1)} says read: {read.group(1)};"
+                        " the register says less"
+                    )
         return out
 
     # ----- generated text -----
@@ -226,13 +242,21 @@ class Register:
         where = work.get("container", "")
         for part in ("volume", "issue", "pages"):
             if part in work:
-                where += f" {work[part]}" if part == "volume" else f" ({work[part]})" \
-                    if part == "issue" else f", {work[part]}"
+                where += (
+                    f" {work[part]}"
+                    if part == "volume"
+                    else f" ({work[part]})"
+                    if part == "issue"
+                    else f", {work[part]}"
+                )
         if "publisher" in work:
             where = (where + ", " if where else "") + work["publisher"]
         text = f"{self.author_text(work)} ({work.get('year')}), {work.get('title')}"
-        return text + (f", {where.strip()}" if where.strip() else "") \
+        return (
+            text
+            + (f", {where.strip()}" if where.strip() else "")
             + (f", doi {work['doi']}" if "doi" in work else "")
+        )
 
     def status(self, name: str) -> str:
         """Return the one-line state of a function."""
@@ -245,7 +269,7 @@ class Register:
 
     def summary(self, name: str) -> str:
         """Return the plain-words sources sentence of a function."""
-        key, entry = self.entry(name) or (name, {})
+        entry = (self.entry(name) or (name, {}))[1]
         kind = entry.get("kind")
         if kind == "same-as":
             return f"the same calculation as {entry.get('of')}"
@@ -257,25 +281,35 @@ class Register:
         for ref in entry.get("refs", []):
             work = self.works.get(ref.get("work"), {})
             word = {"direct": "read", "via": "read through another work", "none": "not read"}
-            parts.append(f"{ref.get('role')}: {self.author_text(work)} ({work.get('year')}), "
-                         f"{word.get(ref.get('read'), '?')}")
+            parts.append(
+                f"{ref.get('role')}: {self.author_text(work)} ({work.get('year')}), "
+                f"{word.get(ref.get('read'), '?')}"
+            )
         return "; ".join(parts) if parts else "no source named"
 
     def rustdoc(self, name: str) -> list[str]:
         """Return the lines of the `# References` section of a function."""
-        key, entry = self.entry(name) or (name, {})
+        entry = (self.entry(name) or (name, {}))[1]
         lines = ["# References", ""]
         if entry.get("kind") == "same-as":
             lines.append(f"Same calculation as `{entry.get('of')}`.")
         elif not entry.get("refs"):
-            lines.append("No outside source is needed: "
-                         + ("this repository derives it." if entry.get("kind") == "derived"
-                            else "it is a definition or simple helper."))
+            lines.append(
+                "No outside source is needed: "
+                + (
+                    "this repository derives it."
+                    if entry.get("kind") == "derived"
+                    else "it is a definition or simple helper."
+                )
+            )
         for ref in entry.get("refs", []):
             locator = ref.get("locator")
-            lines.append(f"- {self.citation(ref.get('work'))}. Role: {ref.get('role')}. "
-                         f"Locator: {locator}. Read: {ref.get('read')}"
-                         + (f" (via {ref.get('via')})" if ref.get("via") else "") + ".")
+            lines.append(
+                f"- {self.citation(ref.get('work'))}. Role: {ref.get('role')}. "
+                f"Locator: {locator}. Read: {ref.get('read')}"
+                + (f" (via {ref.get('via')})" if ref.get("via") else "")
+                + "."
+            )
         if entry.get("method"):
             lines.append(f"Method: `{entry['method']}`.")
         lines.append(f"Status: {self.status(name)}.")
@@ -287,31 +321,51 @@ class Register:
         out = ["% Generated by tools/bibliography.py --write from docs/bibliography/works.toml.\n"]
         for key in sorted(self.works):
             work = self.works[key]
-            fields = [("author", " and ".join(work.get("authors", []))), ("title", work.get("title")),
-                      ("year", work.get("year")), ("journal" if work.get("kind") == "paper"
-                                                   else "howpublished", work.get("container")),
-                      ("volume", work.get("volume")), ("number", work.get("issue")),
-                      ("pages", work.get("pages")), ("publisher", work.get("publisher")),
-                      ("edition", work.get("edition")), ("doi", work.get("doi")),
-                      ("url", work.get("url")), ("note", f"checked: {work.get('checked')}")]
+            fields = [
+                ("author", " and ".join(work.get("authors", []))),
+                ("title", work.get("title")),
+                ("year", work.get("year")),
+                (
+                    "journal" if work.get("kind") == "paper" else "howpublished",
+                    work.get("container"),
+                ),
+                ("volume", work.get("volume")),
+                ("number", work.get("issue")),
+                ("pages", work.get("pages")),
+                ("publisher", work.get("publisher")),
+                ("edition", work.get("edition")),
+                ("doi", work.get("doi")),
+                ("url", work.get("url")),
+                ("note", f"checked: {work.get('checked')}"),
+            ]
             body = "".join(f"  {k} = {{{v}}},\n" for k, v in fields if v not in (None, ""))
             out.append(f"@{types.get(work.get('kind'), 'misc')}{{{key},\n{body}}}\n")
         return "\n".join(out)
 
     def page(self) -> str:
         """Return docs/pages/bibliography.md."""
-        out = ["# Bibliography\n",
-               "Each work that a public function names, the functions that use it and whether "
-               "anyone read it. Generated by `tools/bibliography.py --write`; do not edit.\n",
-               "A work with the state none was not read: its entry shows publication data only.\n"]
+        out = [
+            "# Bibliography\n",
+            "Each work that a public function names, the functions that use it and whether "
+            "anyone read it. Generated by `tools/bibliography.py --write`; do not edit.\n",
+            "A work with the state none was not read: its entry shows publication data only.\n",
+        ]
         for key in sorted(self.works):
-            users = sorted({n for n, e in self.funcs.items() for r in e.get("refs", [])
-                            if r.get("work") == key})
+            users = sorted(
+                {
+                    n
+                    for n, e in self.funcs.items()
+                    for r in e.get("refs", [])
+                    if r.get("work") == key
+                }
+            )
             state = next(w for w, v in READS.items() if v == self.rank(key))
-            out.append(f"## {key}\n\n{self.citation(key)}.\n\n"
-                       f"Publication data checked: {self.works[key].get('checked')}.\n\n"
-                       f"Read state: {state} ({READ_WORDS[state]}).\n\n"
-                       f"Used by: {', '.join(f'`{u}`' for u in users) or 'no function'}.\n")
+            out.append(
+                f"## {key}\n\n{self.citation(key)}.\n\n"
+                f"Publication data checked: {self.works[key].get('checked')}.\n\n"
+                f"Read state: {state} ({READ_WORDS[state]}).\n\n"
+                f"Used by: {', '.join(f'`{u}`' for u in users) or 'no function'}.\n"
+            )
         return "\n".join(out)
 
     def counts(self) -> tuple[int, int]:
@@ -322,12 +376,14 @@ class Register:
     def readme_line(self) -> str:
         """Return the README line."""
         done, total = self.counts()
-        return (f"Sources and methods: {done} of {total} public functions show a complete source "
-                f"or derivation and a method page; the others are listed as open in the "
-                f"[bibliography]({PAGE}docs/pages/bibliography.md).")
+        return (
+            f"Sources and methods: {done} of {total} public functions show a complete source "
+            f"or derivation and a method page; the others are listed as open in the "
+            f"[bibliography]({PAGE}docs/pages/bibliography.md)."
+        )
 
 
-def with_references(lines: list[str], name: str, reg: Register) -> list[str]:
+def with_references(lines: list[str], reg: Register) -> list[str]:
     """Return the file lines with the `# References` section of every function set."""
     out = list(lines)
     index = 0
@@ -418,14 +474,14 @@ def with_readme(text: str, reg: Register) -> str:
     lines = text.split("\n")
     for number, line in enumerate(lines):
         if line.startswith("Sources and methods:"):
-            del lines[number - 1:number + 1]
+            del lines[number - 1 : number + 1]
             break
     for number, line in enumerate(lines):
         if line == "## Release notes":
             at = number - 1
             while at > 0 and not lines[at].strip():
                 at -= 1
-            lines[at + 1:at + 1] = ["", reg.readme_line()]
+            lines[at + 1 : at + 1] = ["", reg.readme_line()]
             break
     return "\n".join(lines)
 
@@ -433,14 +489,16 @@ def with_readme(text: str, reg: Register) -> str:
 def generated(root: Path) -> dict[Path, str]:
     """Return the text of every generated file that this tree has or needs."""
     reg = Register(root)
-    files = {root / "docs/bibliography/works.bib": reg.bib(),
-             root / "docs/pages/bibliography.md": reg.page()}
+    files = {
+        root / "docs/bibliography/works.bib": reg.bib(),
+        root / "docs/pages/bibliography.md": reg.page(),
+    }
     sources: dict[Path, list[str]] = {}
     for name, path in reg.public.items():
         if reg.entry(name):
             sources.setdefault(path, path.read_text(encoding="utf-8").split("\n"))
     for path, lines in sources.items():
-        files[path] = "\n".join(with_references(lines, "", reg))
+        files[path] = "\n".join(with_references(lines, reg))
     page = root / "docs/pages/functions.md"
     if page.is_file():
         files[page] = with_sources(page.read_text(encoding="utf-8"), reg)
@@ -467,8 +525,10 @@ def main() -> int:
         faults = Register(root).faults()
         for path, text in generated(root).items():
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
-                faults.append(f"{path.relative_to(root)}: differs from `--write`; run "
-                              "python3 -I tools/bibliography.py --write")
+                faults.append(
+                    f"{path.relative_to(root)}: differs from `--write`; run "
+                    "python3 -I tools/bibliography.py --write"
+                )
         for fault in faults:
             print(f"bibliography: {fault}", file=sys.stderr)
         if faults:

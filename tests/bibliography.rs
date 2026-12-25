@@ -125,7 +125,11 @@ fn a_name_that_is_not_in_src_fails() {
     fails(
         "nosrc",
         "docs/bibliography/functions.toml",
-        |t| format!("{t}\n[\"zeta\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#alpha\"\n"),
+        |t| {
+            format!(
+                "{t}\n[\"zeta\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#alpha\"\n"
+            )
+        },
         "zeta: not in src/",
     );
 }
@@ -145,7 +149,12 @@ fn a_via_ref_without_via_fails() {
     fails(
         "novia",
         "docs/bibliography/functions.toml",
-        |t| t.replace("locator = \"missing\", read = \"none\"", "locator = \"p. 1\", read = \"via\""),
+        |t| {
+            t.replace(
+                "locator = \"missing\", read = \"none\"",
+                "locator = \"p. 1\", read = \"via\"",
+            )
+        },
         "read is via",
     );
 }
