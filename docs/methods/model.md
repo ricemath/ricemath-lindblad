@@ -4,7 +4,7 @@
 
 **What it calculates.** Checks and stores the data of a model: dimension d, Hamiltonian H, jump matrices and rates. The model only borrows the slices.
 
-**Equation.** None. The checks are: H is d x d and finite and Hermitian within the rule of `check_hermitian`; the jump slice holds n_rates * d * d finite entries; each rate is finite and not negative.
+**Equation.** None. The checks are: H is d x d and finite, with a real diagonal and H_ij = conj(H_ji) within 64 eps times the largest part (`check_hermitian`); the jump slice holds n_rates * d * d finite entries; each rate is finite and not negative.
 
 **Steps.**
 1. Check d in 1..=MAX_DIM.
