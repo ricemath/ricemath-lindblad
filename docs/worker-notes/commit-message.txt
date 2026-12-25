@@ -1,9 +1,0 @@
-LINDBLAD-MORE-FUNCTIONS-IN-GO: go README: drop stale "not in this language" line for lindblad_rhs
-
-lindblad_rhs is not missing from go/. It is named RHS (go/generator.go),
-with a replay row in go/sverif_test.go and a fixture row in
-go/generator_test.go and go/complex_part2_test.go. The README still listed
-lindblad_rhs under "Not in this language" while the next line gave its Go
-name. Remove the stale line. No function code changed.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
