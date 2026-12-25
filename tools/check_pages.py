@@ -19,7 +19,8 @@ LANGUAGES = (
     f"[Kotlin (under construction)]({U}kotlin) | [Fortran]({B}fortran/README.md) | "
     f"[MATLAB and Octave]({B}docs/matlab.md) | [C# and .NET]({B}csharp/README.md) | "
     f"[Excel]({B}docs/excel.md) | [PHP (under construction)]({U}php) | "
-    f"[Swift (under construction)]({U}swift) | [Visual Basic (under construction)]({U}vb)"
+    f"[Swift (under construction)]({U}swift) | [Visual Basic (under construction)]({U}vb) | "
+    f"[COBOL]({B}cobol/README.md)"
 )
 FOOTER = (
     "---\n"
