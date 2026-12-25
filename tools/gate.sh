@@ -694,7 +694,7 @@ step "Python: source package holds the Rust sources and no built library, and in
 if command -v maturin >/dev/null 2>&1; then
   python3 -I -c 'import shutil; shutil.rmtree("target/sdist", ignore_errors=True); shutil.rmtree("python/pyrmathlindblad/_lib", ignore_errors=True)'
   mkdir -p target/sdist
-  (cd python && maturin sdist --quiet --out ../target/sdist) || fail "maturin sdist of python/ failed"
+  (cd python && maturin sdist --out ../target/sdist) || fail "maturin sdist of python/ failed"
   python3 -I - <<'PYEOF' || fail "source package content check failed"
 import glob
 import sys
