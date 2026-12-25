@@ -82,6 +82,7 @@ use crate::types::MAX_DIM;
 /// # References
 ///
 /// - Nielsen, M. A. and Chuang, I. L. (2000), Quantum Computation and Quantum Information, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/observe.md#expectation`.
 /// Status: complete.
 pub fn expectation<T: Float>(
@@ -300,6 +301,7 @@ const NO_SPECTRUM: Error = Error::NoValue {
 /// # References
 ///
 /// - Golub, G. H. and Van Loan, C. F. (2013), Matrix Computations, Johns Hopkins University Press. Role: algorithm. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/observe.md#hermitian_eigenvalues`.
 /// Status: open: algorithm (cyclic Jacobi); Golub and Van Loan was not read (read: none).
 pub fn hermitian_eigenvalues<T: Float>(
@@ -433,6 +435,7 @@ fn jacobi<T: Float>(
 /// # References
 ///
 /// - Nielsen, M. A. and Chuang, I. L. (2000), Quantum Computation and Quantum Information, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/observe.md#von_neumann_entropy`.
 /// Status: complete.
 pub fn von_neumann_entropy<T: Float>(
@@ -480,6 +483,7 @@ pub fn von_neumann_entropy<T: Float>(
 /// # References
 ///
 /// - Nielsen, M. A. and Chuang, I. L. (2000), Quantum Computation and Quantum Information, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/observe.md#trace_distance`.
 /// Status: complete.
 pub fn trace_distance<T: Float>(
@@ -540,6 +544,7 @@ pub fn trace_distance<T: Float>(
 /// # References
 ///
 /// - Golub, G. H. and Van Loan, C. F. (2013), Matrix Computations, Johns Hopkins University Press. Role: algorithm. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/observe.md#hermitian_eigensystem`.
 /// Status: open: algorithm (cyclic Jacobi with vectors); Golub and Van Loan was not read (read: none).
 pub fn hermitian_eigensystem<T: Float>(

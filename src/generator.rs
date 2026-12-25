@@ -80,6 +80,7 @@ use crate::model::Model;
 /// - Lindblad, G. (1976), On the generators of quantum dynamical semigroups, Communications in Mathematical Physics 48 (2), 119-130, doi 10.1007/bf01608499. Role: see-also. Locator: missing. Read: none.
 /// - Gorini, V. and others (1976), Completely positive dynamical semigroups of N -level systems, Journal of Mathematical Physics 17 (5), 821-825, doi 10.1063/1.522979. Role: see-also. Locator: missing. Read: none.
 /// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/generator.md#lindblad_rhs`.
 /// Status: complete.
 pub fn lindblad_rhs<T: Float>(
@@ -145,6 +146,7 @@ pub fn lindblad_rhs<T: Float>(
 ///
 /// - Lindblad, G. (1976), On the generators of quantum dynamical semigroups, Communications in Mathematical Physics 48 (2), 119-130, doi 10.1007/bf01608499. Role: see-also. Locator: missing. Read: none.
 /// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/generator.md#liouvillian`.
 /// Status: complete.
 pub fn liouvillian<T: Float>(
@@ -205,6 +207,7 @@ pub fn liouvillian<T: Float>(
 /// # References
 ///
 /// - Dalibard, J. and others (1992), Wave-function approach to dissipative processes in quantum optics, Physical Review Letters 68 (5), 580-583, doi 10.1103/physrevlett.68.580. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/generator.md#effective_hamiltonian`.
 /// Status: complete.
 pub fn effective_hamiltonian<T: Float>(

@@ -88,6 +88,7 @@ use crate::{Complex, Error, Float, MAX_DIM};
 ///
 /// - Walls, D. F. and Milburn, G. J. (1994), Quantum Optics, Springer. Role: see-also. Locator: missing. Read: none.
 /// - Gerry, C. C. and Knight, P. L. (2005), Introductory Quantum Optics, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/operators.md#destroy`.
 /// Status: complete.
 pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
@@ -144,6 +145,7 @@ pub fn destroy<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> 
 ///
 /// - Walls, D. F. and Milburn, G. J. (1994), Quantum Optics, Springer. Role: see-also. Locator: missing. Read: none.
 /// - Gerry, C. C. and Knight, P. L. (2005), Introductory Quantum Optics, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/operators.md#create`.
 /// Status: complete.
 pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
@@ -200,6 +202,7 @@ pub fn create<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
 ///
 /// - Walls, D. F. and Milburn, G. J. (1994), Quantum Optics, Springer. Role: see-also. Locator: missing. Read: none.
 /// - Gerry, C. C. and Knight, P. L. (2005), Introductory Quantum Optics, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/operators.md#number_operator`.
 /// Status: complete.
 pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
@@ -259,6 +262,7 @@ pub fn number_operator<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(),
 ///
 /// - Walls, D. F. and Milburn, G. J. (1994), Quantum Optics, Springer. Role: see-also. Locator: missing. Read: none.
 /// - Gerry, C. C. and Knight, P. L. (2005), Introductory Quantum Optics, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/operators.md#thermal_state`.
 /// Status: complete.
 pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Result<(), Error> {
@@ -327,6 +331,7 @@ pub fn thermal_state<T: Float>(d: usize, nbar: T, out: &mut [Complex<T>]) -> Res
 ///
 /// - Walls, D. F. and Milburn, G. J. (1994), Quantum Optics, Springer. Role: see-also. Locator: missing. Read: none.
 /// - Gerry, C. C. and Knight, P. L. (2005), Introductory Quantum Optics, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/operators.md#coherent_ket`.
 /// Status: complete.
 pub fn coherent_ket<T: Float>(

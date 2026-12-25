@@ -151,6 +151,7 @@ pub fn normalize_ket<T: Float>(
 ///
 /// - Dalibard, J. and others (1992), Wave-function approach to dissipative processes in quantum optics, Physical Review Letters 68 (5), 580-583, doi 10.1103/physrevlett.68.580. Role: see-also. Locator: missing. Read: none.
 /// - Plenio, M. B. and Knight, P. L. (1998), The quantum-jump approach to dissipative dynamics in quantum optics, Reviews of Modern Physics 70 (1), 101-144, doi 10.1103/revmodphys.70.101. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/jumps.md#jump_probabilities`.
 /// Status: complete.
 pub fn jump_probabilities<T: Float>(
@@ -225,6 +226,7 @@ pub fn jump_probabilities<T: Float>(
 ///
 /// - Dalibard, J. and others (1992), Wave-function approach to dissipative processes in quantum optics, Physical Review Letters 68 (5), 580-583, doi 10.1103/physrevlett.68.580. Role: see-also. Locator: missing. Read: none.
 /// - Plenio, M. B. and Knight, P. L. (1998), The quantum-jump approach to dissipative dynamics in quantum optics, Reviews of Modern Physics 70 (1), 101-144, doi 10.1103/revmodphys.70.101. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/jumps.md#apply_jump`.
 /// Status: complete.
 pub fn apply_jump<T: Float>(

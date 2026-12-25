@@ -115,6 +115,7 @@ use crate::model::Model;
 ///
 /// - Dormand, J. R. and Prince, P. J. (1980), A family of embedded Runge-Kutta formulae, Journal of Computational and Applied Mathematics 6 (1), 19-26, doi 10.1016/0771-050x(80)90013-3. Role: algorithm. Locator: missing. Read: none.
 /// - Hairer, E. and others (1993), Solving Ordinary Differential Equations I: Nonstiff Problems, Springer. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/adaptive.md#evolve_adaptive`.
 /// Status: open: algorithm; the Dormand-Prince paper and the book were not read (read: none).
 pub fn evolve_adaptive<T: Float>(

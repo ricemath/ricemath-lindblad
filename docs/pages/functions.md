@@ -967,7 +967,7 @@ These functions tell how a value at one time relates to a value at a later time.
 
 **Method:** It computes the propagator for `dtau` once and applies it again for each next delay.
 
-**Sources:** the same calculation as two_time_correlation; status: open: same as two_time_correlation, which is open.
+**Sources:** the same calculation as two_time_correlation; status: open: same as `two_time_correlation`, which is open.
 
 ## One qubit
 

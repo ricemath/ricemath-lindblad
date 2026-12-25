@@ -107,6 +107,7 @@ fn write_qubit<T: Float>(out: &mut [Complex<T>], ground: T, coherence: Complex<T
 ///
 /// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: formula. Locator: missing. Read: none.
 /// - Allen, L. and Eberly, J. H. (1975), Optical Resonance and Two-Level Atoms, Wiley. Role: formula. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/qubit.md#qubit_relaxation`.
 /// Status: open: published closed form; the books were not read (read: none).
 pub fn qubit_relaxation<T: Float>(
@@ -188,6 +189,7 @@ pub fn qubit_relaxation<T: Float>(
 ///
 /// - Allen, L. and Eberly, J. H. (1975), Optical Resonance and Two-Level Atoms, Wiley. Role: formula. Locator: missing. Read: none.
 /// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/qubit.md#driven_qubit_steady_state`.
 /// Status: open: published closed form (optical Bloch equations); the books were not read (read: none).
 pub fn driven_qubit_steady_state<T: Float>(
@@ -269,6 +271,7 @@ pub fn driven_qubit_steady_state<T: Float>(
 /// # References
 ///
 /// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: formula. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/qubit.md#qubit_thermal_relaxation`.
 /// Status: open: published closed form; the book was not read (read: none).
 pub fn qubit_thermal_relaxation<T: Float>(

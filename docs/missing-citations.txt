@@ -4,7 +4,7 @@ hermitian_eigenvalues	algorithm (cyclic Jacobi); Golub and Van Loan was not read
 hermitian_eigensystem	algorithm (cyclic Jacobi with vectors); Golub and Van Loan was not read (read: none)
 state_fidelity	published formula (Uhlmann, Jozsa); the sources are not in the register and were not read
 two_time_correlation	published rule (quantum regression); Breuer and Petruccione was not read (read: none)
-correlation_series	same as two_time_correlation, which is open
+correlation_series	same as `two_time_correlation`, which is open
 qubit_relaxation	published closed form; the books were not read (read: none)
 driven_qubit_steady_state	published closed form (optical Bloch equations); the books were not read (read: none)
 qubit_thermal_relaxation	published closed form; the book was not read (read: none)

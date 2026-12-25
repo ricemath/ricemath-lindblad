@@ -321,6 +321,8 @@ class Register:
                 + (f" (via {ref.get('via')})" if ref.get("via") else "")
                 + "."
             )
+        if entry.get("refs"):
+            lines.append("")
         if entry.get("method"):
             lines.append(f"Method: `{entry['method']}`.")
         lines.append(f"Status: {self.status(name)}.")

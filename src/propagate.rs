@@ -78,6 +78,7 @@ use crate::model::Model;
 /// # References
 ///
 /// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/propagate.md#propagator`.
 /// Status: complete.
 pub fn propagator<T: Float>(
@@ -143,6 +144,7 @@ pub fn propagator<T: Float>(
 /// # References
 ///
 /// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/propagate.md#evolve_exact`.
 /// Status: complete.
 pub fn evolve_exact<T: Float>(
@@ -202,6 +204,7 @@ pub fn evolve_exact<T: Float>(
 /// # References
 ///
 /// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: formula. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/propagate.md#two_time_correlation`.
 /// Status: open: published rule (quantum regression); Breuer and Petruccione was not read (read: none).
 pub fn two_time_correlation<T: Float>(
@@ -249,7 +252,7 @@ pub fn two_time_correlation<T: Float>(
 /// # References
 ///
 /// Same calculation as `two_time_correlation`.
-/// Status: open: same as two_time_correlation, which is open.
+/// Status: open: same as `two_time_correlation`, which is open.
 pub fn correlation_series<T: Float>(
     model: &Model<'_, T>,
     a: &[Complex<T>],

@@ -186,6 +186,7 @@ fn back_substitute<T: Float>(matrix: &[Complex<T>], right: &mut [Complex<T>], n:
 ///
 /// - Golub, G. H. and Van Loan, C. F. (2013), Matrix Computations, Johns Hopkins University Press. Role: algorithm. Locator: missing. Read: none.
 /// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: see-also. Locator: missing. Read: none.
+///
 /// Method: `docs/methods/steady.md#steady_state`.
 /// Status: open: algorithm (Gaussian elimination with pivoting); the books were not read (read: none).
 pub fn steady_state<T: Float>(
