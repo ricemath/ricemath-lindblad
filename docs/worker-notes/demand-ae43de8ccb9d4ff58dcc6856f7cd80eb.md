@@ -17,3 +17,4 @@ Plan:
 - 2026-12-25T16:56:05Z launcher: no commit for 61 s; 657 s elapsed. Files changed so far: docs/worker-notes/demand-ae43de8ccb9d4ff58dcc6856f7cd80eb.md, tests/docs_reference.rs, tests/docs_rustdoc.rs, tests/tool_present/mod.rs.
 - 2026-12-25T16:57:06Z launcher: no commit for 60 s; 719 s elapsed. Files changed so far: docs/worker-notes/demand-ae43de8ccb9d4ff58dcc6856f7cd80eb.md, tests/docs_reference.rs, tests/docs_rustdoc.rs, tests/tool_present/mod.rs.
 - 2026-12-25T16:58:07Z launcher: no commit for 60 s; 779 s elapsed. Files changed so far: docs/worker-notes/demand-ae43de8ccb9d4ff58dcc6856f7cd80eb.md, tests/docs_reference.rs, tests/docs_rustdoc.rs, tests/tool_present/mod.rs.
+- 2026-12-25T16:59:12Z launcher: no commit for 61 s; 844 s elapsed. Files changed so far: docs/worker-notes/demand-ae43de8ccb9d4ff58dcc6856f7cd80eb.md, tests/docs_reference.rs, tests/docs_rustdoc.rs, tests/tool_present/mod.rs.
