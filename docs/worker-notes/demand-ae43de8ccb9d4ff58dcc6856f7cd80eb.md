@@ -7,3 +7,4 @@ Plan:
 3. Update all tests that invoke external programs to use `tool_present` and add `#[cfg(unix)]` / `not(target_env = "musl")` where appropriate.
 4. Verify with both `RICEMATH_REPO_TESTS` unset (minimal PATH) and `tools/gate.sh`.
 - 2026-12-25T16:47:51Z launcher: no commit for 60 s; 163 s elapsed. Files changed so far: docs/worker-notes/demand-ae43de8ccb9d4ff58dcc6856f7cd80eb.md, tests/docs_reference.rs, tests/docs_rustdoc.rs, tests/tool_present/mod.rs.
+- 2026-12-25T16:48:53Z launcher: no commit for 60 s; 225 s elapsed. Files changed so far: docs/worker-notes/demand-ae43de8ccb9d4ff58dcc6856f7cd80eb.md, tests/docs_reference.rs, tests/docs_rustdoc.rs, tests/tool_present/mod.rs.
