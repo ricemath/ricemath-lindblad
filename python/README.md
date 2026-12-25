@@ -42,6 +42,12 @@ pip install pyrmathlindblad
 - Wheels support Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x64).
 - The package has no runtime dependency.
 
+| Platform | Package | State |
+|---|---|---|
+| Linux (x86_64, aarch64), macOS (x86_64, arm64), Windows (x64) | Wheels (abi3, Python 3.11 or later) | On PyPI |
+| Any system that has Rust (for example FreeBSD, riscv64 or ppc64le) | Source package (`.tar.gz`) | Not on PyPI yet |
+| Free-threaded Python 3.14t (Linux, macOS, Windows) | Wheels for 3.14t only | Built by the workflow; not on PyPI yet |
+
 Import the package with `import pyrmathlindblad as rm`.
 See [Install](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python-install.md),
 [Wheels](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python-wheels.md) and
