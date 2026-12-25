@@ -1,6 +1,7 @@
 package lindblad
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -53,7 +54,8 @@ var cNames2Go = map[string]string{"lindblad_rhs": "RHS"}
 // missingGo returns the C names whose Go identifier is not declared in the
 // non-test Go sources of dir and that are not in cExceptions.
 func missingGo(names []string, dir string) ([]string, error) {
-	entries, err := os.ReadDir(dir)
+	fsys := os.DirFS(dir)
+	entries, err := fs.ReadDir(fsys, ".")
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +65,7 @@ func missingGo(names []string, dir string) ([]string, error) {
 		if e.IsDir() || !strings.HasSuffix(n, ".go") || strings.HasSuffix(n, "_test.go") {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(dir, n))
+		data, err := fs.ReadFile(fsys, n)
 		if err != nil {
 			return nil, err
 		}
