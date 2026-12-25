@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Four threads replay the rows with the bits of one thread; the import keeps the GIL off."""
 

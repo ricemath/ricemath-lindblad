@@ -18,7 +18,8 @@ use core::sync::atomic::AtomicPtr;
 
 def render() -> str:
     """Return the text of keep.rs for the functions that the header declares."""
-    names = sorted(set(re.findall(r"\b(rm_lindblad_[a-z0-9_]+)\(", HEADER.read_text(encoding="utf-8"))))
+    text = HEADER.read_text(encoding="utf-8")
+    names = sorted(set(re.findall(r"\b(rm_lindblad_[a-z0-9_]+)\(", text)))
     if not names:
         raise SystemExit("gen_keep: no function in " + str(HEADER))
     rows = "".join(f"    AtomicPtr::new(ricemath_lindblad_capi::{n} as *mut ()),\n" for n in names)
@@ -36,7 +37,8 @@ def main() -> int:
     if "--check" in sys.argv[1:]:
         have = TARGET.read_text(encoding="utf-8") if TARGET.is_file() else ""
         if have != text:
-            print("gen_keep: python/pyo3/src/keep.rs differs from the C header; run tools/gen_keep.py", file=sys.stderr)
+            message = "gen_keep: python/pyo3/src/keep.rs differs from the C header; run gen_keep.py"
+            print(message, file=sys.stderr)
             return 1
         print("gen_keep: keep.rs matches the C header")
         return 0
