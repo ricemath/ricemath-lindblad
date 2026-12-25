@@ -14,12 +14,15 @@ formula: "L(rho) = -i [H, rho] + sum_k gamma_k (L_k rho L_k^dagger - (1/2) {L_k^
 range_note: "Model::new: d in 1..=MAX_DIM (else InvalidInput d); h Hermitian with d*d finite entries (else InvalidInput h); jumps with rates.len()*d*d finite entries (else InvalidInput jumps); each rate finite and >= 0 (else InvalidInput rates); lindblad_rhs: rho with d*d finite entries (else InvalidInput rho); out, work long enough (else InvalidInput with their name)"
 citations:
   - source: "Lindblad, G., On the generators of quantum dynamical semigroups (1976) (not read in the seed session)"
+    work: lindblad1976
     locator: "missing"
     read: none
   - source: "Gorini, V., Kossakowski, A. and Sudarshan, E. C. G., Completely positive dynamical semigroups of N-level systems (1976) (not read in the seed session)"
+    work: gorini1976
     locator: "missing"
     read: none
   - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (book) (not read in the seed session)"
+    work: breuer2002
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

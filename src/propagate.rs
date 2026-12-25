@@ -74,6 +74,13 @@ use crate::model::Model;
 /// Units: `t` is in the inverse unit of `H` and the rates (`hbar = 1`); the entries are
 /// dimensionless. f32: the same algorithm in single precision.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
+///
+/// # References
+///
+/// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: see-also. Locator: missing. Read: none.
+///
+/// Method: `docs/methods/propagate.md#propagator`.
+/// Status: complete.
 pub fn propagator<T: Float>(
     model: &Model<'_, T>,
     t: T,
@@ -133,6 +140,13 @@ pub fn propagator<T: Float>(
 /// Units: `t` is in the inverse unit of `H` and the rates (`hbar = 1`); `out` has the unit
 /// of `rho0`. f32: the same algorithm in single precision.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
+///
+/// # References
+///
+/// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: see-also. Locator: missing. Read: none.
+///
+/// Method: `docs/methods/propagate.md#evolve_exact`.
+/// Status: complete.
 pub fn evolve_exact<T: Float>(
     model: &Model<'_, T>,
     rho0: &[Complex<T>],
@@ -186,6 +200,13 @@ pub fn evolve_exact<T: Float>(
 /// the unit of `a` times `b`. f32: the same algorithm in single precision.
 /// Provenance: no text was read for this item; the quantum regression formula above is
 /// written from its plain definition, with no citation.
+///
+/// # References
+///
+/// - Breuer, H.-P. and Petruccione, F. (2002), The Theory of Open Quantum Systems, Oxford University Press. Role: formula. Locator: missing. Read: none.
+///
+/// Method: `docs/methods/propagate.md#two_time_correlation`.
+/// Status: open: published rule (quantum regression); Breuer and Petruccione was not read (read: none).
 pub fn two_time_correlation<T: Float>(
     model: &Model<'_, T>,
     a: &[Complex<T>],
@@ -227,6 +248,11 @@ pub fn two_time_correlation<T: Float>(
 /// Units: `dtau` is in the inverse unit of `H` and the rates (`hbar = 1`); each value has
 /// the unit of `a` times `b`. f32: the same algorithm in single precision.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
+///
+/// # References
+///
+/// Same calculation as `two_time_correlation`.
+/// Status: open: same as `two_time_correlation`, which is open.
 pub fn correlation_series<T: Float>(
     model: &Model<'_, T>,
     a: &[Complex<T>],

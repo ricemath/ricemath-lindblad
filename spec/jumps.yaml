@@ -14,9 +14,11 @@ formula: "psi / |psi|; p_k = gamma_k |L_k psi|^2, total = sum_k p_k; L_k psi / |
 range_note: "d in 1..=MAX_DIM (else InvalidInput d); model as Model::new; which < m (else InvalidInput which); psi with d finite entries (else InvalidInput psi); out long enough (else InvalidInput out); NoValue for a zero vector"
 citations:
   - source: "Dalibard, J., Castin, Y. and Molmer, K., Wave-function approach to dissipative processes in quantum optics (1992) (not read in the seed session)"
+    work: dalibard1992
     locator: "missing"
     read: none
   - source: "Plenio, M. B. and Knight, P. L., The quantum-jump approach to dissipative dynamics in quantum optics (1998) (not read in the seed session)"
+    work: plenio1998
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

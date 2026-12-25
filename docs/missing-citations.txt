@@ -1,0 +1,18 @@
+evolve_adaptive	algorithm; the Dormand-Prince paper and the book were not read (read: none)
+complex_expm	algorithm; Moler and Van Loan, and Higham, were not read (read: none)
+hermitian_eigenvalues	algorithm (cyclic Jacobi); Golub and Van Loan was not read (read: none)
+hermitian_eigensystem	algorithm (cyclic Jacobi with vectors); Golub and Van Loan was not read (read: none)
+state_fidelity	published formula (Uhlmann, Jozsa); the sources are not in the register and were not read
+two_time_correlation	published rule (quantum regression); Breuer and Petruccione was not read (read: none)
+correlation_series	same as `two_time_correlation`, which is open
+qubit_relaxation	published closed form; the books were not read (read: none)
+driven_qubit_steady_state	published closed form (optical Bloch equations); the books were not read (read: none)
+qubit_thermal_relaxation	published closed form; the book was not read (read: none)
+evolve_rk4	algorithm (classical Runge-Kutta 4); the books were not read (read: none)
+evolve_rk4_driven	algorithm (classical Runge-Kutta 4 with a driven term); the book was not read (read: none)
+steady_state	algorithm (Gaussian elimination with pivoting); the books were not read (read: none)
+no_jump_evolve	next part
+jump_trajectory	next part
+bloch_state_batch	next part
+bloch_vector_batch	next part
+driven_qubit_steady_state_batch	next part

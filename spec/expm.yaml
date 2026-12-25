@@ -12,9 +12,11 @@ formula: "exp(t A) = sum_k (t A)^k / k! = (exp(t A / 2^s))^(2^s)"
 range_note: "n in 1..=MAX_SUPER (else InvalidInput n); a with n*n finite entries (else InvalidInput a); t finite (else InvalidInput t); out, work long enough (else InvalidInput with their name); NoValue when the norm of t A or the result overflows"
 citations:
   - source: "Moler, C. and Van Loan, C., Nineteen dubious ways to compute the exponential of a matrix, twenty-five years later (2003) (not read in the seed session)"
+    work: moler2003
     locator: "missing"
     read: none
   - source: "Higham, N. J., The scaling and squaring method for the matrix exponential revisited (2005) (not read in the seed session)"
+    work: higham2005
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

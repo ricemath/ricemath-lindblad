@@ -91,6 +91,14 @@ use crate::types::MAX_SUPER;
 ///
 /// # Notes
 /// Provenance: no text was read for this item; it is written from the stated method, with no citation.
+///
+/// # References
+///
+/// - Moler, C. and Van Loan, C. (2003), Nineteen Dubious Ways to Compute the Exponential of a Matrix, Twenty-Five Years Later, SIAM Review 45 (1), 3-49, doi 10.1137/s00361445024180. Role: algorithm. Locator: missing. Read: none.
+/// - Higham, N. J. (2005), The Scaling and Squaring Method for the Matrix Exponential Revisited, SIAM Journal on Matrix Analysis and Applications 26 (4), 1179-1193, doi 10.1137/04061101x. Role: algorithm. Locator: missing. Read: none.
+///
+/// Method: `docs/methods/expm.md#complex_expm`.
+/// Status: open: algorithm; Moler and Van Loan, and Higham, were not read (read: none).
 pub fn complex_expm<T: Float>(
     n: usize,
     a: &[Complex<T>],

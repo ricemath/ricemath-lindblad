@@ -1,0 +1,8 @@
+["alpha"]
+kind = "definition"
+method = "docs/methods/m.md#alpha"
+
+["beta"]
+kind = "published"
+method = "docs/methods/m.md#beta"
+refs = [{ work = "lamb1900", locator = "missing", read = "none", role = "formula" }]

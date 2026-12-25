@@ -78,6 +78,13 @@ use crate::types::MAX_DIM;
 /// # Notes
 /// f32: the same sums in single precision; errors scale with the f32 epsilon.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
+///
+/// # References
+///
+/// - Nielsen, M. A. and Chuang, I. L. (2000), Quantum Computation and Quantum Information, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+///
+/// Method: `docs/methods/observe.md#expectation`.
+/// Status: complete.
 pub fn expectation<T: Float>(
     d: usize,
     op: &[Complex<T>],
@@ -132,6 +139,12 @@ pub fn expectation<T: Float>(
 /// # Notes
 /// f32: the same sum in single precision; errors scale with the f32 epsilon.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
+///
+/// # References
+///
+/// No outside source is needed: it is a definition or simple helper.
+/// Method: `docs/methods/observe.md#trace_of`.
+/// Status: complete.
 pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_values("a", a, d * d)?;
@@ -180,6 +193,12 @@ pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Erro
 /// # Notes
 /// f32: the same operations in single precision.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
+///
+/// # References
+///
+/// No outside source is needed: it is a definition or simple helper.
+/// Method: `docs/methods/observe.md#hermiticity_defect`.
+/// Status: complete.
 pub fn hermiticity_defect<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_values("a", a, d * d)?;
@@ -231,6 +250,12 @@ pub fn hermiticity_defect<T: Float>(d: usize, a: &[Complex<T>]) -> Result<T, Err
 /// # Notes
 /// f32: the same sum in single precision; errors scale with the f32 epsilon.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
+///
+/// # References
+///
+/// No outside source is needed: it is a definition or simple helper.
+/// Method: `docs/methods/observe.md#purity_of`.
+/// Status: complete.
 pub fn purity_of<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error> {
     check_range("d", d, 1, MAX_DIM)?;
     check_values("rho", rho, d * d)?;
@@ -272,6 +297,13 @@ const NO_SPECTRUM: Error = Error::NoValue {
 /// precision; the stop test uses the f32 epsilon.
 /// Provenance: no text was read for this item; the cyclic Jacobi method is written from
 /// its plain definition, with no citation.
+///
+/// # References
+///
+/// - Golub, G. H. and Van Loan, C. F. (2013), Matrix Computations, Johns Hopkins University Press. Role: algorithm. Locator: missing. Read: none.
+///
+/// Method: `docs/methods/observe.md#hermitian_eigenvalues`.
+/// Status: open: algorithm (cyclic Jacobi); Golub and Van Loan was not read (read: none).
 pub fn hermitian_eigenvalues<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -399,6 +431,13 @@ fn jacobi<T: Float>(
 /// Units: dimensionless, in nats (natural logarithm). f32: the same algorithm in single
 /// precision.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
+///
+/// # References
+///
+/// - Nielsen, M. A. and Chuang, I. L. (2000), Quantum Computation and Quantum Information, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+///
+/// Method: `docs/methods/observe.md#von_neumann_entropy`.
+/// Status: complete.
 pub fn von_neumann_entropy<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -440,6 +479,13 @@ pub fn von_neumann_entropy<T: Float>(
 /// # Notes
 /// Units: dimensionless for dimensionless states. f32: the same algorithm in single precision.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
+///
+/// # References
+///
+/// - Nielsen, M. A. and Chuang, I. L. (2000), Quantum Computation and Quantum Information, Cambridge University Press. Role: see-also. Locator: missing. Read: none.
+///
+/// Method: `docs/methods/observe.md#trace_distance`.
+/// Status: complete.
 pub fn trace_distance<T: Float>(
     d: usize,
     rho: &[Complex<T>],
@@ -494,6 +540,13 @@ pub fn trace_distance<T: Float>(
 /// f32: the same algorithm in single precision; the stop test uses the f32 epsilon.
 /// Provenance: no text was read for this item; the cyclic Jacobi method is written from
 /// its plain definition, with no citation.
+///
+/// # References
+///
+/// - Golub, G. H. and Van Loan, C. F. (2013), Matrix Computations, Johns Hopkins University Press. Role: algorithm. Locator: missing. Read: none.
+///
+/// Method: `docs/methods/observe.md#hermitian_eigensystem`.
+/// Status: open: algorithm (cyclic Jacobi with vectors); Golub and Van Loan was not read (read: none).
 pub fn hermitian_eigensystem<T: Float>(
     d: usize,
     a: &[Complex<T>],
@@ -552,6 +605,12 @@ pub fn hermitian_eigensystem<T: Float>(
 /// # Notes
 /// Units: dimensionless for dimensionless states. f32: the same algorithm in single precision.
 /// Provenance: no text was read for this item; it is the formula above, with no citation.
+///
+/// # References
+///
+/// No outside source is needed: it is a definition or simple helper.
+/// Method: `docs/methods/observe.md#state_fidelity`.
+/// Status: open: published formula (Uhlmann, Jozsa); the sources are not in the register and were not read.
 pub fn state_fidelity<T: Float>(
     d: usize,
     rho: &[Complex<T>],

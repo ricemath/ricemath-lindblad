@@ -13,9 +13,11 @@ formula: "rho_ee(t) = rho_ee e^(-gamma1 t); rho_gg(t) = rho_gg + rho_ee (1 - e^(
 range_note: "gamma1, gamma_phi finite and >= 0; omega, omega_rabi, detuning finite; rho0 Hermitian 2 x 2 with finite entries; t finite and >= 0; driven_qubit_steady_state needs gamma1 > 0; out at least 4 entries (else InvalidInput with the argument name)"
 citations:
   - source: "Allen, L. and Eberly, J. H., Optical Resonance and Two-Level Atoms (book) (not read in the seed session)"
+    work: allen1975
     locator: "missing"
     read: none
   - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (book) (not read in the seed session)"
+    work: breuer2002
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

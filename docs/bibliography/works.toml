@@ -1,0 +1,153 @@
+# One table for each work. `checked` says where the publication data were checked, or "no".
+# A check of the data does not prove that anybody read the work (see functions.toml `read`).
+
+[dormand1980]
+kind = "paper"
+authors = ["Dormand, J. R.", "Prince, P. J."]
+title = "A family of embedded Runge-Kutta formulae"
+year = 1980
+container = "Journal of Computational and Applied Mathematics"
+volume = 6
+issue = 1
+pages = "19-26"
+doi = "10.1016/0771-050x(80)90013-3"
+checked = "Crossref register, 2026-12-25"
+
+[higham2005]
+kind = "paper"
+authors = ["Higham, N. J."]
+title = "The Scaling and Squaring Method for the Matrix Exponential Revisited"
+year = 2005
+container = "SIAM Journal on Matrix Analysis and Applications"
+volume = 26
+issue = 4
+pages = "1179-1193"
+doi = "10.1137/04061101x"
+checked = "Crossref register, 2026-12-25"
+
+[moler2003]
+kind = "paper"
+authors = ["Moler, C.", "Van Loan, C."]
+title = "Nineteen Dubious Ways to Compute the Exponential of a Matrix, Twenty-Five Years Later"
+year = 2003
+container = "SIAM Review"
+volume = 45
+issue = 1
+pages = "3-49"
+doi = "10.1137/s00361445024180"
+checked = "Crossref register, 2026-12-25"
+
+[gorini1976]
+kind = "paper"
+authors = ["Gorini, V.", "Kossakowski, A.", "Sudarshan, E. C. G."]
+title = "Completely positive dynamical semigroups of N -level systems"
+year = 1976
+container = "Journal of Mathematical Physics"
+volume = 17
+issue = 5
+pages = "821-825"
+doi = "10.1063/1.522979"
+checked = "Crossref register, 2026-12-25"
+
+[lindblad1976]
+kind = "paper"
+authors = ["Lindblad, G."]
+title = "On the generators of quantum dynamical semigroups"
+year = 1976
+container = "Communications in Mathematical Physics"
+volume = 48
+issue = 2
+pages = "119-130"
+doi = "10.1007/bf01608499"
+checked = "Crossref register, 2026-12-25"
+
+[dalibard1992]
+kind = "paper"
+authors = ["Dalibard, J.", "Castin, Y.", "Mølmer, K."]
+title = "Wave-function approach to dissipative processes in quantum optics"
+year = 1992
+container = "Physical Review Letters"
+volume = 68
+issue = 5
+pages = "580-583"
+doi = "10.1103/physrevlett.68.580"
+checked = "Crossref register, 2026-12-25"
+
+[plenio1998]
+kind = "paper"
+authors = ["Plenio, M. B.", "Knight, P. L."]
+title = "The quantum-jump approach to dissipative dynamics in quantum optics"
+year = 1998
+container = "Reviews of Modern Physics"
+volume = 70
+issue = 1
+pages = "101-144"
+doi = "10.1103/revmodphys.70.101"
+checked = "Crossref register, 2026-12-25"
+
+# Books named by the specs. Their data come from the title pages as the spec session knew
+# them; no register was asked, so `checked` is "no".
+
+[breuer2002]
+kind = "book"
+authors = ["Breuer, H.-P.", "Petruccione, F."]
+title = "The Theory of Open Quantum Systems"
+year = 2002
+publisher = "Oxford University Press"
+checked = "no"
+
+[hairer1993]
+kind = "book"
+authors = ["Hairer, E.", "Norsett, S. P.", "Wanner, G."]
+title = "Solving Ordinary Differential Equations I: Nonstiff Problems"
+year = 1993
+publisher = "Springer"
+checked = "no"
+
+[butcher2016]
+kind = "book"
+authors = ["Butcher, J. C."]
+title = "Numerical Methods for Ordinary Differential Equations"
+year = 2016
+publisher = "Wiley"
+checked = "no"
+
+[golub2013]
+kind = "book"
+authors = ["Golub, G. H.", "Van Loan, C. F."]
+title = "Matrix Computations"
+year = 2013
+publisher = "Johns Hopkins University Press"
+checked = "no"
+
+[allen1975]
+kind = "book"
+authors = ["Allen, L.", "Eberly, J. H."]
+title = "Optical Resonance and Two-Level Atoms"
+year = 1975
+publisher = "Wiley"
+checked = "no"
+
+[walls1994]
+kind = "book"
+authors = ["Walls, D. F.", "Milburn, G. J."]
+title = "Quantum Optics"
+year = 1994
+publisher = "Springer"
+checked = "no"
+
+[gerry2005]
+kind = "book"
+authors = ["Gerry, C. C.", "Knight, P. L."]
+title = "Introductory Quantum Optics"
+year = 2005
+publisher = "Cambridge University Press"
+checked = "no"
+
+[nielsen2000]
+kind = "book"
+authors = ["Nielsen, M. A.", "Chuang, I. L."]
+title = "Quantum Computation and Quantum Information"
+year = 2000
+publisher = "Cambridge University Press"
+checked = "no"

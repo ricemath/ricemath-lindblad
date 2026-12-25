@@ -1,0 +1,200 @@
+//! Tests of `tools/bibliography.py` on a small sample tree (`tests/bibliography/sample/`).
+//! Each case copies the sample, runs `--write`, changes one thing and expects `--check` to
+//! fail with the name and what to write.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+fn root() -> &'static Path {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+}
+
+fn copy_tree(from: &Path, to: &Path) {
+    fs::create_dir_all(to).unwrap();
+    for entry in fs::read_dir(from).unwrap() {
+        let entry = entry.unwrap();
+        let target = to.join(entry.file_name());
+        if entry.file_type().unwrap().is_dir() {
+            copy_tree(&entry.path(), &target);
+        } else {
+            fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
+
+/// Runs the tool; returns (success, stderr). None when the tool or python3 is absent.
+fn run(tree: &Path, flag: &str) -> Option<(bool, String)> {
+    let tool = root().join("tools/bibliography.py");
+    if !tool.is_file() {
+        return None;
+    }
+    let out = Command::new("python3")
+        .args(["-I"])
+        .arg(tool)
+        .args([flag, "--root"])
+        .arg(tree)
+        .output()
+        .ok()?;
+    Some((
+        out.status.success(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    ))
+}
+
+/// A fresh written copy of the sample, or None when the tool cannot run here.
+fn fresh(name: &str) -> Option<PathBuf> {
+    let tree = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("bib_{name}"));
+    drop(fs::remove_dir_all(&tree));
+    copy_tree(&root().join("tests/bibliography/sample"), &tree);
+    let (ok, err) = run(&tree, "--write")?;
+    assert!(ok, "--write failed: {err}");
+    Some(tree)
+}
+
+fn edit(tree: &Path, file: &str, change: impl Fn(String) -> String) {
+    let path = tree.join(file);
+    let text = fs::read_to_string(&path).unwrap();
+    fs::write(path, change(text)).unwrap();
+}
+
+/// Given the sample changed by `change`, when the check runs, then it fails and says `needle`.
+fn fails(name: &str, file: &str, change: impl Fn(String) -> String, needle: &str) {
+    let Some(tree) = fresh(name) else { return };
+    edit(&tree, file, change);
+    let (ok, err) = run(&tree, "--check").unwrap();
+    assert!(!ok, "{name}: the check passed");
+    assert!(err.contains(needle), "{name}: {needle:?} not in {err}");
+}
+
+#[test]
+fn the_sample_passes_after_write() {
+    // Given the sample, when --write and then --check run, then the check passes.
+    let Some(tree) = fresh("pass") else { return };
+    let (ok, err) = run(&tree, "--check").unwrap();
+    assert!(ok, "{err}");
+    let lib = fs::read_to_string(tree.join("src/lib.rs")).unwrap();
+    assert!(lib.contains("/// # References"));
+}
+
+#[test]
+fn a_function_without_entry_fails_and_is_named() {
+    // Given a new public function with no entry, when the check runs, then it fails and names it.
+    fails(
+        "noentry",
+        "src/lib.rs",
+        |t| format!("{t}\n/// Three.\npub fn delta() {{}}\n"),
+        "delta: public function without an entry",
+    );
+}
+
+#[test]
+fn an_open_function_must_be_in_the_gap_list() {
+    // Given an incomplete function missing from the gap list, then the check fails.
+    fails(
+        "nogap",
+        "docs/missing-citations.txt",
+        |_| String::new(),
+        "beta: not complete",
+    );
+}
+
+#[test]
+fn a_gap_name_must_be_in_first_gaps() {
+    // Given a gap name not in first-gaps.txt, when the check runs, then it fails.
+    fails(
+        "firstgaps",
+        "docs/bibliography/first-gaps.txt",
+        |_| String::new(),
+        "beta: not in docs/bibliography/first-gaps.txt",
+    );
+}
+
+#[test]
+fn a_complete_function_in_the_gap_list_fails() {
+    fails(
+        "completegap",
+        "docs/missing-citations.txt",
+        |t| format!("{t}alpha\tx\n"),
+        "alpha: complete but in docs/missing-citations.txt",
+    );
+}
+
+#[test]
+fn a_name_that_is_not_in_src_fails() {
+    fails(
+        "nosrc",
+        "docs/bibliography/functions.toml",
+        |t| {
+            format!(
+                "{t}\n[\"zeta\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#alpha\"\n"
+            )
+        },
+        "zeta: not in src/",
+    );
+}
+
+#[test]
+fn a_ref_with_no_work_fails() {
+    fails(
+        "nowork",
+        "docs/bibliography/functions.toml",
+        |t| t.replace("lamb1900", "nobody1"),
+        "not in works.toml",
+    );
+}
+
+#[test]
+fn a_via_ref_without_via_fails() {
+    fails(
+        "novia",
+        "docs/bibliography/functions.toml",
+        |t| {
+            t.replace(
+                "locator = \"missing\", read = \"none\"",
+                "locator = \"p. 1\", read = \"via\"",
+            )
+        },
+        "read is via",
+    );
+}
+
+#[test]
+fn a_direct_ref_without_locator_fails() {
+    fails(
+        "nolocator",
+        "docs/bibliography/functions.toml",
+        |t| t.replace("read = \"none\"", "read = \"direct\""),
+        "needs a locator",
+    );
+}
+
+#[test]
+fn a_missing_heading_fails() {
+    fails(
+        "noheading",
+        "docs/bibliography/functions.toml",
+        |t| t.replace("m.md#alpha", "m.md#nothing"),
+        "heading missing",
+    );
+}
+
+#[test]
+fn a_changed_generated_file_fails() {
+    fails(
+        "generated",
+        "docs/bibliography/works.bib",
+        |t| format!("{t}% hand edit\n"),
+        "works.bib: differs from `--write`",
+    );
+}
+
+#[test]
+fn a_spec_may_not_say_more_than_the_register() {
+    fails(
+        "spec",
+        "spec/s.yaml",
+        |t| t.replace("read: none", "read: direct"),
+        "the register says less",
+    );
+}

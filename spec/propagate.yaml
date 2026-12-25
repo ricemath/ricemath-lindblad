@@ -13,6 +13,7 @@ formula: "vec(rho(t)) = exp(S t) vec(rho0)"
 range_note: "model as Model::new; rho0 with d*d finite entries (else InvalidInput rho0); t finite (else InvalidInput t); out, work long enough; NoValue when the exponential overflows"
 citations:
   - source: "Breuer, H.-P. and Petruccione, F., The Theory of Open Quantum Systems (book) (not read in the seed session)"
+    work: breuer2002
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

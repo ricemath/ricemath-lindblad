@@ -13,6 +13,7 @@ formula: "phi(t) = exp(-i H_eff t) psi; the waiting time s solves |phi(s)|^2 = r
 range_note: "model as Model::new; psi, psi0 with d finite entries (else InvalidInput psi or psi0); t finite and >= 0 (else InvalidInput t); each uniform finite in (0, 1) (else InvalidInput uniforms); out, work long enough; NoValue for psi0 = 0, when the uniforms run out, after 4096 jumps"
 citations:
   - source: "Dalibard, J., Castin, Y. and Molmer, K., Wave-function approach to dissipative processes in quantum optics (1992) (not read in the seed session)"
+    work: dalibard1992
     locator: "missing"
     read: none
   - source: "Dum, R., Zoller, P. and Ritsch, H., Monte Carlo simulation of the atomic master equation for spontaneous emission (1992) (not read in the seed session)"

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Part 1 of the source register: each public function of 13 modules shows its sources and its method in its rustdoc (`# References`), in [docs/methods/](docs/methods/) and in [docs/pages/bibliography.md](docs/pages/bibliography.md). The open functions are listed with the reason. `tools/bibliography.py --check` runs in the gate. No result changes.
 - Go: the function `lindblad_rhs` is documented under its Rust name in `go/README.md`; its Go name is `RHS`, which already existed. The gate page check passes again.
 - The workflow `wheels.yml` builds a Python source package and wheels for free-threaded Python 3.14t (artifacts `extra-*`, not published). The ctypes layer loads the C library from the module file as the last step.
 - The C release has archives for Windows on ARM64 and, for Linux and Windows on x86-64, builds for the processor levels x86-64-v3 and x86-64-v4; the normal archives stay baseline. See [docs/c-api.md](docs/c-api.md).

@@ -86,6 +86,12 @@ impl<'a, T: Float> Model<'a, T> {
     /// # Notes
     /// f32: the same checks in single precision; the Hermiticity bound uses the f32 epsilon.
     /// Provenance: no text was read for this item; it is a design choice of `PLAN.md` (C6).
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/model.md#modelnew`.
+    /// Status: complete.
     pub fn new(
         d: usize,
         h: &'a [Complex<T>],
@@ -131,6 +137,12 @@ impl<'a, T: Float> Model<'a, T> {
     /// # Notes
     /// f32: the same count for f32 and f64.
     /// Provenance: no text was read for this item; it returns a stored value, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/model.md#model-accessors`.
+    /// Status: complete.
     #[must_use]
     pub fn dim(&self) -> usize {
         self.d
@@ -168,6 +180,12 @@ impl<'a, T: Float> Model<'a, T> {
     /// # Notes
     /// f32: the same count for f32 and f64.
     /// Provenance: no text was read for this item; it returns a stored value, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/model.md#model-accessors`.
+    /// Status: complete.
     #[must_use]
     pub fn jump_count(&self) -> usize {
         self.rates.len()
@@ -205,6 +223,12 @@ impl<'a, T: Float> Model<'a, T> {
     /// # Notes
     /// f32: a `Model<f32>` returns its f32 entries unchanged.
     /// Provenance: no text was read for this item; it returns a stored slice, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/model.md#model-accessors`.
+    /// Status: complete.
     #[must_use]
     pub fn hamiltonian(&self) -> &'a [Complex<T>] {
         self.h
@@ -246,6 +270,12 @@ impl<'a, T: Float> Model<'a, T> {
     /// Units: the entries are dimensionless operator elements; the rate carries the unit.
     /// f32: a `Model<f32>` returns its f32 entries unchanged.
     /// Provenance: no text was read for this item; it returns a stored slice, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/model.md#model-accessors`.
+    /// Status: complete.
     #[must_use]
     pub fn jump(&self, k: usize) -> &'a [Complex<T>] {
         let dd = self.d * self.d;
@@ -286,6 +316,12 @@ impl<'a, T: Float> Model<'a, T> {
     /// # Notes
     /// f32: a `Model<f32>` returns its f32 rate unchanged.
     /// Provenance: no text was read for this item; it returns a stored value, with no citation.
+    ///
+    /// # References
+    ///
+    /// No outside source is needed: it is a definition or simple helper.
+    /// Method: `docs/methods/model.md#model-accessors`.
+    /// Status: complete.
     #[must_use]
     pub fn rate(&self, k: usize) -> T {
         get(self.rates, k)

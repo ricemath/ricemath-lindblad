@@ -11,9 +11,11 @@ formula: "f(s,y)=L(y)-i cos(omega s)[H1,y]; h=t/steps; k1=f(nh,y), k2=f(nh+h/2,y
 range_note: "check h1 Hermitian (C7), omega finite, then evolve_rk4 rules; negative t and omega allowed; work 5*d*d; no allocation; zero time copies rho0"
 citations:
   - source: "Butcher, Numerical Methods for Ordinary Differential Equations"
+    work: butcher2016
     locator: missing
     read: none
   - source: "Breuer and Petruccione, The Theory of Open Quantum Systems"
+    work: breuer2002
     locator: missing
     read: none
 validation:

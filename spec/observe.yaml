@@ -15,6 +15,7 @@ formula: "Tr(op rho) = sum_ij op_ij rho_ji; Tr a = sum_i a_ii; defect = max_ij |
 range_note: "d in 1..=MAX_DIM (else InvalidInput d); op, rho, a with d*d finite entries (else InvalidInput with their name)"
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book) (not read in the seed session)"
+    work: nielsen2000
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

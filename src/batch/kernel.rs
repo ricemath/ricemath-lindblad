@@ -34,6 +34,12 @@ pub(crate) const CHUNK: usize = 64;
 /// Use [`super::bloch_state_batch`] to calculate a batch of qubit states.
 /// Reading: [Wikipedia: SIMD](https://en.wikipedia.org/wiki/SIMD).
 ///
+///
+/// # References
+///
+/// No outside source is needed: it is a definition or simple helper.
+/// Method: `docs/methods/kernel.md#batch_kernel`.
+/// Status: complete.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     if avx2() {
@@ -73,6 +79,12 @@ static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 /// Use [`batch_kernel`] to inspect the resulting kernel selection.
 /// Reading: [Wikipedia: SIMD](https://en.wikipedia.org/wiki/SIMD).
 ///
+///
+/// # References
+///
+/// No outside source is needed: it is a definition or simple helper.
+/// Method: `docs/methods/kernel.md#force_scalar_kernel`.
+/// Status: complete.
 pub fn force_scalar_kernel(on: bool) {
     FORCE_SCALAR.store(on, Ordering::Relaxed);
 }
