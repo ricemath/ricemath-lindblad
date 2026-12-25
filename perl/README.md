@@ -3,9 +3,9 @@
 This module calculates Lindblad master equation results for open quantum systems.
 It calls the RiceMath Lindblad C library through FFI::Platypus.
 
-Install the module:
-
-    cpanm Math::RiceMath::Lindblad
+The module is not on CPAN yet. Build it from the source. The steps are in
+https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md .
+When it is on CPAN, `cpanm Math::RiceMath::Lindblad` installs it.
 
 The module needs the native C library.
 Download a prebuilt archive from https://github.com/ricemath/ricemath-lindblad/releases.

@@ -1,6 +1,6 @@
 # Java Lindblad library
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-lindblad/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-lindblad/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-lindblad/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-lindblad/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-lindblad/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-lindblad/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-lindblad/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-lindblad/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-lindblad/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-lindblad/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-lindblad/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-lindblad/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-lindblad/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-lindblad/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-lindblad/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-lindblad/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-lindblad/blob/main/cobol/README.md)
 
 This library follows small quantum systems that exchange energy with their surroundings.
 It evolves density matrices, finds steady states, and simulates quantum jumps.
@@ -10,7 +10,22 @@ All formulas use `hbar = 1`. Choose a time unit; rates and angular frequencies u
 ## Install
 
 Use Java 22 or later. The package has no third-party dependency.
-The jar on Maven Central holds the C library for each platform, so there is no C library to install.
+The package `com.ricemath:ricemath-lindblad` is not on Maven Central yet.
+
+Until then, build it from the source. Run these steps in a checkout of the repository:
+
+```sh
+cargo build --release -p ricemath-lindblad-capi
+mkdir -p classes
+javac --release 22 -d classes java/src/main/java/com/ricemath/lindblad/*.java
+jar --create --file ricemath-lindblad.jar -C classes .
+```
+
+Put `ricemath-lindblad.jar` on the class path of your program. Run Java with
+`--enable-native-access=ALL-UNNAMED` and with `-Dricemath.lindblad.lib=/absolute/path/to/library`.
+The library is the file that `cargo build` made in `target/release/`.
+
+When the package is on Maven Central, this command installs it. The jar then holds the C library for each platform.
 
 Maven:
 
@@ -37,17 +52,6 @@ Platforms in the jar, as `native/<os>-<arch>/<file>`:
 The loader writes the file for the running platform to a private temporary folder, loads it and
 removes it when Java exits. On another platform it raises an error that names the platform and the
 property `ricemath.lindblad.lib`; set that property to your own build of the C library.
-Run Java with `--enable-native-access=ALL-UNNAMED`.
-
-To build from source instead, obtain the Java sources and the matching C library from
-[the Java directory](https://github.com/ricemath/ricemath-lindblad/tree/main/java).
-Compile the classes and put them in a jar:
-
-```sh
-mkdir -p classes
-javac --release 22 -d classes java/src/main/java/com/ricemath/lindblad/*.java
-jar --create --file ricemath-lindblad.jar -C classes .
-```
 
 The C library file is `libricemath_lindblad_capi.so` on Linux,
 `libricemath_lindblad_capi.dylib` on macOS, or `ricemath_lindblad_capi.dll` on Windows.

@@ -1,6 +1,6 @@
 # C# and .NET Lindblad library
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-lindblad/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-lindblad/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-lindblad/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-lindblad/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-lindblad/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-lindblad/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-lindblad/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-lindblad/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-lindblad/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-lindblad/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-lindblad/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-lindblad/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-lindblad/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-lindblad/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-lindblad/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-lindblad/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-lindblad/blob/main/cobol/README.md)
 
 This library follows small quantum systems that exchange energy with their surroundings.
 It evolves density matrices, finds steady states, and simulates quantum jumps.
@@ -9,21 +9,28 @@ All formulas use `hbar = 1`. Choose a time unit; rates and angular frequencies u
 
 ## Install
 
-Use .NET 10 or later. The package is `RiceMath.Lindblad`. It has no package dependency and it holds the
-C library `ricemath_lindblad_capi`, so you install nothing else:
+Use .NET 10 or later. The package `RiceMath.Lindblad` is not on NuGet yet.
+
+Until then, build it from the source. Run these steps in a checkout of the repository:
+
+```sh
+cargo build --release -p ricemath-lindblad-capi
+dotnet build csharp/src/RiceMath.Lindblad.csproj
+dotnet add reference csharp/src/RiceMath.Lindblad.csproj
+```
+
+Run the `dotnet add reference` command in the folder of your own project. Then set the environment variable
+`RICEMATH_LINDBLAD_LIB` to the full path of the C library file that `cargo build` made in `target/release/`.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.Lindblad
 ```
 
-The package has the C library for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and
-`win-x64`. It has no library for `win-arm64`: the release does not build that platform. On a platform that
-is not in the list, build the library with `cargo build --release -p ricemath-lindblad-capi` and set
-`RICEMATH_LINDBLAD_LIB`. To use the source, build the library the same way and add the project:
-
-```sh
-dotnet add reference csharp/src/RiceMath.Lindblad.csproj
-```
+The package will hold the C library `ricemath_lindblad_capi` for these platforms: `linux-x64`, `linux-arm64`,
+`osx-x64`, `osx-arm64` and `win-x64`. It will have no library for `win-arm64`: the release does not build that
+platform. On a platform that is not in the list, build the library as above and set `RICEMATH_LINDBLAD_LIB`.
 
 The assembly looks for the C library in this order:
 
