@@ -1,0 +1,13 @@
+LINDBLAD-OCTAVE-RUNNER-NAMES-THE-FAILED-TEST: run_tests.m names the failing file
+
+When a test file passes fewer tests than it has, run_tests.m prints
+"FAILED TEST FILE: <name> passed N of M tests" and reruns that file with
+the verbose option so the failing message reaches the gate log. The
+return value (number of failed tests) is unchanged.
+
+Seen in the run (octave run_tests on matlab/tests, 2026-12-25):
+  FAILED TEST FILE: test_pkg.m passed 0 of 1 tests
+  assert (!isempty (mex_file) && exist (mex_file, 'file') != 0) failed
+MISS_HIT style on matlab/tests/run_tests.m: everything seems fine.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
