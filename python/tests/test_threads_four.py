@@ -19,23 +19,27 @@ def test_four_threads_equal_one_thread_bits() -> None:
     with ThreadPoolExecutor(max_workers=4) as pool:
         runs = [list(pool.map(snapshot, rows)) for _ in range(4)]
     for number, run in enumerate(runs):
-        require(run == serial, f"run {number} with 4 threads differs from the serial bits")
+        require(
+            run == serial,
+            f"run {number} with 4 threads differs from the serial bits",
+        )
 
 
 def test_import_keeps_the_gil_off() -> None:
     """Given the GIL is off before the import, when the module loads, then it is still off."""
-    program = (
-        "import sys\n"
-        "check = getattr(sys, '_is_gil_enabled', None)\n"
-        "if check is None or check():\n"
-        "    print('skip')\n"
-        "else:\n"
-        "    import pyrmathlindblad\n"
-        "    assert not sys._is_gil_enabled(), 'the import turned the GIL on'\n"
-        "    print('off')\n"
-    )
     done = subprocess.run(
-        args=[sys.executable, "-c", program],
+        [
+            sys.executable,
+            "-c",
+            "import sys\n"
+            "check = getattr(sys, '_is_gil_enabled', None)\n"
+            "if check is None or check():\n"
+            "    print('skip')\n"
+            "else:\n"
+            "    import pyrmathlindblad\n"
+            "    assert not sys._is_gil_enabled(), 'the import turned the GIL on'\n"
+            "    print('off')\n",
+        ],
         capture_output=True,
         text=True,
         timeout=60,
@@ -43,4 +47,6 @@ def test_import_keeps_the_gil_off() -> None:
     )
     require(done.returncode == 0, done.stdout + done.stderr)
     if done.stdout.strip() == "skip":
-        pytest.skip("the GIL is on before the import, or this Python has no _is_gil_enabled")
+        pytest.skip(
+            "the GIL is on before the import, or this Python has no _is_gil_enabled",
+        )
