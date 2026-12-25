@@ -525,7 +525,7 @@ def generated(root: Path) -> dict[Path, str]:
 
 def main() -> int:
     """Run `--check` or `--write`."""
-    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--root", default=str(Path(__file__).resolve().parents[1]))
