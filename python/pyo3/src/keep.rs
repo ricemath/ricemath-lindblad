@@ -2,7 +2,6 @@
 //!
 //! One pointer to each exported C function keeps the linker from dropping the C library
 //! from the module file, so the ctypes layer can load it from there.
-use core::ptr;
 use core::sync::atomic::AtomicPtr;
 
 /// Pointers to every exported C function; the linker keeps the functions they name.
@@ -94,7 +93,3 @@ pub(crate) static KEEP: [AtomicPtr<()>; 85] = [
     AtomicPtr::new(ricemath_lindblad_capi::rm_lindblad_von_neumann_entropy as *mut ()),
     AtomicPtr::new(ricemath_lindblad_capi::rm_lindblad_von_neumann_entropy_f32 as *mut ()),
 ];
-
-/// The null pointer, so that `ptr` stays in use on every toolchain.
-#[allow(dead_code)]
-const NULL: *mut () = ptr::null_mut();
