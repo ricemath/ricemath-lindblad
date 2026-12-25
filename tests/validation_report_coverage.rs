@@ -7,7 +7,10 @@ const REPORT: &str = include_str!("../docs/validation-report.json");
 /// The `Model` methods are accessors and checks of the constructor; they are tested by
 /// properties and error cases, not by reference values.
 const NOT_IN_REPORT: [(&str, &str); 6] = [
-    ("Model::new", "constructor: checked by input-error and property tests, no reference rows"),
+    (
+        "Model::new",
+        "constructor: checked by input-error and property tests, no reference rows",
+    ),
     ("Model::dim", "accessor: no reference rows"),
     ("Model::jump_count", "accessor: no reference rows"),
     ("Model::hamiltonian", "accessor: no reference rows"),
@@ -17,7 +20,9 @@ const NOT_IN_REPORT: [(&str, &str); 6] = [
 
 /// The names of the `###` sections of the function reference.
 fn documented() -> Vec<&'static str> {
-    PAGE.lines().filter_map(|l| l.strip_prefix("### ")).collect()
+    PAGE.lines()
+        .filter_map(|l| l.strip_prefix("### "))
+        .collect()
 }
 
 /// The function keys of the report (a line that starts with a quoted name).
@@ -50,8 +55,14 @@ fn a_name_in_both_places_and_unknown_names_are_errors() {
     // Given the list and the report, when compared, then no name is in both and none is stale.
     let (docs, report) = (documented(), reported());
     for (name, why) in NOT_IN_REPORT {
-        assert!(!report.contains(&name), "{name} is in the report and in NOT_IN_REPORT");
-        assert!(docs.contains(&name), "{name} in NOT_IN_REPORT has no section");
+        assert!(
+            !report.contains(&name),
+            "{name} is in the report and in NOT_IN_REPORT"
+        );
+        assert!(
+            docs.contains(&name),
+            "{name} in NOT_IN_REPORT has no section"
+        );
         assert!(!why.trim().is_empty(), "{name} has no reason");
     }
     for name in &report {
@@ -64,7 +75,9 @@ fn the_report_is_sorted_and_has_both_precisions() {
     // Given the report, when read, then keys are sorted and each has f32 and f64.
     let report = reported();
     assert!(report.windows(2).all(|p| p[0] < p[1]));
-    let both = REPORT.lines().filter(|l| l.contains("\"f32\": {") && l.contains("\"f64\": {"));
+    let both = REPORT
+        .lines()
+        .filter(|l| l.contains("\"f32\": {") && l.contains("\"f64\": {"));
     assert_eq!(both.count(), report.len());
 }
 

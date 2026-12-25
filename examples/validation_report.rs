@@ -633,9 +633,7 @@ fn call<T: Float>(name: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> {
         | "trace_distance"
         | "state_fidelity" => observables(name, i, a),
         "spin_z" | "spin_raise" | "spin_lower" | "spin_x" | "spin_y" => spin(name, i),
-        "two_time_correlation" | "correlation_series" | "evolve_rk4_driven" => {
-            dynamics(name, i, a)
-        }
+        "two_time_correlation" | "correlation_series" | "evolve_rk4_driven" => dynamics(name, i, a),
         "bloch_state" | "bloch_vector" | "qubit_thermal_relaxation" => bloch(name, i, a),
         "lindblad_rhs"
         | "liouvillian"
