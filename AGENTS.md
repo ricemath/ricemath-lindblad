@@ -8,7 +8,7 @@
    oracle; no text source was read for the formulas). To add a source: check its licence, then add a row
    to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports, standards and books may be read.
+   text), GSL and any other GPL or LGPL code. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The plan names QuTiP (BSD-3) as a reference: it was not installed and not read, and a row does not
    write QuTiP, Qiskit or SciPy integrator code from memory. numpy and scipy were called for route X
@@ -107,6 +107,8 @@
 
 12. The Java package `java/` uses Java 22 FFM over `capi/` with no third-party dependency. Java rows edit only `java/`, the Java gate steps, and the named user pages. Compile with `--release 22 -Xlint:all -Werror`, run plain Java main tests with native access enabled, and keep `javadoc -Xdoclint:all` warning free.
 13. The C# assembly `csharp/` (`RiceMath.Lindblad`, `net10.0`) uses source-generated P/Invoke over `capi/` with no third-party package. C# rows edit only `csharp/`, the C# gate steps, and the named user pages. Warnings are errors, `dotnet format --verify-no-changes` stays clean, and `csharp/tools/generate.py --check` stays green. Do not commit `obj/` or `bin/`.
+
+14. Every public function has an entry in `docs/bibliography/functions.toml` and a method section in `docs/methods/<module>.md`, in the same change as the function. A function that is not complete is in `docs/missing-citations.txt`; `docs/bibliography/first-gaps.txt` only gets shorter. Write "the formula is published in ...", never that a paper makes a work public domain. Run `python3 -I tools/bibliography.py --write` and keep `--check` green (the gate runs it). See `docs/bibliography/README.md`.
 
 ## 7. Where things are
 
