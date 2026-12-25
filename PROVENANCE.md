@@ -34,3 +34,5 @@ Statement: the authors did not read, translate or run the source or tests of any
 of Numerical Recipes, of QuTiP, of Qiskit or of an ODE library while writing this repository. Nothing
 was downloaded.
 | https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
+
+Owner decision of 2026-12-25 (see `AGENTS.md`, section 1): only public academic papers, government publications and open source works with a licence that fits MIT OR Apache-2.0 may be read; no paid standard. The register of works, their publication data and their read state is `docs/bibliography/works.toml`; the gap list is `docs/missing-citations.txt`. No function of part 1 names a paid standard as its only source.
