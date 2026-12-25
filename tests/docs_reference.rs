@@ -1,6 +1,7 @@
 //! Structure, reading aids, and navigation of the public function reference.
 #[cfg(test)]
 mod common;
+mod tool_present;
 
 const PAGE: &str = include_str!("../docs/pages/functions.md");
 
@@ -176,6 +177,9 @@ fn introduction_maps_topics_and_call_order() {
 
 #[test]
 fn diagrams_are_accessible_local_and_inert() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     // Given the diagrams, when parsed, then they have descriptions and no active content.
     let program = r"
 import pathlib
@@ -213,6 +217,9 @@ for path in pathlib.Path('docs/images').glob('*.svg'):
 #[test]
 #[ignore = "requires live Wikipedia access; the project gate runs offline"]
 fn wikipedia_reading_links_resolve_to_articles() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     // Given reading URLs, when fetched with redirects, then they resolve to real articles.
     let program = r#"
 import concurrent.futures
