@@ -1,9 +1,13 @@
 //! Plain-language openings and reading links across the public Rust API.
 #[cfg(test)]
 mod common;
+mod tool_present;
 
 #[test]
 fn every_public_function_has_an_opening_use_case_and_related_reading() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     // Given the public API, when rustdoc is inspected, then openings and related reading exist.
     let program = r"
 import pathlib

@@ -1,0 +1,8 @@
+# Worker Notes: LINDBLAD-TESTS-PASS-WITHOUT-OTHER-PROGRAMS
+
+Goal: Ensure `cargo test --workspace --no-fail-fast` passes with only Rust tools (no cc, c++, python3, bash, etc.) when `RICEMATH_REPO_TESTS` is unset, while `tools/gate.sh` exports `RICEMATH_REPO_TESTS=1` and fails if any required program is missing.
+Plan:
+1. Search `tests/` and `capi/tests/` for all `Command::new(` calls and check `tools/gate.sh`.
+2. Add `tests/tool_present/mod.rs` (and in `capi/tests/` if needed).
+3. Update all tests that invoke external programs to use `tool_present` and add `#[cfg(unix)]` / `not(target_env = "musl")` where appropriate.
+4. Verify with both `RICEMATH_REPO_TESTS` unset (minimal PATH) and `tools/gate.sh`.
