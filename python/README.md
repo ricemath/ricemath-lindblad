@@ -2037,7 +2037,7 @@ The package version is `rm.__version__`.
 
 ## Accuracy
 
-The core validation report compares 25 functions in both number types with
+The core validation report compares each function that has reference values in both number types with
 independent calculations made with mpmath at 60 decimal digits.
 A second mpmath calculation checks the reference values.
 NumPy and SciPy give a separate comparison in 64-bit arithmetic.
