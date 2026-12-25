@@ -120,8 +120,6 @@ Words to know:
 
 Each function has one section. Matrices are slices of `Complex[T]`, stored row by row. You give the output slice and the work slice. The length of a slice is a count of complex entries.
 
-Not in this language: lindblad_rhs
-
 In Go, the function `lindblad_rhs` has the name `RHS`.
 
 | Function | What it does |
