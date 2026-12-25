@@ -2413,8 +2413,8 @@ The library allocates nothing and forbids unsafe code.
 The tests compare each function with an independent calculation.
 The reference values come from mpmath at 60 digits, and from NumPy and SciPy in float64.
 Other tests check properties, for example that the trace and the Hermiticity stay correct.
-[The validation report](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/validation-report.json) covers all 25 functions of release 0.1.
-For each float type, it has 381 comparisons: 141 compare with the 60-digit values, and 236 compare with NumPy and SciPy.
+[The validation report](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/validation-report.json) covers all 41 functions that have reference values (the `Model` methods have none).
+For each float type, it gives the number of comparisons and the largest error of each function.
 
 - Each comparison has a bound: error <= `k * epsilon * scale`. `epsilon` is the rounding unit of the float type.
 - The report gives the largest error in units of `epsilon * scale`. The index table above shows it for each function.
