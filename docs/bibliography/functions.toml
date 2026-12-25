@@ -1,0 +1,323 @@
+# One table for each public function. See docs/bibliography/README.md for the form.
+
+["evolve_adaptive"]
+kind = "algorithm"
+method = "docs/methods/adaptive.md#evolve_adaptive"
+refs = [
+  { work = "dormand1980", locator = "missing", read = "none", role = "algorithm" },
+  { work = "hairer1993", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The tableau is the published pair; the step rule is in the code as written in the method page."
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/kernel.md#batch_kernel"
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/kernel.md#force_scalar_kernel"
+
+["Complex::new"]
+kind = "definition"
+method = "docs/methods/complex.md#complexnew"
+
+["Complex::real"]
+kind = "definition"
+method = "docs/methods/complex.md#complexreal"
+
+["Complex::zero"]
+kind = "definition"
+method = "docs/methods/complex.md#complexzero"
+
+["Complex::one"]
+kind = "definition"
+method = "docs/methods/complex.md#complexone"
+
+["Complex::conj"]
+kind = "definition"
+method = "docs/methods/complex.md#complexconj"
+
+["Complex::norm_sqr"]
+kind = "definition"
+method = "docs/methods/complex.md#complexnorm_sqr"
+
+["Complex::abs"]
+kind = "definition"
+method = "docs/methods/complex.md#complexabs"
+
+["Complex::scale"]
+kind = "definition"
+method = "docs/methods/complex.md#complexscale"
+
+["Complex::div_real"]
+kind = "definition"
+method = "docs/methods/complex.md#complexdiv_real"
+
+["Complex::mul_neg_i"]
+kind = "definition"
+method = "docs/methods/complex.md#complexmul_neg_i"
+
+["Complex::max_part"]
+kind = "definition"
+method = "docs/methods/complex.md#complexmax_part"
+
+["Complex::is_finite"]
+kind = "definition"
+method = "docs/methods/complex.md#complexis_finite"
+
+["complex_expm"]
+kind = "algorithm"
+method = "docs/methods/expm.md#complex_expm"
+refs = [
+  { work = "moler2003", locator = "missing", read = "none", role = "algorithm" },
+  { work = "higham2005", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Taylor degree 16 (f64) or 8 (f32) after scaling to norm at most 1/2; the code decides, not the papers."
+
+["lindblad_rhs"]
+kind = "definition"
+method = "docs/methods/generator.md#lindblad_rhs"
+refs = [
+  { work = "lindblad1976", locator = "missing", read = "none", role = "see-also" },
+  { work = "gorini1976", locator = "missing", read = "none", role = "see-also" },
+  { work = "breuer2002", locator = "missing", read = "none", role = "see-also" },
+]
+
+["liouvillian"]
+kind = "derived"
+method = "docs/methods/generator.md#liouvillian"
+refs = [
+  { work = "lindblad1976", locator = "missing", read = "none", role = "see-also" },
+  { work = "breuer2002", locator = "missing", read = "none", role = "see-also" },
+]
+
+["effective_hamiltonian"]
+kind = "definition"
+method = "docs/methods/generator.md#effective_hamiltonian"
+refs = [
+  { work = "dalibard1992", locator = "missing", read = "none", role = "see-also" },
+]
+
+["normalize_ket"]
+kind = "definition"
+method = "docs/methods/jumps.md#normalize_ket"
+
+["jump_probabilities"]
+kind = "definition"
+method = "docs/methods/jumps.md#jump_probabilities"
+refs = [
+  { work = "dalibard1992", locator = "missing", read = "none", role = "see-also" },
+  { work = "plenio1998", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_jump"]
+kind = "definition"
+method = "docs/methods/jumps.md#apply_jump"
+refs = [
+  { work = "dalibard1992", locator = "missing", read = "none", role = "see-also" },
+  { work = "plenio1998", locator = "missing", read = "none", role = "see-also" },
+]
+
+["Model::new"]
+kind = "definition"
+method = "docs/methods/model.md#modelnew"
+
+["Model::*"]
+kind = "definition"
+method = "docs/methods/model.md#model accessors"
+
+["expectation"]
+kind = "definition"
+method = "docs/methods/observe.md#expectation"
+refs = [
+  { work = "nielsen2000", locator = "missing", read = "none", role = "see-also" },
+]
+
+["trace_of"]
+kind = "definition"
+method = "docs/methods/observe.md#trace_of"
+
+["hermiticity_defect"]
+kind = "definition"
+method = "docs/methods/observe.md#hermiticity_defect"
+
+["purity_of"]
+kind = "definition"
+method = "docs/methods/observe.md#purity_of"
+
+["hermitian_eigenvalues"]
+kind = "algorithm"
+method = "docs/methods/observe.md#hermitian_eigenvalues"
+refs = [
+  { work = "golub2013", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["von_neumann_entropy"]
+kind = "definition"
+method = "docs/methods/observe.md#von_neumann_entropy"
+refs = [
+  { work = "nielsen2000", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The value depends on hermitian_eigenvalues, which is open."
+
+["trace_distance"]
+kind = "definition"
+method = "docs/methods/observe.md#trace_distance"
+refs = [
+  { work = "nielsen2000", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The value depends on the Jacobi routine of hermitian_eigenvalues, which is open."
+
+["hermitian_eigensystem"]
+kind = "algorithm"
+method = "docs/methods/observe.md#hermitian_eigensystem"
+refs = [
+  { work = "golub2013", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["state_fidelity"]
+kind = "published"
+method = "docs/methods/observe.md#state_fidelity"
+note = "The spec names Uhlmann and Jozsa; the register holds no publication data for them and nobody read them."
+
+["destroy"]
+kind = "definition"
+method = "docs/methods/operators.md#destroy"
+refs = [
+  { work = "walls1994", locator = "missing", read = "none", role = "see-also" },
+  { work = "gerry2005", locator = "missing", read = "none", role = "see-also" },
+]
+
+["create"]
+kind = "definition"
+method = "docs/methods/operators.md#create"
+refs = [
+  { work = "walls1994", locator = "missing", read = "none", role = "see-also" },
+  { work = "gerry2005", locator = "missing", read = "none", role = "see-also" },
+]
+
+["number_operator"]
+kind = "definition"
+method = "docs/methods/operators.md#number_operator"
+refs = [
+  { work = "walls1994", locator = "missing", read = "none", role = "see-also" },
+  { work = "gerry2005", locator = "missing", read = "none", role = "see-also" },
+]
+
+["thermal_state"]
+kind = "definition"
+method = "docs/methods/operators.md#thermal_state"
+refs = [
+  { work = "walls1994", locator = "missing", read = "none", role = "see-also" },
+  { work = "gerry2005", locator = "missing", read = "none", role = "see-also" },
+]
+
+["coherent_ket"]
+kind = "definition"
+method = "docs/methods/operators.md#coherent_ket"
+refs = [
+  { work = "walls1994", locator = "missing", read = "none", role = "see-also" },
+  { work = "gerry2005", locator = "missing", read = "none", role = "see-also" },
+]
+
+["spin_z"]
+kind = "definition"
+method = "docs/methods/operators.md#spin_z"
+
+["spin_raise"]
+kind = "definition"
+method = "docs/methods/operators.md#spin_raise"
+
+["spin_lower"]
+kind = "definition"
+method = "docs/methods/operators.md#spin_lower"
+
+["spin_x"]
+kind = "definition"
+method = "docs/methods/operators.md#spin_x"
+
+["spin_y"]
+kind = "definition"
+method = "docs/methods/operators.md#spin_y"
+
+["propagator"]
+kind = "derived"
+method = "docs/methods/propagate.md#propagator"
+refs = [
+  { work = "breuer2002", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The exponential is computed by complex_expm, which is open."
+
+["evolve_exact"]
+kind = "derived"
+method = "docs/methods/propagate.md#evolve_exact"
+refs = [
+  { work = "breuer2002", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The exponential is computed by complex_expm, which is open."
+
+["two_time_correlation"]
+kind = "published"
+method = "docs/methods/propagate.md#two_time_correlation"
+refs = [
+  { work = "breuer2002", locator = "missing", read = "none", role = "formula" },
+]
+note = "The rule C(tau) = Tr(A exp(S tau) vec(B rho)) is the quantum regression rule of the book; nobody read it here."
+
+["correlation_series"]
+kind = "same-as"
+of = "two_time_correlation"
+
+["qubit_relaxation"]
+kind = "published"
+method = "docs/methods/qubit.md#qubit_relaxation"
+refs = [
+  { work = "breuer2002", locator = "missing", read = "none", role = "formula" },
+  { work = "allen1975", locator = "missing", read = "none", role = "formula" },
+]
+
+["driven_qubit_steady_state"]
+kind = "published"
+method = "docs/methods/qubit.md#driven_qubit_steady_state"
+refs = [
+  { work = "allen1975", locator = "missing", read = "none", role = "formula" },
+  { work = "breuer2002", locator = "missing", read = "none", role = "see-also" },
+]
+
+["qubit_thermal_relaxation"]
+kind = "published"
+method = "docs/methods/qubit.md#qubit_thermal_relaxation"
+refs = [
+  { work = "breuer2002", locator = "missing", read = "none", role = "formula" },
+]
+
+["bloch_vector"]
+kind = "definition"
+method = "docs/methods/qubit.md#bloch_vector"
+
+["bloch_state"]
+kind = "definition"
+method = "docs/methods/qubit.md#bloch_state"
+
+["evolve_rk4"]
+kind = "algorithm"
+method = "docs/methods/rk4.md#evolve_rk4"
+refs = [
+  { work = "butcher2016", locator = "missing", read = "none", role = "algorithm" },
+  { work = "breuer2002", locator = "missing", read = "none", role = "see-also" },
+]
+
+["evolve_rk4_driven"]
+kind = "algorithm"
+method = "docs/methods/rk4.md#evolve_rk4_driven"
+refs = [
+  { work = "butcher2016", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["steady_state"]
+kind = "algorithm"
+method = "docs/methods/steady.md#steady_state"
+refs = [
+  { work = "golub2013", locator = "missing", read = "none", role = "algorithm" },
+  { work = "breuer2002", locator = "missing", read = "none", role = "see-also" },
+]
