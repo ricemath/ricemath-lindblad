@@ -125,7 +125,7 @@ In Go, the function `lindblad_rhs` has the name `RHS`.
 | Function | What it does |
 |---|---|
 | [`NewModel`](#newmodel) | Packs the energy matrix, the loss channels and their rates into one checked object. |
-| [`RHS`](#rhs) | Tells you how fast each entry of a state changes right now. |
+| [`RHS`](#lindblad_rhs) | Tells you how fast each entry of a state changes right now. |
 | [`Liouvillian`](#liouvillian) | Builds one big matrix that does the same job as the rule above. |
 | [`EffectiveHamiltonian`](#effectivehamiltonian) | Gives the energy matrix with the losses added as a decay. |
 | [`Destroy`](#destroy) | Builds the matrix that removes one quantum from a mode. |
@@ -211,7 +211,7 @@ fmt.Printf("%d %d\n", m.Dim(), m.JumpCount())
 
 - **Method:** It checks each input and stores the slices; it copies nothing.
 
-### `RHS`
+### lindblad_rhs
 
 **In plain words:** Tells you how fast each entry of a state changes right now. Use it when you write your own time-step loop.
 
