@@ -461,6 +461,7 @@ def main() -> int:
     if args.write:
         for path, text in generated(root).items():
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
     if args.check:
         faults = Register(root).faults()

@@ -1,0 +1,6 @@
+name: sample
+citations:
+  - source: "Lamb, A., A sample paper (1900)"
+    work: lamb1900
+    locator: "missing"
+    read: none
