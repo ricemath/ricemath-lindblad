@@ -79,7 +79,10 @@ def test_manifest_pins_pyo3_abi3() -> None:
     require(manifest["lib"]["crate-type"] == ["cdylib"])
     pyo3 = manifest["dependencies"]["pyo3"]
     require(re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"]))
-    require({"abi3-py311", "extension-module"} <= set(pyo3["features"]))
+    require({"extension-module"} <= set(pyo3["features"]))
+    require(manifest["features"]["abi3"] == ["pyo3/abi3-py311"])
+    require(manifest["features"]["default"] == ["abi3"])
+    require(manifest["features"]["free-threaded"] == [])
     require(manifest["dependencies"]["ricemath-lindblad"]["path"] == "../..")
     require(manifest["lints"] == {"workspace": True})
     require(manifest["workspace"]["lints"] == root["workspace"]["lints"])

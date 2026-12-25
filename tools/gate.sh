@@ -109,7 +109,12 @@ if "publish" not in jobs:
     errors.append("no publish job")
 else:
     body = "\n".join(jobs["publish"])
-    build_jobs = [name for name in jobs if name != "publish"]
+    # A job whose artifacts are all named extra- is not published and need not be needed.
+    def extra_only(lines_of_job):
+        names = [m.group(1) for m in (re.match(r"^\s+name:\s*(\S.*?)\s*$", x) for x in lines_of_job) if m]
+        artifacts = [x for x in names if x.startswith(("wheels-", "extra-"))]
+        return bool(artifacts) and all(x.startswith("extra-") for x in artifacts)
+    build_jobs = [name for name in jobs if name != "publish" and not extra_only(jobs[name])]
     if not build_jobs:
         errors.append("no build job")
     needs = re.search(r"^    needs:\s*(.+)$", body, re.MULTILINE)
@@ -679,6 +684,41 @@ if command -v maturin >/dev/null 2>&1; then
 else
   # The skip text is pinned by .github/workflows/gate-prerequisites.mjs; the missing tool is maturin.
   echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
+step "Python: keep.rs matches the C header, and the free-threaded build checks"
+python3 -I tools/gen_keep.py --check || fail "python/pyo3/src/keep.rs differs from the C header (run tools/gen_keep.py)"
+cargo check --offline --locked -j 2 --quiet --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded || fail "cargo check of python/pyo3 with the feature free-threaded failed"
+
+step "Python: source package holds the Rust sources and no built library, and installs without _lib/"
+if command -v maturin >/dev/null 2>&1; then
+  python3 -I -c 'import shutil; shutil.rmtree("target/sdist", ignore_errors=True); shutil.rmtree("python/pyrmathlindblad/_lib", ignore_errors=True)'
+  mkdir -p target/sdist
+  (cd python && maturin sdist --out ../target/sdist) || fail "maturin sdist of python/ failed"
+  python3 -I - <<'PYEOF' || fail "source package content check failed"
+import glob
+import sys
+import tarfile
+
+archives = glob.glob("target/sdist/*.tar.gz")
+if len(archives) != 1:
+    sys.exit("gate: expected one source package in target/sdist")
+names = tarfile.open(archives[0]).getnames()
+tail = {n.split("/", 1)[1] for n in names if "/" in n}
+need = ["Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
+        "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
+        "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE"]
+missing = [n for n in need if n not in tail]
+bad = [n for n in tail if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if missing or bad:
+    sys.exit("gate: source package missing " + repr(missing) + " or holds built files " + repr(bad))
+print("source package: " + str(len(names)) + " files, Rust sources and licences present, no built library")
+PYEOF
+  mkdir -p target/python
+  cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/python/fixture_results.tsv
+  bash tools/python/sdist_install_check.sh target/sdist target/python/fixture_results.tsv || fail "source package install check failed"
+else
+  echo "no maturin: the source package check did not run"
 fi
 
 PATH="$PATH:$HOME/perl5/bin"

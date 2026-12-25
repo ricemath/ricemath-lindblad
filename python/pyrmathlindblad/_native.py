@@ -2,6 +2,7 @@
 """C ABI declarations and deterministic shared-library loading."""
 
 import ctypes as ct
+import importlib.util
 import os
 import re
 import sys
@@ -65,6 +66,15 @@ def fields(row: str) -> list[tuple[str, str]]:
     return [(word.split(":")[0], word.split(":")[1]) for word in expanded.split()[1:]]
 
 
+def module_file() -> Path | None:
+    """Return the file of the pyo3 module without importing it, or None when there is none."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
 def candidates() -> tuple[Path, Path]:
     """Return the installed-wheel library in _lib/, then the repository target/release library."""
     names = {"darwin": "libricemath_lindblad_capi.dylib", "win32": "ricemath_lindblad_capi.dll"}
@@ -74,13 +84,17 @@ def candidates() -> tuple[Path, Path]:
 
 
 def load() -> ct.CDLL:
-    """Load RICEMATH_LINDBLAD_LIB, else the _lib/ copy of a wheel, else target/release."""
+    """Load RICEMATH_LINDBLAD_LIB, else _lib/, else target/release, else the pyo3 module file."""
     explicit = os.environ.get("RICEMATH_LINDBLAD_LIB")
     packaged, fallback = candidates()
     if explicit:
         order = [explicit]
     else:
-        order = [str(path) for path in (packaged, fallback) if path.is_file()] or [str(fallback)]
+        order = [str(path) for path in (packaged, fallback) if path.is_file()]
+        module = module_file()
+        if module is not None:
+            order.append(str(module))
+        order = order or [str(fallback)]
     errors = []
     lib = None
     for selected in order:
@@ -93,7 +107,8 @@ def load() -> ct.CDLL:
     if lib is None:
         message = (
             f"RICEMATH_LINDBLAD_LIB={explicit or '(unset)'}; installed library={packaged}; "
-            f"repository library={fallback}: " + "; ".join(errors)
+            f"repository library={fallback}; pyo3 module file={module_file() or '(none)'}: "
+            + "; ".join(errors)
         )
         raise LibraryNotFoundError(message)
     for row in PROTOTYPES:

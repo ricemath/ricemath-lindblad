@@ -59,7 +59,8 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
     require(maturin["bindings"] == "pyo3" and maturin["module-name"] == NAME)
     require(project["project"]["requires-python"] == ">=3.11")
     cargo = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
-    require("abi3-py311" in cargo["dependencies"]["pyo3"]["features"])
+    require(cargo["features"]["abi3"] == ["pyo3/abi3-py311"])
+    require(cargo["features"]["default"] == ["abi3"])
     require(not (ROOT / "python/setup.py").exists())
 
 

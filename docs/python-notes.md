@@ -168,6 +168,12 @@ The value is `"pyo3"` or `"ctypes"`.
 The package loads the C library in both cases.
 So `RICEMATH_LINDBLAD_LIB` applies to both.
 
+## Source package and free-threaded wheels
+
+The workflow job `sdist` builds a source package with `maturin sdist`; it holds the Rust sources and no built library.
+The compiled module keeps every C function of `capi/` through `python/pyo3/src/keep.rs`, so the ctypes layer loads the C library from the module file when it finds no `_lib/` copy.
+The job `freethreaded` builds wheels for Python 3.14t with `--no-default-features --features free-threaded`, which marks the module as safe to run without the GIL.
+
 ## Differences from the Rust API
 
 - The Python name of a function is the name of the Rust function.
