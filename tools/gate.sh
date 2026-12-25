@@ -718,7 +718,7 @@ PYEOF
   cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/python/fixture_results.tsv
   bash tools/python/sdist_install_check.sh target/sdist target/python/fixture_results.tsv || fail "source package install check failed"
 else
-  echo "SKIPPED: maturin is not installed"
+  echo "no maturin: the source package check did not run"
 fi
 
 PATH="$PATH:$HOME/perl5/bin"
