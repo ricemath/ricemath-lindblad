@@ -123,7 +123,7 @@ class Register:
         text = section(self.root, method)
         if text is None:
             return [f"{key}: heading missing for {method}; write the section"]
-        last = LAST_LABEL.get(entry.get("kind"), "Source")
+        last = LAST_LABEL.get(str(entry.get("kind")), "Source")
         need = [x for x in (*LABELS, last) if not re.search(rf"^\*\*{x}\.\*\*", text, re.MULTILINE)]
         return [f"{key}: section {method} lacks the paragraph **{x}.**" for x in need]
 
@@ -400,7 +400,7 @@ class Register:
 
 def with_references(lines: list[str], reg: Register) -> list[str]:
     """Return the file lines with the `# References` section of every function set."""
-    out = list(lines)
+    out = lines.copy()
     index = 0
     while index < len(out):
         fn = re.match(r"^(\s*)pub (?:const )?fn (\w+)", out[index])
@@ -525,7 +525,7 @@ def generated(root: Path) -> dict[Path, str]:
 
 def main() -> int:
     """Run `--check` or `--write`."""
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--root", default=str(Path(__file__).resolve().parents[1]))
