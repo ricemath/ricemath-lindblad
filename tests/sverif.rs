@@ -3039,6 +3039,7 @@ fn short_buffers_are_refused_and_long_buffers_keep_their_tail() {
 }
 
 fn overflow_and_novalue<T: Float>() {
+    use ricemath_lindblad::{evolve_exact, propagator};
     // D3.20: a Bloch point outside the ball or at the largest number never panics; a returned state reads back.
     for r in [T::ONE, T::from_f64(2.0), T::MAX] {
         let mut rho = common::zeros::<T>(4);
@@ -3053,7 +3054,6 @@ fn overflow_and_novalue<T: Float>() {
             Err(e) => panic!("{e:?}"),
         }
     }
-    use ricemath_lindblad::{evolve_exact, propagator};
     // D3.22: a NoValue of a lower function reaches the result of each caller, and is not turned into a number.
     let big = T::MAX;
     let (h, l) = (
@@ -3181,10 +3181,9 @@ fn sweep_search<T: Float>() -> usize {
                 for q in p..d {
                     // Kinds: random, tiny spread, huge spread, repeated blocks, near-diagonal, Frank-like.
                     let scale = match kind % 5 {
-                        0 => 1.0,
+                        0 | 3 => 1.0,
                         1 => 1.0e-6,
                         2 => 1.0e6,
-                        3 => 1.0,
                         _ => 1.0e-3,
                     };
                     let (x, y) = if p == q {
