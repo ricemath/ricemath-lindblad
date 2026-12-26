@@ -317,6 +317,10 @@ for tool in python3 node git; do
   chmod +x "$pkg_tmp/bin/$tool"
 done
 pkg_target="$PWD/target/package-test"
+# The unpacked folder is new each time and cargo bakes its path into the test files: build them again.
+python3 -I -c 'import glob, shutil, sys
+for old in glob.glob(sys.argv[1] + "/*/.fingerprint/ricemath-lindblad-*"):
+    shutil.rmtree(old)' "$pkg_target"
 pkg_log="$pkg_tmp/test.log"
 set +e
 (cd "$pkg_tmp"/unpacked/ricemath-lindblad-* && PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_target" cargo test --offline > "$pkg_log" 2>&1)
