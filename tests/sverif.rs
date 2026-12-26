@@ -2747,9 +2747,7 @@ fn run<T: Float>(f: &str, v: &V<T>, (out, rout, work): Out<'_, T>) -> Result<(),
         "two_time_correlation" => {
             two_time_correlation(&m()?, &v.a, &v.b, &v.rho, s[0], work).map(drop)
         }
-        "correlation_series" => {
-            correlation_series(&m()?, &v.a, &v.b, &v.rho, s[0], out, work)
-        }
+        "correlation_series" => correlation_series(&m()?, &v.a, &v.b, &v.rho, s[0], out, work),
         other => panic!("not in the dispatcher: {other}"),
     }
 }
@@ -2833,19 +2831,49 @@ fn edge_probes<T: Float>() -> Vec<String> {
         }
         if f.contains("rk4") {
             for steps in [0, 1_048_577, usize::MAX] {
-                invalid.push((format!("steps={steps}"), V { steps, ..ok.clone() }));
+                invalid.push((
+                    format!("steps={steps}"),
+                    V {
+                        steps,
+                        ..ok.clone()
+                    },
+                ));
             }
-            extreme.push(("steps=1".into(), V { steps: 1, ..ok.clone() }));
+            extreme.push((
+                "steps=1".into(),
+                V {
+                    steps: 1,
+                    ..ok.clone()
+                },
+            ));
         }
         if f == "apply_jump" {
             for which in [1, usize::MAX] {
-                invalid.push((format!("which={which}"), V { which, ..ok.clone() }));
+                invalid.push((
+                    format!("which={which}"),
+                    V {
+                        which,
+                        ..ok.clone()
+                    },
+                ));
             }
         }
         if f == "evolve_adaptive" {
-            invalid.push(("tol=0".into(), V { s: vec![T::ONE, T::ZERO], ..ok.clone() }));
+            invalid.push((
+                "tol=0".into(),
+                V {
+                    s: vec![T::ONE, T::ZERO],
+                    ..ok.clone()
+                },
+            ));
             for tol in [tiny, T::MAX] {
-                invalid.push((format!("tol={}", tol.to_f64()), V { s: vec![T::ONE, tol], ..ok.clone() }));
+                invalid.push((
+                    format!("tol={}", tol.to_f64()),
+                    V {
+                        s: vec![T::ONE, tol],
+                        ..ok.clone()
+                    },
+                ));
             }
         }
         for (what, v) in &invalid {
@@ -2890,14 +2918,26 @@ fn every_public_function_is_in_the_edge_table() {
         .collect();
     assert!(missing.is_empty(), "not in the edge table: {missing:?}");
     assert_eq!(seen.len(), 41);
-    let stale: Vec<_> = FUNCTIONS.iter().filter(|r| !seen.iter().any(|n| n == r.0)).collect();
-    assert!(stale.is_empty(), "table rows without a function: {}", stale.len());
+    let stale: Vec<_> = FUNCTIONS
+        .iter()
+        .filter(|r| !seen.iter().any(|n| n == r.0))
+        .collect();
+    assert!(
+        stale.is_empty(),
+        "table rows without a function: {}",
+        stale.len()
+    );
 }
 #[test]
 fn invalid_and_extreme_values_of_every_function() {
     // Given one invalid value per argument, the smallest subnormal and the largest finite number, when each function runs, then it gives InvalidInput or no panic (D3.1, D3.2).
     for failures in [edge_probes::<f64>(), edge_probes::<f32>()] {
-        assert!(failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n"));
+        assert!(
+            failures.is_empty(),
+            "{} failures:\n{}",
+            failures.len(),
+            failures.join("\n")
+        );
     }
 }
 fn guarded_buffers<T: Float>() -> Vec<String> {
@@ -2952,7 +2992,12 @@ fn guarded_buffers<T: Float>() -> Vec<String> {
 fn short_buffers_are_refused_and_long_buffers_keep_their_tail() {
     // Given a buffer one entry short, when a function runs, then InvalidInput; given a longer one, then the entries after the result keep their marker (D3.5, D3.6).
     for failures in [guarded_buffers::<f64>(), guarded_buffers::<f32>()] {
-        assert!(failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n"));
+        assert!(
+            failures.is_empty(),
+            "{} failures:\n{}",
+            failures.len(),
+            failures.join("\n")
+        );
     }
 }
 
@@ -2974,7 +3019,10 @@ fn overflow_and_novalue<T: Float>() {
     use ricemath_lindblad::{evolve_exact, propagator};
     // D3.22: a NoValue of a lower function reaches the result of each caller, and is not turned into a number.
     let big = T::MAX;
-    let (h, l) = (re::<T>(&[0.0, 0.0, 0.0, 0.0]), re::<T>(&[0.0, 1.0, 0.0, 0.0]));
+    let (h, l) = (
+        re::<T>(&[0.0, 0.0, 0.0, 0.0]),
+        re::<T>(&[0.0, 1.0, 0.0, 0.0]),
+    );
     let rates = [big];
     let huge = Model::new(2, &h, &l, &rates).unwrap();
     let rho = re::<T>(&[0.0, 0.0, 0.0, 1.0]);
@@ -2983,7 +3031,13 @@ fn overflow_and_novalue<T: Float>() {
         propagator(&huge, T::ONE, &mut out, &mut work),
         evolve_exact(&huge, &rho, T::ONE, &mut out, &mut work),
         ricemath_lindblad::propagate::correlation_series(
-            &huge, &rho, &rho, &rho, T::ONE, &mut out, &mut work,
+            &huge,
+            &rho,
+            &rho,
+            &rho,
+            T::ONE,
+            &mut out,
+            &mut work,
         ),
     ];
     for r in calls {
@@ -2991,9 +3045,18 @@ fn overflow_and_novalue<T: Float>() {
     }
     let top = vec![Complex::real(big); 4];
     let mut w = common::zeros::<T>(16);
-    assert!(matches!(von_neumann_entropy(2, &top, &mut w), Err(Error::NoValue { .. })));
-    assert!(matches!(trace_distance(2, &top, &[Complex::zero(); 4], &mut w), Err(Error::NoValue { .. })));
-    assert!(matches!(state_fidelity(2, &top, &top, &mut w), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        von_neumann_entropy(2, &top, &mut w),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        trace_distance(2, &top, &[Complex::zero(); 4], &mut w),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        state_fidelity(2, &top, &top, &mut w),
+        Err(Error::NoValue { .. })
+    ));
 }
 #[test]
 fn overflow_outside_ball_and_novalue_propagation() {
@@ -3026,10 +3089,16 @@ fn spec_entries_with_read_none_say_the_text_was_not_read() {
                 continue;
             }
             none += 1;
-            let start = (0..i).rev().find(|&k| lines[k].trim_start().starts_with("- source:"));
+            let start = (0..i)
+                .rev()
+                .find(|&k| lines[k].trim_start().starts_with("- source:"));
             let entry = lines[start.expect("source line")..=i].join("\n");
             let says = entry.contains("not read") || entry.contains("documentation only");
-            assert!(says, "{}: entry does not say the text was not read:\n{entry}", path.display());
+            assert!(
+                says,
+                "{}: entry does not say the text was not read:\n{entry}",
+                path.display()
+            );
             assert!(!entry.contains("read: direct") && !entry.contains("read: via"));
         }
     }
@@ -3049,8 +3118,58 @@ fn spec_entries_with_read_none_say_the_text_was_not_read() {
     ] {
         // Every rustdoc line that states a provenance says that no text was read, or that a text was not read.
         for line in source.lines().filter(|l| l.contains("Provenance:")) {
-            assert!(line.contains("no text was read") || line.contains("not read"), "{line}");
+            assert!(
+                line.contains("no text was read") || line.contains("not read"),
+                "{line}"
+            );
         }
         assert!(!source.contains("read: direct") && !source.contains("read: via"));
     }
+}
+
+fn sweep_search<T: Float>() -> usize {
+    // D3.18: look for an input that reaches the limit of 64 sweeps; a hit would show as NoValue from a valid Hermitian matrix.
+    let mut seed: u64 = 0x2545_f491_4f6c_dd1d;
+    let mut next = move || {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        (seed >> 11) as f64 / 9_007_199_254_740_992.0 - 0.5
+    };
+    let mut runs = 0;
+    for d in 1..=16 {
+        for kind in 0..40 {
+            let mut a = vec![Complex::<T>::zero(); d * d];
+            for p in 0..d {
+                for q in p..d {
+                    // Kinds: random, tiny spread, huge spread, repeated blocks, near-diagonal, Frank-like.
+                    let scale = match kind % 5 {
+                        0 => 1.0,
+                        1 => 1.0e-6,
+                        2 => 1.0e6,
+                        3 => 1.0,
+                        _ => 1.0e-3,
+                    };
+                    let (x, y) = if p == q {
+                        (next() * scale, 0.0)
+                    } else {
+                        (next() * scale, next() * scale)
+                    };
+                    let (x, y) = if kind % 7 == 3 { (scale, 0.0) } else { (x, y) };
+                    a[p * d + q] = c::<T>(x, y);
+                    a[q * d + p] = c::<T>(x, -y);
+                }
+            }
+            let (mut values, mut work) = (vec![T::ZERO; d], common::zeros::<T>(d * d));
+            let r = hermitian_eigenvalues(d, &a, &mut values, &mut work);
+            assert!(r.is_ok(), "d={d} kind={kind}: {r:?}");
+            runs += 1;
+        }
+    }
+    runs
+}
+#[test]
+fn no_input_found_that_reaches_the_sweep_limit() {
+    assert_eq!(sweep_search::<f64>(), 640);
+    assert_eq!(sweep_search::<f32>(), 640);
 }
