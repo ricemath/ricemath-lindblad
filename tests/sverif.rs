@@ -13,6 +13,10 @@ use ricemath_lindblad::qubit::{
     bloch_state, bloch_vector, driven_qubit_steady_state as driven, qubit_relaxation as relax,
     qubit_thermal_relaxation as thermal_relax,
 };
+use ricemath_lindblad::batch::{
+    BatchError, batch_kernel, bloch_state_batch, bloch_vector_batch,
+    driven_qubit_steady_state_batch, force_scalar_kernel,
+};
 use ricemath_lindblad::{
     Complex, Error, Float, Model, apply_jump, complex_expm, evolve_adaptive, evolve_rk4,
     jump_probabilities, jump_trajectory, no_jump_evolve, normalize_ket, steady_state,
@@ -136,6 +140,9 @@ fn call_bloch<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> 
             bloch_state(a[0], a[1], a[2], &mut out)?;
             Ok(common::flat(&out))
         }
+        "bloch_state_batch" | "bloch_vector_batch" | "driven_qubit_steady_state_batch" => {
+            call_batch(f, i[0], a)
+        }
         "normalize_ket" => {
             let mut out = common::zeros(i[0]);
             let norm = normalize_ket(i[0], &cm(a), &mut out)?;
@@ -244,7 +251,9 @@ fn correlation_call<T: Float>(f: &str, i: &[usize], values: &[T]) -> Result<Vec<
     Ok(common::flat(&out))
 }
 fn replay_fresh<T: Float>() -> usize {
-    let all = rows();
+    replay_rows::<T>(rows())
+}
+fn replay_rows<T: Float>(all: Vec<Vec<String>>) -> usize {
     for r in &all {
         let ints = if r[1] == "-" {
             vec![]
