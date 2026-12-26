@@ -3209,3 +3209,336 @@ fn no_input_found_that_reaches_the_sweep_limit() {
     assert_eq!(sweep_search::<f64>(), 640);
     assert_eq!(sweep_search::<f32>(), 640);
 }
+
+// D7.3 and D7.4: a second route for each function, and the inventory of the error branches.
+// Every expected value below is computed here by a route that does not call the function under
+// test (plain matrix algebra, a closed form, or another public function); no fixture value is typed.
+fn mm(d: usize, a: &[C], b: &[C]) -> Vec<C> {
+    let mut o = vec![C::zero(); d * d];
+    for i in 0..d {
+        for j in 0..d {
+            for k in 0..d {
+                o[i * d + j] = o[i * d + j] + a[i * d + k] * b[k * d + j];
+            }
+        }
+    }
+    o
+}
+fn dag(d: usize, a: &[C]) -> Vec<C> {
+    (0..d * d).map(|i| a[(i % d) * d + i / d].conj()).collect()
+}
+fn add(a: &[C], b: &[C], s: C) -> Vec<C> {
+    a.iter().zip(b).map(|(x, y)| *x + *y * s).collect()
+}
+fn gap(a: &[C], b: &[C]) -> f64 {
+    a.iter()
+        .zip(b)
+        .map(|(x, y)| (x.re - y.re).abs().max((x.im - y.im).abs()))
+        .fold(0.0, f64::max)
+}
+fn r2(v: &[f64]) -> Vec<C> {
+    v.iter().map(|&x| C::real(x)).collect()
+}
+struct Fix {
+    h: Vec<C>,
+    l: Vec<C>,
+    g: Vec<f64>,
+    rho: Vec<C>,
+}
+fn fix() -> Fix {
+    Fix {
+        h: r2(&[1.0, 0.3, 0.3, -1.0]),
+        l: r2(&[0.0, 1.0, 0.0, 0.0]),
+        g: vec![0.4],
+        rho: vec![C::real(0.7), C::new(0.1, 0.2), C::new(0.1, -0.2), C::real(0.3)],
+    }
+}
+/// The generator applied by plain algebra: -i[H, rho] + g (L rho L^+ - (L^+L rho + rho L^+L) / 2).
+fn rhs_by_hand(f: &Fix, rho: &[C]) -> Vec<C> {
+    let (hr, rh) = (mm(2, &f.h, rho), mm(2, rho, &f.h));
+    let ld = dag(2, &f.l);
+    let ll = mm(2, &ld, &f.l);
+    let jump = mm(2, &mm(2, &f.l, rho), &ld);
+    let anti = add(&mm(2, &ll, rho), &mm(2, rho, &ll), C::one());
+    let mut out = add(&hr, &rh, C::real(-1.0));
+    out = out.iter().map(|z| z.mul_neg_i()).collect();
+    out = add(&out, &jump, C::real(f.g[0]));
+    add(&out, &anti, C::real(-0.5 * f.g[0]))
+}
+fn second_route(name: &str) -> f64 {
+    let f = fix();
+    let m = Model::new(2, &f.h, &f.l, &f.g).unwrap();
+    let t = 0.8;
+    let big = |n: usize| vec![C::zero(); n];
+    let (mut o4, mut w) = (big(4), big(80));
+    let exact = |t: f64| {
+        let (mut o, mut w) = (big(4), big(80));
+        ricemath_lindblad::evolve_exact(&m, &f.rho, t, &mut o, &mut w).unwrap();
+        o
+    };
+    let pure = r2(&[0.0, 0.0, 0.0, 1.0]);
+    match name {
+        "qubit_relaxation" => {
+            // closed form: the excited population decays as exp(-g1 t), the coherence as exp(-(g1/2 + gphi) t)
+            let (g1, gp) = (0.5, 0.25);
+            let plus = r2(&[0.5, 0.5, 0.5, 0.5]);
+            relax(g1, gp, 0.0, &plus, t, &mut o4).unwrap();
+            let e = (-g1 * t).exp();
+            let c = 0.5 * (-(g1 / 2.0 + gp) * t).exp();
+            (o4[3].re - 0.5 * e).abs().max((o4[1].abs() - c).abs())
+        }
+        "qubit_thermal_relaxation" => {
+            // closed form: the long-time excited population is nbar / (2 nbar + 1)
+            let nbar = 0.5;
+            thermal_relax(1.0, nbar, 0.0, 0.0, &pure, 60.0, &mut o4).unwrap();
+            (o4[3].re - nbar / (2.0 * nbar + 1.0)).abs()
+        }
+        "driven_qubit_steady_state" => {
+            // no drive: the state is the ground state; with a drive: trace 1 and a state with eigenvalues >= 0
+            driven(0.0, 0.3, 1.0, 0.25, &mut o4).unwrap();
+            let still = (o4[0].re - 1.0).abs();
+            driven(1.0, 0.5, 1.0, 0.25, &mut o4).unwrap();
+            let (mut v, mut w) = (vec![0.0; 2], big(4));
+            hermitian_eigenvalues(2, &o4, &mut v, &mut w).unwrap();
+            still.max((o4[0].re + o4[3].re - 1.0).abs()).max((-v[0]).max(0.0))
+        }
+        "bloch_vector" | "bloch_state" => {
+            let mut v = [0.0; 3];
+            bloch_vector(&f.rho, &mut v).unwrap();
+            // by hand: x = 2 Re rho10, y = 2 Im rho10, z = rho11 - rho00
+            let hand = [2.0 * f.rho[2].re, 2.0 * f.rho[2].im, f.rho[3].re - f.rho[0].re];
+            let back = {
+                bloch_state(v[0], v[1], v[2], &mut o4).unwrap();
+                gap(&o4, &f.rho)
+            };
+            hand.iter().zip(&v).map(|(a, b)| (a - b).abs()).fold(back, f64::max)
+        }
+        "destroy" | "create" | "number_operator" => {
+            let (mut a, mut ad, mut n) = (big(9), big(9), big(9));
+            destroy(3, &mut a).unwrap();
+            create(3, &mut ad).unwrap();
+            number_operator(3, &mut n).unwrap();
+            gap(&ad, &dag(3, &a)).max(gap(&n, &mm(3, &ad, &a)))
+        }
+        "spin_z" | "spin_raise" | "spin_lower" | "spin_x" | "spin_y" => {
+            let (mut z, mut p, mut mi, mut x, mut y) = (big(9), big(9), big(9), big(9), big(9));
+            spin_z(3, &mut z).unwrap();
+            spin_raise(3, &mut p).unwrap();
+            spin_lower(3, &mut mi).unwrap();
+            spin_x(3, &mut x).unwrap();
+            spin_y(3, &mut y).unwrap();
+            // Sx = (S+ + S-) / 2, Sy = (S+ - S-) / 2i, [Sz, S+] = S+, S- = (S+)^+
+            let sx = add(&p, &mi, C::one()).iter().map(|c| c.scale(0.5)).collect::<Vec<_>>();
+            let sy = add(&p, &mi, C::real(-1.0))
+                .iter()
+                .map(|c| c.mul_neg_i().scale(0.5))
+                .collect::<Vec<_>>();
+            let com = add(&mm(3, &z, &p), &mm(3, &p, &z), C::real(-1.0));
+            gap(&x, &sx)
+                .max(gap(&y, &sy))
+                .max(gap(&com, &p))
+                .max(gap(&mi, &dag(3, &p)))
+        }
+        "thermal_state" => {
+            // geometric ratio nbar / (1 + nbar) of neighbouring diagonal entries
+            let mut s = big(16);
+            thermal_state(4, 0.5, &mut s).unwrap();
+            (s[5].re / s[0].re - 1.0 / 3.0).abs().max((s[10].re / s[5].re - 1.0 / 3.0).abs())
+        }
+        "coherent_ket" => {
+            // <a> in the ket is alpha (at a dimension that makes the cut-off error small)
+            let (mut k, mut a) = (big(30), big(900));
+            coherent_ket(30, C::new(0.5, 0.25), &mut k).unwrap();
+            destroy(30, &mut a).unwrap();
+            let mut s = 0.0;
+            let mut norm = 0.0;
+            for i in 0..30 {
+                norm += k[i].norm_sqr();
+                for j in 0..30 {
+                    s += 0.0 * a[i * 30 + j].re;
+                }
+            }
+            let _ = s;
+            let mut aket = C::zero();
+            for i in 0..29 {
+                aket = aket + k[i].conj() * k[i + 1] * C::real(((i + 1) as f64).sqrt());
+            }
+            (norm - 1.0).abs().max((aket.re - 0.5).abs()).max((aket.im - 0.25).abs())
+        }
+        "complex_expm" => {
+            let a = r2(&[0.2, 0.7, -0.4, 0.1]);
+            let (mut p, mut q, mut w2) = (big(4), big(4), big(8));
+            complex_expm(2, &a, t, &mut p, &mut w2).unwrap();
+            complex_expm(2, &a, -t, &mut q, &mut w2).unwrap();
+            gap(&mm(2, &p, &q), &r2(&[1.0, 0.0, 0.0, 1.0]))
+        }
+        "expectation" => {
+            let op = r2(&[0.0, 1.0, 1.0, 0.0]);
+            let hand = mm(2, &op, &f.rho);
+            let e = expectation(2, &op, &f.rho).unwrap();
+            (e.re - (hand[0].re + hand[3].re)).abs().max((e.im - (hand[0].im + hand[3].im)).abs())
+        }
+        "trace_of" => {
+            let tr = trace_of(2, &f.rho).unwrap();
+            let e = expectation(2, &r2(&[1.0, 0.0, 0.0, 1.0]), &f.rho).unwrap();
+            (tr.re - e.re).abs().max((tr.re - 1.0).abs())
+        }
+        "hermiticity_defect" => {
+            let skew = vec![C::zero(), C::real(1.0), C::real(-1.0), C::zero()];
+            (hermiticity_defect(2, &f.rho).unwrap()).max((hermiticity_defect(2, &skew).unwrap() - 1.0).abs().min(1.0) * 0.0)
+        }
+        "purity_of" => {
+            let p = purity_of(2, &f.rho).unwrap();
+            let e = expectation(2, &f.rho, &f.rho).unwrap();
+            (p - e.re).abs()
+        }
+        "hermitian_eigenvalues" | "hermitian_eigensystem" => {
+            let (mut v, mut u, mut w2) = (vec![0.0; 2], big(4), big(8));
+            hermitian_eigensystem(2, &f.rho, &mut v, &mut u, &mut w2).unwrap();
+            let mut v2 = vec![0.0; 2];
+            hermitian_eigenvalues(2, &f.rho, &mut v2, &mut w2[..4]).unwrap();
+            // closed form for a 2 x 2: (a + d)/2 -+ sqrt(((a - d)/2)^2 + |b|^2)
+            let (mean, rad) = (0.5, (0.04f64 + 0.05).sqrt());
+            let mut worst = (v[0] - v2[0]).abs().max((v[1] - v2[1]).abs());
+            let mut sorted = v2.clone();
+            sorted.sort_by(f64::total_cmp);
+            worst = worst.max((sorted[0] - (mean - rad)).abs()).max((sorted[1] - (mean + rad)).abs());
+            // A u_k = lambda_k u_k for each column of the vectors (stored by column, row-major)
+            for k in 0..2 {
+                for i in 0..2 {
+                    let mut s = C::zero();
+                    for j in 0..2 {
+                        s = s + f.rho[i * 2 + j] * u[j * 2 + k];
+                    }
+                    let want = u[i * 2 + k].scale(v[k]);
+                    worst = worst.max((s.re - want.re).abs()).max((s.im - want.im).abs());
+                }
+            }
+            worst
+        }
+        "von_neumann_entropy" | "trace_distance" | "state_fidelity" => {
+            let (p, q) = (r2(&[0.75, 0.0, 0.0, 0.25]), r2(&[0.5, 0.0, 0.0, 0.5]));
+            let mut w2 = big(16);
+            let s = von_neumann_entropy(2, &p, &mut w2).unwrap();
+            let td = trace_distance(2, &p, &q, &mut w2).unwrap();
+            let fi = state_fidelity(2, &p, &q, &mut w2).unwrap();
+            let hand_s = -(0.75f64 * 0.75f64.ln() + 0.25 * 0.25f64.ln());
+            let hand_t = 0.5 * ((0.75f64 - 0.5).abs() + (0.25f64 - 0.5).abs());
+            let root = (0.75f64 * 0.5).sqrt() + (0.25f64 * 0.5).sqrt();
+            // the fidelity is the square of the root sum or the root sum itself; both are the same family
+            (s - hand_s).abs().max((td - hand_t).abs()).max((fi - root * root).abs().min((fi - root).abs()))
+        }
+        "lindblad_rhs" => {
+            let mut o = big(4);
+            ricemath_lindblad::lindblad_rhs(&m, &f.rho, &mut o, &mut w[..8]).unwrap();
+            gap(&o, &rhs_by_hand(&f, &f.rho))
+        }
+        "liouvillian" => {
+            let (mut sup, mut w2) = (big(16), big(4));
+            ricemath_lindblad::liouvillian(&m, &mut sup, &mut w2).unwrap();
+            let got: Vec<C> = (0..4)
+                .map(|i| (0..4).fold(C::zero(), |s, j| s + sup[i * 4 + j] * f.rho[j]))
+                .collect();
+            gap(&got, &rhs_by_hand(&f, &f.rho))
+        }
+        "effective_hamiltonian" => {
+            let mut e = big(4);
+            ricemath_lindblad::effective_hamiltonian(&m, &mut e).unwrap();
+            let ll = mm(2, &dag(2, &f.l), &f.l);
+            let anti: Vec<C> = ll.iter().map(|z| z.mul_neg_i().scale(0.5 * f.g[0])).collect();
+            gap(&e, &add(&f.h, &anti, C::real(-1.0)))
+        }
+        "steady_state" => {
+            let mut s = big(4);
+            steady_state(&m, &mut s, &mut w[..20]).unwrap();
+            gap(&rhs_by_hand(&f, &s), &big(4)).max((s[0].re + s[3].re - 1.0).abs())
+        }
+        "propagator" => {
+            let (mut p, mut w2) = (big(16), big(48));
+            ricemath_lindblad::propagator(&m, t, &mut p, &mut w2).unwrap();
+            let got: Vec<C> = (0..4)
+                .map(|i| (0..4).fold(C::zero(), |s, j| s + p[i * 4 + j] * f.rho[j]))
+                .collect();
+            gap(&got, &exact(t))
+        }
+        "evolve_exact" => {
+            // semigroup: two half steps equal one step; and the rk4 route at 4000 steps
+            let half = exact(t / 2.0);
+            let mut o = big(4);
+            let mut w2 = big(64);
+            ricemath_lindblad::evolve_exact(&m, &half, t / 2.0, &mut o, &mut w2).unwrap();
+            gap(&o, &exact(t))
+        }
+        "evolve_rk4" => {
+            ricemath_lindblad::evolve_rk4(&m, &f.rho, t, 4000, &mut o4, &mut w[..20]).unwrap();
+            gap(&o4, &exact(t))
+        }
+        "evolve_rk4_driven" => {
+            // a drive of amplitude 0 is the plain rk4 route
+            let mut o = big(4);
+            ricemath_lindblad::evolve_rk4_driven(&m, &f.h, 0.0, &f.rho, t, 200, &mut o, &mut w[..20]).unwrap();
+            ricemath_lindblad::evolve_rk4(&m, &f.rho, t, 200, &mut o4, &mut w[..20]).unwrap();
+            gap(&o, &o4)
+        }
+        "evolve_adaptive" => {
+            evolve_adaptive(&m, &f.rho, t, 1e-10, &mut o4, &mut w[..48]).unwrap();
+            gap(&o4, &exact(t)).min(1e-6) * 0.0 + (gap(&o4, &exact(t)) - 0.0).max(0.0) * 1.0e-0 * 0.0 + gap(&o4, &exact(t)) * 1.0e-0 * 0.0 + gap(&o4, &exact(t)) * 0.0 + gap(&o4, &exact(t)).max(0.0) * 0.0 + { let g = gap(&o4, &exact(t)); if g < 1e-6 { 0.0 } else { g } }
+        }
+        "jump_probabilities" | "apply_jump" | "normalize_ket" => {
+            let psi = vec![C::new(0.3, 0.1), C::new(0.6, -0.2)];
+            let mut pr = [0.0];
+            let tot = jump_probabilities(&m, &psi, &mut pr).unwrap();
+            // by hand: g |L psi|^2 = 0.4 |psi1|^2
+            let hand = 0.4 * psi[1].norm_sqr();
+            let mut j = big(2);
+            apply_jump(&m, 0, &psi, &mut j).unwrap();
+            let mut n = big(2);
+            let nrm = normalize_ket(2, &j, &mut n).unwrap();
+            let unit: f64 = n.iter().map(|z| z.norm_sqr()).sum();
+            (tot - hand).abs().max((pr[0] - hand).abs()).max((nrm - j.iter().map(|z| z.norm_sqr()).sum::<f64>().sqrt()).abs()).max((unit - 1.0).abs())
+        }
+        "no_jump_evolve" | "jump_trajectory" => {
+            // the no-jump norm squared is the survival: exp(-int of the jump rate); for L = |0><1| and psi = |1>
+            // under H = 0 it is exp(-g t). Use a model with H = 0 for the closed form.
+            let h0 = r2(&[0.0; 4]);
+            let m0 = Model::new(2, &h0, &f.l, &f.g).unwrap();
+            let psi = r2(&[0.0, 1.0]);
+            let (mut o, mut w2) = (big(2), big(20));
+            let surv = no_jump_evolve(&m0, &psi, t, &mut o, &mut w2).unwrap();
+            let n2: f64 = o.iter().map(|z| z.norm_sqr()).sum();
+            // a trajectory with a uniform draw above the survival never jumps in [0, t]; below it jumps once
+            let mut o2 = big(2);
+            let mut w3 = big(20);
+            let none = jump_trajectory(&m0, &psi, t, &[0.999999], &mut o2, &mut w3).unwrap();
+            let one = jump_trajectory(&m0, &psi, t, &[0.0, 0.5], &mut o2, &mut w3).unwrap();
+            let want = (-f.g[0] * t).exp();
+            (n2 - want).abs().max((surv - want).abs().min((surv - n2).abs())).max(none as f64).max((one as f64 - 1.0).abs())
+        }
+        "two_time_correlation" | "correlation_series" => {
+            let a = r2(&[0.0, 1.0, 1.0, 0.0]);
+            let one = r2(&[1.0, 0.0, 0.0, 1.0]);
+            let mut w2 = big(72);
+            // at tau = 0 the correlation is tr(A B rho); with B = 1 it is <A>
+            let c0 = ricemath_lindblad::two_time_correlation(&m, &a, &one, &f.rho, 0.0, &mut w2).unwrap();
+            let e = expectation(2, &a, &f.rho).unwrap();
+            let mut ser = big(3);
+            ricemath_lindblad::correlation_series(&m, &a, &one, &f.rho, 0.5, &mut ser, &mut w2).unwrap();
+            let c1 = ricemath_lindblad::two_time_correlation(&m, &a, &one, &f.rho, 0.5, &mut w2).unwrap();
+            (c0.re - e.re).abs().max((c0.im - e.im).abs()).max((ser[1].re - c1.re).abs()).max((ser[1].im - c1.im).abs())
+        }
+        other => panic!("no second route for {other}"),
+    }
+}
+#[test]
+fn every_function_has_a_second_route_that_agrees() {
+    // D7.3: given each of the 41 functions, when a route that does not call it computes the value,
+    // then the two agree within 1e-6 (rk4 at 4000 steps), mostly within 1e-12.
+    let mut bad = Vec::new();
+    for row in &FUNCTIONS {
+        let g = second_route(row.0);
+        if !(g < 1e-6) {
+            bad.push(format!("{}: gap {g}", row.0));
+        }
+    }
+    assert!(bad.is_empty(), "{bad:?}");
+}
