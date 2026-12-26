@@ -789,6 +789,59 @@ fn batch_roundtrip() {
     roundtrip::<f64>();
     roundtrip::<f32>();
 }
+fn other_inputs<T: Float>() {
+    // Recheck 4 of F17 (closed by the R4-1 row): inputs of the same kind as the R4-1 witnesses that
+    // are not in them: other functions for D3.1, D3.2, D3.5, D3.6 and D3.20.
+    let mark = Complex::new(T::from_f64(7.0), T::from_f64(-7.0));
+    let tail = |out: &[Complex<T>], from: usize| out[from..].iter().all(|c| ckey(c) == ckey(&mark));
+    let mut o = vec![mark; 14];
+    assert!(destroy(3, &mut o[..8]).is_err() && thermal_state(3, T::HALF, &mut o[..8]).is_err());
+    assert!(number_operator(4, &mut o[..13]).is_err());
+    assert!(tail(&o, 0), "a refused call wrote");
+    assert!(destroy(3, &mut o).is_ok() && tail(&o, 9), "tail after destroy");
+    let mut o = vec![mark; 14];
+    assert!(thermal_state(3, T::HALF, &mut o).is_ok() && tail(&o, 9), "tail after thermal_state");
+    let mut o = vec![mark; 14];
+    assert!(thermal_state(3, -T::ONE, &mut o).is_err() && thermal_state(3, T::NAN, &mut o).is_err());
+    assert!(thermal_state(0, T::HALF, &mut o).is_err());
+    assert!(coherent_ket(3, Complex::new(T::INFINITY, T::ZERO), &mut o).is_err());
+    assert!(tail(&o, 0), "a refused call wrote");
+    let nan = [Complex::new(T::NAN, T::ZERO), Complex::zero()];
+    assert!(normalize_ket(2, &nan, &mut o).is_err() && normalize_ket(0, &nan, &mut o).is_err());
+    let (mut w, mut r) = (vec![mark; 2], vec![mark; 1]);
+    let big = [Complex::new(T::from_f64(1.0e300), T::ZERO)];
+    let (mut r2, mut w2) = (vec![mark; 1], vec![mark; 2]);
+    assert!(complex_expm(1, &big, T::from_f64(1.0e300), &mut r, &mut w).is_err());
+    let near = [Complex::new(T::MAX, T::ZERO)];
+    assert!(complex_expm(1, &near, T::ONE, &mut r2, &mut w2).is_err());
+    assert!(r.iter().chain(&r2).all(|c| ckey(c) == ckey(&mark)), "overflow wrote");
+}
+#[test]
+fn recheck4_closed_findings_other_inputs() {
+    other_inputs::<f64>();
+    other_inputs::<f32>();
+}
+#[test]
+#[ignore = "F18"]
+fn f18_batch_functions_have_a_spec() {
+    // D1.13 and D6.7: AGENTS.md section 6 point 3 asks for a spec with routes O, X and P for every
+    // public function. No file of spec/ names a batch function (found: none), so this fails.
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
+    let mut specs = String::new();
+    for e in std::fs::read_dir(dir).expect("spec/") {
+        let p = e.expect("entry").path();
+        specs += &std::fs::read_to_string(p).unwrap_or_default();
+    }
+    for name in [
+        "batch_kernel",
+        "force_scalar_kernel",
+        "bloch_state_batch",
+        "bloch_vector_batch",
+        "driven_qubit_steady_state_batch",
+    ] {
+        assert!(specs.contains(name), "{name} is in no spec file");
+    }
+}
 fn bound(scale: f64) -> f64 {
     K * common::eps::<f64>() * scale.max(1.0)
 }
