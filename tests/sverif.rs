@@ -2955,3 +2955,102 @@ fn short_buffers_are_refused_and_long_buffers_keep_their_tail() {
         assert!(failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n"));
     }
 }
+
+fn overflow_and_novalue<T: Float>() {
+    // D3.20: a Bloch point outside the ball or at the largest number never panics; a returned state reads back.
+    for r in [T::ONE, T::from_f64(2.0), T::MAX] {
+        let mut rho = common::zeros::<T>(4);
+        let mut got = [T::ZERO; 3];
+        match bloch_state(r, r, r, &mut rho) {
+            Err(Error::InvalidInput { .. }) => {}
+            Ok(()) => match bloch_vector(&rho, &mut got) {
+                Err(Error::InvalidInput { .. } | Error::NoValue { .. }) => {}
+                Ok(()) => assert!(got.iter().all(|x| x.is_finite()) || r == T::MAX),
+                Err(e) => panic!("{e:?}"),
+            },
+            Err(e) => panic!("{e:?}"),
+        }
+    }
+    use ricemath_lindblad::{evolve_exact, propagator};
+    // D3.22: a NoValue of a lower function reaches the result of each caller, and is not turned into a number.
+    let big = T::MAX;
+    let (h, l) = (re::<T>(&[0.0, 0.0, 0.0, 0.0]), re::<T>(&[0.0, 1.0, 0.0, 0.0]));
+    let rates = [big];
+    let huge = Model::new(2, &h, &l, &rates).unwrap();
+    let rho = re::<T>(&[0.0, 0.0, 0.0, 1.0]);
+    let (mut out, mut work) = (common::zeros::<T>(16), common::zeros::<T>(80));
+    let calls = [
+        propagator(&huge, T::ONE, &mut out, &mut work),
+        evolve_exact(&huge, &rho, T::ONE, &mut out, &mut work),
+        ricemath_lindblad::propagate::correlation_series(
+            &huge, &rho, &rho, &rho, T::ONE, &mut out, &mut work,
+        ),
+    ];
+    for r in calls {
+        assert!(matches!(r, Err(Error::NoValue { .. })), "{r:?}");
+    }
+    let top = vec![Complex::real(big); 4];
+    let mut w = common::zeros::<T>(16);
+    assert!(matches!(von_neumann_entropy(2, &top, &mut w), Err(Error::NoValue { .. })));
+    assert!(matches!(trace_distance(2, &top, &[Complex::zero(); 4], &mut w), Err(Error::NoValue { .. })));
+    assert!(matches!(state_fidelity(2, &top, &top, &mut w), Err(Error::NoValue { .. })));
+}
+#[test]
+fn overflow_outside_ball_and_novalue_propagation() {
+    overflow_and_novalue::<f64>();
+    overflow_and_novalue::<f32>();
+}
+#[test]
+fn value_lost_only_in_single_precision() {
+    // D3.23: exp(100) is finite in binary64 and lost in binary32; the loss is NoValue, not infinity.
+    let a = re::<f64>(&[100.0]);
+    let (mut out, mut work) = ([Complex::<f64>::zero()], [Complex::zero(); 2]);
+    complex_expm(1, &a, 1.0, &mut out, &mut work).unwrap();
+    assert!(out[0].re.is_finite() && out[0].re > 1.0e43);
+    let a = re::<f32>(&[100.0]);
+    let (mut out, mut work) = ([Complex::<f32>::zero()], [Complex::zero(); 2]);
+    no_value(complex_expm(1, &a, 1.0, &mut out, &mut work), "");
+}
+#[test]
+fn spec_entries_with_read_none_say_the_text_was_not_read() {
+    // F5: each `read: none` citation says that its text was not read; no rustdoc says otherwise.
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
+    let (mut none, mut files) = (0, 0);
+    for entry in std::fs::read_dir(dir).expect("spec") {
+        let path = entry.expect("entry").path();
+        let text = std::fs::read_to_string(&path).expect("spec text");
+        files += 1;
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            if line.trim() != "read: none" {
+                continue;
+            }
+            none += 1;
+            let start = (0..i).rev().find(|&k| lines[k].trim_start().starts_with("- source:"));
+            let entry = lines[start.expect("source line")..=i].join("\n");
+            let says = entry.contains("not read") || entry.contains("documentation only");
+            assert!(says, "{}: entry does not say the text was not read:\n{entry}", path.display());
+            assert!(!entry.contains("read: direct") && !entry.contains("read: via"));
+        }
+    }
+    assert_eq!((files, none), (17, 41));
+    for source in [
+        include_str!("../src/adaptive.rs"),
+        include_str!("../src/expm.rs"),
+        include_str!("../src/observe.rs"),
+        include_str!("../src/operators.rs"),
+        include_str!("../src/propagate.rs"),
+        include_str!("../src/qubit.rs"),
+        include_str!("../src/rk4.rs"),
+        include_str!("../src/steady.rs"),
+        include_str!("../src/trajectory.rs"),
+        include_str!("../src/jumps.rs"),
+        include_str!("../src/generator.rs"),
+    ] {
+        // Every rustdoc line that states a provenance says that no text was read, or that a text was not read.
+        for line in source.lines().filter(|l| l.contains("Provenance:")) {
+            assert!(line.contains("no text was read") || line.contains("not read"), "{line}");
+        }
+        assert!(!source.contains("read: direct") && !source.contains("read: via"));
+    }
+}
