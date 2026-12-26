@@ -603,6 +603,18 @@ mod tests {
         }
     }
 
+    #[test]
+    fn from_f64_f32_nan_is_nan_and_zero_keeps_its_sign() {
+        // IEEE 754 leaves the sign and payload of a NaN from a conversion open,
+        // so only the NaN class is checked (RISC-V and x86-64 differ in bits).
+        let nan = <f32 as Float>::from_f64(f64::from_bits(0xfff0_0000_0000_0001));
+        assert!(nan.is_nan());
+        let neg_zero = <f32 as Float>::from_f64(-0.0);
+        assert!(neg_zero.is_sign_negative() && neg_zero == 0.0);
+        let pos_zero = <f32 as Float>::from_f64(0.0);
+        assert!(pos_zero.is_sign_positive() && pos_zero == 0.0);
+    }
+
     fn check_rounding(b: u64) {
         {
             let v = f64::from_bits(b);
