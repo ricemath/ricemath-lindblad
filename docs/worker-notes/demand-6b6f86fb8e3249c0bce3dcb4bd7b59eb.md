@@ -1,3 +1,4 @@
 Plan: add edge-case table test + buffer tests + read:none spec test to tests/sverif.rs (or new tests/sverif_edge.rs), report line, CHANGELOG line.
 Why: findings F17, F5 of docs/sverif/report.md.
 - 00:01 read AGENTS.md; looking at tests/sverif.rs structure next.
+- 2026-12-26T09:55:42Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-6b6f86fb8e3249c0bce3dcb4bd7b59eb.md.
