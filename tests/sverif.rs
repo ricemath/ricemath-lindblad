@@ -689,7 +689,7 @@ fn edge_lanes<T: Float>() {
     let first = check_driven(&(zero.clone(), zero.clone(), zero.clone(), zero));
     assert_eq!(first, Some(0), "gamma1 = gamma_phi = 0 is refused by the scalar function");
     let (g, p) = (vec![T::ZERO; 3], vec![T::from_f64(0.25); 3]);
-    assert_eq!(check_driven(&(vec![T::ONE; 3], g.clone(), g, p)), None);
+    assert_eq!(check_driven(&(vec![T::ONE; 3], g.clone(), g, p)), Some(0), "gamma1 = 0 is refused");
 }
 #[test]
 fn batch_edge_lanes() {

@@ -609,7 +609,7 @@ def batch_points() -> list[tuple[str, list[int], list[float], list[Any]]]:
     # Regime changes: weak against strong drive (om^2 against g1 g2), g1 = 0, gp = 0, large rates.
     drive += [tuple(f32(c) for c in r) for r in (
         (0.0013, 0.31, 0.97, 0.43), (41.0, -0.7, 0.9, 0.2), (0.0, 1.7, 0.6, 0.0),
-        (2.3, 0.0, 0.0, 0.37), (-1.9, 3.1, 1e-4, 1e-4), (0.77, -0.29, 480.0, 310.0),
+        (2.3, 0.0, 1e-3, 0.37), (-1.9, 3.1, 1e-4, 1e-4), (0.77, -0.29, 480.0, 310.0),
         (f32(1.3), f32(0.41), f32(0.11), 0.0))]
     seen = {k[2] for k in fixture_keys()}
     rows: list[tuple[str, list[int], list[float], list[Any]]] = []
