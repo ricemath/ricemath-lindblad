@@ -3485,6 +3485,22 @@ mod second {
                 steady_state(&m, &mut s, &mut w[..20]).unwrap();
                 gap(&rhs_by_hand(&f, &s), &big(4)).max((s[0].re + s[3].re - 1.0).abs())
             }
+            _ => return None,
+        })
+    }
+    fn route_f(name: &str) -> Option<f64> {
+        let f = fix();
+        let m = Model::new(2, &f.h, &f.l, &f.g).unwrap();
+        let t = 0.8;
+        let big = |n: usize| vec![C::zero(); n];
+        let (mut o4, mut w) = (big(4), big(80));
+        let exact = |t: f64| {
+            let (mut o, mut w) = (big(4), big(80));
+            ricemath_lindblad::evolve_exact(&m, &f.rho, t, &mut o, &mut w).unwrap();
+            o
+        };
+        let _ = (&exact, &mut o4, &mut w);
+        Some(match name {
             "propagator" => {
                 let (mut p, mut w2) = (big(16), big(48));
                 ricemath_lindblad::propagator(&m, t, &mut p, &mut w2).unwrap();
@@ -3526,6 +3542,15 @@ mod second {
                 evolve_adaptive(&m, &f.rho, t, 1e-10, &mut o4, &mut w[..48]).unwrap();
                 gap(&o4, &exact(t))
             }
+            _ => return None,
+        })
+    }
+    fn route_g(name: &str) -> Option<f64> {
+        let f = fix();
+        let m = Model::new(2, &f.h, &f.l, &f.g).unwrap();
+        let t = 0.8;
+        let big = |n: usize| vec![C::zero(); n];
+        Some(match name {
             "jump_probabilities" | "apply_jump" | "normalize_ket" => {
                 let psi = vec![C::new(0.3, 0.1), C::new(0.6, -0.2)];
                 let mut pr = [0.0];
@@ -3565,6 +3590,14 @@ mod second {
                     .max(none as f64)
                     .max((one as f64 - 1.0).abs())
             }
+            _ => return None,
+        })
+    }
+    fn route_h(name: &str) -> Option<f64> {
+        let f = fix();
+        let m = Model::new(2, &f.h, &f.l, &f.g).unwrap();
+        let big = |n: usize| vec![C::zero(); n];
+        Some(match name {
             "two_time_correlation" | "correlation_series" => {
                 let a = r2(&[0.0, 1.0, 1.0, 0.0]);
                 let one = r2(&[1.0, 0.0, 0.0, 1.0]);
@@ -3586,8 +3619,15 @@ mod second {
                     .max((ser[1].re - c1.re).abs())
                     .max((ser[1].im - c1.im).abs())
             }
-            other => panic!("no second route for {other}"),
-        }
+            _ => return None,
+        })
+    }
+    fn second_route(name: &str) -> f64 {
+        let routes = [route_a, route_b, route_c, route_d, route_e, route_f, route_g, route_h];
+        routes
+            .iter()
+            .find_map(|r| r(name))
+            .unwrap_or_else(|| panic!("no second route for {name}"))
     }
     #[test]
     fn every_function_has_a_second_route_that_agrees() {
