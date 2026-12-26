@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Tests: an edge table of all 41 functions (invalid values, the smallest subnormal number, the largest finite number, short and long buffers) and a check that each `read: none` citation in `spec/` says the text was not read (SVERIF findings F17 and F5).
+
 - The workflow `gate` in `.github/workflows/ci.yml` runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests only; task branches are no longer run on GitHub, and a newer run cancels an older one except for tags and releases.
 - Part 1 of the source register: each public function of 13 modules shows its sources and its method in its rustdoc (`# References`), in [docs/methods/](docs/methods/) and in [docs/pages/bibliography.md](docs/pages/bibliography.md). The open functions are listed with the reason. `tools/bibliography.py --check` runs in the gate. No result changes.
 - Go: the function `lindblad_rhs` is documented under its Rust name in `go/README.md`; its Go name is `RHS`, which already existed. The gate page check passes again.
