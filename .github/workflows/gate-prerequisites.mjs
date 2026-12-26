@@ -503,7 +503,14 @@ test('release workflow installs pinned tools and runs the prerequisite tests and
   assert.ok(setup.includes('ruff==0.17.6 pytest==9.0.2'));
   for (const line of [
     'name: gate',
-    'on: [push, pull_request]',
+    'on:',
+    '  push:',
+    "    branches: [main, 'dev-*', 'release/**']",
+    "    tags: ['**']",
+    '  pull_request:',
+    'concurrency:',
+    '  group: gate-${{ github.ref }}',
+    "  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') && !startsWith(github.ref, 'refs/heads/release/') }}",
     'permissions:',
     '  contents: read',
     '  gate:',
