@@ -2589,3 +2589,369 @@ fn manifest_lists_every_data_file() {
     }
     assert_eq!(files, 12);
 }
+
+// F17: D3.1, D3.2, D3.5, D3.6. One table row per public function (41), probed in both types.
+type Cn<T> = Complex<T>;
+/// Inputs of one call. Each probe changes one field of a valid base.
+#[derive(Clone)]
+struct V<T: Float> {
+    d: usize,
+    steps: usize,
+    which: usize,
+    s: Vec<T>,
+    h: Vec<Cn<T>>,
+    l: Vec<Cn<T>>,
+    h1: Vec<Cn<T>>,
+    rho: Vec<Cn<T>>,
+    a: Vec<Cn<T>>,
+    b: Vec<Cn<T>>,
+    psi: Vec<Cn<T>>,
+    rates: Vec<T>,
+    u: Vec<T>,
+}
+/// name, scalars (name, valid value, must not be negative), slices, out, rout, work sizes at d = 2.
+type Row = (
+    &'static str,
+    &'static [(&'static str, f64, bool)],
+    &'static [&'static str],
+    [usize; 3],
+    usize,
+);
+const R: [&str; 1] = ["rho"];
+const MODEL: [&str; 3] = ["h", "l", "rates"];
+#[rustfmt::skip]
+const FUNCTIONS: [Row; 41] = [
+    ("qubit_relaxation", &[("gamma1", 0.5, true), ("gamma_phi", 0.25, true), ("omega", 1.0, false), ("t", 1.0, true)], &R, [4, 0, 0], 0),
+    ("driven_qubit_steady_state", &[("omega_rabi", 1.0, false), ("detuning", 0.5, false), ("gamma1", 1.0, true), ("gamma_phi", 0.25, true)], &[], [4, 0, 0], 0),
+    ("qubit_thermal_relaxation", &[("gamma1", 0.5, true), ("nbar", 0.5, true), ("gamma_phi", 0.25, true), ("omega", 1.0, false), ("t", 1.0, true)], &R, [4, 0, 0], 0),
+    ("bloch_vector", &[], &R, [0, 3, 0], 0),
+    ("bloch_state", &[("x", 0.0, false), ("y", 0.0, false), ("z", 0.5, false)], &[], [4, 0, 0], 0),
+    ("destroy", &[], &[], [4, 0, 0], 1),
+    ("create", &[], &[], [4, 0, 0], 1),
+    ("number_operator", &[], &[], [4, 0, 0], 1),
+    ("spin_z", &[], &[], [4, 0, 0], 1),
+    ("spin_raise", &[], &[], [4, 0, 0], 1),
+    ("spin_lower", &[], &[], [4, 0, 0], 1),
+    ("spin_x", &[], &[], [4, 0, 0], 1),
+    ("spin_y", &[], &[], [4, 0, 0], 1),
+    ("thermal_state", &[("nbar", 0.5, true)], &[], [4, 0, 0], 1),
+    ("coherent_ket", &[("alpha_re", 0.5, false), ("alpha_im", 0.25, false)], &[], [2, 0, 0], 1),
+    ("complex_expm", &[("t", 1.0, false)], &["a"], [4, 0, 8], 1),
+    ("expectation", &[], &["a", "rho"], [0, 0, 0], 1),
+    ("trace_of", &[], &R, [0, 0, 0], 1),
+    ("hermiticity_defect", &[], &R, [0, 0, 0], 1),
+    ("purity_of", &[], &R, [0, 0, 0], 1),
+    ("hermitian_eigenvalues", &[], &["a"], [0, 2, 4], 1),
+    ("hermitian_eigensystem", &[], &["a"], [4, 2, 4], 1),
+    ("von_neumann_entropy", &[], &R, [0, 0, 6], 1),
+    ("trace_distance", &[], &["rho", "b"], [0, 0, 6], 1),
+    ("state_fidelity", &[], &["rho", "b"], [0, 0, 16], 1),
+    ("lindblad_rhs", &[], &["rho", "h", "l", "rates"], [4, 0, 8], 1),
+    ("liouvillian", &[], &MODEL, [16, 0, 4], 1),
+    ("effective_hamiltonian", &[], &MODEL, [4, 0, 0], 1),
+    ("steady_state", &[], &MODEL, [4, 0, 20], 1),
+    ("propagator", &[("t", 1.0, false)], &MODEL, [16, 0, 48], 1),
+    ("evolve_exact", &[("t", 1.0, false)], &["rho", "h", "l", "rates"], [4, 0, 64], 1),
+    ("evolve_rk4", &[("t", 1.0, false)], &["rho", "h", "l", "rates"], [4, 0, 20], 1),
+    ("evolve_rk4_driven", &[("omega", 1.0, false), ("t", 1.0, false)], &["h1", "rho", "h", "l", "rates"], [4, 0, 20], 1),
+    ("evolve_adaptive", &[("t", 1.0, true), ("tol", 1.0e-6, true)], &["rho", "h", "l", "rates"], [4, 0, 48], 1),
+    ("jump_probabilities", &[], &["psi", "h", "l", "rates"], [0, 1, 0], 1),
+    ("apply_jump", &[], &["psi", "h", "l", "rates"], [2, 0, 0], 1),
+    ("normalize_ket", &[], &["psi"], [2, 0, 0], 1),
+    ("no_jump_evolve", &[("t", 1.0, true)], &["psi", "h", "l", "rates"], [2, 0, 16], 1),
+    ("jump_trajectory", &[("t", 1.0, true)], &["psi", "h", "l", "rates", "u"], [2, 0, 20], 1),
+    ("two_time_correlation", &[("tau", 1.0, true)], &["a", "b", "rho", "h", "l", "rates"], [0, 0, 72], 1),
+    ("correlation_series", &[("dtau", 1.0, true)], &["a", "b", "rho", "h", "l", "rates"], [1, 0, 72], 1),
+];
+fn base<T: Float>(name: &str) -> V<T> {
+    let row = FUNCTIONS.iter().find(|r| r.0 == name).expect("row");
+    let m = |x: &[f64]| x.iter().map(|&v| Complex::real(T::from_f64(v))).collect();
+    V {
+        d: 2,
+        steps: 4,
+        which: 0,
+        s: row.1.iter().map(|s| T::from_f64(s.1)).collect(),
+        h: m(&[1.0, 0.0, 0.0, 1.0]),
+        l: m(&[0.0, 1.0, 0.0, 0.0]),
+        h1: m(&[1.0, 0.0, 0.0, -1.0]),
+        rho: m(&[0.0, 0.0, 0.0, 1.0]),
+        a: m(&[0.0, 1.0, 1.0, 0.0]),
+        b: m(&[0.5, 0.0, 0.0, 0.5]),
+        psi: m(&[0.0, 1.0]),
+        rates: vec![T::ONE],
+        u: vec![T::HALF; 4],
+    }
+}
+fn slice<'a, T: Float>(v: &'a mut V<T>, name: &str) -> &'a mut Vec<Cn<T>> {
+    match name {
+        "h" => &mut v.h,
+        "l" => &mut v.l,
+        "a" => &mut v.a,
+        "b" => &mut v.b,
+        "h1" => &mut v.h1,
+        "psi" => &mut v.psi,
+        _ => &mut v.rho,
+    }
+}
+type Out<'a, T> = (&'a mut [Cn<T>], &'a mut [T], &'a mut [Cn<T>]);
+fn run<T: Float>(f: &str, v: &V<T>, (out, rout, work): Out<'_, T>) -> Result<(), Error> {
+    use ricemath_lindblad::propagate::{correlation_series, two_time_correlation};
+    use ricemath_lindblad::rk4::evolve_rk4_driven;
+    use ricemath_lindblad::{
+        effective_hamiltonian, evolve_exact, lindblad_rhs, liouvillian, propagator,
+    };
+    let (d, s) = (v.d, &v.s);
+    let m = || Model::new(d, &v.h, &v.l, &v.rates);
+    match f {
+        "qubit_relaxation" => relax(s[0], s[1], s[2], &v.rho, s[3], out),
+        "qubit_thermal_relaxation" => thermal_relax(s[0], s[1], s[2], s[3], &v.rho, s[4], out),
+        "driven_qubit_steady_state" => driven(s[0], s[1], s[2], s[3], out),
+        "bloch_vector" => bloch_vector(&v.rho, rout),
+        "bloch_state" => bloch_state(s[0], s[1], s[2], out),
+        "destroy" => destroy(d, out),
+        "create" => create(d, out),
+        "number_operator" => number_operator(d, out),
+        "spin_z" => spin_z(d, out),
+        "spin_raise" => spin_raise(d, out),
+        "spin_lower" => spin_lower(d, out),
+        "spin_x" => spin_x(d, out),
+        "spin_y" => spin_y(d, out),
+        "thermal_state" => thermal_state(d, s[0], out),
+        "coherent_ket" => coherent_ket(d, Complex::new(s[0], s[1]), out),
+        "complex_expm" => complex_expm(d, &v.a, s[0], out, work),
+        "expectation" => expectation(d, &v.a, &v.rho).map(drop),
+        "trace_of" => trace_of(d, &v.rho).map(drop),
+        "hermiticity_defect" => hermiticity_defect(d, &v.rho).map(drop),
+        "purity_of" => purity_of(d, &v.rho).map(drop),
+        "hermitian_eigenvalues" => hermitian_eigenvalues(d, &v.a, rout, work),
+        "hermitian_eigensystem" => hermitian_eigensystem(d, &v.a, rout, out, work),
+        "von_neumann_entropy" => von_neumann_entropy(d, &v.rho, work).map(drop),
+        "trace_distance" => trace_distance(d, &v.rho, &v.b, work).map(drop),
+        "state_fidelity" => state_fidelity(d, &v.rho, &v.b, work).map(drop),
+        "lindblad_rhs" => lindblad_rhs(&m()?, &v.rho, out, work),
+        "liouvillian" => liouvillian(&m()?, out, work),
+        "effective_hamiltonian" => effective_hamiltonian(&m()?, out),
+        "steady_state" => steady_state(&m()?, out, work),
+        "propagator" => propagator(&m()?, s[0], out, work),
+        "evolve_exact" => evolve_exact(&m()?, &v.rho, s[0], out, work),
+        "evolve_rk4" => evolve_rk4(&m()?, &v.rho, s[0], v.steps, out, work),
+        "evolve_rk4_driven" => {
+            evolve_rk4_driven(&m()?, &v.h1, s[0], &v.rho, s[1], v.steps, out, work)
+        }
+        "evolve_adaptive" => evolve_adaptive(&m()?, &v.rho, s[0], s[1], out, work).map(drop),
+        "jump_probabilities" => jump_probabilities(&m()?, &v.psi, rout).map(drop),
+        "apply_jump" => apply_jump(&m()?, v.which, &v.psi, out),
+        "normalize_ket" => normalize_ket(d, &v.psi, out).map(drop),
+        "no_jump_evolve" => no_jump_evolve(&m()?, &v.psi, s[0], out, work).map(drop),
+        "jump_trajectory" => jump_trajectory(&m()?, &v.psi, s[0], &v.u, out, work).map(drop),
+        "two_time_correlation" => {
+            two_time_correlation(&m()?, &v.a, &v.b, &v.rho, s[0], work).map(drop)
+        }
+        "correlation_series" => {
+            correlation_series(&m()?, &v.a, &v.b, &v.rho, s[0], out, work)
+        }
+        other => panic!("not in the dispatcher: {other}"),
+    }
+}
+/// Calls `f` with exact-size zero buffers (sizes from the table) and a panic guard.
+fn call_exact<T: Float>(f: &str, v: &V<T>) -> Result<Result<(), Error>, String> {
+    let row = FUNCTIONS.iter().find(|r| r.0 == f).expect("row");
+    let [o, r, w] = row.3;
+    let (mut out, mut rout, mut work) = (common::zeros(o), vec![T::ZERO; r], common::zeros(w));
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        run(f, v, (&mut out, &mut rout, &mut work))
+    }))
+    .map_err(|_| format!("{f}: panic"))
+}
+fn edge_probes<T: Float>() -> Vec<String> {
+    let mut failures = Vec::new();
+    let tiny = T::MIN_POSITIVE * T::EPSILON; // the smallest subnormal number
+    assert!(tiny > T::ZERO && tiny < T::MIN_POSITIVE);
+    for row in &FUNCTIONS {
+        let (f, scalars, slices) = (row.0, row.1, row.2);
+        let ok = base::<T>(f);
+        match call_exact(f, &ok) {
+            Ok(Ok(())) => {}
+            other => failures.push(format!("{f}: base input is not valid: {other:?}")),
+        }
+        let mut invalid: Vec<(String, V<T>)> = Vec::new();
+        let mut extreme: Vec<(String, V<T>)> = Vec::new();
+        if row.4 == 1 {
+            for d in [0, usize::MAX] {
+                invalid.push((format!("d={d}"), V { d, ..ok.clone() }));
+            }
+            extreme.push(("d=1".into(), V { d: 1, ..ok.clone() }));
+        }
+        for (k, (name, _, negative)) in scalars.iter().enumerate() {
+            let mut bad = vec![T::NAN, T::INFINITY, -T::INFINITY];
+            if *negative {
+                bad.push(-T::ONE);
+            }
+            for x in bad {
+                let mut v = ok.clone();
+                v.s[k] = x;
+                invalid.push((format!("{name}={}", x.to_f64()), v));
+            }
+            for x in [tiny, T::MAX, -tiny, -T::MAX] {
+                let mut v = ok.clone();
+                v.s[k] = x;
+                extreme.push((format!("{name}={}", x.to_f64()), v));
+            }
+        }
+        for name in slices {
+            if *name == "rates" || *name == "u" {
+                for x in [T::NAN, T::INFINITY, -T::ONE] {
+                    let mut v = ok.clone();
+                    if *name == "u" {
+                        v.u[0] = x;
+                    } else {
+                        v.rates[0] = x;
+                    }
+                    invalid.push((format!("{name}[0]={}", x.to_f64()), v));
+                }
+                continue;
+            }
+            for x in [T::NAN, T::INFINITY] {
+                let mut v = ok.clone();
+                slice(&mut v, name)[0].re = x;
+                invalid.push((format!("{name}[0].re={}", x.to_f64()), v.clone()));
+                slice(&mut v, name)[0].re = T::ZERO;
+                slice(&mut v, name)[1].im = x;
+                invalid.push((format!("{name}[1].im={}", x.to_f64()), v));
+            }
+            let mut v = ok.clone();
+            slice(&mut v, name).pop();
+            invalid.push((format!("{name} one entry short"), v));
+            let mut v = ok.clone();
+            slice(&mut v, name).push(Complex::zero());
+            invalid.push((format!("{name} one entry long"), v));
+            for x in [tiny, T::MAX, -T::MAX] {
+                let mut v = ok.clone();
+                slice(&mut v, name)[0].re = x;
+                extreme.push((format!("{name}[0].re={}", x.to_f64()), v));
+            }
+        }
+        if f.contains("rk4") {
+            for steps in [0, 1_048_577, usize::MAX] {
+                invalid.push((format!("steps={steps}"), V { steps, ..ok.clone() }));
+            }
+            extreme.push(("steps=1".into(), V { steps: 1, ..ok.clone() }));
+        }
+        if f == "apply_jump" {
+            for which in [1, usize::MAX] {
+                invalid.push((format!("which={which}"), V { which, ..ok.clone() }));
+            }
+        }
+        if f == "evolve_adaptive" {
+            invalid.push(("tol=0".into(), V { s: vec![T::ONE, T::ZERO], ..ok.clone() }));
+            for tol in [tiny, T::MAX] {
+                invalid.push((format!("tol={}", tol.to_f64()), V { s: vec![T::ONE, tol], ..ok.clone() }));
+            }
+        }
+        for (what, v) in &invalid {
+            match call_exact(f, v) {
+                Ok(Err(Error::InvalidInput { .. })) => {}
+                other => failures.push(format!("{f}: {what} gave {other:?}")),
+            }
+        }
+        for (what, v) in &extreme {
+            if let Err(why) = call_exact(f, v) {
+                failures.push(format!("{what}: {why}"));
+            }
+        }
+    }
+    failures
+}
+#[test]
+fn every_public_function_is_in_the_edge_table() {
+    // Given each public function of the 11 modules, when the table is read, then it has a row for it (D3.1).
+    let sources = [
+        include_str!("../src/adaptive.rs"),
+        include_str!("../src/expm.rs"),
+        include_str!("../src/generator.rs"),
+        include_str!("../src/jumps.rs"),
+        include_str!("../src/observe.rs"),
+        include_str!("../src/operators.rs"),
+        include_str!("../src/propagate.rs"),
+        include_str!("../src/qubit.rs"),
+        include_str!("../src/rk4.rs"),
+        include_str!("../src/steady.rs"),
+        include_str!("../src/trajectory.rs"),
+    ];
+    let mut seen = Vec::new();
+    for line in sources.iter().flat_map(|s| s.lines()) {
+        if let Some(rest) = line.strip_prefix("pub fn ") {
+            seen.push(rest.split(['<', '(']).next().unwrap_or("").to_owned());
+        }
+    }
+    let missing: Vec<_> = seen
+        .iter()
+        .filter(|n| !FUNCTIONS.iter().any(|r| r.0 == n.as_str()))
+        .collect();
+    assert!(missing.is_empty(), "not in the edge table: {missing:?}");
+    assert_eq!(seen.len(), 41);
+    let stale: Vec<_> = FUNCTIONS.iter().filter(|r| !seen.iter().any(|n| n == r.0)).collect();
+    assert!(stale.is_empty(), "table rows without a function: {}", stale.len());
+}
+#[test]
+fn invalid_and_extreme_values_of_every_function() {
+    // Given one invalid value per argument, the smallest subnormal and the largest finite number, when each function runs, then it gives InvalidInput or no panic (D3.1, D3.2).
+    for failures in [edge_probes::<f64>(), edge_probes::<f32>()] {
+        assert!(failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n"));
+    }
+}
+fn guarded_buffers<T: Float>() -> Vec<String> {
+    let mut failures = Vec::new();
+    let marker = Complex::new(T::from_f64(7.25), T::from_f64(-3.5));
+    let rmark = T::from_f64(7.25);
+    for row in &FUNCTIONS {
+        let (f, [o, r, w]) = (row.0, row.3);
+        let v = base::<T>(f);
+        let go = |o: usize, r: usize, w: usize, extra: usize| {
+            let (mut out, mut rout) = (vec![marker; o + extra], vec![rmark; r + extra]);
+            let mut work = vec![marker; w + extra];
+            let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                run(f, &v, (&mut out, &mut rout, &mut work))
+            }));
+            let bits = |x: T| x.to_f64().to_bits();
+            let kept = out[o..]
+                .iter()
+                .all(|x| bits(x.re) == bits(marker.re) && bits(x.im) == bits(marker.im))
+                && rout[r..].iter().all(|&x| bits(x) == bits(rmark));
+            (res, kept)
+        };
+        // D3.6: exact size and a longer buffer; the entries after the end keep their marker.
+        // The sample count of correlation_series is the length of `out`, so its tail is written by design.
+        for extra in [0, 3] {
+            match go(o, r, w, extra) {
+                (Ok(Ok(())), kept) if kept || f == "correlation_series" => {}
+                other => failures.push(format!("{f}: extra {extra}: {:?}", other.0)),
+            }
+        }
+        // D3.5: one entry short in out, in rout or in work is refused with InvalidInput.
+        for (what, args) in [("out", (o, r, w)), ("rout", (o, r, w)), ("work", (o, r, w))] {
+            let (mut so, mut sr, mut sw) = args;
+            let size = match what {
+                "out" => &mut so,
+                "rout" => &mut sr,
+                _ => &mut sw,
+            };
+            if *size == 0 {
+                continue;
+            }
+            *size -= 1;
+            match go(so, sr, sw, 0).0 {
+                Ok(Err(Error::InvalidInput { .. })) => {}
+                other => failures.push(format!("{f}: short {what} gave {other:?}")),
+            }
+        }
+    }
+    failures
+}
+#[test]
+fn short_buffers_are_refused_and_long_buffers_keep_their_tail() {
+    // Given a buffer one entry short, when a function runs, then InvalidInput; given a longer one, then the entries after the result keep their marker (D3.5, D3.6).
+    for failures in [guarded_buffers::<f64>(), guarded_buffers::<f32>()] {
+        assert!(failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n"));
+    }
+}
