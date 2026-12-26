@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Tests: an edge table of all 41 functions (invalid values, the smallest subnormal number, the largest finite number, short and long buffers) and a check that each `read: none` citation in `spec/` says the text was not read (SVERIF findings F17 and F5).
+- Tests: an edge table of all 41 functions (invalid values, the smallest subnormal number, the largest finite number, short and long buffers) and a check that each `read: none` citation in `spec/` says the text was not read (SVERIF findings F17 and F5). A second route for each of the 41 functions and a list of the error branches, each with its test (D7.3, D7.4).
 
 - The workflow `gate` in `.github/workflows/ci.yml` runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests only; task branches are no longer run on GitHub, and a newer run cancels an older one except for tags and releases.
 - Part 1 of the source register: each public function of 13 modules shows its sources and its method in its rustdoc (`# References`), in [docs/methods/](docs/methods/) and in [docs/pages/bibliography.md](docs/pages/bibliography.md). The open functions are listed with the reason. `tools/bibliography.py --check` runs in the gate. No result changes.
