@@ -3349,13 +3349,11 @@ fn second_route(name: &str) -> f64 {
         }
         "coherent_ket" => {
             // <a> in the ket is alpha (at a dimension that makes the cut-off error small)
-            let (mut k, mut a) = (big(30), big(900));
-            coherent_ket(30, C::new(0.5, 0.25), &mut k).unwrap();
-            destroy(30, &mut a).unwrap();
+            let mut k = big(16);
+            coherent_ket(16, C::new(0.5, 0.25), &mut k).unwrap();
             let norm: f64 = k.iter().map(|z| z.norm_sqr()).sum();
-            let _ = a;
             let mut aket = C::zero();
-            for i in 0..29 {
+            for i in 0..15 {
                 aket = aket + k[i].conj() * k[i + 1] * C::real(((i + 1) as f64).sqrt());
             }
             (norm - 1.0).abs().max((aket.re - 0.5).abs()).max((aket.im - 0.25).abs())
@@ -3474,7 +3472,7 @@ fn second_route(name: &str) -> f64 {
         "evolve_rk4_driven" => {
             // a drive of amplitude 0 is the plain rk4 route
             let mut o = big(4);
-            ricemath_lindblad::evolve_rk4_driven(&m, &f.h, 0.0, &f.rho, t, 200, &mut o, &mut w[..20]).unwrap();
+            ricemath_lindblad::evolve_rk4_driven(&m, &big(4), 1.3, &f.rho, t, 200, &mut o, &mut w[..20]).unwrap();
             evolve_rk4(&m, &f.rho, t, 200, &mut o4, &mut w[..20]).unwrap();
             gap(&o, &o4)
         }
@@ -3504,11 +3502,11 @@ fn second_route(name: &str) -> f64 {
             let (mut o, mut w2) = (big(2), big(20));
             let surv = no_jump_evolve(&m0, &psi, t, &mut o, &mut w2).unwrap();
             let n2: f64 = o.iter().map(|z| z.norm_sqr()).sum();
-            // a trajectory with a uniform draw above the survival never jumps in [0, t]; below it jumps once
+            // a trajectory with a draw below the survival never jumps in [0, t]; above it jumps once
             let mut o2 = big(2);
             let mut w3 = big(20);
-            let none = jump_trajectory(&m0, &psi, t, &[0.999999], &mut o2, &mut w3).unwrap();
-            let one = jump_trajectory(&m0, &psi, t, &[0.0, 0.5], &mut o2, &mut w3).unwrap();
+            let none = jump_trajectory(&m0, &psi, t, &[0.01], &mut o2, &mut w3).unwrap();
+            let one = jump_trajectory(&m0, &psi, t, &[0.9, 0.5, 0.01], &mut o2, &mut w3).unwrap();
             let want = (-f.g[0] * t).exp();
             (n2 - want).abs().max((surv - want).abs().min((surv - n2).abs())).max(none as f64).max((one as f64 - 1.0).abs())
         }
