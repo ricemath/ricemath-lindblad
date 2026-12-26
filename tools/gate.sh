@@ -299,6 +299,47 @@ if size > LIMIT:
 print("crates.io package: " + str(len(listed)) + " files, archive " + str(size) + " bytes")
 PYEOF
 
+step "crate package test: unpack the .crate file and run its tests with no python3, node or git"
+rm -f target/package/ricemath-lindblad-*.crate
+cargo package --no-verify --allow-dirty --offline
+crates=(target/package/ricemath-lindblad-*.crate)
+if [ "${#crates[@]}" -ne 1 ] || [ ! -f "${crates[0]}" ]; then fail "expected exactly one .crate file"; fi
+pkg_tmp=$(mktemp -d)
+trap 'rm -rf "$pkg_tmp"' EXIT
+python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter="data")' "${crates[0]}" "$pkg_tmp/unpacked"
+mkdir -p "$pkg_tmp/bin"
+for tool in cargo rustc cc gcc ld as ar; do
+  tool_path=$(command -v "$tool") || fail "required tool $tool is not installed"
+  ln -s "$tool_path" "$pkg_tmp/bin/$tool"
+done
+for tool in python3 node git; do
+  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" > "$pkg_tmp/bin/$tool"
+  chmod +x "$pkg_tmp/bin/$tool"
+done
+pkg_target="$PWD/target/package-test"
+pkg_log="$pkg_tmp/test.log"
+set +e
+(cd "$pkg_tmp"/unpacked/ricemath-lindblad-* && PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_target" cargo test --offline > "$pkg_log" 2>&1)
+pkg_status=$?
+set -e
+if [ "$pkg_status" -ne 0 ]; then
+  cat "$pkg_log"
+  fail "package tests failed"
+fi
+python3 -I - "$pkg_log" <<'PYEOF'
+import re
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as handle:
+    text = handle.read()
+total = sum(int(n) for n in re.findall(r"^test result: ok\. (\d+) passed", text, re.M))
+print("package tests passed: " + str(total))
+if total == 0:
+    sys.exit("gate: ERROR: the package test ran 0 tests")
+PYEOF
+rm -rf "$pkg_tmp"
+trap - EXIT
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
