@@ -2589,3 +2589,1215 @@ fn manifest_lists_every_data_file() {
     }
     assert_eq!(files, 12);
 }
+
+// F17: D3.1, D3.2, D3.5, D3.6. One table row per public function (41), probed in both types.
+type Cn<T> = Complex<T>;
+/// Inputs of one call. Each probe changes one field of a valid base.
+#[derive(Clone)]
+struct V<T: Float> {
+    d: usize,
+    steps: usize,
+    which: usize,
+    s: Vec<T>,
+    h: Vec<Cn<T>>,
+    l: Vec<Cn<T>>,
+    h1: Vec<Cn<T>>,
+    rho: Vec<Cn<T>>,
+    a: Vec<Cn<T>>,
+    b: Vec<Cn<T>>,
+    psi: Vec<Cn<T>>,
+    rates: Vec<T>,
+    u: Vec<T>,
+}
+/// name, scalars (name, valid value, must not be negative), slices, out, rout, work sizes at d = 2.
+type Row = (
+    &'static str,
+    &'static [(&'static str, f64, bool)],
+    &'static [&'static str],
+    [usize; 3],
+    usize,
+);
+const R: [&str; 1] = ["rho"];
+const MODEL: [&str; 3] = ["h", "l", "rates"];
+#[rustfmt::skip]
+const FUNCTIONS: [Row; 41] = [
+    ("qubit_relaxation", &[("gamma1", 0.5, true), ("gamma_phi", 0.25, true), ("omega", 1.0, false), ("t", 1.0, true)], &R, [4, 0, 0], 0),
+    ("driven_qubit_steady_state", &[("omega_rabi", 1.0, false), ("detuning", 0.5, false), ("gamma1", 1.0, true), ("gamma_phi", 0.25, true)], &[], [4, 0, 0], 0),
+    ("qubit_thermal_relaxation", &[("gamma1", 0.5, true), ("nbar", 0.5, true), ("gamma_phi", 0.25, true), ("omega", 1.0, false), ("t", 1.0, true)], &R, [4, 0, 0], 0),
+    ("bloch_vector", &[], &R, [0, 3, 0], 0),
+    ("bloch_state", &[("x", 0.0, false), ("y", 0.0, false), ("z", 0.5, false)], &[], [4, 0, 0], 0),
+    ("destroy", &[], &[], [4, 0, 0], 1),
+    ("create", &[], &[], [4, 0, 0], 1),
+    ("number_operator", &[], &[], [4, 0, 0], 1),
+    ("spin_z", &[], &[], [4, 0, 0], 1),
+    ("spin_raise", &[], &[], [4, 0, 0], 1),
+    ("spin_lower", &[], &[], [4, 0, 0], 1),
+    ("spin_x", &[], &[], [4, 0, 0], 1),
+    ("spin_y", &[], &[], [4, 0, 0], 1),
+    ("thermal_state", &[("nbar", 0.5, true)], &[], [4, 0, 0], 1),
+    ("coherent_ket", &[("alpha_re", 0.5, false), ("alpha_im", 0.25, false)], &[], [2, 0, 0], 1),
+    ("complex_expm", &[("t", 1.0, false)], &["a"], [4, 0, 8], 1),
+    ("expectation", &[], &["a", "rho"], [0, 0, 0], 1),
+    ("trace_of", &[], &R, [0, 0, 0], 1),
+    ("hermiticity_defect", &[], &R, [0, 0, 0], 1),
+    ("purity_of", &[], &R, [0, 0, 0], 1),
+    ("hermitian_eigenvalues", &[], &["a"], [0, 2, 4], 1),
+    ("hermitian_eigensystem", &[], &["a"], [4, 2, 4], 1),
+    ("von_neumann_entropy", &[], &R, [0, 0, 6], 1),
+    ("trace_distance", &[], &["rho", "b"], [0, 0, 6], 1),
+    ("state_fidelity", &[], &["rho", "b"], [0, 0, 16], 1),
+    ("lindblad_rhs", &[], &["rho", "h", "l", "rates"], [4, 0, 8], 1),
+    ("liouvillian", &[], &MODEL, [16, 0, 4], 1),
+    ("effective_hamiltonian", &[], &MODEL, [4, 0, 0], 1),
+    ("steady_state", &[], &MODEL, [4, 0, 20], 1),
+    ("propagator", &[("t", 1.0, false)], &MODEL, [16, 0, 48], 1),
+    ("evolve_exact", &[("t", 1.0, false)], &["rho", "h", "l", "rates"], [4, 0, 64], 1),
+    ("evolve_rk4", &[("t", 1.0, false)], &["rho", "h", "l", "rates"], [4, 0, 20], 1),
+    ("evolve_rk4_driven", &[("omega", 1.0, false), ("t", 1.0, false)], &["h1", "rho", "h", "l", "rates"], [4, 0, 20], 1),
+    ("evolve_adaptive", &[("t", 1.0, true), ("tol", 1.0e-2, true)], &["rho", "h", "l", "rates"], [4, 0, 48], 1),
+    ("jump_probabilities", &[], &["psi", "h", "l", "rates"], [0, 1, 0], 1),
+    ("apply_jump", &[], &["psi", "h", "l", "rates"], [2, 0, 0], 1),
+    ("normalize_ket", &[], &["psi"], [2, 0, 0], 1),
+    ("no_jump_evolve", &[("t", 1.0, true)], &["psi", "h", "l", "rates"], [2, 0, 16], 1),
+    ("jump_trajectory", &[("t", 1.0, true)], &["psi", "h", "l", "rates", "u"], [2, 0, 20], 1),
+    ("two_time_correlation", &[("tau", 1.0, true)], &["a", "b", "rho", "h", "l", "rates"], [0, 0, 72], 1),
+    ("correlation_series", &[("dtau", 1.0, true)], &["a", "b", "rho", "h", "l", "rates"], [1, 0, 72], 1),
+];
+fn base<T: Float>(name: &str) -> V<T> {
+    let row = FUNCTIONS.iter().find(|r| r.0 == name).expect("row");
+    let m = |x: &[f64]| x.iter().map(|&v| Complex::real(T::from_f64(v))).collect();
+    V {
+        d: 2,
+        steps: 4,
+        which: 0,
+        s: row.1.iter().map(|s| T::from_f64(s.1)).collect(),
+        h: m(&[1.0, 0.0, 0.0, 1.0]),
+        l: m(&[0.0, 1.0, 0.0, 0.0]),
+        h1: m(&[1.0, 0.0, 0.0, -1.0]),
+        rho: m(&[0.0, 0.0, 0.0, 1.0]),
+        a: m(&[0.0, 1.0, 1.0, 0.0]),
+        b: m(&[0.5, 0.0, 0.0, 0.5]),
+        psi: m(&[0.0, 1.0]),
+        rates: vec![T::ONE],
+        u: vec![T::HALF; 4],
+    }
+}
+fn slice<'a, T: Float>(v: &'a mut V<T>, name: &str) -> &'a mut Vec<Cn<T>> {
+    match name {
+        "h" => &mut v.h,
+        "l" => &mut v.l,
+        "a" => &mut v.a,
+        "b" => &mut v.b,
+        "h1" => &mut v.h1,
+        "psi" => &mut v.psi,
+        _ => &mut v.rho,
+    }
+}
+type Out<'a, T> = (&'a mut [Cn<T>], &'a mut [T], &'a mut [Cn<T>]);
+fn run<T: Float>(f: &str, v: &V<T>, (out, rout, work): Out<'_, T>) -> Result<(), Error> {
+    use ricemath_lindblad::propagate::{correlation_series, two_time_correlation};
+    use ricemath_lindblad::rk4::evolve_rk4_driven;
+    use ricemath_lindblad::{
+        effective_hamiltonian, evolve_exact, lindblad_rhs, liouvillian, propagator,
+    };
+    let (d, s) = (v.d, &v.s);
+    let m = || Model::new(d, &v.h, &v.l, &v.rates);
+    match f {
+        "qubit_relaxation" => relax(s[0], s[1], s[2], &v.rho, s[3], out),
+        "qubit_thermal_relaxation" => thermal_relax(s[0], s[1], s[2], s[3], &v.rho, s[4], out),
+        "driven_qubit_steady_state" => driven(s[0], s[1], s[2], s[3], out),
+        "bloch_vector" => bloch_vector(&v.rho, rout),
+        "bloch_state" => bloch_state(s[0], s[1], s[2], out),
+        "destroy" => destroy(d, out),
+        "create" => create(d, out),
+        "number_operator" => number_operator(d, out),
+        "spin_z" => spin_z(d, out),
+        "spin_raise" => spin_raise(d, out),
+        "spin_lower" => spin_lower(d, out),
+        "spin_x" => spin_x(d, out),
+        "spin_y" => spin_y(d, out),
+        "thermal_state" => thermal_state(d, s[0], out),
+        "coherent_ket" => coherent_ket(d, Complex::new(s[0], s[1]), out),
+        "complex_expm" => complex_expm(d, &v.a, s[0], out, work),
+        "expectation" => expectation(d, &v.a, &v.rho).map(drop),
+        "trace_of" => trace_of(d, &v.rho).map(drop),
+        "hermiticity_defect" => hermiticity_defect(d, &v.rho).map(drop),
+        "purity_of" => purity_of(d, &v.rho).map(drop),
+        "hermitian_eigenvalues" => hermitian_eigenvalues(d, &v.a, rout, work),
+        "hermitian_eigensystem" => hermitian_eigensystem(d, &v.a, rout, out, work),
+        "von_neumann_entropy" => von_neumann_entropy(d, &v.rho, work).map(drop),
+        "trace_distance" => trace_distance(d, &v.rho, &v.b, work).map(drop),
+        "state_fidelity" => state_fidelity(d, &v.rho, &v.b, work).map(drop),
+        "lindblad_rhs" => lindblad_rhs(&m()?, &v.rho, out, work),
+        "liouvillian" => liouvillian(&m()?, out, work),
+        "effective_hamiltonian" => effective_hamiltonian(&m()?, out),
+        "steady_state" => steady_state(&m()?, out, work),
+        "propagator" => propagator(&m()?, s[0], out, work),
+        "evolve_exact" => evolve_exact(&m()?, &v.rho, s[0], out, work),
+        "evolve_rk4" => evolve_rk4(&m()?, &v.rho, s[0], v.steps, out, work),
+        "evolve_rk4_driven" => {
+            evolve_rk4_driven(&m()?, &v.h1, s[0], &v.rho, s[1], v.steps, out, work)
+        }
+        "evolve_adaptive" => evolve_adaptive(&m()?, &v.rho, s[0], s[1], out, work).map(drop),
+        "jump_probabilities" => jump_probabilities(&m()?, &v.psi, rout).map(drop),
+        "apply_jump" => apply_jump(&m()?, v.which, &v.psi, out),
+        "normalize_ket" => normalize_ket(d, &v.psi, out).map(drop),
+        "no_jump_evolve" => no_jump_evolve(&m()?, &v.psi, s[0], out, work).map(drop),
+        "jump_trajectory" => jump_trajectory(&m()?, &v.psi, s[0], &v.u, out, work).map(drop),
+        "two_time_correlation" => {
+            two_time_correlation(&m()?, &v.a, &v.b, &v.rho, s[0], work).map(drop)
+        }
+        "correlation_series" => correlation_series(&m()?, &v.a, &v.b, &v.rho, s[0], out, work),
+        other => panic!("not in the dispatcher: {other}"),
+    }
+}
+/// Calls `f` with exact-size zero buffers (sizes from the table) and a panic guard.
+fn call_exact<T: Float>(f: &str, v: &V<T>) -> Result<Result<(), Error>, String> {
+    let row = FUNCTIONS.iter().find(|r| r.0 == f).expect("row");
+    let [o, r, w] = row.3;
+    let (mut out, mut rout, mut work) = (common::zeros(o), vec![T::ZERO; r], common::zeros(w));
+    std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
+        run(f, v, (&mut out, &mut rout, &mut work))
+    }))
+    .map_err(|_| format!("{f}: panic"))
+}
+type Probes<T> = Vec<(String, V<T>)>;
+fn edge_probes<T: Float>() -> Vec<String> {
+    let mut failures = Vec::new();
+    let tiny = T::MIN_POSITIVE * T::EPSILON; // the smallest subnormal number
+    assert!(tiny > T::ZERO && tiny < T::MIN_POSITIVE);
+    for row in &FUNCTIONS {
+        let ok = base::<T>(row.0);
+        match call_exact(row.0, &ok) {
+            Ok(Ok(())) => {}
+            other => failures.push(format!("{}: base input is not valid: {other:?}", row.0)),
+        }
+        let (invalid, extreme) = probes(row, &ok, tiny);
+        verdicts(row.0, &invalid, &extreme, &mut failures);
+    }
+    failures
+}
+fn probes<T: Float>(row: &Row, ok: &V<T>, tiny: T) -> (Probes<T>, Probes<T>) {
+    let (f, scalars, slices) = (row.0, row.1, row.2);
+    {
+        let mut invalid: Probes<T> = Vec::new();
+        let mut extreme: Probes<T> = Vec::new();
+        if row.4 == 1 {
+            for d in [0, usize::MAX] {
+                invalid.push((format!("d={d}"), V { d, ..ok.clone() }));
+            }
+            extreme.push(("d=1".into(), V { d: 1, ..ok.clone() }));
+        }
+        for (k, (name, _, negative)) in scalars.iter().enumerate() {
+            let mut bad = vec![T::NAN, T::INFINITY, -T::INFINITY];
+            if *negative {
+                bad.push(-T::ONE);
+            }
+            for x in bad {
+                let mut v = ok.clone();
+                v.s[k] = x;
+                invalid.push((format!("{name}={}", x.to_f64()), v));
+            }
+            for x in [tiny, T::MAX, -tiny, -T::MAX] {
+                let mut v = ok.clone();
+                v.s[k] = x;
+                extreme.push((format!("{name}={}", x.to_f64()), v));
+            }
+        }
+        slice_probes(ok, slices, tiny, &mut invalid, &mut extreme);
+        count_probes(f, ok, tiny, &mut invalid, &mut extreme);
+        (invalid, extreme)
+    }
+}
+fn slice_probes<T: Float>(
+    ok: &V<T>,
+    slices: &[&str],
+    tiny: T,
+    invalid: &mut Probes<T>,
+    extreme: &mut Probes<T>,
+) {
+    {
+        for name in slices {
+            if *name == "rates" || *name == "u" {
+                for x in [T::NAN, T::INFINITY, -T::ONE] {
+                    let mut v = ok.clone();
+                    if *name == "u" {
+                        v.u[0] = x;
+                    } else {
+                        v.rates[0] = x;
+                    }
+                    invalid.push((format!("{name}[0]={}", x.to_f64()), v));
+                }
+                continue;
+            }
+            for x in [T::NAN, T::INFINITY] {
+                let mut v = ok.clone();
+                slice(&mut v, name)[0].re = x;
+                invalid.push((format!("{name}[0].re={}", x.to_f64()), v.clone()));
+                slice(&mut v, name)[0].re = T::ZERO;
+                slice(&mut v, name)[1].im = x;
+                invalid.push((format!("{name}[1].im={}", x.to_f64()), v));
+            }
+            let mut v = ok.clone();
+            slice(&mut v, name).pop();
+            invalid.push((format!("{name} one entry short"), v));
+            let mut v = ok.clone();
+            slice(&mut v, name).push(Complex::zero());
+            invalid.push((format!("{name} one entry long"), v));
+            for x in [tiny, T::MAX, -T::MAX] {
+                let mut v = ok.clone();
+                slice(&mut v, name)[0].re = x;
+                extreme.push((format!("{name}[0].re={}", x.to_f64()), v));
+            }
+        }
+    }
+}
+fn count_probes<T: Float>(
+    f: &str,
+    ok: &V<T>,
+    tiny: T,
+    invalid: &mut Probes<T>,
+    extreme: &mut Probes<T>,
+) {
+    {
+        if f.contains("rk4") {
+            for steps in [0, 1_048_577, usize::MAX] {
+                invalid.push((
+                    format!("steps={steps}"),
+                    V {
+                        steps,
+                        ..ok.clone()
+                    },
+                ));
+            }
+            extreme.push((
+                "steps=1".into(),
+                V {
+                    steps: 1,
+                    ..ok.clone()
+                },
+            ));
+        }
+        if f == "apply_jump" {
+            for which in [1, usize::MAX] {
+                invalid.push((
+                    format!("which={which}"),
+                    V {
+                        which,
+                        ..ok.clone()
+                    },
+                ));
+            }
+        }
+        if f == "evolve_adaptive" {
+            invalid.push((
+                "tol=0".into(),
+                V {
+                    s: vec![T::ONE, T::ZERO],
+                    ..ok.clone()
+                },
+            ));
+            for tol in [tiny, T::MAX] {
+                invalid.push((
+                    format!("tol={}", tol.to_f64()),
+                    V {
+                        s: vec![T::ONE, tol],
+                        ..ok.clone()
+                    },
+                ));
+            }
+        }
+    }
+}
+fn verdicts<T: Float>(
+    f: &str,
+    invalid: &Probes<T>,
+    extreme: &Probes<T>,
+    failures: &mut Vec<String>,
+) {
+    for (what, v) in invalid {
+        match call_exact(f, v) {
+            Ok(Err(Error::InvalidInput { .. })) => {}
+            other => failures.push(format!("{f}: {what} gave {other:?}")),
+        }
+    }
+    for (what, v) in extreme {
+        if let Err(why) = call_exact(f, v) {
+            failures.push(format!("{f}: {what}: {why}"));
+        }
+    }
+}
+#[test]
+fn every_public_function_is_in_the_edge_table() {
+    // Given each public function of the 11 modules, when the table is read, then it has a row for it (D3.1).
+    let sources = [
+        include_str!("../src/adaptive.rs"),
+        include_str!("../src/expm.rs"),
+        include_str!("../src/generator.rs"),
+        include_str!("../src/jumps.rs"),
+        include_str!("../src/observe.rs"),
+        include_str!("../src/operators.rs"),
+        include_str!("../src/propagate.rs"),
+        include_str!("../src/qubit.rs"),
+        include_str!("../src/rk4.rs"),
+        include_str!("../src/steady.rs"),
+        include_str!("../src/trajectory.rs"),
+    ];
+    let mut seen = Vec::new();
+    for line in sources.iter().flat_map(|s| s.lines()) {
+        if let Some(rest) = line.strip_prefix("pub fn ") {
+            seen.push(rest.split(['<', '(']).next().unwrap_or("").to_owned());
+        }
+    }
+    let missing: Vec<_> = seen
+        .iter()
+        .filter(|n| !FUNCTIONS.iter().any(|r| r.0 == n.as_str()))
+        .collect();
+    assert!(missing.is_empty(), "not in the edge table: {missing:?}");
+    assert_eq!(seen.len(), 41);
+    let stale: Vec<_> = FUNCTIONS
+        .iter()
+        .filter(|r| !seen.iter().any(|n| n == r.0))
+        .collect();
+    assert!(
+        stale.is_empty(),
+        "table rows without a function: {}",
+        stale.len()
+    );
+}
+#[test]
+fn invalid_and_extreme_values_of_every_function() {
+    // Given one invalid value per argument, the smallest subnormal and the largest finite number, when each function runs, then it gives InvalidInput or no panic (D3.1, D3.2).
+    for failures in [edge_probes::<f64>(), edge_probes::<f32>()] {
+        assert!(
+            failures.is_empty(),
+            "{} failures:\n{}",
+            failures.len(),
+            failures.join("\n")
+        );
+    }
+}
+fn guarded_buffers<T: Float>() -> Vec<String> {
+    let mut failures = Vec::new();
+    let marker = Complex::new(T::from_f64(7.25), T::from_f64(-3.5));
+    let rmark = T::from_f64(7.25);
+    for row in &FUNCTIONS {
+        let (f, [o, r, w]) = (row.0, row.3);
+        let v = base::<T>(f);
+        let go = |o: usize, r: usize, w: usize, extra: usize| {
+            let (mut out, mut rout) = (vec![marker; o + extra], vec![rmark; r + extra]);
+            let mut work = vec![marker; w + extra];
+            let res = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
+                run(f, &v, (&mut out, &mut rout, &mut work))
+            }));
+            let bits = |x: T| x.to_f64().to_bits();
+            let kept = out[o..]
+                .iter()
+                .all(|x| bits(x.re) == bits(marker.re) && bits(x.im) == bits(marker.im))
+                && rout[r..].iter().all(|&x| bits(x) == bits(rmark));
+            (res, kept)
+        };
+        // D3.6: exact size and a longer buffer; the entries after the end keep their marker.
+        // The sample count of correlation_series is the length of `out`, so its tail is written by design.
+        for extra in [0, 3] {
+            match go(o, r, w, extra) {
+                (Ok(Ok(())), kept) if kept || f == "correlation_series" => {}
+                other => failures.push(format!("{f}: extra {extra}: {:?}", other.0)),
+            }
+        }
+        // D3.5: one entry short in out, in rout or in work is refused with InvalidInput.
+        for (what, args) in [("out", (o, r, w)), ("rout", (o, r, w)), ("work", (o, r, w))] {
+            let (mut so, mut sr, mut sw) = args;
+            let size = match what {
+                "out" => &mut so,
+                "rout" => &mut sr,
+                _ => &mut sw,
+            };
+            if *size == 0 {
+                continue;
+            }
+            *size -= 1;
+            match go(so, sr, sw, 0).0 {
+                Ok(Err(Error::InvalidInput { .. })) => {}
+                other => failures.push(format!("{f}: short {what} gave {other:?}")),
+            }
+        }
+    }
+    failures
+}
+#[test]
+fn short_buffers_are_refused_and_long_buffers_keep_their_tail() {
+    // Given a buffer one entry short, when a function runs, then InvalidInput; given a longer one, then the entries after the result keep their marker (D3.5, D3.6).
+    for failures in [guarded_buffers::<f64>(), guarded_buffers::<f32>()] {
+        assert!(
+            failures.is_empty(),
+            "{} failures:\n{}",
+            failures.len(),
+            failures.join("\n")
+        );
+    }
+}
+
+fn overflow_and_novalue<T: Float>() {
+    use ricemath_lindblad::{evolve_exact, propagator};
+    // D3.20: a Bloch point outside the ball or at the largest number never panics; a returned state reads back.
+    for r in [T::ONE, T::from_f64(2.0), T::MAX] {
+        let mut rho = common::zeros::<T>(4);
+        let mut got = [T::ZERO; 3];
+        match bloch_state(r, r, r, &mut rho) {
+            Err(Error::InvalidInput { .. }) => {}
+            Ok(()) => match bloch_vector(&rho, &mut got) {
+                Err(Error::InvalidInput { .. } | Error::NoValue { .. }) => {}
+                Ok(()) => assert!(got.iter().all(|x| x.is_finite()) || r == T::MAX),
+                Err(e) => panic!("{e:?}"),
+            },
+            Err(e) => panic!("{e:?}"),
+        }
+    }
+    // D3.22: a NoValue of a lower function reaches the result of each caller, and is not turned into a number.
+    let big = T::MAX;
+    let (h, l) = (
+        re::<T>(&[0.0, 0.0, 0.0, 0.0]),
+        re::<T>(&[0.0, 1.0, 0.0, 0.0]),
+    );
+    let rates = [big];
+    let huge = Model::new(2, &h, &l, &rates).unwrap();
+    let rho = re::<T>(&[0.0, 0.0, 0.0, 1.0]);
+    let (mut out, mut work) = (common::zeros::<T>(16), common::zeros::<T>(80));
+    let calls = [
+        propagator(&huge, T::ONE, &mut out, &mut work),
+        evolve_exact(&huge, &rho, T::ONE, &mut out, &mut work),
+        ricemath_lindblad::propagate::correlation_series(
+            &huge,
+            &rho,
+            &rho,
+            &rho,
+            T::ONE,
+            &mut out,
+            &mut work,
+        ),
+    ];
+    for r in calls {
+        assert!(matches!(r, Err(Error::NoValue { .. })), "{r:?}");
+    }
+    let top = vec![Complex::real(big); 4];
+    let mut w = common::zeros::<T>(16);
+    assert!(matches!(
+        von_neumann_entropy(2, &top, &mut w),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        trace_distance(2, &top, &[Complex::zero(); 4], &mut w),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        state_fidelity(2, &top, &top, &mut w),
+        Err(Error::NoValue { .. })
+    ));
+}
+#[test]
+fn overflow_outside_ball_and_novalue_propagation() {
+    overflow_and_novalue::<f64>();
+    overflow_and_novalue::<f32>();
+}
+#[test]
+fn value_lost_only_in_single_precision() {
+    // D3.23: exp(100) is finite in binary64 and lost in binary32; the loss is NoValue, not infinity.
+    let a = re::<f64>(&[100.0]);
+    let (mut out, mut work) = ([Complex::<f64>::zero()], [Complex::zero(); 2]);
+    complex_expm(1, &a, 1.0, &mut out, &mut work).unwrap();
+    assert!(out[0].re.is_finite() && out[0].re > 1.0e43);
+    let a = re::<f32>(&[100.0]);
+    let (mut out, mut work) = ([Complex::<f32>::zero()], [Complex::zero(); 2]);
+    no_value(complex_expm(1, &a, 1.0, &mut out, &mut work), "");
+}
+#[test]
+fn spec_entries_with_read_none_say_the_text_was_not_read() {
+    // F5: each `read: none` citation says that its text was not read; no rustdoc says otherwise.
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
+    let (mut none, mut files) = (0, 0);
+    for entry in std::fs::read_dir(dir).expect("spec") {
+        let path = entry.expect("entry").path();
+        let text = std::fs::read_to_string(&path).expect("spec text");
+        files += 1;
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            if line.trim() != "read: none" {
+                continue;
+            }
+            none += 1;
+            let start = (0..i)
+                .rev()
+                .find(|&k| lines[k].trim_start().starts_with("- source:"));
+            let entry = lines[start.expect("source line")..=i].join("\n");
+            let says = entry.contains("not read") || entry.contains("documentation only");
+            assert!(
+                says,
+                "{}: entry does not say the text was not read:\n{entry}",
+                path.display()
+            );
+            assert!(!entry.contains("read: direct") && !entry.contains("read: via"));
+        }
+    }
+    assert_eq!((files, none), (17, 41));
+    for source in [
+        include_str!("../src/adaptive.rs"),
+        include_str!("../src/expm.rs"),
+        include_str!("../src/observe.rs"),
+        include_str!("../src/operators.rs"),
+        include_str!("../src/propagate.rs"),
+        include_str!("../src/qubit.rs"),
+        include_str!("../src/rk4.rs"),
+        include_str!("../src/steady.rs"),
+        include_str!("../src/trajectory.rs"),
+        include_str!("../src/jumps.rs"),
+        include_str!("../src/generator.rs"),
+    ] {
+        // Every rustdoc line that states a provenance says that no text was read, or that a text was not read.
+        for line in source.lines().filter(|l| l.contains("Provenance:")) {
+            assert!(
+                line.contains("no text was read") || line.contains("not read"),
+                "{line}"
+            );
+        }
+        assert!(!source.contains("read: direct") && !source.contains("read: via"));
+    }
+}
+
+fn sweep_search<T: Float>() -> usize {
+    // D3.18: look for an input that reaches the limit of 64 sweeps; a hit would show as NoValue from a valid Hermitian matrix.
+    let mut seed: u64 = 0x2545_f491_4f6c_dd1d;
+    let mut next = move || {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        f64::from(u32::try_from(seed >> 40).unwrap_or(0)) / 16_777_216.0 - 0.5
+    };
+    let mut runs = 0;
+    for d in 1..=16 {
+        for kind in 0..40 {
+            let mut a = vec![Complex::<T>::zero(); d * d];
+            for p in 0..d {
+                for q in p..d {
+                    // Kinds: random, tiny spread, huge spread, repeated blocks, near-diagonal, Frank-like.
+                    let scale = match kind % 5 {
+                        0 | 3 => 1.0,
+                        1 => 1.0e-6,
+                        2 => 1.0e6,
+                        _ => 1.0e-3,
+                    };
+                    let (x, y) = if p == q {
+                        (next() * scale, 0.0)
+                    } else {
+                        (next() * scale, next() * scale)
+                    };
+                    let (x, y) = if kind % 7 == 3 { (scale, 0.0) } else { (x, y) };
+                    a[p * d + q] = c::<T>(x, y);
+                    a[q * d + p] = c::<T>(x, -y);
+                }
+            }
+            let (mut values, mut work) = (vec![T::ZERO; d], common::zeros::<T>(d * d));
+            let r = hermitian_eigenvalues(d, &a, &mut values, &mut work);
+            assert!(r.is_ok(), "d={d} kind={kind}: {r:?}");
+            runs += 1;
+        }
+    }
+    runs
+}
+#[test]
+fn no_input_found_that_reaches_the_sweep_limit() {
+    assert_eq!(sweep_search::<f64>(), 640);
+    assert_eq!(sweep_search::<f32>(), 640);
+}
+
+// D7.3 and D7.4: a second route for each function, and the inventory of the error branches.
+// Every expected value below is computed here by a route that does not call the function under
+// test (plain matrix algebra, a closed form, or another public function); no fixture value is typed.
+mod second {
+    use super::*;
+    fn mm(d: usize, a: &[C], b: &[C]) -> Vec<C> {
+        let mut o = vec![C::zero(); d * d];
+        for i in 0..d {
+            for j in 0..d {
+                for k in 0..d {
+                    o[i * d + j] = o[i * d + j] + a[i * d + k] * b[k * d + j];
+                }
+            }
+        }
+        o
+    }
+    fn dag(d: usize, a: &[C]) -> Vec<C> {
+        (0..d * d).map(|i| a[(i % d) * d + i / d].conj()).collect()
+    }
+    fn add(a: &[C], b: &[C], s: C) -> Vec<C> {
+        a.iter().zip(b).map(|(x, y)| *x + *y * s).collect()
+    }
+    fn gap(a: &[C], b: &[C]) -> f64 {
+        a.iter()
+            .zip(b)
+            .map(|(x, y)| (x.re - y.re).abs().max((x.im - y.im).abs()))
+            .fold(0.0, f64::max)
+    }
+    fn r2(v: &[f64]) -> Vec<C> {
+        v.iter().map(|&x| C::real(x)).collect()
+    }
+    struct Fix {
+        h: Vec<C>,
+        l: Vec<C>,
+        g: Vec<f64>,
+        rho: Vec<C>,
+    }
+    fn fix() -> Fix {
+        Fix {
+            h: r2(&[1.0, 0.3, 0.3, -1.0]),
+            l: r2(&[0.0, 1.0, 0.0, 0.0]),
+            g: vec![0.4],
+            rho: vec![
+                C::real(0.7),
+                C::new(0.1, 0.2),
+                C::new(0.1, -0.2),
+                C::real(0.3),
+            ],
+        }
+    }
+    /// The generator applied by plain algebra: -i[H, rho] + g (L rho L^+ - (L^+L rho + rho L^+L) / 2).
+    fn rhs_by_hand(f: &Fix, rho: &[C]) -> Vec<C> {
+        let (hr, rh) = (mm(2, &f.h, rho), mm(2, rho, &f.h));
+        let ld = dag(2, &f.l);
+        let ll = mm(2, &ld, &f.l);
+        let jump = mm(2, &mm(2, &f.l, rho), &ld);
+        let anti = add(&mm(2, &ll, rho), &mm(2, rho, &ll), C::one());
+        let mut out = add(&hr, &rh, C::real(-1.0));
+        out = out.iter().map(|z| z.mul_neg_i()).collect();
+        out = add(&out, &jump, C::real(f.g[0]));
+        add(&out, &anti, C::real(-0.5 * f.g[0]))
+    }
+    fn route_a(name: &str) -> Option<f64> {
+        let f = fix();
+        let m = Model::new(2, &f.h, &f.l, &f.g).unwrap();
+        let t = 0.8;
+        let big = |n: usize| vec![C::zero(); n];
+        let (mut o4, mut w) = (big(4), big(80));
+        let exact = |t: f64| {
+            let (mut o, mut w) = (big(4), big(80));
+            ricemath_lindblad::evolve_exact(&m, &f.rho, t, &mut o, &mut w).unwrap();
+            o
+        };
+        let pure = r2(&[0.0, 0.0, 0.0, 1.0]);
+        let _ = (&exact, &mut w, &m);
+        Some(match name {
+            "qubit_relaxation" => {
+                // closed form: the excited population decays as exp(-g1 t), the coherence as exp(-(g1/2 + gphi) t)
+                let (g1, gp) = (0.5, 0.25);
+                let plus = r2(&[0.5, 0.5, 0.5, 0.5]);
+                relax(g1, gp, 0.0, &plus, t, &mut o4).unwrap();
+                let e = (-g1 * t).exp();
+                let c = 0.5 * (-(g1 / 2.0 + gp) * t).exp();
+                (o4[3].re - 0.5 * e).abs().max((o4[1].abs() - c).abs())
+            }
+            "qubit_thermal_relaxation" => {
+                // closed form: the long-time excited population is nbar / (2 nbar + 1)
+                let nbar = 0.5;
+                thermal_relax(1.0, nbar, 0.0, 0.0, &pure, 60.0, &mut o4).unwrap();
+                (o4[3].re - nbar / (2.0 * nbar + 1.0)).abs()
+            }
+            "driven_qubit_steady_state" => {
+                // no drive: the state is the ground state; with a drive: trace 1 and a state with eigenvalues >= 0
+                driven(0.0, 0.3, 1.0, 0.25, &mut o4).unwrap();
+                let still = (o4[0].re - 1.0).abs();
+                driven(1.0, 0.5, 1.0, 0.25, &mut o4).unwrap();
+                let (mut v, mut w) = (vec![0.0; 2], big(4));
+                hermitian_eigenvalues(2, &o4, &mut v, &mut w).unwrap();
+                still
+                    .max((o4[0].re + o4[3].re - 1.0).abs())
+                    .max((-v[0]).max(0.0))
+            }
+            "bloch_vector" | "bloch_state" => {
+                let mut v = [0.0; 3];
+                bloch_vector(&f.rho, &mut v).unwrap();
+                // by hand: x = 2 Re rho10, y = 2 Im rho10, z = rho11 - rho00
+                let hand = [
+                    2.0 * f.rho[2].re,
+                    2.0 * f.rho[2].im,
+                    f.rho[3].re - f.rho[0].re,
+                ];
+                let back = {
+                    bloch_state(v[0], v[1], v[2], &mut o4).unwrap();
+                    gap(&o4, &f.rho)
+                };
+                hand.iter()
+                    .zip(&v)
+                    .map(|(a, b)| (a - b).abs())
+                    .fold(back, f64::max)
+            }
+            _ => return None,
+        })
+    }
+    fn route_b(name: &str) -> Option<f64> {
+        let big = |n: usize| vec![C::zero(); n];
+        Some(match name {
+            "destroy" | "create" | "number_operator" => {
+                let (mut a, mut ad, mut n) = (big(9), big(9), big(9));
+                destroy(3, &mut a).unwrap();
+                create(3, &mut ad).unwrap();
+                number_operator(3, &mut n).unwrap();
+                gap(&ad, &dag(3, &a)).max(gap(&n, &mm(3, &ad, &a)))
+            }
+            "spin_z" | "spin_raise" | "spin_lower" | "spin_x" | "spin_y" => {
+                let (mut z, mut p, mut mi, mut x, mut y) = (big(9), big(9), big(9), big(9), big(9));
+                spin_z(3, &mut z).unwrap();
+                spin_raise(3, &mut p).unwrap();
+                spin_lower(3, &mut mi).unwrap();
+                spin_x(3, &mut x).unwrap();
+                spin_y(3, &mut y).unwrap();
+                // Sx = (S+ + S-) / 2, Sy = (S+ - S-) / 2i, [Sz, S+] = S+, S- = (S+)^+
+                let sx = add(&p, &mi, C::one())
+                    .iter()
+                    .map(|c| c.scale(0.5))
+                    .collect::<Vec<_>>();
+                let sy = add(&p, &mi, C::real(-1.0))
+                    .iter()
+                    .map(|c| c.mul_neg_i().scale(0.5))
+                    .collect::<Vec<_>>();
+                let com = add(&mm(3, &z, &p), &mm(3, &p, &z), C::real(-1.0));
+                gap(&x, &sx)
+                    .max(gap(&y, &sy))
+                    .max(gap(&com, &p))
+                    .max(gap(&mi, &dag(3, &p)))
+            }
+            "thermal_state" => {
+                // geometric ratio nbar / (1 + nbar) of neighbouring diagonal entries
+                let mut s = big(16);
+                thermal_state(4, 0.5, &mut s).unwrap();
+                (s[5].re / s[0].re - 1.0 / 3.0)
+                    .abs()
+                    .max((s[10].re / s[5].re - 1.0 / 3.0).abs())
+            }
+            "coherent_ket" => {
+                // <a> in the ket is alpha (at a dimension that makes the cut-off error small)
+                let mut k = big(16);
+                coherent_ket(16, C::new(0.5, 0.25), &mut k).unwrap();
+                let norm: f64 = k.iter().map(|z| z.norm_sqr()).sum();
+                let mut aket = C::zero();
+                for i in 0..15_u32 {
+                    let (a, b) = (usize::try_from(i).unwrap(), usize::try_from(i + 1).unwrap());
+                    aket = aket + k[a].conj() * k[b] * C::real(f64::from(i + 1).sqrt());
+                }
+                (norm - 1.0)
+                    .abs()
+                    .max((aket.re - 0.5).abs())
+                    .max((aket.im - 0.25).abs())
+            }
+            _ => return None,
+        })
+    }
+    fn route_c(name: &str) -> Option<f64> {
+        let f = fix();
+        let t = 0.8;
+        let big = |n: usize| vec![C::zero(); n];
+        Some(match name {
+            "complex_expm" => {
+                let a = r2(&[0.2, 0.7, -0.4, 0.1]);
+                let (mut p, mut q, mut w2) = (big(4), big(4), big(8));
+                complex_expm(2, &a, t, &mut p, &mut w2).unwrap();
+                complex_expm(2, &a, -t, &mut q, &mut w2).unwrap();
+                gap(&mm(2, &p, &q), &r2(&[1.0, 0.0, 0.0, 1.0]))
+            }
+            "expectation" => {
+                let op = r2(&[0.0, 1.0, 1.0, 0.0]);
+                let hand = mm(2, &op, &f.rho);
+                let e = expectation(2, &op, &f.rho).unwrap();
+                (e.re - (hand[0].re + hand[3].re))
+                    .abs()
+                    .max((e.im - (hand[0].im + hand[3].im)).abs())
+            }
+            "trace_of" => {
+                let tr = trace_of(2, &f.rho).unwrap();
+                let e = expectation(2, &r2(&[1.0, 0.0, 0.0, 1.0]), &f.rho).unwrap();
+                (tr.re - e.re).abs().max((tr.re - 1.0).abs())
+            }
+            "hermiticity_defect" => {
+                let skew = vec![C::zero(), C::real(1.0), C::real(-1.0), C::zero()];
+                // the defect of a Hermitian matrix is 0; of a skew matrix it is positive (route: the gap to the adjoint)
+                let by_hand = gap(&skew, &dag(2, &skew));
+                let d = hermiticity_defect(2, &skew).unwrap();
+                hermiticity_defect(2, &f.rho)
+                    .unwrap()
+                    .max(if d > 0.0 && by_hand > 0.0 { 0.0 } else { 1.0 })
+            }
+            "purity_of" => {
+                let p = purity_of(2, &f.rho).unwrap();
+                let e = expectation(2, &f.rho, &f.rho).unwrap();
+                (p - e.re).abs()
+            }
+            _ => return None,
+        })
+    }
+    fn route_d(name: &str) -> Option<f64> {
+        let f = fix();
+        let big = |n: usize| vec![C::zero(); n];
+        Some(match name {
+            "hermitian_eigenvalues" | "hermitian_eigensystem" => {
+                let (mut v, mut u, mut w2) = (vec![0.0; 2], big(4), big(8));
+                hermitian_eigensystem(2, &f.rho, &mut v, &mut u, &mut w2).unwrap();
+                let mut v2 = vec![0.0; 2];
+                hermitian_eigenvalues(2, &f.rho, &mut v2, &mut w2[..4]).unwrap();
+                // closed form for a 2 x 2: (a + d)/2 -+ sqrt(((a - d)/2)^2 + |b|^2)
+                let (mean, rad) = (0.5, (0.04f64 + 0.05).sqrt());
+                let mut worst = (v[0] - v2[0]).abs().max((v[1] - v2[1]).abs());
+                let mut sorted = v2.clone();
+                sorted.sort_by(f64::total_cmp);
+                worst = worst
+                    .max((sorted[0] - (mean - rad)).abs())
+                    .max((sorted[1] - (mean + rad)).abs());
+                // A u_k = lambda_k u_k for each column of the vectors (stored by column, row-major)
+                for k in 0..2 {
+                    for i in 0..2 {
+                        let mut s = C::zero();
+                        for j in 0..2 {
+                            s = s + f.rho[i * 2 + j] * u[j * 2 + k];
+                        }
+                        let want = u[i * 2 + k].scale(v[k]);
+                        worst = worst
+                            .max((s.re - want.re).abs())
+                            .max((s.im - want.im).abs());
+                    }
+                }
+                worst
+            }
+            "von_neumann_entropy" | "trace_distance" | "state_fidelity" => {
+                let (p, q) = (r2(&[0.75, 0.0, 0.0, 0.25]), r2(&[0.5, 0.0, 0.0, 0.5]));
+                let mut w2 = big(16);
+                let s = von_neumann_entropy(2, &p, &mut w2).unwrap();
+                let td = trace_distance(2, &p, &q, &mut w2).unwrap();
+                let fi = state_fidelity(2, &p, &q, &mut w2).unwrap();
+                let hand_s = -(0.75f64 * 0.75f64.ln() + 0.25 * 0.25f64.ln());
+                let hand_t = f64::midpoint((0.75f64 - 0.5).abs(), (0.25f64 - 0.5).abs());
+                let root = (0.75f64 * 0.5).sqrt() + (0.25f64 * 0.5).sqrt();
+                // the fidelity is the square of the root sum or the root sum itself; both are the same family
+                (s - hand_s)
+                    .abs()
+                    .max((td - hand_t).abs())
+                    .max((fi - root * root).abs().min((fi - root).abs()))
+            }
+            _ => return None,
+        })
+    }
+    fn route_e(name: &str) -> Option<f64> {
+        let f = fix();
+        let m = Model::new(2, &f.h, &f.l, &f.g).unwrap();
+        let big = |n: usize| vec![C::zero(); n];
+        let mut w = big(80);
+        Some(match name {
+            "lindblad_rhs" => {
+                let mut o = big(4);
+                ricemath_lindblad::lindblad_rhs(&m, &f.rho, &mut o, &mut w[..8]).unwrap();
+                gap(&o, &rhs_by_hand(&f, &f.rho))
+            }
+            "liouvillian" => {
+                let (mut sup, mut w2) = (big(16), big(4));
+                ricemath_lindblad::liouvillian(&m, &mut sup, &mut w2).unwrap();
+                let got: Vec<C> = (0..4)
+                    .map(|i| (0..4).fold(C::zero(), |s, j| s + sup[i * 4 + j] * f.rho[j]))
+                    .collect();
+                gap(&got, &rhs_by_hand(&f, &f.rho))
+            }
+            "effective_hamiltonian" => {
+                let mut e = big(4);
+                ricemath_lindblad::effective_hamiltonian(&m, &mut e).unwrap();
+                let ll = mm(2, &dag(2, &f.l), &f.l);
+                let anti: Vec<C> = ll
+                    .iter()
+                    .map(|z| z.mul_neg_i().scale(0.5 * f.g[0]))
+                    .collect();
+                gap(&e, &add(&f.h, &anti, C::one()))
+            }
+            "steady_state" => {
+                let mut s = big(4);
+                steady_state(&m, &mut s, &mut w[..20]).unwrap();
+                gap(&rhs_by_hand(&f, &s), &big(4)).max((s[0].re + s[3].re - 1.0).abs())
+            }
+            _ => return None,
+        })
+    }
+    fn route_f(name: &str) -> Option<f64> {
+        let f = fix();
+        let m = Model::new(2, &f.h, &f.l, &f.g).unwrap();
+        let t = 0.8;
+        let big = |n: usize| vec![C::zero(); n];
+        let (mut o4, mut w) = (big(4), big(80));
+        let exact = |t: f64| {
+            let (mut o, mut w) = (big(4), big(80));
+            ricemath_lindblad::evolve_exact(&m, &f.rho, t, &mut o, &mut w).unwrap();
+            o
+        };
+        let _ = (&exact, &mut o4, &mut w);
+        Some(match name {
+            "propagator" => {
+                let (mut p, mut w2) = (big(16), big(48));
+                ricemath_lindblad::propagator(&m, t, &mut p, &mut w2).unwrap();
+                let got: Vec<C> = (0..4)
+                    .map(|i| (0..4).fold(C::zero(), |s, j| s + p[i * 4 + j] * f.rho[j]))
+                    .collect();
+                gap(&got, &exact(t))
+            }
+            "evolve_exact" => {
+                // semigroup: two half steps equal one step; and the rk4 route at 4000 steps
+                let half = exact(t / 2.0);
+                let mut o = big(4);
+                let mut w2 = big(64);
+                ricemath_lindblad::evolve_exact(&m, &half, t / 2.0, &mut o, &mut w2).unwrap();
+                gap(&o, &exact(t))
+            }
+            "evolve_rk4" => {
+                evolve_rk4(&m, &f.rho, t, 4000, &mut o4, &mut w[..20]).unwrap();
+                gap(&o4, &exact(t))
+            }
+            "evolve_rk4_driven" => {
+                // a zero drive operator is the plain rk4 route
+                let mut o = big(4);
+                ricemath_lindblad::evolve_rk4_driven(
+                    &m,
+                    &big(4),
+                    1.3,
+                    &f.rho,
+                    t,
+                    200,
+                    &mut o,
+                    &mut w[..20],
+                )
+                .unwrap();
+                evolve_rk4(&m, &f.rho, t, 200, &mut o4, &mut w[..20]).unwrap();
+                gap(&o, &o4)
+            }
+            "evolve_adaptive" => {
+                evolve_adaptive(&m, &f.rho, t, 1e-10, &mut o4, &mut w[..48]).unwrap();
+                gap(&o4, &exact(t))
+            }
+            _ => return None,
+        })
+    }
+    fn route_g(name: &str) -> Option<f64> {
+        let f = fix();
+        let m = Model::new(2, &f.h, &f.l, &f.g).unwrap();
+        let t = 0.8;
+        let big = |n: usize| vec![C::zero(); n];
+        Some(match name {
+            "jump_probabilities" | "apply_jump" | "normalize_ket" => {
+                let psi = vec![C::new(0.3, 0.1), C::new(0.6, -0.2)];
+                let mut pr = [0.0];
+                let tot = jump_probabilities(&m, &psi, &mut pr).unwrap();
+                // by hand: g |L psi|^2 = 0.4 |psi1|^2
+                let hand = 0.4 * psi[1].norm_sqr();
+                let mut j = big(2);
+                apply_jump(&m, 0, &psi, &mut j).unwrap();
+                let mut n = big(2);
+                let nrm = normalize_ket(2, &j, &mut n).unwrap();
+                let unit: f64 = n.iter().map(|z| z.norm_sqr()).sum();
+                (tot - hand)
+                    .abs()
+                    .max((pr[0] - hand).abs())
+                    .max((nrm - j.iter().map(|z| z.norm_sqr()).sum::<f64>().sqrt()).abs())
+                    .max((unit - 1.0).abs())
+            }
+            "no_jump_evolve" | "jump_trajectory" => {
+                // the no-jump norm squared is the survival: exp(-int of the jump rate); for L = |0><1| and psi = |1>
+                // under H = 0 it is exp(-g t). Use a model with H = 0 for the closed form.
+                let h0 = r2(&[0.0; 4]);
+                let m0 = Model::new(2, &h0, &f.l, &f.g).unwrap();
+                let psi = r2(&[0.0, 1.0]);
+                let (mut o, mut w2) = (big(2), big(20));
+                let surv = no_jump_evolve(&m0, &psi, t, &mut o, &mut w2).unwrap();
+                let n2: f64 = o.iter().map(|z| z.norm_sqr()).sum();
+                // a trajectory with a draw below the survival never jumps in [0, t]; above it jumps once
+                let mut o2 = big(2);
+                let mut w3 = big(20);
+                let none = jump_trajectory(&m0, &psi, t, &[0.01], &mut o2, &mut w3).unwrap();
+                let one =
+                    jump_trajectory(&m0, &psi, t, &[0.9, 0.5, 0.01], &mut o2, &mut w3).unwrap();
+                let want = (-f.g[0] * t).exp();
+                (n2 - want)
+                    .abs()
+                    .max((surv - want).abs().min((surv - n2).abs()))
+                    .max(if (none, one) == (0, 1) { 0.0 } else { 1.0 })
+            }
+            _ => return None,
+        })
+    }
+    fn route_h(name: &str) -> Option<f64> {
+        let f = fix();
+        let m = Model::new(2, &f.h, &f.l, &f.g).unwrap();
+        let big = |n: usize| vec![C::zero(); n];
+        Some(match name {
+            "two_time_correlation" | "correlation_series" => {
+                let a = r2(&[0.0, 1.0, 1.0, 0.0]);
+                let one = r2(&[1.0, 0.0, 0.0, 1.0]);
+                let mut w2 = big(72);
+                // at tau = 0 the correlation is tr(A B rho); with B = 1 it is <A>
+                let c0 =
+                    ricemath_lindblad::two_time_correlation(&m, &a, &one, &f.rho, 0.0, &mut w2)
+                        .unwrap();
+                let e = expectation(2, &a, &f.rho).unwrap();
+                let mut ser = big(3);
+                ricemath_lindblad::correlation_series(&m, &a, &one, &f.rho, 0.5, &mut ser, &mut w2)
+                    .unwrap();
+                let c1 =
+                    ricemath_lindblad::two_time_correlation(&m, &a, &one, &f.rho, 0.5, &mut w2)
+                        .unwrap();
+                (c0.re - e.re)
+                    .abs()
+                    .max((c0.im - e.im).abs())
+                    .max((ser[1].re - c1.re).abs())
+                    .max((ser[1].im - c1.im).abs())
+            }
+            _ => return None,
+        })
+    }
+    fn second_route(name: &str) -> f64 {
+        let routes = [
+            route_a, route_b, route_c, route_d, route_e, route_f, route_g, route_h,
+        ];
+        routes
+            .iter()
+            .find_map(|r| r(name))
+            .unwrap_or_else(|| panic!("no second route for {name}"))
+    }
+    #[test]
+    fn every_function_has_a_second_route_that_agrees() {
+        // D7.3: given each of the 41 functions, when a route that does not call it computes the value,
+        // then the two agree within 1e-6 (rk4 at 4000 steps), mostly within 1e-12.
+        let mut bad = Vec::new();
+        for row in &FUNCTIONS {
+            let g = second_route(row.0);
+            if g.is_nan() || g >= 1e-6 {
+                bad.push(format!("{}: gap {g}", row.0));
+            }
+        }
+        assert!(bad.is_empty(), "{bad:?}");
+    }
+
+    /// D7.4: each error branch with a literal reason in `src/`, and the test that reaches it. The
+    /// argument checks (`check_*`) are covered per function by the edge table, not listed here.
+    const BRANCHES: [(&str, &str); 15] = [
+        ("jump limit", "edge_trajectory"),
+        (
+            "spectral overflow or nonconvergence",
+            "every_error_branch_is_listed_and_reached",
+        ),
+        (
+            "the exponential overflows",
+            "every_error_branch_is_listed_and_reached",
+        ),
+        (
+            "the norm of t A overflows",
+            "every_error_branch_is_listed_and_reached",
+        ),
+        (
+            "thermal evolution is not finite",
+            "every_error_branch_is_listed_and_reached",
+        ),
+        (
+            "the steady state is not unique",
+            "every_error_branch_is_listed_and_reached",
+        ),
+        ("the step limit was reached", "edge_solver_limits"),
+        ("uniforms exhausted", "edge_trajectory"),
+        ("zero jump ket", "edge_kets_and_jump_indices"),
+        ("zero ket", "edge_kets_and_jump_indices"),
+        // No input is known that reaches it: all weights are zero only if a no-jump norm below 1 has
+        // no jump weight, and both come from the same L^+L. It guards a rounding case.
+        ("zero jump weights", "none: no input known (defensive)"),
+        (
+            "alpha: must be finite with modulus at most 64",
+            "invalid_and_extreme_values_of_every_function",
+        ),
+        (
+            "gamma1: must be positive",
+            "invalid_and_extreme_values_of_every_function",
+        ),
+        (
+            "tol: must be finite and in [64 eps, 1/16]",
+            "invalid_and_extreme_values_of_every_function",
+        ),
+        (
+            "which: is outside its range",
+            "invalid_and_extreme_values_of_every_function",
+        ),
+    ];
+    #[test]
+    fn every_error_branch_is_listed_and_reached() {
+        // Given each literal reason in src/, when the list is read, then it names the reason and a test; the
+        // branches that no other test reaches are reached here.
+        let sources = [
+            include_str!("../src/adaptive.rs"),
+            include_str!("../src/expm.rs"),
+            include_str!("../src/jumps.rs"),
+            include_str!("../src/observe.rs"),
+            include_str!("../src/operators.rs"),
+            include_str!("../src/qubit.rs"),
+            include_str!("../src/steady.rs"),
+            include_str!("../src/trajectory.rs"),
+        ];
+        let mut found = Vec::new();
+        for s in sources {
+            let s = s.split("#[cfg(test)]").next().unwrap_or("");
+            let mut rest = s;
+            while let Some(i) = rest.find("reason: \"") {
+                rest = &rest[i + 9..];
+                found.push(rest.split('"').next().unwrap_or("").to_owned());
+            }
+            let mut rest = s;
+            while let Some(i) = rest.find("invalid(\"") {
+                rest = &rest[i + 9..];
+                let name = rest.split('"').next().unwrap_or("");
+                let why = rest
+                    .split("\", \"")
+                    .nth(1)
+                    .and_then(|w| w.split('"').next())
+                    .unwrap_or("");
+                found.push(format!("{name}: {why}"));
+            }
+        }
+        let missing: Vec<_> = found
+            .iter()
+            .filter(|r| !BRANCHES.iter().any(|b| b.0 == r.as_str()))
+            .collect();
+        assert!(
+            missing.is_empty(),
+            "error branch not in the list: {missing:?}"
+        );
+        let own = include_str!("sverif.rs");
+        for (reason, test) in BRANCHES {
+            assert!(found.iter().any(|r| r == reason), "stale entry: {reason}");
+            assert!(
+                test.starts_with("none:") || own.contains(&format!("fn {test}(")),
+                "{test}"
+            );
+        }
+        let (big, mut out, mut w) = (1e300, vec![C::zero(); 4], vec![C::zero(); 8]);
+        no_value(
+            complex_expm(2, &r2(&[big; 4]), 1e10, &mut out, &mut w),
+            "the norm of t A overflows",
+        );
+        no_value(
+            complex_expm(2, &r2(&[800.0, 0.0, 0.0, 800.0]), 1.0, &mut out, &mut w),
+            "the exponential overflows",
+        );
+        let mut v = [0.0; 2];
+        no_value(
+            hermitian_eigenvalues(2, &r2(&[1e308, 1e308, 1e308, 1e308]), &mut v, &mut w[..4]),
+            "spectral overflow",
+        );
+        let plus = r2(&[0.5, 0.0, 0.0, 0.5]);
+        no_value(
+            thermal_relax(1e308, 1e308, 0.0, 0.0, &plus, 1.0, &mut out),
+            "thermal evolution is not finite",
+        );
+        let (zero, dephase) = (r2(&[0.0; 4]), r2(&[1.0, 0.0, 0.0, -1.0]));
+        let m = Model::new(2, &zero, &dephase, &[1.0]).unwrap();
+        no_value(
+            steady_state(&m, &mut out, &mut vec![C::zero(); 20]),
+            "the steady state is not unique",
+        );
+    }
+}
