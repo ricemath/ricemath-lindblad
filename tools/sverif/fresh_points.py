@@ -552,7 +552,11 @@ X_ROUTES = {
 }
 
 
-BATCH_WIDTH = {"bloch_state_batch": 3, "bloch_vector_batch": 8, "driven_qubit_steady_state_batch": 4}
+BATCH_WIDTH = {
+    "bloch_state_batch": 3,
+    "bloch_vector_batch": 8,
+    "driven_qubit_steady_state_batch": 4,
+}
 
 
 def lanes_of(fn: str, args: list[float]) -> list[list[float]]:
@@ -954,7 +958,7 @@ def route_points() -> list[tuple]:
 
 
 def batch_lines() -> list[str]:
-    """Rows of the batch functions: route O (mpmath), route X (numpy or scipy), unit scale policy."""
+    """Rows of the batch functions: route O (mpmath), route X (numpy or scipy), scale policy."""
     seen = {k[2] for k in fixture_keys()}
     new = []
     for fn, ints, args, o in batch_points():
