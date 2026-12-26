@@ -1,2 +1,3 @@
 - Plan: relax NaN check in check_rounding to is_nan only; keep bit compare for others; add direct NaN/-0.0 test; fix NaN bit wording in docs/CHANGELOG.
 - Found: NaN branch in check_rounding already NaN-only at base. Added direct test from_f64_f32_nan_is_nan_and_zero_keeps_its_sign. Next: CHANGELOG line, cargo test, fmt, clippy.
+- fmt diffs only at base lines 348/355 (not my code); clippy clean for float.rs; float tests 5 pass. Committing.
