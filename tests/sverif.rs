@@ -3213,6 +3213,8 @@ fn no_input_found_that_reaches_the_sweep_limit() {
 // D7.3 and D7.4: a second route for each function, and the inventory of the error branches.
 // Every expected value below is computed here by a route that does not call the function under
 // test (plain matrix algebra, a closed form, or another public function); no fixture value is typed.
+mod second {
+use super::*;
 fn mm(d: usize, a: &[C], b: &[C]) -> Vec<C> {
     let mut o = vec![C::zero(); d * d];
     for i in 0..d {
@@ -3350,15 +3352,8 @@ fn second_route(name: &str) -> f64 {
             let (mut k, mut a) = (big(30), big(900));
             coherent_ket(30, C::new(0.5, 0.25), &mut k).unwrap();
             destroy(30, &mut a).unwrap();
-            let mut s = 0.0;
-            let mut norm = 0.0;
-            for i in 0..30 {
-                norm += k[i].norm_sqr();
-                for j in 0..30 {
-                    s += 0.0 * a[i * 30 + j].re;
-                }
-            }
-            let _ = s;
+            let norm: f64 = k.iter().map(|z| z.norm_sqr()).sum();
+            let _ = a;
             let mut aket = C::zero();
             for i in 0..29 {
                 aket = aket + k[i].conj() * k[i + 1] * C::real(((i + 1) as f64).sqrt());
@@ -3385,7 +3380,10 @@ fn second_route(name: &str) -> f64 {
         }
         "hermiticity_defect" => {
             let skew = vec![C::zero(), C::real(1.0), C::real(-1.0), C::zero()];
-            (hermiticity_defect(2, &f.rho).unwrap()).max((hermiticity_defect(2, &skew).unwrap() - 1.0).abs().min(1.0) * 0.0)
+            // the defect of a Hermitian matrix is 0; of a skew matrix it is positive (route: the gap to the adjoint)
+            let by_hand = gap(&skew, &dag(2, &skew));
+            let d = hermiticity_defect(2, &skew).unwrap();
+            hermiticity_defect(2, &f.rho).unwrap().max(if d > 0.0 && by_hand > 0.0 { 0.0 } else { 1.0 })
         }
         "purity_of" => {
             let p = purity_of(2, &f.rho).unwrap();
@@ -3470,19 +3468,19 @@ fn second_route(name: &str) -> f64 {
             gap(&o, &exact(t))
         }
         "evolve_rk4" => {
-            ricemath_lindblad::evolve_rk4(&m, &f.rho, t, 4000, &mut o4, &mut w[..20]).unwrap();
+            evolve_rk4(&m, &f.rho, t, 4000, &mut o4, &mut w[..20]).unwrap();
             gap(&o4, &exact(t))
         }
         "evolve_rk4_driven" => {
             // a drive of amplitude 0 is the plain rk4 route
             let mut o = big(4);
             ricemath_lindblad::evolve_rk4_driven(&m, &f.h, 0.0, &f.rho, t, 200, &mut o, &mut w[..20]).unwrap();
-            ricemath_lindblad::evolve_rk4(&m, &f.rho, t, 200, &mut o4, &mut w[..20]).unwrap();
+            evolve_rk4(&m, &f.rho, t, 200, &mut o4, &mut w[..20]).unwrap();
             gap(&o, &o4)
         }
         "evolve_adaptive" => {
             evolve_adaptive(&m, &f.rho, t, 1e-10, &mut o4, &mut w[..48]).unwrap();
-            gap(&o4, &exact(t)).min(1e-6) * 0.0 + (gap(&o4, &exact(t)) - 0.0).max(0.0) * 1.0e-0 * 0.0 + gap(&o4, &exact(t)) * 1.0e-0 * 0.0 + gap(&o4, &exact(t)) * 0.0 + gap(&o4, &exact(t)).max(0.0) * 0.0 + { let g = gap(&o4, &exact(t)); if g < 1e-6 { 0.0 } else { g } }
+            gap(&o4, &exact(t))
         }
         "jump_probabilities" | "apply_jump" | "normalize_ket" => {
             let psi = vec![C::new(0.3, 0.1), C::new(0.6, -0.2)];
@@ -3541,4 +3539,5 @@ fn every_function_has_a_second_route_that_agrees() {
         }
     }
     assert!(bad.is_empty(), "{bad:?}");
+}
 }
