@@ -3272,7 +3272,7 @@ mod second {
         out = add(&out, &jump, C::real(f.g[0]));
         add(&out, &anti, C::real(-0.5 * f.g[0]))
     }
-    fn second_route(name: &str) -> f64 {
+    fn route_a(name: &str) -> Option<f64> {
         let f = fix();
         let m = Model::new(2, &f.h, &f.l, &f.g).unwrap();
         let t = 0.8;
@@ -3284,7 +3284,8 @@ mod second {
             o
         };
         let pure = r2(&[0.0, 0.0, 0.0, 1.0]);
-        match name {
+        let _ = (&exact, &mut w, &m);
+        Some(match name {
             "qubit_relaxation" => {
                 // closed form: the excited population decays as exp(-g1 t), the coherence as exp(-(g1/2 + gphi) t)
                 let (g1, gp) = (0.5, 0.25);
@@ -3329,6 +3330,12 @@ mod second {
                     .map(|(a, b)| (a - b).abs())
                     .fold(back, f64::max)
             }
+            _ => return None,
+        })
+    }
+    fn route_b(name: &str) -> Option<f64> {
+        let big = |n: usize| vec![C::zero(); n];
+        Some(match name {
             "destroy" | "create" | "number_operator" => {
                 let (mut a, mut ad, mut n) = (big(9), big(9), big(9));
                 destroy(3, &mut a).unwrap();
@@ -3372,14 +3379,23 @@ mod second {
                 coherent_ket(16, C::new(0.5, 0.25), &mut k).unwrap();
                 let norm: f64 = k.iter().map(|z| z.norm_sqr()).sum();
                 let mut aket = C::zero();
-                for i in 0..15 {
-                    aket = aket + k[i].conj() * k[i + 1] * C::real(((i + 1) as f64).sqrt());
+                for i in 0..15_u32 {
+                    let (a, b) = (usize::try_from(i).unwrap(), usize::try_from(i + 1).unwrap());
+                    aket = aket + k[a].conj() * k[b] * C::real(f64::from(i + 1).sqrt());
                 }
                 (norm - 1.0)
                     .abs()
                     .max((aket.re - 0.5).abs())
                     .max((aket.im - 0.25).abs())
             }
+            _ => return None,
+        })
+    }
+    fn route_c(name: &str) -> Option<f64> {
+        let f = fix();
+        let t = 0.8;
+        let big = |n: usize| vec![C::zero(); n];
+        Some(match name {
             "complex_expm" => {
                 let a = r2(&[0.2, 0.7, -0.4, 0.1]);
                 let (mut p, mut q, mut w2) = (big(4), big(4), big(8));
@@ -3414,6 +3430,13 @@ mod second {
                 let e = expectation(2, &f.rho, &f.rho).unwrap();
                 (p - e.re).abs()
             }
+            _ => return None,
+        })
+    }
+    fn route_d(name: &str) -> Option<f64> {
+        let f = fix();
+        let big = |n: usize| vec![C::zero(); n];
+        Some(match name {
             "hermitian_eigenvalues" | "hermitian_eigensystem" => {
                 let (mut v, mut u, mut w2) = (vec![0.0; 2], big(4), big(8));
                 hermitian_eigensystem(2, &f.rho, &mut v, &mut u, &mut w2).unwrap();
@@ -3449,7 +3472,7 @@ mod second {
                 let td = trace_distance(2, &p, &q, &mut w2).unwrap();
                 let fi = state_fidelity(2, &p, &q, &mut w2).unwrap();
                 let hand_s = -(0.75f64 * 0.75f64.ln() + 0.25 * 0.25f64.ln());
-                let hand_t = 0.5 * ((0.75f64 - 0.5).abs() + (0.25f64 - 0.5).abs());
+                let hand_t = f64::midpoint((0.75f64 - 0.5).abs(), (0.25f64 - 0.5).abs());
                 let root = (0.75f64 * 0.5).sqrt() + (0.25f64 * 0.5).sqrt();
                 // the fidelity is the square of the root sum or the root sum itself; both are the same family
                 (s - hand_s)
@@ -3457,6 +3480,15 @@ mod second {
                     .max((td - hand_t).abs())
                     .max((fi - root * root).abs().min((fi - root).abs()))
             }
+            _ => return None,
+        })
+    }
+    fn route_e(name: &str) -> Option<f64> {
+        let f = fix();
+        let m = Model::new(2, &f.h, &f.l, &f.g).unwrap();
+        let big = |n: usize| vec![C::zero(); n];
+        let mut w = big(80);
+        Some(match name {
             "lindblad_rhs" => {
                 let mut o = big(4);
                 ricemath_lindblad::lindblad_rhs(&m, &f.rho, &mut o, &mut w[..8]).unwrap();
@@ -3587,8 +3619,7 @@ mod second {
                 (n2 - want)
                     .abs()
                     .max((surv - want).abs().min((surv - n2).abs()))
-                    .max(none as f64)
-                    .max((one as f64 - 1.0).abs())
+                    .max(if (none, one) == (0, 1) { 0.0 } else { 1.0 })
             }
             _ => return None,
         })
