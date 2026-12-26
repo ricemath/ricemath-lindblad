@@ -3654,7 +3654,9 @@ mod second {
         })
     }
     fn second_route(name: &str) -> f64 {
-        let routes = [route_a, route_b, route_c, route_d, route_e, route_f, route_g, route_h];
+        let routes = [
+            route_a, route_b, route_c, route_d, route_e, route_f, route_g, route_h,
+        ];
         routes
             .iter()
             .find_map(|r| r(name))
@@ -3667,7 +3669,7 @@ mod second {
         let mut bad = Vec::new();
         for row in &FUNCTIONS {
             let g = second_route(row.0);
-            if !(g < 1e-6) {
+            if g.is_nan() || g >= 1e-6 {
                 bad.push(format!("{}: gap {g}", row.0));
             }
         }
