@@ -2756,24 +2756,32 @@ fn call_exact<T: Float>(f: &str, v: &V<T>) -> Result<Result<(), Error>, String> 
     let row = FUNCTIONS.iter().find(|r| r.0 == f).expect("row");
     let [o, r, w] = row.3;
     let (mut out, mut rout, mut work) = (common::zeros(o), vec![T::ZERO; r], common::zeros(w));
-    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+    std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
         run(f, v, (&mut out, &mut rout, &mut work))
     }))
     .map_err(|_| format!("{f}: panic"))
 }
+type Probes<T> = Vec<(String, V<T>)>;
 fn edge_probes<T: Float>() -> Vec<String> {
     let mut failures = Vec::new();
     let tiny = T::MIN_POSITIVE * T::EPSILON; // the smallest subnormal number
     assert!(tiny > T::ZERO && tiny < T::MIN_POSITIVE);
     for row in &FUNCTIONS {
-        let (f, scalars, slices) = (row.0, row.1, row.2);
-        let ok = base::<T>(f);
-        match call_exact(f, &ok) {
+        let ok = base::<T>(row.0);
+        match call_exact(row.0, &ok) {
             Ok(Ok(())) => {}
-            other => failures.push(format!("{f}: base input is not valid: {other:?}")),
+            other => failures.push(format!("{}: base input is not valid: {other:?}", row.0)),
         }
-        let mut invalid: Vec<(String, V<T>)> = Vec::new();
-        let mut extreme: Vec<(String, V<T>)> = Vec::new();
+        let (invalid, extreme) = probes(row, &ok, tiny);
+        verdicts(row.0, &invalid, &extreme, &mut failures);
+    }
+    failures
+}
+fn probes<T: Float>(row: &Row, ok: &V<T>, tiny: T) -> (Probes<T>, Probes<T>) {
+    let (f, scalars, slices) = (row.0, row.1, row.2);
+    {
+        let mut invalid: Probes<T> = Vec::new();
+        let mut extreme: Probes<T> = Vec::new();
         if row.4 == 1 {
             for d in [0, usize::MAX] {
                 invalid.push((format!("d={d}"), V { d, ..ok.clone() }));
@@ -2796,6 +2804,19 @@ fn edge_probes<T: Float>() -> Vec<String> {
                 extreme.push((format!("{name}={}", x.to_f64()), v));
             }
         }
+        slice_probes(ok, slices, tiny, &mut invalid, &mut extreme);
+        count_probes(f, ok, tiny, &mut invalid, &mut extreme);
+        (invalid, extreme)
+    }
+}
+fn slice_probes<T: Float>(
+    ok: &V<T>,
+    slices: &[&str],
+    tiny: T,
+    invalid: &mut Probes<T>,
+    extreme: &mut Probes<T>,
+) {
+    {
         for name in slices {
             if *name == "rates" || *name == "u" {
                 for x in [T::NAN, T::INFINITY, -T::ONE] {
@@ -2829,6 +2850,16 @@ fn edge_probes<T: Float>() -> Vec<String> {
                 extreme.push((format!("{name}[0].re={}", x.to_f64()), v));
             }
         }
+    }
+}
+fn count_probes<T: Float>(
+    f: &str,
+    ok: &V<T>,
+    tiny: T,
+    invalid: &mut Probes<T>,
+    extreme: &mut Probes<T>,
+) {
+    {
         if f.contains("rk4") {
             for steps in [0, 1_048_577, usize::MAX] {
                 invalid.push((
@@ -2876,19 +2907,25 @@ fn edge_probes<T: Float>() -> Vec<String> {
                 ));
             }
         }
-        for (what, v) in &invalid {
-            match call_exact(f, v) {
-                Ok(Err(Error::InvalidInput { .. })) => {}
-                other => failures.push(format!("{f}: {what} gave {other:?}")),
-            }
-        }
-        for (what, v) in &extreme {
-            if let Err(why) = call_exact(f, v) {
-                failures.push(format!("{what}: {why}"));
-            }
+    }
+}
+fn verdicts<T: Float>(
+    f: &str,
+    invalid: &Probes<T>,
+    extreme: &Probes<T>,
+    failures: &mut Vec<String>,
+) {
+    for (what, v) in invalid {
+        match call_exact(f, v) {
+            Ok(Err(Error::InvalidInput { .. })) => {}
+            other => failures.push(format!("{f}: {what} gave {other:?}")),
         }
     }
-    failures
+    for (what, v) in extreme {
+        if let Err(why) = call_exact(f, v) {
+            failures.push(format!("{f}: {what}: {why}"));
+        }
+    }
 }
 #[test]
 fn every_public_function_is_in_the_edge_table() {
@@ -2950,7 +2987,7 @@ fn guarded_buffers<T: Float>() -> Vec<String> {
         let go = |o: usize, r: usize, w: usize, extra: usize| {
             let (mut out, mut rout) = (vec![marker; o + extra], vec![rmark; r + extra]);
             let mut work = vec![marker; w + extra];
-            let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let res = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
                 run(f, &v, (&mut out, &mut rout, &mut work))
             }));
             let bits = |x: T| x.to_f64().to_bits();
@@ -3134,7 +3171,7 @@ fn sweep_search<T: Float>() -> usize {
         seed ^= seed << 13;
         seed ^= seed >> 7;
         seed ^= seed << 17;
-        (seed >> 11) as f64 / 9_007_199_254_740_992.0 - 0.5
+        f64::from(u32::try_from(seed >> 40).unwrap_or(0)) / 16_777_216.0 - 0.5
     };
     let mut runs = 0;
     for d in 1..=16 {
