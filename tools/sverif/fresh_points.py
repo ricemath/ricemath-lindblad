@@ -953,16 +953,8 @@ def route_points() -> list[tuple]:
     return rows
 
 
-def append_batch() -> None:
-    """Keep the stored rows; replace the batch rows (lines of `*_batch` functions) and the header."""
-    path = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-    old = path.read_text().splitlines()
-    keep = [ln for ln in old[1:] if ln.split("\t", 1)[0] not in BATCH_WIDTH]
-    head = (
-        f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mp.__version__} "
-        f"numpy {np.__version__} Python {platform.python_version()} precision 60 "
-        f"scipy {importlib.import_module('scipy').__version__}"
-    )
+def batch_lines() -> list[str]:
+    """Rows of the batch functions: route O (mpmath), route X (numpy or scipy), unit scale policy."""
     seen = {k[2] for k in fixture_keys()}
     new = []
     for fn, ints, args, o in batch_points():
@@ -978,9 +970,7 @@ def append_batch() -> None:
         fields = [repr(scale), "128", "128", "0.0", "0.0", "0.0", "1.0"]
         new.append("\t".join([fn, ";".join(map(str, ints)), ";".join(repr(v) for v in args),
                               ser, xs, *fields]))
-    text = "\n".join([head, *keep, *new]) + "\n"
-    path.write_text(text)
-    print(f"{len(new)} batch rows; {len(keep) - 1} kept rows")
+    return new
 
 
 def main() -> None:
@@ -988,11 +978,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--batch", action="store_true", help="append the batch rows to the stored table")
     opt = ap.parse_args()
-    if opt.batch:
-        append_batch()
-        return
     seen = fixture_keys()
     later = data_keys()
     pade = 0
@@ -1039,6 +1025,7 @@ def main() -> None:
     for fn, ints, args, o, x, fields in route_points():
         head = [fn, ";".join(map(str, ints)), ";".join(repr(v) for v in args)]
         out.append("\t".join([*head, serial(o), serial(x), *fields]))
+    out.extend(batch_lines())
     path = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     text = "\n".join(out) + "\n"
     if opt.check:
