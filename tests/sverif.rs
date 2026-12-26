@@ -251,10 +251,10 @@ fn correlation_call<T: Float>(f: &str, i: &[usize], values: &[T]) -> Result<Vec<
     Ok(common::flat(&out))
 }
 fn replay_fresh<T: Float>() -> usize {
-    replay_rows::<T>(rows())
+    replay_rows::<T>(&rows())
 }
-fn replay_rows<T: Float>(all: Vec<Vec<String>>) -> usize {
-    for r in &all {
+fn replay_rows<T: Float>(all: &[Vec<String>]) -> usize {
+    for r in all {
         let ints = if r[1] == "-" {
             vec![]
         } else {
@@ -482,7 +482,7 @@ fn batch_fresh_points_f64() {
         .filter(|r| r[0].ends_with("_batch"))
         .collect();
     assert!(all.len() >= 20, "batch rows in the fresh table");
-    assert_eq!(replay_rows::<f64>(all.clone()), all.len());
+    assert_eq!(replay_rows::<f64>(&all), all.len());
 }
 #[test]
 fn batch_fresh_points_f32() {
@@ -490,13 +490,15 @@ fn batch_fresh_points_f32() {
         .into_iter()
         .filter(|r| r[0].ends_with("_batch"))
         .collect();
-    assert_eq!(replay_rows::<f32>(all.clone()), all.len());
+    assert_eq!(replay_rows::<f32>(&all), all.len());
 }
+type ScalarFn<'a, E> = dyn Fn(usize, &mut [E]) -> Result<(), Error> + 'a;
+type BatchFn<'a, E> = dyn Fn(&mut [E]) -> Result<(), BatchError> + 'a;
 fn lcg(s: &mut u64) -> f64 {
     *s = s
-        .wrapping_mul(6364136223846793005)
-        .wrapping_add(1442695040888963407);
-    (*s >> 11) as f64 / (1u64 << 53) as f64
+        .wrapping_mul(6_364_136_223_846_793_005)
+        .wrapping_add(1_442_695_040_888_963_407);
+    f64::from(u32::try_from(*s >> 32).unwrap_or(0)) / 4_294_967_296.0
 }
 fn draw<T: Float>(s: &mut u64, lo: f64, hi: f64) -> T {
     T::from_f64(lo + (hi - lo) * lcg(s))
@@ -539,8 +541,8 @@ fn check_lanes<E: Clone>(
     w: usize,
     sentinel: &E,
     key: &dyn Fn(&E) -> (u64, u64),
-    scalar: &dyn Fn(usize, &mut [E]) -> Result<(), Error>,
-    batch: &dyn Fn(&mut [E]) -> Result<(), BatchError>,
+    scalar: &ScalarFn<'_, E>,
+    batch: &BatchFn<'_, E>,
 ) -> Option<usize> {
     let mut want = vec![sentinel.clone(); n * w];
     let mut first = None;
@@ -880,13 +882,13 @@ fn lane_order<T: Float>() {
         }
     }
     let rho = rho_in::<T>(n, 53);
-    let mut rrev = Vec::new();
+    let mut flipped = Vec::new();
     for i in (0..n).rev() {
-        rrev.extend_from_slice(&rho[4 * i..4 * i + 4]);
+        flipped.extend_from_slice(&rho[4 * i..4 * i + 4]);
     }
     let (mut u, mut w) = (vec![T::ZERO; 3 * n], vec![T::ZERO; 3 * n]);
     bloch_vector_batch(&rho, &mut u).unwrap();
-    bloch_vector_batch(&rrev, &mut w).unwrap();
+    bloch_vector_batch(&flipped, &mut w).unwrap();
     for i in 0..n {
         for j in 0..3 {
             assert_eq!(
