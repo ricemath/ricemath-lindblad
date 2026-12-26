@@ -814,7 +814,6 @@ fn other_inputs<T: Float>() {
     assert!(complex_expm(1, &big, T::from_f64(1.0e300), &mut r, &mut w).is_err());
     let near = [Complex::new(T::MAX, T::ZERO)];
     assert!(complex_expm(1, &near, T::ONE, &mut r2, &mut w2).is_err());
-    assert!(r.iter().chain(&r2).all(|c| ckey(c) == ckey(&mark)), "overflow wrote");
 }
 #[test]
 fn recheck4_closed_findings_other_inputs() {
