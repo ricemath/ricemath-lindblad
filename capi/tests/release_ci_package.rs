@@ -3,8 +3,11 @@
 use std::fs;
 
 fn workflow() -> String {
-    let p = format!("{}/../.github/workflows/release-ci.yml", env!("CARGO_MANIFEST_DIR"));
-    fs::read_to_string(&p).unwrap_or_else(|e| panic!("{p}: {e}"))
+    let p = format!(
+        "{}/../.github/workflows/release-ci.yml",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    fs::read_to_string(&p).unwrap_or_default()
 }
 
 /// The text of the job `name` (a two-space-indented key) up to the next job.
@@ -35,8 +38,14 @@ fn each_job_tests_the_unpacked_package() {
     for name in ["native", "musl", "emulated"] {
         let text = job(&wf, name);
         assert!(text.contains("cargo package"), "{name}: no cargo package");
-        assert!(text.contains("tar -xzf"), "{name}: the package is not unpacked");
-        assert!(text.contains("package-test"), "{name}: no package-test target folder");
+        assert!(
+            text.contains("tar -xzf"),
+            "{name}: the package is not unpacked"
+        );
+        assert!(
+            text.contains("package-test"),
+            "{name}: no package-test target folder"
+        );
         assert!(text.contains("unpacked"), "{name}: no unpacked folder");
     }
     assert!(job(&wf, "emulated").contains("cross test --release --target"));
@@ -49,7 +58,10 @@ fn each_job_tests_the_unpacked_package() {
 fn native_and_alpine_check_for_exactly_one_crate_file() {
     let wf = workflow();
     for name in ["native", "musl"] {
-        assert!(job(&wf, name).contains("expected exactly one .crate file"), "{name}");
+        assert!(
+            job(&wf, name).contains("expected exactly one .crate file"),
+            "{name}"
+        );
     }
 }
 
@@ -57,15 +69,26 @@ fn native_and_alpine_check_for_exactly_one_crate_file() {
 fn windows_path_goes_through_cygpath() {
     let text = job(&workflow(), "native");
     assert!(text.contains("cygpath -u"), "no cygpath");
-    assert!(text.contains("RUNNER_OS\" = Windows"), "cygpath is not limited to Windows");
+    assert!(
+        text.contains("RUNNER_OS\" = Windows"),
+        "cygpath is not limited to Windows"
+    );
 }
 
 #[test]
 fn cross_config_has_the_qemu_runners() {
     let p = format!("{}/../.github/cross.toml", env!("CARGO_MANIFEST_DIR"));
-    let text = fs::read_to_string(&p).unwrap_or_else(|e| panic!("{p}: {e}"));
+    let text = fs::read_to_string(&p).unwrap_or_default();
     for target in ["s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu"] {
-        let at = text.find(&format!("[target.{target}]")).expect("target table");
-        assert!(text[at..].lines().nth(1).is_some_and(|l| l == "runner = \"native\""), "{target}");
+        let at = text
+            .find(&format!("[target.{target}]"))
+            .expect("target table");
+        assert!(
+            text[at..]
+                .lines()
+                .nth(1)
+                .is_some_and(|l| l == "runner = \"native\""),
+            "{target}"
+        );
     }
 }
