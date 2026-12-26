@@ -24,7 +24,7 @@ use ricemath_lindblad::{
 
 fn rows() -> Vec<Vec<String>> {
     let mut all = table();
-    all.retain(|r| !r[0].starts_with("route_"));
+    all.retain(|r| !r[0].starts_with("route_") && !r[0].ends_with("_batch"));
     all
 }
 fn table() -> Vec<Vec<String>> {
@@ -471,13 +471,13 @@ fn call_batch<T: Float>(f: &str, lanes: usize, a: &[T]) -> Result<Vec<T>, Error>
 }
 #[test]
 fn batch_fresh_points_f64() {
-    let all: Vec<_> = rows().into_iter().filter(|r| r[0].ends_with("_batch")).collect();
+    let all: Vec<_> = table().into_iter().filter(|r| r[0].ends_with("_batch")).collect();
     assert!(all.len() >= 20, "batch rows in the fresh table");
     assert_eq!(replay_rows::<f64>(all.clone()), all.len());
 }
 #[test]
 fn batch_fresh_points_f32() {
-    let all: Vec<_> = rows().into_iter().filter(|r| r[0].ends_with("_batch")).collect();
+    let all: Vec<_> = table().into_iter().filter(|r| r[0].ends_with("_batch")).collect();
     assert_eq!(replay_rows::<f32>(all.clone()), all.len());
 }
 fn lcg(s: &mut u64) -> f64 {
