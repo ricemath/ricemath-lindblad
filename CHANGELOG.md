@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tests: the gate and the platform runs (`release-ci.yml`) now test the unpacked crate package, as a user gets it, with no python3, node or git. Tests of the repository itself (`bibliography`, `doc_examples`, `docs_reference`, `docs_rustdoc`, `fn_docs`, `lint_standard`, `sverif`, `validation_report_coverage`, `version_tree`) and their support files are no longer in the package; they still run in `tools/gate.sh`.
 - Tests: an edge table of all 41 functions (invalid values, the smallest subnormal number, the largest finite number, short and long buffers) and a check that each `read: none` citation in `spec/` says the text was not read (SVERIF findings F17 and F5). A second route for each of the 41 functions and a list of the error branches, each with its test (D7.3, D7.4).
 
 - The workflow `gate` in `.github/workflows/ci.yml` runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests only; task branches are no longer run on GitHub, and a newer run cancels an older one except for tags and releases.
