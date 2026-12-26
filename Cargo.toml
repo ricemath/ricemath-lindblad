@@ -12,15 +12,15 @@ repository = "https://github.com/ricemath/ricemath-lindblad"
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
-    "/CITATION.cff", "/Cargo.toml",
-    "/docs/metadata.toml", "/docs/sverif/report.md", "/docs/validation-report.json",
-    "/docs/guide/**", "/spec/adaptive.yaml", "/spec/expm.yaml", "/spec/generator.yaml",
-    "/spec/jumps.yaml", "/spec/observe.yaml", "/spec/operators.yaml", "/spec/propagate.yaml",
-    "/spec/qubit.yaml", "/spec/rk4.yaml", "/spec/steady.yaml",
-    "/spec/trajectory.yaml",
-    "/PLAN.md", "/docs/c-api.md", "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md",
-    "/docs/matlab.md", "/docs/python.md", "/docs/wasm.md", "/tools/lint/**",
+    "/CITATION.cff", "/Cargo.toml", "/docs/validation-report.json",
     "/.cargo/config.toml",
+    # Tests of the repository itself (documents, lint, generators) read files outside the
+    # package or start python3; they run in tools/gate.sh, not in the package.
+    "!/tests/bibliography.rs", "!/tests/bibliography/**", "!/tests/doc_examples.rs",
+    "!/tests/docs_reference.rs", "!/tests/docs_rustdoc.rs", "!/tests/fn_docs.rs",
+    "!/tests/lint_standard.rs", "!/tests/sverif.rs", "!/tests/sverif/**",
+    "!/tests/tool_present/**", "!/tests/validation_report_coverage.rs",
+    "!/tests/version_tree.rs",
 ]
 
 [lib]
