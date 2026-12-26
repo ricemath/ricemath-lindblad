@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tests: the f64 to f32 rounding test checks a NaN input only as a NaN, and a direct test checks that a NaN gives a NaN and -0.0 keeps its sign. IEEE 754 leaves the sign and payload of a NaN from a conversion open, so RISC-V (`0x7fc00000`) and x86-64 (`0xffc00000`) can differ; no result changed.
 - Tests: the gate and the platform runs (`release-ci.yml`) now test the unpacked crate package, as a user gets it, with no python3, node or git. Tests of the repository itself (`bibliography`, `doc_examples`, `docs_reference`, `docs_rustdoc`, `fn_docs`, `lint_standard`, `sverif`, `validation_report_coverage`, `version_tree`) and their support files are no longer in the package; they still run in `tools/gate.sh`.
 - Tests: an edge table of all 41 functions (invalid values, the smallest subnormal number, the largest finite number, short and long buffers) and a check that each `read: none` citation in `spec/` says the text was not read (SVERIF findings F17 and F5). A second route for each of the 41 functions and a list of the error branches, each with its test (D7.3, D7.4).
 
