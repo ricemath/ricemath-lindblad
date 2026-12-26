@@ -3442,7 +3442,7 @@ fn second_route(name: &str) -> f64 {
             ricemath_lindblad::effective_hamiltonian(&m, &mut e).unwrap();
             let ll = mm(2, &dag(2, &f.l), &f.l);
             let anti: Vec<C> = ll.iter().map(|z| z.mul_neg_i().scale(0.5 * f.g[0])).collect();
-            gap(&e, &add(&f.h, &anti, C::real(-1.0)))
+            gap(&e, &add(&f.h, &anti, C::one()))
         }
         "steady_state" => {
             let mut s = big(4);
@@ -3470,7 +3470,7 @@ fn second_route(name: &str) -> f64 {
             gap(&o4, &exact(t))
         }
         "evolve_rk4_driven" => {
-            // a drive of amplitude 0 is the plain rk4 route
+            // a zero drive operator is the plain rk4 route
             let mut o = big(4);
             ricemath_lindblad::evolve_rk4_driven(&m, &big(4), 1.3, &f.rho, t, 200, &mut o, &mut w[..20]).unwrap();
             evolve_rk4(&m, &f.rho, t, 200, &mut o4, &mut w[..20]).unwrap();
