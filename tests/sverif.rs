@@ -2654,7 +2654,7 @@ const FUNCTIONS: [Row; 41] = [
     ("evolve_exact", &[("t", 1.0, false)], &["rho", "h", "l", "rates"], [4, 0, 64], 1),
     ("evolve_rk4", &[("t", 1.0, false)], &["rho", "h", "l", "rates"], [4, 0, 20], 1),
     ("evolve_rk4_driven", &[("omega", 1.0, false), ("t", 1.0, false)], &["h1", "rho", "h", "l", "rates"], [4, 0, 20], 1),
-    ("evolve_adaptive", &[("t", 1.0, true), ("tol", 1.0e-6, true)], &["rho", "h", "l", "rates"], [4, 0, 48], 1),
+    ("evolve_adaptive", &[("t", 1.0, true), ("tol", 1.0e-2, true)], &["rho", "h", "l", "rates"], [4, 0, 48], 1),
     ("jump_probabilities", &[], &["psi", "h", "l", "rates"], [0, 1, 0], 1),
     ("apply_jump", &[], &["psi", "h", "l", "rates"], [2, 0, 0], 1),
     ("normalize_ket", &[], &["psi"], [2, 0, 0], 1),
