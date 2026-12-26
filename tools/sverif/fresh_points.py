@@ -26,7 +26,7 @@ except ImportError:
 F = importlib.import_module("formulas")
 M = importlib.import_module("mirror")
 
-DATE = "2026-12-06"
+DATE = "2026-12-26"
 Mat: TypeAlias = Any
 
 
@@ -552,6 +552,92 @@ X_ROUTES = {
 }
 
 
+BATCH_WIDTH = {
+    "bloch_state_batch": 3,
+    "bloch_vector_batch": 8,
+    "driven_qubit_steady_state_batch": 4,
+}
+
+
+def lanes_of(fn: str, args: list[float]) -> list[list[float]]:
+    """Split the lane-major argument list of a batch row into one list per lane."""
+    w = BATCH_WIDTH[fn]
+    return [args[k : k + w] for k in range(0, len(args), w)]
+
+
+def batch_oracle(fn: str, args: list[float]) -> list[Any]:
+    """Route O of a batch row: the closed form (mpmath, 60 digits) of each lane, in lane order."""
+    one = {
+        "bloch_state_batch": ORACLES["bloch_state"],
+        "bloch_vector_batch": ORACLES["bloch_vector"],
+        "driven_qubit_steady_state_batch": F.o_driven,
+    }[fn]
+    return [v for lane in lanes_of(fn, args) for v in one("-", [], lane)]
+
+
+def batch_x(fn: str, _d: int, args: list[float]) -> list[float]:
+    """Route X of a batch row: Pauli sums and traces (numpy) or the scipy closed form, per lane."""
+    one = {
+        "bloch_state_batch": partial(x_bloch, "state", 2),
+        "bloch_vector_batch": partial(x_bloch, "vec", 2),
+        "driven_qubit_steady_state_batch": partial(F.XROUTES["driven_qubit_steady_state"], "-", []),
+    }[fn]
+    return [v for lane in lanes_of(fn, args) for v in one(lane)]
+
+
+for _name in BATCH_WIDTH:
+    X_ROUTES[_name] = partial(batch_x, _name)
+
+
+def bloch_rho(x: float, y: float, z: float) -> list[float]:
+    """Row-major rho of a Bloch point, each entry rounded to f32 and exactly Hermitian."""
+    return [f32((1 - z) / 2), 0.0, f32(x / 2), f32(-y / 2), f32(x / 2), f32(y / 2),
+            f32((1 + z) / 2), 0.0]
+
+
+def batch_points() -> list[tuple[str, list[int], list[float], list[Any]]]:
+    """Fresh multi-lane rows: random lanes in range, near each range end, each side of a regime."""
+    rng = np.random.default_rng(20261226)
+    ball: list[tuple[float, float, float]] = []
+    for _ in range(14):
+        v = rng.normal(size=3)
+        ball.append(tuple(f32(float(c)) for c in v / np.linalg.norm(v) * rng.uniform(0.05, 0.95)))
+    ends = [(0.0, 0.0, 1.0), (0.0, 0.0, -1.0), (1.0, 0.0, 0.0), (0.0, -1.0, 0.0),
+            (f32(0.6), f32(0.8), 0.0), (f32(1e-7), f32(-1e-7), f32(1 - 1e-6)),
+            (f32(0.0013), f32(-0.0021), f32(-0.9999))]
+    drive: list[tuple[float, ...]] = []
+    for _ in range(12):
+        om, de = rng.uniform(-6, 6, size=2)
+        g1, gp = rng.uniform(0.05, 2.0, size=2)
+        drive.append(tuple(f32(float(c)) for c in (om, de, g1, gp)))
+    # Regime changes: weak against strong drive (om^2 against g1 g2), g1 = 0, gp = 0, large rates.
+    drive += [tuple(f32(c) for c in r) for r in (
+        (0.0013, 0.31, 0.97, 0.43), (41.0, -0.7, 0.9, 0.2), (0.0, 1.7, 0.6, 0.0),
+        (2.3, 0.0, 1e-3, 0.37), (-1.9, 3.1, 1e-4, 1e-4), (0.77, -0.29, 480.0, 310.0),
+        (f32(1.3), f32(0.41), f32(0.11), 0.0))]
+    seen = {k[2] for k in fixture_keys()}
+    rows: list[tuple[str, list[int], list[float], list[Any]]] = []
+
+    def add(fn: str, lanes: list[list[float]]) -> None:
+        for lane in lanes:
+            assert tuple(lane) not in seen, f"fixture input reused: {fn}"
+        flat = [v for lane in lanes for v in lane]
+        rows.append((fn, [len(lanes)], flat, batch_oracle(fn, flat)))
+
+    pts = [list(p) for p in ball + ends]
+    for k in range(0, len(pts), 3):
+        add("bloch_state_batch", pts[k : k + 3])
+        add("bloch_vector_batch", [bloch_rho(*p) for p in pts[k : k + 3]])
+    add("bloch_state_batch", pts[:7])
+    add("bloch_vector_batch", [bloch_rho(*p) for p in pts[7:14]])
+    lanes = [list(r) for r in drive]
+    for k in range(0, len(lanes), 3):
+        add("driven_qubit_steady_state_batch", lanes[k : k + 3])
+    add("driven_qubit_steady_state_batch", lanes[:8])
+    add("driven_qubit_steady_state_batch", lanes[8:])
+    return rows
+
+
 def driven_oracle(ints: list[int], args: list[float], *, route_x: bool = False) -> list[Any]:
     """Discrete RK4: O uses commutators, X composes stage matrices on vec(rho)."""
     d, h, ls, g, rest = F.model(ints, args)
@@ -871,6 +957,26 @@ def route_points() -> list[tuple]:
     return rows
 
 
+def batch_lines() -> list[str]:
+    """Rows of the batch functions: route O (mpmath), route X (numpy or scipy), scale policy."""
+    seen = {k[2] for k in fixture_keys()}
+    new = []
+    for fn, ints, args, o in batch_points():
+        x = batch_x(fn, 0, args)
+        assert len(x) == len(o)
+        scale = max(1.0, *(float(abs(v)) for v in o))
+        assert max(abs(float(v) - w) for v, w in zip(o, x, strict=True)) <= 512 * np.finfo(
+            float
+        ).eps * scale, f"O/X: {fn}"
+        assert all(tuple(lane) not in seen for lane in lanes_of(fn, args))
+        ser = ";".join(mp.nstr(v, 17, min_fixed=-30, max_fixed=30) for v in o)
+        xs = ";".join(mp.nstr(v, 17, min_fixed=-30, max_fixed=30) for v in x)
+        fields = [repr(scale), "128", "128", "0.0", "0.0", "0.0", "1.0"]
+        new.append("\t".join([fn, ";".join(map(str, ints)), ";".join(repr(v) for v in args),
+                              ser, xs, *fields]))
+    return new
+
+
 def main() -> None:
     """Generate or check all values, scales and bounds reproducibly."""
     ap = argparse.ArgumentParser()
@@ -923,6 +1029,7 @@ def main() -> None:
     for fn, ints, args, o, x, fields in route_points():
         head = [fn, ";".join(map(str, ints)), ";".join(repr(v) for v in args)]
         out.append("\t".join([*head, serial(o), serial(x), *fields]))
+    out.extend(batch_lines())
     path = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     text = "\n".join(out) + "\n"
     if opt.check:

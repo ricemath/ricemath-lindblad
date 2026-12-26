@@ -1,6 +1,10 @@
 //! SVERIF fresh oracle, edge and error checks for `docs/sverif/dod.md`.
 #[cfg(test)]
 mod common;
+use ricemath_lindblad::batch::{
+    BatchError, batch_kernel, bloch_state_batch, bloch_vector_batch,
+    driven_qubit_steady_state_batch, force_scalar_kernel,
+};
 use ricemath_lindblad::observe::{
     expectation, hermitian_eigensystem, hermitian_eigenvalues, hermiticity_defect, purity_of,
     state_fidelity, trace_distance, trace_of, von_neumann_entropy,
@@ -20,7 +24,7 @@ use ricemath_lindblad::{
 
 fn rows() -> Vec<Vec<String>> {
     let mut all = table();
-    all.retain(|r| !r[0].starts_with("route_"));
+    all.retain(|r| !r[0].starts_with("route_") && !r[0].ends_with("_batch"));
     all
 }
 fn table() -> Vec<Vec<String>> {
@@ -136,6 +140,9 @@ fn call_bloch<T: Float>(f: &str, i: &[usize], a: &[T]) -> Result<Vec<T>, Error> 
             bloch_state(a[0], a[1], a[2], &mut out)?;
             Ok(common::flat(&out))
         }
+        "bloch_state_batch" | "bloch_vector_batch" | "driven_qubit_steady_state_batch" => {
+            call_batch(f, i[0], a)
+        }
         "normalize_ket" => {
             let mut out = common::zeros(i[0]);
             let norm = normalize_ket(i[0], &cm(a), &mut out)?;
@@ -244,8 +251,10 @@ fn correlation_call<T: Float>(f: &str, i: &[usize], values: &[T]) -> Result<Vec<
     Ok(common::flat(&out))
 }
 fn replay_fresh<T: Float>() -> usize {
-    let all = rows();
-    for r in &all {
+    replay_rows::<T>(&rows())
+}
+fn replay_rows<T: Float>(all: &[Vec<String>]) -> usize {
+    for r in all {
         let ints = if r[1] == "-" {
             vec![]
         } else {
@@ -434,6 +443,559 @@ fn binding_report_lists_41_functions() {
 type C = Complex<f64>;
 /// Largest route O fixture k for the spectral checks; bound is `K * eps * max(1, scale)`.
 const K: f64 = 64.0;
+// ---- Scope added since 2026-12-09: the batch functions (D1.14, D2.19 to D2.21, D3.24 to D3.28,
+// D4.21 to D4.24, D7.7). Inputs come from a small LCG, never from fixtures; expected lane values are
+// the scalar functions, whose own values are checked against route O and route X by the fresh table.
+fn call_batch<T: Float>(f: &str, lanes: usize, a: &[T]) -> Result<Vec<T>, Error> {
+    let col = |w: usize, k: usize| -> Vec<T> { a.iter().skip(k).step_by(w).copied().collect() };
+    let lane_err = |e: BatchError| match e {
+        BatchError::Lane { error, .. } => error,
+        other => panic!("unexpected batch error {other:?}"),
+    };
+    let mut out = common::zeros::<T>(4 * lanes);
+    match f {
+        "bloch_state_batch" => {
+            bloch_state_batch(&col(3, 0), &col(3, 1), &col(3, 2), &mut out).map_err(lane_err)?;
+        }
+        "driven_qubit_steady_state_batch" => {
+            driven_qubit_steady_state_batch(
+                &col(4, 0),
+                &col(4, 1),
+                &col(4, 2),
+                &col(4, 3),
+                &mut out,
+            )
+            .map_err(lane_err)?;
+        }
+        _ => {
+            let mut v = vec![T::ZERO; 3 * lanes];
+            bloch_vector_batch(&common::cm(a), &mut v).map_err(lane_err)?;
+            return Ok(v);
+        }
+    }
+    Ok(common::flat(&out))
+}
+#[test]
+fn batch_fresh_points_f64() {
+    let all: Vec<_> = table()
+        .into_iter()
+        .filter(|r| r[0].ends_with("_batch"))
+        .collect();
+    assert!(all.len() >= 20, "batch rows in the fresh table");
+    assert_eq!(replay_rows::<f64>(&all), all.len());
+}
+#[test]
+fn batch_fresh_points_f32() {
+    let all: Vec<_> = table()
+        .into_iter()
+        .filter(|r| r[0].ends_with("_batch"))
+        .collect();
+    assert_eq!(replay_rows::<f32>(&all), all.len());
+}
+type ScalarFn<'a, E> = dyn Fn(usize, &mut [E]) -> Result<(), Error> + 'a;
+type BatchFn<'a, E> = dyn Fn(&mut [E]) -> Result<(), BatchError> + 'a;
+fn lcg(s: &mut u64) -> f64 {
+    *s = s
+        .wrapping_mul(6_364_136_223_846_793_005)
+        .wrapping_add(1_442_695_040_888_963_407);
+    f64::from(u32::try_from(*s >> 32).unwrap_or(0)) / 4_294_967_296.0
+}
+fn draw<T: Float>(s: &mut u64, lo: f64, hi: f64) -> T {
+    T::from_f64(lo + (hi - lo) * lcg(s))
+}
+type Lanes<T> = (Vec<T>, Vec<T>, Vec<T>, Vec<T>);
+fn state_in<T: Float>(n: usize, seed: u64) -> Lanes<T> {
+    let mut s = seed;
+    let mut v = |lo, hi| {
+        (0..n)
+            .map(|_| draw::<T>(&mut s, lo, hi))
+            .collect::<Vec<T>>()
+    };
+    (v(-0.55, 0.55), v(-0.55, 0.55), v(-0.55, 0.55), Vec::new())
+}
+fn drive_in<T: Float>(n: usize, seed: u64) -> Lanes<T> {
+    let mut s = seed;
+    let mut v = |lo, hi| {
+        (0..n)
+            .map(|_| draw::<T>(&mut s, lo, hi))
+            .collect::<Vec<T>>()
+    };
+    (v(-3.0, 3.0), v(-3.0, 3.0), v(0.1, 1.1), v(0.1, 1.1))
+}
+fn rho_in<T: Float>(n: usize, seed: u64) -> Vec<Complex<T>> {
+    let (x, y, z, _) = state_in::<T>(n, seed);
+    let mut out = common::zeros::<T>(4 * n);
+    bloch_state_batch(&x, &y, &z, &mut out).unwrap();
+    out
+}
+fn ckey<T: Float>(z: &Complex<T>) -> (u64, u64) {
+    (z.re.to_f64().to_bits(), z.im.to_f64().to_bits())
+}
+fn fkey<T: Float>(v: &T) -> (u64, u64) {
+    (v.to_f64().to_bits(), 0)
+}
+/// Runs `scalar` per lane and `batch` on all lanes; the lane results must be the same bits, the
+/// failed lanes must be untouched, and the batch error must name the first failed lane.
+fn check_lanes<E: Clone>(
+    n: usize,
+    w: usize,
+    sentinel: &E,
+    key: &dyn Fn(&E) -> (u64, u64),
+    scalar: &ScalarFn<'_, E>,
+    batch: &BatchFn<'_, E>,
+) -> Option<usize> {
+    let mut want = vec![sentinel.clone(); n * w];
+    let mut first = None;
+    for i in 0..n {
+        let mut tmp = vec![sentinel.clone(); w];
+        match scalar(i, &mut tmp) {
+            Ok(()) => want[i * w..(i + 1) * w].clone_from_slice(&tmp),
+            Err(e) => {
+                first.get_or_insert((i, e));
+                assert!(
+                    tmp.iter().all(|t| key(t) == key(sentinel)),
+                    "scalar wrote on error"
+                );
+            }
+        }
+    }
+    let mut got = vec![sentinel.clone(); n * w];
+    match (first, batch(&mut got)) {
+        (None, Ok(())) => {}
+        (Some((i, e)), Err(BatchError::Lane { index, error })) => {
+            assert_eq!(
+                (index, format!("{error:?}")),
+                (i, format!("{e:?}")),
+                "first bad lane"
+            );
+        }
+        (f, r) => panic!("scalar first error {f:?}, batch {r:?}"),
+    }
+    for (k, (g, h)) in got.iter().zip(&want).enumerate() {
+        assert_eq!(key(g), key(h), "lane {} entry {}", k / w, k % w);
+    }
+    first.map(|f| f.0)
+}
+fn check_state<T: Float>(x: &[T], y: &[T], z: &[T]) -> Option<usize> {
+    let sc = |i: usize, o: &mut [Complex<T>]| bloch_state(x[i], y[i], z[i], o);
+    let ba = |o: &mut [Complex<T>]| bloch_state_batch(x, y, z, o);
+    check_lanes(
+        x.len(),
+        4,
+        &Complex::new(T::from_f64(7.0), T::from_f64(-7.0)),
+        &ckey,
+        &sc,
+        &ba,
+    )
+}
+fn check_vector<T: Float>(rho: &[Complex<T>]) -> Option<usize> {
+    let sc = |i: usize, o: &mut [T]| bloch_vector(&rho[4 * i..4 * i + 4], o);
+    let ba = |o: &mut [T]| bloch_vector_batch(rho, o);
+    check_lanes(rho.len() / 4, 3, &T::from_f64(7.0), &fkey, &sc, &ba)
+}
+fn check_driven<T: Float>(p: &Lanes<T>) -> Option<usize> {
+    let sc = |i: usize, o: &mut [Complex<T>]| driven(p.0[i], p.1[i], p.2[i], p.3[i], o);
+    let ba = |o: &mut [Complex<T>]| driven_qubit_steady_state_batch(&p.0, &p.1, &p.2, &p.3, o);
+    check_lanes(
+        p.0.len(),
+        4,
+        &Complex::new(T::from_f64(7.0), T::from_f64(-7.0)),
+        &ckey,
+        &sc,
+        &ba,
+    )
+}
+fn signatures<T: Float>() {
+    // Given each batch function, when it is called with one lane, then it compiles and is Ok.
+    let mut o = common::zeros::<T>(4);
+    let z = T::ZERO;
+    assert_eq!(bloch_state_batch(&[z], &[z], &[T::ONE], &mut o), Ok(()));
+    let mut v = [z; 3];
+    assert_eq!(bloch_vector_batch(&o, &mut v), Ok(()));
+    let r: Result<(), BatchError> =
+        driven_qubit_steady_state_batch(&[z], &[z], &[T::ONE], &[T::HALF], &mut o);
+    assert_eq!(r, Ok(()));
+}
+#[test]
+fn batch_signatures() {
+    signatures::<f64>();
+    signatures::<f32>();
+    let k: &'static str = batch_kernel();
+    let f: fn(bool) = force_scalar_kernel;
+    let _ = (k, f);
+}
+fn length_errors<T: Float>() {
+    // Given a slice of the wrong length, when a batch function runs, then the error names the
+    // argument, the lengths, and nothing is written; empty slices are Ok.
+    let s = T::from_f64(7.0);
+    let (x, y, z) = (vec![T::ZERO; 3], vec![T::ZERO; 3], vec![T::ZERO; 3]);
+    let want = |name: &'static str, expected, actual| {
+        Err(BatchError::Length {
+            name,
+            expected,
+            actual,
+        })
+    };
+    let mut o = vec![Complex::new(s, s); 12];
+    assert_eq!(bloch_state_batch(&x, &y[..2], &z, &mut o), want("y", 3, 2));
+    assert_eq!(bloch_state_batch(&x, &y, &z[..1], &mut o), want("z", 3, 1));
+    assert_eq!(
+        bloch_state_batch(&x, &y, &z, &mut o[..11]),
+        want("out", 12, 11)
+    );
+    assert_eq!(
+        bloch_state_batch(&x, &y, &z, &mut o[..0]),
+        want("out", 12, 0)
+    );
+    assert!(o.iter().all(|c| ckey(c) == ckey(&Complex::new(s, s))));
+    let mut v = vec![s; 6];
+    assert_eq!(bloch_vector_batch(&o[..4], &mut v[..4]), want("out", 3, 4));
+    assert_eq!(bloch_vector_batch(&o[..4], &mut v), want("rho", 8, 4));
+    assert_eq!(bloch_vector_batch(&o[..12], &mut v), want("rho", 8, 12));
+    assert!(v.iter().all(|c| fkey(c) == fkey(&s)));
+    assert_eq!(bloch_state_batch::<T>(&[], &[], &[], &mut []), Ok(()));
+    assert_eq!(bloch_vector_batch::<T>(&[], &mut []), Ok(()));
+    let (a, b, c) = (&x[..], &y[..], &z[..]);
+    let mut o = vec![Complex::new(s, s); 12];
+    assert_eq!(
+        driven_qubit_steady_state_batch(a, &b[..1], c, c, &mut o),
+        want("detuning", 3, 1)
+    );
+    assert_eq!(
+        driven_qubit_steady_state_batch(a, b, &c[..2], c, &mut o),
+        want("gamma1", 3, 2)
+    );
+    assert_eq!(
+        driven_qubit_steady_state_batch(a, b, c, &c[..0], &mut o),
+        want("gamma_phi", 3, 0)
+    );
+    assert_eq!(
+        driven_qubit_steady_state_batch(a, b, c, c, &mut o[..8]),
+        want("out", 12, 8)
+    );
+    assert!(o.iter().all(|c| ckey(c) == ckey(&Complex::new(s, s))));
+    assert_eq!(
+        driven_qubit_steady_state_batch::<T>(&[], &[], &[], &[], &mut []),
+        Ok(())
+    );
+}
+#[test]
+fn batch_length_errors() {
+    length_errors::<f64>();
+    length_errors::<f32>();
+}
+fn lane_errors<T: Float>() {
+    // Given invalid lanes at the first, middle, chunk-end and last positions, when a batch runs,
+    // then the first bad index and the scalar error come back and the good lanes are complete.
+    for bad in [
+        vec![0],
+        vec![5],
+        vec![63],
+        vec![64],
+        vec![69],
+        vec![10, 66],
+        vec![68, 69],
+    ] {
+        let (mut x, y, z, _) = state_in::<T>(70, 11);
+        for (n, &k) in bad.iter().enumerate() {
+            x[k] = if n == 0 { T::NAN } else { T::INFINITY };
+        }
+        assert_eq!(check_state(&x, &y, &z), Some(bad[0]));
+        let mut rho = rho_in::<T>(70, 12);
+        for (n, &k) in bad.iter().enumerate() {
+            rho[4 * k + 1] = Complex::new(if n == 0 { T::NAN } else { T::INFINITY }, T::ZERO);
+        }
+        assert_eq!(check_vector(&rho), Some(bad[0]));
+        let mut p = drive_in::<T>(70, 13);
+        for (n, &k) in bad.iter().enumerate() {
+            p.0[k] = if n == 0 { T::NAN } else { T::INFINITY };
+        }
+        assert_eq!(check_driven(&p), Some(bad[0]));
+        let mut p = drive_in::<T>(70, 14);
+        p.2[bad[0]] = T::from_f64(-0.5);
+        assert_eq!(check_driven(&p), Some(bad[0]));
+    }
+}
+#[test]
+fn batch_lane_errors() {
+    lane_errors::<f64>();
+    lane_errors::<f32>();
+}
+fn chunk_boundaries<T: Float>() {
+    for n in [1, 2, 63, 64, 65, 127, 128, 129, 200] {
+        let (x, y, z, _) = state_in::<T>(n, 21 + n as u64);
+        assert_eq!(check_state(&x, &y, &z), None, "state, {n} lanes");
+        assert_eq!(
+            check_vector(&rho_in::<T>(n, 22 + n as u64)),
+            None,
+            "vector, {n} lanes"
+        );
+        assert_eq!(
+            check_driven(&drive_in::<T>(n, 23 + n as u64)),
+            None,
+            "driven, {n} lanes"
+        );
+    }
+}
+#[test]
+fn batch_chunk_boundaries() {
+    chunk_boundaries::<f64>();
+    chunk_boundaries::<f32>();
+}
+fn edge_lanes<T: Float>() {
+    // Given edge values mixed in one call, then each lane is the scalar result or the scalar error.
+    let sub = T::MIN_POSITIVE * T::HALF * T::HALF;
+    let edge = [
+        T::ZERO,
+        -T::ZERO,
+        sub,
+        -sub,
+        T::MIN_POSITIVE,
+        T::EPSILON,
+        T::ONE,
+        -T::ONE,
+        T::from_f64(0.5),
+        T::MAX,
+        -T::MAX,
+        T::NAN,
+        T::INFINITY,
+        -T::INFINITY,
+    ];
+    let n = edge.len();
+    let mut s = 31;
+    let others: Vec<T> = (0..n).map(|_| draw::<T>(&mut s, -0.5, 0.5)).collect();
+    check_state(&edge, &others, &others);
+    check_state(&others, &edge, &others);
+    check_state(&others, &others, &edge);
+    let rho: Vec<Complex<T>> = edge
+        .iter()
+        .flat_map(|&v| {
+            [
+                Complex::new(v, T::ZERO),
+                Complex::new(v, v),
+                Complex::new(v, -v),
+                Complex::new(T::HALF, T::ZERO),
+            ]
+        })
+        .collect();
+    check_vector(&rho);
+    let d = |k: usize| -> Lanes<T> {
+        let mut p = (
+            others.clone(),
+            others.clone(),
+            others.iter().map(|v| v.abs() + T::HALF).collect::<Vec<T>>(),
+            others.iter().map(|v| v.abs() + T::HALF).collect::<Vec<T>>(),
+        );
+        match k {
+            0 => p.0.clone_from(&edge.to_vec()),
+            1 => p.1.clone_from(&edge.to_vec()),
+            2 => p.2.clone_from(&edge.to_vec()),
+            _ => p.3.clone_from(&edge.to_vec()),
+        }
+        p
+    };
+    for k in 0..4 {
+        check_driven(&d(k));
+    }
+    let zero = vec![T::ZERO; 3];
+    let first = check_driven(&(zero.clone(), zero.clone(), zero.clone(), zero));
+    assert_eq!(
+        first,
+        Some(0),
+        "gamma1 = gamma_phi = 0 is refused by the scalar function"
+    );
+    let (g, p) = (vec![T::ZERO; 3], vec![T::from_f64(0.25); 3]);
+    assert_eq!(
+        check_driven(&(vec![T::ONE; 3], g.clone(), g, p)),
+        Some(0),
+        "gamma1 = 0 is refused"
+    );
+}
+#[test]
+fn batch_edge_lanes() {
+    edge_lanes::<f64>();
+    edge_lanes::<f32>();
+}
+static KERNEL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+#[test]
+fn batch_kernel_names() {
+    let _g = KERNEL
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    force_scalar_kernel(false);
+    assert!(matches!(batch_kernel(), "scalar" | "avx2" | "neon"));
+    force_scalar_kernel(true);
+    force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    force_scalar_kernel(false);
+}
+fn bits_equal<T: Float>() {
+    for force in [true, false] {
+        force_scalar_kernel(force);
+        for n in [1, 7, 64, 65, 130] {
+            let (x, y, z, _) = state_in::<T>(n, 41 + n as u64);
+            assert_eq!(check_state(&x, &y, &z), None);
+            assert_eq!(check_vector(&rho_in::<T>(n, 42 + n as u64)), None);
+            assert_eq!(check_driven(&drive_in::<T>(n, 43 + n as u64)), None);
+        }
+    }
+    force_scalar_kernel(false);
+}
+#[test]
+fn batch_lane_bits_equal_scalar() {
+    let _g = KERNEL
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    bits_equal::<f64>();
+    bits_equal::<f32>();
+}
+fn lane_order<T: Float>() {
+    let n = 77;
+    let (x, y, z, _) = state_in::<T>(n, 51);
+    let (mut a, mut b) = (common::zeros::<T>(4 * n), common::zeros::<T>(4 * n));
+    bloch_state_batch(&x, &y, &z, &mut a).unwrap();
+    let rev = |v: &[T]| v.iter().rev().copied().collect::<Vec<T>>();
+    bloch_state_batch(&rev(&x), &rev(&y), &rev(&z), &mut b).unwrap();
+    for i in 0..n {
+        for j in 0..4 {
+            assert_eq!(
+                ckey(&a[4 * i + j]),
+                ckey(&b[4 * (n - 1 - i) + j]),
+                "state lane {i}"
+            );
+        }
+    }
+    let p = drive_in::<T>(n, 52);
+    let (mut a, mut b) = (common::zeros::<T>(4 * n), common::zeros::<T>(4 * n));
+    driven_qubit_steady_state_batch(&p.0, &p.1, &p.2, &p.3, &mut a).unwrap();
+    driven_qubit_steady_state_batch(&rev(&p.0), &rev(&p.1), &rev(&p.2), &rev(&p.3), &mut b)
+        .unwrap();
+    for i in 0..n {
+        for j in 0..4 {
+            assert_eq!(
+                ckey(&a[4 * i + j]),
+                ckey(&b[4 * (n - 1 - i) + j]),
+                "driven lane {i}"
+            );
+        }
+    }
+    let rho = rho_in::<T>(n, 53);
+    let mut flipped = Vec::new();
+    for i in (0..n).rev() {
+        flipped.extend_from_slice(&rho[4 * i..4 * i + 4]);
+    }
+    let (mut u, mut w) = (vec![T::ZERO; 3 * n], vec![T::ZERO; 3 * n]);
+    bloch_vector_batch(&rho, &mut u).unwrap();
+    bloch_vector_batch(&flipped, &mut w).unwrap();
+    for i in 0..n {
+        for j in 0..3 {
+            assert_eq!(
+                fkey(&u[3 * i + j]),
+                fkey(&w[3 * (n - 1 - i) + j]),
+                "vector lane {i}"
+            );
+        }
+    }
+}
+#[test]
+fn batch_lane_order() {
+    lane_order::<f64>();
+    lane_order::<f32>();
+}
+fn roundtrip<T: Float>() {
+    let n = 100;
+    let (x, y, z, _) = state_in::<T>(n, 61);
+    let mut rho = common::zeros::<T>(4 * n);
+    bloch_state_batch(&x, &y, &z, &mut rho).unwrap();
+    let mut v = vec![T::ZERO; 3 * n];
+    bloch_vector_batch(&rho, &mut v).unwrap();
+    let tol = 8.0 * common::eps::<T>();
+    for i in 0..n {
+        let r = &rho[4 * i..4 * i + 4];
+        assert!(
+            common::within((r[0].re + r[3].re - T::ONE).abs().to_f64(), tol),
+            "trace {i}"
+        );
+        assert_eq!(
+            ckey(&r[1]),
+            ckey(&Complex::new(r[2].re, -r[2].im)),
+            "hermitian {i}"
+        );
+        for (got, want) in v[3 * i..3 * i + 3].iter().zip([x[i], y[i], z[i]]) {
+            assert!(
+                common::within((*got - want).abs().to_f64(), tol),
+                "round trip {i}"
+            );
+        }
+    }
+}
+#[test]
+fn batch_roundtrip() {
+    roundtrip::<f64>();
+    roundtrip::<f32>();
+}
+fn other_inputs<T: Float>() {
+    // Recheck 4 of F17 (closed by the R4-1 row): inputs of the same kind as the R4-1 witnesses that
+    // are not in them: other functions for D3.1, D3.2, D3.5, D3.6 and D3.20.
+    let mark = Complex::new(T::from_f64(7.0), T::from_f64(-7.0));
+    let tail = |out: &[Complex<T>], from: usize| out[from..].iter().all(|c| ckey(c) == ckey(&mark));
+    let mut o = vec![mark; 14];
+    assert!(destroy(3, &mut o[..8]).is_err() && thermal_state(3, T::HALF, &mut o[..8]).is_err());
+    assert!(number_operator(4, &mut o[..13]).is_err());
+    assert!(tail(&o, 0), "a refused call wrote");
+    assert!(
+        destroy(3, &mut o).is_ok() && tail(&o, 9),
+        "tail after destroy"
+    );
+    let mut o = vec![mark; 14];
+    assert!(
+        thermal_state(3, T::HALF, &mut o).is_ok() && tail(&o, 9),
+        "tail after thermal_state"
+    );
+    let mut o = vec![mark; 14];
+    assert!(
+        thermal_state(3, -T::ONE, &mut o).is_err() && thermal_state(3, T::NAN, &mut o).is_err()
+    );
+    assert!(thermal_state(0, T::HALF, &mut o).is_err());
+    assert!(coherent_ket(3, Complex::new(T::INFINITY, T::ZERO), &mut o).is_err());
+    assert!(tail(&o, 0), "a refused call wrote");
+    let nan = [Complex::new(T::NAN, T::ZERO), Complex::zero()];
+    assert!(normalize_ket(2, &nan, &mut o).is_err() && normalize_ket(0, &nan, &mut o).is_err());
+    let (mut w, mut r) = (vec![mark; 2], vec![mark; 1]);
+    let big = [Complex::new(T::from_f64(1.0e300), T::ZERO)];
+    let (mut r2, mut w2) = (vec![mark; 1], vec![mark; 2]);
+    assert!(complex_expm(1, &big, T::from_f64(1.0e300), &mut r, &mut w).is_err());
+    let near = [Complex::new(T::MAX, T::ZERO)];
+    assert!(complex_expm(1, &near, T::ONE, &mut r2, &mut w2).is_err());
+}
+#[test]
+fn recheck4_closed_findings_other_inputs() {
+    other_inputs::<f64>();
+    other_inputs::<f32>();
+}
+#[test]
+#[ignore = "F18"]
+fn f18_batch_functions_have_a_spec() {
+    // D1.13 and D6.7: AGENTS.md section 6 point 3 asks for a spec with routes O, X and P for every
+    // public function. No file of spec/ names a batch function (found: none), so this fails.
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
+    let mut specs = String::new();
+    for e in std::fs::read_dir(dir).expect("spec/") {
+        let p = e.expect("entry").path();
+        specs += &std::fs::read_to_string(p).unwrap_or_default();
+    }
+    for name in [
+        "batch_kernel",
+        "force_scalar_kernel",
+        "bloch_state_batch",
+        "bloch_vector_batch",
+        "driven_qubit_steady_state_batch",
+    ] {
+        assert!(specs.contains(name), "{name} is in no spec file");
+    }
+}
 fn bound(scale: f64) -> f64 {
     K * common::eps::<f64>() * scale.max(1.0)
 }
