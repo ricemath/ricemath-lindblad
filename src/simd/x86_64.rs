@@ -3,12 +3,11 @@
 //! valid; the caller runs every other lane with the scalar function.
 
 use core::arch::x86_64::{
-    __m256d, _mm256_add_pd, _mm256_and_pd, _mm256_castpd_si256, _mm256_castsi256_pd,
-    _mm256_cmp_pd, _mm256_div_pd, _mm256_loadu_pd, _mm256_max_pd, _mm256_movemask_pd,
-    _mm256_mul_pd, _mm256_permute2f128_pd, _mm256_set1_epi64x, _mm256_set1_pd,
-    _mm256_srli_epi64, _mm256_storeu_pd, _mm256_sub_epi64, _mm256_slli_epi64, _mm256_sub_pd,
-    _mm256_unpackhi_pd, _mm256_unpacklo_pd, _mm256_xor_pd, _mm256_setzero_pd,
-    _CMP_GE_OQ, _CMP_GT_OQ, _CMP_LE_OQ, _CMP_LT_OQ,
+    __m256d, _CMP_GE_OQ, _CMP_GT_OQ, _CMP_LE_OQ, _CMP_LT_OQ, _mm256_add_pd, _mm256_and_pd,
+    _mm256_castpd_si256, _mm256_castsi256_pd, _mm256_cmp_pd, _mm256_div_pd, _mm256_loadu_pd,
+    _mm256_max_pd, _mm256_movemask_pd, _mm256_mul_pd, _mm256_permute2f128_pd, _mm256_set1_epi64x,
+    _mm256_set1_pd, _mm256_setzero_pd, _mm256_slli_epi64, _mm256_srli_epi64, _mm256_storeu_pd,
+    _mm256_sub_epi64, _mm256_sub_pd, _mm256_unpackhi_pd, _mm256_unpacklo_pd, _mm256_xor_pd,
 };
 
 use crate::batch::{avx2, is_f64};
@@ -84,7 +83,10 @@ fn put(out: &mut [Complex<f64>], ground: __m256d, re: __m256d, im: __m256d, exci
 fn state_f64(x: &[f64], y: &[f64], z: &[f64], out: &mut [Complex<f64>]) -> usize {
     let (one, half) = (_mm256_set1_pd(1.0), _mm256_set1_pd(0.5));
     let mut done = 0;
-    let groups = x.chunks_exact(4).zip(y.chunks_exact(4)).zip(z.chunks_exact(4));
+    let groups = x
+        .chunks_exact(4)
+        .zip(y.chunks_exact(4))
+        .zip(z.chunks_exact(4));
     for (((a, b), c), o) in groups.zip(out.chunks_exact_mut(16)) {
         // SAFETY: each chunk has exactly 4 f64, and the load has no alignment need.
         let (vx, vy, vz) = unsafe {
@@ -100,7 +102,13 @@ fn state_f64(x: &[f64], y: &[f64], z: &[f64], out: &mut [Complex<f64>]) -> usize
         }
         let ground = _mm256_mul_pd(_mm256_sub_pd(one, vz), half);
         let excited = _mm256_mul_pd(_mm256_add_pd(one, vz), half);
-        put(o, ground, _mm256_mul_pd(vx, half), _mm256_mul_pd(vy, half), excited);
+        put(
+            o,
+            ground,
+            _mm256_mul_pd(vx, half),
+            _mm256_mul_pd(vy, half),
+            excited,
+        );
         done += 4;
     }
     done
@@ -114,7 +122,10 @@ fn state_f64(x: &[f64], y: &[f64], z: &[f64], out: &mut [Complex<f64>]) -> usize
 #[target_feature(enable = "avx2")]
 fn driven_f64(w: &[f64], d: &[f64], g1: &[f64], gp: &[f64], out: &mut [Complex<f64>]) -> usize {
     let (two, zero) = (_mm256_set1_pd(2.0), _mm256_setzero_pd());
-    let lanes = w.chunks_exact(4).zip(d.chunks_exact(4)).zip(g1.chunks_exact(4));
+    let lanes = w
+        .chunks_exact(4)
+        .zip(d.chunks_exact(4))
+        .zip(g1.chunks_exact(4));
     let lanes = lanes.zip(gp.chunks_exact(4));
     let mut done = 0;
     for ((((a, b), c), e), o) in lanes.zip(out.chunks_exact_mut(16)) {
@@ -127,7 +138,10 @@ fn driven_f64(w: &[f64], d: &[f64], g1: &[f64], gp: &[f64], out: &mut [Complex<f
                 _mm256_loadu_pd(e.as_ptr()),
             )
         };
-        let fin = _mm256_and_pd(_mm256_and_pd(finite(vw), finite(vd)), _mm256_and_pd(finite(vg), finite(vp)));
+        let fin = _mm256_and_pd(
+            _mm256_and_pd(finite(vw), finite(vd)),
+            _mm256_and_pd(finite(vg), finite(vp)),
+        );
         let pos = _mm256_and_pd(
             _mm256_cmp_pd::<_CMP_GT_OQ>(vg, zero),
             _mm256_cmp_pd::<_CMP_GE_OQ>(vp, zero),
@@ -142,12 +156,14 @@ fn driven_f64(w: &[f64], d: &[f64], g1: &[f64], gp: &[f64], out: &mut [Complex<f
         let biased = _mm256_srli_epi64::<52>(_mm256_castpd_si256(big));
         let all = _mm256_and_pd(_mm256_and_pd(fin, pos), norm);
         // `big` below 2^1022 means biased exponent at most 2044 for every lane.
-        let limit = _mm256_cmp_pd::<_CMP_LT_OQ>(big, _mm256_set1_pd(f64::from_bits(0x7FD0_0000_0000_0000)));
+        let limit =
+            _mm256_cmp_pd::<_CMP_LT_OQ>(big, _mm256_set1_pd(f64::from_bits(0x7FD0_0000_0000_0000)));
         let all = _mm256_and_pd(all, limit);
         if _mm256_movemask_pd(all) != 15 {
             break;
         }
-        let scale_bits = _mm256_slli_epi64::<52>(_mm256_sub_epi64(_mm256_set1_epi64x(2045), biased));
+        let scale_bits =
+            _mm256_slli_epi64::<52>(_mm256_sub_epi64(_mm256_set1_epi64x(2045), biased));
         let scale = _mm256_castsi256_pd(scale_bits);
         let (drive, delta) = (_mm256_mul_pd(vw, scale), _mm256_mul_pd(vd, scale));
         let (decay, deph) = (_mm256_mul_pd(vg, scale), _mm256_mul_pd(vp, scale));
