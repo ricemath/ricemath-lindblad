@@ -17,11 +17,11 @@ PAGES = (
 
 
 def check_text(name: str, text: str) -> list[str]:
-    errors = []
-    for number, line in enumerate(text.splitlines(), 1):
-        if INSTALL.search(line) and PIN.search(line):
-            errors.append(f"{name}:{number}: pip/npm install line names a version")
-    return errors
+    return [
+        f"{name}:{number}: pip/npm install line names a version"
+        for number, line in enumerate(text.splitlines(), 1)
+        if INSTALL.search(line) and PIN.search(line)
+    ]
 
 
 def check_paths(paths: list[str]) -> list[str]:
