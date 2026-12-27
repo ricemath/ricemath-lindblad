@@ -2101,8 +2101,8 @@ The library was compared with an independent calculation at high precision (60 d
 
 Newest first. The notes show only what a Go user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-lindblad/blob/main/CHANGELOG.md).
 
-- **v0.1.2:** The Go package `ricemath.com/lindblad` has all 41 functions, in `float64` and `float32`. It is on the Go module proxy: `go get ricemath.com/lindblad@v0.1.2`. You can also build it from a checkout.
-- The Rust crate `ricemath-lindblad` 0.1.1 and 0.1.0 are on crates.io. They are not part of the Go package.
+- The Go package `ricemath.com/lindblad` has all 41 functions, in `float64` and `float32`. It is on the Go module proxy: `go get ricemath.com/lindblad@v0.1.2`. You can also build it from a checkout.
+- The Rust crate is on crates.io. It is not part of the Go package.
 
 ## Help
 

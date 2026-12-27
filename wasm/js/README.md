@@ -12,7 +12,7 @@ This package is the library `ricemath-lindblad` as a WebAssembly module (`lindbl
 npm install @ricemath/lindblad
 ```
 
-- Version: `@ricemath/lindblad` 0.1.1 is on npm (released 2026-12-12).
+- `@ricemath/lindblad` is available on npm.
 - Node 22 or later. A browser that runs WebAssembly also works.
 - The package is an ES module only. It has no native part, so it runs on every platform that has Node 22 or a modern browser.
 - Import line: `import { load, LindbladError } from '@ricemath/lindblad';`
@@ -1375,7 +1375,7 @@ The validation report of the repository gives an error limit for each function, 
 ## Release notes
 
 - Unreleased: the module has 41 operations in both precisions, with a checked Node example.
-- 0.1.1 (npm, 2026-12-12): first release of `@ricemath/lindblad` on npm.
+- `@ricemath/lindblad` is available on npm.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-lindblad/blob/main/CHANGELOG.md).
 

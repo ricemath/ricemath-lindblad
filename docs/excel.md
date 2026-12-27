@@ -1170,7 +1170,7 @@ The largest errors include time-step error in adaptive evolution. A smaller tole
 ## Release notes
 
 - Unreleased: Excel pages and 41 add-in functions in this repository, in double precision. There is no store or registry release.
-- The Rust, Python and JavaScript releases 0.1.0 and 0.1.1 do not change these functions.
+- The Rust, Python and JavaScript releases do not change these functions.
 
 Read the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-lindblad/blob/main/CHANGELOG.md).
 
