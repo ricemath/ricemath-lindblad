@@ -793,7 +793,7 @@ archives = glob.glob("target/sdist/*.tar.gz")
 if len(archives) != 1:
     sys.exit("gate: expected one source package in target/sdist")
 names = tarfile.open(archives[0]).getnames()
-tail = {n.split("/", 1)[1] for n in names if "/" in n}
+tail = [n.split("/", 1)[1] for n in names if "/" in n]
 need = ["Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
         "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
         "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
