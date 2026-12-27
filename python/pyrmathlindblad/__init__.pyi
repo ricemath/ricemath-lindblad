@@ -5,14 +5,14 @@ from typing import TypeAlias
 from . import _errors, _native
 from ._functions import Model as Model
 
-InvalidInputError = _errors.InvalidInputError
-Kind = _errors.Kind
-LindbladError = _errors.LindbladError
-NoValueError = _errors.NoValueError
-NullPointerError = _errors.NullPointerError
-PanicError = _errors.PanicError
-UnknownError = _errors.UnknownError
-LibraryNotFoundError = _native.LibraryNotFoundError
+InvalidInputError: type[_errors.InvalidInputError]
+Kind: type[_errors.Kind]
+LindbladError: type[_errors.LindbladError]
+NoValueError: type[_errors.NoValueError]
+NullPointerError: type[_errors.NullPointerError]
+PanicError: type[_errors.PanicError]
+UnknownError: type[_errors.UnknownError]
+LibraryNotFoundError: type[_native.LibraryNotFoundError]
 
 C: TypeAlias = Sequence[complex]
 B: TypeAlias = MutableSequence[complex]

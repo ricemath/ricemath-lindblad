@@ -7,19 +7,48 @@ import os
 import re
 import sys
 from pathlib import Path
+from typing import ClassVar
 
 
 class LibraryNotFoundError(OSError):
     """The configured or repository shared library could not be loaded."""
 
 
-Complex = type("Complex", (ct.Structure,), {"_fields_": [("re", ct.c_double), ("im", ct.c_double)]})
-C32 = type("C32", (ct.Structure,), {"_fields_": [("re", ct.c_float), ("im", ct.c_float)]})
+class Complex(ct.Structure):
+    _fields_: ClassVar[list[tuple[str, type[ct.c_double] | type[ct.c_float]]]] = [
+        ("re", ct.c_double),
+        ("im", ct.c_double),
+    ]
+
+
+class C32(ct.Structure):
+    _fields_: ClassVar[list[tuple[str, type[ct.c_double] | type[ct.c_float]]]] = [
+        ("re", ct.c_float),
+        ("im", ct.c_float),
+    ]
+
+
 _DETAIL_NAMES = "code set expected found index expected_value found_value field reason"
 _DETAIL_TYPES = [ct.c_int32, ct.c_uint32] + [ct.c_uint64] * 3 + [ct.c_double] * 2
 _DETAIL_TYPES += [ct.c_char * 32, ct.c_char * 128]
-_DETAIL_FIELDS = list(zip(_DETAIL_NAMES.split(), _DETAIL_TYPES, strict=True))
-Detail = type("Detail", (ct.Structure,), {"_fields_": _DETAIL_FIELDS})
+
+
+class Detail(ct.Structure):
+    code: int
+    set: int
+    expected: int
+    found: int
+    index: int
+    expected_value: float
+    found_value: float
+    field: bytes
+    reason: bytes
+
+    _fields_: ClassVar[list[tuple[str, type[ct._SimpleCData]]]] = list(
+        zip(_DETAIL_NAMES.split(), _DETAIL_TYPES, strict=True),
+    )
+
+
 # Uppercase pointer kinds carry an adjacent size_t length; M expands the model.
 _DECLARATIONS = (
     "complex_expm n:s a:I t:r out:O work:O|lindblad_rhs model:M rho:I out:O work:O|"

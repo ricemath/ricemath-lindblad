@@ -10,6 +10,7 @@ from inspect import Parameter, Signature
 from ._errors import check
 from ._native import C32, LIB, PROTOTYPES, Complex, Detail, fields
 
+
 @dataclass(frozen=True)
 class Model:
     """Row-major Hamiltonian, consecutive jump matrices and their rates."""
