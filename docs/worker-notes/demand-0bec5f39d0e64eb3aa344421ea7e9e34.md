@@ -7,3 +7,4 @@ Marked intentionally dynamic/public error and model attributes for vulture and e
 Ran pyright verifytypes (100%), focused Ruff checks/format, and python/tests/test_part1.py (505 passed).
 Package-only vulture still sees public LindbladError.position and unrelated BACKEND/FUNCTIONS; existing test reads position.
 Final review: confirm whitespace, changed paths, and notes; full gate skipped per session budget.
+Stopped after focused verification; factory must run full tools/gate.sh because session budget forbids it.

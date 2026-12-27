@@ -35,7 +35,7 @@ class LindbladError(Exception):
         self.status, self.kind = status, Kind(status & 255)
         self.kind_name = LIB.rm_lindblad_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >> 8 else None  # noqa: F841, RUF100, RUF100
+        self.position = (status >> 8) - 1 if status >> 8 else None  # noqa: F841, RUF100
         for bit, name in enumerate(["expected", "found", "index", "expected_value", "found_value"]):
             if detail.set & (1 << bit):
                 setattr(self, name, getattr(detail, name))
