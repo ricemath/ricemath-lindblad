@@ -50,7 +50,7 @@ fn finite(v: __m256d) -> __m256d {
 fn put(out: &mut [Complex<f64>], ground: __m256d, re: __m256d, im: __m256d, excited: __m256d) {
     let zero = _mm256_setzero_pd();
     let nim = _mm256_xor_pd(im, _mm256_set1_pd(-0.0));
-    let mut a = [0.0_f64; 16];
+    let mut a = [0.0_f64; 32];
     let (rows_a, rows_b) = ([ground, zero, re, nim], [re, im, excited, zero]);
     for (k, rows) in [rows_a, rows_b].into_iter().enumerate() {
         let t0 = _mm256_unpacklo_pd(rows[0], rows[1]);
