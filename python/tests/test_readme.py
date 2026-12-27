@@ -151,9 +151,9 @@ def test_footer_and_metadata() -> None:
         "Copyright (c) 2026 Kevin J. Rice",
         "MIT licence",
         "Apache Licence 2.0",
-        "2026-12-11",
     ):
         require(text in README, text)
+    require("2026-12-11" not in README, "old PyPI release date")
     project = tomllib.loads((PYTHON_DIR / "pyproject.toml").read_text())["project"]
     require(bool(project["keywords"]), "keywords")
     require("License ::" not in " ".join(project["classifiers"]), "license expression")
