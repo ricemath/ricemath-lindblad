@@ -33,7 +33,7 @@ ricemath-lindblad = "0.1"
 - For `no_std`, add `default-features = false` to the dependency. The default `std` feature is enabled.
 - Import line: `use ricemath_lindblad::{Complex, Model, evolve_exact};` (the crate root exports every function).
 
-Releases on crates.io: 0.1.0 and 0.1.1 on 2026-12-08, 0.1.2 on 2026-12-14.
+The crate is available on crates.io.
 
 ### Optional SIMD feature
 
@@ -53,8 +53,8 @@ See [the measured batch benchmarks](docs/benchmarks.md) for timings and the repe
 
 ### Use from other languages
 
-- Python: `pip install pyrmathlindblad` (0.1.1, released 2026-12-11). See [docs/python.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python.md).
-- JavaScript and TypeScript: `npm install @ricemath/lindblad` (0.1.1, released 2026-12-12). See [docs/wasm.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/wasm.md).
+- Python: `pip install pyrmathlindblad`. See [docs/python.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python.md).
+- JavaScript and TypeScript: `npm install @ricemath/lindblad`. See [docs/wasm.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/wasm.md).
 - Go: `go get ricemath.com/lindblad@v0.1.2` (0.1.2, on the Go module proxy). Or build it from a checkout of the repository with `go build ./...` in the `go/` folder. See [docs/go.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/go.md).
 - C, MATLAB and Octave, Excel: in the repository only, in no package registry. Build them from a checkout. See [docs/c-api.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md), [docs/matlab.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md).
 - Perl: not on CPAN yet. Build it from the source; the steps are in [docs/perl.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md).

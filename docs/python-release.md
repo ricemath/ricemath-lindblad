@@ -19,7 +19,7 @@ Create the trusted publisher on PyPI (project `pyrmathlindblad`) with these fiel
 
 The Python version follows the crate version: `version` in `python/pyproject.toml` equals `version` in
 the root `Cargo.toml`, and `tools/gate.sh` fails when they differ.
-The first PyPI release is 0.1.1 and its tag is `py-v0.1.1`.
+The release tag format is `py-v<version>`.
 
 ## Release steps
 

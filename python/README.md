@@ -2066,7 +2066,7 @@ for the per-function measurements.
 
 **0.1.1 — 2026-12-11**
 
-- `pyrmathlindblad` 0.1.1 was released on PyPI.
+- `pyrmathlindblad` is available on PyPI.
 
 Read the full [Changelog](https://github.com/ricemath/ricemath-lindblad/blob/main/CHANGELOG.md).
 
