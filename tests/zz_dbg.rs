@@ -1,3 +1,4 @@
+//! debug
 use ricemath_lindblad::batch::*;
 use ricemath_lindblad::Complex;
 #[test]
