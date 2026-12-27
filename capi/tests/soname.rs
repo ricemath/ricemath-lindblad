@@ -4,7 +4,7 @@
 #![cfg(target_os = "linux")]
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, ExitStatus};
 
 const SHORT: &str = "libricemath_lindblad_capi.so";
 
@@ -31,7 +31,7 @@ fn shared_library() -> PathBuf {
             .arg(&manifest)
             .status();
         assert!(
-            status.as_ref().is_ok_and(|s| s.success()),
+            status.as_ref().is_ok_and(ExitStatus::success),
             "building the C library failed: {status:?}"
         );
     }
@@ -98,7 +98,7 @@ fn program_linked_by_full_path_needs_only_short_name() {
         .arg(&exe)
         .status();
     assert!(
-        status.as_ref().is_ok_and(|s| s.success()),
+        status.as_ref().is_ok_and(ExitStatus::success),
         "linking smoke.c with the full path failed: {status:?}"
     );
     let needed = needed_of(&dynamic_entries(&exe));
