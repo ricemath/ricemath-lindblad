@@ -55,7 +55,7 @@ See [the measured batch benchmarks](docs/benchmarks.md) for timings and the repe
 
 - Python: `pip install pyrmathlindblad`. See [docs/python.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/python.md).
 - JavaScript and TypeScript: `npm install @ricemath/lindblad`. See [docs/wasm.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/wasm.md).
-- Go: `go get ricemath.com/lindblad@v0.1.2` (0.1.2, on the Go module proxy). Or build it from a checkout of the repository with `go build ./...` in the `go/` folder. See [docs/go.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/go.md).
+- Go: `go get ricemath.com/lindblad@v0.1.2`. Or build it from a checkout of the repository with `go build ./...` in the `go/` folder. See [docs/go.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/go.md).
 - C, MATLAB and Octave, Excel: in the repository only, in no package registry. Build them from a checkout. See [docs/c-api.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md), [docs/matlab.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md).
 - Perl: not on CPAN yet. Build it from the source; the steps are in [docs/perl.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md).
 
@@ -2437,15 +2437,9 @@ Sources and methods: 48 of 64 public functions show a complete source or derivat
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-lindblad/blob/main/CHANGELOG.md).
 
-### 0.1.2 (2026-12-14)
+### Latest release
 
 - Sixteen new functions in the Rust crate: `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `hermitian_eigenvalues`, `hermitian_eigensystem`, `von_neumann_entropy`, `trace_distance`, `state_fidelity`, `evolve_rk4_driven`, `two_time_correlation`, `correlation_series`, `qubit_thermal_relaxation`, `bloch_vector` and `bloch_state`.
-
-### 0.1.1 (2026-12-08)
-
-- Rust crate `ricemath-lindblad` 0.1.1 on crates.io.
-
-### 0.1.0 (2026-12-08)
 
 First release of the crate, for `f32` and `f64`, with 25 functions:
 
