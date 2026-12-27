@@ -32,6 +32,7 @@ def check_wrapper(script: Path) -> None:
             "#!/usr/bin/env python3\n"
             "import os, pathlib, tarfile, sys\n"
             "assert sys.argv[1] == 'sdist'\n"
+            "assert not any(pathlib.Path(name).exists() for name in ('LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'))\n"
             "if os.environ.get('FAKE_MATURIN_FAIL'):\n"
             "  raise SystemExit(9)\n"
             "out = pathlib.Path(sys.argv[sys.argv.index('--out') + 1])\n"
