@@ -16,10 +16,10 @@ LANGUAGES = (
     f"[JavaScript and TypeScript]({B}wasm/js/README.md) | [C]({B}docs/c-api.md) | "
     f"[R]({B}r/README.md) | [Perl]({B}docs/perl.md) | "
     f"[Java]({B}java/README.md) | [Ada (under construction)]({U}ada) | "
-    f"[Kotlin (under construction)]({U}kotlin) | [Fortran]({B}fortran/README.md) | "
+    f"[Kotlin]({B}kotlin/README.md) | [Fortran]({B}fortran/README.md) | "
     f"[MATLAB and Octave]({B}docs/matlab.md) | [C# and .NET]({B}csharp/README.md) | "
-    f"[Excel]({B}docs/excel.md) | [PHP (under construction)]({U}php) | "
-    f"[Swift (under construction)]({U}swift) | [Visual Basic (under construction)]({U}vb) | "
+    f"[Excel]({B}docs/excel.md) | [PHP]({B}php/README.md) | "
+    f"[Swift]({B}swift/README.md) | [Visual Basic]({B}vb/README.md) | "
     f"[COBOL]({B}cobol/README.md)"
 )
 FOOTER = (
@@ -54,7 +54,12 @@ PAGES = [
     "cobol/README.md",
     "java/README.md",
     "csharp/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
 ]
+PREP = "<!-- package: in preparation -->"
 M = re.MULTILINE
 MS = re.MULTILINE | re.DOTALL
 NOT_IN = re.compile(r"^Not in this language: (.*)$", M)
@@ -126,6 +131,8 @@ def check_page(name: str, text: str, ref: dict[str, str | None]) -> list[str]:
     errs += [f"banned text: {b}" for b in BANNED if b in body]
     if name.endswith("under-construction.md"):
         return errs
+    if PREP in text:
+        return errs
     skip = {norm(n) for m in NOT_IN.finditer(text) for n in re.split(r"[,\s]+", m.group(1)) if n}
     got = page_sections(text)
     for fname, para in ref.items():
@@ -176,6 +183,10 @@ def self_test() -> None:
     assert check_page("p.md", missing, ref)
     assert not check_page("p.md", missing + "Not in this language: rafter_length\n", ref)
     assert not check_page("p.md", "no marker here", ref)
+    prep = f"# k\n\n{LANGUAGES}\n\n{PREP}\n\n## Release notes\n\n{FOOTER}\n"
+    assert not check_page("k/README.md", prep, ref)
+    assert check_page("k/README.md", prep.replace(PREP, ""), ref)
+    assert check_page("k/README.md", prep.replace(FOOTER, MARK), ref)
     print("self-test ok")
 
 
