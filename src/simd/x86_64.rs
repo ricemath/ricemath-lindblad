@@ -38,6 +38,13 @@ fn out_f64<T: Float>(s: &mut [Complex<T>]) -> &mut [Complex<f64>] {
     unsafe { core::slice::from_raw_parts_mut(s.as_mut_ptr().cast::<Complex<f64>>(), s.len()) }
 }
 
+/// Loads 4 `f64` from the start of a chunk of 4 (an unaligned load).
+#[target_feature(enable = "avx2")]
+fn ld(s: &[f64]) -> __m256d {
+    // SAFETY: each chunk of `chunks_exact(4)` has 4 f64, and the load has no alignment need.
+    unsafe { _mm256_loadu_pd(s.as_ptr()) }
+}
+
 /// Mask of the lanes of `v` that are finite (all ones) in the 4 low bits of the result.
 #[target_feature(enable = "avx2")]
 fn finite(v: __m256d) -> __m256d {
@@ -88,14 +95,7 @@ fn state_f64(x: &[f64], y: &[f64], z: &[f64], out: &mut [Complex<f64>]) -> usize
         .zip(y.chunks_exact(4))
         .zip(z.chunks_exact(4));
     for (((a, b), c), o) in groups.zip(out.chunks_exact_mut(16)) {
-        // SAFETY: each chunk has exactly 4 f64, and the load has no alignment need.
-        let (vx, vy, vz) = unsafe {
-            (
-                _mm256_loadu_pd(a.as_ptr()),
-                _mm256_loadu_pd(b.as_ptr()),
-                _mm256_loadu_pd(c.as_ptr()),
-            )
-        };
+        let (vx, vy, vz) = (ld(a), ld(b), ld(c));
         let ok = _mm256_and_pd(_mm256_and_pd(finite(vx), finite(vy)), finite(vz));
         if _mm256_movemask_pd(ok) != 15 {
             break;
@@ -129,15 +129,7 @@ fn driven_f64(w: &[f64], d: &[f64], g1: &[f64], gp: &[f64], out: &mut [Complex<f
     let lanes = lanes.zip(gp.chunks_exact(4));
     let mut done = 0;
     for ((((a, b), c), e), o) in lanes.zip(out.chunks_exact_mut(16)) {
-        // SAFETY: each chunk has exactly 4 f64, and the load has no alignment need.
-        let (vw, vd, vg, vp) = unsafe {
-            (
-                _mm256_loadu_pd(a.as_ptr()),
-                _mm256_loadu_pd(b.as_ptr()),
-                _mm256_loadu_pd(c.as_ptr()),
-                _mm256_loadu_pd(e.as_ptr()),
-            )
-        };
+        let (vw, vd, vg, vp) = (ld(a), ld(b), ld(c), ld(e));
         let fin = _mm256_and_pd(
             _mm256_and_pd(finite(vw), finite(vd)),
             _mm256_and_pd(finite(vg), finite(vp)),
