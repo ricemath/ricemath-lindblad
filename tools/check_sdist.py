@@ -44,7 +44,7 @@ def check_wrapper(script: Path) -> None:
         )
         fake.chmod(0o755)
         output = root / "dist"
-        environment = dict(os.environ, MATURIN=str(fake))
+        environment = os.environ | {"MATURIN": str(fake)}
         result = subprocess.run(
             ["bash", str(local_script), str(output)],
             cwd=root,
@@ -63,7 +63,7 @@ def check_wrapper(script: Path) -> None:
                 raise RuntimeError("archive does not contain exactly one " + name)
             if (python / name).read_bytes() != originals[name]:
                 raise RuntimeError("wrapper did not restore " + name)
-        failure_environment = dict(environment, FAKE_MATURIN_FAIL="1")
+        failure_environment = environment | {"FAKE_MATURIN_FAIL": "1"}
         failed = subprocess.run(
             ["bash", str(local_script), str(output)],
             cwd=root,
