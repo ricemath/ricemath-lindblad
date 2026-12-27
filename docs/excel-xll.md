@@ -122,8 +122,8 @@ other C failures. The XLL returns an error cell without the Office.js hover mess
 
 ## Build
 
-The XLL steps need `x86_64-w64-mingw32-gcc`, the Rust `x86_64-pc-windows-gnu` target
-and Wine for execution.
+To build the XLL you need `x86_64-w64-mingw32-gcc`, the Rust `x86_64-pc-windows-gnu` target
+and Wine to run it.
 
 Build the static C library with:
 
