@@ -62,6 +62,8 @@ These targets are supported:
 
 Each archive holds `include/ricemath_lindblad.h`, the shared and static libraries in `lib/`, and the license files.
 
+The shared library names itself by its file name, not by the folder it was built in, so a program finds it where it is installed: link it with an rpath (`-Wl,-rpath,<folder>/lib`), or put it in a folder that the loader searches.
+
 To verify the files, download `SHA256SUMS.txt` and the archive. Then run `sha256sum -c SHA256SUMS.txt`.
 
 ## Quick start

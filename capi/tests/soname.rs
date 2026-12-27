@@ -8,11 +8,12 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_lindblad_capi.so";
 
-/// The target folder of this test run (`target/debug` when the test is built in debug).
+/// The debug target folder of the workspace (the test binary sits in a build folder, so it is not used).
 fn target_profile_dir() -> PathBuf {
-    let exe = std::env::current_exe().expect("test executable");
-    // target/debug/deps/<test> -> target/debug
-    exe.ancestors().nth(2).expect("target folder").to_path_buf()
+    match std::env::var_os("CARGO_TARGET_DIR") {
+        Some(dir) => PathBuf::from(dir).join("debug"),
+        None => Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target").join("debug"),
+    }
 }
 
 /// Builds the cdylib if it is not in the target folder yet, and returns its path.
@@ -23,7 +24,7 @@ fn shared_library() -> PathBuf {
         let cargo = env!("CARGO");
         let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
         let status = Command::new(cargo)
-            .args(["build", "--offline", "--lib", "-p", "ricemath-lindblad-capi", "--manifest-path"])
+            .args(["build", "--offline", "--lib", "--manifest-path"])
             .arg(&manifest)
             .status()
             .expect("cargo build");
