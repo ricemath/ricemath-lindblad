@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check the sdist wrapper and workflow without building the project."""
+
 from __future__ import annotations
 
 import os
@@ -19,7 +20,7 @@ class CheckError(RuntimeError):
 
 def run(command: list[str], *, cwd: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
     """Run a bounded subprocess for the sdist wrapper check."""
-    return subprocess.run(
+    return subprocess.run(  # noqa: S603 -- command is a fixed local test script
         command,
         cwd=cwd,
         env=env,
@@ -30,7 +31,7 @@ def run(command: list[str], *, cwd: Path, env: dict[str, str]) -> subprocess.Com
     )
 
 
-def require(condition: bool, message: str) -> None:
+def require(*, condition: bool, message: str) -> None:
     """Stop the check when a requirement is false."""
     if not condition:
         raise CheckError(message)
@@ -56,7 +57,8 @@ def check_wrapper(script: Path) -> None:
             "#!/usr/bin/env python3\n"
             "import os, pathlib, tarfile, sys\n"
             "assert sys.argv[1] == 'sdist'\n"
-            "assert not any(pathlib.Path(name).exists() for name in ('LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'))\n"
+            "assert not any(pathlib.Path(name).exists() for name in "
+            "('LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'))\n"
             "if os.environ.get('FAKE_MATURIN_FAIL'):\n"
             "  raise SystemExit(9)\n"
             "out = pathlib.Path(sys.argv[sys.argv.index('--out') + 1])\n"
@@ -76,8 +78,10 @@ def check_wrapper(script: Path) -> None:
         with tarfile.open(output / "sample.tar.gz", "r:gz") as archive:
             names = archive.getnames()
         for name in LICENSES:
-            if names.count("sample/" + name) != 1:
-                require(names.count("sample/" + name) == 1, "archive lacks one " + name)
+            require(
+                condition=names.count("sample/" + name) == 1,
+                message="archive lacks one " + name,
+            )
             if (python / name).read_bytes() != originals[name]:
                 message = "wrapper did not restore " + name
                 raise CheckError(message)
@@ -100,9 +104,7 @@ def check_workflows(repository: Path) -> None:
         if "maturin sdist" in text:
             message = str(workflow) + " runs maturin sdist directly"
             raise CheckError(message)
-    wheels = (repository / ".github" / "workflows" / "wheels.yml").read_text(
-        encoding="utf-8"
-    )
+    wheels = (repository / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     if "bash tools/python/build_sdist.sh sdist-out" not in wheels:
         message = "wheels.yml does not call the sdist wrapper"
         raise CheckError(message)
