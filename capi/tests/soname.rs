@@ -1,0 +1,99 @@
+//! Linux only: the shared library has the SONAME lib<name>.so, and a program linked with its full
+//! path records only the short name, so it finds the library where it is installed.
+
+#![cfg(target_os = "linux")]
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+const SHORT: &str = "libricemath_lindblad_capi.so";
+
+/// The target folder of this test run (`target/debug` when the test is built in debug).
+fn target_profile_dir() -> PathBuf {
+    let exe = std::env::current_exe().expect("test executable");
+    // target/debug/deps/<test> -> target/debug
+    exe.ancestors().nth(2).expect("target folder").to_path_buf()
+}
+
+/// Builds the cdylib if it is not in the target folder yet, and returns its path.
+fn shared_library() -> PathBuf {
+    let profile = target_profile_dir();
+    let lib = profile.join(SHORT);
+    if !lib.exists() {
+        let cargo = env!("CARGO");
+        let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
+        let status = Command::new(cargo)
+            .args(["build", "--offline", "--lib", "-p", "ricemath-lindblad-capi", "--manifest-path"])
+            .arg(&manifest)
+            .status()
+            .expect("cargo build");
+        assert!(status.success(), "building the C library failed");
+    }
+    assert!(lib.exists(), "missing {}", lib.display());
+    lib
+}
+
+/// The entries of the dynamic section that `readelf -d` prints for `file`, as (tag, value).
+fn dynamic_entries(file: &Path) -> String {
+    let out = Command::new("readelf")
+        .arg("-d")
+        .arg(file)
+        .output()
+        .expect("readelf -d");
+    assert!(out.status.success(), "readelf failed on {}", file.display());
+    String::from_utf8_lossy(&out.stdout).into_owned()
+}
+
+fn soname_of(text: &str) -> Option<String> {
+    text.lines().find_map(|l| {
+        let rest = l.split("Library soname: [").nth(1)?;
+        Some(rest.split(']').next()?.to_string())
+    })
+}
+
+fn needed_of(text: &str) -> Vec<String> {
+    text.lines()
+        .filter(|l| l.contains("(NEEDED)"))
+        .filter_map(|l| l.split("Shared library: [").nth(1))
+        .filter_map(|r| r.split(']').next())
+        .map(str::to_string)
+        .collect()
+}
+
+#[test]
+fn shared_library_has_short_soname() {
+    let lib = shared_library();
+    let text = dynamic_entries(&lib);
+    assert_eq!(soname_of(&text).as_deref(), Some(SHORT), "SONAME of {}", lib.display());
+}
+
+#[test]
+fn program_linked_by_full_path_needs_only_short_name() {
+    let lib = shared_library();
+    let dir = std::env::temp_dir().join(format!("soname-link-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("temp folder");
+    let exe = dir.join("smoke");
+    let smoke = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/smoke.c");
+    let include = Path::new(env!("CARGO_MANIFEST_DIR")).join("include");
+    let status = Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"])
+        .arg("-I")
+        .arg(&include)
+        .arg(&smoke)
+        .arg(&lib)
+        .args(["-lm", "-ldl", "-lpthread", "-o"])
+        .arg(&exe)
+        .status()
+        .expect("cc");
+    assert!(status.success(), "linking smoke.c with the full path failed");
+    let needed = needed_of(&dynamic_entries(&exe));
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(
+        needed.iter().any(|n| n == SHORT),
+        "NEEDED {needed:?} has no {SHORT}"
+    );
+    assert!(
+        needed.iter().all(|n| !n.contains('/')),
+        "NEEDED {needed:?} has a path"
+    );
+}
