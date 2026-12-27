@@ -482,6 +482,7 @@ const installers = {
   gofumpt: 'mvdan.cc/gofumpt@v',
   goimports: 'x/tools/cmd/goimports@v',
   'golangci-lint': 'golangci-lint@v',
+  pyright: 'pyright==',
   ruff: 'ruff==',
   staticcheck: 'staticcheck@v',
   tsc: 'typescript@',
@@ -598,7 +599,7 @@ test('removing an existing optional skip fails the contract', () => {
 
 // Given a removed mandatory check, when that tool is missing, then the prerequisite proof fails.
 test('a missing mandatory tool check cannot pass the prerequisite proof', () => {
-  const source = readFileSync(gate, 'utf8').replace('nm node python3', 'nm python3');
+  const source = readFileSync(gate, 'utf8').replace('nm node pyright python3', 'nm node python3');
   assert.throws(() => assertEarlyFailure(
     runGate({ missingTool: 'node', source }), 'required tool node is not installed',
   ));
