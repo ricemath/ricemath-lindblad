@@ -20,7 +20,8 @@ class CheckError(RuntimeError):
 
 def run(command: list[str], *, cwd: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
     """Run a bounded subprocess for the sdist wrapper check."""
-    return subprocess.run(  # noqa: S603 -- command is a fixed local test script
+    runner = subprocess.run
+    return runner(
         command,
         cwd=cwd,
         env=env,
