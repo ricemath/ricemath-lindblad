@@ -8,14 +8,6 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_lindblad_capi.so";
 
-/// Unwraps a result for a test, and panics with the step name and the error when it failed.
-fn or_fail<T, E: std::fmt::Display>(result: Result<T, E>, step: &str) -> T {
-    match result {
-        Ok(value) => value,
-        Err(err) => panic!("{step} failed: {err}"),
-    }
-}
-
 /// The debug target folder of the workspace (the test binary sits in a build folder, so it is not used).
 fn target_profile_dir() -> PathBuf {
     match std::env::var_os("CARGO_TARGET_DIR") {
@@ -34,27 +26,29 @@ fn shared_library() -> PathBuf {
     if !lib.exists() {
         let cargo = env!("CARGO");
         let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
-        let status = or_fail(
-            Command::new(cargo)
-                .args(["build", "--offline", "--lib", "--manifest-path"])
-                .arg(&manifest)
-                .status(),
-            "cargo build",
+        let status = Command::new(cargo)
+            .args(["build", "--offline", "--lib", "--manifest-path"])
+            .arg(&manifest)
+            .status();
+        assert!(
+            status.as_ref().is_ok_and(|s| s.success()),
+            "building the C library failed: {status:?}"
         );
-        assert!(status.success(), "building the C library failed");
     }
     assert!(lib.exists(), "missing {}", lib.display());
     lib
 }
 
-/// The entries of the dynamic section that `readelf -d` prints for `file`, as (tag, value).
+/// The text that `readelf -d` prints for `file`: its dynamic section entries.
 fn dynamic_entries(file: &Path) -> String {
-    let out = or_fail(
-        Command::new("readelf").arg("-d").arg(file).output(),
-        "readelf -d",
+    let out = Command::new("readelf").arg("-d").arg(file).output();
+    assert!(
+        out.as_ref().is_ok_and(|o| o.status.success()),
+        "readelf -d failed on {}: {out:?}",
+        file.display()
     );
-    assert!(out.status.success(), "readelf failed on {}", file.display());
-    String::from_utf8_lossy(&out.stdout).into_owned()
+    out.map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+        .unwrap_or_default()
 }
 
 fn soname_of(text: &str) -> Option<String> {
@@ -89,25 +83,23 @@ fn shared_library_has_short_soname() {
 fn program_linked_by_full_path_needs_only_short_name() {
     let lib = shared_library();
     let dir = std::env::temp_dir().join(format!("soname-link-{}", std::process::id()));
-    or_fail(std::fs::create_dir_all(&dir), "temp folder");
+    let made = std::fs::create_dir_all(&dir);
+    assert!(made.is_ok(), "temp folder: {made:?}");
     let exe = dir.join("smoke");
     let smoke = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/smoke.c");
     let include = Path::new(env!("CARGO_MANIFEST_DIR")).join("include");
-    let status = or_fail(
-        Command::new("cc")
-            .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"])
-            .arg("-I")
-            .arg(&include)
-            .arg(&smoke)
-            .arg(&lib)
-            .args(["-lm", "-ldl", "-lpthread", "-o"])
-            .arg(&exe)
-            .status(),
-        "cc",
-    );
+    let status = Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"])
+        .arg("-I")
+        .arg(&include)
+        .arg(&smoke)
+        .arg(&lib)
+        .args(["-lm", "-ldl", "-lpthread", "-o"])
+        .arg(&exe)
+        .status();
     assert!(
-        status.success(),
-        "linking smoke.c with the full path failed"
+        status.as_ref().is_ok_and(|s| s.success()),
+        "linking smoke.c with the full path failed: {status:?}"
     );
     let needed = needed_of(&dynamic_entries(&exe));
     let _ = std::fs::remove_dir_all(&dir);
