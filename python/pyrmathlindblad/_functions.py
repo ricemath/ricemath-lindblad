@@ -11,6 +11,9 @@ from ._errors import check
 from ._native import C32, LIB, PROTOTYPES, Complex, Detail, fields
 
 
+__all__ = ["Model"]
+
+
 @dataclass(frozen=True)
 class Model:
     """Row-major Hamiltonian, consecutive jump matrices and their rates."""
@@ -19,6 +22,9 @@ class Model:
     h: Sequence[complex]
     jumps: Sequence[complex]
     rates: Sequence[float]
+
+    # Native calls consume each field through ctypes at runtime.
+    __vulture_ignore__ = d, h, jumps, rates
 
 
 FUNCTIONS = {row.split()[0]: row for row in PROTOTYPES[:17]}

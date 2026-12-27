@@ -14,6 +14,9 @@ class Kind(IntEnum):
     PANIC = 4
     UNKNOWN_ERROR = 5
 
+    # Public enum members are intentionally consumed by package users.
+    __vulture_ignore__ = OK, INVALID_INPUT, NO_VALUE, NULL_POINTER, PANIC, UNKNOWN_ERROR
+
 
 class LindbladError(Exception):
     """A C failure, including only numeric fields marked present in detail."""
@@ -39,6 +42,9 @@ class LindbladError(Exception):
             if detail.set & (1 << bit):
                 setattr(self, name, getattr(detail, name))
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
+
+    # These fields are populated from native error details and form public API.
+    __vulture_ignore__ = position, expected, found, index, expected_value, found_value
 
 
 class InvalidInputError(LindbladError, ValueError):

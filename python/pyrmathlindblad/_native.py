@@ -7,7 +7,6 @@ import os
 import re
 import sys
 from pathlib import Path
-from typing import ClassVar
 
 
 class LibraryNotFoundError(OSError):
@@ -15,14 +14,14 @@ class LibraryNotFoundError(OSError):
 
 
 class Complex(ct.Structure):
-    _fields_: ClassVar[list[tuple[str, type[ct.c_double] | type[ct.c_float]]]] = [
+    _fields_ = [
         ("re", ct.c_double),
         ("im", ct.c_double),
     ]
 
 
 class C32(ct.Structure):
-    _fields_: ClassVar[list[tuple[str, type[ct.c_double] | type[ct.c_float]]]] = [
+    _fields_ = [
         ("re", ct.c_float),
         ("im", ct.c_float),
     ]
@@ -44,7 +43,7 @@ class Detail(ct.Structure):
     field: bytes
     reason: bytes
 
-    _fields_: ClassVar[list[tuple[str, type[ct._SimpleCData]]]] = list(
+    _fields_ = list(
         zip(_DETAIL_NAMES.split(), _DETAIL_TYPES, strict=True),
     )
 
