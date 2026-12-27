@@ -40,13 +40,14 @@ def self_test() -> int:
         ("npm pin", "npm install package@0.0.0"),
         ("unpinned", "npm install package"),
     )
-    failed = False
-    for label, line in cases:
-        errors = check_text("test.md", line)
-        should_fail = label != "unpinned"
-        if bool(errors) != should_fail:
-            print(f"self-test failed: {label}: {errors}", file=sys.stderr)
-            failed = True
+    failures = [
+        (label, check_text("test.md", line))
+        for label, line in cases
+        if bool(check_text("test.md", line)) != (label != "unpinned")
+    ]
+    for label, errors in failures:
+        print(f"self-test failed: {label}: {errors}", file=sys.stderr)
+    failed = bool(failures)
     if not failed:
         print("install version check self-test: all cases pass")
     return int(failed)
