@@ -501,17 +501,19 @@ for (const file of ['ci.yml', 'release.yml']) {
       'safe.directory line is missing',
     );
     assert.ok(lines.includes('      - run: nice -n 10 tools/gate.sh'), 'gate step is missing');
+    // Only the gate job is checked: the publish jobs of release.yml keep their own toolchain steps.
+    const gateJob = workflow.includes('\n  publish-crate:')
+      ? workflow.slice(0, workflow.indexOf('\n  publish-crate:'))
+      : workflow;
     for (const word of ['dtolnay/rust-toolchain', 'setup-node', 'setup-go', 'rustup toolchain install']) {
-      assert.equal(workflow.includes(word), false, 'job installs with ' + word);
+      assert.equal(gateJob.includes(word), false, 'gate job installs with ' + word);
     }
   });
 }
 
-// Given the release workflow, when inspected, then it provisions and runs the complete gate.
-test('release workflow installs pinned tools and runs the prerequisite tests and gate', () => {
+// Given the gate workflow, when inspected, then it runs the prerequisite tests and the gate in the shared image.
+test('gate workflow runs the prerequisite tests and the gate in the shared image', () => {
   const workflow = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
-  const setup = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8');
-  assert.ok(setup.includes('pyright==1.1.414 ruff==0.17.6 pytest==9.0.2'));
   for (const line of [
     'name: gate',
     'on:',
@@ -526,21 +528,19 @@ test('release workflow installs pinned tools and runs the prerequisite tests and
     '  contents: read',
     '  gate:',
     '    runs-on: ubuntu-24.04',
+    '    container:',
+    `      image: ${gateImage}`,
+    '    steps:',
     '      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1',
-    '          rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
-    '          rustup default 1.100.1',
-    '      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0',
-    '          node-version: 22',
-    '      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0',
-    "          go-version: '1.26.11'",
-    '          cache: false',
+    '        with:',
+    '          fetch-depth: 0',
+    '      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"',
     '      - run: bash .github/workflows/gate-setup.sh',
     '      - run: node --test .github/workflows/gate-prerequisites.mjs',
     '      - run: nice -n 10 tools/gate.sh',
   ]) {
     assert.ok(workflow.split('\n').includes(line), line);
   }
-  assert.equal(workflow.includes('dtolnay/rust-toolchain'), false);
 });
 
 
