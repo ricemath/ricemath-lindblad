@@ -1,10 +1,26 @@
 # Excel XLL
 
-## Status
+The XLL is a native add-in for 64-bit Excel for Windows. It adds the `LINDBLAD.<ID>` functions to a sheet.
+
+## Install
 
 The XLL supports **64-bit Excel for Windows only**, using double precision over the static
-C library. It is not published and is not signed. Owner decision D55 (2026-12-02): the add-in
+C library. It is not published and is not signed. The add-in
 is never code-signed. There is no signing step or certificate placeholder in the build.
+
+Do these steps by hand on your computer, on Windows.
+
+1. Copy `ricemath_lindblad.xll` to a trusted folder under your control.
+2. Before adding a downloaded file, right-click it in Explorer, choose **Properties**, tick
+   **Unblock**, then **Apply** and **OK**. If Unblock is absent, the file may have no download
+   mark. The add-in is never code-signed.
+3. In 64-bit Excel for Windows, choose **File > Options > Add-ins**. In **Manage**, select
+   **Excel Add-ins**, choose **Go**, then **Browse** and select the copied XLL. Enable its checkbox.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. Confirm the file's origin
+   before allowing it. Organizational policy may prevent loading unsigned add-ins; your
+   administrator must resolve that locally. Unblocking does not add a signature.
+
+Do not load the Office.js route at the same time. The XLL needs no local web server.
 
 ## Which route
 
@@ -106,16 +122,10 @@ other C failures. The XLL returns an error cell without the Office.js hover mess
 
 ## Build
 
-From the repository root, run:
+To build the XLL you need `x86_64-w64-mingw32-gcc`, the Rust `x86_64-pc-windows-gnu` target
+and Wine to run it.
 
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The XLL steps require `x86_64-w64-mingw32-gcc`, the Rust `x86_64-pc-windows-gnu` target
-and Wine for execution. Missing XLL tools are reported as `SKIPPED`; the other gate
-prerequisites still apply. The last line of a successful gate is `GATE GREEN`.
-The gate builds the static C library with:
+Build the static C library with:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release \
@@ -130,22 +140,6 @@ The output is **`target/xll/ricemath_lindblad.xll`**. The console harness output
 `target/xll/harness.exe`, built from the separate translation units `harness.c`, `replay.c` and `docs.c`
 in `excel-xll/tests/`. Keep the XLL and harness from the same build.
 
-## Install and unblock
-
-These are **owner steps** on Windows; the gate does not configure or open Excel.
-
-1. Copy `ricemath_lindblad.xll` to a trusted folder under your control.
-2. Before adding a downloaded file, right-click it in Explorer, choose **Properties**, tick
-   **Unblock**, then **Apply** and **OK**. If Unblock is absent, the file may have no download
-   mark. The add-in is never signed (D55).
-3. In 64-bit Excel for Windows, choose **File > Options > Add-ins**. In **Manage**, select
-   **Excel Add-ins**, choose **Go**, then **Browse** and select the copied XLL. Enable its checkbox.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. Confirm the file's origin
-   before allowing it. Organizational policy may prevent loading unsigned add-ins; the owner
-   must resolve that locally. Unblocking does not add a signature.
-
-Do not load the Office.js route at the same time. The XLL needs no local web server.
-
 ## The declarations
 
 [excel-xll/src/xll_abi.h](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/../excel-xll/src/xll_abi.h) contains this project's own declarations
@@ -158,7 +152,39 @@ and callback numbers. Compile-time checks pin the 64-bit layout: pointer size 8 
 `XLOPER12` size 32 bytes and `xltype` offset 24. The harness supplies `MdCallBack12`, checks
 registration and exercises reference coercion; it does not emulate the Excel user interface.
 
-## Lint and tests
+## Example
+
+The harness calls `LINDBLAD.DESTROY(3)` and prints the real part of zero-based matrix entry
+`a[1,2]`; `LINDBLAD.PURITY_OF(2,rho)` for `rho = diag(0.75,0.25)`; and
+`LINDBLAD.COMPLEX_EXPM(1,a,1)` for `a = -1 + 0i`. These exercise the operators, observe
+and expm modules. It then calls `LINDBLAD.DESTROY(0)` for a `#NUM!` cell.
+In a sheet, enter `rho` as eight cells `0.75,0,0,0,0,0,0.25,0` and `a` as `-1,0`.
+Numeric lines use `%.12g` (12 significant digits, with trailing zeros omitted).
+
+<!-- expected output of the XLL harness example -->
+```text
+destroy: a[1,2] = 1.41421356237
+purity: 0.625
+expm: 0.367879441171
+destroy(0): #NUM!
+```
+
+## Technical notes
+
+### Gate run
+
+From the repository root, run:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The XLL steps require `x86_64-w64-mingw32-gcc`, the Rust `x86_64-pc-windows-gnu` target
+and Wine for execution. Missing XLL tools are reported as `SKIPPED`; the other gate
+prerequisites still apply. The last line of a successful gate is `GATE GREEN`.
+The gate builds the static C library with the command in the Build section.
+
+### Lint and tests
 
 The gate uses C11, `-O2`, `-static-libgcc`, include paths `capi/include` and `excel-xll/src`,
 and these gcc warning flags for the XLL and harness:
@@ -190,20 +216,3 @@ fixture results and compares successful results bit for bit with the C library.
 compares the example below with actual exported UDF calls. An absent document fails;
 a changed example fails with its first differing line. For just the documentation check,
 replace the last two arguments of the command with `--docs-only`. No Excel installation is needed.
-
-## Example
-
-The harness calls `LINDBLAD.DESTROY(3)` and prints the real part of zero-based matrix entry
-`a[1,2]`; `LINDBLAD.PURITY_OF(2,rho)` for `rho = diag(0.75,0.25)`; and
-`LINDBLAD.COMPLEX_EXPM(1,a,1)` for `a = -1 + 0i`. These exercise the operators, observe
-and expm modules. It then calls `LINDBLAD.DESTROY(0)` for a `#NUM!` cell.
-In a sheet, enter `rho` as eight cells `0.75,0,0,0,0,0,0.25,0` and `a` as `-1,0`.
-Numeric lines use `%.12g` (12 significant digits, with trailing zeros omitted).
-
-<!-- expected output of the XLL harness example -->
-```text
-destroy: a[1,2] = 1.41421356237
-purity: 0.625
-expm: 0.367879441171
-destroy(0): #NUM!
-```
