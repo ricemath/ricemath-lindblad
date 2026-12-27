@@ -13,6 +13,19 @@ from pathlib import Path
 LICENSES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 
+def run(command: list[str], *, cwd: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    """Run a bounded subprocess for the sdist wrapper check."""
+    return subprocess.run(
+        command,
+        cwd=cwd,
+        env=env,
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+
+
 def check_wrapper(script: Path) -> None:
     with tempfile.TemporaryDirectory(prefix="check-sdist-") as temporary:
         root = Path(temporary)
@@ -45,17 +58,10 @@ def check_wrapper(script: Path) -> None:
         fake.chmod(0o755)
         output = root / "dist"
         environment = os.environ | {"MATURIN": str(fake)}
-        result = subprocess.run(
-            ["bash", str(local_script), str(output)],
-            cwd=root,
-            env=environment,
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
+        result = run(["bash", str(local_script), str(output)], cwd=root, env=environment)
         if result.returncode:
-            raise RuntimeError("sdist wrapper failed: " + result.stderr)
+            message = f"sdist wrapper failed: {result.stderr}"
+            raise RuntimeError(message)
         with tarfile.open(output / "sample.tar.gz", "r:gz") as archive:
             names = archive.getnames()
         for name in LICENSES:
@@ -64,20 +70,12 @@ def check_wrapper(script: Path) -> None:
             if (python / name).read_bytes() != originals[name]:
                 raise RuntimeError("wrapper did not restore " + name)
         failure_environment = environment | {"FAKE_MATURIN_FAIL": "1"}
-        failed = subprocess.run(
-            ["bash", str(local_script), str(output)],
-            cwd=root,
-            env=failure_environment,
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
+        failed = run(["bash", str(local_script), str(output)], cwd=root, env=failure_environment)
         if failed.returncode == 0:
             raise RuntimeError("sdist wrapper hid maturin failure")
         for name in LICENSES:
             if (python / name).read_bytes() != originals[name]:
-                raise RuntimeError("wrapper did not restore " + name + " after failure")
+                raise RuntimeError(f"wrapper did not restore {name} after failure")
 
 
 def check_workflows(repository: Path) -> None:
