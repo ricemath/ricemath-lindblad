@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- SIMD: the AVX2 kernels of `bloch_state_batch` and `driven_qubit_steady_state_batch` are one loop over the `f64` slices and are faster than the scalar loop; the AVX2 kernel of `bloch_vector_batch` was slower and is removed (the function uses the scalar kernel). Same bits; no public function changed. See `docs/benchmarks.md`.
 - The C shared library now names itself by its file name (on macOS, `@rpath/lib...dylib`; on Linux, its SONAME), so a program linked with it starts on another computer. The release workflow checks the name and runs the library from a folder with no build folder.
 - Gate: require Pyright as a mandatory tool and include the public package type completeness check in prerequisite contract coverage. The Python package already scores 100 percent.
 - Tests: the f64 to f32 rounding test checks a NaN input only as a NaN, and a direct test checks that a NaN gives a NaN and -0.0 keeps its sign. IEEE 754 leaves the sign and payload of a NaN from a conversion open, so RISC-V (`0x7fc00000`) and x86-64 (`0xffc00000`) can differ; no result changed.
