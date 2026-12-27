@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The C shared library now names itself by its file name (on macOS, `@rpath/lib...dylib`; on Linux, its SONAME), so a program linked with it starts on another computer. The release workflow checks the name and runs the library from a folder with no build folder.
 - Gate: require Pyright as a mandatory tool and include the public package type completeness check in prerequisite contract coverage. The Python package already scores 100 percent.
 - Tests: the f64 to f32 rounding test checks a NaN input only as a NaN, and a direct test checks that a NaN gives a NaN and -0.0 keeps its sign. IEEE 754 leaves the sign and payload of a NaN from a conversion open, so RISC-V (`0x7fc00000`) and x86-64 (`0xffc00000`) can differ; no result changed.
 - Tests: the gate and the platform runs (`release-ci.yml`) now test the unpacked crate package, as a user gets it, with no python3, node or git. Tests of the repository itself (`bibliography`, `doc_examples`, `docs_reference`, `docs_rustdoc`, `fn_docs`, `lint_standard`, `sverif`, `validation_report_coverage`, `version_tree`) and their support files are no longer in the package; they still run in `tools/gate.sh`.
