@@ -13,6 +13,10 @@ from pathlib import Path
 LICENSES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 
+class CheckError(RuntimeError):
+    """Report a failed source package check."""
+
+
 def run(command: list[str], *, cwd: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
     """Run a bounded subprocess for the sdist wrapper check."""
     return subprocess.run(
@@ -26,7 +30,14 @@ def run(command: list[str], *, cwd: Path, env: dict[str, str]) -> subprocess.Com
     )
 
 
+def require(condition: bool, message: str) -> None:
+    """Stop the check when a requirement is false."""
+    if not condition:
+        raise CheckError(message)
+
+
 def check_wrapper(script: Path) -> None:
+    """Check licence restoration after successful and failed wrapper runs."""
     with tempfile.TemporaryDirectory(prefix="check-sdist-") as temporary:
         root = Path(temporary)
         tools = root / "tools" / "python"
@@ -61,37 +72,44 @@ def check_wrapper(script: Path) -> None:
         result = run(["bash", str(local_script), str(output)], cwd=root, env=environment)
         if result.returncode:
             message = f"sdist wrapper failed: {result.stderr}"
-            raise RuntimeError(message)
+            raise CheckError(message)
         with tarfile.open(output / "sample.tar.gz", "r:gz") as archive:
             names = archive.getnames()
         for name in LICENSES:
             if names.count("sample/" + name) != 1:
-                raise RuntimeError("archive does not contain exactly one " + name)
+                require(names.count("sample/" + name) == 1, "archive lacks one " + name)
             if (python / name).read_bytes() != originals[name]:
-                raise RuntimeError("wrapper did not restore " + name)
+                message = "wrapper did not restore " + name
+                raise CheckError(message)
         failure_environment = environment | {"FAKE_MATURIN_FAIL": "1"}
         failed = run(["bash", str(local_script), str(output)], cwd=root, env=failure_environment)
         if failed.returncode == 0:
-            raise RuntimeError("sdist wrapper hid maturin failure")
+            message = "sdist wrapper hid maturin failure"
+            raise CheckError(message)
         for name in LICENSES:
             if (python / name).read_bytes() != originals[name]:
-                raise RuntimeError(f"wrapper did not restore {name} after failure")
+                message = f"wrapper did not restore {name} after failure"
+                raise CheckError(message)
 
 
 def check_workflows(repository: Path) -> None:
+    """Reject direct maturin sdist calls and require wrapper use."""
     workflows = sorted((repository / ".github" / "workflows").glob("*.yml"))
     for workflow in workflows:
         text = workflow.read_text(encoding="utf-8")
         if "maturin sdist" in text:
-            raise RuntimeError(str(workflow) + " runs maturin sdist directly")
+            message = str(workflow) + " runs maturin sdist directly"
+            raise CheckError(message)
     wheels = (repository / ".github" / "workflows" / "wheels.yml").read_text(
         encoding="utf-8"
     )
     if "bash tools/python/build_sdist.sh sdist-out" not in wheels:
-        raise RuntimeError("wheels.yml does not call the sdist wrapper")
+        message = "wheels.yml does not call the sdist wrapper"
+        raise CheckError(message)
 
 
 def main() -> int:
+    """Run source package wrapper and workflow checks."""
     repository = Path(__file__).resolve().parent.parent
     check_wrapper(repository / "tools" / "python" / "build_sdist.sh")
     check_workflows(repository)
@@ -102,6 +120,6 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (OSError, RuntimeError, tarfile.TarError) as error:
+    except (OSError, CheckError, tarfile.TarError) as error:
         print("sdist check: " + str(error), file=sys.stderr)
         raise SystemExit(1) from error
