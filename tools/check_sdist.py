@@ -22,14 +22,18 @@ def check_wrapper(script: Path) -> None:
         python.mkdir()
         local_script = tools / "build_sdist.sh"
         shutil.copy2(script, local_script)
+        originals = {}
         for name in LICENSES:
-            (python / name).write_text("python copy\n", encoding="utf-8")
+            (python / name).write_text("python copy " + name + "\n", encoding="utf-8")
+            originals[name] = (python / name).read_bytes()
             (root / name).write_text("root licence\n", encoding="utf-8")
         fake = root / "fake-maturin"
         fake.write_text(
             "#!/usr/bin/env python3\n"
-            "import pathlib, tarfile, sys\n"
+            "import os, pathlib, tarfile, sys\n"
             "assert sys.argv[1] == 'sdist'\n"
+            "if os.environ.get('FAKE_MATURIN_FAIL'):\n"
+            "  raise SystemExit(9)\n"
             "out = pathlib.Path(sys.argv[sys.argv.index('--out') + 1])\n"
             "out.mkdir(parents=True, exist_ok=True)\n"
             "with tarfile.open(out / 'sample.tar.gz', 'w:gz') as archive:\n"
@@ -56,8 +60,23 @@ def check_wrapper(script: Path) -> None:
         for name in LICENSES:
             if names.count("sample/" + name) != 1:
                 raise RuntimeError("archive does not contain exactly one " + name)
-            if not (python / name).is_file():
+            if (python / name).read_bytes() != originals[name]:
                 raise RuntimeError("wrapper did not restore " + name)
+        failure_environment = dict(environment, FAKE_MATURIN_FAIL="1")
+        failed = subprocess.run(
+            ["bash", str(local_script), str(output)],
+            cwd=root,
+            env=failure_environment,
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if failed.returncode == 0:
+            raise RuntimeError("sdist wrapper hid maturin failure")
+        for name in LICENSES:
+            if (python / name).read_bytes() != originals[name]:
+                raise RuntimeError("wrapper did not restore " + name + " after failure")
 
 
 def check_workflows(repository: Path) -> None:
