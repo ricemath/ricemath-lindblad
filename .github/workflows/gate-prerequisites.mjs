@@ -502,7 +502,7 @@ test('setup installs every tool that the gate uses, with a fixed version', () =>
 test('release workflow installs pinned tools and runs the prerequisite tests and gate', () => {
   const workflow = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
   const setup = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8');
-  assert.ok(setup.includes('ruff==0.17.6 pytest==9.0.2'));
+  assert.ok(setup.includes('pyright==1.1.414 ruff==0.17.6 pytest==9.0.2'));
   for (const line of [
     'name: gate',
     'on:',
@@ -599,7 +599,7 @@ test('removing an existing optional skip fails the contract', () => {
 
 // Given a removed mandatory check, when that tool is missing, then the prerequisite proof fails.
 test('a missing mandatory tool check cannot pass the prerequisite proof', () => {
-  const source = readFileSync(gate, 'utf8').replace('nm node pyright python3', 'nm node python3');
+  const source = readFileSync(gate, 'utf8').replace('nm node pyright python3', 'nm pyright python3');
   assert.throws(() => assertEarlyFailure(
     runGate({ missingTool: 'node', source }), 'required tool node is not installed',
   ));
