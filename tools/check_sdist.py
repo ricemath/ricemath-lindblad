@@ -23,7 +23,8 @@ def check_wrapper(script: Path) -> None:
         local_script = tools / "build_sdist.sh"
         shutil.copy2(script, local_script)
         for name in LICENSES:
-            (python / name).write_text("license copy\n", encoding="utf-8")
+            (python / name).write_text("python copy\n", encoding="utf-8")
+            (root / name).write_text("root licence\n", encoding="utf-8")
         fake = root / "fake-maturin"
         fake.write_text(
             "#!/usr/bin/env python3\n"
@@ -33,7 +34,7 @@ def check_wrapper(script: Path) -> None:
             "out.mkdir(parents=True, exist_ok=True)\n"
             "with tarfile.open(out / 'sample.tar.gz', 'w:gz') as archive:\n"
             "  for name in ('LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'):\n"
-            "    archive.add(pathlib.Path(name), arcname='sample/' + name)\n",
+            "    archive.add(pathlib.Path('..') / name, arcname='sample/' + name)\n",
             encoding="utf-8",
         )
         fake.chmod(0o755)
@@ -63,7 +64,7 @@ def check_workflows(repository: Path) -> None:
     workflows = sorted((repository / ".github" / "workflows").glob("*.yml"))
     for workflow in workflows:
         text = workflow.read_text(encoding="utf-8")
-        if "maturin sdist" in text and "build_sdist.sh" not in text:
+        if "maturin sdist" in text:
             raise RuntimeError(str(workflow) + " runs maturin sdist directly")
     wheels = (repository / ".github" / "workflows" / "wheels.yml").read_text(
         encoding="utf-8"
