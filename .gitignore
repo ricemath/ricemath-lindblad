@@ -27,3 +27,9 @@ obj/
 
 # Licence files staged into python/ for wheel and source builds.
 /python/NOTICE
+
+# Language packages in preparation.
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/

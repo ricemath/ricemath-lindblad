@@ -10,30 +10,6 @@ These languages have no package yet. Each section tells you what the package wil
 
 Under construction. The package will give a user of Ada the same functions as the Rust library, with plain names and checked inputs. It will be an Ada package that calls the C library. Until then, use the [C page](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md).
 
-<a id="kotlin"></a>
-
-## Kotlin
-
-Under construction. The package will give a user of Kotlin the same functions as the Rust library, with plain names and checked inputs. It will be a Kotlin package that calls the C library. Until then, use the [C page](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md).
-
-<a id="php"></a>
-
-## PHP
-
-Under construction. The package will give a user of PHP the same functions as the Rust library, with plain names and checked inputs. It will be a PHP package that calls the C library. Until then, use the [C page](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md).
-
-<a id="swift"></a>
-
-## Swift
-
-Under construction. The package will give a user of Swift the same functions as the Rust library, with plain names and checked inputs. It will be a Swift package that calls the C library. Until then, use the [C page](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md).
-
-<a id="vb"></a>
-
-## Visual Basic
-
-Under construction. The package will give a user of Visual Basic the same functions as the Rust library, with plain names and checked inputs. It will be a Visual Basic module. Until then, use the [Excel page](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md).
-
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
