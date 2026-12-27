@@ -46,6 +46,10 @@ else
   python3 -I tools/check_scratch_files.py --walk || fail "a file in this copy is scratch, build output or a binary"
 fi
 
+step "third-party licence notice matches compiled dependencies"
+python3 -I tools/third_party_notices.py --check
+cmp NOTICE go/NOTICE
+
 step "workflow actions are pinned by full commit hash"
 pin_re='^(-[[:space:]]+)?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*@[0-9a-fA-F]{40}[[:space:]]+#[[:space:]]*[^[:space:]]+[[:space:]]*$'
 shopt -s nullglob
@@ -639,6 +643,13 @@ step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_lindblad_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/sverif.c target/release/libricemath_lindblad_capi.a -ldl -lpthread -lm -o target/capi/sverif && target/capi/sverif
 
+step "C archive licence files match the root notice and licences"
+mkdir -p target/capi/archive-check
+cp NOTICE LICENSE-MIT LICENSE-APACHE target/capi/archive-check/
+cmp NOTICE target/capi/archive-check/NOTICE
+cmp LICENSE-MIT target/capi/archive-check/LICENSE-MIT
+cmp LICENSE-APACHE target/capi/archive-check/LICENSE-APACHE
+
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_lindblad_capi.a -ldl -lpthread -lm -o target/capi/example-static
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_lindblad_capi -Wl,-rpath,'$ORIGIN/../release' -o target/capi/example-shared
@@ -662,6 +673,12 @@ node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node wasm/tests/sverif.mjs target/wasm/ricemath_lindblad_wasm.wasm
+step "npm package staging has the root licence files"
+cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/
+cmp NOTICE wasm/js/NOTICE
+cmp LICENSE-MIT wasm/js/LICENSE-MIT
+cmp LICENSE-APACHE wasm/js/LICENSE-APACHE
+node -e 'const p = require("./wasm/js/package.json"); for (const f of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) if (!p.files.includes(f)) throw new Error("npm package omits " + f);'
 node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
@@ -703,7 +720,8 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_LINDBLAD_LIB="$PWD/target/r
 step "Python: maturin wheel (pyo3 module and ctypes layer) build, install and replay"
 if command -v maturin >/dev/null 2>&1; then
   python3 -I -c 'import shutil; shutil.rmtree("target/wheels", ignore_errors=True); shutil.rmtree("python/pyrmathlindblad/_lib", ignore_errors=True)'
-  # The ctypes layer of the wheel loads the C library of the release build above from _lib/.
+  # Stage the root legal files and the C library for the wheel.
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   mkdir -p python/pyrmathlindblad/_lib
   cp target/release/libricemath_lindblad_capi.so python/pyrmathlindblad/_lib/
   wheel_status=0
@@ -715,6 +733,22 @@ if command -v maturin >/dev/null 2>&1; then
   wheels=(target/wheels/*.whl)
   shopt -u nullglob
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in target/wheels, found ${#wheels[@]}"
+  python3 -I - "${wheels[0]}" <<'PYEOF'
+import sys
+import zipfile
+from pathlib import Path
+
+wheel = Path(sys.argv[1])
+with zipfile.ZipFile(wheel) as archive:
+    names = set(archive.namelist())
+    for filename in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        matches = [name for name in names if name.endswith("/" + filename) or name == filename]
+        if len(matches) != 1:
+            raise SystemExit("wheel must contain one " + filename)
+        if archive.read(matches[0]) != Path(filename).read_bytes():
+            raise SystemExit("wheel " + filename + " differs from repository root")
+print("wheel: root licence files included byte-for-byte")
+PYEOF
   case "${wheels[0]##*/}" in
     pyrmathlindblad-0.1.2-cp311-abi3-*.whl) ;;
     *) fail "unexpected wheel name (not abi3): ${wheels[0]}" ;;
@@ -747,6 +781,7 @@ cargo check --offline --locked -j 2 --quiet --manifest-path python/pyo3/Cargo.to
 step "Python: source package holds the Rust sources and no built library, and installs without _lib/"
 if command -v maturin >/dev/null 2>&1; then
   python3 -I -c 'import shutil; shutil.rmtree("target/sdist", ignore_errors=True); shutil.rmtree("python/pyrmathlindblad/_lib", ignore_errors=True)'
+  python3 -I -c 'from pathlib import Path; [Path("python", name).unlink(missing_ok=True) for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")]'
   mkdir -p target/sdist
   (cd python && maturin sdist --out ../target/sdist) || fail "maturin sdist of python/ failed"
   python3 -I - <<'PYEOF' || fail "source package content check failed"
@@ -758,14 +793,16 @@ archives = glob.glob("target/sdist/*.tar.gz")
 if len(archives) != 1:
     sys.exit("gate: expected one source package in target/sdist")
 names = tarfile.open(archives[0]).getnames()
-tail = {n.split("/", 1)[1] for n in names if "/" in n}
+tail = [n.split("/", 1)[1] for n in names if "/" in n]
 need = ["Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
         "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
-        "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE"]
+        "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 missing = [n for n in need if n not in tail]
 bad = [n for n in tail if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
-if missing or bad:
-    sys.exit("gate: source package missing " + repr(missing) + " or holds built files " + repr(bad))
+duplicates = [name for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE") if tail.count(name) != 1]
+if missing or bad or duplicates:
+    sys.exit("gate: source package missing " + repr(missing) + ", duplicates " + repr(duplicates) +
+             ", or holds built files " + repr(bad))
 print("source package: " + str(len(names)) + " files, Rust sources and licences present, no built library")
 PYEOF
   mkdir -p target/python

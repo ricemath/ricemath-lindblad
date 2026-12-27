@@ -2,3 +2,7 @@
 build/
 # The C library copy that the wheel build puts in the package.
 pyrmathlindblad/_lib/
+# Copies of the root legal files that the wheel build stages here (not in git).
+/LICENSE-MIT
+/LICENSE-APACHE
+/NOTICE

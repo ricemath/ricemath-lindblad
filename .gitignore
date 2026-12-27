@@ -24,3 +24,6 @@ perl/pm_to_blib
 perl/MYMETA.*
 python/build/
 obj/
+
+# Licence files staged into python/ for wheel and source builds.
+/python/NOTICE
