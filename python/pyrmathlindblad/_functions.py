@@ -23,8 +23,6 @@ class Model:
     jumps: Sequence[complex]
     rates: Sequence[float]
 
-    # Native calls consume each field through ctypes at runtime.
-    __vulture_ignore__ = d, h, jumps, rates
 
 
 FUNCTIONS = {row.split()[0]: row for row in PROTOTYPES[:17]}
