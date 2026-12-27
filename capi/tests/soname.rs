@@ -8,6 +8,14 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_lindblad_capi.so";
 
+/// Unwraps a result for a test, and panics with the step name and the error when it failed.
+fn or_fail<T, E: std::fmt::Display>(result: Result<T, E>, step: &str) -> T {
+    match result {
+        Ok(value) => value,
+        Err(err) => panic!("{step} failed: {err}"),
+    }
+}
+
 /// The debug target folder of the workspace (the test binary sits in a build folder, so it is not used).
 fn target_profile_dir() -> PathBuf {
     match std::env::var_os("CARGO_TARGET_DIR") {
@@ -26,11 +34,13 @@ fn shared_library() -> PathBuf {
     if !lib.exists() {
         let cargo = env!("CARGO");
         let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
-        let status = Command::new(cargo)
-            .args(["build", "--offline", "--lib", "--manifest-path"])
-            .arg(&manifest)
-            .status()
-            .expect("cargo build");
+        let status = or_fail(
+            Command::new(cargo)
+                .args(["build", "--offline", "--lib", "--manifest-path"])
+                .arg(&manifest)
+                .status(),
+            "cargo build",
+        );
         assert!(status.success(), "building the C library failed");
     }
     assert!(lib.exists(), "missing {}", lib.display());
@@ -39,11 +49,10 @@ fn shared_library() -> PathBuf {
 
 /// The entries of the dynamic section that `readelf -d` prints for `file`, as (tag, value).
 fn dynamic_entries(file: &Path) -> String {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(file)
-        .output()
-        .expect("readelf -d");
+    let out = or_fail(
+        Command::new("readelf").arg("-d").arg(file).output(),
+        "readelf -d",
+    );
     assert!(out.status.success(), "readelf failed on {}", file.display());
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
@@ -80,20 +89,22 @@ fn shared_library_has_short_soname() {
 fn program_linked_by_full_path_needs_only_short_name() {
     let lib = shared_library();
     let dir = std::env::temp_dir().join(format!("soname-link-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).expect("temp folder");
+    or_fail(std::fs::create_dir_all(&dir), "temp folder");
     let exe = dir.join("smoke");
     let smoke = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/smoke.c");
     let include = Path::new(env!("CARGO_MANIFEST_DIR")).join("include");
-    let status = Command::new("cc")
-        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"])
-        .arg("-I")
-        .arg(&include)
-        .arg(&smoke)
-        .arg(&lib)
-        .args(["-lm", "-ldl", "-lpthread", "-o"])
-        .arg(&exe)
-        .status()
-        .expect("cc");
+    let status = or_fail(
+        Command::new("cc")
+            .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"])
+            .arg("-I")
+            .arg(&include)
+            .arg(&smoke)
+            .arg(&lib)
+            .args(["-lm", "-ldl", "-lpthread", "-o"])
+            .arg(&exe)
+            .status(),
+        "cc",
+    );
     assert!(
         status.success(),
         "linking smoke.c with the full path failed"
