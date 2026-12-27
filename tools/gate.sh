@@ -778,12 +778,15 @@ step "Python: keep.rs matches the C header, and the free-threaded build checks"
 python3 -I tools/gen_keep.py --check || fail "python/pyo3/src/keep.rs differs from the C header (run tools/gen_keep.py)"
 cargo check --offline --locked -j 2 --quiet --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded || fail "cargo check of python/pyo3 with the feature free-threaded failed"
 
+step "Python: source package wrapper restores licence copies and workflow uses wrapper (standard-library check)"
+python3 -I tools/check_sdist.py || fail "source package wrapper or workflow check failed"
+
 step "Python: source package holds the Rust sources and no built library, and installs without _lib/"
 if command -v maturin >/dev/null 2>&1; then
   python3 -I -c 'import shutil; shutil.rmtree("target/sdist", ignore_errors=True); shutil.rmtree("python/pyrmathlindblad/_lib", ignore_errors=True)'
-  python3 -I -c 'from pathlib import Path; [Path("python", name).unlink(missing_ok=True) for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")]'
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   mkdir -p target/sdist
-  (cd python && maturin sdist --out ../target/sdist) || fail "maturin sdist of python/ failed"
+  bash tools/python/build_sdist.sh target/sdist || fail "maturin sdist of python/ failed"
   python3 -I - <<'PYEOF' || fail "source package content check failed"
 import glob
 import sys
