@@ -26,7 +26,7 @@ require_target() {
 }
 
 # A missing tool or Rust target fails here, before any build.
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node pyright python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is not installed"
@@ -697,6 +697,8 @@ fi
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/python/fixture_results.tsv
+step "Python: public package types are complete"
+PYTHONPATH=python pyright --verifytypes pyrmathlindblad --ignoreexternal
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_LINDBLAD_LIB="$PWD/target/release/libricemath_lindblad_capi.so" RICEMATH_LINDBLAD_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: maturin wheel (pyo3 module and ctypes layer) build, install and replay"
 if command -v maturin >/dev/null 2>&1; then

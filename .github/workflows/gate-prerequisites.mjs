@@ -11,7 +11,7 @@ const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const tools = [
   'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
-  'gofumpt', 'goimports', 'golangci-lint', 'nm', 'node', 'python3', 'ruff', 'rustup',
+  'gofumpt', 'goimports', 'golangci-lint', 'nm', 'node', 'pyright', 'python3', 'ruff', 'rustup',
   'staticcheck', 'tsc',
 ];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
@@ -32,6 +32,7 @@ const guardedSteps = [
   'WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build',
   'WebAssembly: example of docs/wasm.md, output as in the document',
   'Python: ruff check and ruff format --check (python/)',
+  'Python: public package types are complete',
   'Python: package tests under pytest (ctypes over the C library)',
 ];
 
@@ -481,6 +482,7 @@ const installers = {
   gofumpt: 'mvdan.cc/gofumpt@v',
   goimports: 'x/tools/cmd/goimports@v',
   'golangci-lint': 'golangci-lint@v',
+  pyright: 'pyright==',
   ruff: 'ruff==',
   staticcheck: 'staticcheck@v',
   tsc: 'typescript@',
@@ -500,7 +502,7 @@ test('setup installs every tool that the gate uses, with a fixed version', () =>
 test('release workflow installs pinned tools and runs the prerequisite tests and gate', () => {
   const workflow = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
   const setup = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8');
-  assert.ok(setup.includes('ruff==0.17.6 pytest==9.0.2'));
+  assert.ok(setup.includes('pyright==1.1.414 ruff==0.17.6 pytest==9.0.2'));
   for (const line of [
     'name: gate',
     'on:',
@@ -597,7 +599,7 @@ test('removing an existing optional skip fails the contract', () => {
 
 // Given a removed mandatory check, when that tool is missing, then the prerequisite proof fails.
 test('a missing mandatory tool check cannot pass the prerequisite proof', () => {
-  const source = readFileSync(gate, 'utf8').replace('nm node python3', 'nm python3');
+  const source = readFileSync(gate, 'utf8').replace('nm node pyright python3', 'nm pyright python3');
   assert.throws(() => assertEarlyFailure(
     runGate({ missingTool: 'node', source }), 'required tool node is not installed',
   ));

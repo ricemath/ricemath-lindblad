@@ -10,15 +10,23 @@ from inspect import Parameter, Signature
 from ._errors import check
 from ._native import C32, LIB, PROTOTYPES, Complex, Detail, fields
 
-_fields = {"d": int, "h": Sequence[complex], "jumps": Sequence[complex], "rates": Sequence[float]}
-_doc = "Row-major Hamiltonian, consecutive jump matrices and their rates."
-Model = dataclass(type("Model", (), {"__annotations__": _fields, "__doc__": _doc}), frozen=True)
+__all__ = ["Model"]
+
+
+@dataclass(frozen=True)
+class Model:
+    """Row-major Hamiltonian, consecutive jump matrices and their rates."""
+
+    d: int
+    h: Sequence[complex]
+    jumps: Sequence[complex]
+    rates: Sequence[float]
 
 
 FUNCTIONS = {row.split()[0]: row for row in PROTOTYPES[:17]}
 
 
-def factory(row: str, suffix: str) -> Callable:
+def factory(row: str, suffix: str) -> Callable[..., object]:
     """Build a callable with the Rust parameter names and buffer semantics."""
     name, *params = row.split()
     names = [word.split(":")[0] for word in params if word[-1] not in "ovu"]

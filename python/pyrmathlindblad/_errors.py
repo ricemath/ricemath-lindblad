@@ -5,11 +5,30 @@ from enum import IntEnum
 
 from ._native import LIB, Detail
 
-Kind = IntEnum("Kind", "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR", start=0)
+
+class Kind(IntEnum):
+    OK = 0
+    INVALID_INPUT = 1
+    NO_VALUE = 2
+    NULL_POINTER = 3
+    PANIC = 4
+    UNKNOWN_ERROR = 5
 
 
 class LindbladError(Exception):
     """A C failure, including only numeric fields marked present in detail."""
+
+    status: int
+    kind: Kind
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
+    expected: int | None
+    found: int | None
+    index: int | None
+    expected_value: float | None
+    found_value: float | None
 
     def __init__(self, status: int, detail: Detail) -> None:
         self.status, self.kind = status, Kind(status & 255)
@@ -22,11 +41,24 @@ class LindbladError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-InvalidInputError = type("InvalidInputError", (LindbladError, ValueError), {})
-NoValueError = type("NoValueError", (LindbladError, ArithmeticError), {})
-NullPointerError = type("NullPointerError", (LindbladError, ValueError), {})
-PanicError = type("PanicError", (LindbladError, ArithmeticError), {})
-UnknownError = type("UnknownError", (LindbladError, ArithmeticError), {})
+class InvalidInputError(LindbladError, ValueError):
+    """Invalid input passed to the native library."""
+
+
+class NoValueError(LindbladError, ArithmeticError):
+    """The native library could not produce a value."""
+
+
+class NullPointerError(LindbladError, ValueError):
+    """The native library received a null pointer."""
+
+
+class PanicError(LindbladError, ArithmeticError):
+    """The native library caught a panic."""
+
+
+class UnknownError(LindbladError, ArithmeticError):
+    """The native library returned an unknown error."""
 
 
 def check(code: int, detail: Detail) -> None:
