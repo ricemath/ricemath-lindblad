@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Pages for Kotlin, PHP, Swift and Visual Basic (package in preparation), the Languages line links to them, and the gate has a step for each of the four packages.
 - The C shared library now names itself by its file name (on macOS, `@rpath/lib...dylib`; on Linux, its SONAME), so a program linked with it starts on another computer. The release workflow checks the name and runs the library from a folder with no build folder.
 - Gate: require Pyright as a mandatory tool and include the public package type completeness check in prerequisite contract coverage. The Python package already scores 100 percent.
 - Tests: the f64 to f32 rounding test checks a NaN input only as a NaN, and a direct test checks that a NaN gives a NaN and -0.0 keeps its sign. IEEE 754 leaves the sign and payload of a NaN from a conversion open, so RISC-V (`0x7fc00000`) and x86-64 (`0xffc00000`) can differ; no result changed.

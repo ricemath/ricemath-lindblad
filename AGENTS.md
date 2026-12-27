@@ -124,6 +124,7 @@
 | `tools/lint/` | Lint standard v1: configuration, `check_lints.py`, the baselines |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+| `kotlin/`, `php/`, `swift/`, `vb/` | One folder for each language: its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/` |
 
 ## C library error details
 
