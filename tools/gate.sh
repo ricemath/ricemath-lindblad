@@ -781,6 +781,7 @@ cargo check --offline --locked -j 2 --quiet --manifest-path python/pyo3/Cargo.to
 step "Python: source package holds the Rust sources and no built library, and installs without _lib/"
 if command -v maturin >/dev/null 2>&1; then
   python3 -I -c 'import shutil; shutil.rmtree("target/sdist", ignore_errors=True); shutil.rmtree("python/pyrmathlindblad/_lib", ignore_errors=True)'
+  python3 -I -c 'from pathlib import Path; [Path("python", name).unlink(missing_ok=True) for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")]'
   mkdir -p target/sdist
   (cd python && maturin sdist --out ../target/sdist) || fail "maturin sdist of python/ failed"
   python3 -I - <<'PYEOF' || fail "source package content check failed"
@@ -795,11 +796,13 @@ names = tarfile.open(archives[0]).getnames()
 tail = {n.split("/", 1)[1] for n in names if "/" in n}
 need = ["Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
         "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
-        "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE"]
+        "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 missing = [n for n in need if n not in tail]
 bad = [n for n in tail if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
-if missing or bad:
-    sys.exit("gate: source package missing " + repr(missing) + " or holds built files " + repr(bad))
+duplicates = [name for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE") if tail.count(name) != 1]
+if missing or bad or duplicates:
+    sys.exit("gate: source package missing " + repr(missing) + ", duplicates " + repr(duplicates) +
+             ", or holds built files " + repr(bad))
 print("source package: " + str(len(names)) + " files, Rust sources and licences present, no built library")
 PYEOF
   mkdir -p target/python
