@@ -17,6 +17,7 @@ PAGES = (
 
 
 def check_text(name: str, text: str) -> list[str]:
+    """Return install-version pin errors found in one text file."""
     return [
         f"{name}:{number}: pip/npm install line names a version"
         for number, line in enumerate(text.splitlines(), 1)
@@ -25,6 +26,7 @@ def check_text(name: str, text: str) -> list[str]:
 
 
 def check_paths(paths: list[str]) -> list[str]:
+    """Check the requested Markdown files and directories for version pins."""
     errors = []
     for raw in paths:
         path = Path(raw)
@@ -35,6 +37,7 @@ def check_paths(paths: list[str]) -> list[str]:
 
 
 def self_test() -> int:
+    """Verify that pinned pip and npm commands are rejected."""
     cases = (
         ("pip pin", "pip install package==0.0.0"),
         ("npm pin", "npm install package@0.0.0"),
@@ -54,6 +57,7 @@ def self_test() -> int:
 
 
 def main(argv: list[str]) -> int:
+    """Run the checker on supplied paths or the standard user pages."""
     if argv == ["--self-test"]:
         return self_test()
     errors = check_paths(argv or list(PAGES))
