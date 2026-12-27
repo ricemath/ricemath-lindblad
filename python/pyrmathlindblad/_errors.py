@@ -15,7 +15,6 @@ class Kind(IntEnum):
     UNKNOWN_ERROR = 5  # noqa: F841, RUF100
 
 
-
 class LindbladError(Exception):
     """A C failure, including only numeric fields marked present in detail."""
 
@@ -40,7 +39,6 @@ class LindbladError(Exception):
             if detail.set & (1 << bit):
                 setattr(self, name, getattr(detail, name))
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
-
 
 
 class InvalidInputError(LindbladError, ValueError):

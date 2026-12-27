@@ -22,6 +22,7 @@ class Model:
     jumps: Sequence[complex]  # noqa: F841, RUF100
     rates: Sequence[float]  # noqa: F841, RUF100
 
+
 FUNCTIONS = {row.split()[0]: row for row in PROTOTYPES[:17]}
 
 
