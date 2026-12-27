@@ -12,7 +12,10 @@ const SHORT: &str = "libricemath_lindblad_capi.so";
 fn target_profile_dir() -> PathBuf {
     match std::env::var_os("CARGO_TARGET_DIR") {
         Some(dir) => PathBuf::from(dir).join("debug"),
-        None => Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target").join("debug"),
+        None => Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("target")
+            .join("debug"),
     }
 }
 
@@ -65,7 +68,12 @@ fn needed_of(text: &str) -> Vec<String> {
 fn shared_library_has_short_soname() {
     let lib = shared_library();
     let text = dynamic_entries(&lib);
-    assert_eq!(soname_of(&text).as_deref(), Some(SHORT), "SONAME of {}", lib.display());
+    assert_eq!(
+        soname_of(&text).as_deref(),
+        Some(SHORT),
+        "SONAME of {}",
+        lib.display()
+    );
 }
 
 #[test]
@@ -86,7 +94,10 @@ fn program_linked_by_full_path_needs_only_short_name() {
         .arg(&exe)
         .status()
         .expect("cc");
-    assert!(status.success(), "linking smoke.c with the full path failed");
+    assert!(
+        status.success(),
+        "linking smoke.c with the full path failed"
+    );
     let needed = needed_of(&dynamic_entries(&exe));
     let _ = std::fs::remove_dir_all(&dir);
     assert!(
