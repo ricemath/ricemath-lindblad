@@ -10,7 +10,6 @@ from inspect import Parameter, Signature
 from ._errors import check
 from ._native import C32, LIB, PROTOTYPES, Complex, Detail, fields
 
-
 __all__ = ["Model"]
 
 
@@ -18,10 +17,10 @@ __all__ = ["Model"]
 class Model:
     """Row-major Hamiltonian, consecutive jump matrices and their rates."""
 
-    d: int  # noqa: F841
-    h: Sequence[complex]  # noqa: F841
-    jumps: Sequence[complex]  # noqa: F841
-    rates: Sequence[float]  # noqa: F841
+    d: int  # noqa: F841, RUF100
+    h: Sequence[complex]  # noqa: F841, RUF100
+    jumps: Sequence[complex]  # noqa: F841, RUF100
+    rates: Sequence[float]  # noqa: F841, RUF100
 
 FUNCTIONS = {row.split()[0]: row for row in PROTOTYPES[:17]}
 

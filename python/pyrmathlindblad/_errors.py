@@ -7,12 +7,12 @@ from ._native import LIB, Detail
 
 
 class Kind(IntEnum):
-    OK = 0  # noqa: F841
-    INVALID_INPUT = 1  # noqa: F841
-    NO_VALUE = 2  # noqa: F841
-    NULL_POINTER = 3  # noqa: F841
-    PANIC = 4  # noqa: F841
-    UNKNOWN_ERROR = 5  # noqa: F841
+    OK = 0  # noqa: F841, RUF100
+    INVALID_INPUT = 1  # noqa: F841, RUF100
+    NO_VALUE = 2  # noqa: F841, RUF100
+    NULL_POINTER = 3  # noqa: F841, RUF100
+    PANIC = 4  # noqa: F841, RUF100
+    UNKNOWN_ERROR = 5  # noqa: F841, RUF100
 
 
 
@@ -24,18 +24,18 @@ class LindbladError(Exception):
     kind_name: str
     name: str
     reason: str
-    position: int | None  # noqa: F841
-    expected: int | None  # noqa: F841
-    found: int | None  # noqa: F841
+    position: int | None  # noqa: F841, RUF100
+    expected: int | None  # noqa: F841, RUF100
+    found: int | None  # noqa: F841, RUF100
     index: int | None
-    expected_value: float | None  # noqa: F841
-    found_value: float | None  # noqa: F841
+    expected_value: float | None  # noqa: F841, RUF100
+    found_value: float | None  # noqa: F841, RUF100
 
     def __init__(self, status: int, detail: Detail) -> None:
         self.status, self.kind = status, Kind(status & 255)
         self.kind_name = LIB.rm_lindblad_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >> 8 else None  # noqa: F841, V101
+        self.position = (status >> 8) - 1 if status >> 8 else None  # noqa: F841, RUF100, RUF100
         for bit, name in enumerate(["expected", "found", "index", "expected_value", "found_value"]):
             if detail.set & (1 << bit):
                 setattr(self, name, getattr(detail, name))
