@@ -11,7 +11,7 @@ const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const tools = [
   'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
-  'gofumpt', 'goimports', 'golangci-lint', 'nm', 'node', 'python3', 'ruff', 'rustup',
+  'gofumpt', 'goimports', 'golangci-lint', 'nm', 'node', 'pyright', 'python3', 'ruff', 'rustup',
   'staticcheck', 'tsc',
 ];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
@@ -32,6 +32,7 @@ const guardedSteps = [
   'WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build',
   'WebAssembly: example of docs/wasm.md, output as in the document',
   'Python: ruff check and ruff format --check (python/)',
+  'Python: public package types are complete',
   'Python: package tests under pytest (ctypes over the C library)',
 ];
 
