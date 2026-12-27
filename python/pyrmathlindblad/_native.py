@@ -35,11 +35,11 @@ _DETAIL_TYPES += [ct.c_char * 32, ct.c_char * 128]
 class Detail(ct.Structure):
     code: int
     set: int
-    expected: int
-    found: int
+    expected: int  # noqa
+    found: int  # noqa
     index: int
-    expected_value: float
-    found_value: float
+    expected_value: float  # noqa
+    found_value: float  # noqa
     field: bytes
     reason: bytes
 

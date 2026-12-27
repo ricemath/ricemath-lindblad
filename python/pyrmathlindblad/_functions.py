@@ -18,12 +18,10 @@ __all__ = ["Model"]
 class Model:
     """Row-major Hamiltonian, consecutive jump matrices and their rates."""
 
-    d: int
-    h: Sequence[complex]
-    jumps: Sequence[complex]
-    rates: Sequence[float]
-
-
+    d: int  # noqa
+    h: Sequence[complex]  # noqa
+    jumps: Sequence[complex]  # noqa
+    rates: Sequence[float]  # noqa
 
 FUNCTIONS = {row.split()[0]: row for row in PROTOTYPES[:17]}
 
