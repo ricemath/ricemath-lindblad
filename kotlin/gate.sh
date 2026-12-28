@@ -47,7 +47,7 @@ for index, name in enumerate(("Example", "ErrorExample")):
     (dest / name / "expected.txt").write_text(outs[index])
 PYEOF
 for name in Example ErrorExample; do
-  kotlinc -Werror -jvm-target 22 -cp "$OUT/classes:$STDLIB" "$OUT/page/$name/$name.kt" -d "$OUT/page/$name/out"
+  kotlinc -Werror -jvm-target 22 -cp "$CP" "$OUT/page/$name/$name.kt" -d "$OUT/page/$name/out"
   java --enable-native-access=ALL-UNNAMED -Dricemath.lindblad.lib="$LIB" \
     -cp "$OUT/page/$name/out:$CP" "${name}Kt" > "$OUT/page/$name/actual.txt"
   diff "$OUT/page/$name/expected.txt" "$OUT/page/$name/actual.txt" || { echo "Kotlin: page example $name differs" >&2; exit 1; }
