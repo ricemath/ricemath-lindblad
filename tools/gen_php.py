@@ -10,8 +10,9 @@ from pathlib import Path
 START = "<!-- php-functions:start -->"
 END = "<!-- php-functions:end -->"
 FUNC_RE = re.compile(
-    r"/\* (?P<comment>.*?)\*/\s*(?P<ret>.+?)\s+(?P<name>rm_lindblad_\w+)\((?P<params>.*?)\)\s*;",
-    re.DOTALL,
+    r"/\* (?P<comment>[^*]*)\*/\s*"
+    r"(?P<ret>(?:const\s+)?[A-Za-z_][\w]*(?:\s*\*)?)\s+"
+    r"(?P<name>rm_lindblad_\w+)\((?P<params>[^)]*)\)\s*;",
 )
 TYPE_RE = re.compile(r"typedef struct \{[^}]*\} \w+;")
 SECTION_RE = re.compile(
