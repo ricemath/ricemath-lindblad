@@ -7,7 +7,10 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from types import ModuleType
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 START = "<!-- php-functions:start -->"
 END = "<!-- php-functions:end -->"
