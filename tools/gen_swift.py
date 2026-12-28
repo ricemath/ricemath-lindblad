@@ -149,7 +149,7 @@ class Func:
             return "Void"
         if out.is_complex:
             return self.cpx
-        return "Int" if out.ctype == "size_t" else self.real
+        return "Int" if out.ctype.startswith("size_t") else self.real
 
     def swift_type(self, param: Param) -> str:
         """Return the Swift type of one public parameter."""
