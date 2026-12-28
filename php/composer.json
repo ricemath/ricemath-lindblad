@@ -1,0 +1,16 @@
+{
+  "name": "ricemath/lindblad",
+  "description": "Lindblad master equation for small open quantum systems.",
+  "type": "library",
+  "license": ["MIT", "Apache-2.0"],
+  "require": {
+    "php": ">=8.2",
+    "ext-ffi": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "RiceMath\\Lindblad\\": "src/"
+    }
+  },
+  "minimum-stability": "stable"
+}
