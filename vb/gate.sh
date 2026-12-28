@@ -32,6 +32,7 @@ if len(code) != 1 or len(outs) < 1:
 PYEOF
 cat > "$OUT/page/Page.vbproj" <<'XML'
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../../vb/Directory.Build.props" />
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>Page</AssemblyName>
@@ -47,10 +48,7 @@ NOSRC="$PWD/$OUT/nosrc"
 for project in vb/tests/RiceMath.Lindblad.Vb.Tests.vbproj vb/example/Example.vbproj; do
   dotnet build "$project" -c Release -warnaserror -nologo -v q -p:RestoreSources="$NOSRC"
 done
-# The page project sits under target/, so it takes the props of vb/ by import.
-dotnet build "$OUT/page/Page.vbproj" -c Release -warnaserror -nologo -v q -p:RestoreSources="$NOSRC" \
-  -p:BaseIntermediateOutputPath="$PWD/$OUT/obj/Page/" -p:OptionStrict=On -p:OptionExplicit=On -p:TreatWarningsAsErrors=true \
-  -p:BaseOutputPath="$PWD/$OUT/bin/Page/" -p:EnableDefaultCompileItems=false -p:TargetFramework=net10.0
+dotnet build "$OUT/page/Page.vbproj" -c Release -warnaserror -nologo -v q -p:RestoreSources="$NOSRC"
 
 export RICEMATH_LINDBLAD_LIB="$LIB"
 dotnet "$OUT/bin/RiceMath.Lindblad.Vb.Tests/Release/net10.0/RiceMath.Lindblad.Vb.Tests.dll" "$OUT/fixture_results.tsv"
