@@ -43,8 +43,9 @@ Enable `simd` in a checkout dependency:
 ricemath-lindblad = { path = "../ricemath-lindblad", features = ["simd"] }
 ```
 
-The feature is off by default. It adds AVX2 kernels on x86-64 and NEON kernels on ARM64
-for `bloch_state_batch`, `bloch_vector_batch`, and `driven_qubit_steady_state_batch`.
+The feature is off by default. It adds AVX2 kernels on x86-64 for `bloch_state_batch` and `driven_qubit_steady_state_batch`
+(measured faster than the scalar loop, see the benchmarks), and NEON kernels on ARM64.
+`bloch_vector_batch` uses the scalar kernel on x86-64, because its AVX2 kernel was slower.
 These kernels use `f64`. Other types and unsupported processors use the scalar kernel.
 Each result has the same bits as a call to the scalar function for that element.
 The kernels use no fused multiply-add and keep the scalar order of operations.
