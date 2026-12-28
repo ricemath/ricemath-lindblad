@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import re
 import sys
 from dataclasses import dataclass
@@ -214,16 +215,18 @@ def stem_of(name: str) -> str:
     return short
 
 
-def camel(text: str) -> str:
-    """Return the lower camel spelling of one C name."""
-    first, *rest = text.split("_")
-    return first + "".join(part.capitalize() for part in rest)
+def _load(path: Path, name: str) -> object:
+    """Load a sibling tool file as a module, by its path."""
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
-def norm(name: str) -> str:
-    """Return a header name in the form used by the page check."""
-    last = re.split(r"::|\.", name.strip().strip("`"))[-1]
-    return last.replace("()", "").replace("_", "").lower()
+_TOOLS = Path(__file__).resolve().parent
+camel = _load(_TOOLS.parent / "java" / "tools" / "generate.py", "rm_java_generate").camel
+norm = _load(_TOOLS / "check_pages.py", "rm_check_pages").norm
 
 
 def fail(message: str) -> None:
