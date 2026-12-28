@@ -1,11 +1,24 @@
 """Generate the Kotlin wrapper, its coverage table and the function table of the page."""
 
+import importlib.util
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_camel() -> object:
+    """Return `camel` from the Java generator without a path change."""
+    path = ROOT / "java/tools/generate.py"
+    spec = importlib.util.spec_from_file_location("java_generate", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.camel
+
+
+camel = _load_camel()
 HEADER = ROOT / "capi/include/ricemath_lindblad.h"
 JAVA = ROOT / "java/src/main/java/com/ricemath/lindblad/Lindblad.java"
 JAVA_PAGE = ROOT / "java/README.md"
@@ -55,12 +68,6 @@ class Method:
     params: list[tuple[str, str]]
     summary: str
     docs: dict[str, str]
-
-
-def camel(text: str) -> str:
-    """Convert a C operation name to Java spelling."""
-    first, *rest = text.split("_")
-    return first + "".join(part.title() for part in rest)
 
 
 def parse_doc(block: str) -> tuple[str, dict[str, str]]:
@@ -127,8 +134,7 @@ def render_function(method: Method) -> str:
     """Return the Kotlin source of one wrapper function."""
     lines = ["/**", f" * {method.summary}"]
     lines += [f" * @param {n} {method.docs.get(n, 'input')}" for _, n in method.params]
-    lines.append(" * @throws LindbladException when the native call rejects its input")
-    lines.append(" */")
+    lines.extend((" * @throws LindbladException when the native call rejects its input", " */"))
     args = ", ".join(n for _, n in method.params)
     kind = result_type(method)
     tail = "" if kind == "Unit" else f": {kind}"
