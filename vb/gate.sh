@@ -32,10 +32,17 @@ if len(code) != 1 or len(outs) < 1:
 PYEOF
 cat > "$OUT/page/Page.vbproj" <<'XML'
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../../../vb/Directory.Build.props" />
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>Page</AssemblyName>
+    <TargetFramework>net10.0</TargetFramework>
+    <OptionStrict>On</OptionStrict>
+    <OptionExplicit>On</OptionExplicit>
+    <OptionInfer>On</OptionInfer>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <OutputPath>../../bin/Page/Release/net10.0/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.vb" />

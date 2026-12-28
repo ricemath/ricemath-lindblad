@@ -13,7 +13,7 @@ Module Program
 
     Private Function Bits(encoded As String) As Double()
         If encoded = "-" Then Return New Double() {}
-        Return encoded.Split(";"c).Select(Function(w) BitConverter.Int64BitsToDouble(CLng(ULong.Parse(w, NumberStyles.HexNumber, CultureInfo.InvariantCulture)))).ToArray()
+        Return encoded.Split(";"c).Select(Function(w) BitConverter.Int64BitsToDouble(Long.Parse(w, NumberStyles.HexNumber, CultureInfo.InvariantCulture))).ToArray()
     End Function
 
     Private Sub Require(condition As Boolean, message As String)
