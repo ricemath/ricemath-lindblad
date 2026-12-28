@@ -15,6 +15,9 @@ public typealias Complex32 = J.Complex32
 /** The error that a rejected native call throws. */
 public typealias LindbladException = com.ricemath.lindblad.LindbladException
 
+/** The kind of a native error: `INVALID_INPUT`, `NO_VALUE` and others. */
+public typealias ErrorKind = com.ricemath.lindblad.LindbladException.Kind
+
 /**
  * Get the native library version.
  * @throws LindbladException when the native call rejects its input
@@ -26,7 +29,7 @@ public fun version(): String = J.version()
  * @param code encoded native status
  * @throws LindbladException when the native call rejects its input
  */
-public fun errorKind(code: Int): LindbladException.Kind = J.errorKind(code)
+public fun errorKind(code: Int): ErrorKind = J.errorKind(code)
 
 /**
  * Get the native name of a status kind.
@@ -438,9 +441,8 @@ public fun destroy(d: Long, out: DoubleArray = DoubleArray((2 * d * d).toInt()))
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun destroy(d: Long, out: FloatArray = FloatArray((2 * d * d).toInt())): FloatArray {
+public fun destroy(d: Long, out: FloatArray) {
     J.destroy(d, out)
-    return out
 }
 
 /**
@@ -460,9 +462,8 @@ public fun create(d: Long, out: DoubleArray = DoubleArray((2 * d * d).toInt())):
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun create(d: Long, out: FloatArray = FloatArray((2 * d * d).toInt())): FloatArray {
+public fun create(d: Long, out: FloatArray) {
     J.create(d, out)
-    return out
 }
 
 /**
@@ -482,9 +483,8 @@ public fun numberOperator(d: Long, out: DoubleArray = DoubleArray((2 * d * d).to
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun numberOperator(d: Long, out: FloatArray = FloatArray((2 * d * d).toInt())): FloatArray {
+public fun numberOperator(d: Long, out: FloatArray) {
     J.numberOperator(d, out)
-    return out
 }
 
 /**
@@ -506,9 +506,8 @@ public fun thermalState(d: Long, nbar: Double, out: DoubleArray = DoubleArray((2
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun thermalState(d: Long, nbar: Float, out: FloatArray = FloatArray((2 * d * d).toInt())): FloatArray {
+public fun thermalState(d: Long, nbar: Float, out: FloatArray) {
     J.thermalState(d, nbar, out)
-    return out
 }
 
 /**
@@ -530,9 +529,8 @@ public fun coherentKet(d: Long, alpha: Complex, out: DoubleArray = DoubleArray((
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun coherentKet(d: Long, alpha: Complex32, out: FloatArray = FloatArray((2 * d).toInt())): FloatArray {
+public fun coherentKet(d: Long, alpha: Complex32, out: FloatArray) {
     J.coherentKet(d, alpha, out)
-    return out
 }
 
 /**
@@ -552,9 +550,8 @@ public fun spinZ(d: Long, out: DoubleArray = DoubleArray((2 * d * d).toInt())): 
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun spinZ(d: Long, out: FloatArray = FloatArray((2 * d * d).toInt())): FloatArray {
+public fun spinZ(d: Long, out: FloatArray) {
     J.spinZ(d, out)
-    return out
 }
 
 /**
@@ -574,9 +571,8 @@ public fun spinRaise(d: Long, out: DoubleArray = DoubleArray((2 * d * d).toInt()
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun spinRaise(d: Long, out: FloatArray = FloatArray((2 * d * d).toInt())): FloatArray {
+public fun spinRaise(d: Long, out: FloatArray) {
     J.spinRaise(d, out)
-    return out
 }
 
 /**
@@ -596,9 +592,8 @@ public fun spinLower(d: Long, out: DoubleArray = DoubleArray((2 * d * d).toInt()
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun spinLower(d: Long, out: FloatArray = FloatArray((2 * d * d).toInt())): FloatArray {
+public fun spinLower(d: Long, out: FloatArray) {
     J.spinLower(d, out)
-    return out
 }
 
 /**
@@ -618,9 +613,8 @@ public fun spinX(d: Long, out: DoubleArray = DoubleArray((2 * d * d).toInt())): 
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun spinX(d: Long, out: FloatArray = FloatArray((2 * d * d).toInt())): FloatArray {
+public fun spinX(d: Long, out: FloatArray) {
     J.spinX(d, out)
-    return out
 }
 
 /**
@@ -640,9 +634,8 @@ public fun spinY(d: Long, out: DoubleArray = DoubleArray((2 * d * d).toInt())): 
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun spinY(d: Long, out: FloatArray = FloatArray((2 * d * d).toInt())): FloatArray {
+public fun spinY(d: Long, out: FloatArray) {
     J.spinY(d, out)
-    return out
 }
 
 /**

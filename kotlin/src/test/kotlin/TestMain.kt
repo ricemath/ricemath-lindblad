@@ -47,11 +47,11 @@ private fun errors() {
         com.ricemath.lindblad.kotlin.destroy(d = 0, out = DoubleArray(0))
         throw AssertionError("expected a LindbladException")
     } catch (error: LindbladException) {
-        require(error.kind() == LindbladException.Kind.INVALID_INPUT, error)
+        require(error.kind() == com.ricemath.lindblad.kotlin.ErrorKind.INVALID_INPUT, error)
         require(error.field() == "d", error)
         require(error.reason().isNotEmpty(), error)
     }
-    val out = com.ricemath.lindblad.kotlin.destroy(d = 2)
+    val out = com.ricemath.lindblad.kotlin.destroy(d = 2L)
     require(out.size == 8, "default out of destroy")
     require(com.ricemath.lindblad.kotlin.version().isNotEmpty(), "version")
     println("Kotlin errors: ok")

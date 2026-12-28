@@ -98,7 +98,7 @@ They share one line. Each `work` size is in the Java page.
 | Function | Inputs, with units | Result, with unit |
 | --- | --- | --- |
 | `version` | none | `String` |
-| `errorKind` | `code` | `LindbladException.Kind` |
+| `errorKind` | `code` | `ErrorKind` |
 | `errorKindName` | `code` | `String` |
 | `complexExpm` | `n`: matrix size, a whole number from 1 to 256; `a`: a matrix, `n*n` complex numbers, all finite; `t`: a real number, finite, any sign; `out`: room for `n*n` complex numbers; `work`: scratch space (see the scratch size below) | `out` holds exp(t a). (`Unit`) |
 | `lindbladRhs` | `d`, `h`, `jumps`, `rates`: the model inputs described above; `rho`: the state, `d*d` complex numbers, trace 1 in normal use, all finite; `out`: room for `d*d` results; `work`: scratch space of complex numbers (see the scratch size below) | `out` holds the rate of change of `rho`, per unit time. (`Unit`) |
@@ -150,7 +150,7 @@ They share one line. Each `work` size is in the Java page.
 
 ### errorKind
 
-`errorKind(code: Int)` returns `LindbladException.Kind`.
+`errorKind(code: Int)` returns `ErrorKind`.
 
 **In plain words:** Decode a native status kind.
 

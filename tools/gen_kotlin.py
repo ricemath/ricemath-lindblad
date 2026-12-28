@@ -25,7 +25,7 @@ TYPES = {
     "void": "Unit",
     "Complex": "Complex",
     "Complex32": "Complex32",
-    "LindbladException.Kind": "LindbladException.Kind",
+    "LindbladException.Kind": "ErrorKind",
 }
 # Builders whose `out` array gets a default size, as a factor of d (times d for the matrix).
 DEFAULT_OUT = {
@@ -98,12 +98,18 @@ def ktype(java: str) -> str:
     return TYPES[java]
 
 
+def has_default(method: Method) -> bool:
+    """Return True when `out` of this method gets a default: the Double form of a builder."""
+    kinds = {n: k for k, n in method.params}
+    return method.name in DEFAULT_OUT and kinds.get("out") == "double[]"
+
+
 def signature(method: Method) -> str:
     """Return the Kotlin parameter list text, with defaults for builders."""
     parts = []
     for kind, name in method.params:
         text = f"{name}: {ktype(kind)}"
-        if name == "out" and method.name in DEFAULT_OUT:
+        if name == "out" and has_default(method):
             array = ktype(kind)
             text += f" = {array}(({DEFAULT_OUT[method.name]}).toInt())"
         parts.append(text)
@@ -112,7 +118,7 @@ def signature(method: Method) -> str:
 
 def result_type(method: Method) -> str:
     """Return the Kotlin result type; a builder with a default `out` returns it."""
-    if method.name in DEFAULT_OUT:
+    if has_default(method):
         return ktype({n: k for k, n in method.params}["out"])
     return ktype(method.ret)
 
@@ -127,7 +133,7 @@ def render_function(method: Method) -> str:
     kind = result_type(method)
     tail = "" if kind == "Unit" else f": {kind}"
     head = f"public fun {method.name}({signature(method)}){tail}"
-    if method.name in DEFAULT_OUT:
+    if has_default(method):
         body = f" {{\n    J.{method.name}({args})\n    return out\n}}"
     elif method.ret == "void":
         body = f" {{\n    J.{method.name}({args})\n}}"
@@ -150,6 +156,8 @@ def render_wrapper(methods: list[Method]) -> str:
         "public typealias Complex32 = J.Complex32\n\n"
         "/** The error that a rejected native call throws. */\n"
         "public typealias LindbladException = com.ricemath.lindblad.LindbladException\n\n"
+        "/** The kind of a native error: `INVALID_INPUT`, `NO_VALUE` and others. */\n"
+        "public typealias ErrorKind = com.ricemath.lindblad.LindbladException.Kind\n\n"
     )
     return head + "\n".join(render_function(m) for m in methods)
 
