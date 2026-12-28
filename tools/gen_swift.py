@@ -185,8 +185,7 @@ def parse_functions() -> list[Func]:
         pairs = [p.rsplit(" ", 1) for p in params.split(", ")]
         names = {name for _, name in pairs}
         parsed = tuple(
-            Param(ctype.strip(), name, classify(ctype, name, names))
-            for ctype, name in pairs
+            Param(ctype.strip(), name, classify(ctype, name, names)) for ctype, name in pairs
         )
         found.append(Func(comment, cname, parsed))
     return found
@@ -303,9 +302,8 @@ def dispatch_call(func: Func) -> list[str]:
             parts.append("[Double(v_result.re), Double(v_result.im)]")
         else:
             parts.append("[Double(v_result)]")
-    for name in RESULT_ARRAYS:
-        if any(p.cname == name and p.role == "array" for p in func.params):
-            parts.append(f"v_{camel(name)}.map {{ Double($0) }}")
+    present = {p.cname for p in func.params if p.role == "array"}
+    parts.extend(f"v_{camel(n)}.map {{ Double($0) }}" for n in RESULT_ARRAYS if n in present)
     return [call, "        return " + (" + ".join(parts) if parts else "[]")]
 
 
@@ -383,10 +381,14 @@ def page_region(funcs: list[Func]) -> str:
         "| Function | Inputs and units | Result and unit | What it does |",
         "| --- | --- | --- | --- |",
         "| `version()` | none | text (no unit) | Return the version of the C library. |",
-        "| `errorKind(code)` | `code` (no unit) | `LindbladErrorKind` (no unit) "
-        "| Return the kind of a status code. |",
-        "| `errorKindName(code)` | `code` (no unit) | text (no unit) "
-        "| Return the name of the kind of a status code. |",
+        (
+            "| `errorKind(code)` | `code` (no unit) | `LindbladErrorKind` (no unit) "
+            "| Return the kind of a status code. |"
+        ),
+        (
+            "| `errorKindName(code)` | `code` (no unit) | text (no unit) "
+            "| Return the name of the kind of a status code. |"
+        ),
     ]
     rows.extend(
         f"| `{short_call(f)}` | {input_text(f)} | {result_text(f)} | {f.comment} |" for f in doubles
