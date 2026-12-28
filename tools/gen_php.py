@@ -11,12 +11,18 @@ START = "<!-- php-functions:start -->"
 END = "<!-- php-functions:end -->"
 FUNC_RE = re.compile(
     r"/\* (?P<comment>.*?)\*/\s*(?P<ret>.+?)\s+(?P<name>rm_lindblad_\w+)\((?P<params>.*?)\)\s*;",
-    re.S,
+    re.DOTALL,
 )
 TYPE_RE = re.compile(r"typedef struct \{[^}]*\} \w+;")
-SECTION_RE = re.compile(r"^### (.+?)\n(.*?)(?=^#{1,3} |\Z)", re.M | re.S)
-PLAIN_RE = re.compile(r"^\*\*In plain words:\*\*[ ]*(.*?)(?:\n\n|\Z)", re.M | re.S)
-RESULT_RE = re.compile(r"^\*\*Result:\*\*[ ]*(.+)$", re.M)
+SECTION_RE = re.compile(
+    r"^### (.+?)\n(.*?)(?=^#{1,3} |\Z)",
+    re.MULTILINE | re.DOTALL,
+)
+PLAIN_RE = re.compile(
+    r"^\*\*In plain words:\*\*[ ]*(.*?)(?:\n\n|\Z)",
+    re.MULTILINE | re.DOTALL,
+)
+RESULT_RE = re.compile(r"^\*\*Result:\*\*[ ]*(.+)$", re.MULTILINE)
 SPECIAL = frozenset({"version", "error_kind", "error_kind_name"})
 SIZES = {
     "lindblad_rhs": "matrix",
