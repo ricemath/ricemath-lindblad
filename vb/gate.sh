@@ -41,7 +41,7 @@ cat > "$OUT/page/Page.vbproj" <<'XML'
     <OptionInfer>On</OptionInfer>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <OutputPath>../../bin/Page/Release/net10.0/</OutputPath>
+    <OutputPath>../bin/Page/Release/net10.0/</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
   <ItemGroup>
