@@ -37,7 +37,7 @@ func dispatchDouble(_ name: String, _ s: any ArgSource) throws -> [Double] {
         let v_d = s.size("d")
         let v_h = s.array(complex: true, rest: false).map { Double($0) }
         let v_jumps = s.array(complex: true, rest: false).map { Double($0) }
-        let v_rates = s.array(complex: false, rest: true).map { Double($0) }
+        let v_rates = s.array(complex: false, rest: false).map { Double($0) }
         var v_out = [Double](repeating: 0, count: s.buffer("out"))
         var v_work = [Double](repeating: 0, count: s.buffer("work"))
         try Lindblad.liouvillian(v_d, v_h, v_jumps, v_rates, &v_out, &v_work)
@@ -46,7 +46,7 @@ func dispatchDouble(_ name: String, _ s: any ArgSource) throws -> [Double] {
         let v_d = s.size("d")
         let v_h = s.array(complex: true, rest: false).map { Double($0) }
         let v_jumps = s.array(complex: true, rest: false).map { Double($0) }
-        let v_rates = s.array(complex: false, rest: true).map { Double($0) }
+        let v_rates = s.array(complex: false, rest: false).map { Double($0) }
         var v_out = [Double](repeating: 0, count: s.buffer("out"))
         try Lindblad.effectiveHamiltonian(v_d, v_h, v_jumps, v_rates, &v_out)
         return v_out.map { Double($0) }
@@ -271,7 +271,7 @@ func dispatchDouble(_ name: String, _ s: any ArgSource) throws -> [Double] {
         let v_d = s.size("d")
         let v_h = s.array(complex: true, rest: false).map { Double($0) }
         let v_jumps = s.array(complex: true, rest: false).map { Double($0) }
-        let v_rates = s.array(complex: false, rest: true).map { Double($0) }
+        let v_rates = s.array(complex: false, rest: false).map { Double($0) }
         var v_out = [Double](repeating: 0, count: s.buffer("out"))
         var v_work = [Double](repeating: 0, count: s.buffer("work"))
         try Lindblad.steadyState(v_d, v_h, v_jumps, v_rates, &v_out, &v_work)
@@ -367,7 +367,7 @@ func dispatchFloat(_ name: String, _ s: any ArgSource) throws -> [Double] {
         let v_d = s.size("d")
         let v_h = s.array(complex: true, rest: false).map { Float($0) }
         let v_jumps = s.array(complex: true, rest: false).map { Float($0) }
-        let v_rates = s.array(complex: false, rest: true).map { Float($0) }
+        let v_rates = s.array(complex: false, rest: false).map { Float($0) }
         var v_out = [Float](repeating: 0, count: s.buffer("out"))
         var v_work = [Float](repeating: 0, count: s.buffer("work"))
         try Lindblad.liouvillian(v_d, v_h, v_jumps, v_rates, &v_out, &v_work)
@@ -376,7 +376,7 @@ func dispatchFloat(_ name: String, _ s: any ArgSource) throws -> [Double] {
         let v_d = s.size("d")
         let v_h = s.array(complex: true, rest: false).map { Float($0) }
         let v_jumps = s.array(complex: true, rest: false).map { Float($0) }
-        let v_rates = s.array(complex: false, rest: true).map { Float($0) }
+        let v_rates = s.array(complex: false, rest: false).map { Float($0) }
         var v_out = [Float](repeating: 0, count: s.buffer("out"))
         try Lindblad.effectiveHamiltonian(v_d, v_h, v_jumps, v_rates, &v_out)
         return v_out.map { Double($0) }
@@ -601,7 +601,7 @@ func dispatchFloat(_ name: String, _ s: any ArgSource) throws -> [Double] {
         let v_d = s.size("d")
         let v_h = s.array(complex: true, rest: false).map { Float($0) }
         let v_jumps = s.array(complex: true, rest: false).map { Float($0) }
-        let v_rates = s.array(complex: false, rest: true).map { Float($0) }
+        let v_rates = s.array(complex: false, rest: false).map { Float($0) }
         var v_out = [Float](repeating: 0, count: s.buffer("out"))
         var v_work = [Float](repeating: 0, count: s.buffer("work"))
         try Lindblad.steadyState(v_d, v_h, v_jumps, v_rates, &v_out, &v_work)

@@ -276,7 +276,7 @@ def dispatch_case(func: Func) -> str:
                 f"        let {name} = {func.cpx}(re: {real}(s.real()), im: {real}(s.real()))"
             )
         elif param.role == "array" and param.is_input:
-            rest = param is inputs[-1]
+            rest = param is inputs[-1] and param.cname != "rates"
             kind = "true" if param.is_complex else "false"
             call = f"s.array(complex: {kind}, rest: {str(rest).lower()})"
             lines.append(f"        let {name} = {call}.map {{ {real}($0) }}")
