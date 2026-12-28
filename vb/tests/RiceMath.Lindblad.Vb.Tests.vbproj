@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Lindblad.Vb.Tests</AssemblyName>
+    <RootNamespace>RiceMath.Lindblad.Vb.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.vb" />
+    <ProjectReference Include="../../csharp/src/RiceMath.Lindblad.csproj" />
+  </ItemGroup>
+</Project>
