@@ -3,19 +3,24 @@
 import importlib.util
 import re
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def _load_camel() -> object:
+def _load_camel() -> Callable[[str], str]:
     """Return `camel` from the Java generator without a path change."""
     path = ROOT / "java/tools/generate.py"
     spec = importlib.util.spec_from_file_location("java_generate", path)
+    if spec is None or spec.loader is None:
+        message = f"cannot load {path}"
+        raise ImportError(message)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.camel
+    func: Callable[[str], str] = module.camel
+    return func
 
 
 camel = _load_camel()
