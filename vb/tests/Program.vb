@@ -103,7 +103,7 @@ Module Program
         Dim watch As Stopwatch = Stopwatch.StartNew()
         Try
             For Each line As String In File.ReadAllLines(args(0))
-                Dim cells As String() = line.Split(ControlChars.Tab(0))
+                Dim cells As String() = line.Split(ControlChars.Tab)
                 If cells.Length > 7 AndAlso cells(0) = "R" Then Rows(cells(3)) = cells
             Next
             Dim result As Integer = LindbladMath.RunOnLargeStack(Function()
