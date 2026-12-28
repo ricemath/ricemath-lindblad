@@ -7,6 +7,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from types import ModuleType
 
 START = "<!-- php-functions:start -->"
 END = "<!-- php-functions:end -->"
@@ -215,9 +216,12 @@ def stem_of(name: str) -> str:
     return short
 
 
-def _load(path: Path, name: str) -> object:
+def _load(path: Path, name: str) -> ModuleType:
     """Load a sibling tool file as a module, by its path."""
     spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        message = f"cannot load {path}"
+        raise SystemExit(message)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
