@@ -31,7 +31,7 @@ foreach (['## Release notes', 'ffi.enable', 'preload', '"type": "path"', '## Exa
 if (str_contains($page, 'composer require ricemath/')) {
     fail('page tells the user to run composer require ricemath/');
 }
-if (!preg_match('/^## Example\n.*?```php\n(.*?)```.*?```text\n(.*?)```/s', $page, $example)) {
+if (!preg_match('/## Example\n.*?```php\n(.*?)```.*?```text\n(.*?)```/s', $page, $example)) {
     fail('example section has no php block and text block');
 }
 if (!preg_match_all('/\brm_lindblad_(\w+)\s*\(/', $header, $found) || $found[1] === []) {

@@ -212,7 +212,8 @@ function oracle(array $row, string $name, array $actual, bool $single): void
         return;
     }
     $expected = $source[$col['o']] === '-' ? [] : array_map(floatval(...), explode(';', $source[$col['o']]));
-    $bound = ldexp((float) $source[$col['k']] * (float) $source[$col['scale']], $single ? -23 : -52);
+    $unit = $single ? 1.0 / 8388608.0 : 1.0 / 4503599627370496.0;
+    $bound = (float) $source[$col['k']] * (float) $source[$col['scale']] * $unit;
     $offset = $name === 'evolve_adaptive' ? 1 : 0;
     if (count($actual) - $offset < count($expected)) {
         fail($row[3] . ' oracle length');
@@ -284,16 +285,11 @@ function replay(array $row): void
     if (count($actual) !== count($expected)) {
         fail($row[3] . ' output length ' . count($actual) . '/' . count($expected));
     }
+    $words = $row[5] === '-' ? [] : explode(';', strtolower($row[5]));
     foreach ($actual as $i => $value) {
-        if (floatToHex($value) !== strtolower($expected === [] ? '' : bin2hex(pack('H*', '')))) {
-            // Compare raw bits through the same decoder the transport uses.
-        }
-        if (floatToHex($value) !== sprintf('%016s', strtolower(explode(';', $row[5])[$i] ?? ''))) {
-            $got = floatToHex($value);
-            $want = strtolower(explode(';', $row[5])[$i]);
-            if ($got !== $want) {
-                fail($row[3] . " bits differ at $i: $value");
-            }
+        $got = floatToHex($value);
+        if ($got !== $words[$i]) {
+            fail($row[3] . " bits differ at $i: $value");
         }
     }
 }
