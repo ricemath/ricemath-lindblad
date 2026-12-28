@@ -46,27 +46,24 @@ SECTION = re.compile(r"^### (.+?)\n(.*?)(?=^#{1,3} |\Z)", re.MULTILINE | re.DOTA
 PLAIN = re.compile(r"^\*\*In plain words:\*\*[ ]*(.*?)(?:\n\n|\Z)", re.MULTILINE | re.DOTALL)
 
 
-def load_templates() -> ModuleType:
-    """Load the fixed Swift text from its file."""
-    spec = importlib.util.spec_from_file_location("swift_templates", TEMPLATES)
+def load_module(name: str, path: Path) -> ModuleType:
+    """Load one Python file as a module."""
+    spec = importlib.util.spec_from_file_location(name, path)
     if spec is None or spec.loader is None:
-        message = f"cannot load {TEMPLATES}"
+        message = f"cannot load {path}"
         raise SystemExit(message)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-def camel(text: str) -> str:
-    """Convert one C name to Swift spelling."""
-    first, *rest = text.split("_")
-    return first + "".join(part.title() for part in rest)
+def load_templates() -> ModuleType:
+    """Load the fixed Swift text from its file."""
+    return load_module("swift_templates", TEMPLATES)
 
 
-def norm(name: str) -> str:
-    """Return a name in lower case, without `_` and `()`."""
-    last = re.split(r"::|\.", name.strip().strip("`"))[-1]
-    return last.replace("()", "").replace("_", "").lower()
+camel = load_module("java_generate", ROOT / "java/tools/generate.py").camel
+norm = load_module("check_pages", ROOT / "tools/check_pages.py").norm
 
 
 @dataclass(frozen=True)
@@ -236,8 +233,12 @@ def wrapper(func: Func) -> str:
                 init = "0"
             lines.append(f"        var o_{param.swift} = {init}")
     arguments = ",\n            ".join(c_argument(func, p) for p in func.params)
-    lines.append(f"        let code = rm_lindblad_{func.cname}(\n            {arguments})")
-    lines.append("        try checkStatus(code, detail)")
+    lines.extend(
+        (
+            f"        let code = rm_lindblad_{func.cname}(\n            {arguments})",
+            "        try checkStatus(code, detail)",
+        )
+    )
     lines.extend(
         f"        p_{p.swift}.read(into: &{p.swift})"
         for p in func.params
