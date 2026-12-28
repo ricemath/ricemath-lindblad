@@ -8,9 +8,8 @@ func camelCase(_ text: String) -> String {
     return first + parts.dropFirst().map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined()
 }
 
-final class CoverageTests: XCTestCase {
-    /// Read the function names from the C header when the test runs.
-    func headerNames() throws -> [String] {
+/// Read the function names from the C header when the test runs.
+func headerNames() throws -> [String] {
         let header = try readText(repositoryRoot.appendingPathComponent("capi/include/ricemath_lindblad.h"))
         let expression = try NSRegularExpression(pattern: "rm_lindblad_(\\w+)\\(")
         let range = NSRange(header.startIndex..., in: header)
@@ -21,7 +20,7 @@ final class CoverageTests: XCTestCase {
         return names
     }
 
-    func notInPackage() throws -> [String: String] {
+func notInPackage() throws -> [String: String] {
         let text = try readText(repositoryRoot.appendingPathComponent("swift/not-in-this-package.tsv"))
         var found: [String: String] = [:]
         for line in text.split(separator: "\n") where !line.hasPrefix("#") {
@@ -32,6 +31,7 @@ final class CoverageTests: XCTestCase {
         return found
     }
 
+final class CoverageTests: XCTestCase {
     func testEveryHeaderFunctionHasACallOrAReason() throws {
         let names = try headerNames()
         let skipped = try notInPackage()

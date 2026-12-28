@@ -203,7 +203,7 @@ Units: a `time` has the inverse unit of a `1/time`; `hbar = 1`.
 
 ### evolveAdaptive
 
-`Lindblad.func evolveAdaptive(_ d: Int, _ h: [Double], _ jumps: [Double], _ rates: [Double], _ rho0: [Double], _ t: Double, _ tol: Double, _ out: inout [Double], _ work: inout [Double]) throws -> Double`
+`Lindblad.func evolveAdaptive(_ d: Int, _ h: [Double], _ jumps: [Double], _ rates: [Double], _ rho0: [Double], _ t: Double, _ tol: Double, _ out: inout [Double], _ work: inout [Double]) throws -> Int`
 
 **In plain words:** Gives the state after a time t, and picks the step size for you to meet an error limit. Use it when you do not know a good step size.
 
@@ -575,7 +575,7 @@ Units: a `time` has the inverse unit of a `1/time`; `hbar = 1`.
 
 ### jumpTrajectory
 
-`Lindblad.func jumpTrajectory(_ d: Int, _ h: [Double], _ jumps: [Double], _ rates: [Double], _ psi0: [Double], _ t: Double, _ uniforms: [Double], _ out: inout [Double], _ work: inout [Double]) throws -> Double`
+`Lindblad.func jumpTrajectory(_ d: Int, _ h: [Double], _ jumps: [Double], _ rates: [Double], _ psi0: [Double], _ t: Double, _ uniforms: [Double], _ out: inout [Double], _ work: inout [Double]) throws -> Int`
 
 **In plain words:** Follows one random history of the system up to time t. You give the random numbers.
 

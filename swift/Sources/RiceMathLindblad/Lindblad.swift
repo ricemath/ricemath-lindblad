@@ -247,7 +247,7 @@ public enum Lindblad {
     }
 
     /// Integrate rho0 to time t with step control; steps gets the accepted step count.
-    public static func evolveAdaptive(_ d: Int, _ h: [Double], _ jumps: [Double], _ rates: [Double], _ rho0: [Double], _ t: Double, _ tol: Double, _ out: inout [Double], _ work: inout [Double]) throws -> Double {
+    public static func evolveAdaptive(_ d: Int, _ h: [Double], _ jumps: [Double], _ rates: [Double], _ rho0: [Double], _ t: Double, _ tol: Double, _ out: inout [Double], _ work: inout [Double]) throws -> Int {
         var detail = RmLindbladErrorDetail()
         try requireEven(h, "h")
         let p_h = Native(h)
@@ -286,7 +286,7 @@ public enum Lindblad {
     }
 
     /// Integrate rho0 to time t with step control; steps gets the accepted step count.
-    public static func evolveAdaptive(_ d: Int, _ h: [Float], _ jumps: [Float], _ rates: [Float], _ rho0: [Float], _ t: Float, _ tol: Float, _ out: inout [Float], _ work: inout [Float]) throws -> Float {
+    public static func evolveAdaptive(_ d: Int, _ h: [Float], _ jumps: [Float], _ rates: [Float], _ rho0: [Float], _ t: Float, _ tol: Float, _ out: inout [Float], _ work: inout [Float]) throws -> Int {
         var detail = RmLindbladErrorDetail()
         try requireEven(h, "h")
         let p_h = Native(h)
@@ -1739,7 +1739,7 @@ public enum Lindblad {
     }
 
     /// Call core jump_trajectory; scratch is caller-owned and outputs are written on success.
-    public static func jumpTrajectory(_ d: Int, _ h: [Double], _ jumps: [Double], _ rates: [Double], _ psi0: [Double], _ t: Double, _ uniforms: [Double], _ out: inout [Double], _ work: inout [Double]) throws -> Double {
+    public static func jumpTrajectory(_ d: Int, _ h: [Double], _ jumps: [Double], _ rates: [Double], _ psi0: [Double], _ t: Double, _ uniforms: [Double], _ out: inout [Double], _ work: inout [Double]) throws -> Int {
         var detail = RmLindbladErrorDetail()
         try requireEven(h, "h")
         let p_h = Native(h)
@@ -1780,7 +1780,7 @@ public enum Lindblad {
     }
 
     /// Call core jump_trajectory; scratch is caller-owned and outputs are written on success.
-    public static func jumpTrajectory(_ d: Int, _ h: [Float], _ jumps: [Float], _ rates: [Float], _ psi0: [Float], _ t: Float, _ uniforms: [Float], _ out: inout [Float], _ work: inout [Float]) throws -> Float {
+    public static func jumpTrajectory(_ d: Int, _ h: [Float], _ jumps: [Float], _ rates: [Float], _ psi0: [Float], _ t: Float, _ uniforms: [Float], _ out: inout [Float], _ work: inout [Float]) throws -> Int {
         var detail = RmLindbladErrorDetail()
         try requireEven(h, "h")
         let p_h = Native(h)
