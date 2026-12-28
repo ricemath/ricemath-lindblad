@@ -24,6 +24,6 @@
   </ItemGroup>
   <!-- NativeDir is a folder that holds <rid>/native/<library file> for each platform. -->
   <ItemGroup Condition="'$(NativeDir)' != ''">
-    <None Include="$(NativeDir)/*/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" />
+    <None Include="$(NativeDir)/**/native/*" Pack="true" PackagePath="runtimes" />
   </ItemGroup>
 </Project>
