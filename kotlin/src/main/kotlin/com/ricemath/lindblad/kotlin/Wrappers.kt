@@ -44,7 +44,7 @@ public fun errorKindName(code: Int): String = J.errorKindName(code)
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun complexExpm(n: Long, a: DoubleArray, t: Double, out: DoubleArray, work: DoubleArray): Unit {
+public fun complexExpm(n: Long, a: DoubleArray, t: Double, out: DoubleArray, work: DoubleArray) {
     J.complexExpm(n, a, t, out, work)
 }
 
@@ -57,7 +57,7 @@ public fun complexExpm(n: Long, a: DoubleArray, t: Double, out: DoubleArray, wor
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun complexExpm(n: Long, a: FloatArray, t: Float, out: FloatArray, work: FloatArray): Unit {
+public fun complexExpm(n: Long, a: FloatArray, t: Float, out: FloatArray, work: FloatArray) {
     J.complexExpm(n, a, t, out, work)
 }
 
@@ -72,7 +72,7 @@ public fun complexExpm(n: Long, a: FloatArray, t: Float, out: FloatArray, work: 
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun lindbladRhs(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, rho: DoubleArray, out: DoubleArray, work: DoubleArray): Unit {
+public fun lindbladRhs(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, rho: DoubleArray, out: DoubleArray, work: DoubleArray) {
     J.lindbladRhs(d, h, jumps, rates, rho, out, work)
 }
 
@@ -87,7 +87,7 @@ public fun lindbladRhs(d: Long, h: DoubleArray, jumps: DoubleArray, rates: Doubl
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun lindbladRhs(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, rho: FloatArray, out: FloatArray, work: FloatArray): Unit {
+public fun lindbladRhs(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, rho: FloatArray, out: FloatArray, work: FloatArray) {
     J.lindbladRhs(d, h, jumps, rates, rho, out, work)
 }
 
@@ -101,7 +101,7 @@ public fun lindbladRhs(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatAr
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun liouvillian(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, out: DoubleArray, work: DoubleArray): Unit {
+public fun liouvillian(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, out: DoubleArray, work: DoubleArray) {
     J.liouvillian(d, h, jumps, rates, out, work)
 }
 
@@ -115,7 +115,7 @@ public fun liouvillian(d: Long, h: DoubleArray, jumps: DoubleArray, rates: Doubl
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun liouvillian(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, out: FloatArray, work: FloatArray): Unit {
+public fun liouvillian(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, out: FloatArray, work: FloatArray) {
     J.liouvillian(d, h, jumps, rates, out, work)
 }
 
@@ -128,7 +128,7 @@ public fun liouvillian(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatAr
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun effectiveHamiltonian(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, out: DoubleArray): Unit {
+public fun effectiveHamiltonian(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, out: DoubleArray) {
     J.effectiveHamiltonian(d, h, jumps, rates, out)
 }
 
@@ -141,7 +141,7 @@ public fun effectiveHamiltonian(d: Long, h: DoubleArray, jumps: DoubleArray, rat
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun effectiveHamiltonian(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, out: FloatArray): Unit {
+public fun effectiveHamiltonian(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, out: FloatArray) {
     J.effectiveHamiltonian(d, h, jumps, rates, out)
 }
 
@@ -228,7 +228,7 @@ public fun jumpProbabilities(d: Long, h: FloatArray, jumps: FloatArray, rates: F
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun applyJump(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, which: Long, psi: DoubleArray, out: DoubleArray): Unit {
+public fun applyJump(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, which: Long, psi: DoubleArray, out: DoubleArray) {
     J.applyJump(d, h, jumps, rates, which, psi, out)
 }
 
@@ -243,7 +243,7 @@ public fun applyJump(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleA
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun applyJump(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, which: Long, psi: FloatArray, out: FloatArray): Unit {
+public fun applyJump(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, which: Long, psi: FloatArray, out: FloatArray) {
     J.applyJump(d, h, jumps, rates, which, psi, out)
 }
 
@@ -321,7 +321,7 @@ public fun purityOf(d: Long, rho: FloatArray): Float = J.purityOf(d, rho)
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun hermitianEigenvalues(d: Long, a: DoubleArray, out: DoubleArray, work: DoubleArray): Unit {
+public fun hermitianEigenvalues(d: Long, a: DoubleArray, out: DoubleArray, work: DoubleArray) {
     J.hermitianEigenvalues(d, a, out, work)
 }
 
@@ -333,7 +333,7 @@ public fun hermitianEigenvalues(d: Long, a: DoubleArray, out: DoubleArray, work:
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun hermitianEigenvalues(d: Long, a: FloatArray, out: FloatArray, work: FloatArray): Unit {
+public fun hermitianEigenvalues(d: Long, a: FloatArray, out: FloatArray, work: FloatArray) {
     J.hermitianEigenvalues(d, a, out, work)
 }
 
@@ -384,7 +384,7 @@ public fun traceDistance(d: Long, rho: FloatArray, sigma: FloatArray, work: Floa
  * @param vectors output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun hermitianEigensystem(d: Long, a: DoubleArray, work: DoubleArray, values: DoubleArray, vectors: DoubleArray): Unit {
+public fun hermitianEigensystem(d: Long, a: DoubleArray, work: DoubleArray, values: DoubleArray, vectors: DoubleArray) {
     J.hermitianEigensystem(d, a, work, values, vectors)
 }
 
@@ -397,7 +397,7 @@ public fun hermitianEigensystem(d: Long, a: DoubleArray, work: DoubleArray, valu
  * @param vectors output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun hermitianEigensystem(d: Long, a: FloatArray, work: FloatArray, values: FloatArray, vectors: FloatArray): Unit {
+public fun hermitianEigensystem(d: Long, a: FloatArray, work: FloatArray, values: FloatArray, vectors: FloatArray) {
     J.hermitianEigensystem(d, a, work, values, vectors)
 }
 
@@ -656,7 +656,7 @@ public fun spinY(d: Long, out: FloatArray = FloatArray((2 * d * d).toInt())): Fl
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun propagator(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, t: Double, out: DoubleArray, work: DoubleArray): Unit {
+public fun propagator(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, t: Double, out: DoubleArray, work: DoubleArray) {
     J.propagator(d, h, jumps, rates, t, out, work)
 }
 
@@ -671,7 +671,7 @@ public fun propagator(d: Long, h: DoubleArray, jumps: DoubleArray, rates: Double
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun propagator(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, t: Float, out: FloatArray, work: FloatArray): Unit {
+public fun propagator(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, t: Float, out: FloatArray, work: FloatArray) {
     J.propagator(d, h, jumps, rates, t, out, work)
 }
 
@@ -687,7 +687,7 @@ public fun propagator(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArr
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun evolveExact(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, rho0: DoubleArray, t: Double, out: DoubleArray, work: DoubleArray): Unit {
+public fun evolveExact(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, rho0: DoubleArray, t: Double, out: DoubleArray, work: DoubleArray) {
     J.evolveExact(d, h, jumps, rates, rho0, t, out, work)
 }
 
@@ -703,7 +703,7 @@ public fun evolveExact(d: Long, h: DoubleArray, jumps: DoubleArray, rates: Doubl
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun evolveExact(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, rho0: FloatArray, t: Float, out: FloatArray, work: FloatArray): Unit {
+public fun evolveExact(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, rho0: FloatArray, t: Float, out: FloatArray, work: FloatArray) {
     J.evolveExact(d, h, jumps, rates, rho0, t, out, work)
 }
 
@@ -751,7 +751,7 @@ public fun twoTimeCorrelation(d: Long, h: FloatArray, jumps: FloatArray, rates: 
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun correlationSeries(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, a: DoubleArray, b: DoubleArray, rho: DoubleArray, dtau: Double, out: DoubleArray, work: DoubleArray): Unit {
+public fun correlationSeries(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, a: DoubleArray, b: DoubleArray, rho: DoubleArray, dtau: Double, out: DoubleArray, work: DoubleArray) {
     J.correlationSeries(d, h, jumps, rates, a, b, rho, dtau, out, work)
 }
 
@@ -769,7 +769,7 @@ public fun correlationSeries(d: Long, h: DoubleArray, jumps: DoubleArray, rates:
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun correlationSeries(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, a: FloatArray, b: FloatArray, rho: FloatArray, dtau: Float, out: FloatArray, work: FloatArray): Unit {
+public fun correlationSeries(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, a: FloatArray, b: FloatArray, rho: FloatArray, dtau: Float, out: FloatArray, work: FloatArray) {
     J.correlationSeries(d, h, jumps, rates, a, b, rho, dtau, out, work)
 }
 
@@ -786,7 +786,7 @@ public fun correlationSeries(d: Long, h: FloatArray, jumps: FloatArray, rates: F
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun evolveRk4(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, rho0: DoubleArray, t: Double, steps: Long, out: DoubleArray, work: DoubleArray): Unit {
+public fun evolveRk4(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, rho0: DoubleArray, t: Double, steps: Long, out: DoubleArray, work: DoubleArray) {
     J.evolveRk4(d, h, jumps, rates, rho0, t, steps, out, work)
 }
 
@@ -803,7 +803,7 @@ public fun evolveRk4(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleA
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun evolveRk4(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, rho0: FloatArray, t: Float, steps: Long, out: FloatArray, work: FloatArray): Unit {
+public fun evolveRk4(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, rho0: FloatArray, t: Float, steps: Long, out: FloatArray, work: FloatArray) {
     J.evolveRk4(d, h, jumps, rates, rho0, t, steps, out, work)
 }
 
@@ -822,7 +822,7 @@ public fun evolveRk4(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArra
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun evolveRk4Driven(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, h1: DoubleArray, omega: Double, rho0: DoubleArray, t: Double, steps: Long, out: DoubleArray, work: DoubleArray): Unit {
+public fun evolveRk4Driven(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, h1: DoubleArray, omega: Double, rho0: DoubleArray, t: Double, steps: Long, out: DoubleArray, work: DoubleArray) {
     J.evolveRk4Driven(d, h, jumps, rates, h1, omega, rho0, t, steps, out, work)
 }
 
@@ -841,7 +841,7 @@ public fun evolveRk4Driven(d: Long, h: DoubleArray, jumps: DoubleArray, rates: D
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun evolveRk4Driven(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, h1: FloatArray, omega: Float, rho0: FloatArray, t: Float, steps: Long, out: FloatArray, work: FloatArray): Unit {
+public fun evolveRk4Driven(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, h1: FloatArray, omega: Float, rho0: FloatArray, t: Float, steps: Long, out: FloatArray, work: FloatArray) {
     J.evolveRk4Driven(d, h, jumps, rates, h1, omega, rho0, t, steps, out, work)
 }
 
@@ -855,7 +855,7 @@ public fun evolveRk4Driven(d: Long, h: FloatArray, jumps: FloatArray, rates: Flo
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun steadyState(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, out: DoubleArray, work: DoubleArray): Unit {
+public fun steadyState(d: Long, h: DoubleArray, jumps: DoubleArray, rates: DoubleArray, out: DoubleArray, work: DoubleArray) {
     J.steadyState(d, h, jumps, rates, out, work)
 }
 
@@ -869,7 +869,7 @@ public fun steadyState(d: Long, h: DoubleArray, jumps: DoubleArray, rates: Doubl
  * @param work scratch array
  * @throws LindbladException when the native call rejects its input
  */
-public fun steadyState(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, out: FloatArray, work: FloatArray): Unit {
+public fun steadyState(d: Long, h: FloatArray, jumps: FloatArray, rates: FloatArray, out: FloatArray, work: FloatArray) {
     J.steadyState(d, h, jumps, rates, out, work)
 }
 
@@ -941,7 +941,7 @@ public fun jumpTrajectory(d: Long, h: FloatArray, jumps: FloatArray, rates: Floa
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun qubitRelaxation(gamma1: Double, gammaPhi: Double, omega: Double, rho0: DoubleArray, t: Double, out: DoubleArray): Unit {
+public fun qubitRelaxation(gamma1: Double, gammaPhi: Double, omega: Double, rho0: DoubleArray, t: Double, out: DoubleArray) {
     J.qubitRelaxation(gamma1, gammaPhi, omega, rho0, t, out)
 }
 
@@ -955,7 +955,7 @@ public fun qubitRelaxation(gamma1: Double, gammaPhi: Double, omega: Double, rho0
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun qubitRelaxation(gamma1: Float, gammaPhi: Float, omega: Float, rho0: FloatArray, t: Float, out: FloatArray): Unit {
+public fun qubitRelaxation(gamma1: Float, gammaPhi: Float, omega: Float, rho0: FloatArray, t: Float, out: FloatArray) {
     J.qubitRelaxation(gamma1, gammaPhi, omega, rho0, t, out)
 }
 
@@ -968,7 +968,7 @@ public fun qubitRelaxation(gamma1: Float, gammaPhi: Float, omega: Float, rho0: F
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun drivenQubitSteadyState(omegaRabi: Double, detuning: Double, gamma1: Double, gammaPhi: Double, out: DoubleArray): Unit {
+public fun drivenQubitSteadyState(omegaRabi: Double, detuning: Double, gamma1: Double, gammaPhi: Double, out: DoubleArray) {
     J.drivenQubitSteadyState(omegaRabi, detuning, gamma1, gammaPhi, out)
 }
 
@@ -981,7 +981,7 @@ public fun drivenQubitSteadyState(omegaRabi: Double, detuning: Double, gamma1: D
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun drivenQubitSteadyState(omegaRabi: Float, detuning: Float, gamma1: Float, gammaPhi: Float, out: FloatArray): Unit {
+public fun drivenQubitSteadyState(omegaRabi: Float, detuning: Float, gamma1: Float, gammaPhi: Float, out: FloatArray) {
     J.drivenQubitSteadyState(omegaRabi, detuning, gamma1, gammaPhi, out)
 }
 
@@ -996,7 +996,7 @@ public fun drivenQubitSteadyState(omegaRabi: Float, detuning: Float, gamma1: Flo
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun qubitThermalRelaxation(gamma1: Double, nbar: Double, gammaPhi: Double, omega: Double, rho0: DoubleArray, t: Double, out: DoubleArray): Unit {
+public fun qubitThermalRelaxation(gamma1: Double, nbar: Double, gammaPhi: Double, omega: Double, rho0: DoubleArray, t: Double, out: DoubleArray) {
     J.qubitThermalRelaxation(gamma1, nbar, gammaPhi, omega, rho0, t, out)
 }
 
@@ -1011,7 +1011,7 @@ public fun qubitThermalRelaxation(gamma1: Double, nbar: Double, gammaPhi: Double
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun qubitThermalRelaxation(gamma1: Float, nbar: Float, gammaPhi: Float, omega: Float, rho0: FloatArray, t: Float, out: FloatArray): Unit {
+public fun qubitThermalRelaxation(gamma1: Float, nbar: Float, gammaPhi: Float, omega: Float, rho0: FloatArray, t: Float, out: FloatArray) {
     J.qubitThermalRelaxation(gamma1, nbar, gammaPhi, omega, rho0, t, out)
 }
 
@@ -1021,7 +1021,7 @@ public fun qubitThermalRelaxation(gamma1: Float, nbar: Float, gammaPhi: Float, o
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun blochVector(rho: DoubleArray, out: DoubleArray): Unit {
+public fun blochVector(rho: DoubleArray, out: DoubleArray) {
     J.blochVector(rho, out)
 }
 
@@ -1031,7 +1031,7 @@ public fun blochVector(rho: DoubleArray, out: DoubleArray): Unit {
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun blochVector(rho: FloatArray, out: FloatArray): Unit {
+public fun blochVector(rho: FloatArray, out: FloatArray) {
     J.blochVector(rho, out)
 }
 
@@ -1043,7 +1043,7 @@ public fun blochVector(rho: FloatArray, out: FloatArray): Unit {
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun blochState(x: Double, y: Double, z: Double, out: DoubleArray): Unit {
+public fun blochState(x: Double, y: Double, z: Double, out: DoubleArray) {
     J.blochState(x, y, z, out)
 }
 
@@ -1055,6 +1055,6 @@ public fun blochState(x: Double, y: Double, z: Double, out: DoubleArray): Unit {
  * @param out output array
  * @throws LindbladException when the native call rejects its input
  */
-public fun blochState(x: Float, y: Float, z: Float, out: FloatArray): Unit {
+public fun blochState(x: Float, y: Float, z: Float, out: FloatArray) {
     J.blochState(x, y, z, out)
 }

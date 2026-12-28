@@ -124,7 +124,9 @@ def render_function(method: Method) -> str:
     lines.append(" * @throws LindbladException when the native call rejects its input")
     lines.append(" */")
     args = ", ".join(n for _, n in method.params)
-    head = f"public fun {method.name}({signature(method)}): {result_type(method)}"
+    kind = result_type(method)
+    tail = "" if kind == "Unit" else f": {kind}"
+    head = f"public fun {method.name}({signature(method)}){tail}"
     if method.name in DEFAULT_OUT:
         body = f" {{\n    J.{method.name}({args})\n    return out\n}}"
     elif method.ret == "void":
