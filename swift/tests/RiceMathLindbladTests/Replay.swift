@@ -48,7 +48,7 @@ struct Row: Sendable {
         single = cells[1] == "f32"
         id = cells[3]
         let parts = cells[3].split(separator: ":").map(String.init)
-        try require(parts.count == 3, "invalid case id \(cells[3])")
+        try require(parts.count >= 3,"invalid case id \(cells[3])")
         name = parts[2]
         input = try bits(cells[4])
         expected = try bits(cells[5])

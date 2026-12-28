@@ -78,12 +78,11 @@ final class ReplayTests: XCTestCase {
 
     /// A function with no replay data is named here with the reason. It is not a failure.
     func reportMissing(_ rows: [Row]) throws {
-        let coverage = CoverageTests()
-        let skipped = try coverage.notInPackage()
+        let skipped = try notInPackage()
         var have = Set<String>()
         for row in rows { have.insert("\(row.single ? "f32" : "f64"):\(row.name)") }
         let helpers: Set<String> = ["error_kind", "error_kind_name", "version"]
-        for name in try coverage.headerNames() where skipped[name] == nil && !helpers.contains(name) {
+        for name in try headerNames() where skipped[name] == nil && !helpers.contains(name) {
             let single = name.hasSuffix("_f32")
             let base = single ? String(name.dropLast(4)) : name
             if !have.contains("\(single ? "f32" : "f64"):\(base)") {
