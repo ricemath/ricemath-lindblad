@@ -281,7 +281,11 @@ def php_type(param: Param) -> str:
 
 def public_params(func: Func) -> list[tuple[str, str]]:
     """Return the PHP signature of one function."""
-    rows = [(php_type(item), camel(item.name)) for item in func.params if not skip_param(func, item)]
+    rows = [
+        (php_type(item), camel(item.name))
+        for item in func.params
+        if not skip_param(func, item)
+    ]
     if func.stem == "correlation_series":
         rows.append(("int", "samples"))
     return rows
@@ -391,48 +395,53 @@ def box_name(param: Param) -> str:
 
 def prepare(func: Func, param: Param) -> list[str]:
     """Return the PHP lines that prepare one argument."""
-    if param.name == "detail" or param.name.endswith("_len"):
-        return []
+    lines: list[str] = []
     name = camel(param.name)
     mark = flag(func)
-    if param.name == "work":
-        return [f"        $work = Native::work($ffi, $dim, {mark});"]
-    if is_ptr(param) and is_const(param):
-        if "Complex" in param.typ:
-            return [f"        ${name}Native = Native::complexIn($ffi, ${name}, {mark});"]
-        return [f"        ${name}Native = Native::realIn($ffi, ${name}, {mark});"]
-    if is_scalar_ptr(func, param):
+    hidden = param.name == "detail" or param.name.endswith("_len")
+    if hidden:
+        lines = []
+    elif param.name == "work":
+        lines = [f"        $work = Native::work($ffi, $dim, {mark});"]
+    elif is_ptr(param) and is_const(param) and "Complex" in param.typ:
+        lines = [f"        ${name}Native = Native::complexIn($ffi, ${name}, {mark});"]
+    elif is_ptr(param) and is_const(param):
+        lines = [f"        ${name}Native = Native::realIn($ffi, ${name}, {mark});"]
+    elif is_scalar_ptr(func, param):
         ctype = scalar_c_type(func, param)
-        return [f"        ${name}Box = Native::scalar($ffi, '{ctype}');"]
-    if is_ptr(param):
+        lines = [f"        ${name}Box = Native::scalar($ffi, '{ctype}');"]
+    elif is_ptr(param) and "Complex" in param.typ:
         length = length_of(func, param)
         target = box_name(param)
-        if "Complex" in param.typ:
-            return [f"        {target} = Native::complexOut($ffi, {length}, {mark});"]
-        return [f"        {target} = Native::realOut($ffi, {length}, {mark});"]
-    if "Complex" in param.typ:
-        return [f"        ${name}Native = Native::complexValue($ffi, ${name}, {mark});"]
-    return []
+        lines = [f"        {target} = Native::complexOut($ffi, {length}, {mark});"]
+    elif is_ptr(param):
+        length = length_of(func, param)
+        target = box_name(param)
+        lines = [f"        {target} = Native::realOut($ffi, {length}, {mark});"]
+    elif "Complex" in param.typ:
+        lines = [f"        ${name}Native = Native::complexValue($ffi, ${name}, {mark});"]
+    return lines
 
 
 def one_arg(func: Func, param: Param) -> str:
     """Return one PHP argument expression."""
+    expr = "$" + camel(param.name)
     if param.name == "detail":
-        return r"\FFI::addr($detail)"
-    if param.name.endswith("_len"):
-        return length_of(func, func_param(func, param.name[:-4]))
-    if param.name == "work":
-        return f"$ffi->cast('{ptr_type(func, param)}', $work)"
-    if is_scalar_ptr(func, param):
-        return r"\FFI::addr($" + camel(param.name) + "Box)"
-    if is_ptr(param) and is_const(param):
+        expr = r"\FFI::addr($detail)"
+    elif param.name.endswith("_len"):
+        expr = length_of(func, func_param(func, param.name[:-4]))
+    elif param.name == "work":
+        expr = f"$ffi->cast('{ptr_type(func, param)}', $work)"
+    elif is_scalar_ptr(func, param):
+        expr = r"\FFI::addr($" + camel(param.name) + "Box)"
+    elif is_ptr(param) and is_const(param):
         var = "$" + camel(param.name) + "Native"
-        return f"$ffi->cast('{ptr_type(func, param)}', {var})"
-    if is_ptr(param):
-        return f"$ffi->cast('{ptr_type(func, param)}', {box_name(param)})"
-    if "Complex" in param.typ:
-        return "$" + camel(param.name) + "Native"
-    return "$" + camel(param.name)
+        expr = f"$ffi->cast('{ptr_type(func, param)}', {var})"
+    elif is_ptr(param):
+        expr = f"$ffi->cast('{ptr_type(func, param)}', {box_name(param)})"
+    elif "Complex" in param.typ:
+        expr = "$" + camel(param.name) + "Native"
+    return expr
 
 
 def func_param(func: Func, name: str) -> Param:
@@ -459,22 +468,27 @@ def call_lines(func: Func) -> list[str]:
 def read_part(func: Func, param: Param) -> str:
     """Return one named Result argument."""
     name = camel(param.name)
-    if is_scalar_ptr(func, param):
-        if "Complex" in param.typ:
-            return f"complex: Native::readComplexScalar(${name}Box)"
-        if "size_t" in param.typ:
-            return f"count: Native::readSize(${name}Box)"
+    piece = ""
+    if is_scalar_ptr(func, param) and "Complex" in param.typ:
+        piece = f"complex: Native::readComplexScalar(${name}Box)"
+    elif is_scalar_ptr(func, param) and "size_t" in param.typ:
+        piece = f"count: Native::readSize(${name}Box)"
+    elif is_scalar_ptr(func, param):
         reader = "readFloat" if func.single else "readDouble"
-        return f"real: Native::{reader}(${name}Box)"
-    length = length_of(func, param)
-    target = box_name(param)
-    if param.name == "values":
-        return f"values: Native::readReal({target}, {length})"
-    if param.name == "vectors":
-        return f"vectors: Native::readComplex({target}, {length})"
-    if "Complex" in param.typ:
-        return f"out: Native::readComplex({target}, {length})"
-    return f"out: Native::readReal({target}, {length})"
+        piece = f"real: Native::{reader}(${name}Box)"
+    elif param.name == "values":
+        length = length_of(func, param)
+        piece = f"values: Native::readReal({box_name(param)}, {length})"
+    elif param.name == "vectors":
+        length = length_of(func, param)
+        piece = f"vectors: Native::readComplex({box_name(param)}, {length})"
+    elif "Complex" in param.typ:
+        length = length_of(func, param)
+        piece = f"out: Native::readComplex({box_name(param)}, {length})"
+    else:
+        length = length_of(func, param)
+        piece = f"out: Native::readReal({box_name(param)}, {length})"
+    return piece
 
 
 def result_line(func: Func) -> str:
@@ -595,18 +609,16 @@ def split_params(text: str) -> tuple[Param, ...]:
 
 def parse_funcs(text: str) -> list[Func]:
     """Read every rm_lindblad function from the header."""
-    found: list[Func] = []
-    for match in FUNC_RE.finditer(text):
-        found.append(
-            Func(
-                comment=match.group("comment").strip(),
-                ret=match.group("ret").strip(),
-                name=match.group("name"),
-                params=split_params(match.group("params")),
-                params_text=match.group("params").strip(),
-            ),
+    return [
+        Func(
+            comment=match.group("comment").strip(),
+            ret=match.group("ret").strip(),
+            name=match.group("name"),
+            params=split_params(match.group("params")),
+            params_text=match.group("params").strip(),
         )
-    return found
+        for match in FUNC_RE.finditer(text)
+    ]
 
 
 def unique_typedefs(text: str) -> list[str]:
@@ -743,7 +755,8 @@ def main() -> None:
         fail("the C header has no function")
     pages = page_fns((root / "docs/pages/functions.md").read_text())
     readme_path = root / "php/README.md"
-    store(root / "php/src/declarations.h", declarations(unique_typedefs(header), funcs), check=check)
+    decl = declarations(unique_typedefs(header), funcs)
+    store(root / "php/src/declarations.h", decl, check=check)
     store(root / "php/src/Lindblad.php", php_source(funcs), check=check)
     store(readme_path, splice(readme_path.read_text(), function_block(funcs, pages)), check=check)
 
