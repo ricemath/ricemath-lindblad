@@ -3,42 +3,7 @@
 typedef struct { double re; double im; } RmLindbladComplex;
 typedef struct { float re; float im; } RmLindbladComplex_f32;
 typedef struct { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } RmLindbladErrorDetail;
-#ifndef RICEMATH_LINDBLAD_H
-#define RICEMATH_LINDBLAD_H
-#include <stddef.h>
-#include <stdint.h>
-#ifdef __cplusplus
-extern "C" {
-#endif
-/* Return code: low byte is the kind, upper bits are the one-based argument
- * position (zero if absent). Kinds: 0 ok, 1 invalid_input, 2 no_value,
- * 3 null_pointer, 4 panic, 5 unknown_error.
- * RmLindbladErrorDetail is caller-owned; null detail is allowed. Its set flags
- * identify present numeric fields. Success clears the whole detail.
- * Error texts cross only through detail; field names the core field or null
- * pointer argument, and reason is a null-terminated explanation.
- * Non-null pointers must be aligned and valid for their stated entry counts;
- * inputs must be initialized. Buffers and detail must be disjoint. Outputs are
- * written only on success. Large matrices require at least 16 MiB of stack.
- * Generic functions have double and _f32 float variants. Kinds: size is size_t,
- * real is the variant's float, complex is by value, input/output are complex
- * pointers, rin/rout are real pointers, sout is a size_t result pointer.
- */
-#define RM_LINDBLAD_OK 0
-#define RM_LINDBLAD_INVALID_INPUT 1
-#define RM_LINDBLAD_NO_VALUE 2
-#define RM_LINDBLAD_NULL_POINTER 3
-#define RM_LINDBLAD_PANIC 4
-#define RM_LINDBLAD_UNKNOWN_ERROR 5
-#define RM_LINDBLAD_DETAIL_EXPECTED 1
-#define RM_LINDBLAD_DETAIL_FOUND 2
-#define RM_LINDBLAD_DETAIL_INDEX 4
-#define RM_LINDBLAD_DETAIL_EXPECTED_VALUE 8
-#define RM_LINDBLAD_DETAIL_FOUND_VALUE 16
-typedef struct { double re; double im; } RmLindbladComplex;
-typedef struct { float re; float im; } RmLindbladComplex_f32;
-typedef struct { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } RmLindbladErrorDetail;
-/* Compute exp(t A); t has the inverse unit of A. */ int32_t rm_lindblad_complex_expm(size_t n, const RmLindbladComplex * a, size_t a_len, double t, RmLindbladComplex * out, size_t out_len, RmLindbladComplex * work, size_t work_len, RmLindbladErrorDetail * detail);
+int32_t rm_lindblad_complex_expm(size_t n, const RmLindbladComplex * a, size_t a_len, double t, RmLindbladComplex * out, size_t out_len, RmLindbladComplex * work, size_t work_len, RmLindbladErrorDetail * detail);
 int32_t rm_lindblad_complex_expm_f32(size_t n, const RmLindbladComplex_f32 * a, size_t a_len, float t, RmLindbladComplex_f32 * out, size_t out_len, RmLindbladComplex_f32 * work, size_t work_len, RmLindbladErrorDetail * detail);
 int32_t rm_lindblad_lindblad_rhs(size_t d, const RmLindbladComplex * h, size_t h_len, const RmLindbladComplex * jumps, size_t jumps_len, const double * rates, size_t rates_len, const RmLindbladComplex * rho, size_t rho_len, RmLindbladComplex * out, size_t out_len, RmLindbladComplex * work, size_t work_len, RmLindbladErrorDetail * detail);
 int32_t rm_lindblad_lindblad_rhs_f32(size_t d, const RmLindbladComplex_f32 * h, size_t h_len, const RmLindbladComplex_f32 * jumps, size_t jumps_len, const float * rates, size_t rates_len, const RmLindbladComplex_f32 * rho, size_t rho_len, RmLindbladComplex_f32 * out, size_t out_len, RmLindbladComplex_f32 * work, size_t work_len, RmLindbladErrorDetail * detail);
