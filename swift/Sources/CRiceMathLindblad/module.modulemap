@@ -1,0 +1,5 @@
+module CRiceMathLindblad [system] {
+    header "../../../capi/include/ricemath_lindblad.h"
+    link "ricemath_lindblad_capi"
+    export *
+}
