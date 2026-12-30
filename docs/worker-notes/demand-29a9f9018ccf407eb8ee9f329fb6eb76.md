@@ -1,0 +1,4 @@
+- Found gate_scope work already committed (5525ea4b9, 822fcba95).
+- Gate red: rustfmt diff in tests/gate_scope.rs. Fixed with rustfmt on that file only.
+- Next: run cargo test --test gate_scope, commit.
+- cargo test gate_scope passed. Committing.
