@@ -2,7 +2,8 @@
 
 `--check` fails, with the name and what to write, when the register is not true.
 `--write` makes the generated files: works.bib, the bibliography page, the `# References`
-part of each rustdoc, the Sources lines of the functions page and one README line.
+part of each rustdoc and the Sources lines of the functions page. works.bib and the
+bibliography page are not in git: `--check` writes them and does not compare them.
 `--root DIR` works on another tree (the tests use it). See docs/bibliography/README.md.
 """
 
@@ -23,6 +24,7 @@ READ_WORDS = {
     "none": "nobody read this work; only its publication data are checked",
 }
 PAGE = "https://github.com/ricemath/ricemath-lindblad/blob/main/"
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def load(path: Path) -> dict:
@@ -388,16 +390,6 @@ class Register:
         done = sum(1 for n in self.public if self.complete(n))
         return done, len(self.public)
 
-    def readme_line(self) -> str:
-        """Return the README line."""
-        done, total = self.counts()
-        return (
-            f"Sources and methods: {done} of {total} public functions show a complete source "
-            f"or derivation and a method page; the others are listed as open in the "
-            f"[bibliography]({PAGE}docs/pages/bibliography.md)."
-        )
-
-
 def with_references(lines: list[str], reg: Register) -> list[str]:
     """Return the file lines with the `# References` section of every function set."""
     out = lines.copy()
@@ -484,23 +476,6 @@ def with_sources(text: str, reg: Register) -> str:
     return "\n".join(result)
 
 
-def with_readme(text: str, reg: Register) -> str:
-    """Set the one README line at the end of the Sources part."""
-    lines = text.split("\n")
-    for number, line in enumerate(lines):
-        if line.startswith("Sources and methods:"):
-            del lines[number - 1 : number + 1]
-            break
-    for number, line in enumerate(lines):
-        if line == "## Release notes":
-            at = number - 1
-            while at > 0 and not lines[at].strip():
-                at -= 1
-            lines[at + 1 : at + 1] = ["", reg.readme_line()]
-            break
-    return "\n".join(lines)
-
-
 def generated(root: Path) -> dict[Path, str]:
     """Return the text of every generated file that this tree has or needs."""
     reg = Register(root)
@@ -517,9 +492,6 @@ def generated(root: Path) -> dict[Path, str]:
     page = root / "docs/pages/functions.md"
     if page.is_file():
         files[page] = with_sources(page.read_text(encoding="utf-8"), reg)
-    readme = root / "README.md"
-    if readme.is_file() and "## Release notes" in readme.read_text(encoding="utf-8"):
-        files[readme] = with_readme(readme.read_text(encoding="utf-8"), reg)
     return files
 
 
@@ -539,7 +511,10 @@ def main() -> int:
     if args.check:
         faults = Register(root).faults()
         for path, text in generated(root).items():
-            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+            if path.relative_to(root).as_posix() in MADE:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            elif not path.is_file() or path.read_text(encoding="utf-8") != text:
                 faults.append(
                     f"{path.relative_to(root)}: differs from `--write`; run "
                     "python3 -I tools/bibliography.py --write"
