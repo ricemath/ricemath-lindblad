@@ -197,7 +197,13 @@ fn a_changed_rustdoc_fails() {
     fails(
         "generated",
         "src/lib.rs",
-        |t| t.replacen("/// # References", "/// # References\n///\n/// hand edit", 1),
+        |t| {
+            t.replacen(
+                "/// # References",
+                "/// # References\n///\n/// hand edit",
+                1,
+            )
+        },
         "src/lib.rs: differs from `--write`",
     );
 }
