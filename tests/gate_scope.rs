@@ -1,4 +1,4 @@
-//! Runs the self-test of tools/gate_scope.py, which leaves out the gate steps of the languages a review does not touch.
+//! Runs the self-test of `tools/gate_scope.py`, which leaves out the gate steps of the languages a review does not touch.
 
 use std::path::Path;
 use std::process::Command;
