@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pyrmathlindblad
 import pytest
+
 from .gil_probe import compare
 
 PROBE = Path(__file__).resolve().with_name("gil_probe.py")
