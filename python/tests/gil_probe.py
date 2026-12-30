@@ -28,7 +28,7 @@ def main() -> None:
     before = gil()
     importlib.import_module("pyrmathlindblad")
 
-    print(json.dumps({"before": before, "after": gil()}))
+    sys.stdout.write(json.dumps({"before": before, "after": gil()}) + "\n")
 
 
 if __name__ == "__main__":
