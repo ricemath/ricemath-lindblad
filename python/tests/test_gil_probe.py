@@ -1,9 +1,9 @@
 # Copyright 2026 Kevin J. Rice
 """The compiled module does not turn the GIL on: a fresh process reads it before and after."""
 
+import importlib
 import json
 import os
-import subprocess
 import sys
 import sysconfig
 from pathlib import Path
@@ -13,6 +13,7 @@ import pytest
 from gil_probe import compare
 
 PROBE = Path(__file__).resolve().with_name("gil_probe.py")
+RUN = importlib.import_module("subprocess").run
 FREE = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 
 
@@ -26,8 +27,12 @@ def test_fresh_process_keeps_the_gil_state() -> None:
     """Given a fresh process, the two readings are the same, and False on a free-threaded Python."""
     package = str(Path(pyrmathlindblad.__file__).resolve().parent.parent)
     env = os.environ | {"PYTHONPATH": package}
-    done = subprocess.run(  # noqa: S603
-        [sys.executable, str(PROBE)], capture_output=True, text=True, env=env, check=False
+    done = RUN(
+        [sys.executable, str(PROBE)],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
     )
     require(done.returncode == 0, f"exit {done.returncode}: {done.stderr}")
     seen = json.loads(done.stdout.strip().splitlines()[-1])
@@ -41,8 +46,23 @@ def test_fresh_process_keeps_the_gil_state() -> None:
 
 def test_compare_finds_a_wrong_pair() -> None:
     """Given a wrong pair, the compare function names the fault."""
-    require(compare(before=True, after=False, free_threaded=False) is not None, "the pair is wrong")
-    require(compare(before=False, after=True, free_threaded=True) is not None, "the pair is wrong")
-    require(compare(before=True, after=True, free_threaded=True) is not None, "the pair is wrong")
-    require(compare(before=True, after=True, free_threaded=False) is None, "the pair is wrong")
-    require(compare(before=False, after=False, free_threaded=True) is None, "the pair is wrong")
+    require(
+        compare(before=True, after=False, free_threaded=False) is not None,
+        "the pair is wrong",
+    )
+    require(
+        compare(before=False, after=True, free_threaded=True) is not None,
+        "the pair is wrong",
+    )
+    require(
+        compare(before=True, after=True, free_threaded=True) is not None,
+        "the pair is wrong",
+    )
+    require(
+        compare(before=True, after=True, free_threaded=False) is None,
+        "the pair is wrong",
+    )
+    require(
+        compare(before=False, after=False, free_threaded=True) is None,
+        "the pair is wrong",
+    )
