@@ -25,7 +25,7 @@ def compare(*, before: bool, after: bool, free_threaded: bool) -> str | None:
 def main() -> None:
     """Read the value, import the package, read the value again."""
     before = gil()
-    import pyrmathlindblad  # noqa: F401, PLC0415
+    import pyrmathlindblad  # noqa: F401
 
     print(json.dumps({"before": before, "after": gil()}))
 
