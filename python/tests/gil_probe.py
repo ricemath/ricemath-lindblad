@@ -11,7 +11,7 @@ def gil() -> bool:
     return True if probe is None else bool(probe())
 
 
-def compare(before: bool, after: bool, *, free_threaded: bool) -> str | None:
+def compare(*, before: bool, after: bool, free_threaded: bool) -> str | None:
     """Return the fault text of a pair of values, or None when the pair is right."""
     if free_threaded:
         if before or after:
