@@ -14,6 +14,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Moler and Van Loan (2003); Higham (2005); Golub and Van Loan | as published | papers and book (cite) | text | the matrix exponential, elimination; not read for the seed (`read: none`) |
 | Walls and Milburn; Gerry and Knight; Allen and Eberly; Nielsen and Chuang | as published | books (cite) | text | oscillator states, the optical Bloch equations, expectation values; not read for the seed (`read: none`) |
 | QuTiP | not installed | BSD-3-Clause | documentation | named by the plan as a reference; not installed, not read, not called |
+<!-- parts -->
 
 The Rust code is written new from the mathematical definitions. The method details (the order of the
 sums, the Taylor degree and the scaling rule of the exponential, the step-size rule of the adaptive

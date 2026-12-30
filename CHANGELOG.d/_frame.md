@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Gate: a review that sets `SKYBUILD_REVIEW_BASE` runs only the steps of the languages it changed (`tools/gate_scope.py`); a failing step of that shorter gate makes the whole gate run. The merge gate runs every step, as before.
+<!-- parts -->
 - Pages for Kotlin, PHP, Swift and Visual Basic (package in preparation), the Languages line links to them, and the gate has a step for each of the four packages.
 - SIMD: the AVX2 kernels of `bloch_state_batch` and `driven_qubit_steady_state_batch` are one loop over the `f64` slices and are faster than the scalar loop; the AVX2 kernel of `bloch_vector_batch` was slower and is removed (the function uses the scalar kernel). Same bits; no public function changed. See `docs/benchmarks.md`.
 - The C shared library now names itself by its file name (on macOS, `@rpath/lib...dylib`; on Linux, its SONAME), so a program linked with it starts on another computer. The release workflow checks the name and runs the library from a folder with no build folder.

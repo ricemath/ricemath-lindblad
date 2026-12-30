@@ -180,12 +180,31 @@ fn a_missing_heading_fails() {
 }
 
 #[test]
-fn a_changed_generated_file_fails() {
+fn a_changed_made_file_is_written_not_compared() {
+    // Given a hand edit of works.bib, when the check runs, then it passes and writes the file again.
+    let Some(tree) = fresh("made") else { return };
+    let path = tree.join("docs/bibliography/works.bib");
+    let good = fs::read_to_string(&path).unwrap();
+    fs::write(&path, format!("{good}% hand edit\n")).unwrap();
+    let (ok, err) = run(&tree, "--check").unwrap();
+    assert!(ok, "{err}");
+    assert_eq!(fs::read_to_string(&path).unwrap(), good);
+}
+
+#[test]
+fn a_changed_rustdoc_fails() {
+    // Given a hand edit of a generated `# References` line, when the check runs, then it fails.
     fails(
         "generated",
-        "docs/bibliography/works.bib",
-        |t| format!("{t}% hand edit\n"),
-        "works.bib: differs from `--write`",
+        "src/lib.rs",
+        |t| {
+            t.replacen(
+                "/// # References",
+                "/// # References\n///\n/// hand edit",
+                1,
+            )
+        },
+        "src/lib.rs: differs from `--write`",
     );
 }
 
