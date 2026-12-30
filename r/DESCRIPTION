@@ -1,7 +1,7 @@
 Package: ricemathlindblad
 Type: Package
 Title: Lindblad Master Equation for Small Quantum Systems
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "justanyone@gmail.com")
 Description: Time evolution, steady states, operators and state measures of open
     quantum systems, computed by the 'ricemath-lindblad' C library.
