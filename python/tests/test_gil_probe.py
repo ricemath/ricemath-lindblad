@@ -26,7 +26,7 @@ def test_fresh_process_keeps_the_gil_state() -> None:
     """Given a fresh process, the two readings are the same, and False on a free-threaded Python."""
     package = str(Path(pyrmathlindblad.__file__).resolve().parent.parent)
     env = os.environ | {"PYTHONPATH": package}
-    done = subprocess.run(
+    done = subprocess.run(  # noqa: S603
         [sys.executable, str(PROBE)], capture_output=True, text=True, env=env, check=False
     )
     require(done.returncode == 0, f"exit {done.returncode}: {done.stderr}")

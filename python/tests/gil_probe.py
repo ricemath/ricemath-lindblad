@@ -1,6 +1,7 @@
 # Copyright 2026 Kevin J. Rice
 """Print the GIL state before and after the import of the package, as JSON, in a fresh process."""
 
+import importlib
 import json
 import sys
 
@@ -25,7 +26,7 @@ def compare(*, before: bool, after: bool, free_threaded: bool) -> str | None:
 def main() -> None:
     """Read the value, import the package, read the value again."""
     before = gil()
-    import pyrmathlindblad  # noqa: F401
+    importlib.import_module("pyrmathlindblad")
 
     print(json.dumps({"before": before, "after": gil()}))
 
