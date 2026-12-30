@@ -36,12 +36,18 @@ mod checker {
                 "tools/lint/ruff-baseline.toml",
                 "tools/lint/clang-tidy.yaml",
                 "tools/lint/tsconfig.lint.json",
-                "tools/lint/baseline.txt",
             ] {
                 let destination = path.join(name);
                 fs::create_dir_all(destination.parent().unwrap()).unwrap();
                 fs::copy(root.join(name), destination).unwrap();
             }
+            let shown = Command::new("python3")
+                .args(["-I", "tools/parts.py", "--show", "tools/lint/baseline.txt"])
+                .current_dir(root)
+                .output()
+                .unwrap();
+            assert!(shown.status.success(), "tools/parts.py --show failed");
+            fs::write(path.join("tools/lint/baseline.txt"), shown.stdout).unwrap();
             Self(path)
         }
 
