@@ -48,4 +48,7 @@ python-source = "."
 python-packages = ["pyrmathlindblad"]
 locked = true
 # The C library of capi/ for the ctypes layer: the builder copies it to pyrmathlindblad/_lib/ first.
-include = [{ path = "pyrmathlindblad/_lib/*", format = "wheel" }]
+include = [
+  { path = "pyrmathlindblad/_lib/*", format = "wheel" },
+  { path = "pyrmathlindblad/assistant.json", format = "wheel" },
+]

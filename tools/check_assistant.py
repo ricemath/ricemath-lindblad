@@ -105,7 +105,8 @@ def same(a: object, b: object) -> bool:
 def text(data: Entry) -> str:
     """Return the JSON text of the data with each list of plain values on one line."""
     full = json.dumps(data, indent=1, ensure_ascii=False)
-    return re.sub(r"\[\s*([^\[\]{}]*?)\s*\]", lambda m: "[" + " ".join(m[1].split()) + "]", full) + "\n"
+    lists = re.sub(r"\[\s*([^\[\]{}]*?)\s*\]", lambda m: "[" + " ".join(m[1].split()) + "]", full)
+    return lists + "\n"
 
 
 def run(function: Function, entry: Entry) -> object:
@@ -116,7 +117,7 @@ def run(function: Function, entry: Entry) -> object:
     arguments = {k: build(v) for k, v in entry["example"]["arguments"].items()}
     value = function(**arguments)
     names = [x["name"] for x in entry["outputs"]]
-    return {n: simple(arguments[n] if n in arguments else value) for n in names}
+    return {n: simple(arguments.get(n, value)) for n in names}
 
 
 def search(entries: list[Entry], question: str) -> list[str]:
