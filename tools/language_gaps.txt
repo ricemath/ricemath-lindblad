@@ -1,0 +1,44 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+apply_jump_f32: cobol excel excel-xll fortran go matlab r wasm
+bloch_state_f32: cobol excel excel-xll fortran go matlab r wasm
+bloch_vector_f32: cobol excel excel-xll fortran go matlab r wasm
+coherent_ket_f32: cobol excel excel-xll fortran go matlab r wasm
+complex_expm_f32: cobol excel excel-xll fortran go matlab r wasm
+correlation_series_f32: cobol excel excel-xll fortran go matlab r wasm
+create_f32: cobol excel excel-xll fortran go matlab r wasm
+destroy_f32: cobol excel excel-xll fortran go matlab r
+driven_qubit_steady_state_f32: cobol excel excel-xll fortran go matlab r wasm
+effective_hamiltonian_f32: cobol excel excel-xll fortran go matlab r wasm
+evolve_adaptive_f32: cobol excel excel-xll fortran go matlab r wasm
+evolve_exact_f32: cobol excel excel-xll fortran go matlab r wasm
+evolve_rk4_driven_f32: cobol excel excel-xll fortran go matlab r wasm
+evolve_rk4_f32: cobol excel excel-xll fortran go matlab r wasm
+expectation_f32: cobol excel excel-xll fortran go matlab r wasm
+hermitian_eigensystem_f32: cobol excel excel-xll fortran go matlab r wasm
+hermitian_eigenvalues_f32: cobol excel excel-xll fortran go matlab r wasm
+hermiticity_defect_f32: cobol excel excel-xll fortran go matlab r wasm
+jump_probabilities_f32: cobol excel excel-xll fortran go matlab r wasm
+jump_trajectory_f32: cobol excel excel-xll fortran go matlab r wasm
+lindblad_rhs: go
+lindblad_rhs_f32: cobol excel excel-xll fortran go matlab r wasm
+liouvillian_f32: cobol excel excel-xll fortran go matlab r wasm
+no_jump_evolve_f32: cobol excel excel-xll fortran go matlab r wasm
+normalize_ket_f32: cobol excel excel-xll fortran go matlab r wasm
+number_operator_f32: cobol excel excel-xll fortran go matlab r wasm
+propagator_f32: cobol excel excel-xll fortran go matlab r wasm
+purity_of_f32: cobol excel excel-xll fortran go matlab r wasm
+qubit_relaxation_f32: cobol excel excel-xll fortran go matlab r wasm
+qubit_thermal_relaxation_f32: cobol excel excel-xll fortran go matlab r wasm
+spin_lower_f32: cobol excel excel-xll fortran go matlab r wasm
+spin_raise_f32: cobol excel excel-xll fortran go matlab r wasm
+spin_x_f32: cobol excel excel-xll fortran go matlab r wasm
+spin_y_f32: cobol excel excel-xll fortran go matlab r wasm
+spin_z_f32: excel excel-xll fortran go matlab r wasm
+state_fidelity_f32: cobol excel excel-xll fortran go matlab r wasm
+steady_state_f32: cobol excel excel-xll fortran go matlab r wasm
+thermal_state_f32: excel excel-xll fortran go matlab r wasm
+trace_distance_f32: cobol excel excel-xll fortran go matlab r wasm
+trace_of_f32: cobol excel excel-xll fortran go matlab r wasm
+two_time_correlation_f32: cobol excel excel-xll fortran go matlab r wasm
+version: excel-xll
+von_neumann_entropy_f32: cobol excel excel-xll fortran go matlab r wasm
