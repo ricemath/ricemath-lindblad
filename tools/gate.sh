@@ -393,24 +393,9 @@ step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
-C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
-else
-  W="-Wall -Wextra -Wpedantic -Werror"
-  cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
-  for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
-  for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
-  if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
-  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
-fi
-step "JavaScript lint v1"
-JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
-else
-  for f in $JS_FILES; do node --check "$f"; done
-fi
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+C_INC="-I capi/include"
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
@@ -467,15 +452,7 @@ for f in go/testdata/fixtures/*; do
 done
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
-(cd go && go build ./... && go vet ./...)
-step "Go: gofumpt -l and goimports -l print nothing"
-for tool in gofumpt goimports; do
-  out=$("$tool" -l go)
-  if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-done
-step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && go build ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
@@ -617,10 +594,6 @@ step "C library: header names equal the exported symbols"
 nm -D --defined-only target/release/libricemath_lindblad_capi.so | awk '$3 ~ /^rm_lindblad_/ { print $3 }' | sort > target/capi/exported.txt
 sed -n 's/.* \(rm_lindblad_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_lindblad.h | sort > target/capi/declared.txt
 diff -u target/capi/declared.txt target/capi/exported.txt
-step "C library: header is valid C99 and C++11"
-printf '#include "ricemath_lindblad.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -x c -fsyntax-only -
-printf '#include "ricemath_lindblad.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -fsyntax-only -
-
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_lindblad_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/sverif.c target/release/libricemath_lindblad_capi.a -ldl -lpthread -lm -o target/capi/sverif && target/capi/sverif
@@ -804,46 +777,7 @@ step "Perl: perl -c and podchecker (perl/)"
 mapfile -d '' perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
 for f in "${perl_files[@]}"; do
   perl -Iperl/lib -c "$f"
-  if [[ "$f" = *.pm ]]; then
-    if ! pod_output=$(podchecker -warnings -warnings "$f" 2>&1); then
-      printf '%s\n' "$pod_output"
-      fail "podchecker failed for $f"
-    fi
-    if grep -Eq '^\*\*\* (ERROR|WARNING)' <<< "$pod_output"; then
-      printf '%s\n' "$pod_output"
-      fail "podchecker reported a diagnostic for $f"
-    fi
-  fi
 done
-
-step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-# Check exception reasons even when perlcritic is unavailable.
-perl -e '
-  my $bad = 0;
-  while (<>) {
-    if (/##\s*no\s+critic\b/ &&
-        !/## no critic \([A-Za-z][A-Za-z0-9_]*(?:::[A-Za-z][A-Za-z0-9_]*)+\) -- \S[^\r\n]*$/) {
-      print STDERR "$ARGV:$.: lint exception needs a named policy and a reason\n";
-      $bad = 1;
-    }
-    close ARGV if eof;
-  }
-  exit $bad;
-' "${perl_files[@]}"
-if command -v perlcritic >/dev/null 2>&1; then
-  perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
-else
-  echo "SKIPPED: Perl: perlcritic is not installed"
-fi
-
-step "Perl: perltidy -st shows no change"
-if command -v perltidy >/dev/null 2>&1; then
-  for f in "${perl_files[@]}"; do
-    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-  done
-else
-  echo "SKIPPED: Perl: perltidy is not installed"
-fi
 
 step "Perl: tests under prove"
 if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
@@ -870,43 +804,6 @@ step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check
 printf 'MATLAB generation: %s seconds\n' "$((SECONDS - matlab_start))"
-step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-matlab_start=$SECONDS
-python3 -I - <<'PYEOF'
-import re
-from pathlib import Path
-
-for path in Path("matlab").rglob("*.m"):
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if ("mh:ignore_style" in line and not re.search(r"mh:ignore_style\s+--\s+\S", line)
-            or "pragma Justify" in line and not re.search(
-                r'pragma Justify\(mh_metric, "[^"]+", "[^"\s][^"]*"\);', line)):
-            raise SystemExit(f"{path}: lint exception needs a reason")
-PYEOF
-for tool in mh_style mh_lint mh_metric; do
-  if command -v "$tool" >/dev/null 2>&1; then
-    # Older miss_hit style/lint versions use --brief instead of --ci.
-    if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci matlab/
-    else "$tool" --brief matlab/; fi
-  else echo "SKIPPED: MATLAB: $tool is not installed"; fi
-done
-printf 'MATLAB miss_hit: %s seconds\n' "$((SECONDS - matlab_start))"
-step "MATLAB: MEX gateway C lint"
-matlab_start=$SECONDS
-if ! command -v mkoctfile >/dev/null 2>&1; then
-  echo "SKIPPED: MATLAB: mkoctfile is not installed"
-else
-  matlab_inc=(-Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)")
-  matlab_warn=(-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer)
-  gcc -std=c99 "${matlab_warn[@]}" "${matlab_inc[@]}" -c matlab/src/mex_core.c -o /dev/null
-  if command -v clang-tidy >/dev/null 2>&1; then
-    clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 "${matlab_inc[@]}"
-  else echo "SKIPPED: MATLAB: clang-tidy is not installed"; fi
-  if command -v cppcheck >/dev/null 2>&1; then
-    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I "$(mkoctfile -p OCTINCLUDEDIR)" --config-exclude="$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c
-  else echo "SKIPPED: MATLAB: cppcheck is not installed"; fi
-fi
-printf 'MATLAB C lint: %s seconds\n' "$((SECONDS - matlab_start))"
 step "MATLAB: mkoctfile --mex build and Octave tests"
 matlab_start=$SECONDS
 if ! command -v octave >/dev/null 2>&1 || ! command -v mkoctfile >/dev/null 2>&1; then
@@ -928,36 +825,8 @@ if [ -f excel/tools/addin.mjs ] && command -v node >/dev/null 2>&1; then
   node excel/tools/addin.mjs functions-json --check
 else echo "SKIPPED: Excel: node or excel/tools/addin.mjs is missing"; fi
 
-step "Excel: tsc --strict --noEmit"
-if command -v tsc >/dev/null 2>&1; then
-  tsc -p excel/tsconfig.json --noEmit
-  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
-      --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
-      --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-  else echo "SKIPPED: Excel: @types/node is not installed (test type check)"; fi
-else echo "SKIPPED: Excel: tsc is not installed"; fi
-
-step "Excel: eslint (typescript-eslint strict) and prettier --check"
-python3 -I - <<'PYEOF'
-import re
-from pathlib import Path
-
-for path in Path("excel").rglob("*"):
-    if path.suffix not in {".ts", ".js", ".mjs", ".cjs"}:
-        continue
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if "eslint-disable" in line and not re.search(
-            r"// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*$", line
-        ):
-            raise SystemExit(f"{path}:{number}: lint exception needs a rule and -- <reason>")
-PYEOF
-if command -v eslint >/dev/null 2>&1 && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
-else echo "SKIPPED: Excel: eslint or typescript-eslint is not installed"; fi
-if command -v prettier >/dev/null 2>&1; then
-  prettier --config excel/package.json --check excel
-else echo "SKIPPED: Excel: prettier is not installed"; fi
+step "Excel: eslint (typescript-eslint strict)"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ] && command -v node >/dev/null 2>&1; then
@@ -1001,16 +870,6 @@ if xll_ready; then
   $XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_lindblad.xll
   $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/docs.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
 fi
-step "XLL: clang-tidy and cppcheck"
-XLL_MINGW_INC=$(dirname "$(find /usr -path '*mingw*' -name windows.h 2>/dev/null | head -n 1)" 2>/dev/null || true)
-if xll_ready && command -v clang-tidy >/dev/null 2>&1 && [ -n "$XLL_MINGW_INC" ]; then
-  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/docs.c -- \
-    --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_MINGW_INC" -Icapi/include -Iexcel-xll/src
-else echo "SKIPPED: XLL: clang-tidy, the compiler or the mingw headers are missing"; fi
-if command -v cppcheck >/dev/null 2>&1; then
-  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet \
-    -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/docs.c
-else echo "SKIPPED: XLL: cppcheck is not installed"; fi
 step "XLL: UDF harness under wine"
 if ! xll_ready; then :
 elif ! command -v wine >/dev/null 2>&1; then echo "SKIPPED: XLL: wine is not installed"

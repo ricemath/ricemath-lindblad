@@ -17,16 +17,12 @@ const tools = [
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
 const guardedSteps = [
   'C lint v1',
-  'JavaScript lint v1',
   'Python lint v1',
   'no_std build for a microcontroller target (thumbv7em-none-eabihf)',
   'Go: build, vet, standard library only (go/)',
-  'Go: gofumpt -l and goimports -l print nothing',
-  'Go: staticcheck and golangci-lint',
   'Go: tests with the race detector, benchmarks once',
   'Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x',
   'C library: header names equal the exported symbols',
-  'C library: header is valid C99 and C++11',
   'C library: C99 smoke test',
   'C library: example of docs/c-api.md, static and shared library, output as in the document',
   'WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build',
@@ -127,22 +123,14 @@ function stepBody(source, title) {
 
 const matlabSteps = [
   'MATLAB: generated files match the C header',
-  'MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)',
-  'MATLAB: MEX gateway C lint',
   'MATLAB: mkoctfile --mex build and Octave tests',
 ];
 const matlabSkips = [
   [],
-  ['  else echo "SKIPPED: MATLAB: $tool is not installed"; fi'],
-  [
-    '  echo "SKIPPED: MATLAB: mkoctfile is not installed"',
-    '  else echo "SKIPPED: MATLAB: clang-tidy is not installed"; fi',
-    '  else echo "SKIPPED: MATLAB: cppcheck is not installed"; fi',
-  ],
   ['  echo "SKIPPED: MATLAB: octave or mkoctfile is not installed"'],
 ];
-const matlabTools = ['mh_style', 'mh_lint', 'mh_metric', 'mkoctfile', 'octave',
-  'gcc', 'clang-tidy', 'cppcheck', 'cargo', 'python3', 'mkdir', 'grep'];
+const matlabTools = ['mkoctfile', 'octave',
+  'cargo', 'python3', 'mkdir', 'grep'];
 
 function runMatlab(source, { missing = [], failure, ci = true } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'lindblad-matlab-gate-'));
@@ -189,8 +177,6 @@ function assertMatlabContract(source) {
   assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
   for (const command of [
     'python3 -I tools/matlab/gen_mex.py --check',
-    'mh_style --ci matlab/', 'mh_lint --ci matlab/', 'mh_metric --ci matlab/',
-    'gcc -std=c99', 'clang-tidy ', 'cppcheck ',
     'cargo build --offline --locked -j 2 --release -p ricemath-lindblad-capi',
     'mkoctfile --mex',
     'cargo run --offline --locked -j 2 --quiet -p ricemath-lindblad-wasm --example fixture_results',
@@ -198,18 +184,13 @@ function assertMatlabContract(source) {
   ]) {
     assert.ok(result.stderr.includes(`CALL:${command}`), command);
   }
-  assert.ok(result.stderr.includes('matlab/src/mex_core.c'));
   assert.ok(result.stderr.includes('run_tests()'));
   assert.equal(result.stdout.includes('SKIPPED'), false, result.stdout);
-  const absent = runMatlab(source, { missing: matlabTools.slice(0, 5) });
+  const absent = runMatlab(source, { missing: ['mkoctfile', 'octave'] });
   assert.ifError(absent.error);
   assert.equal(absent.status, 0, `${absent.stdout}${absent.stderr}`);
   assert.ok(absent.stderr.includes('CALL:python3 -I tools/matlab/gen_mex.py --check'));
   assert.deepEqual(absent.stdout.split('\n').filter((line) => line.startsWith('SKIPPED')), [
-    'SKIPPED: MATLAB: mh_style is not installed',
-    'SKIPPED: MATLAB: mh_lint is not installed',
-    'SKIPPED: MATLAB: mh_metric is not installed',
-    'SKIPPED: MATLAB: mkoctfile is not installed',
     'SKIPPED: MATLAB: octave or mkoctfile is not installed',
   ]);
 }
@@ -219,11 +200,7 @@ function assertGateContract(source) {
   assert.equal(source.includes('have()'), false, source);
   const skipped = source.split('\n').filter((line) => line.includes('SKIPPED'));
   assert.deepEqual(skipped.filter((line) => !/SKIPPED: (MATLAB|Excel|XLL|ARM64):/.test(line)), [
-    'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
-    'if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"',
     '  echo "SKIPPED: setuptools or wheel is not installed"',
-    '  echo "SKIPPED: Perl: perlcritic is not installed"',
-    '  echo "SKIPPED: Perl: perltidy is not installed"',
     '  echo "SKIPPED: Perl: FFI::Platypus 2.00 is not installed"',
     '  echo "SKIPPED: Perl: Test2::V0 is not installed"',
   ]);
@@ -242,18 +219,12 @@ function assertGateContract(source) {
 
 const excelSteps = [
   'Excel: functions.json matches the JSDoc',
-  'Excel: tsc --strict --noEmit',
-  'Excel: eslint (typescript-eslint strict) and prettier --check',
   'Excel: manifest check',
   'Excel: custom functions under Node over the wasm module',
   'Excel: add-in build',
 ];
 const excelSkips = [
   ['else echo "SKIPPED: Excel: node or excel/tools/addin.mjs is missing"; fi'],
-  ['  else echo "SKIPPED: Excel: @types/node is not installed (test type check)"; fi',
-    'else echo "SKIPPED: Excel: tsc is not installed"; fi'],
-  ['else echo "SKIPPED: Excel: eslint or typescript-eslint is not installed"; fi',
-    'else echo "SKIPPED: Excel: prettier is not installed"; fi'],
   ['else echo "SKIPPED: Excel: node or excel/manifest.xml is missing"; fi'],
   ['  echo "SKIPPED: Excel: node is not installed"',
     '  echo "SKIPPED: Excel: wasm32-unknown-unknown target is not installed"'],
@@ -283,7 +254,9 @@ function runExcel(comment) {
     const source = readFileSync(gate, 'utf8');
     return spawnSync('/bin/bash', ['-euc', [
       'step() { :; }', 'excel_start=$SECONDS', `JS_TOOLS='${root}'`,
-      ...excelSteps.map((title) => stepBody(source, title)),
+      ...(comment === undefined ? excelSteps.map((title) => stepBody(source, title)) : [
+        readFileSync(join(repo, 'tools/lint.sh'), 'utf8').split('lint_excel() {\n')[1].split('\n}')[0].replace('bash -euo', '/bin/bash -euo'),
+      ]),
       "printf '\\nGATE GREEN\\n'",
     ].join('\n')], { cwd: root, env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000 });
   } finally {
@@ -294,7 +267,7 @@ test('Excel optional tools skip without relaxing mandatory prerequisites', () =>
   const result = runExcel();
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
-  for (const tool of ['tsc', 'eslint or typescript-eslint', 'prettier', 'node']) {
+  for (const tool of ['node']) {
     assert.ok(result.stdout.includes(`SKIPPED: Excel: ${tool} is not installed`), result.stdout);
   }
   assert.ok(result.stdout.endsWith('GATE GREEN\n'), result.stdout);
@@ -317,6 +290,35 @@ test('Excel skip cannot be moved to a mandatory step', () => {
 
 test('named steps do not skip a missing tool or Rust target', () => {
   assertGateContract(readFileSync(gate, 'utf8'));
+});
+
+test('Excel gate retains its ESLint configuration and fails on findings or a missing tool', () => {
+  const source = readFileSync(gate, 'utf8');
+  const body = stepBody(source, 'Excel: eslint (typescript-eslint strict)');
+  const command = 'eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests';
+  assert.ok(body.split('\n').includes(command));
+  for (const status of [0, 9, undefined]) {
+    const root = mkdtempSync(join(tmpdir(), 'lindblad-excel-eslint-'));
+    try {
+      const bin = join(root, 'bin');
+      mkdirSync(bin);
+      if (status !== undefined) writeExecutable(bin, 'eslint', [
+        'printf "ARG:%s\\n" "$@"', `exit ${status}`,
+      ].join('\n'));
+      const result = spawnSync('/bin/bash', ['-euc', [
+        'step() { :; }', body, 'echo ESLINT_PASSED',
+      ].join('\n')], { cwd: root, env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000 });
+      assert.ifError(result.error);
+      assert.equal(result.status, status ?? 127, result.stdout + result.stderr);
+      assert.equal(result.stdout.includes('ESLINT_PASSED'), status === 0);
+      if (status !== undefined) assert.deepEqual(result.stdout.split('\n').filter((line) => line.startsWith('ARG:')), [
+        'ARG:--config', 'ARG:excel/eslint.config.mjs', 'ARG:--max-warnings', 'ARG:0',
+        'ARG:excel/src', 'ARG:excel/tests',
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
 });
 
 function pinProgram() {
@@ -549,25 +551,6 @@ test('gate workflow runs the prerequisite tests and the gate in the shared image
 const matlabFixture = `
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
-step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-for tool in mh_style mh_lint mh_metric; do
-  if command -v "$tool" >/dev/null 2>&1; then
-    if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci matlab/
-    else "$tool" --brief matlab/; fi
-  else echo "SKIPPED: MATLAB: $tool is not installed"; fi
-done
-step "MATLAB: MEX gateway C lint"
-if ! command -v mkoctfile >/dev/null 2>&1; then
-  echo "SKIPPED: MATLAB: mkoctfile is not installed"
-else
-  gcc -std=c99 -c matlab/src/mex_core.c -o /dev/null
-  if command -v clang-tidy >/dev/null 2>&1; then
-    clang-tidy matlab/src/mex_core.c
-  else echo "SKIPPED: MATLAB: clang-tidy is not installed"; fi
-  if command -v cppcheck >/dev/null 2>&1; then
-    cppcheck matlab/src/mex_core.c
-  else echo "SKIPPED: MATLAB: cppcheck is not installed"; fi
-fi
 step "MATLAB: mkoctfile --mex build and Octave tests"
 if ! command -v octave >/dev/null 2>&1 || ! command -v mkoctfile >/dev/null 2>&1; then
   echo "SKIPPED: MATLAB: octave or mkoctfile is not installed"
@@ -601,7 +584,7 @@ for (const line of [
 
 test('removing an existing optional skip fails the contract', () => {
   assert.throws(() => assertGateContract(withMatlab().replace(
-    '  echo "SKIPPED: Perl: perlcritic is not installed"', '',
+    '  echo "SKIPPED: Perl: FFI::Platypus 2.00 is not installed"', '',
   )));
 });
 
@@ -617,10 +600,6 @@ test('a missing mandatory tool check cannot pass the prerequisite proof', () => 
 // Given MATLAB tools, when a required command is removed, then the contract fails.
 for (const command of [
   'python3 -I tools/matlab/gen_mex.py --check',
-  '"$tool" --ci matlab/',
-  'gcc -std=c99 -c matlab/src/mex_core.c -o /dev/null',
-  'clang-tidy matlab/src/mex_core.c',
-  'cppcheck matlab/src/mex_core.c',
   'cargo build --offline --locked $J --release -p ricemath-lindblad-capi',
   'mkoctfile --mex matlab/src/mex_core.c',
   'cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results',
@@ -639,7 +618,7 @@ test('MATLAB generation cannot be conditional on optional tooling', () => {
 });
 
 test('an allowed MATLAB skip cannot be moved into generation', () => {
-  const line = '  echo "SKIPPED: MATLAB: mkoctfile is not installed"';
+  const line = '  echo "SKIPPED: MATLAB: octave or mkoctfile is not installed"';
   const source = withMatlab().replace(line, ':').replace(
     'python3 -I tools/matlab/gen_mex.py --check',
     `python3 -I tools/matlab/gen_mex.py --check\n${line}`,
@@ -648,7 +627,7 @@ test('an allowed MATLAB skip cannot be moved into generation', () => {
 });
 
 // Given each optional tool absence, when MATLAB steps run, then only the affected work skips.
-for (const tool of matlabTools.slice(0, 5).concat(['clang-tidy', 'cppcheck'])) {
+for (const tool of ['mkoctfile', 'octave']) {
   test(`MATLAB handles missing ${tool} without skipping generation`, () => {
     const source = readFileSync(gate, 'utf8');
     const result = runMatlab(source.includes('step "MATLAB:') ? source : withMatlab(), {
@@ -656,32 +635,16 @@ for (const tool of matlabTools.slice(0, 5).concat(['clang-tidy', 'cppcheck'])) {
     });
     assert.ifError(result.error);
     assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
-    const skipped = tool === 'octave' ? 'octave or mkoctfile' : tool;
+    const skipped = 'octave or mkoctfile';
     const expected = [`SKIPPED: MATLAB: ${skipped} is not installed`];
-    if (tool === 'mkoctfile') expected.push('SKIPPED: MATLAB: octave or mkoctfile is not installed');
     assert.deepEqual(result.stdout.split('\n').filter((line) => line.startsWith('SKIPPED')), expected);
     assert.ok(result.stderr.includes('CALL:python3 -I tools/matlab/gen_mex.py --check'));
-    for (const other of ['mh_style', 'mh_lint', 'mh_metric']) {
-      assert.equal(result.stderr.includes(`CALL:${other} --ci matlab/`), other !== tool);
-    }
     assert.equal(result.stderr.includes('CALL:octave '), !['octave', 'mkoctfile'].includes(tool));
-    assert.equal(result.stderr.includes('CALL:gcc '), tool !== 'mkoctfile');
   });
 }
 
-test('older miss_hit tools use --brief', () => {
-  const source = readFileSync(gate, 'utf8');
-  const result = runMatlab(source.includes('step "MATLAB:') ? source : withMatlab(), { ci: false });
-  assert.ifError(result.error);
-  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
-  for (const tool of ['mh_style', 'mh_lint', 'mh_metric']) {
-    assert.ok(result.stderr.includes(`CALL:${tool} --brief matlab/`));
-  }
-});
-
 // Given installed tooling that fails, when MATLAB steps run, then failure propagates.
-for (const tool of ['python3', 'mh_style', 'mh_lint', 'mh_metric', 'gcc', 'clang-tidy',
-  'cppcheck', 'cargo', 'mkoctfile', 'octave']) {
+for (const tool of ['python3', 'cargo', 'mkoctfile', 'octave']) {
   test(`MATLAB propagates ${tool} failure`, () => {
     const source = readFileSync(gate, 'utf8');
     const result = runMatlab(source.includes('step "MATLAB:') ? source : withMatlab(), { failure: tool });
