@@ -429,3 +429,21 @@ for (const tool of ['python3', 'cargo', 'mkoctfile', 'octave']) {
     assert.equal(result.status, 9, result.stdout + result.stderr);
   });
 }
+
+// Given an absent language compiler, when its script runs alone, then it exits 1 and names it.
+for (const [language, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`${language} standalone gate rejects missing ${tool}`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'lindblad-language-prerequisite-'));
+    try {
+      mkdirSync(join(root, language));
+      mkdirSync(join(root, 'bin'));
+      writeExecutable(join(root, 'bin'), 'dirname', 'printf "%s\\n" "${1%/*}"');
+      const script = join(root, language, 'gate.sh');
+      writeFileSync(script, readFileSync(join(repo, language, 'gate.sh')));
+      const result = spawnSync('/bin/bash', [script], {
+        env: { HOME: root, PATH: join(root, 'bin') }, encoding: 'utf8', timeout: 5000,
+      });
+      assertEarlyFailure(result, [tool]);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+}
