@@ -209,12 +209,23 @@ case "${1-}" in
     "") selected=$(changed | cut -d/ -f1 | sort -u) ;;
     *) selected=$* ;;
 esac
+# Two independent languages at a time keep the all-language check short without
+# starting every compiler together. Each worker has its own scratch directory.
+mkfifo "$OUT/slots" || exit 1
+exec 3<>"$OUT/slots"
+printf '\n\n' >&3
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
     function_name=$language
     [ "$language" != excel-xll ] || function_name=excel_xll
-    (lint_"$function_name") >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
-    echo "lint: $language is done"
+    IFS= read -r slot <&3 || exit 1
+    (
+        (OUT="$OUT/$language"; mkdir -p "$OUT" && lint_"$function_name") >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
+        echo "lint: $language is done"
+        printf '\n' >&3
+    ) &
 done
+wait
+exec 3>&-
 test ! -e "$OUT/red"

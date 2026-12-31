@@ -26,7 +26,7 @@ function fixture(check) {
     writeFileSync(join(directory, 'wasm/base.js'), 'void 0;\n');
     writeFileSync(join(directory, 'php/base.php'), '<?php\n');
     const env = { HOME: join(directory, 'home'), PATH: join(directory, 'bin'), LC_ALL: 'C' };
-    for (const tool of ['dirname', 'mktemp', 'git', 'cut', 'sort', 'grep', 'cat', 'touch', 'rm', 'find', 'sed']) {
+    for (const tool of ['dirname', 'mktemp', 'mkfifo', 'mkdir', 'git', 'cut', 'sort', 'grep', 'cat', 'touch', 'rm', 'find', 'sed']) {
       const found = run('/bin/sh', ['-c', `command -v ${tool}`], directory, { PATH: '/usr/bin:/bin' });
       assert.equal(found.status, 0, tool);
       symlinkSync(found.stdout.trim(), join(directory, 'bin', tool));
