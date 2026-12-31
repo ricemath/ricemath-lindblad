@@ -8,3 +8,5 @@ Proved deleted tracked files were passed to linters with a failing regression; f
 Updated script tests pass (21/21), including deleted-file regression and empty-HOME checks. All-language run reached Go cache permission failure; retry with writable cache after completion.
 Gate prerequisite contracts pass (61/61). Remaining native lint workers continue; Go is rerunning with a writable XDG cache. Focused Rust gate/lint tests and lint-standard checks are running.
 Package check passed: the actual crate archive runs all 21 Node tests safely without tools/. Lint-standard checks pass. mw-test wrapper injects unsupported --collect-only into Cargo; focused Rust tests run directly instead.
+Clean all-language rerun has passed wasm, Go, R, Java, C, Fortran, and COBOL so far; no source lint findings remain in those languages.
+Focused Rust checks pass: gate_scope (1 test) and lint_standard (4 tests). Shell syntax, parts checks, and lint-standard self-tests pass.
