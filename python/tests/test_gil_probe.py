@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """The compiled module does not turn the GIL on: a fresh process reads it before and after."""
 
