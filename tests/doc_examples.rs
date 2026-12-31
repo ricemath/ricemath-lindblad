@@ -389,7 +389,10 @@ fn worked_examples_rust_blocks_match_executable_tests() {
         "rm.qubit_relaxation(1.0, 0.0, 0.0, rho0, 1.0, rho)",
     ];
     for (block, expected) in python_blocks.iter().zip(python_calls) {
-        assert!(block.contains(expected), "Python example inputs or calls changed");
+        assert!(
+            block.contains(expected),
+            "Python example inputs or calls changed"
+        );
     }
     let outputs: Vec<_> = text
         .split("Printed result:\n\n```text\n")
