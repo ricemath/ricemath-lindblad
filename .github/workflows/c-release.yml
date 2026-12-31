@@ -13,6 +13,8 @@ env:
   LIB_CAPI_PACKAGE: ricemath-lindblad-capi
   LIB_CAPI_FILE: ricemath_lindblad_capi
   LIB_HEADER: ricemath_lindblad.h
+  LIB_WASM_PACKAGE: ricemath-lindblad-wasm
+  LIB_REPLAY_EXAMPLE: fixture_results
   CARGO_BUILD_JOBS: '2'
   # LF line ends on every runner: git reads these before the checkout step.
   GIT_CONFIG_COUNT: '2'
