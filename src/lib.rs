@@ -22,6 +22,8 @@
 //! module path. The file `docs/validation-report.json` in the repository holds the result of
 //! the fixture replay of release 0.1.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
 //!
@@ -83,6 +85,7 @@ mod error;
 mod float;
 mod matrix;
 mod model;
+mod number;
 mod types;
 
 pub mod adaptive;
@@ -104,6 +107,7 @@ pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
 pub use model::Model;
+pub use number::{ExactNumber, Fraction};
 pub use types::{MAX_DIM, MAX_SUPER};
 
 // Root-level re-exports of the 41 public functions.
