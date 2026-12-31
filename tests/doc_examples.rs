@@ -371,7 +371,13 @@ fn worked_examples_rust_blocks_match_executable_tests() {
     let Ok(text) = std::fs::read_to_string(page) else {
         return;
     };
-    for (name, output) in [
+    let blocks: Vec<_> = text
+        .split("```rust\n")
+        .skip(1)
+        .filter_map(|tail| tail.split_once("```").map(|(body, _)| body))
+        .collect();
+    assert_eq!(blocks.len(), 3);
+    for (index, (name, output)) in [
         (
             "worked_examples_oscillator",
             "thermal p0 = 0.675\nc1/c0 = 0.5, norm = 1.0\n",
@@ -384,8 +390,17 @@ fn worked_examples_rust_blocks_match_executable_tests() {
             "worked_examples_qubit_decay",
             "excited population = 0.367879\n",
         ),
-    ] {
-        assert_block_matches(&text, name);
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let body = include_str!("doc_examples.rs")
+            .split_once(&format!("fn {name}()"))
+            .and_then(|(_, tail)| tail.split_once("{\n"))
+            .and_then(|(_, tail)| tail.split_once("\n}"))
+            .map(|(body, _)| body);
+        let tokens = |value: &str| value.chars().filter(|c| !c.is_whitespace()).collect::<String>();
+        assert_eq!(body.map(tokens), Some(tokens(blocks[index])), "{name} source");
         assert!(text.contains(&format!("```text\n{output}```")), "{name} output");
     }
 }
