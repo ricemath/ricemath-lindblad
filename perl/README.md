@@ -7,7 +7,8 @@ It calls the RiceMath Lindblad C library through FFI::Platypus.
 cpanm Math::RiceMath::Lindblad@0.1.2
 ```
 
-If the registry does not have this version, build it from the source. Follow the build steps in
+If the registry does not have this version, build it from the source:
+follow the build steps in
 https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md .
 
 The module needs the native C library.

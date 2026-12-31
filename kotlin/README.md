@@ -19,7 +19,8 @@ The Kotlin wrapper uses the Java package:
 implementation("com.ricemath:ricemath-lindblad:0.1.2")
 ```
 
-If the registry does not have this version, build it from the source. The steps need `kotlinc`, `javac` and `cargo`:
+If the registry does not have this version, build it from the source:
+The steps need `kotlinc`, `javac` and `cargo`:
 
 ```sh
 cargo build --release -p ricemath-lindblad-capi

@@ -58,7 +58,7 @@ See [the measured batch benchmarks](docs/benchmarks.md) for timings and the repe
 - JavaScript and TypeScript: `npm install @ricemath/lindblad`. See [docs/wasm.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/wasm.md).
 - Go: `go get ricemath.com/lindblad@v0.1.2`. Or build it from a checkout of the repository with `go build ./...` in the `go/` folder. See [docs/go.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/go.md).
 - C, MATLAB and Octave, Excel: in the repository only, in no package registry. Build them from a checkout. See [docs/c-api.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md), [docs/matlab.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/excel.md).
-- Perl: `cpanm Math::RiceMath::Lindblad@0.1.2`. If the registry does not have this version, build it from the source; the steps are in [docs/perl.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md).
+- Perl: `cpanm Math::RiceMath::Lindblad@0.1.2`. If the registry does not have this version, build it from the source: see [docs/perl.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/perl.md) for the steps.
 
 ## Quick start
 
