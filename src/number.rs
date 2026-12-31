@@ -175,15 +175,33 @@ mod tests {
     #[test]
     fn integers_at_the_limit_of_f64() {
         let limit = 9_007_199_254_740_992_i64;
-        assert_eq!(real(limit, "x").map(f64::to_bits), Ok(9_007_199_254_740_992.0_f64.to_bits()));
-        assert_eq!(real(-limit, "x").map(f64::to_bits), Ok((-9_007_199_254_740_992.0_f64).to_bits()));
+        assert_eq!(
+            real(limit, "x").map(f64::to_bits),
+            Ok(9_007_199_254_740_992.0_f64.to_bits())
+        );
+        assert_eq!(
+            real(-limit, "x").map(f64::to_bits),
+            Ok((-9_007_199_254_740_992.0_f64).to_bits())
+        );
         assert_eq!(real(limit + 1, "x"), Err(refused("x")));
         assert_eq!(real(-limit - 1, "x"), Err(refused("x")));
-        assert_eq!(real(limit + 2, "x").map(f64::to_bits), Ok(9_007_199_254_740_994.0_f64.to_bits()));
-        assert_eq!(real(1_u64 << 63, "x").map(f64::to_bits), Ok(9_223_372_036_854_776_000.0_f64.to_bits()));
+        assert_eq!(
+            real(limit + 2, "x").map(f64::to_bits),
+            Ok(9_007_199_254_740_994.0_f64.to_bits())
+        );
+        assert_eq!(
+            real(1_u64 << 63, "x").map(f64::to_bits),
+            Ok(9_223_372_036_854_776_000.0_f64.to_bits())
+        );
         assert_eq!(real(u64::MAX, "x"), Err(refused("x")));
-        assert_eq!(real(i32::MIN, "x").map(f64::to_bits), Ok((-2_147_483_648.0_f64).to_bits()));
-        assert_eq!(real(u32::MAX, "x").map(f64::to_bits), Ok(4_294_967_295.0_f64.to_bits()));
+        assert_eq!(
+            real(i32::MIN, "x").map(f64::to_bits),
+            Ok((-2_147_483_648.0_f64).to_bits())
+        );
+        assert_eq!(
+            real(u32::MAX, "x").map(f64::to_bits),
+            Ok(4_294_967_295.0_f64.to_bits())
+        );
         assert_eq!(real(0, "x").map(f64::to_bits), Ok(0));
         assert_eq!(real((1, 0), "x"), Err(refused("x")));
     }
@@ -194,31 +212,67 @@ mod tests {
         for n in -40_i32..40 {
             for d in [1, 3, 7, 10, 49, 1000, 999_983, 2_147_483_647] {
                 let expected = f64::from(n) / f64::from(d);
-                assert_eq!(real((n.into(), d.into()), "x").map(f64::to_bits), Ok(expected.to_bits()));
-                assert_eq!(real((d.into(), 3), "x").map(f64::to_bits), Ok((f64::from(d) / 3.0).to_bits()));
+                assert_eq!(
+                    real((n.into(), d.into()), "x").map(f64::to_bits),
+                    Ok(expected.to_bits())
+                );
+                assert_eq!(
+                    real((d.into(), 3), "x").map(f64::to_bits),
+                    Ok((f64::from(d) / 3.0).to_bits())
+                );
             }
         }
         let tiny = Fraction::new(1, i128::MAX).map(nearest);
-        assert_eq!(tiny.map(f64::to_bits), Some(f64::from_bits((1023 - 127) << 52).to_bits()));
+        assert_eq!(
+            tiny.map(f64::to_bits),
+            Some(f64::from_bits((1023 - 127) << 52).to_bits())
+        );
         // 2^53 + 1 over 1 is halfway: ties to even. With a small rest it goes up.
-        assert_eq!(nearest(Fraction::from_int((1 << 53) + 1)).to_bits(), 9_007_199_254_740_992.0_f64.to_bits());
+        assert_eq!(
+            nearest(Fraction::from_int((1 << 53) + 1)).to_bits(),
+            9_007_199_254_740_992.0_f64.to_bits()
+        );
         let above = Fraction::new((((1 << 53) + 1) << 60) + 1, 1 << 60).map(nearest);
-        assert_eq!(above.map(f64::to_bits), Some(9_007_199_254_740_994.0_f64.to_bits()));
+        assert_eq!(
+            above.map(f64::to_bits),
+            Some(9_007_199_254_740_994.0_f64.to_bits())
+        );
     }
 
     #[test]
     fn exact_arithmetic_and_its_limits() {
         let one_third = Fraction::new(1, 3);
         let one_sixth = Fraction::new(1, 6);
-        assert_eq!(one_third.and_then(|a| one_sixth.and_then(|b| a.checked_add(b))), Fraction::new(1, 2));
-        assert_eq!(one_third.and_then(|a| a.checked_sub(a)), Fraction::new(0, 1));
-        assert_eq!(Fraction::new(-2, 3).and_then(|a| Fraction::new(9, -4).and_then(|b| a.checked_mul(b))), Fraction::new(3, 2));
-        assert_eq!(Fraction::new(2, 3).and_then(|a| Fraction::new(4, 9).and_then(|b| a.checked_div(b))), Fraction::new(3, 2));
-        assert_eq!(Fraction::new(2, 3).and_then(|a| Fraction::new(0, 9).and_then(|b| a.checked_div(b))), None);
-        assert_eq!(Fraction::new(i128::MAX, 1).and_then(|a| a.checked_mul(Fraction::from_int(2))), None);
-        assert_eq!(Fraction::new(i128::MAX, 1).and_then(|a| a.checked_add(Fraction::from_int(1))), None);
+        assert_eq!(
+            one_third.and_then(|a| one_sixth.and_then(|b| a.checked_add(b))),
+            Fraction::new(1, 2)
+        );
+        assert_eq!(
+            one_third.and_then(|a| a.checked_sub(a)),
+            Fraction::new(0, 1)
+        );
+        assert_eq!(
+            Fraction::new(-2, 3).and_then(|a| Fraction::new(9, -4).and_then(|b| a.checked_mul(b))),
+            Fraction::new(3, 2)
+        );
+        assert_eq!(
+            Fraction::new(2, 3).and_then(|a| Fraction::new(4, 9).and_then(|b| a.checked_div(b))),
+            Fraction::new(3, 2)
+        );
+        assert_eq!(
+            Fraction::new(2, 3).and_then(|a| Fraction::new(0, 9).and_then(|b| a.checked_div(b))),
+            None
+        );
+        assert_eq!(
+            Fraction::new(i128::MAX, 1).and_then(|a| a.checked_mul(Fraction::from_int(2))),
+            None
+        );
+        assert_eq!(
+            Fraction::new(i128::MAX, 1).and_then(|a| a.checked_add(Fraction::from_int(1))),
+            None
+        );
         assert!(exact(None).is_err());
-        agrees(one_third, 1.0 / 3.0);
+        agrees(one_third.ok_or(refused("x")), 1.0 / 3.0);
     }
 
     #[test]
