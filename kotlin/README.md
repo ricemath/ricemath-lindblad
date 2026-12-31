@@ -15,7 +15,7 @@ JVM with Java 22 or later. It does not run on Android.
 
 The Kotlin wrapper uses the Java package:
 
-```kotlin
+```text
 implementation("com.ricemath:ricemath-lindblad:0.1.2")
 ```
 
