@@ -278,6 +278,9 @@ impl<'a, T: Float> Model<'a, T> {
     /// Status: complete.
     #[must_use]
     pub fn jump(&self, k: usize) -> &'a [Complex<T>] {
+        if k >= self.jump_count() {
+            return &[];
+        }
         let dd = self.d * self.d;
         self.jumps.get(k * dd..(k + 1) * dd).unwrap_or(&[])
     }
