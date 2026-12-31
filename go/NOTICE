@@ -2,8 +2,9 @@ ricemath-lindblad
 Copyright (c) 2026 Kevin J. Rice
 Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
 
-Third-party material used to design and check this crate. No third-party code is in this
-repository: the Rust code is written new from the mathematical definitions.
+Third-party material used to design and check this crate. The Rust implementation is written new
+from the mathematical definitions. The checked shared number crate is in vendor/generated/num-core
+and is distributed under the licence text below.
 
 1. The formulas are the definitions of open quantum system theory as the textbooks and papers
    give them (the Lindblad, or Gorini-Kossakowski-Sudarshan-Lindblad, master equation, the
