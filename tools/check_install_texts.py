@@ -15,6 +15,14 @@ PAGE_ROOTS = (
     "wasm",
     "python",
     "excel",
+    "excel-xll",
+    "go",
+    "php",
+    "swift",
+    "matlab",
+    "fortran",
+    "cobol",
+    "r",
 )
 IGNORED_DOCS = {"sources", "sverif", "mutants", "worker-notes", "bibliography", "methods"}
 

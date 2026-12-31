@@ -14,6 +14,7 @@ The package calls the C library through FFI. It keeps no native state after a ca
 ## Install
 
 You need PHP 8.2 or later and the FFI extension.
+
 ```sh
 composer require ricemath/lindblad:0.1.2
 ```
