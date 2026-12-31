@@ -4253,11 +4253,11 @@ mod second {
         ("jump limit", "edge_trajectory"),
         (
             "the computed matrix contains NaN",
-            "every_error_branch_is_listed_and_reached",
+            "arithmetic_nan_branches_are_errors",
         ),
         (
             "jump probabilities contain NaN",
-            "every_error_branch_is_listed_and_reached",
+            "arithmetic_nan_branches_are_errors",
         ),
         (
             "spectral overflow or nonconvergence",
@@ -4303,6 +4303,23 @@ mod second {
             "invalid_and_extreme_values_of_every_function",
         ),
     ];
+    #[test]
+    fn arithmetic_nan_branches_are_errors() {
+        let h = [C::zero()];
+        let jump = [C::real(f64::MAX)];
+        let rates = [0.0];
+        let m = Model::new(1, &h, &jump, &rates).unwrap();
+        let huge = C::new(f64::MAX, f64::MAX);
+        no_value(
+            expectation(1, &[huge], &[huge]),
+            "the computed matrix contains NaN",
+        );
+        no_value(
+            jump_probabilities(&m, &[C::one()], &mut [0.0]),
+            "jump probabilities contain NaN",
+        );
+    }
+
     #[test]
     fn every_error_branch_is_listed_and_reached() {
         // Given each literal reason in src/, when the list is read, then it names the reason and a test; the
@@ -4354,19 +4371,6 @@ mod second {
                 "{test}"
             );
         }
-        let h = [C::zero()];
-        let jump = [C::real(f64::MAX)];
-        let rates = [0.0];
-        let m = Model::new(1, &h, &jump, &rates).unwrap();
-        let huge = C::new(f64::MAX, f64::MAX);
-        no_value(
-            expectation(1, &[huge], &[huge]),
-            "the computed matrix contains NaN",
-        );
-        no_value(
-            jump_probabilities(&m, &[C::one()], &mut [0.0]),
-            "jump probabilities contain NaN",
-        );
         let (big, mut out, mut w) = (1e300, vec![C::zero(); 4], vec![C::zero(); 8]);
         no_value(
             complex_expm(2, &r2(&[big; 4]), 1e10, &mut out, &mut w),
