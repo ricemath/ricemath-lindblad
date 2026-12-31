@@ -262,7 +262,10 @@ fn numerical_edges<T: Float>(names: &[&str]) {
         for i in 0..good.s.len() {
             for j in i..good.s.len() {
                 for x in special {
-                    for y in special {
+                    for (yi, y) in special.into_iter().enumerate() {
+                        if i == j && yi != 0 {
+                            continue;
+                        }
                         let mut v = good.clone();
                         v.s[j] = T::from_f64(y);
                         v.s[i] = T::from_f64(x);
