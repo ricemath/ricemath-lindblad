@@ -139,3 +139,21 @@ if (process.env.LINT_CLEAN_ENV !== '1') {
     }
   });
 }
+test('repository-only tests pass in a package without tools', () => {
+  if (!existsSync(join(root, 'tools'))) {
+    console.log('tools/ is absent from this package; package guard test omitted');
+    return;
+  }
+  const directory = mkdtempSync(join(tmpdir(), 'lindblad-lint-package-'));
+  try {
+    mkdirSync(join(directory, 'tests'));
+    const script = join(directory, 'tests/lint_script.mjs');
+    copyFileSync(fileURLToPath(import.meta.url), script);
+    const result = run(process.execPath, ['--test', script], directory,
+      { HOME: directory, PATH: '/usr/bin:/bin', LINT_CLEAN_ENV: '1' });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /tools\/ is absent from this package/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
