@@ -5,3 +5,4 @@ I will run focused checks; the full gate is reserved for merge tests by this ses
 - 2026-12-31T11:11:40Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-96db402dca4b4df6ab8f3a5d5f894cd0.md.
 Inventoried 41 numerical functions and public methods; wrote the baseline pin test before implementation changes. The mw-test wrapper invokes cargo with pytest collection flags; trying explicit command mode.
 Captured 126 baseline calls in f64/f32; the new exact-version test fails on the original libm constraint as expected. mw-test cannot collect Rust tests (passes --collect-only to cargo), so focused cargo tests are used. Edge coverage is now written and compiling.
+The first edge run reproduced Model::jump overflow, qubit_relaxation NaN, and lindblad_rhs NaN. Added finite-result checks and guarded the channel index; captured pins remain the comparison baseline. Added fixed-seed module laws and clean-tree API inventory checks.

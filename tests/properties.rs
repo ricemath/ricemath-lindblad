@@ -36,13 +36,13 @@ fn float_complex_model_and_operator_identities() {
         let mut rho=[Complex::zero();16];
         thermal_state(4,x,&mut rho).unwrap();
         close("thermal trace",trace_of(4,&rho).unwrap().re,1.0,ROUNDING);
-        let mut lower=[Complex::zero();16];
+        let mut lower=[Complex::<f64>::zero();16];
         let mut upper=lower;
         destroy(4,&mut lower).unwrap(); create(4,&mut upper).unwrap();
         for i in 0..4 {for j in 0..4 {assert_eq!(lower[i*4+j],upper[j*4+i].conj());}}
         let h=[Complex::real(x)];
         let rates=[x];
-        let m=Model::new(1,&h,&[z],&rates).unwrap();
+        let jumps=[z]; let m=Model::new(1,&h,&jumps,&rates).unwrap();
         assert_eq!(m.dim(),1); assert_eq!(m.jump_count(),1); assert_eq!(m.rate(0).to_bits(),x.to_bits());
     });
 }
