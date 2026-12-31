@@ -3,3 +3,4 @@ I will capture baseline plain-call pins, then add edge and fixed-seed law tests.
 I will pin libm exactly and fix demonstrated invalid-input faults within the task scope.
 I will run focused checks; the full gate is reserved for merge tests by this session.
 - 2026-12-31T11:11:40Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-96db402dca4b4df6ab8f3a5d5f894cd0.md.
+Inventoried 41 numerical functions and public methods; wrote the baseline pin test before implementation changes. The mw-test wrapper invokes cargo with pytest collection flags; trying explicit command mode.
