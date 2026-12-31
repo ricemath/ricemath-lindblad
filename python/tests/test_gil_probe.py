@@ -34,6 +34,7 @@ def test_fresh_process_keeps_the_gil_state() -> None:
         text=True,
         env=env,
         check=False,
+        timeout=20,
     )
     require(done.returncode == 0, f"exit {done.returncode}: {done.stderr}")
     seen = json.loads(done.stdout.strip().splitlines()[-1])
