@@ -19,7 +19,6 @@ hermitian_eigenvalues_f32: cobol excel excel-xll fortran go matlab r wasm
 hermiticity_defect_f32: cobol excel excel-xll fortran go matlab r wasm
 jump_probabilities_f32: cobol excel excel-xll fortran go matlab r wasm
 jump_trajectory_f32: cobol excel excel-xll fortran go matlab r wasm
-lindblad_rhs: go
 lindblad_rhs_f32: cobol excel excel-xll fortran go matlab r wasm
 liouvillian_f32: cobol excel excel-xll fortran go matlab r wasm
 no_jump_evolve_f32: cobol excel excel-xll fortran go matlab r wasm
@@ -40,5 +39,4 @@ thermal_state_f32: excel excel-xll fortran go matlab r wasm
 trace_distance_f32: cobol excel excel-xll fortran go matlab r wasm
 trace_of_f32: cobol excel excel-xll fortran go matlab r wasm
 two_time_correlation_f32: cobol excel excel-xll fortran go matlab r wasm
-version: excel-xll
 von_neumann_entropy_f32: cobol excel excel-xll fortran go matlab r wasm
