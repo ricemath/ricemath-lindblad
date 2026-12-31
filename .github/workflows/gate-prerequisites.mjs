@@ -92,7 +92,7 @@ function assertEarlyFailure(result, message) {
 
 for (const tool of tools) {
   test(`missing tool ${tool} fails before a build`, () => {
-    assertEarlyFailure(runGate({ missingTool: tool }), `required tool ${tool} is not installed`);
+    assertEarlyFailure(runGate({ missingTool: tool }), `MISSING TOOL: ${tool}`);
   });
 }
 
@@ -100,13 +100,13 @@ for (const target of targets) {
   test(`missing Rust target ${target} fails before a build`, () => {
     assertEarlyFailure(
       runGate({ missingTarget: target }),
-      `required Rust target ${target} is not installed`,
+      `MISSING TOOL: ${target}`,
     );
   });
 }
 
 test('missing pytest fails before a build', () => {
-  assertEarlyFailure(runGate({ missingPytest: true }), 'required Python module pytest is not installed');
+  assertEarlyFailure(runGate({ missingPytest: true }), 'MISSING TOOL: pytest');
 });
 
 test('Rust target discovery failure is diagnosed', () => {
