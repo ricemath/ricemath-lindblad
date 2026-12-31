@@ -55,7 +55,11 @@ fn lib_names(text: &str) -> Vec<String> {
 /// Problems found in one workflow text. Empty when the workflow is sound.
 fn problems(file: &str, text: &str) -> Vec<String> {
     let mut out = Vec::new();
-    let body: String = text.lines().filter(|l| !is_comment(l)).collect::<Vec<_>>().join("\n");
+    let body: String = text
+        .lines()
+        .filter(|l| !is_comment(l))
+        .collect::<Vec<_>>()
+        .join("\n");
     // Names defined: `  LIB_X:` in an env block.
     for name in lib_names(&body) {
         let def = format!("{name}:");
@@ -66,19 +70,28 @@ fn problems(file: &str, text: &str) -> Vec<String> {
     }
     for (job, jt) in jobs(&body) {
         let installs_cpanm = jt.contains("install -y cpanminus") && jt.contains("PERL5LIB=");
-        let first_cpanm = jt.lines().position(|l| l.trim_start().starts_with("cpanm "));
+        let first_cpanm = jt
+            .lines()
+            .position(|l| l.trim_start().starts_with("cpanm "));
         if let Some(pos) = first_cpanm {
             let before: Vec<&str> = jt.lines().take(pos).collect();
             let before = before.join("\n");
             if !(before.contains("install -y cpanminus") && before.contains("PERL5LIB=")) {
-                out.push(format!("{file}: job {job} calls cpanm with no earlier install and PERL5LIB"));
+                out.push(format!(
+                    "{file}: job {job} calls cpanm with no earlier install and PERL5LIB"
+                ));
             }
             let _ = installs_cpanm;
         }
-        if let Some(pos) = jt.lines().position(|l| l.contains("-m pytest") || l.trim_start().starts_with("pytest ")) {
+        if let Some(pos) = jt
+            .lines()
+            .position(|l| l.contains("-m pytest") || l.trim_start().starts_with("pytest "))
+        {
             let before: Vec<&str> = jt.lines().take(pos).collect();
             if !before.join("\n").contains("install") || !before.join("\n").contains("pytest") {
-                out.push(format!("{file}: job {job} calls pytest with no earlier install"));
+                out.push(format!(
+                    "{file}: job {job} calls pytest with no earlier install"
+                ));
             }
         }
         let uses_java = jt.lines().any(|l| {
@@ -89,10 +102,14 @@ fn problems(file: &str, text: &str) -> Vec<String> {
                 || t.contains("run: mvn ")
         });
         if uses_java && !jt.contains("actions/setup-java@") {
-            out.push(format!("{file}: job {job} uses java, javac or mvn with no setup-java step"));
+            out.push(format!(
+                "{file}: job {job} uses java, javac or mvn with no setup-java step"
+            ));
         }
         if jt.contains("JAVA_HOME_") {
-            out.push(format!("{file}: job {job} uses a JAVA_HOME_ name of the machine"));
+            out.push(format!(
+                "{file}: job {job} uses a JAVA_HOME_ name of the machine"
+            ));
         }
     }
     out
@@ -100,7 +117,9 @@ fn problems(file: &str, text: &str) -> Vec<String> {
 
 #[test]
 fn workflows_define_and_install_what_they_call() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github").join("workflows");
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join(".github")
+        .join("workflows");
     if !dir.is_dir() {
         eprintln!("skipped: .github/workflows is not in this package");
         return;
