@@ -25,9 +25,12 @@ changed() {
     git ls-files --others --exclude-standard
 }
 
-files() { # files FOLDER PATTERN...: tracked and new files below the folder
+files() { # files FOLDER PATTERN...: existing tracked and new files below the folder
     folder=$1; shift
-    for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u
+    for pattern in "$@"; do git ls-files --cached --others --exclude-standard -- "$folder/$pattern"; done | sort -u |
+        while IFS= read -r file; do
+            [ ! -f "$file" ] || printf '%s\n' "$file"
+        done
 }
 
 lint_capi() {
