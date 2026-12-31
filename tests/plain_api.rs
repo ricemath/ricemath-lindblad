@@ -127,3 +127,7 @@ fn the_version_of_libm_is_exact() {
     let cargo = include_str!("../Cargo.toml");
     assert!(cargo.contains("\"=0.2.16\""), "libm needs `=0.2.16` in Cargo.toml");
 }
+
+// not here: batch_kernel: returns a kernel name; tests/batch.rs checks it.
+// not here: force_scalar_kernel: boolean control tested in tests/batch.rs.
+// not here: version: C ABI metadata; capi/tests/replay.rs checks it.
