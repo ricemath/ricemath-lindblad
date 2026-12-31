@@ -129,8 +129,10 @@ func firstError(errs ...error) error {
 
 // checkResult rejects NaN caused by arithmetic on otherwise valid finite inputs.
 func checkResult[T Float](out []Complex[T]) error {
-    for _, z := range out {
-        if isNaN(z.Re) || isNaN(z.Im) { return &NoValueError{Reason: "the computed matrix contains NaN"} }
-    }
-    return nil
+	for _, z := range out {
+		if isNaN(z.Re) || isNaN(z.Im) {
+			return &NoValueError{Reason: "the computed matrix contains NaN"}
+		}
+	}
+	return nil
 }

@@ -55,7 +55,7 @@ func DrivenQubitSteadyState[T Float](omegaRabi, detuning, gamma1, gammaPhi T, ou
 	driveDecay := T(drive * decay)
 	coherence := NewComplex(-(T(driveDecay*delta) / den), -(T(driveDecay*gamma2) / den))
 	writeQubit(out, (T(decayQuad*2)+weight)/den, coherence, weight/den)
-	return nil
+	return checkResult(out[:4])
 }
 
 // QubitThermalRelaxation writes the 2x2 state after relaxation toward a thermal bath, with down/up rates gamma1*(nbar+1) and gamma1*nbar; the real trace of rho0 is kept.

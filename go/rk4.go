@@ -66,6 +66,9 @@ func rk4With[T Float](model *Model[T], rho0 []Complex[T], t T, steps int, out, w
 			set(acc, i, get(acc, i).Add(get(k, i)))
 			set(y, i, get(y, i).Add(get(acc, i).Scale(h6)))
 		}
+		if err := checkResult(y); err != nil {
+			return err
+		}
 	}
 	return nil
 }

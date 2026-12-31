@@ -299,6 +299,20 @@ fn numerical_edges<T: Float>(names: &[&str]) {
                 }
             }
         }
+        for name in row
+            .2
+            .iter()
+            .filter(|name| **name != "rates" && **name != "u")
+        {
+            let n = slice(&mut good.clone(), name).len();
+            for i in 0..n {
+                for sign in [-1.0, 1.0] {
+                    let mut v = good.clone();
+                    slice(&mut v, name)[i] = Complex::new(T::MAX, T::MAX * T::from_f64(sign));
+                    probe(row, &v, &[]);
+                }
+            }
+        }
     }
 }
 #[test]
