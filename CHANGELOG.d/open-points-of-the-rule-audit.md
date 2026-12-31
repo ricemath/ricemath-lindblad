@@ -1,0 +1,1 @@
+- Run the fresh-process GIL probe tests against the installed free-threaded wheel, check that the wheel job retains them, and bound the probe subprocess to 20 seconds.
