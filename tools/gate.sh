@@ -67,9 +67,9 @@ require_tools \
   aarch64-linux-gnu-gcc ar as awk bash c++ cargo cat cc chmod clang-tidy \
   cmp cobc cp cppcheck cut diff dirname dotnet eslint find g++ gcc gfortran git go \
   gofumpt goimports golangci-lint grep head jar java javac javadoc kotlinc ld ln make \
-  maturin mh_lint mh_metric mh_style mkdir mkfifo mkoctfile mktemp nm node octave perl \
+  maturin mh_lint mh_metric mh_style mkdir mkfifo mkoctfile mktemp nice nm node octave perl \
   perlcritic perltidy php pkg-config podchecker prettier prove pyright python3 \
-  qemu-aarch64 R readelf readlink Rscript ruff rustc rustup sed sh sort staticcheck \
+  qemu-aarch64 R readelf readlink Rscript rm ruff rustc rustup sed sh sort staticcheck \
   swift swiftc tail tar tee touch tsc uname wine x86_64-w64-mingw32-gcc \
   python:pytest python:pip python:venv perl:FFI::Platypus=2.00 perl:Test2::V0 \
   r:testthat r:codetools php:ffi node-types \

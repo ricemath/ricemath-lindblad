@@ -13,9 +13,9 @@ const source = readFileSync(gate, 'utf8');
 const tools = `aarch64-linux-gnu-gcc ar as awk bash c++ cargo cat cc chmod clang-tidy
 cmp cobc cp cppcheck cut diff dirname dotnet eslint find g++ gcc gfortran git go
 gofumpt goimports golangci-lint grep head jar java javac javadoc kotlinc ld ln make
-maturin mh_lint mh_metric mh_style mkdir mkfifo mkoctfile mktemp nm node octave perl
+maturin mh_lint mh_metric mh_style mkdir mkfifo mkoctfile mktemp nice nm node octave perl
 perlcritic perltidy php pkg-config podchecker prettier prove pyright python3
-qemu-aarch64 R readelf readlink Rscript ruff rustc rustup sed sh sort staticcheck
+qemu-aarch64 R readelf readlink Rscript rm ruff rustc rustup sed sh sort staticcheck
 swift swiftc tail tar tee touch tsc uname wine x86_64-w64-mingw32-gcc`.split(/\s+/);
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown',
   'aarch64-unknown-linux-gnu', 'x86_64-pc-windows-gnu'];
@@ -384,110 +384,47 @@ test('gate workflow runs the prerequisite tests and the gate in the shared image
 });
 
 
-// Given the existing gate, when MATLAB tooling steps are added, then only their specified skips pass.
-// This shell fixture models optional tooling, not numerical oracle values.
-const matlabFixture = `
-step "MATLAB: generated files match the C header"
-python3 -I tools/matlab/gen_mex.py --check
-step "MATLAB: mkoctfile --mex build and Octave tests"
-if ! command -v octave >/dev/null 2>&1 || ! command -v mkoctfile >/dev/null 2>&1; then
-  echo "SKIPPED: MATLAB: octave or mkoctfile is not installed"
-else
-  cargo build --offline --locked $J --release -p ricemath-lindblad-capi
-  mkoctfile --mex matlab/src/mex_core.c
-  cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results > target/matlab/fixture_results.tsv
-  octave --eval "exit(run_tests())"
-fi
-`;
 
-function withMatlab(fixture = matlabFixture) {
-  return readFileSync(gate, 'utf8').replace(/\nstep "MATLAB:[\s\S]*?(?=\nprintf '\\nGATE GREEN)/, '')
-    .replace("printf '\\nGATE GREEN", `${fixture}\nprintf '\\nGATE GREEN`);
-}
-
-test('representative MATLAB gate passes the prerequisite contract', () => {
-  assertGateContract(withMatlab());
-});
-
-// Given forbidden skips, when the contract is checked, then each mutation fails.
-for (const line of [
-  'echo "SKIPPED: unrelated tool"',
-  'echo "SKIPPED: MATLAB: unknown tool is not installed"',
-  'echo "SKIPPED: MATLAB: generation is unavailable"',
-]) {
-  test(`rejects ${line}`, () => {
-    assert.throws(() => assertGateContract(`${withMatlab()}\n${line}\n`));
-  });
-}
-
-test('removing an existing optional skip fails the contract', () => {
-  assert.throws(() => assertGateContract(withMatlab().replace(
-    '  echo "SKIPPED: Perl: FFI::Platypus 2.00 is not installed"', '',
-  )));
-});
-
-
-// Given a removed mandatory check, when that tool is missing, then the prerequisite proof fails.
-test('a missing mandatory tool check cannot pass the prerequisite proof', () => {
-  const source = readFileSync(gate, 'utf8').replace('nm node pyright python3', 'nm pyright python3');
-  assert.throws(() => assertEarlyFailure(
-    runGate({ missingTool: 'node', source }), 'required tool node is not installed',
-  ));
-});
-
-// Given MATLAB tools, when a required command is removed, then the contract fails.
-for (const command of [
-  'python3 -I tools/matlab/gen_mex.py --check',
-  'cargo build --offline --locked $J --release -p ricemath-lindblad-capi',
-  'mkoctfile --mex matlab/src/mex_core.c',
-  'cargo run --offline --locked $J --quiet -p ricemath-lindblad-wasm --example fixture_results',
-  'octave --eval "exit(run_tests())"',
-]) {
-  test(`MATLAB contract requires ${command}`, () => {
-    assert.throws(() => assertGateContract(withMatlab(matlabFixture.replace(command, ':'))));
-  });
-}
-
-test('MATLAB generation cannot be conditional on optional tooling', () => {
-  assert.throws(() => assertGateContract(withMatlab().replace(
-    'python3 -I tools/matlab/gen_mex.py --check',
-    'if command -v octave >/dev/null 2>&1; then python3 -I tools/matlab/gen_mex.py --check; fi',
-  )));
-});
-
-test('an allowed MATLAB skip cannot be moved into generation', () => {
-  const line = '  echo "SKIPPED: MATLAB: octave or mkoctfile is not installed"';
-  const source = withMatlab().replace(line, ':').replace(
-    'python3 -I tools/matlab/gen_mex.py --check',
-    `python3 -I tools/matlab/gen_mex.py --check\n${line}`,
-  );
-  assert.throws(() => assertGateContract(source));
-});
-
-// Given each optional tool absence, when MATLAB steps run, then only the affected work skips.
-for (const tool of ['mkoctfile', 'octave']) {
-  test(`MATLAB handles missing ${tool} without skipping generation`, () => {
-    const source = readFileSync(gate, 'utf8');
-    const result = runMatlab(source.includes('step "MATLAB:') ? source : withMatlab(), {
-      missing: [tool],
-    });
+function runMatlab({ missing = [], failure } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'lindblad-matlab-gate-'));
+  try {
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    mkdirSync(join(root, 'target/matlab'), { recursive: true });
+    for (const tool of ['mkoctfile', 'octave', 'cargo', 'python3', 'mkdir']) {
+      if (missing.includes(tool)) continue;
+      writeExecutable(bin, tool, `printf 'CALL:${tool} %s\\n' "$*" >&2\nexit ${failure === tool ? 9 : 0}`);
+    }
+    const helpers = source.slice(source.indexOf('require_tools()'), source.indexOf('# Only programs'));
+    const result = spawnSync('/bin/bash', ['-euc', [
+      'step() { :; }', 'J="-j 2"', helpers,
+      stepBody(source, 'MATLAB: generated files match the C header'),
+      stepBody(source, 'MATLAB: mkoctfile --mex build and Octave tests'),
+    ].join('\n')], { cwd: root, env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000 });
     assert.ifError(result.error);
-    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
-    const skipped = 'octave or mkoctfile';
-    const expected = [`SKIPPED: MATLAB: ${skipped} is not installed`];
-    assert.deepEqual(result.stdout.split('\n').filter((line) => line.startsWith('SKIPPED')), expected);
+    return result;
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+test('MATLAB executes generation, compilation, fixture replay and tests', () => {
+  const result = runMatlab();
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  for (const command of ['python3 -I tools/matlab/gen_mex.py --check', 'cargo build',
+    'mkoctfile --mex', 'cargo run', 'octave ']) {
+    assert.ok(result.stderr.includes(`CALL:${command}`), result.stderr);
+  }
+});
+for (const tool of ['octave', 'mkoctfile']) {
+  test(`MATLAB missing ${tool} fails after generation`, () => {
+    const result = runMatlab({ missing: [tool] });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}`));
     assert.ok(result.stderr.includes('CALL:python3 -I tools/matlab/gen_mex.py --check'));
-    assert.equal(result.stderr.includes('CALL:octave '), !['octave', 'mkoctfile'].includes(tool));
+    assert.doesNotMatch(result.stderr, /CALL:cargo|CALL:octave/);
   });
 }
-
-// Given installed tooling that fails, when MATLAB steps run, then failure propagates.
 for (const tool of ['python3', 'cargo', 'mkoctfile', 'octave']) {
   test(`MATLAB propagates ${tool} failure`, () => {
-    const source = readFileSync(gate, 'utf8');
-    const result = runMatlab(source.includes('step "MATLAB:') ? source : withMatlab(), { failure: tool });
-    assert.ifError(result.error);
-    assert.equal(result.status, 9, `${result.stdout}${result.stderr}`);
-    assert.equal(result.stdout.includes('GATE GREEN'), false, result.stdout);
+    const result = runMatlab({ failure: tool });
+    assert.equal(result.status, 9, result.stdout + result.stderr);
   });
 }

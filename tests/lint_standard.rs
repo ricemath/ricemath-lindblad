@@ -99,6 +99,10 @@ mod checker {
             .output()
             .is_ok_and(|o| o.status.success());
         if !ok {
+            assert!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "MISSING TOOL: python3"
+            );
             eprintln!("SKIP: python3 is not available, so the repository tool test cannot run");
         }
         ok
