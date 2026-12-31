@@ -83,12 +83,10 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/src/main/resources/native
-      - name: Select Java 22 or later
-        run: |
-          home="${JAVA_HOME_25_X64:-}"
-          test -n "$home" || { echo "ERROR: no JDK 25 on the runner" >&2; exit 1; }
-          echo "JAVA_HOME=$home" >> "$GITHUB_ENV"
-          echo "$home/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Check the platform set, the tag and the version
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
@@ -114,11 +112,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-24.04, home: JAVA_HOME_25_X64}
-          - {os: ubuntu-24.04-arm, home: JAVA_HOME_25_ARM64}
-          - {os: macos-15-intel, home: JAVA_HOME_25_X64}
-          - {os: macos-15, home: JAVA_HOME_25_ARM64}
-          - {os: windows-2025, home: JAVA_HOME_25_X64}
+          - {os: ubuntu-24.04}
+          - {os: ubuntu-24.04-arm}
+          - {os: macos-15-intel}
+          - {os: macos-15}
+          - {os: windows-2025}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -132,13 +130,10 @@ jobs:
         with:
           name: maven-jar
           path: jar
-      - name: Select Java 22 or later
-        run: |
-          home="${{ matrix.home }}"
-          home="${!home}"
-          test -n "$home" || { echo "ERROR: no JDK 25 on the runner" >&2; exit 1; }
-          echo "JAVA_HOME=$home" >> "$GITHUB_ENV"
-          echo "$home/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay the fixtures from the jar, with no library property and no library path
         run: |
           cargo run --offline --locked --quiet -p ricemath-lindblad-wasm --example fixture_results > fixture_results.tsv
@@ -187,11 +182,11 @@ jobs:
           else
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Select Java 22 or later
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         if: steps.exists.outputs.published == 'false'
-        run: |
-          echo "JAVA_HOME=$JAVA_HOME_25_X64" >> "$GITHUB_ENV"
-          echo "$JAVA_HOME_25_X64/bin" >> "$GITHUB_PATH"
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Write the Maven settings and import the signing key
         if: steps.exists.outputs.published == 'false'
         run: |
