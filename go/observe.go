@@ -8,7 +8,8 @@ func Expectation[T Float](d int, op, rho []Complex[T]) (Complex[T], error) {
 	if err := checkValues("rho", rho, d*d); err != nil {
 		return ComplexZero[T](), err
 	}
-	return observationProduct(d, op, rho), nil
+	value := observationProduct(d, op, rho)
+	return value, checkResult([]Complex[T]{value})
 }
 
 // TraceOf computes sum_i a_ii in a's units, retaining imaginary diagonal parts. InvalidInputError checks d then exactly d*d finite a entries.
@@ -20,7 +21,7 @@ func TraceOf[T Float](d int, a []Complex[T]) (Complex[T], error) {
 	for i := 0; i < d; i++ {
 		sum = sum.Add(a[i*d+i])
 	}
-	return sum, nil
+	return sum, checkResult([]Complex[T]{sum})
 }
 
 // HermiticityDefect computes max_ij |a_ij-conj(a_ji)| in a's units. InvalidInputError checks d then exactly d*d finite a entries.
@@ -40,7 +41,8 @@ func PurityOf[T Float](d int, rho []Complex[T]) (T, error) {
 	if err := checkObservation(d, "rho", rho, false); err != nil {
 		return 0, err
 	}
-	return observationProduct(d, rho, rho).Re, nil
+	value := observationProduct(d, rho, rho)
+	return value.Re, checkResult([]Complex[T]{value})
 }
 
 func checkObservation[T Float](d int, name string, a []Complex[T], hermitian bool) error {

@@ -33,6 +33,9 @@ func JumpProbabilities[T Float](model *Model[T], psi []Complex[T], out []T) (T, 
 		out[k] = p
 		total += p
 	}
+	if isNaN(total) {
+		return 0, &NoValueError{Reason: "jump probabilities contain NaN"}
+	}
 	return total, nil
 }
 
@@ -51,7 +54,7 @@ func ApplyJump[T Float](model *Model[T], which int, psi, out []Complex[T]) error
 	if _, ok := normalizeInto(d, v[:], out); !ok {
 		return &NoValueError{Reason: "zero jump ket"}
 	}
-	return nil
+	return checkResult(out[:d])
 }
 
 func normalizeInto[T Float](d int, psi, out []Complex[T]) (T, bool) {

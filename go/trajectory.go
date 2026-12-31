@@ -97,7 +97,7 @@ func checkUniforms[T Float](uniforms []T) error {
 			return invalid("uniforms", "must be finite and strictly between 0 and 1")
 		}
 	}
-	return nil
+	return checkResult(out[:d])
 }
 
 func nextUniform[T Float](uniforms []T) (sample T, rest []T, err error) {
