@@ -194,7 +194,8 @@ fn numerical_edges<T: Float>(names: &[&str]) {
             for j in i..good.s.len() {
                 for x in SPECIAL { for y in SPECIAL {
                     let mut v = good.clone(); v.s[j] = T::from_f64(y); v.s[i] = T::from_f64(x);
-                    probe(row, &v, if i == j { &[x] } else { &[x,y] });
+                    let args = if i == j {vec![x]} else {vec![x,y]};
+                    probe(row, &v, &args);
                 }}
             }
         }
