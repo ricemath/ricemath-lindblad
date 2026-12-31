@@ -148,7 +148,7 @@ pub fn evolve_adaptive<T: Float>(
         }
         if tau + h <= tau {
             return Err(Error::NoValue {
-                reason: "the step cannot advance time",
+                reason: "the step limit was reached",
             });
         }
         let last = h >= t - tau;

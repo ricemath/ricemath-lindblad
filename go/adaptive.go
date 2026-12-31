@@ -23,7 +23,7 @@ func EvolveAdaptive[T Float](model *Model[T], rho0 []Complex[T], t, tol T, out, 
 			return 0, &NoValueError{Reason: "the step limit was reached"}
 		}
 		if tau+h <= tau {
-			return 0, &NoValueError{Reason: "the step cannot advance time"}
+			return 0, &NoValueError{Reason: "the step limit was reached"}
 		}
 		last := h >= t-tau
 		if last {

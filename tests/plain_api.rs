@@ -143,7 +143,12 @@ fn the_plain_calls_and_their_bits_are_unchanged() {
     if std::env::var_os("WRITE_PINS").is_some() {
         std::fs::write(path, calls()).unwrap();
     }
-    let changed = changes(&std::fs::read_to_string(path).unwrap(), &calls());
+    let old = std::fs::read_to_string(path).unwrap();
+    assert!(
+        table(&old).len() > 80,
+        "the baseline must contain more than 80 distinct calls"
+    );
+    let changed = changes(&old, &calls());
     assert!(changed.is_empty(), "{}", changed.join("\n"));
 }
 #[test]

@@ -571,7 +571,50 @@ fn batch_edges() {
             });
         }
     }
+    run(
+        "driven_qubit_steady_state_batch",
+        &[0.0, f64::from_bits(1)],
+        || {
+            let mut out = [Complex::zero(); 32];
+            batch::driven_qubit_steady_state_batch(
+                &[0.0; 8],
+                &[0.5; 8],
+                &[f64::from_bits(1); 8],
+                &[0.25; 8],
+                &mut out,
+            )
+            .map(|()| out)
+        },
+    );
     assert!(batch::bloch_state_batch(&[0.1], &[], &[0.3], &mut []).is_err());
     assert!(batch::bloch_vector_batch::<f64>(&[], &mut [0.0; 3]).is_err());
     assert!(batch::driven_qubit_steady_state_batch(&[0.1], &[], &[0.3], &[0.2], &mut []).is_err());
+}
+
+#[test]
+fn finite_products_cannot_leak_nan() {
+    let z = Complex::<f64>::zero();
+    let huge = Complex::new(f64::MAX, f64::MAX);
+    assert!(matches!(
+        expectation(1, &[huge], &[huge]),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(purity_of(1, &[huge]), Err(Error::NoValue { .. })));
+    let h = [z];
+    let jumps = [huge];
+    let rates = [0.0];
+    let model = Model::new(1, &h, &jumps, &rates).unwrap();
+    assert!(matches!(
+        jump_probabilities(&model, &[huge], &mut [0.0]),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        apply_jump(&model, 0, &[huge], &mut [z]),
+        Err(Error::NoValue { .. })
+    ));
+    let closed = Model::new(1, &h, &[], &[]).unwrap();
+    assert!(matches!(
+        two_time_correlation(&closed, &[huge], &[huge], &[huge], 0.317, &mut [z; 6]),
+        Err(Error::NoValue { .. })
+    ));
 }
