@@ -265,7 +265,7 @@ function runExcel(comment) {
     return spawnSync('/bin/bash', ['-euc', [
       'step() { :; }', 'excel_start=$SECONDS', `JS_TOOLS='${root}'`,
       ...(comment === undefined ? excelSteps.map((title) => stepBody(source, title)) : [
-        readFileSync(join(repo, 'tools/lint.sh'), 'utf8').split('lint_excel() {\n')[1].split('\n}')[0],
+        readFileSync(join(repo, 'tools/lint.sh'), 'utf8').split('lint_excel() {\n')[1].split('\n}')[0].replace('bash -euo', '/bin/bash -euo'),
       ]),
       "printf '\\nGATE GREEN\\n'",
     ].join('\n')], { cwd: root, env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000 });

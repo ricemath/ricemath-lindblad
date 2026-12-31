@@ -15,7 +15,7 @@ export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
-COBOL_FORM=-fixed
+COBOL_FORM=-free
 LANGUAGES="capi wasm go r java csharp fortran cobol perl matlab excel excel-xll kotlin php swift vb"
 
 # The files with a change: commits that only this branch and its own task branch have, and the working tree.
@@ -101,7 +101,7 @@ lint_cobol() {
 
 lint_perl() {
     bash -euo pipefail <<'LINT_EOF'
-mapfile -d '' perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
+mapfile -t perl_files < <(git ls-files --cached --others --exclude-standard -- 'perl/*.pm' 'perl/*.t' 'perl/*.pl' perl/Makefile.PL | sort -u)
 # Check exception reasons even when perlcritic is unavailable.
 perl -e '
   my $bad = 0;
@@ -153,11 +153,6 @@ LINT_EOF
 lint_excel() {
     bash -euo pipefail <<'LINT_EOF'
 JS_TOOLS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}
-tsc -p excel/tsconfig.json --noEmit
-[ -d "$JS_TOOLS/node_modules/@types/node" ] || { echo "required @types/node is not installed" >&2; exit 1; }
-tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
-  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
-  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 python3 -I - <<'PYEOF'
 import re
 from pathlib import Path
@@ -171,6 +166,12 @@ for path in Path("excel").rglob("*"):
         ):
             raise SystemExit(f"{path}:{number}: lint exception needs a rule and -- <reason>")
 PYEOF
+tsc -p excel/tsconfig.json --noEmit
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || { echo "required @types/node is not installed" >&2; exit 1; }
+tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
+  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 LINT_EOF
