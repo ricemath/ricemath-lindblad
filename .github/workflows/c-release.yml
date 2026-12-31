@@ -197,6 +197,10 @@ jobs:
           $env:PATH = "$pwd\$env:PACKAGE\lib;$env:PATH"
           & cmd.exe /c "`"$vs\Common7\Tools\VsDevCmd.bat`" -arch=$arch -host_arch=$arch && cl /nologo /W3 /I $env:PACKAGE\include capi\tests\smoke.c $env:PACKAGE\lib\$($env:LIB_CAPI_FILE).dll.lib /Fe:target\capi-smoke.exe && target\capi-smoke.exe"
           if ($LASTEXITCODE -ne 0) { throw 'C DLL smoke check failed' }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: env.LEVEL_RUN == 'yes'
+        with:
+          python-version: "3.12"
       - name: Replay the fixture results on the library of the archive
         if: env.LEVEL_RUN == 'yes'
         run: |
