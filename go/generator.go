@@ -8,7 +8,7 @@ func RHS[T Float](model *Model[T], rho, out, work []Complex[T]) error {
 		return err
 	}
 	rhsInto(model, rho, out, work)
-	return nil
+	return checkResult(out[:dd])
 }
 
 // Liouvillian writes S with vec(L(rho))=S vec(rho), using row-major vec.
@@ -34,7 +34,7 @@ func Liouvillian[T Float](model *Model[T], out, work []Complex[T]) error {
 		}
 		liouvillianJump(d, lm, g, out, work)
 	}
-	return nil
+	return checkResult(out[:n*n])
 }
 
 func liouvillianJump[T Float](d int, lm []Complex[T], g T, out, work []Complex[T]) {
@@ -65,7 +65,7 @@ func EffectiveHamiltonian[T Float](model *Model[T], out []Complex[T]) error {
 		}
 		out[i*d+j] = hermAt(model.h, d, i, j).Add(acc.Scale(T(.5)).MulNegI())
 	}
-	return nil
+	return checkResult(out[:d*d])
 }
 
 func daggerProduct[T Float](l []Complex[T], d, i, j int) Complex[T] {
@@ -122,6 +122,16 @@ func firstError(errs ...error) error {
 	for _, err := range errs {
 		if err != nil {
 			return err
+		}
+	}
+	return nil
+}
+
+// checkResult rejects NaN caused by arithmetic on otherwise valid finite inputs.
+func checkResult[T Float](out []Complex[T]) error {
+	for _, z := range out {
+		if isNaN(z.Re) || isNaN(z.Im) {
+			return &NoValueError{Reason: "the computed matrix contains NaN"}
 		}
 	}
 	return nil

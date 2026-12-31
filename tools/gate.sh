@@ -442,7 +442,7 @@ if command -v qemu-aarch64 >/dev/null && command -v aarch64-linux-gnu-gcc >/dev/
     && rustup target list --installed 2>/dev/null | grep -qx "$A64"; then
     CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
         CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
-        cargo test --offline --locked $J --target "$A64" --features simd --test batch
+        cargo test --offline --locked $J --target "$A64" --features simd --test batch --test plain_api
 else
     echo "SKIPPED: ARM64: qemu-aarch64, aarch64-linux-gnu-gcc or the Rust target is not installed (batch tests)"
 fi

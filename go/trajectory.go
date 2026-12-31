@@ -128,14 +128,14 @@ func trajEvolve[T Float](d int, x []Complex[T], t T, phi, work []Complex[T]) (T,
 	for i := range d {
 		sum += get(phi, i).NormSqr()
 	}
-	return sum, nil
+	return sum, checkResult(phi[:d])
 }
 
 func trajNormalize[T Float](d int, psi, out []Complex[T]) error {
 	if _, ok := normalizeInto(d, psi, out); !ok {
 		return &NoValueError{Reason: "zero ket"}
 	}
-	return nil
+	return checkResult(out[:d])
 }
 
 func waitingTime[T Float](d int, x []Complex[T], rem, r T, phi, work []Complex[T]) (T, error) {

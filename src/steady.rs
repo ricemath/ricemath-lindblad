@@ -215,6 +215,7 @@ pub fn steady_state<T: Float>(
         eliminate_below(matrix, right, n, c);
     }
     back_substitute(matrix, right, n);
+    crate::generator::check_result(n, right)?;
     for i in 0..n {
         set(out, i, get(right, i));
     }

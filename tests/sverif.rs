@@ -1648,7 +1648,12 @@ fn later_fixture_keys() -> std::collections::HashSet<(String, String, Vec<u32>)>
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data");
     let mut keys = std::collections::HashSet::new();
     for entry in std::fs::read_dir(dir).expect("tests/data") {
-        let text = std::fs::read_to_string(entry.expect("entry").path()).expect("data file");
+        let path = entry.expect("entry").path();
+        // Plain-call pins are checked by plain_api.rs; they are not oracle fixtures.
+        if path.file_name().is_some_and(|name| name == "plain_api.tsv") {
+            continue;
+        }
+        let text = std::fs::read_to_string(path).expect("data file");
         let mut lines = text
             .lines()
             .filter(|l| !l.starts_with('#') && !l.is_empty());
@@ -3142,6 +3147,10 @@ fn manifest_lists_every_data_file() {
     let mut files = 0;
     for entry in std::fs::read_dir(dir).expect("tests/data") {
         let name = entry.expect("entry").file_name();
+        // The baseline pins have their own reader and are not generated oracle values.
+        if name == "plain_api.tsv" {
+            continue;
+        }
         let line_end = format!("  tests/data/{}", name.to_string_lossy());
         assert!(
             manifest.lines().any(|l| l.ends_with(&line_end)),
@@ -4240,8 +4249,16 @@ mod second {
 
     /// D7.4: each error branch with a literal reason in `src/`, and the test that reaches it. The
     /// argument checks (`check_*`) are covered per function by the edge table, not listed here.
-    const BRANCHES: [(&str, &str); 15] = [
+    const BRANCHES: [(&str, &str); 17] = [
         ("jump limit", "edge_trajectory"),
+        (
+            "the computed matrix contains NaN",
+            "arithmetic_nan_branches_are_errors",
+        ),
+        (
+            "jump probabilities contain NaN",
+            "arithmetic_nan_branches_are_errors",
+        ),
         (
             "spectral overflow or nonconvergence",
             "every_error_branch_is_listed_and_reached",
@@ -4287,11 +4304,29 @@ mod second {
         ),
     ];
     #[test]
+    fn arithmetic_nan_branches_are_errors() {
+        let h = [C::zero()];
+        let jump = [C::real(f64::MAX)];
+        let rates = [0.0];
+        let m = Model::new(1, &h, &jump, &rates).unwrap();
+        let huge = C::new(f64::MAX, f64::MAX);
+        no_value(
+            expectation(1, &[huge], &[huge]),
+            "the computed matrix contains NaN",
+        );
+        no_value(
+            jump_probabilities(&m, &[C::one()], &mut [0.0]),
+            "jump probabilities contain NaN",
+        );
+    }
+
+    #[test]
     fn every_error_branch_is_listed_and_reached() {
         // Given each literal reason in src/, when the list is read, then it names the reason and a test; the
         // branches that no other test reaches are reached here.
         let sources = [
             include_str!("../src/adaptive.rs"),
+            include_str!("../src/generator.rs"),
             include_str!("../src/expm.rs"),
             include_str!("../src/jumps.rs"),
             include_str!("../src/observe.rs"),

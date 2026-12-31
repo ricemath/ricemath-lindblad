@@ -34,7 +34,7 @@ func EvolveExact[T Float](model *Model[T], rho0 []Complex[T], t T, out, work []C
 		}
 		set(out, r, sum)
 	}
-	return nil
+	return checkResult(out[:n])
 }
 
 // TwoTimeCorrelation evaluates Tr(A exp(S tau) vec(B rho)) by quantum regression, in the units of A B rho; tau is in time units.
@@ -68,6 +68,9 @@ func CorrelationSeries[T Float](model *Model[T], a, b, rho []Complex[T], dtau T,
 	matMul(d, b, rho, x)
 	for i := range out {
 		out[i] = correlationTrace(d, a, x)
+		if err := checkResult(out[i : i+1]); err != nil {
+			return err
+		}
 		matMul(n, p, x, y)
 		x, y = y, x
 	}

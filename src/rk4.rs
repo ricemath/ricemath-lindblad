@@ -232,6 +232,7 @@ fn evolve_with<T: Float>(
             set(acc, i, get(acc, i) + get(k, i));
             set(y, i, get(y, i) + get(acc, i).scale(h6));
         }
+        crate::generator::check_result(dd, y)?;
     }
     Ok(())
 }
