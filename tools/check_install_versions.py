@@ -81,6 +81,14 @@ def self_test() -> int:
     stale = check_text("example.md", "The package is not on NuGet yet.")
     if stale != ["example.md:1: stale registry absence text"]:
         failures.append(("stale registry text", stale))
+    for label, sentence in (
+        ("maven absence", "The library is not in Maven Central yet."),
+        ("cpan absence", "The module is not yet on CPAN."),
+        ("npm absence", "The package is not yet on npm."),
+    ):
+        found = check_text("example.md", sentence)
+        if found != ["example.md:1: stale registry absence text"]:
+            failures.append((label, found))
     fallback = check_text(
         "example.md", "If the registry does not have this version, build it from the source."
     )
