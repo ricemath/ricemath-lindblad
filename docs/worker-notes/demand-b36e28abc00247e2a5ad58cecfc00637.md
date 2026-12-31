@@ -10,3 +10,5 @@ Gate prerequisite contracts pass (61/61). Remaining native lint workers continue
 Package check passed: the actual crate archive runs all 21 Node tests safely without tools/. Lint-standard checks pass. mw-test wrapper injects unsupported --collect-only into Cargo; focused Rust tests run directly instead.
 Clean all-language rerun has passed wasm, Go, R, Java, C, Fortran, and COBOL so far; no source lint findings remain in those languages.
 Focused Rust checks pass: gate_scope (1 test) and lint_standard (4 tests). Shell syntax, parts checks, and lint-standard self-tests pass.
+All-language lint completed successfully in 86 seconds with writable XDG_CACHE_HOME; every language passed and the script exited 0.
+Final: deleted-file fix and regression are complete; 21 script tests, 61 gate-contract tests, 5 focused Rust tests, actual packaged-crate checks, and lint-standard checks pass. Whole gate is reserved for factory validation.
