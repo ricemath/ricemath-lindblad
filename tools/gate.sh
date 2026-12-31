@@ -78,6 +78,7 @@ require_tools \
   component:fmt component:clippy || exit 1
 
 cd "$(dirname "$0")/.."
+ROOT="$PWD"
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -362,7 +363,7 @@ PYEOF
 
 step "crate package test: unpack the .crate file and run its tests with no python3, node or git"
 rm -f target/package/ricemath-lindblad-*.crate
-cargo package --no-verify --allow-dirty --offline
+cargo package --no-verify --allow-dirty --offline --config "patch.crates-io.ricemath-core.path='$ROOT/vendor/generated/num-core'"
 crates=(target/package/ricemath-lindblad-*.crate)
 if [ "${#crates[@]}" -ne 1 ] || [ ! -f "${crates[0]}" ]; then fail "expected exactly one .crate file"; fi
 pkg_tmp=$(mktemp -d)
@@ -385,7 +386,7 @@ python3 -I -c 'import shutil, sys
 shutil.rmtree(sys.argv[1], ignore_errors=True)' "$pkg_target"
 pkg_log="$pkg_tmp/test.log"
 set +e
-(cd "$pkg_tmp"/unpacked/ricemath-lindblad-* && unset RICEMATH_REPO_TESTS && PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_target" cargo test --offline > "$pkg_log" 2>&1)
+(cd "$pkg_tmp"/unpacked/ricemath-lindblad-* && unset RICEMATH_REPO_TESTS && PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_target" cargo test --offline --config "patch.crates-io.ricemath-core.path='$ROOT/vendor/generated/num-core'" > "$pkg_log" 2>&1)
 pkg_status=$?
 set -e
 if [ "$pkg_status" -ne 0 ]; then
@@ -416,7 +417,7 @@ step "user pages: plain words, Languages line, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
-step "pip and npm install lines do not name a registry version (standard-library check)"
+step "install commands and registry text are current (standard-library check)"
 python3 -I tools/check_install_versions.py --self-test
 python3 -I tools/check_install_versions.py
 

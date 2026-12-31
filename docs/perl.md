@@ -6,9 +6,11 @@ This library helps you work out how a small quantum system changes when it is no
 
 ## Install
 
-The module `Math::RiceMath::Lindblad` is not on CPAN yet.
+```sh
+cpanm Math::RiceMath::Lindblad@0.1.2
+```
 
-Until then, build it from the source. Run these steps in a checkout of the repository:
+If the registry does not have this version, build it from the source:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-lindblad
@@ -22,11 +24,7 @@ perl perl/examples/example.pl
 `PERL5LIB` puts `perl/lib` on the include path. `RICEMATH_LINDBLAD_LIB` is the full path of the C library file.
 You can also run `perl -Iperl/lib perl/examples/example.pl`.
 
-When the package is on CPAN, this command installs it. It installs the C library through the runtime dependency `Alien::RiceMath`:
-
-```sh
-cpanm Math::RiceMath::Lindblad
-```
+The package installs the C library through the runtime dependency `Alien::RiceMath`.
 
 - Perl version: 5.20 or later. The module needs FFI::Platypus 2.00 and Alien::RiceMath. The tests need Test2::V0.
 - Platforms: Linux. The loader reads `target/release/libricemath_lindblad_capi.so`. Set `RICEMATH_LINDBLAD_LIB` to use another library file.
@@ -1716,7 +1714,7 @@ The library was compared with an independent calculation at high precision (60 d
 
 Newest first. The notes show only what a Perl user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-lindblad/blob/main/CHANGELOG.md).
 
-- **Unreleased:** The module `Math::RiceMath::Lindblad` has all 41 functions, each with an `_f32` twin. It is not on CPAN. Build it from a checkout.
+- The source distribution has all 41 functions, each with an `_f32` twin. Use the install command and source build steps above.
 
 ## Help
 

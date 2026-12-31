@@ -6,7 +6,7 @@ This library helps you work out how a small quantum system changes when it is no
 
 ## Install
 
-The package is in no registry. Build it from a checkout of the repository. You need Rust with `cargo`, and Octave 8.0.0 or later or MATLAB with a C compiler. The platform is Linux with Octave; MATLAB needs a licence.
+Build from a checkout of the repository with Rust and `cargo`, plus Octave 8.0.0 or later or MATLAB with a C compiler. The platform is Linux with Octave; MATLAB needs a licence.
 
 ```sh
 cargo build --offline --locked --release -p ricemath-lindblad-capi
@@ -1424,7 +1424,7 @@ The largest errors include time-step error in adaptive evolution. A smaller tole
 
 ## Release notes
 
-- Unreleased: MATLAB and Octave pages and functions in this repository, in double and single precision. There is no package registry release.
+- MATLAB and Octave pages and functions in this repository, in double and single precision. See the install steps above.
 - The Rust, Python and JavaScript releases do not change these functions.
 
 Read the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-lindblad/blob/main/CHANGELOG.md).

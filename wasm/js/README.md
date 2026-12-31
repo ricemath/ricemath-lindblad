@@ -1374,7 +1374,7 @@ The validation report of the repository gives an error limit for each function, 
 
 ## Release notes
 
-- Unreleased: the module has 41 operations in both precisions, with a checked Node example.
+- The module has 41 operations in both precisions, with a checked Node example.
 - `@ricemath/lindblad` is available on npm.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-lindblad/blob/main/CHANGELOG.md).

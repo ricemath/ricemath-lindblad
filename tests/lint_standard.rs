@@ -28,6 +28,7 @@ mod checker {
                 "src/lib.rs",
                 "src/simd.rs",
                 "src/float.rs",
+                "src/number.rs",
                 "examples/validation_report.rs",
                 ".cargo/config.toml",
                 "tools/lint/check_lints.py",

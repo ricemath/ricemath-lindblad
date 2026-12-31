@@ -823,7 +823,7 @@ C name to CALL: `rm_lindblad_jump_trajectory`
 
 Newest first. The notes show only what a COBOL user can see.
 
-- **Unreleased:** The copybooks and the tests of `cobol/` now run in the checks of the library. This page is new. It covers all 41 functions in double precision, including the sixteen that are new in this release: `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `hermitian_eigenvalues`, `hermitian_eigensystem`, `von_neumann_entropy`, `trace_distance`, `state_fidelity`, `evolve_rk4_driven`, `two_time_correlation`, `correlation_series`, `qubit_thermal_relaxation`, `bloch_vector` and `bloch_state`. Each is a `CALL` of the C name given under its heading.
+- The copybooks and the tests of `cobol/` run in the checks of the library. The page covers all 41 functions in double precision, including `spin_z`, `spin_raise`, `spin_lower`, `spin_x`, `spin_y`, `hermitian_eigenvalues`, `hermitian_eigensystem`, `von_neumann_entropy`, `trace_distance`, `state_fidelity`, `evolve_rk4_driven`, `two_time_correlation`, `correlation_series`, `qubit_thermal_relaxation`, `bloch_vector` and `bloch_state`. Each is a `CALL` of the C name given under its heading.
 - The Rust crate `ricemath-lindblad` 0.1.1 and 0.1.0 are on crates.io. They are not part of the COBOL files.
 
 ## Source

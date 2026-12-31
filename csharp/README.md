@@ -9,9 +9,13 @@ All formulas use `hbar = 1`. Choose a time unit; rates and angular frequencies u
 
 ## Install
 
-Use .NET 10 or later. The package `RiceMath.Lindblad` is not on NuGet yet.
+Use .NET 10 or later.
 
-Until then, build it from the source. Run these steps in a checkout of the repository:
+```sh
+dotnet add package RiceMath.Lindblad --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
 
 ```sh
 cargo build --release -p ricemath-lindblad-capi
@@ -22,14 +26,8 @@ dotnet add reference csharp/src/RiceMath.Lindblad.csproj
 Run the `dotnet add reference` command in the folder of your own project. Then set the environment variable
 `RICEMATH_LINDBLAD_LIB` to the full path of the C library file that `cargo build` made in `target/release/`.
 
-When the package is on NuGet, this command installs it:
-
-```sh
-dotnet add package RiceMath.Lindblad
-```
-
-The package will hold the C library `ricemath_lindblad_capi` for these platforms: `linux-x64`, `linux-arm64`,
-`osx-x64`, `osx-arm64` and `win-x64`. It will have no library for `win-arm64`: the release does not build that
+The package holds the C library `ricemath_lindblad_capi` for these platforms: `linux-x64`, `linux-arm64`,
+`osx-x64`, `osx-arm64` and `win-x64`. It has no library for `win-arm64`: the release does not build that
 platform. On a platform that is not in the list, build the library as above and set `RICEMATH_LINDBLAD_LIB`.
 
 The assembly looks for the C library in this order:

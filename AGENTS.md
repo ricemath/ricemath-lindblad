@@ -13,9 +13,10 @@
    The plan names QuTiP (BSD-3) as a reference: it was not installed and not read, and a row does not
    write QuTiP, Qiskit or SciPy integrator code from memory. numpy and scipy were called for route X
    values only.
-4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
-   dev-dependency and no other ricemath crate (also not `ricemath-qinfo` or a ricemath ODE crate)
-   without the owner's approval. The complex type, the matrix exponential and the integrators are in
+4. Dependencies of the library: `libm` and the shared number crate (alias `num_core`), using the
+   checked copy in `vendor/generated/num-core/`. No other dependency, no dev-dependency and no
+   other ricemath crate (also not `ricemath-qinfo` or a ricemath ODE crate) without the owner's
+   approval. The complex type, the matrix exponential and the integrators are in
    the crate. Tests may call `libm`.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
