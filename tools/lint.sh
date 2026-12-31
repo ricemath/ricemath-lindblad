@@ -148,7 +148,7 @@ for path in Path("matlab").rglob("*.m"):
             raise SystemExit(f"{path}: lint exception needs a reason")
 PYEOF
 for tool in mh_style mh_lint mh_metric; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "required tool $tool is not installed" >&2; exit 1; }
+  command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; exit 1; }
   if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci matlab/
   else "$tool" --brief matlab/; fi
 done
@@ -177,7 +177,7 @@ for path in Path("excel").rglob("*"):
             raise SystemExit(f"{path}:{number}: lint exception needs a rule and -- <reason>")
 PYEOF
 tsc -p excel/tsconfig.json --noEmit
-[ -d "$JS_TOOLS/node_modules/@types/node" ] || { echo "required @types/node is not installed" >&2; exit 1; }
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || { echo "MISSING TOOL: @types/node" >&2; exit 1; }
 tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
   --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
   --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts

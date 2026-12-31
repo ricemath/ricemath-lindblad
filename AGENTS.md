@@ -92,7 +92,8 @@
 3. Every public function has a spec in `spec/` with the routes O, X and P, all three tested through
    `tests/common/` and the test file of the spec.
 4. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo `--offline
-   --locked` and needs only cargo and python3 (standard library); ruff, gcc and node run when installed.
+   --locked`. Its prerequisite check names all missing tools, modules, Rust targets and components
+   with `MISSING TOOL: name` and exits 1 before any step; required checks never skip missing tools.
 5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's
    tests.
 6. Do not publish, push, or create remote repositories. The owner does the first publish.

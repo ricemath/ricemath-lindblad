@@ -11,6 +11,10 @@ fn tree(name: &str, files: &[(&str, &str)]) -> Option<PathBuf> {
     assert!(tool.is_file() || !repository, "tools/parts.py is missing");
     let python = Command::new("python3").arg("--version").output();
     if !tool.is_file() || python.is_err() {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: python3 or tools/parts.py"
+        );
         return None;
     }
     let root = std::env::temp_dir().join(format!("rm_parts_{name}_{}", std::process::id()));
