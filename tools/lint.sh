@@ -178,7 +178,8 @@ LINT_EOF
 }
 
 lint_excel_xll() {
-    XLL_MINGW_INC=$(x86_64-w64-mingw32-gcc -print-file-name=include)
+    XLL_KERNEL=$(x86_64-w64-mingw32-gcc -print-file-name=libkernel32.a) || return 1
+    XLL_MINGW_INC="$(dirname "$XLL_KERNEL")/../include"
     clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/docs.c -- \
         --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_MINGW_INC" -Icapi/include -Iexcel-xll/src || return 1
     cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet \
