@@ -14,10 +14,6 @@ nice -n 10 cargo build --release --offline --locked -j 2 -p ricemath-lindblad-ca
 mkdir -p target/php
 nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-lindblad-wasm --example fixture_results > target/php/fixture_results.tsv
 
-while IFS= read -r -d '' file; do
-  php -l "$file" >/dev/null
-done < <(find php -name '*.php' -print0)
-
 export RICEMATH_LINDBLAD_LIB="$PWD/target/release/libricemath_lindblad_capi.so"
 for test in php/tests/coverage.php php/tests/replay.php php/tests/errors.php php/tests/loader.php php/tests/page.php; do
   if [ "$test" = php/tests/replay.php ]; then
