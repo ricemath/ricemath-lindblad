@@ -22,6 +22,7 @@ func EvolveAdaptive[T Float](model *Model[T], rho0 []Complex[T], t, tol T, out, 
 		if attempts == 100000 {
 			return 0, &NoValueError{Reason: "the step limit was reached"}
 		}
+		if tau+h <= tau { return 0, &NoValueError{Reason: "the step cannot advance time"} }
 		last := h >= t-tau
 		if last {
 			h = t - tau
@@ -35,6 +36,7 @@ func EvolveAdaptive[T Float](model *Model[T], rho0 []Complex[T], t, tol T, out, 
 		if r <= T(1) {
 			copy(y, work[8*dd:9*dd])
 			tau = choose(last, t, tau+h)
+			if err := checkResult(y); err != nil { return 0, err }
 			accepted++
 		}
 		h *= choose(r <= 0, T(5), fmin(T(5), fmax(T(1.0/5), T(T(9.0/10)*powf(r, T(-1.0/5))))))

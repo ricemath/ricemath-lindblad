@@ -146,6 +146,11 @@ pub fn evolve_adaptive<T: Float>(
                 reason: "the step limit was reached",
             });
         }
+        if tau + h <= tau {
+            return Err(Error::NoValue {
+                reason: "the step cannot advance time",
+            });
+        }
         let last = h >= t - tau;
         if last {
             h = t - tau;
@@ -157,6 +162,7 @@ pub fn evolve_adaptive<T: Float>(
             for i in 0..dd {
                 set(y, i, get(work, 8 * dd + i));
             }
+            crate::generator::check_result(dd, y)?;
             tau = if last { t } else { tau + h };
             accepted += 1;
         }
