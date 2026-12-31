@@ -2,10 +2,107 @@
 # cited-begin/end marks data blocks, exact-ok-begin/end marks constant tables.
 """Check exact decimal values in the Rust files listed in tools/exact_scope.txt."""
 
+import argparse
+import re
+from collections.abc import Iterator
+from fractions import Fraction
+from pathlib import Path
+
+TOKEN = re.compile(
+    r"(?P<cutoff>^[ \t]*\#\[cfg\(test\)\][ \t]*\r?$)"
+    r"|(?P<block>/\*)"
+    r"|(?P<comment>//[^\n]*)"
+    r'|(?P<raw>(?:br|cr|r)(?P<hashes>\#*)".*?"(?P=hashes))'
+    r'|(?P<string>(?:b|c)?"(?:\\.|[^"\\])*")'
+    r"|(?P<char>b?'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|.)|[^'\\\n])')"
+    r"|(?P<space>\s+)"
+    r"|(?P<number>0(?:x[0-9a-fA-F_]+|o[0-7_]+|b[01_]+)(?:[iu](?:8|16|32|64|128|size))?"
+    r"|[0-9][0-9_]*(?:\.(?![.a-zA-Z_])[0-9_]*)?"
+    r"(?:[eE][+-]?[0-9][0-9_]*)?(?:f(?:32|64)|[iu](?:8|16|32|64|128|size))?)"
+    r"|(?P<identifier>[^\W\d]\w*)"
+    r"|(?P<range>\.\.=?)|(?P<other>.)",
+    re.MULTILINE | re.DOTALL,
+)
+MARK = re.compile(r"//\s*(cited|exact-ok)(-begin|-end)?\s*(?::(.*))?$")
+
+
+def block_end(text: str, start: int) -> int:
+    """Skip a Rust block comment, including nested block comments."""
+    depth = 1
+    for match in re.finditer(r"/\*|\*/", text[start:]):
+        depth += 1 if match.group() == "/*" else -1
+        if depth == 0:
+            return start + match.end()
+    return len(text)
+
+
+def tokens(text: str) -> Iterator[tuple[str, str, int]]:
+    """Yield Rust tokens with source lines, omitting comments inside literals."""
+    offset, line = 0, 1
+    while offset < len(text):
+        match = TOKEN.match(text, offset)
+        assert match is not None
+        kind = match.lastgroup
+        assert kind is not None
+        if kind == "cutoff":
+            return
+        end = block_end(text, match.end()) if kind == "block" else match.end()
+        value = text[offset:end]
+        if kind not in {"space", "block", "raw", "string", "char"}:
+            yield kind, value, line
+        line += value.count("\n")
+        offset = end
+
+
+def permissions(
+    items: list[tuple[str, str, int]], path: str,
+) -> tuple[set[int], list[str]]:
+    """Collect marked source lines and reject marks without a reason or source."""
+    active: set[str] = set()
+    allowed: set[int] = set()
+    errors: list[str] = []
+    for kind, value, line in items:
+        if active:
+            allowed.add(line)
+        mark = MARK.fullmatch(value) if kind == "comment" else None
+        if mark is None:
+            continue
+        name, action, reason = mark.groups()
+        if action == "-end":
+            active.discard(name)
+        elif reason is None or not reason.strip():
+            errors.append(f"{path}:{line}: mark {name}{action or ''} needs text after colon")
+        elif action == "-begin":
+            active.add(name)
+        else:
+            allowed.add(line)
+    return allowed, errors
+
+
+def is_inexact(literal: str) -> bool:
+    """Decide decimal exactness using an integer ratio, never a binary float."""
+    if literal.startswith(("0x", "0o", "0b")):
+        return False
+    decimal = re.sub(r"f(?:32|64)$", "", literal).replace("_", "")
+    if not any(char in decimal for char in ".eE") and decimal == literal.replace("_", ""):
+        return False
+    denominator = Fraction(decimal).denominator
+    return denominator & (denominator - 1) != 0
+
 
 def check_text(text: str, path: str) -> list[str]:
     """Return diagnostics for unmarked inexact literals in Rust source."""
-    return []
+    items = list(tokens(text))
+    allowed, errors = permissions(items, path)
+    previous = ""
+    for kind, value, line in items:
+        if kind == "number" and previous != "." and line not in allowed and is_inexact(value):
+            errors.append(
+                f"{path}:{line}: literal {value} is not exact; use a fraction or mark"
+            )
+        if kind != "comment":
+            previous = value
+    return errors
 
 
 def self_test() -> None:
@@ -40,5 +137,31 @@ def self_test() -> None:
     print("check_exact_numbers self-test: ok")
 
 
+def main() -> int:
+    """Check the repository scope, or run only the in-memory regression cases."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--self-test", action="store_true")
+    if parser.parse_args().self_test:
+        self_test()
+        return 0
+    root = Path(__file__).resolve().parent.parent
+    errors: list[str] = []
+    try:
+        paths = (root / "tools/exact_scope.txt").read_text(encoding="utf-8").splitlines()
+        for name in filter(None, paths):
+            path = root / name
+            if not path.is_file():
+                errors.append(f"{name}: not a file")
+            else:
+                errors.extend(check_text(path.read_text(encoding="utf-8"), name))
+    except (OSError, UnicodeError) as error:
+        errors.append(str(error))
+    if errors:
+        print("\n".join(errors), file=__import__("sys").stderr)
+        return 1
+    print("check_exact_numbers: ok")
+    return 0
+
+
 if __name__ == "__main__":
-    self_test()
+    raise SystemExit(main())
