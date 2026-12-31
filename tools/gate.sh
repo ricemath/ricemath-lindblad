@@ -373,13 +373,9 @@ step "user pages: plain words, Languages line, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
-step "pip and npm install lines do not name a registry version (standard-library check)"
+step "install commands and registry text are current (standard-library check)"
 python3 -I tools/check_install_versions.py --self-test
 python3 -I tools/check_install_versions.py
-
-step "user pages do not claim packages are absent from registries (standard-library check)"
-python3 -I tools/check_install_texts.py --self-test
-python3 -I tools/check_install_texts.py
 
 step "sources and methods of each public function (standard-library check)"
 python3 -I tools/bibliography.py --check
