@@ -1,9 +1,10 @@
-# Exact numbers use integer fractions; cited: marks data, exact-ok: marks limits,
+# Exact numbers use integer fractions or binary-exact decimals; cited: marks data, exact-ok: limits,
 # cited-begin/end marks data blocks, exact-ok-begin/end marks constant tables.
 """Check exact decimal values in the Rust files listed in tools/exact_scope.txt."""
 
 import argparse
 import re
+import sys
 from collections.abc import Iterator
 from fractions import Fraction
 from pathlib import Path
@@ -116,16 +117,35 @@ def self_test() -> None:
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
         "7 + 0xFF + 0b1 + 0o7 + 1_000",
         "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
-        '\"0.1\"; // 0.1\n/* 0.1 /* 0.2 */ 0.3 */ r#"0.3"#',
+        '"0.1"; // 0.1\n/* 0.1 /* 0.2 */ 0.3 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
+        "7u64 + 0xff_u8 + 0b1_u32 + 0o7_isize",
+        "pair.0.1 + pair.1.0; 1..=2; 1.abs(); 2_f64",
+        "'0'; '.'; '\\n'; '\\x30'; '\\u{30}'; b'1'",
+        'b"0.1"; c"0.1"; br##"0.2"##; cr#"0.3"#; r"0.1"',
+        '"a\\"0.1"; "multiline\n0.1"; r##"a"# 0.1"##',
+        '"#[cfg(test)]"; /* #[cfg(test)] */ 1.0',
+        "/*\n// cited:\n/* 0.1 */\n*/ 1.0",
+        "// exact-ok-begin: constant generator\n0.1\n0.2\n// exact-ok-end",
+        "// cited-begin: outer\n// exact-ok-begin: formula\n// cited-end\n0.1",
+        "0.125e-3; // cited: decimal data",
     )
     fails = (
         "0.3333333333333333", "0.1_f64", "0.1f32", "1e-7", "2.5e-3",
         "3.1_41", "1_000.1", "1.1e0", "0.1; // cited:", "0.1; // exact-ok:",
         "// cited-begin:", "// cited-begin: source\n0.2\n// cited-end\n0.1",
         "0.1; // note: cited: x",
+        "// exact-ok-begin:", "// exact-ok:   ", "// cited:   ",
+        "// exact-ok-begin: formula\n0.2\n// exact-ok-end\n0.1",
+        'r##"0.1"##; 0.1',
+        "/* // cited: source */ 0.1",
+        '"// cited: source"; 0.1',
+        "// #[cfg(test)]\n0.1",
+        '"\n#[cfg(test)]\n";\n0.1',
+        "/*\n#[cfg(test)]\n*/\n0.1",
+        "1..0.1", "1..=0.1", "name0.1; 0.1",
     )
     for text in passes:
         assert not check_text(text, "memory.rs"), text
@@ -157,7 +177,7 @@ def main() -> int:
     except (OSError, UnicodeError) as error:
         errors.append(str(error))
     if errors:
-        print("\n".join(errors), file=__import__("sys").stderr)
+        print("\n".join(errors), file=sys.stderr)
         return 1
     print("check_exact_numbers: ok")
     return 0

@@ -161,3 +161,5 @@ After a merge of the base that stops in a joined file or in a `_frame` file: tak
 git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.
 
 `cargo test --offline` must also pass in a fresh clone where `tools/parts.py --write` never ran. A Rust test that reads a joined file gets the text at run time from `python3 -I tools/parts.py --show NAME` (`std::process::Command`, `current_dir` is `CARGO_MANIFEST_DIR`); it never uses `include_str!` or `read_to_string` on a joined file. A test that reads files outside of the package gets a line `"!/tests/NAME.rs"` in `include` of Cargo.toml when it cannot pass in the package.
+In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal.
+A task that adds a source file with new functions adds its path to tools/exact_scope.txt.
