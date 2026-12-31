@@ -364,6 +364,134 @@ fn guide_simulate_quantum_jump_trajectories_block_1() -> Result<(), Box<dyn core
     Ok::<(), Box<dyn core::error::Error>>(())
 }
 
+#[test]
+fn worked_examples_rust_blocks_match_executable_tests() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let page = root.join("docs/pages/examples.md");
+    let Ok(text) = std::fs::read_to_string(page) else {
+        return;
+    };
+    let blocks: Vec<_> = text
+        .split("```rust\n")
+        .skip(1)
+        .filter_map(|tail| tail.split_once("```").map(|(body, _)| body))
+        .collect();
+    assert_eq!(blocks.len(), 3);
+    let python_blocks: Vec<_> = text
+        .split("```python\n")
+        .skip(1)
+        .filter_map(|tail| tail.split_once("```").map(|(body, _)| body))
+        .collect();
+    assert_eq!(python_blocks.len(), 3);
+    let python_calls = [
+        "rm.thermal_state(4, 0.5, rho)\nket = [0j] * 4\nrm.coherent_ket(4, 0.5 + 0j, ket)",
+        "rm.expectation(2, projector, rho).real\ntrace = rm.trace_of(2, rho).real\npurity = rm.purity_of(2, rho)",
+        "rm.qubit_relaxation(1.0, 0.0, 0.0, rho0, 1.0, rho)",
+    ];
+    for (block, expected) in python_blocks.iter().zip(python_calls) {
+        assert!(
+            block.contains(expected),
+            "Python example inputs or calls changed"
+        );
+    }
+    let outputs: Vec<_> = text
+        .split("Printed result:\n\n```text\n")
+        .skip(1)
+        .filter_map(|tail| tail.split_once("```").map(|(output, _)| output))
+        .collect();
+    assert_eq!(
+        outputs,
+        [
+            "thermal p0 = 0.675\nc1/c0 = 0.5, norm = 1.0\n",
+            "excited population = 0.25\ntrace = 1.0, purity = 0.75\n",
+            "excited population = 0.367879\n",
+        ]
+    );
+    for (index, (name, output)) in [
+        (
+            "worked_examples_oscillator",
+            "thermal p0 = 0.675\nc1/c0 = 0.5, norm = 1.0\n",
+        ),
+        (
+            "worked_examples_population",
+            "excited population = 0.25\ntrace = 1.0, purity = 0.75\n",
+        ),
+        (
+            "worked_examples_qubit_decay",
+            "excited population = 0.367879\n",
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let body = include_str!("doc_examples.rs")
+            .split_once(&format!("fn {name}()"))
+            .and_then(|(_, tail)| tail.split_once("{\n"))
+            .and_then(|(_, tail)| tail.split_once("\n}"))
+            .map(|(body, _)| body);
+        let tokens = |value: &str| {
+            value
+                .chars()
+                .filter(|c| !c.is_whitespace())
+                .collect::<String>()
+        };
+        assert_eq!(
+            body.map(tokens),
+            Some(tokens(blocks[index])),
+            "{name} source"
+        );
+        assert!(
+            text.contains(&format!("```text\n{output}```")),
+            "{name} output"
+        );
+    }
+}
+
+#[test]
+fn worked_examples_oscillator() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, coherent_ket, thermal_state};
+    let mut rho = [Complex::<f64>::zero(); 16];
+    thermal_state(4, 0.5, &mut rho)?;
+    let mut ket = [Complex::<f64>::zero(); 4];
+    coherent_ket(4, Complex::real(0.5), &mut ket)?;
+    let ratio = ket[1].re / ket[0].re;
+    let norm: f64 = ket.iter().map(|c| c.norm_sqr()).sum();
+    println!("thermal p0 = {:.3}", rho[0].re);
+    println!("c1/c0 = {ratio:.1}, norm = {norm:.1}");
+    assert!((rho[0].re - 0.675).abs() < 1e-15);
+    assert!((ratio - 0.5).abs() < 1e-15 && (norm - 1.0).abs() < 1e-14);
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn worked_examples_population() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, expectation, purity_of, trace_of};
+    let z = Complex::<f64>::zero();
+    let projector = [z, z, z, Complex::one()];
+    let quarter = Complex::real(0.25);
+    let rho = [Complex::real(0.75), quarter, quarter, quarter];
+    let population = expectation(2, &projector, &rho)?.re;
+    let trace = trace_of(2, &rho)?.re;
+    let purity = purity_of(2, &rho)?;
+    println!("excited population = {population:.2}");
+    println!("trace = {trace:.1}, purity = {purity:.2}");
+    assert!((population - 0.25).abs() < 1e-15);
+    assert!((trace - 1.0).abs() < 1e-15 && (purity - 0.75).abs() < 1e-15);
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+#[test]
+fn worked_examples_qubit_decay() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_lindblad::{Complex, qubit_relaxation};
+    let z = Complex::<f64>::zero();
+    let rho0 = [z, z, z, Complex::one()];
+    let mut rho = [z; 4];
+    qubit_relaxation(1.0, 0.0, 0.0, &rho0, 1.0, &mut rho)?;
+    println!("excited population = {:.6}", rho[3].re);
+    assert!((rho[3].re - (-1.0_f64).exp()).abs() < 1e-14);
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
 type ExampleResult = Result<String, Box<dyn core::error::Error>>;
 
 // BEGIN README EXAMPLES (made by a generator from the README blocks)

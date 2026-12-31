@@ -13,6 +13,8 @@ env:
   LIB_CAPI_PACKAGE: ricemath-lindblad-capi
   LIB_CAPI_FILE: ricemath_lindblad_capi
   LIB_HEADER: ricemath_lindblad.h
+  LIB_WASM_PACKAGE: ricemath-lindblad-wasm
+  LIB_REPLAY_EXAMPLE: fixture_results
   CARGO_BUILD_JOBS: '2'
   # LF line ends on every runner: git reads these before the checkout step.
   GIT_CONFIG_COUNT: '2'
@@ -195,6 +197,10 @@ jobs:
           $env:PATH = "$pwd\$env:PACKAGE\lib;$env:PATH"
           & cmd.exe /c "`"$vs\Common7\Tools\VsDevCmd.bat`" -arch=$arch -host_arch=$arch && cl /nologo /W3 /I $env:PACKAGE\include capi\tests\smoke.c $env:PACKAGE\lib\$($env:LIB_CAPI_FILE).dll.lib /Fe:target\capi-smoke.exe && target\capi-smoke.exe"
           if ($LASTEXITCODE -ne 0) { throw 'C DLL smoke check failed' }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: env.LEVEL_RUN == 'yes'
+        with:
+          python-version: "3.12"
       - name: Replay the fixture results on the library of the archive
         if: env.LEVEL_RUN == 'yes'
         run: |

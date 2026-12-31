@@ -16,6 +16,8 @@ All formulas use `hbar = 1`.
 
 ## Install
 
+See [Worked examples](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/pages/examples.md).
+
 Run this command in your project:
 
 ```sh
