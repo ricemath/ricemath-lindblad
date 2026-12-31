@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """The wheel carries assistant.json, equal to docs/assistant/functions.json."""
 
