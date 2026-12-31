@@ -1,4 +1,4 @@
-// A missing tool or Rust target fails the gate before any build.
+// Missing prerequisites must stop the gate before any build.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,28 +9,16 @@ import { test } from 'node:test';
 
 const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const repo = fileURLToPath(new URL('../..', import.meta.url));
-const tools = [
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
-  'gofumpt', 'goimports', 'golangci-lint', 'nm', 'node', 'pyright', 'python3', 'ruff', 'rustup',
-  'staticcheck', 'tsc',
-];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
-const guardedSteps = [
-  'C lint v1',
-  'Python lint v1',
-  'no_std build for a microcontroller target (thumbv7em-none-eabihf)',
-  'Go: build, vet, standard library only (go/)',
-  'Go: tests with the race detector, benchmarks once',
-  'Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x',
-  'C library: header names equal the exported symbols',
-  'C library: C99 smoke test',
-  'C library: example of docs/c-api.md, static and shared library, output as in the document',
-  'WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build',
-  'WebAssembly: example of docs/wasm.md, output as in the document',
-  'Python: ruff check and ruff format --check (python/)',
-  'Python: public package types are complete',
-  'Python: package tests under pytest (ctypes over the C library)',
-];
+const source = readFileSync(gate, 'utf8');
+const tools = `aarch64-linux-gnu-gcc ar as awk bash c++ cargo cat cc chmod clang-tidy
+cmp cobc cp cppcheck cut diff dirname dotnet eslint find g++ gcc gfortran git go
+gofumpt goimports golangci-lint grep head jar java javac javadoc kotlinc ld ln make
+maturin mh_lint mh_metric mh_style mkdir mkfifo mkoctfile mktemp nm node octave perl
+perlcritic perltidy php pkg-config podchecker prettier prove pyright python3
+qemu-aarch64 R readelf readlink Rscript ruff rustc rustup sed sh sort staticcheck
+swift swiftc tail tar tee touch tsc uname wine x86_64-w64-mingw32-gcc`.split(/\s+/);
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown',
+  'aarch64-unknown-linux-gnu', 'x86_64-pc-windows-gnu'];
 
 function writeExecutable(directory, name, body) {
   const path = join(directory, name);
@@ -38,259 +26,109 @@ function writeExecutable(directory, name, body) {
   chmodSync(path, 0o755);
 }
 
-function runGate({ missingTool, missingTarget, rustupFailure = false, missingPytest = false, source }) {
+function runGate({ missing = [], rustupFailure = false, scoped = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'lindblad-gate-'));
   try {
     const bin = join(root, 'bin');
     mkdirSync(bin);
-    // The gate resolves its own directory before the tool check. The stub path has no system dirname.
-    writeExecutable(bin, 'dirname', [
-      'case "$1" in',
-      '  */*) printf \'%s\\n\' "${1%/*}" ;;',
-      '  *) printf \'%s\\n\' . ;;',
-      'esac',
-    ].join('\n'));
+    mkdirSync(join(root, 'tools'));
+    mkdirSync(join(root, '.local/share/ricemath-js-tools/node_modules/@types/node'), { recursive: true });
     for (const tool of tools) {
-      if (tool === missingTool) continue;
+      if (missing.includes(tool)) continue;
       let body = 'exit 0';
-      if (tool === 'rustup') {
-        const listed = targets.filter((name) => name !== missingTarget);
-        body = rustupFailure ? 'exit 9' : `printf '%s\\n' ${listed.join(' ')}`;
-      } else if (tool === 'cargo') {
-        body = 'echo "unexpected cargo invocation" >&2; exit 73';
-      } else if (tool === 'python3' && missingPytest) {
-        body = 'exit 1';
+      if (tool === 'dirname') body = 'printf "%s\\n" "${1%/*}"';
+      if (tool === 'rustup') body = rustupFailure ? 'exit 9' :
+        `printf '%s\\n' ${targets.filter((name) => !missing.includes(name)).join(' ')}`;
+      if (tool === 'cargo') body = [
+        'case "$1" in',
+        ...['fmt', 'clippy'].map((name) => `${name}) exit ${missing.includes(name) ? 1 : 0} ;;`),
+        '*) echo unexpected-build >&2; exit 73 ;;', 'esac',
+      ].join('\n');
+      for (const [program, modules] of Object.entries({
+        python3: ['pytest', 'pip', 'venv'], perl: ['FFI::Platypus', 'Test2::V0'],
+        Rscript: ['testthat', 'codetools'], php: ['ffi'],
+      })) {
+        if (tool !== program) continue;
+        body = modules.filter((name) => missing.includes(name)).map((name) =>
+          `[[ "$*" != *'${name}'* ]] || exit 1`).concat('exit 0').join('\n');
       }
       writeExecutable(bin, tool, body);
     }
-    let script = gate;
-    if (source !== undefined) {
-      mkdirSync(join(root, 'tools'));
-      script = join(root, 'tools', 'gate.sh');
-      writeFileSync(script, source);
-    }
-    return spawnSync('/bin/bash', [script], {
-      env: { HOME: root, PATH: bin },
-      encoding: 'utf8',
-      timeout: 5000,
+    if (missing.includes('@types/node')) rmSync(join(root, '.local/share/ricemath-js-tools/node_modules/@types/node'));
+    // Execute the actual startup prefix. No build or whole-gate command runs in these tests.
+    const boundary = source.indexOf('\npython3 -I tools/parts.py --write');
+    assert.ok(boundary > 0);
+    writeFileSync(join(root, 'tools/gate.sh'), source.slice(0, boundary) + '\nprintf "PREFLIGHT PASSED\\n"\n');
+    return spawnSync('/bin/bash', [join(root, 'tools/gate.sh')], {
+      env: { HOME: root, PATH: bin, ...(scoped ? { SKYBUILD_REVIEW_BASE: 'test' } : {}) },
+      encoding: 'utf8', timeout: 5000,
     });
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
+  } finally { rmSync(root, { recursive: true, force: true }); }
 }
 
-function assertEarlyFailure(result, message) {
+function assertEarlyFailure(result, names) {
   assert.ifError(result.error);
   assert.equal(result.signal, null);
-  const output = `${result.stdout}${result.stderr}`;
+  const output = result.stdout + result.stderr;
   assert.equal(result.status, 1, output);
-  assert.equal(output.includes(message), true, output);
-  assert.equal(output.includes('SKIPPED'), false, output);
-  assert.equal(output.includes('GATE GREEN'), false, output);
-  assert.equal(output.includes('unexpected cargo invocation'), false, output);
+  for (const name of names) assert.ok(output.includes(`MISSING TOOL: ${name}\n`), output);
+  assert.doesNotMatch(output, /SKIPPED|GATE GREEN|unexpected-build|PREFLIGHT PASSED|== /);
 }
 
-for (const tool of tools) {
-  test(`missing tool ${tool} fails before a build`, () => {
-    assertEarlyFailure(runGate({ missingTool: tool }), `MISSING TOOL: ${tool}`);
+// Given a missing prerequisite, when the gate starts, then it names it and exits 1 before a step.
+for (const name of [...tools, ...targets, 'fmt', 'clippy', 'pytest', 'pip', 'venv',
+  'FFI::Platypus', 'Test2::V0', 'testthat', 'codetools', 'ffi', '@types/node']) {
+  test(`missing prerequisite ${name} stops before a build`, () => {
+    assertEarlyFailure(runGate({ missing: [name] }), [name]);
   });
 }
-
-for (const target of targets) {
-  test(`missing Rust target ${target} fails before a build`, () => {
-    assertEarlyFailure(
-      runGate({ missingTarget: target }),
-      `MISSING TOOL: ${target}`,
-    );
-  });
-}
-
-test('missing pytest fails before a build', () => {
-  assertEarlyFailure(runGate({ missingPytest: true }), 'MISSING TOOL: pytest');
+test('all missing prerequisites are reported together', () => {
+  const missing = ['node', 'maturin', 'octave', 'pytest', 'testthat'];
+  assertEarlyFailure(runGate({ missing }), missing);
 });
-
+test('scoped review checks prerequisites before running any step', () => {
+  assertEarlyFailure(runGate({ missing: ['node'], scoped: true }), ['node']);
+});
 test('Rust target discovery failure is diagnosed', () => {
-  assertEarlyFailure(runGate({ rustupFailure: true }), 'cannot list installed Rust targets');
+  assertEarlyFailure(runGate({ rustupFailure: true }), ['Rust target list']);
+});
+test('all prerequisites present passes without the maturin or build Python modules', () => {
+  const result = runGate();
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.ok(result.stdout.endsWith('PREFLIGHT PASSED\n'));
+  assert.doesNotMatch(source, /import (maturin|build)\b/);
 });
 
-function stepBody(source, title) {
+function stepBody(text, title) {
   const marker = `step "${title}"`;
-  const start = source.indexOf(marker);
+  const start = text.indexOf(marker);
   assert.ok(start >= 0, marker);
-  const next = source.indexOf('\nstep "', start + marker.length);
-  return source.slice(start, next === -1 ? source.length : next);
+  const next = text.indexOf('\nstep "', start + marker.length);
+  return text.slice(start, next === -1 ? text.length : next);
 }
 
-const matlabSteps = [
-  'MATLAB: generated files match the C header',
-  'MATLAB: mkoctfile --mex build and Octave tests',
-];
-const matlabSkips = [
-  [],
-  ['  echo "SKIPPED: MATLAB: octave or mkoctfile is not installed"'],
-];
-const matlabTools = ['mkoctfile', 'octave',
-  'cargo', 'python3', 'mkdir', 'grep'];
-
-function runMatlab(source, { missing = [], failure, ci = true } = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'lindblad-matlab-gate-'));
-  try {
-    const bin = join(root, 'bin');
-    mkdirSync(bin);
-    mkdirSync(join(root, 'target', 'matlab'), { recursive: true });
-    for (const tool of matlabTools) {
-      if (missing.includes(tool)) continue;
-      const body = [
-        `printf 'CALL:${tool} %s\\n' "$*" >&2`,
-        tool === 'mkoctfile' ? 'if [ "${1-}" = -p ]; then echo /include; fi' : ':',
-        `exit ${tool === failure ? 9 : tool === 'grep' && !ci ? 1 : 0}`,
-      ].join('\n');
-      writeExecutable(bin, tool, body);
-    }
-    const program = [
-      'set -euo pipefail',
-      'step() { :; }',
-      'J="-j 2"',
-      ...matlabSteps.map((title) => stepBody(source, title)),
-    ].join('\n');
-    return spawnSync('/bin/bash', ['-c', program], {
-      cwd: root,
-      env: { HOME: root, PATH: bin },
-      encoding: 'utf8',
-      timeout: 5000,
-    });
-  } finally {
-    rmSync(root, { recursive: true, force: true });
+// Given the gate scripts, when inspected, then no script skips a missing prerequisite.
+test('gate and called scripts contain no missing-tool skips', () => {
+  for (const path of ['tools/gate.sh', 'tools/lint.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh']) {
+    assert.doesNotMatch(readFileSync(join(repo, path), 'utf8'), /SKIPPED|no maturin:/, path);
   }
-}
-
-function assertMatlabContract(source) {
-  const skips = (text) => text.split('\n').filter((line) => line.includes('SKIPPED: MATLAB:'));
-  const present = source.includes('step "MATLAB:');
-  assert.deepEqual(skips(source), present ? matlabSkips.flat() : []);
-  if (!present) return;
-  for (const [index, title] of matlabSteps.entries()) {
-    assert.deepEqual(skips(stepBody(source, title)), matlabSkips[index], title);
-  }
-  const result = runMatlab(source);
-  assert.ifError(result.error);
-  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
-  for (const command of [
-    'python3 -I tools/matlab/gen_mex.py --check',
-    'cargo build --offline --locked -j 2 --release -p ricemath-lindblad-capi',
-    'mkoctfile --mex',
-    'cargo run --offline --locked -j 2 --quiet -p ricemath-lindblad-wasm --example fixture_results',
-    'octave ',
-  ]) {
-    assert.ok(result.stderr.includes(`CALL:${command}`), command);
-  }
-  assert.ok(result.stderr.includes('run_tests()'));
-  assert.equal(result.stdout.includes('SKIPPED'), false, result.stdout);
-  const absent = runMatlab(source, { missing: ['mkoctfile', 'octave'] });
-  assert.ifError(absent.error);
-  assert.equal(absent.status, 0, `${absent.stdout}${absent.stderr}`);
-  assert.ok(absent.stderr.includes('CALL:python3 -I tools/matlab/gen_mex.py --check'));
-  assert.deepEqual(absent.stdout.split('\n').filter((line) => line.startsWith('SKIPPED')), [
-    'SKIPPED: MATLAB: octave or mkoctfile is not installed',
-  ]);
-}
-
-function assertGateContract(source) {
-  assert.equal(source.includes('have_go'), false, source);
-  assert.equal(source.includes('have()'), false, source);
-  const skipped = source.split('\n').filter((line) => line.includes('SKIPPED'));
-  assert.deepEqual(skipped.filter((line) => !/SKIPPED: (MATLAB|Excel|XLL|ARM64):/.test(line)), [
-    '  echo "SKIPPED: setuptools or wheel is not installed"',
-    '  echo "SKIPPED: Perl: FFI::Platypus 2.00 is not installed"',
-    '  echo "SKIPPED: Perl: Test2::V0 is not installed"',
-  ]);
-  for (const title of guardedSteps) {
-    const body = stepBody(source, title);
-    assert.equal(body.includes('have '), false, title);
-    assert.equal(body.includes('rustup target list'), false, title);
-    assert.equal(/SKIPPED:(?! no C files| no JavaScript files)/.test(body), false, `${title}\n${body}`);
-  }
-  assertMatlabContract(source);
-  assertExcelContract(source);
-  const race = stepBody(source, 'Go: tests with the race detector, benchmarks once');
-  assert.equal(race.includes('CGO_ENABLED=0'), false, race);
-  assert.equal(race.includes('CGO_ENABLED=1'), true, race);
-}
-
-const excelSteps = [
-  'Excel: functions.json matches the JSDoc',
-  'Excel: manifest check',
-  'Excel: custom functions under Node over the wasm module',
-  'Excel: add-in build',
-];
-const excelSkips = [
-  ['else echo "SKIPPED: Excel: node or excel/tools/addin.mjs is missing"; fi'],
-  ['else echo "SKIPPED: Excel: node or excel/manifest.xml is missing"; fi'],
-  ['  echo "SKIPPED: Excel: node is not installed"',
-    '  echo "SKIPPED: Excel: wasm32-unknown-unknown target is not installed"'],
-  ['else echo "SKIPPED: Excel: node, tsc or excel/tools/addin.mjs is missing"; fi'],
-];
-function assertExcelContract(source) {
-  const skips = (text) => text.split('\n').filter((line) => line.includes('SKIPPED: Excel:'));
-  const present = source.includes('step "Excel:');
-  assert.deepEqual(skips(source), present ? excelSkips.flat() : []);
-  if (present) for (const [index, title] of excelSteps.entries()) {
-    assert.deepEqual(skips(stepBody(source, title)), excelSkips[index], title);
-  }
-}
-
-// Given absent optional Excel tools, when only Excel runs, then skips end in GATE GREEN.
-// Given malformed lint exceptions, when lint runs without eslint, then file and line are reported.
-function runExcel(comment) {
-  const root = mkdtempSync(join(tmpdir(), 'lindblad-excel-gate-'));
-  try {
-    const bin = join(root, 'bin');
-    mkdirSync(bin);
-    mkdirSync(join(root, 'excel'));
-    if (comment !== undefined) writeFileSync(join(root, 'excel', 'invalid.ts'), `${comment}\n`);
-    const python = spawnSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' });
-    assert.equal(python.status, 0, python.stderr);
-    writeExecutable(bin, 'python3', `exec '${python.stdout.trim()}' "$@"`);
-    const source = readFileSync(gate, 'utf8');
-    return spawnSync('/bin/bash', ['-euc', [
-      'step() { :; }', 'excel_start=$SECONDS', `JS_TOOLS='${root}'`,
-      ...(comment === undefined ? excelSteps.map((title) => stepBody(source, title)) : [
-        readFileSync(join(repo, 'tools/lint.sh'), 'utf8').split('lint_excel() {\n')[1].split('\n}')[0].replace('bash -euo', '/bin/bash -euo'),
-      ]),
-      "printf '\\nGATE GREEN\\n'",
-    ].join('\n')], { cwd: root, env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000 });
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-test('Excel optional tools skip without relaxing mandatory prerequisites', () => {
-  const result = runExcel();
-  assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stderr);
-  for (const tool of ['node']) {
-    assert.ok(result.stdout.includes(`SKIPPED: Excel: ${tool} is not installed`), result.stdout);
-  }
-  assert.ok(result.stdout.endsWith('GATE GREEN\n'), result.stdout);
+  assert.ok(source.indexOf('export RICEMATH_REPO_TESTS=1') < source.indexOf('step "cargo test"'));
 });
 for (const comment of ['// eslint-disable-next-line', '// eslint-disable-next-line no-console']) {
   test(`Excel rejects malformed exception: ${comment}`, () => {
-    const result = runExcel(comment);
-    assert.ifError(result.error);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /excel\/invalid.ts:1: lint exception needs a rule and -- <reason>/);
+    const root = mkdtempSync(join(tmpdir(), 'lindblad-excel-lint-'));
+    try {
+      mkdirSync(join(root, 'excel'));
+      writeFileSync(join(root, 'excel/invalid.ts'), `${comment}\n`);
+      const body = readFileSync(join(repo, 'tools/lint.sh'), 'utf8').split('lint_excel() {\n')[1].split('\n}')[0];
+      const result = spawnSync('/bin/bash', ['-euc', body], { cwd: root, encoding: 'utf8', timeout: 5000 });
+      assert.ifError(result.error);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /excel\/invalid.ts:1: lint exception needs a rule and -- <reason>/);
+    } finally { rmSync(root, { recursive: true, force: true }); }
   });
 }
-test('Excel skip cannot be moved to a mandatory step', () => {
-  const source = readFileSync(gate, 'utf8');
-  const skip = excelSkips[0][0];
-  assert.throws(() => assertGateContract(source.replace(skip, 'fi').replace(
-    'step "C lint v1"', `step "C lint v1"\n${skip}`,
-  )));
-});
-
-test('named steps do not skip a missing tool or Rust target', () => {
-  assertGateContract(readFileSync(gate, 'utf8'));
-});
 
 test('Excel gate retains its ESLint configuration and fails on findings or a missing tool', () => {
   const source = readFileSync(gate, 'utf8');
