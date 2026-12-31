@@ -1,0 +1,41 @@
+How do I take the exponential of a matrix?	complex_expm
+What is the time derivative of my density matrix with decay channels?	lindblad_rhs
+How do I get the superoperator matrix of an open quantum system?	liouvillian
+Which energy matrix includes decay for the quantum jump method?	effective_hamiltonian
+Solve the master equation with automatic step size	evolve_adaptive
+How do I scale a state vector to length one?	normalize_ket
+How often does each decay channel fire right now?	jump_probabilities
+What is the state right after a quantum jump?	apply_jump
+What is the average value of an observable in a state?	expectation
+Sum of the diagonal of a matrix	trace_of
+How far is my matrix from Hermitian?	hermiticity_defect
+Is my state pure or mixed?	purity_of
+Energy levels of a Hermitian matrix	hermitian_eigenvalues
+How mixed is my quantum state in one number?	von_neumann_entropy
+How well can I tell two states apart?	trace_distance
+Eigenvectors of a Hermitian matrix	hermitian_eigensystem
+How close are two quantum states?	state_fidelity
+Annihilation operator of a mode	destroy
+Creation operator of a mode	create
+Matrix that counts photons	number_operator
+State of a mode in a heat bath	thermal_state
+Glauber coherent state vector	coherent_ket
+Pauli Z matrix	spin_z
+Spin raising matrix	spin_raise
+Spin lowering matrix	spin_lower
+Pauli X matrix	spin_x
+Pauli Y matrix	spin_y
+Matrix that moves any state forward in time	propagator
+Exact state after a time with no step error	evolve_exact
+Correlation function at one delay	two_time_correlation
+Correlation curve over many delays	correlation_series
+Fixed step Runge Kutta solver for the master equation	evolve_rk4
+How does a periodic drive change the state over time?	evolve_rk4_driven
+What state does the system settle into after a long time?	steady_state
+Chance that no jump happens up to a time	no_jump_evolve
+Follow one random quantum trajectory	jump_trajectory
+How does a free qubit lose phase and energy?	qubit_relaxation
+Steady state of a driven two-level atom with loss	driven_qubit_steady_state
+How does a qubit relax in a warm bath?	qubit_thermal_relaxation
+Bloch sphere coordinates of a qubit state	bloch_vector
+Build a qubit state from Bloch coordinates	bloch_state
