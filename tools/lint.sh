@@ -39,6 +39,8 @@ lint_capi() {
         echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c - || return 1
         echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ - || return 1
     done
+    printf '#include "ricemath_lindblad.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -x c -fsyntax-only - || return 1
+    printf '#include "ricemath_lindblad.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -fsyntax-only - || return 1
     clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC || return 1
     cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 }
@@ -147,6 +149,11 @@ for tool in mh_style mh_lint mh_metric; do
   if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci matlab/
   else "$tool" --brief matlab/; fi
 done
+matlab_inc=(-Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)")
+  matlab_warn=(-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer)
+  gcc -std=c99 "${matlab_warn[@]}" "${matlab_inc[@]}" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 "${matlab_inc[@]}"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I "$(mkoctfile -p OCTINCLUDEDIR)" --config-exclude="$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c
 LINT_EOF
 }
 

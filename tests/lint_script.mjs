@@ -100,7 +100,7 @@ test('all checks continue after failure and list checks without tools', () => fi
 }));
 
 for (const language of ['matlab', 'excel']) {
-  const tools = language === 'matlab' ? ['mh_style', 'mh_lint', 'mh_metric'] : ['tsc', 'eslint', 'prettier'];
+  const tools = language === 'matlab' ? ['mh_style', 'mh_lint', 'mh_metric', 'mkoctfile', 'gcc', 'clang-tidy', 'cppcheck'] : ['tsc', 'eslint', 'prettier'];
   for (const failure of [undefined, ...tools]) {
     test(`${language} invokes moved checks and propagates ${failure ?? 'no'} failure`, () => fixture(({ directory, stub, lint, env }) => {
       mkdirSync(join(directory, language));
