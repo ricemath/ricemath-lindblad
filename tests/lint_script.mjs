@@ -81,6 +81,16 @@ test('finding exits one and names the language', () => fixture(({ stub, lint }) 
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stdout, /lint: wasm has findings/);
 }));
+test('deleted tracked files do not reach the linter', () => fixture(({ directory, stub, lint }) => {
+  stub('node', 0);
+  rmSync(join(directory, 'wasm/base.js'));
+  writeFileSync(join(directory, 'wasm/new.js'), 'void 1;\n');
+  const result = lint();
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const calls = readFileSync(join(directory, 'calls'), 'utf8');
+  assert.match(calls, /wasm\/new.js/);
+  assert.doesNotMatch(calls, /wasm\/base.js/);
+}));
 test('missing required tool fails', () => fixture(({ lint }) => {
   const result = lint('wasm');
   assert.equal(result.status, 1, result.stderr);
