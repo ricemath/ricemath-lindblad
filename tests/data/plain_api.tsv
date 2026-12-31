@@ -1,0 +1,124 @@
+f64 Complex::new(f(0.317), f(-0.219))	Complex { re: 0.317, im: -0.219 }
+f64 Complex::real(f(-0.713))	Complex { re: -0.713, im: 0.0 }
+f64 Complex::<T>::zero()	Complex { re: 0.0, im: 0.0 }
+f64 Complex::<T>::one()	Complex { re: 1.0, im: 0.0 }
+f64 a.conj()	Complex { re: 0.317, im: 0.219 }
+f64 a.norm_sqr()	0.14845
+f64 a.abs()	0.3852920969861697
+f64 a.scale(f(0.731))	Complex { re: 0.231727, im: -0.160089 }
+f64 a.div_real(f(-0.337))	Complex { re: -0.9406528189910979, im: 0.6498516320474778 }
+f64 a.mul_neg_i()	Complex { re: -0.219, im: -0.317 }
+f64 a.max_part()	0.317
+f64 a.is_finite()	true
+f64 Model::new(2, &h, &lower, &rates)	Ok(Model { d: 2, h: [Complex { re: 0.137, im: 0.0 }, Complex { re: 0.317, im: -0.219 }, Complex { re: 0.317, im: 0.219 }, Complex { re: -0.293, im: 0.0 }], jumps: [Complex { re: 0.0, im: 0.0 }, Complex { re: 0.813, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }], rates: [0.713] })
+f64 m.dim()	2
+f64 m.jump_count()	1
+f64 m.hamiltonian()	[Complex { re: 0.137, im: 0.0 }, Complex { re: 0.317, im: -0.219 }, Complex { re: 0.317, im: 0.219 }, Complex { re: -0.293, im: 0.0 }]
+f64 m.jump(0)	[Complex { re: 0.0, im: 0.0 }, Complex { re: 0.813, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }]
+f64 m.rate(0)	0.713
+f64 with(&[z; 9], |out| destroy(3, out))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: 1.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.4142135623730951, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }])
+f64 with(&[z; 9], |out| create(3, out))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.4142135623730951, im: 0.0 }, Complex { re: 0.0, im: 0.0 }])
+f64 with(&[z; 9], |out| number_operator(3, out))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 2.0, im: 0.0 }])
+f64 with(&[z; 9], |out| spin_z(3, out))	(Ok(()), [Complex { re: -1.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.0, im: 0.0 }])
+f64 with(&[z; 9], |out| spin_raise(3, out))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.4142135623730951, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.4142135623730951, im: 0.0 }, Complex { re: 0.0, im: 0.0 }])
+f64 with(&[z; 9], |out| spin_lower(3, out))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: 1.4142135623730951, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.4142135623730951, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }])
+f64 with(&[z; 9], |out| spin_x(3, out))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: 0.7071067811865476, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.7071067811865476, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.7071067811865476, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.7071067811865476, im: 0.0 }, Complex { re: 0.0, im: 0.0 }])
+f64 with(&[z; 9], |out| spin_y(3, out))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.7071067811865476 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: -0.7071067811865476 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.7071067811865476 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: -0.7071067811865476 }, Complex { re: 0.0, im: 0.0 }])
+f64 with(&[z; 9], |out| thermal_state(3, f(0.713), out))	(Ok(()), [Complex { re: 0.6291384395769651, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.2618655618320935, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.10899599859094139, im: 0.0 }])
+f64 with(&[z; 3], |out| coherent_ket(3, a, out))	(Ok(()), [Complex { re: 0.9286893926197384, im: 0.0 }, Complex { re: 0.2943945374604571, im: -0.2033829769837227 }, Complex { re: 0.03449422188659509, im: -0.09117774771676403 }])
+f64 expectation(2, &h, &rho)	Ok(Complex { re: 0.05965999999999999, im: 0.0 })
+f64 trace_of(2, &rho)	Ok(Complex { re: 1.0, im: 0.0 })
+f64 hermiticity_defect(2, &rho)	Ok(0.0)
+f64 purity_of(2, &rho)	Ok(0.5522589999999999)
+f64 with(&[T::ZERO; 2], |out| hermitian_eigenvalues(2, &h, out, &mut [z; 4]))	(Ok(()), [-0.5192198998232062, 0.3632198998232061])
+f64 with(&[z; 4], |out| { let mut values = [T::ZERO; 2]; let result = hermitian_eigensystem(2, &h, &mut values, out, &mut [z; 4]); (result, values) })	((Ok(()), [-0.5192198998232062, 0.3632198998232061]), [Complex { re: -0.41657386570303573, im: 0.2877907778831698 }, Complex { re: 0.862347193755873, im: 0.0 }, Complex { re: 0.862347193755873, im: 0.0 }, Complex { re: 0.41657386570303573, im: 0.2877907778831698 }])
+f64 von_neumann_entropy(2, &rho, &mut [z; 6])	Ok(0.6399375074308125)
+f64 trace_distance(2, &rho, &h, &mut [z; 6])	Ok(0.578)
+f64 state_fidelity(2, &rho, &rho, &mut [z; 16])	Ok(1.0)
+f64 with(&[z; 4], |out| lindblad_rhs(&m, &rho, out, &mut [z; 8]))	(Ok(()), [Complex { re: 0.18238183713899997, im: 0.0 }, Complex { re: -0.0011659311523499853, im: 0.04623024896644997 }, Complex { re: -0.0011659311523499853, im: -0.04623024896644997 }, Complex { re: -0.18238183713899997, im: 0.0 }])
+f64 with(&[z; 16], |out| liouvillian(&m, out, &mut [z; 4]))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: -0.219, im: 0.317 }, Complex { re: -0.219, im: -0.317 }, Complex { re: 0.4712708969999999, im: 0.0 }, Complex { re: 0.219, im: 0.317 }, Complex { re: -0.23563544849999996, im: -0.43 }, Complex { re: 0.0, im: 0.0 }, Complex { re: -0.219, im: -0.317 }, Complex { re: 0.219, im: -0.317 }, Complex { re: 0.0, im: 0.0 }, Complex { re: -0.23563544849999996, im: 0.43 }, Complex { re: -0.219, im: 0.317 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.219, im: -0.317 }, Complex { re: 0.219, im: 0.317 }, Complex { re: -0.4712708969999999, im: 0.0 }])
+f64 with(&[z; 4], |out| effective_hamiltonian(&m, out))	(Ok(()), [Complex { re: 0.137, im: 0.0 }, Complex { re: 0.317, im: -0.219 }, Complex { re: 0.317, im: 0.219 }, Complex { re: -0.293, im: -0.23563544849999996 }])
+f64 with(&[z; 4], |out| complex_expm(2, &h, f(0.173), out, &mut [z; 8]))	(Ok(()), [Complex { re: 1.0262043059673411, im: 1.2848038545852637e-21 }, Complex { re: 0.05415850215055235, im: -0.03741549517656456 }, Complex { re: 0.05415850215055235, im: 0.03741549517656456 }, Complex { re: 0.9527400916937213, im: 2.971603287061701e-25 }])
+f64 with(&[z; 16], |out| propagator(&m, f(0.173), out, &mut [z; 64]))	(Ok(()), [Complex { re: 0.9957421513435383, im: 0.0 }, Complex { re: -0.03357532644179171, im: 0.052723140586295306 }, Complex { re: -0.03357532644179171, im: -0.052723140586295306 }, Complex { re: 0.08232341447431901, im: 0.0 }, Complex { re: 0.038965087758078575, im: 0.05216459910220586 }, Complex { re: 0.953203543868487, im: -0.07114352357382343 }, Complex { re: 0.001486123188732866, im: -0.003928233708932445 }, Complex { re: -0.035898535421582244, im: -0.04795316315921456 }, Complex { re: 0.038965087758078575, im: -0.05216459910220586 }, Complex { re: 0.001486123188732866, im: 0.003928233708932445 }, Complex { re: 0.953203543868487, im: 0.07114352357382343 }, Complex { re: -0.035898535421582244, im: 0.04795316315921456 }, Complex { re: 0.0042578486564616835, im: 0.0 }, Complex { re: 0.03357532644179171, im: -0.052723140586295306 }, Complex { re: 0.03357532644179171, im: 0.052723140586295306 }, Complex { re: 0.917676585525681, im: 0.0 }])
+f64 with(&[z; 4], |out| evolve_exact(&m, &rho, f(0.173), out, &mut [z; 64]))	(Ok(()), [Complex { re: 0.6427908937589607, im: 0.0 }, Complex { re: 0.09636780838056812, im: -0.05624813354921378 }, Complex { re: 0.09636780838056812, im: 0.05624813354921378 }, Complex { re: 0.35720910624103913, im: 0.0 }])
+f64 with(&[z; 4], |out| evolve_rk4(&m, &rho, f(0.173), 7, out, &mut [z; 20]))	(Ok(()), [Complex { re: 0.6427908937831641, im: 0.0 }, Complex { re: 0.09636780833737117, im: -0.05624813360298619 }, Complex { re: 0.09636780833737117, im: 0.05624813360298619 }, Complex { re: 0.3572091062168359, im: 0.0 }])
+f64 with(&[z; 4], |out| evolve_rk4_driven(&m, &h, f(0.319), &rho, f(0.173), 7, out, &mut [z; 20]))	(Ok(()), [Complex { re: 0.6412752768999174, im: 0.0 }, Complex { re: 0.10180347545781518, im: -0.0498873422805012 }, Complex { re: 0.10180347545781518, im: 0.0498873422805012 }, Complex { re: 0.3587247231000826, im: 0.0 }])
+f64 with(&[z; 4], |out| evolve_adaptive(&m, &rho, f(0.173), f(0.0001), out, &mut [z; 48]))	(Ok(4), [Complex { re: 0.6427908937442158, im: 0.0 }, Complex { re: 0.0963678083828497, im: -0.05624813356289897 }, Complex { re: 0.0963678083828497, im: 0.05624813356289897 }, Complex { re: 0.3572091062557843, im: 0.0 }])
+f64 with(&[z; 4], |out| steady_state(&m, out, &mut [z; 20]))	(Ok(()), [Complex { re: 0.7237235222038126, im: 0.0 }, Complex { re: 0.34972221719672547, im: -0.036241747036523525 }, Complex { re: 0.34972221719672547, im: 0.036241747036523525 }, Complex { re: 0.27627647779618736, im: -0.0 }])
+f64 two_time_correlation(&m, &h, &h, &rho, f(0.173), &mut [z; 72])	Ok(Complex { re: 0.17131332514454695, im: 2.0639300148687402e-5 })
+f64 with(&[z; 3], |out| correlation_series(&m, &h, &h, &rho, f(0.173), out, &mut [z; 72]))	(Ok(()), [Complex { re: 0.17928404, im: 8.916478666520788e-18 }, Complex { re: 0.17131332514454695, im: 2.0639300148687402e-5 }, Complex { re: 0.16374860680371048, im: 7.774660482326359e-5 }])
+f64 with(&[z; 4], |out| qubit_relaxation(f(0.713), f(0.193), f(-0.319), &rho, f(0.173), out))	(Ok(()), [Complex { re: 0.6579093730536807, im: 0.0 }, Complex { re: 0.08304891351466287, im: -0.06442097788429053 }, Complex { re: 0.08304891351466287, im: 0.06442097788429053 }, Complex { re: 0.34209062694631936, im: 0.0 }])
+f64 with(&[z; 4], |out| qubit_thermal_relaxation(f(0.713), f(0.217), f(0.193), f(-0.319), &rho, f(0.173), out))	(Ok(()), [Complex { re: 0.6512080472177056, im: 0.0 }, Complex { re: 0.0808554522750226, im: -0.06271951169973936 }, Complex { re: 0.0808554522750226, im: 0.06271951169973936 }, Complex { re: 0.34879195278229425, im: 0.0 }])
+f64 with(&[z; 4], |out| driven_qubit_steady_state(f(0.731), f(-0.319), f(0.713), f(0.193), out))	(Ok(()), [Complex { re: 0.7475126946691701, im: 0.0 }, Complex { re: 0.14296663210948204, im: 0.24627010766194476 }, Complex { re: 0.14296663210948204, im: -0.24627010766194476 }, Complex { re: 0.25248730533082975, im: 0.0 }])
+f64 with(&[z; 4], |out| bloch_state(f(0.137), f(-0.293), f(0.317), out))	(Ok(()), [Complex { re: 0.3415, im: 0.0 }, Complex { re: 0.0685, im: 0.1465 }, Complex { re: 0.0685, im: -0.1465 }, Complex { re: 0.6585, im: 0.0 }])
+f64 with(&[T::ZERO; 3], |out| bloch_vector(&rho, out))	(Ok(()), [0.1902, 0.1314, -0.22599999999999998])
+f64 with(&[z; 2], |out| normalize_ket(2, &psi, out))	(Ok(0.9143194190216021), [Complex { re: 0.34670596883878546, im: -0.23952242011259942 }, Complex { re: -0.4517020982032126, im: 0.7863772605523242 }])
+f64 with(&[T::ZERO; 1], |out| jump_probabilities(&m, &psi, out))	(Ok(0.32401287981440996), [0.32401287981440996])
+f64 with(&[z; 2], |out| apply_jump(&m, 0, &psi, out))	(Ok(()), [Complex { re: -0.4980858740328549, im: 0.8671277080620403 }, Complex { re: 0.0, im: 0.0 }])
+f64 with(&[z; 2], |out| no_jump_evolve(&m, &psi, f(0.173), out, &mut [z; 16]))	(Ok(0.7836335696007178), [Complex { re: 0.3649989980356908, im: -0.2297523527315629 }, Complex { re: -0.4297029397653741, im: 0.6426340646160662 }])
+f64 with(&[z; 2], |out| jump_trajectory(&m, &psi, f(0.173), &[f(0.019), f(0.317), f(0.219)], out, &mut [z; 22]))	(Ok(0), [Complex { re: 0.4123207167648862, im: -0.25953949261919285 }, Complex { re: -0.48541345338902264, im: 0.7259508644298219 }])
+f64 with(&[z; 4], |out| bloch_state_batch(&[f(0.137)], &[f(-0.293)], &[f(0.317)], out))	(Ok(()), [Complex { re: 0.3415, im: 0.0 }, Complex { re: 0.0685, im: 0.1465 }, Complex { re: 0.0685, im: -0.1465 }, Complex { re: 0.6585, im: 0.0 }])
+f64 with(&[T::ZERO; 3], |out| bloch_vector_batch(&rho, out))	(Ok(()), [0.1902, 0.1314, -0.22599999999999998])
+f64 with(&[z; 4], |out| driven_qubit_steady_state_batch(&[f(0.731)], &[f(-0.319)], &[f(0.713)], &[f(0.193)], out))	(Ok(()), [Complex { re: 0.7475126946691701, im: 0.0 }, Complex { re: 0.14296663210948204, im: 0.24627010766194476 }, Complex { re: 0.14296663210948204, im: -0.24627010766194476 }, Complex { re: 0.25248730533082975, im: 0.0 }])
+f32 Complex::new(f(0.317), f(-0.219))	Complex { re: 0.317, im: -0.219 }
+f32 Complex::real(f(-0.713))	Complex { re: -0.713, im: 0.0 }
+f32 Complex::<T>::zero()	Complex { re: 0.0, im: 0.0 }
+f32 Complex::<T>::one()	Complex { re: 1.0, im: 0.0 }
+f32 a.conj()	Complex { re: 0.317, im: 0.219 }
+f32 a.norm_sqr()	0.14845
+f32 a.abs()	0.3852921
+f32 a.scale(f(0.731))	Complex { re: 0.231727, im: -0.160089 }
+f32 a.div_real(f(-0.337))	Complex { re: -0.9406528, im: 0.6498516 }
+f32 a.mul_neg_i()	Complex { re: -0.219, im: -0.317 }
+f32 a.max_part()	0.317
+f32 a.is_finite()	true
+f32 Model::new(2, &h, &lower, &rates)	Ok(Model { d: 2, h: [Complex { re: 0.137, im: 0.0 }, Complex { re: 0.317, im: -0.219 }, Complex { re: 0.317, im: 0.219 }, Complex { re: -0.293, im: 0.0 }], jumps: [Complex { re: 0.0, im: 0.0 }, Complex { re: 0.813, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }], rates: [0.713] })
+f32 m.dim()	2
+f32 m.jump_count()	1
+f32 m.hamiltonian()	[Complex { re: 0.137, im: 0.0 }, Complex { re: 0.317, im: -0.219 }, Complex { re: 0.317, im: 0.219 }, Complex { re: -0.293, im: 0.0 }]
+f32 m.jump(0)	[Complex { re: 0.0, im: 0.0 }, Complex { re: 0.813, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }]
+f32 m.rate(0)	0.713
+f32 with(&[z; 9], |out| destroy(3, out))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: 1.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.4142135, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }])
+f32 with(&[z; 9], |out| create(3, out))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.4142135, im: 0.0 }, Complex { re: 0.0, im: 0.0 }])
+f32 with(&[z; 9], |out| number_operator(3, out))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 2.0, im: 0.0 }])
+f32 with(&[z; 9], |out| spin_z(3, out))	(Ok(()), [Complex { re: -1.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.0, im: 0.0 }])
+f32 with(&[z; 9], |out| spin_raise(3, out))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.4142135, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.4142135, im: 0.0 }, Complex { re: 0.0, im: 0.0 }])
+f32 with(&[z; 9], |out| spin_lower(3, out))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: 1.4142135, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 1.4142135, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }])
+f32 with(&[z; 9], |out| spin_x(3, out))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: 0.70710677, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.70710677, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.70710677, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.70710677, im: 0.0 }, Complex { re: 0.0, im: 0.0 }])
+f32 with(&[z; 9], |out| spin_y(3, out))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.70710677 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: -0.70710677 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.70710677 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: -0.70710677 }, Complex { re: 0.0, im: 0.0 }])
+f32 with(&[z; 9], |out| thermal_state(3, f(0.713), out))	(Ok(()), [Complex { re: 0.62913847, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.2618656, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.108996004, im: 0.0 }])
+f32 with(&[z; 3], |out| coherent_ket(3, a, out))	(Ok(()), [Complex { re: 0.9286894, im: 0.0 }, Complex { re: 0.29439455, im: -0.20338297 }, Complex { re: 0.03449422, im: -0.09117775 }])
+f32 expectation(2, &h, &rho)	Ok(Complex { re: 0.059659995, im: 0.0 })
+f32 trace_of(2, &rho)	Ok(Complex { re: 1.0, im: 0.0 })
+f32 hermiticity_defect(2, &rho)	Ok(0.0)
+f32 purity_of(2, &rho)	Ok(0.55225897)
+f32 with(&[T::ZERO; 2], |out| hermitian_eigenvalues(2, &h, out, &mut [z; 4]))	(Ok(()), [-0.51921993, 0.36321992])
+f32 with(&[z; 4], |out| { let mut values = [T::ZERO; 2]; let result = hermitian_eigensystem(2, &h, &mut values, out, &mut [z; 4]); (result, values) })	((Ok(()), [-0.51921993, 0.36321992]), [Complex { re: -0.41657385, im: 0.28779078 }, Complex { re: 0.8623472, im: 0.0 }, Complex { re: 0.8623472, im: 0.0 }, Complex { re: 0.41657385, im: 0.28779078 }])
+f32 von_neumann_entropy(2, &rho, &mut [z; 6])	Ok(0.6399375)
+f32 trace_distance(2, &rho, &h, &mut [z; 6])	Ok(0.57799995)
+f32 state_fidelity(2, &rho, &rho, &mut [z; 16])	Ok(1.0)
+f32 with(&[z; 4], |out| lindblad_rhs(&m, &rho, out, &mut [z; 8]))	(Ok(()), [Complex { re: 0.18238185, im: 0.0 }, Complex { re: -0.0011659414, im: 0.046230227 }, Complex { re: -0.0011659414, im: -0.046230227 }, Complex { re: -0.18238184, im: 0.0 }])
+f32 with(&[z; 16], |out| liouvillian(&m, out, &mut [z; 4]))	(Ok(()), [Complex { re: 0.0, im: 0.0 }, Complex { re: -0.219, im: 0.317 }, Complex { re: -0.219, im: -0.317 }, Complex { re: 0.47127092, im: 0.0 }, Complex { re: 0.219, im: 0.317 }, Complex { re: -0.23563546, im: -0.43 }, Complex { re: 0.0, im: 0.0 }, Complex { re: -0.219, im: -0.317 }, Complex { re: 0.219, im: -0.317 }, Complex { re: 0.0, im: 0.0 }, Complex { re: -0.23563546, im: 0.43 }, Complex { re: -0.219, im: 0.317 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.219, im: -0.317 }, Complex { re: 0.219, im: 0.317 }, Complex { re: -0.47127092, im: 0.0 }])
+f32 with(&[z; 4], |out| effective_hamiltonian(&m, out))	(Ok(()), [Complex { re: 0.137, im: 0.0 }, Complex { re: 0.317, im: -0.219 }, Complex { re: 0.317, im: 0.219 }, Complex { re: -0.293, im: -0.23563546 }])
+f32 with(&[z; 4], |out| complex_expm(2, &h, f(0.173), out, &mut [z; 8]))	(Ok(()), [Complex { re: 1.0262043, im: 5.4334233e-15 }, Complex { re: 0.0541585, im: -0.037415493 }, Complex { re: 0.0541585, im: 0.037415493 }, Complex { re: 0.9527401, im: -1.4754036e-12 }])
+f32 with(&[z; 16], |out| propagator(&m, f(0.173), out, &mut [z; 64]))	(Ok(()), [Complex { re: 0.99574214, im: 0.0 }, Complex { re: -0.033575322, im: 0.052723136 }, Complex { re: -0.033575322, im: -0.052723136 }, Complex { re: 0.08232341, im: 0.0 }, Complex { re: 0.038965087, im: 0.05216459 }, Complex { re: 0.95320356, im: -0.07114353 }, Complex { re: 0.0014861226, im: -0.0039282334 }, Complex { re: -0.035898536, im: -0.047953162 }, Complex { re: 0.038965087, im: -0.05216459 }, Complex { re: 0.0014861226, im: 0.0039282334 }, Complex { re: 0.95320356, im: 0.07114353 }, Complex { re: -0.035898536, im: 0.047953162 }, Complex { re: 0.0042578485, im: 0.0 }, Complex { re: 0.033575322, im: -0.052723136 }, Complex { re: 0.033575322, im: 0.052723136 }, Complex { re: 0.91767657, im: 0.0 }])
+f32 with(&[z; 4], |out| evolve_exact(&m, &rho, f(0.173), out, &mut [z; 64]))	(Ok(()), [Complex { re: 0.64279085, im: 0.0 }, Complex { re: 0.09636782, im: -0.056248143 }, Complex { re: 0.09636781, im: 0.056248143 }, Complex { re: 0.35720912, im: 0.0 }])
+f32 with(&[z; 4], |out| evolve_rk4(&m, &rho, f(0.173), 7, out, &mut [z; 20]))	(Ok(()), [Complex { re: 0.64279085, im: 0.0 }, Complex { re: 0.09636782, im: -0.056248147 }, Complex { re: 0.09636782, im: 0.056248147 }, Complex { re: 0.35720912, im: 0.0 }])
+f32 with(&[z; 4], |out| evolve_rk4_driven(&m, &h, f(0.319), &rho, f(0.173), 7, out, &mut [z; 20]))	(Ok(()), [Complex { re: 0.64127517, im: 0.0 }, Complex { re: 0.101803474, im: -0.04988735 }, Complex { re: 0.101803474, im: 0.04988735 }, Complex { re: 0.35872474, im: 0.0 }])
+f32 with(&[z; 4], |out| evolve_adaptive(&m, &rho, f(0.173), f(0.0001), out, &mut [z; 48]))	(Ok(4), [Complex { re: 0.64279085, im: 0.0 }, Complex { re: 0.09636781, im: -0.05624814 }, Complex { re: 0.09636781, im: 0.05624814 }, Complex { re: 0.35720912, im: 0.0 }])
+f32 with(&[z; 4], |out| steady_state(&m, out, &mut [z; 20]))	(Ok(()), [Complex { re: 0.72372353, im: 0.0 }, Complex { re: 0.3497222, im: -0.036241733 }, Complex { re: 0.3497222, im: 0.036241733 }, Complex { re: 0.27627647, im: -0.0 }])
+f32 two_time_correlation(&m, &h, &h, &rho, f(0.173), &mut [z; 72])	Ok(Complex { re: 0.17131332, im: 2.064131e-5 })
+f32 with(&[z; 3], |out| correlation_series(&m, &h, &h, &rho, f(0.173), out, &mut [z; 72]))	(Ok(()), [Complex { re: 0.17928404, im: 1.0617078e-9 }, Complex { re: 0.17131332, im: 2.064131e-5 }, Complex { re: 0.1637486, im: 7.774972e-5 }])
+f32 with(&[z; 4], |out| qubit_relaxation(f(0.713), f(0.193), f(-0.319), &rho, f(0.173), out))	(Ok(()), [Complex { re: 0.65790933, im: 0.0 }, Complex { re: 0.083048925, im: -0.06442098 }, Complex { re: 0.083048925, im: 0.06442098 }, Complex { re: 0.34209064, im: 0.0 }])
+f32 with(&[z; 4], |out| qubit_thermal_relaxation(f(0.713), f(0.217), f(0.193), f(-0.319), &rho, f(0.173), out))	(Ok(()), [Complex { re: 0.651208, im: 0.0 }, Complex { re: 0.08085546, im: -0.06271951 }, Complex { re: 0.08085546, im: 0.06271951 }, Complex { re: 0.34879193, im: 0.0 }])
+f32 with(&[z; 4], |out| driven_qubit_steady_state(f(0.731), f(-0.319), f(0.713), f(0.193), out))	(Ok(()), [Complex { re: 0.74751264, im: 0.0 }, Complex { re: 0.14296663, im: 0.24627008 }, Complex { re: 0.14296663, im: -0.24627008 }, Complex { re: 0.2524873, im: 0.0 }])
+f32 with(&[z; 4], |out| bloch_state(f(0.137), f(-0.293), f(0.317), out))	(Ok(()), [Complex { re: 0.34149998, im: 0.0 }, Complex { re: 0.0685, im: 0.1465 }, Complex { re: 0.0685, im: -0.1465 }, Complex { re: 0.6585, im: 0.0 }])
+f32 with(&[T::ZERO; 3], |out| bloch_vector(&rho, out))	(Ok(()), [0.19020002, 0.1314, -0.22599998])
+f32 with(&[z; 2], |out| normalize_ket(2, &psi, out))	(Ok(0.9143194), [Complex { re: 0.34670597, im: -0.23952243 }, Complex { re: -0.4517021, im: 0.78637725 }])
+f32 with(&[T::ZERO; 1], |out| jump_probabilities(&m, &psi, out))	(Ok(0.32401288), [0.32401288])
+f32 with(&[z; 2], |out| apply_jump(&m, 0, &psi, out))	(Ok(()), [Complex { re: -0.49808586, im: 0.86712766 }, Complex { re: 0.0, im: 0.0 }])
+f32 with(&[z; 2], |out| no_jump_evolve(&m, &psi, f(0.173), out, &mut [z; 16]))	(Ok(0.7836336), [Complex { re: 0.364999, im: -0.22975233 }, Complex { re: -0.42970294, im: 0.6426341 }])
+f32 with(&[z; 2], |out| jump_trajectory(&m, &psi, f(0.173), &[f(0.019), f(0.317), f(0.219)], out, &mut [z; 22]))	(Ok(0), [Complex { re: 0.41232073, im: -0.2595395 }, Complex { re: -0.48541346, im: 0.7259509 }])
+f32 with(&[z; 4], |out| bloch_state_batch(&[f(0.137)], &[f(-0.293)], &[f(0.317)], out))	(Ok(()), [Complex { re: 0.34149998, im: 0.0 }, Complex { re: 0.0685, im: 0.1465 }, Complex { re: 0.0685, im: -0.1465 }, Complex { re: 0.6585, im: 0.0 }])
+f32 with(&[T::ZERO; 3], |out| bloch_vector_batch(&rho, out))	(Ok(()), [0.19020002, 0.1314, -0.22599998])
+f32 with(&[z; 4], |out| driven_qubit_steady_state_batch(&[f(0.731)], &[f(-0.319)], &[f(0.713)], &[f(0.193)], out))	(Ok(()), [Complex { re: 0.74751264, im: 0.0 }, Complex { re: 0.14296663, im: 0.24627008 }, Complex { re: 0.14296663, im: -0.24627008 }, Complex { re: 0.2524873, im: 0.0 }])
