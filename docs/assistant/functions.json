@@ -42,12 +42,7 @@
   {
    "function": "apply_jump",
    "summary": "State vector right after one loss channel fired",
-   "other_names": [
-    "quantum jump",
-    "collapse the state",
-    "apply collapse operator",
-    "jump operator action"
-   ],
+   "other_names": ["quantum jump", "collapse the state", "apply collapse operator", "jump operator action"],
    "group": "jumps",
    "whole_task": false,
    "inputs": [
@@ -79,51 +74,29 @@
      "meaning": "new vector of length 1"
     }
    ],
-   "forms": [
-    "apply_jump_f32"
-   ],
+   "forms": ["apply_jump_f32"],
    "example": {
     "arguments": {
      "model": {
       "d": 2,
-      "h": [
-       "0j",
-       "0j",
-       "0j",
-       "1+0j"
-      ],
-      "jumps": [
-       "0j",
-       "1+0j",
-       "0j",
-       "0j"
-      ],
-      "rates": [
-       0.5
-      ]
+      "h": ["0j", "0j", "0j", "1+0j"],
+      "jumps": ["0j", "1+0j", "0j", "0j"],
+      "rates": [0.5]
      },
      "which": 0,
-     "psi": [
-      "0j",
-      "1+0j"
-     ],
-     "out": [
-      0.0,
-      0.0
-     ]
+     "psi": ["0j", "1+0j"],
+     "out": [0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(1+0j)", "0j"]
+    }
    },
    "source": "dalibard1992"
   },
   {
    "function": "bloch_state",
    "summary": "Qubit state from three ball coordinates",
-   "other_names": [
-    "state from Bloch vector",
-    "Bloch to density matrix",
-    "qubit from coordinates"
-   ],
+   "other_names": ["state from Bloch vector", "Bloch to density matrix", "qubit from coordinates"],
    "group": "qubit",
    "whole_task": true,
    "inputs": [
@@ -155,34 +128,24 @@
      "meaning": "state, 4 complex numbers"
     }
    ],
-   "forms": [
-    "bloch_state_f32"
-   ],
+   "forms": ["bloch_state_f32"],
    "example": {
     "arguments": {
      "x": 0.0,
      "y": 0.0,
      "z": 1.0,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["0j", "-0j", "0j", "(1+0j)"]
+    }
    },
    "source": "definition"
   },
   {
    "function": "bloch_vector",
    "summary": "Three ball coordinates of a qubit state",
-   "other_names": [
-    "Bloch sphere",
-    "Bloch coordinates",
-    "qubit to vector",
-    "Pauli expectation vector"
-   ],
+   "other_names": ["Bloch sphere", "Bloch coordinates", "qubit to vector", "Pauli expectation vector"],
    "group": "qubit",
    "whole_task": true,
    "inputs": [
@@ -204,36 +167,22 @@
      "meaning": "x, y and z"
     }
    ],
-   "forms": [
-    "bloch_vector_f32"
-   ],
+   "forms": ["bloch_vector_f32"],
    "example": {
     "arguments": {
-     "rho": [
-      "0.5+0j",
-      "0.5+0j",
-      "0.5+0j",
-      "0.5+0j"
-     ],
-     "out": [
-      0.0,
-      0.0,
-      0.0
-     ]
+     "rho": ["0.5+0j", "0.5+0j", "0.5+0j", "0.5+0j"],
+     "out": [0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": [1.0, 0.0, 0.0]
+    }
    },
    "source": "definition"
   },
   {
    "function": "coherent_ket",
    "summary": "State of a mode that acts most like a classical wave",
-   "other_names": [
-    "coherent state",
-    "Glauber state",
-    "displaced vacuum",
-    "classical field state"
-   ],
+   "other_names": ["coherent state", "Glauber state", "displaced vacuum", "classical field state"],
    "group": "operators",
    "whole_task": true,
    "inputs": [
@@ -260,33 +209,23 @@
      "meaning": "vector of length 1"
     }
    ],
-   "forms": [
-    "coherent_ket_f32"
-   ],
+   "forms": ["coherent_ket_f32"],
    "example": {
     "arguments": {
      "d": 4,
      "alpha": "0.5+0j",
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(0.8825557576235065+0j)", "(0.44127787881175323+0j)", "(0.1560152902477031+0j)", "(0.04503773491110449+0j)"]
+    }
    },
    "source": "walls1994"
   },
   {
    "function": "complex_expm",
    "summary": "Matrix exponential, e to the power of a matrix times a number",
-   "other_names": [
-    "matrix exponential",
-    "expm",
-    "exp of matrix",
-    "MEXP"
-   ],
+   "other_names": ["matrix exponential", "expm", "exp of matrix", "MEXP"],
    "group": "expm",
    "whole_task": true,
    "inputs": [
@@ -323,65 +262,25 @@
      "meaning": "exp(t a), d*d complex numbers"
     }
    ],
-   "forms": [
-    "complex_expm_f32"
-   ],
+   "forms": ["complex_expm_f32"],
    "example": {
     "arguments": {
      "n": 2,
-     "a": [
-      "0j",
-      "1+0j",
-      "1+0j",
-      "0j"
-     ],
+     "a": ["0j", "1+0j", "1+0j", "0j"],
      "t": 1.0,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0],
+     "work": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(1.5430806348152435+0j)", "(1.1752011936438014+0j)", "(1.1752011936438014+0j)", "(1.5430806348152435+0j)"]
+    }
    },
    "source": "moler2003"
   },
   {
    "function": "correlation_series",
    "summary": "Correlations of two measurements at many equally spaced delays",
-   "other_names": [
-    "correlation curve",
-    "spectrum input series",
-    "autocorrelation series",
-    "correlation over delays"
-   ],
+   "other_names": ["correlation curve", "spectrum input series", "autocorrelation series", "correlation over delays"],
    "group": "correlation",
    "whole_task": true,
    "inputs": [
@@ -428,141 +327,32 @@
      "meaning": "out[m] holds C(m times dtau)"
     }
    ],
-   "forms": [
-    "correlation_series_f32"
-   ],
+   "forms": ["correlation_series_f32"],
    "example": {
     "arguments": {
      "model": {
       "d": 2,
-      "h": [
-       "0j",
-       "0j",
-       "0j",
-       "1+0j"
-      ],
-      "jumps": [
-       "0j",
-       "1+0j",
-       "0j",
-       "0j"
-      ],
-      "rates": [
-       0.5
-      ]
+      "h": ["0j", "0j", "0j", "1+0j"],
+      "jumps": ["0j", "1+0j", "0j", "0j"],
+      "rates": [0.5]
      },
-     "a": [
-      "0j",
-      "1+0j",
-      "0j",
-      "0j"
-     ],
-     "b": [
-      "0j",
-      "0j",
-      "1+0j",
-      "0j"
-     ],
-     "rho": [
-      "0j",
-      "0j",
-      "0j",
-      "1+0j"
-     ],
+     "a": ["0j", "0j", "1+0j", "0j"],
+     "b": ["0j", "1+0j", "0j", "0j"],
+     "rho": ["0j", "0j", "0j", "1+0j"],
      "dtau": 0.5,
-     "out": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0],
+     "work": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(1+0j)"]
+    }
    },
    "source": "derivation"
   },
   {
    "function": "create",
    "summary": "Raising matrix of a mode that adds one quantum",
-   "other_names": [
-    "creation operator",
-    "raising operator",
-    "a dagger",
-    "photon create"
-   ],
+   "other_names": ["creation operator", "raising operator", "a dagger", "photon create"],
    "group": "operators",
    "whole_task": true,
    "inputs": [
@@ -584,37 +374,22 @@
      "meaning": "matrix, row by row"
     }
    ],
-   "forms": [
-    "create_f32"
-   ],
+   "forms": ["create_f32"],
    "example": {
     "arguments": {
      "d": 3,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["0j", "0j", "0j", "(1+0j)", "0j", "0j", "0j", "(1.4142135623730951+0j)", "0j"]
+    }
    },
    "source": "walls1994"
   },
   {
    "function": "destroy",
    "summary": "Lowering matrix of a mode that removes one quantum",
-   "other_names": [
-    "annihilation operator",
-    "lowering operator",
-    "a operator",
-    "photon destroy"
-   ],
+   "other_names": ["annihilation operator", "lowering operator", "a operator", "photon destroy"],
    "group": "operators",
    "whole_task": true,
    "inputs": [
@@ -636,37 +411,22 @@
      "meaning": "matrix, row by row"
     }
    ],
-   "forms": [
-    "destroy_f32"
-   ],
+   "forms": ["destroy_f32"],
    "example": {
     "arguments": {
      "d": 3,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["0j", "(1+0j)", "0j", "0j", "0j", "(1.4142135623730951+0j)", "0j", "0j", "0j"]
+    }
    },
    "source": "walls1994"
   },
   {
    "function": "driven_qubit_steady_state",
    "summary": "State that a driven qubit with loss reaches after a long time",
-   "other_names": [
-    "optical Bloch steady state",
-    "Rabi drive steady state",
-    "driven two-level atom",
-    "resonance fluorescence"
-   ],
+   "other_names": ["optical Bloch steady state", "Rabi drive steady state", "driven two-level atom", "resonance fluorescence"],
    "group": "qubit",
    "whole_task": true,
    "inputs": [
@@ -703,34 +463,25 @@
      "meaning": "steady state, 4 complex numbers"
     }
    ],
-   "forms": [
-    "driven_qubit_steady_state_f32"
-   ],
+   "forms": ["driven_qubit_steady_state_f32"],
    "example": {
     "arguments": {
      "omega_rabi": 1.0,
      "detuning": 0.5,
      "gamma1": 1.0,
      "gamma_phi": 0.0,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(0.75+0j)", "(-0.25+0.25j)", "(-0.25-0.25j)", "(0.25+0j)"]
+    }
    },
    "source": "allen1975"
   },
   {
    "function": "effective_hamiltonian",
    "summary": "Energy matrix with the loss added as decay, not Hermitian",
-   "other_names": [
-    "non-Hermitian Hamiltonian",
-    "no-jump Hamiltonian",
-    "effective energy matrix"
-   ],
+   "other_names": ["non-Hermitian Hamiltonian", "no-jump Hamiltonian", "effective energy matrix"],
    "group": "generator",
    "whole_task": false,
    "inputs": [
@@ -752,49 +503,27 @@
      "meaning": "effective energy matrix"
     }
    ],
-   "forms": [
-    "effective_hamiltonian_f32"
-   ],
+   "forms": ["effective_hamiltonian_f32"],
    "example": {
     "arguments": {
      "model": {
       "d": 2,
-      "h": [
-       "0j",
-       "0j",
-       "0j",
-       "1+0j"
-      ],
-      "jumps": [
-       "0j",
-       "1+0j",
-       "0j",
-       "0j"
-      ],
-      "rates": [
-       0.5
-      ]
+      "h": ["0j", "0j", "0j", "1+0j"],
+      "jumps": ["0j", "1+0j", "0j", "0j"],
+      "rates": [0.5]
      },
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["0j", "-0j", "0j", "(1-0.25j)"]
+    }
    },
    "source": "dalibard1992"
   },
   {
    "function": "evolve_adaptive",
    "summary": "State after a time, with automatic step size for an error limit",
-   "other_names": [
-    "adaptive step solver",
-    "master equation solver",
-    "time evolution adaptive",
-    "ODE45 style"
-   ],
+   "other_names": ["adaptive step solver", "master equation solver", "time evolution adaptive", "ODE45 style"],
    "group": "evolution",
    "whole_task": true,
    "inputs": [
@@ -841,99 +570,32 @@
      "meaning": "number of accepted steps"
     }
    ],
-   "forms": [
-    "evolve_adaptive_f32"
-   ],
+   "forms": ["evolve_adaptive_f32"],
    "example": {
     "arguments": {
      "model": {
       "d": 2,
-      "h": [
-       "0j",
-       "0j",
-       "0j",
-       "1+0j"
-      ],
-      "jumps": [
-       "0j",
-       "1+0j",
-       "0j",
-       "0j"
-      ],
-      "rates": [
-       0.5
-      ]
+      "h": ["0j", "0j", "0j", "1+0j"],
+      "jumps": ["0j", "1+0j", "0j", "0j"],
+      "rates": [0.5]
      },
-     "rho0": [
-      "0j",
-      "0j",
-      "0j",
-      "1+0j"
-     ],
+     "rho0": ["0j", "0j", "0j", "1+0j"],
      "t": 1.0,
      "tol": 1e-08,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0],
+     "work": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(0.3934693396636405+0j)", "0j", "0j", "(0.6065306603363595+0j)"],
+     "return": 7
+    }
    },
    "source": "dormand1980"
   },
   {
    "function": "evolve_exact",
    "summary": "State after a time t with no step error",
-   "other_names": [
-    "exact time evolution",
-    "matrix exponential solution",
-    "master equation exact",
-    "mesolve exact"
-   ],
+   "other_names": ["exact time evolution", "matrix exponential solution", "master equation exact", "mesolve exact"],
    "group": "evolution",
    "whole_task": true,
    "inputs": [
@@ -970,106 +632,30 @@
      "meaning": "state at time t"
     }
    ],
-   "forms": [
-    "evolve_exact_f32"
-   ],
+   "forms": ["evolve_exact_f32"],
    "example": {
     "arguments": {
      "model": {
       "d": 2,
-      "h": [
-       "0j",
-       "0j",
-       "0j",
-       "1+0j"
-      ],
-      "jumps": [
-       "0j",
-       "1+0j",
-       "0j",
-       "0j"
-      ],
-      "rates": [
-       0.5
-      ]
+      "h": ["0j", "0j", "0j", "1+0j"],
+      "jumps": ["0j", "1+0j", "0j", "0j"],
+      "rates": [0.5]
      },
-     "rho0": [
-      "0j",
-      "0j",
-      "0j",
-      "1+0j"
-     ],
+     "rho0": ["0j", "0j", "0j", "1+0j"],
      "t": 1.0,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0],
+     "work": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(0.39346934028736663+0j)", "0j", "0j", "(0.6065306597126336+0j)"]
+    }
    },
    "source": "breuer2002"
   },
   {
    "function": "evolve_rk4",
    "summary": "State after a time t by a fixed number of equal Runge-Kutta steps",
-   "other_names": [
-    "fixed step solver",
-    "RK4",
-    "Runge Kutta evolution",
-    "time stepping"
-   ],
+   "other_names": ["fixed step solver", "RK4", "Runge Kutta evolution", "time stepping"],
    "group": "evolution",
    "whole_task": true,
    "inputs": [
@@ -1111,79 +697,31 @@
      "meaning": "state at time t"
     }
    ],
-   "forms": [
-    "evolve_rk4_f32"
-   ],
+   "forms": ["evolve_rk4_f32"],
    "example": {
     "arguments": {
      "model": {
       "d": 2,
-      "h": [
-       "0j",
-       "0j",
-       "0j",
-       "1+0j"
-      ],
-      "jumps": [
-       "0j",
-       "1+0j",
-       "0j",
-       "0j"
-      ],
-      "rates": [
-       0.5
-      ]
+      "h": ["0j", "0j", "0j", "1+0j"],
+      "jumps": ["0j", "1+0j", "0j", "0j"],
+      "rates": [0.5]
      },
-     "rho0": [
-      "0j",
-      "0j",
-      "0j",
-      "1+0j"
-     ],
+     "rho0": ["0j", "0j", "0j", "1+0j"],
      "t": 1.0,
      "steps": 100,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0],
+     "work": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(0.39346934028578034+0j)", "0j", "0j", "(0.6065306597142194+0j)"]
+    }
    },
    "source": "butcher2016"
   },
   {
    "function": "evolve_rk4_driven",
    "summary": "State after a time t under a cosine drive, by fixed steps",
-   "other_names": [
-    "driven evolution",
-    "periodic drive",
-    "Rabi driven solver",
-    "time dependent Hamiltonian"
-   ],
+   "other_names": ["driven evolution", "periodic drive", "Rabi driven solver", "time dependent Hamiltonian"],
    "group": "evolution",
    "whole_task": true,
    "inputs": [
@@ -1235,86 +773,33 @@
      "meaning": "state at time t"
     }
    ],
-   "forms": [
-    "evolve_rk4_driven_f32"
-   ],
+   "forms": ["evolve_rk4_driven_f32"],
    "example": {
     "arguments": {
      "model": {
       "d": 2,
-      "h": [
-       "0j",
-       "0j",
-       "0j",
-       "1+0j"
-      ],
-      "jumps": [
-       "0j",
-       "1+0j",
-       "0j",
-       "0j"
-      ],
-      "rates": [
-       0.5
-      ]
+      "h": ["0j", "0j", "0j", "1+0j"],
+      "jumps": ["0j", "1+0j", "0j", "0j"],
+      "rates": [0.5]
      },
-     "h1": [
-      "0j",
-      "1+0j",
-      "1+0j",
-      "0j"
-     ],
+     "h1": ["0j", "1+0j", "1+0j", "0j"],
      "omega": 1.0,
-     "rho0": [
-      "0j",
-      "0j",
-      "0j",
-      "1+0j"
-     ],
+     "rho0": ["0j", "0j", "0j", "1+0j"],
      "t": 1.0,
      "steps": 100,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0],
+     "work": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(0.6645745972305601+0j)", "(0.18564414392161982-0.15572182618673563j)", "(0.18564414392161982+0.15572182618673563j)", "(0.33542540276944055+0j)"]
+    }
    },
    "source": "butcher2016"
   },
   {
    "function": "expectation",
    "summary": "Average value that a measurement gives on a state",
-   "other_names": [
-    "expectation value",
-    "mean of observable",
-    "trace of operator times state",
-    "measurement average"
-   ],
+   "other_names": ["expectation value", "mean of observable", "trace of operator times state", "measurement average"],
    "group": "measure",
    "whole_task": true,
    "inputs": [
@@ -1341,38 +826,23 @@
      "meaning": "Tr(op rho), a complex number"
     }
    ],
-   "forms": [
-    "expectation_f32"
-   ],
+   "forms": ["expectation_f32"],
    "example": {
     "arguments": {
      "d": 2,
-     "op": [
-      "0j",
-      "0j",
-      "0j",
-      "1+0j"
-     ],
-     "rho": [
-      "0j",
-      "0j",
-      "0j",
-      "1+0j"
-     ]
+     "op": ["0j", "0j", "0j", "1+0j"],
+     "rho": ["0j", "0j", "0j", "1+0j"]
     },
-    "result": null
+    "result": {
+     "return": "(1+0j)"
+    }
    },
    "source": "nielsen2000"
   },
   {
    "function": "hermitian_eigensystem",
    "summary": "Eigenvalues and eigenvectors of a Hermitian matrix",
-   "other_names": [
-    "eigenvectors",
-    "diagonalise matrix",
-    "eigendecomposition",
-    "EIG vectors"
-   ],
+   "other_names": ["eigenvectors", "diagonalise matrix", "eigendecomposition", "EIG vectors"],
    "group": "measure",
    "whole_task": true,
    "inputs": [
@@ -1414,49 +884,26 @@
      "meaning": "column k belongs to value k"
     }
    ],
-   "forms": [
-    "hermitian_eigensystem_f32"
-   ],
+   "forms": ["hermitian_eigensystem_f32"],
    "example": {
     "arguments": {
      "d": 2,
-     "a": [
-      "0j",
-      "1+0j",
-      "1+0j",
-      "0j"
-     ],
-     "values": [
-      0.0,
-      0.0
-     ],
-     "vectors": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "a": ["0j", "1+0j", "1+0j", "0j"],
+     "values": [0.0, 0.0],
+     "vectors": [0.0, 0.0, 0.0, 0.0],
+     "work": [0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "values": [-1.0, 1.0],
+     "vectors": ["(0.7071067811865475+0j)", "(0.7071067811865475+0j)", "(-0.7071067811865475+0j)", "(0.7071067811865475+0j)"]
+    }
    },
    "source": "golub2013"
   },
   {
    "function": "hermitian_eigenvalues",
    "summary": "Eigenvalues of a Hermitian matrix, smallest first",
-   "other_names": [
-    "eigenvalues",
-    "energy levels",
-    "spectrum",
-    "EIG",
-    "spectral values"
-   ],
+   "other_names": ["eigenvalues", "energy levels", "spectrum", "EIG", "spectral values"],
    "group": "measure",
    "whole_task": true,
    "inputs": [
@@ -1488,42 +935,24 @@
      "meaning": "eigenvalues in rising order"
     }
    ],
-   "forms": [
-    "hermitian_eigenvalues_f32"
-   ],
+   "forms": ["hermitian_eigenvalues_f32"],
    "example": {
     "arguments": {
      "d": 2,
-     "a": [
-      "0j",
-      "1+0j",
-      "1+0j",
-      "0j"
-     ],
-     "out": [
-      0.0,
-      0.0
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "a": ["0j", "1+0j", "1+0j", "0j"],
+     "out": [0.0, 0.0],
+     "work": [0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": [-1.0, 1.0]
+    }
    },
    "source": "golub2013"
   },
   {
    "function": "hermiticity_defect",
    "summary": "How far a matrix is from being Hermitian",
-   "other_names": [
-    "Hermitian check",
-    "non-Hermitian measure",
-    "symmetry error",
-    "asymmetry of a matrix"
-   ],
+   "other_names": ["Hermitian check", "non-Hermitian measure", "symmetry error", "asymmetry of a matrix"],
    "group": "measure",
    "whole_task": true,
    "inputs": [
@@ -1545,32 +974,22 @@
      "meaning": "real number, at least 0; 0 means Hermitian"
     }
    ],
-   "forms": [
-    "hermiticity_defect_f32"
-   ],
+   "forms": ["hermiticity_defect_f32"],
    "example": {
     "arguments": {
      "d": 2,
-     "a": [
-      "0j",
-      "1+0j",
-      "0j",
-      "0j"
-     ]
+     "a": ["0j", "1+0j", "0j", "0j"]
     },
-    "result": null
+    "result": {
+     "return": 1.0
+    }
    },
    "source": "definition"
   },
   {
    "function": "jump_probabilities",
    "summary": "Rate at which each loss channel fires now, with the total",
-   "other_names": [
-    "jump rates",
-    "channel probabilities",
-    "quantum jump rates",
-    "decay channel weights"
-   ],
+   "other_names": ["jump rates", "channel probabilities", "quantum jump rates", "decay channel weights"],
    "group": "jumps",
    "whole_task": false,
    "inputs": [
@@ -1602,50 +1021,29 @@
      "meaning": "total rate"
     }
    ],
-   "forms": [
-    "jump_probabilities_f32"
-   ],
+   "forms": ["jump_probabilities_f32"],
    "example": {
     "arguments": {
      "model": {
       "d": 2,
-      "h": [
-       "0j",
-       "0j",
-       "0j",
-       "1+0j"
-      ],
-      "jumps": [
-       "0j",
-       "1+0j",
-       "0j",
-       "0j"
-      ],
-      "rates": [
-       0.5
-      ]
+      "h": ["0j", "0j", "0j", "1+0j"],
+      "jumps": ["0j", "1+0j", "0j", "0j"],
+      "rates": [0.5]
      },
-     "psi": [
-      "0j",
-      "1+0j"
-     ],
-     "out": [
-      0.0
-     ]
+     "psi": ["0j", "1+0j"],
+     "out": [0.0]
     },
-    "result": null
+    "result": {
+     "out": [0.5],
+     "return": 0.5
+    }
    },
    "source": "dalibard1992"
   },
   {
    "function": "jump_trajectory",
    "summary": "One random history of a system with loss up to a time t",
-   "other_names": [
-    "Monte Carlo wave function",
-    "quantum trajectory",
-    "stochastic unravelling",
-    "single quantum jump run"
-   ],
+   "other_names": ["Monte Carlo wave function", "quantum trajectory", "stochastic unravelling", "single quantum jump run"],
    "group": "jumps",
    "whole_task": true,
    "inputs": [
@@ -1692,76 +1090,32 @@
      "meaning": "number of jumps"
     }
    ],
-   "forms": [
-    "jump_trajectory_f32"
-   ],
+   "forms": ["jump_trajectory_f32"],
    "example": {
     "arguments": {
      "model": {
       "d": 2,
-      "h": [
-       "0j",
-       "0j",
-       "0j",
-       "1+0j"
-      ],
-      "jumps": [
-       "0j",
-       "1+0j",
-       "0j",
-       "0j"
-      ],
-      "rates": [
-       0.5
-      ]
+      "h": ["0j", "0j", "0j", "1+0j"],
+      "jumps": ["0j", "1+0j", "0j", "0j"],
+      "rates": [0.5]
      },
-     "psi0": [
-      "0j",
-      "1+0j"
-     ],
+     "psi0": ["0j", "1+0j"],
      "t": 1.0,
-     "uniforms": [
-      0.3,
-      0.6,
-      0.5,
-      0.7
-     ],
-     "out": [
-      0.0,
-      0.0
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "uniforms": [0.3, 0.6, 0.5, 0.7],
+     "out": [0.0, 0.0],
+     "work": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["0j", "(0.5403023058681398-0.8414709848078964j)"],
+     "return": 0
+    }
    },
    "source": "dalibard1992"
   },
   {
    "function": "lindblad_rhs",
    "summary": "Instantaneous rate of change of a quantum state with loss",
-   "other_names": [
-    "derivative of the state",
-    "master equation right side",
-    "time derivative of density matrix",
-    "Lindblad generator"
-   ],
+   "other_names": ["derivative of the state", "master equation right side", "time derivative of density matrix", "Lindblad generator"],
    "group": "generator",
    "whole_task": false,
    "inputs": [
@@ -1793,65 +1147,29 @@
      "meaning": "rate of change of the state"
     }
    ],
-   "forms": [
-    "lindblad_rhs_f32"
-   ],
+   "forms": ["lindblad_rhs_f32"],
    "example": {
     "arguments": {
      "model": {
       "d": 2,
-      "h": [
-       "0j",
-       "0j",
-       "0j",
-       "1+0j"
-      ],
-      "jumps": [
-       "0j",
-       "1+0j",
-       "0j",
-       "0j"
-      ],
-      "rates": [
-       0.5
-      ]
+      "h": ["0j", "0j", "0j", "1+0j"],
+      "jumps": ["0j", "1+0j", "0j", "0j"],
+      "rates": [0.5]
      },
-     "rho": [
-      "0j",
-      "0j",
-      "0j",
-      "1+0j"
-     ],
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "rho": ["0j", "0j", "0j", "1+0j"],
+     "out": [0.0, 0.0, 0.0, 0.0],
+     "work": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(0.5+0j)", "0j", "0j", "(-0.5+0j)"]
+    }
    },
    "source": "lindblad1976"
   },
   {
    "function": "liouvillian",
    "summary": "Superoperator matrix that does the same job as the rate of change",
-   "other_names": [
-    "Liouvillian",
-    "superoperator",
-    "generator matrix",
-    "Lindblad matrix"
-   ],
+   "other_names": ["Liouvillian", "superoperator", "generator matrix", "Lindblad matrix"],
    "group": "generator",
    "whole_task": false,
    "inputs": [
@@ -1878,79 +1196,28 @@
      "meaning": "d^2 by d^2 matrix, row by row"
     }
    ],
-   "forms": [
-    "liouvillian_f32"
-   ],
+   "forms": ["liouvillian_f32"],
    "example": {
     "arguments": {
      "model": {
       "d": 2,
-      "h": [
-       "0j",
-       "0j",
-       "0j",
-       "1+0j"
-      ],
-      "jumps": [
-       "0j",
-       "1+0j",
-       "0j",
-       "0j"
-      ],
-      "rates": [
-       0.5
-      ]
+      "h": ["0j", "0j", "0j", "1+0j"],
+      "jumps": ["0j", "1+0j", "0j", "0j"],
+      "rates": [0.5]
      },
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+     "work": [0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["0j", "0j", "0j", "(0.5+0j)", "0j", "(-0.25+1j)", "0j", "0j", "0j", "0j", "(-0.25-1j)", "0j", "0j", "0j", "0j", "(-0.5+0j)"]
+    }
    },
    "source": "lindblad1976"
   },
   {
    "function": "no_jump_evolve",
    "summary": "Vector after a time with no jump, and the chance that no jump happens",
-   "other_names": [
-    "no jump evolution",
-    "survival probability",
-    "waiting time",
-    "non-Hermitian evolution"
-   ],
+   "other_names": ["no jump evolution", "survival probability", "waiting time", "non-Hermitian evolution"],
    "group": "jumps",
    "whole_task": true,
    "inputs": [
@@ -1992,70 +1259,31 @@
      "meaning": "squared length, chance of no jump up to t"
     }
    ],
-   "forms": [
-    "no_jump_evolve_f32"
-   ],
+   "forms": ["no_jump_evolve_f32"],
    "example": {
     "arguments": {
      "model": {
       "d": 2,
-      "h": [
-       "0j",
-       "0j",
-       "0j",
-       "1+0j"
-      ],
-      "jumps": [
-       "0j",
-       "1+0j",
-       "0j",
-       "0j"
-      ],
-      "rates": [
-       0.5
-      ]
+      "h": ["0j", "0j", "0j", "1+0j"],
+      "jumps": ["0j", "1+0j", "0j", "0j"],
+      "rates": [0.5]
      },
-     "psi": [
-      "0j",
-      "1+0j"
-     ],
+     "psi": ["0j", "1+0j"],
      "t": 1.0,
-     "out": [
-      0.0,
-      0.0
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0],
+     "work": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["0j", "(0.42078785890539305-0.655338261900256j)"],
+     "return": 0.6065306597126335
+    }
    },
    "source": "dalibard1992"
   },
   {
    "function": "normalize_ket",
    "summary": "Length of a state vector, with a copy scaled to length 1",
-   "other_names": [
-    "normalise vector",
-    "unit vector",
-    "norm of a ket",
-    "scale to length one"
-   ],
+   "other_names": ["normalise vector", "unit vector", "norm of a ket", "scale to length one"],
    "group": "jumps",
    "whole_task": true,
    "inputs": [
@@ -2087,34 +1315,24 @@
      "meaning": "old length"
     }
    ],
-   "forms": [
-    "normalize_ket_f32"
-   ],
+   "forms": ["normalize_ket_f32"],
    "example": {
     "arguments": {
      "d": 2,
-     "psi": [
-      "3+0j",
-      "4+0j"
-     ],
-     "out": [
-      0.0,
-      0.0
-     ]
+     "psi": ["3+0j", "4+0j"],
+     "out": [0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(0.6+0j)", "(0.8+0j)"],
+     "return": 5.0
+    }
    },
    "source": "definition"
   },
   {
    "function": "number_operator",
    "summary": "Matrix that counts the quanta of a mode",
-   "other_names": [
-    "number operator",
-    "photon number",
-    "occupation operator",
-    "n operator"
-   ],
+   "other_names": ["number operator", "photon number", "occupation operator", "n operator"],
    "group": "operators",
    "whole_task": true,
    "inputs": [
@@ -2136,37 +1354,22 @@
      "meaning": "matrix, row by row"
     }
    ],
-   "forms": [
-    "number_operator_f32"
-   ],
+   "forms": ["number_operator_f32"],
    "example": {
     "arguments": {
      "d": 3,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["0j", "0j", "0j", "0j", "(1+0j)", "0j", "0j", "0j", "(2+0j)"]
+    }
    },
    "source": "walls1994"
   },
   {
    "function": "propagator",
    "summary": "Matrix that moves any state forward by a time t",
-   "other_names": [
-    "time evolution matrix",
-    "exp of Liouvillian",
-    "transfer matrix",
-    "evolution superoperator"
-   ],
+   "other_names": ["time evolution matrix", "exp of Liouvillian", "transfer matrix", "evolution superoperator"],
    "group": "evolution",
    "whole_task": true,
    "inputs": [
@@ -2198,112 +1401,29 @@
      "meaning": "exp(S t), d^2 by d^2 matrix"
     }
    ],
-   "forms": [
-    "propagator_f32"
-   ],
+   "forms": ["propagator_f32"],
    "example": {
     "arguments": {
      "model": {
       "d": 2,
-      "h": [
-       "0j",
-       "0j",
-       "0j",
-       "1+0j"
-      ],
-      "jumps": [
-       "0j",
-       "1+0j",
-       "0j",
-       "0j"
-      ],
-      "rates": [
-       0.5
-      ]
+      "h": ["0j", "0j", "0j", "1+0j"],
+      "jumps": ["0j", "1+0j", "0j", "0j"],
+      "rates": [0.5]
      },
      "t": 1.0,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+     "work": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(1+0j)", "0j", "0j", "(0.39346934028736663+0j)", "0j", "(0.42078785890539305+0.655338261900256j)", "0j", "0j", "0j", "0j", "(0.42078785890539305-0.655338261900256j)", "0j", "0j", "0j", "0j", "(0.6065306597126336+0j)"]
+    }
    },
    "source": "breuer2002"
   },
   {
    "function": "purity_of",
    "summary": "Purity of a state, 1 if pure and lower if mixed",
-   "other_names": [
-    "purity",
-    "Tr rho squared",
-    "pure or mixed",
-    "state purity"
-   ],
+   "other_names": ["purity", "Tr rho squared", "pure or mixed", "state purity"],
    "group": "measure",
    "whole_task": true,
    "inputs": [
@@ -2325,32 +1445,22 @@
      "meaning": "real number from 1/d to 1"
     }
    ],
-   "forms": [
-    "purity_of_f32"
-   ],
+   "forms": ["purity_of_f32"],
    "example": {
     "arguments": {
      "d": 2,
-     "rho": [
-      "0.5+0j",
-      "0j",
-      "0j",
-      "0.5+0j"
-     ]
+     "rho": ["0.5+0j", "0j", "0j", "0.5+0j"]
     },
-    "result": null
+    "result": {
+     "return": 0.5
+    }
    },
    "source": "definition"
   },
   {
    "function": "qubit_relaxation",
    "summary": "Qubit state after decay and phase loss over a time t",
-   "other_names": [
-    "T1 T2 decay",
-    "amplitude damping",
-    "free qubit decay",
-    "dephasing"
-   ],
+   "other_names": ["T1 T2 decay", "amplitude damping", "free qubit decay", "dephasing"],
    "group": "qubit",
    "whole_task": true,
    "inputs": [
@@ -2392,41 +1502,26 @@
      "meaning": "state at time t, 4 complex numbers"
     }
    ],
-   "forms": [
-    "qubit_relaxation_f32"
-   ],
+   "forms": ["qubit_relaxation_f32"],
    "example": {
     "arguments": {
      "gamma1": 0.5,
      "gamma_phi": 0.1,
      "omega": 1.0,
-     "rho0": [
-      "0.5+0j",
-      "0.5+0j",
-      "0.5+0j",
-      "0.5+0j"
-     ],
+     "rho0": ["0.5+0j", "0.5+0j", "0.5+0j", "0.5+0j"],
      "t": 1.0,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(0.6967346701436833+0j)", "(0.1903722998964177+0.29648729041900057j)", "(0.1903722998964177-0.29648729041900057j)", "(0.3032653298563167+0j)"]
+    }
    },
    "source": "breuer2002"
   },
   {
    "function": "qubit_thermal_relaxation",
    "summary": "Qubit state in a warm bath after a time t",
-   "other_names": [
-    "thermal qubit",
-    "qubit heating",
-    "qubit with temperature",
-    "bath relaxation"
-   ],
+   "other_names": ["thermal qubit", "qubit heating", "qubit with temperature", "bath relaxation"],
    "group": "qubit",
    "whole_task": true,
    "inputs": [
@@ -2473,42 +1568,27 @@
      "meaning": "state at time t, 4 complex numbers"
     }
    ],
-   "forms": [
-    "qubit_thermal_relaxation_f32"
-   ],
+   "forms": ["qubit_thermal_relaxation_f32"],
    "example": {
     "arguments": {
      "gamma1": 0.5,
      "nbar": 0.2,
      "gamma_phi": 0.1,
      "omega": 1.0,
-     "rho0": [
-      "0j",
-      "0j",
-      "0j",
-      "1+0j"
-     ],
+     "rho0": ["0j", "0j", "0j", "1+0j"],
      "t": 1.0,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(0.43149831103593467+0j)", "-0j", "0j", "(0.5685016889640653+0j)"]
+    }
    },
    "source": "breuer2002"
   },
   {
    "function": "spin_lower",
    "summary": "Spin matrix that lowers the spin value by one step",
-   "other_names": [
-    "spin lowering operator",
-    "sigma minus",
-    "J minus",
-    "ladder down"
-   ],
+   "other_names": ["spin lowering operator", "sigma minus", "J minus", "ladder down"],
    "group": "operators",
    "whole_task": true,
    "inputs": [
@@ -2530,32 +1610,22 @@
      "meaning": "matrix, row by row"
     }
    ],
-   "forms": [
-    "spin_lower_f32"
-   ],
+   "forms": ["spin_lower_f32"],
    "example": {
     "arguments": {
      "d": 2,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["0j", "(1+0j)", "0j", "0j"]
+    }
    },
    "source": "definition"
   },
   {
    "function": "spin_raise",
    "summary": "Spin matrix that raises the spin value by one step",
-   "other_names": [
-    "spin raising operator",
-    "sigma plus",
-    "J plus",
-    "ladder up"
-   ],
+   "other_names": ["spin raising operator", "sigma plus", "J plus", "ladder up"],
    "group": "operators",
    "whole_task": true,
    "inputs": [
@@ -2577,32 +1647,22 @@
      "meaning": "matrix, row by row"
     }
    ],
-   "forms": [
-    "spin_raise_f32"
-   ],
+   "forms": ["spin_raise_f32"],
    "example": {
     "arguments": {
      "d": 2,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["0j", "0j", "(1+0j)", "0j"]
+    }
    },
    "source": "definition"
   },
   {
    "function": "spin_x",
    "summary": "Spin matrix for the x direction of spin j equal to (d-1)/2",
-   "other_names": [
-    "Pauli X",
-    "sigma x",
-    "spin x operator",
-    "Jx"
-   ],
+   "other_names": ["Pauli X", "sigma x", "spin x operator", "Jx"],
    "group": "operators",
    "whole_task": true,
    "inputs": [
@@ -2624,32 +1684,22 @@
      "meaning": "matrix, row by row"
     }
    ],
-   "forms": [
-    "spin_x_f32"
-   ],
+   "forms": ["spin_x_f32"],
    "example": {
     "arguments": {
      "d": 2,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["0j", "(0.5+0j)", "(0.5+0j)", "0j"]
+    }
    },
    "source": "definition"
   },
   {
    "function": "spin_y",
    "summary": "Spin matrix for the y direction of spin j equal to (d-1)/2",
-   "other_names": [
-    "Pauli Y",
-    "sigma y",
-    "spin y operator",
-    "Jy"
-   ],
+   "other_names": ["Pauli Y", "sigma y", "spin y operator", "Jy"],
    "group": "operators",
    "whole_task": true,
    "inputs": [
@@ -2671,32 +1721,22 @@
      "meaning": "matrix, row by row"
     }
    ],
-   "forms": [
-    "spin_y_f32"
-   ],
+   "forms": ["spin_y_f32"],
    "example": {
     "arguments": {
      "d": 2,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["0j", "0.5j", "-0.5j", "0j"]
+    }
    },
    "source": "definition"
   },
   {
    "function": "spin_z",
    "summary": "Spin matrix for the z direction of spin j equal to (d-1)/2",
-   "other_names": [
-    "Pauli Z",
-    "sigma z",
-    "spin z operator",
-    "Jz"
-   ],
+   "other_names": ["Pauli Z", "sigma z", "spin z operator", "Jz"],
    "group": "operators",
    "whole_task": true,
    "inputs": [
@@ -2718,32 +1758,22 @@
      "meaning": "matrix, row by row"
     }
    ],
-   "forms": [
-    "spin_z_f32"
-   ],
+   "forms": ["spin_z_f32"],
    "example": {
     "arguments": {
      "d": 2,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(-0.5+0j)", "0j", "0j", "(0.5+0j)"]
+    }
    },
    "source": "definition"
   },
   {
    "function": "state_fidelity",
    "summary": "Closeness of two states: 1 if equal and 0 if fully different",
-   "other_names": [
-    "fidelity",
-    "overlap of states",
-    "Uhlmann fidelity",
-    "state similarity"
-   ],
+   "other_names": ["fidelity", "overlap of states", "Uhlmann fidelity", "state similarity"],
    "group": "measure",
    "whole_task": true,
    "inputs": [
@@ -2775,56 +1805,24 @@
      "meaning": "squared Uhlmann fidelity from 0 to 1"
     }
    ],
-   "forms": [
-    "state_fidelity_f32"
-   ],
+   "forms": ["state_fidelity_f32"],
    "example": {
     "arguments": {
      "d": 2,
-     "rho": [
-      "1+0j",
-      "0j",
-      "0j",
-      "0j"
-     ],
-     "sigma": [
-      "0.5+0j",
-      "0.5+0j",
-      "0.5+0j",
-      "0.5+0j"
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "rho": ["1+0j", "0j", "0j", "0j"],
+     "sigma": ["0.5+0j", "0.5+0j", "0.5+0j", "0.5+0j"],
+     "work": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "return": 0.5000000000000001
+    }
    },
    "source": "definition"
   },
   {
    "function": "steady_state",
    "summary": "State that the system reaches after a long time",
-   "other_names": [
-    "stationary state",
-    "long time limit",
-    "equilibrium state",
-    "fixed point of the master equation"
-   ],
+   "other_names": ["stationary state", "long time limit", "equilibrium state", "fixed point of the master equation"],
    "group": "steady",
    "whole_task": true,
    "inputs": [
@@ -2851,75 +1849,28 @@
      "meaning": "steady state, trace 1"
     }
    ],
-   "forms": [
-    "steady_state_f32"
-   ],
+   "forms": ["steady_state_f32"],
    "example": {
     "arguments": {
      "model": {
       "d": 2,
-      "h": [
-       "0j",
-       "0j",
-       "0j",
-       "1+0j"
-      ],
-      "jumps": [
-       "0j",
-       "1+0j",
-       "0j",
-       "0j"
-      ],
-      "rates": [
-       0.5
-      ]
+      "h": ["0j", "0j", "0j", "1+0j"],
+      "jumps": ["0j", "1+0j", "0j", "0j"],
+      "rates": [0.5]
      },
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0],
+     "work": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(1+0j)", "-0j", "(-0-0j)", "(-0-0j)"]
+    }
    },
    "source": "golub2013"
   },
   {
    "function": "thermal_state",
    "summary": "State of a mode in heat balance with a given mean number of quanta",
-   "other_names": [
-    "thermal density matrix",
-    "Bose Einstein state",
-    "heat bath state",
-    "Gibbs state"
-   ],
+   "other_names": ["thermal density matrix", "Bose Einstein state", "heat bath state", "Gibbs state"],
    "group": "operators",
    "whole_task": true,
    "inputs": [
@@ -2946,37 +1897,23 @@
      "meaning": "diagonal matrix with trace 1"
     }
    ],
-   "forms": [
-    "thermal_state_f32"
-   ],
+   "forms": ["thermal_state_f32"],
    "example": {
     "arguments": {
      "d": 3,
      "nbar": 0.5,
-     "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "out": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "out": ["(0.6923076923076923+0j)", "0j", "0j", "0j", "(0.23076923076923075+0j)", "0j", "0j", "0j", "(0.07692307692307691+0j)"]
+    }
    },
    "source": "walls1994"
   },
   {
    "function": "trace_distance",
    "summary": "Distinguishability of two states, 0 if equal and 1 if fully different",
-   "other_names": [
-    "distance between states",
-    "state difference",
-    "how different two states are"
-   ],
+   "other_names": ["distance between states", "state difference", "how different two states are"],
    "group": "measure",
    "whole_task": true,
    "inputs": [
@@ -3008,46 +1945,24 @@
      "meaning": "real number from 0 to 1"
     }
    ],
-   "forms": [
-    "trace_distance_f32"
-   ],
+   "forms": ["trace_distance_f32"],
    "example": {
     "arguments": {
      "d": 2,
-     "rho": [
-      "1+0j",
-      "0j",
-      "0j",
-      "0j"
-     ],
-     "sigma": [
-      "0j",
-      "0j",
-      "0j",
-      "1+0j"
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "rho": ["1+0j", "0j", "0j", "0j"],
+     "sigma": ["0j", "0j", "0j", "1+0j"],
+     "work": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "return": 1.0
+    }
    },
    "source": "nielsen2000"
   },
   {
    "function": "trace_of",
    "summary": "Total of the diagonal of a matrix",
-   "other_names": [
-    "trace",
-    "sum of diagonal",
-    "matrix trace",
-    "TRACE"
-   ],
+   "other_names": ["trace", "sum of diagonal", "matrix trace", "TRACE"],
    "group": "measure",
    "whole_task": true,
    "inputs": [
@@ -3069,32 +1984,22 @@
      "meaning": "the trace, a complex number"
     }
    ],
-   "forms": [
-    "trace_of_f32"
-   ],
+   "forms": ["trace_of_f32"],
    "example": {
     "arguments": {
      "d": 2,
-     "a": [
-      "0j",
-      "0j",
-      "0j",
-      "1+0j"
-     ]
+     "a": ["0j", "0j", "0j", "1+0j"]
     },
-    "result": null
+    "result": {
+     "return": "(1+0j)"
+    }
    },
    "source": "definition"
   },
   {
    "function": "two_time_correlation",
    "summary": "Correlation of two measurements at a given delay",
-   "other_names": [
-    "correlation function",
-    "two-time correlation",
-    "autocorrelation",
-    "quantum regression"
-   ],
+   "other_names": ["correlation function", "two-time correlation", "autocorrelation", "quantum regression"],
    "group": "correlation",
    "whole_task": true,
    "inputs": [
@@ -3136,136 +2041,31 @@
      "meaning": "C(tau), a complex number"
     }
    ],
-   "forms": [
-    "two_time_correlation_f32"
-   ],
+   "forms": ["two_time_correlation_f32"],
    "example": {
     "arguments": {
      "model": {
       "d": 2,
-      "h": [
-       "0j",
-       "0j",
-       "0j",
-       "1+0j"
-      ],
-      "jumps": [
-       "0j",
-       "1+0j",
-       "0j",
-       "0j"
-      ],
-      "rates": [
-       0.5
-      ]
+      "h": ["0j", "0j", "0j", "1+0j"],
+      "jumps": ["0j", "1+0j", "0j", "0j"],
+      "rates": [0.5]
      },
-     "a": [
-      "0j",
-      "1+0j",
-      "0j",
-      "0j"
-     ],
-     "b": [
-      "0j",
-      "0j",
-      "1+0j",
-      "0j"
-     ],
-     "rho": [
-      "0j",
-      "0j",
-      "0j",
-      "1+0j"
-     ],
+     "a": ["0j", "0j", "1+0j", "0j"],
+     "b": ["0j", "1+0j", "0j", "0j"],
+     "rho": ["0j", "0j", "0j", "1+0j"],
      "tau": 1.0,
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "work": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "return": "(0.42078785890539305+0.655338261900256j)"
+    }
    },
    "source": "breuer2002"
   },
   {
    "function": "von_neumann_entropy",
    "summary": "Entropy of a state: 0 if pure, larger if more mixed",
-   "other_names": [
-    "entropy",
-    "quantum entropy",
-    "mixedness",
-    "Shannon entropy of the state"
-   ],
+   "other_names": ["entropy", "quantum entropy", "mixedness", "Shannon entropy of the state"],
    "group": "measure",
    "whole_task": true,
    "inputs": [
@@ -3292,28 +2092,16 @@
      "meaning": "entropy in natural units, 0 to ln(d)"
     }
    ],
-   "forms": [
-    "von_neumann_entropy_f32"
-   ],
+   "forms": ["von_neumann_entropy_f32"],
    "example": {
     "arguments": {
      "d": 2,
-     "rho": [
-      "0.5+0j",
-      "0j",
-      "0j",
-      "0.5+0j"
-     ],
-     "work": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
+     "rho": ["0.5+0j", "0j", "0j", "0.5+0j"],
+     "work": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     },
-    "result": null
+    "result": {
+     "return": 0.6931471805599453
+    }
    },
    "source": "nielsen2000"
   }

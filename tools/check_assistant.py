@@ -102,6 +102,12 @@ def same(a: object, b: object) -> bool:
     return a == b
 
 
+def text(data: Entry) -> str:
+    """Return the JSON text of the data with each list of plain values on one line."""
+    full = json.dumps(data, indent=1, ensure_ascii=False)
+    return re.sub(r"\[\s*([^\[\]{}]*?)\s*\]", lambda m: "[" + " ".join(m[1].split()) + "]", full) + "\n"
+
+
 def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example.
 
@@ -209,9 +215,8 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
-        source.write_text(text, encoding="utf-8")
-        target.write_text(text, encoding="utf-8")
+        source.write_text(text(data), encoding="utf-8")
+        target.write_text(text(data), encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
     if not target.is_file() or target.read_bytes() != source.read_bytes():
         errors.append(f"{target.name} in the package differs from {DATA}: run --write")

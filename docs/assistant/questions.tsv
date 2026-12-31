@@ -17,7 +17,7 @@ Eigenvectors of a Hermitian matrix	hermitian_eigensystem
 How close are two quantum states?	state_fidelity
 Annihilation operator of a mode	destroy
 Creation operator of a mode	create
-Matrix that counts photons	number_operator
+Which matrix gives the photon number of a mode?	number_operator
 State of a mode in a heat bath	thermal_state
 Glauber coherent state vector	coherent_ket
 Pauli Z matrix	spin_z
