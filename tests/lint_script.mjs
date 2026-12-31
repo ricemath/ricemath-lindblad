@@ -127,3 +127,15 @@ for (const language of ['matlab', 'excel']) {
     }));
   }
 }
+if (process.env.LINT_CLEAN_ENV !== '1') {
+  test('script tests pass with empty HOME and system-only PATH', () => {
+    const home = mkdtempSync(join(tmpdir(), 'lindblad-lint-home-'));
+    try {
+      const result = run(process.execPath, ['--test', fileURLToPath(import.meta.url)], root,
+        { HOME: home, PATH: '/usr/bin:/bin', LINT_CLEAN_ENV: '1' });
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+}

@@ -8,3 +8,4 @@ First full lint run exposed a sandbox cache restriction and a COBOL format misma
 All 75 focused selector/prerequisite tests pass. Corrected XLL header discovery to use the compiler installation rather than a filesystem scan; next add moved-command invocation/failure tests.
 Added explicit tests of moved MATLAB and Excel checks, including each linter failure stopping later commands. Package tests are Node-based, so no new Rust test requires external tools in the crate archive.
 Go and COBOL now pass with a writable cache and free-format syntax. Initial XLL failure came from GCC intrinsic headers passed to clang; corrected discovery to the MinGW platform headers. Rechecking all checks after this correction.
+Fourteen lint tests pass, including every moved MATLAB/Excel tool failure. Added a nested clean-environment run because the mw-test launcher itself cannot start with an empty HOME; all assertions still run through mw-test.
