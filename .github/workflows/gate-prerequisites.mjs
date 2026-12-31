@@ -114,6 +114,7 @@ test('gate and called scripts contain no missing-tool skips', () => {
     assert.doesNotMatch(readFileSync(join(repo, path), 'utf8'), /SKIPPED|no maturin:/, path);
   }
   assert.ok(source.indexOf('export RICEMATH_REPO_TESTS=1') < source.indexOf('step "cargo test"'));
+  assert.match(stepBody(source, 'crate package test: unpack the .crate file and run its tests with no python3, node or git'), /unset RICEMATH_REPO_TESTS/);
 });
 for (const comment of ['// eslint-disable-next-line', '// eslint-disable-next-line no-console']) {
   test(`Excel rejects malformed exception: ${comment}`, () => {

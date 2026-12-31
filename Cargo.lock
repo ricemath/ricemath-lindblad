@@ -29,3 +29,7 @@ dependencies = [
  "ricemath-lindblad",
  "ricemath-lindblad-capi",
 ]
+
+[[patch.unused]]
+name = "ricemath-core"
+version = "0.1.3"

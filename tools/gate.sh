@@ -385,7 +385,7 @@ python3 -I -c 'import shutil, sys
 shutil.rmtree(sys.argv[1], ignore_errors=True)' "$pkg_target"
 pkg_log="$pkg_tmp/test.log"
 set +e
-(cd "$pkg_tmp"/unpacked/ricemath-lindblad-* && PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_target" cargo test --offline > "$pkg_log" 2>&1)
+(cd "$pkg_tmp"/unpacked/ricemath-lindblad-* && unset RICEMATH_REPO_TESTS && PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_target" cargo test --offline > "$pkg_log" 2>&1)
 pkg_status=$?
 set -e
 if [ "$pkg_status" -ne 0 ]; then
