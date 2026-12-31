@@ -416,6 +416,8 @@ fn worked_examples_oscillator() -> Result<(), Box<dyn core::error::Error>> {
     let norm: f64 = ket.iter().map(|c| c.norm_sqr()).sum();
     println!("thermal p0 = {:.3}", rho[0].re);
     println!("c1/c0 = {ratio:.1}, norm = {norm:.1}");
+        assert!((rho[0].re - 0.675).abs() < 1e-15);
+        assert!((ratio - 0.5).abs() < 1e-15 && (norm - 1.0).abs() < 1e-14);
     Ok::<(), Box<dyn core::error::Error>>(())
 }
 
@@ -431,6 +433,8 @@ fn worked_examples_population() -> Result<(), Box<dyn core::error::Error>> {
     let purity = purity_of(2, &rho)?;
     println!("excited population = {population:.2}");
     println!("trace = {trace:.1}, purity = {purity:.2}");
+        assert!((population - 0.25).abs() < 1e-15);
+        assert!((trace - 1.0).abs() < 1e-15 && (purity - 0.75).abs() < 1e-15);
     Ok::<(), Box<dyn core::error::Error>>(())
 }
 
@@ -442,6 +446,7 @@ fn worked_examples_qubit_decay() -> Result<(), Box<dyn core::error::Error>> {
     let mut rho = [z; 4];
     qubit_relaxation(1.0, 0.0, 0.0, &rho0, 1.0, &mut rho)?;
     println!("excited population = {:.6}", rho[3].re);
+        assert!((rho[3].re - (-1.0_f64).exp()).abs() < 1e-14);
     Ok::<(), Box<dyn core::error::Error>>(())
 }
 

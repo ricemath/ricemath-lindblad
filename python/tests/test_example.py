@@ -69,3 +69,26 @@ def test_document_sections_and_api_cover_all_exports() -> None:
         ),
     )
     require(names == set(rm.__all__), f"API exports differ: {names ^ set(rm.__all__)}")
+
+
+def test_worked_examples_match_python_blocks_and_printed_results() -> None:
+    """Given worked examples, when each Python block runs, then output matches the page."""
+    page_path = ROOT / "docs/pages/examples.md"
+    if not page_path.is_file():
+        return
+    page = page_path.read_text(encoding="utf-8")
+    blocks = re.findall(r"```python\n(.*?)```", page, re.DOTALL)
+    results = re.findall(r"Printed result:\n\n```text\n(.*?)```", page, re.DOTALL)
+    require(len(blocks) == 3, f"expected 3 Python blocks, got {len(blocks)}")
+    require(len(results) == 3, f"expected 3 result blocks, got {len(results)}")
+    for block, expected in zip(blocks, results, strict=True):
+        completed = subprocess.run(
+            args=[sys.executable, "-c", block],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=True,
+        )
+        require(completed.stdout == expected, completed.stdout)
+        require(not completed.stderr, completed.stderr)
