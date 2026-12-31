@@ -26,7 +26,13 @@ def check_text(name: str, text: str) -> list[str]:
         lowered = line.lower()
         if line.lstrip().startswith("|") and "not on pypi" in lowered:
             continue
-        has_absence = "not on " in lowered or "not yet on " in lowered or "not in " in lowered
+        has_absence = (
+            "not on " in lowered
+            or "not yet on " in lowered
+            or "not in " in lowered
+            or "in no registry" in lowered
+            or "no registry release" in lowered
+        )
         if has_absence and any(registry.lower() in lowered for registry in REGISTRIES):
             errors.append(f"{name}:{number}: stale registry absence text")
     return errors

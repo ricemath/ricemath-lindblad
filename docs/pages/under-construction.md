@@ -8,7 +8,7 @@ These languages have no package yet. Each section tells you what the package wil
 
 ## Ada
 
-Under construction. The package will give a user of Ada the same functions as the Rust library, with plain names and checked inputs. It will be an Ada package that calls the C library. Until then, use the [C page](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md).
+The planned Ada package will give users the same functions as the Rust library, with plain names and checked inputs. For now, use the [C page](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/c-api.md).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
