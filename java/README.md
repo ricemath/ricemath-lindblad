@@ -10,22 +10,6 @@ All formulas use `hbar = 1`. Choose a time unit; rates and angular frequencies u
 ## Install
 
 Use Java 22 or later. The package has no third-party dependency.
-The package `com.ricemath:ricemath-lindblad` is not on Maven Central yet.
-
-Until then, build it from the source. Run these steps in a checkout of the repository:
-
-```sh
-cargo build --release -p ricemath-lindblad-capi
-mkdir -p classes
-javac --release 22 -d classes java/src/main/java/com/ricemath/lindblad/*.java
-jar --create --file ricemath-lindblad.jar -C classes .
-```
-
-Put `ricemath-lindblad.jar` on the class path of your program. Run Java with
-`--enable-native-access=ALL-UNNAMED` and with `-Dricemath.lindblad.lib=/absolute/path/to/library`.
-The library is the file that `cargo build` made in `target/release/`.
-
-When the package is on Maven Central, this command installs it. The jar then holds the C library for each platform.
 
 Maven:
 
@@ -42,6 +26,21 @@ Gradle (Groovy: `implementation 'com.ricemath:ricemath-lindblad:0.1.2'`; Kotlin 
 ```kotlin
 implementation("com.ricemath:ricemath-lindblad:0.1.2")
 ```
+
+If the registry does not have this version, build it from the source:
+
+```sh
+cargo build --release -p ricemath-lindblad-capi
+mkdir -p classes
+javac --release 22 -d classes java/src/main/java/com/ricemath/lindblad/*.java
+jar --create --file ricemath-lindblad.jar -C classes .
+```
+
+Put `ricemath-lindblad.jar` on the class path of your program. Run Java with
+`--enable-native-access=ALL-UNNAMED` and with `-Dricemath.lindblad.lib=/absolute/path/to/library`.
+The library is the file that `cargo build` made in `target/release/`.
+
+The jar holds the C library for each platform.
 
 Platforms in the jar, as `native/<os>-<arch>/<file>`:
 

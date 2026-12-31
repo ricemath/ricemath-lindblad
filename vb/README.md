@@ -12,7 +12,11 @@ wrapper. VBA in Office is not covered: use the page [Excel](https://github.com/r
 
 ## Install
 
-The package is not on NuGet. Build it from the source. Run these steps in a checkout of the repository:
+```sh
+dotnet add package RiceMath.Lindblad --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
 
 ```sh
 cargo build --release -p ricemath-lindblad-capi

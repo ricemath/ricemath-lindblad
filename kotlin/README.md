@@ -13,8 +13,13 @@ JVM with Java 22 or later. It does not run on Android.
 
 ## Install
 
-The package is not on Maven Central. Build it from the source. Run these steps in a checkout of
-the repository. They need `kotlinc`, `javac` and `cargo`:
+The Kotlin wrapper uses the Java package:
+
+```kotlin
+implementation("com.ricemath:ricemath-lindblad:0.1.2")
+```
+
+If the registry does not have this version, build it from the source. The steps need `kotlinc`, `javac` and `cargo`:
 
 ```sh
 cargo build --release -p ricemath-lindblad-capi

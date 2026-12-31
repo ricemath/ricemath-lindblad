@@ -5,8 +5,8 @@ The XLL is a native add-in for 64-bit Excel for Windows. It adds the `LINDBLAD.<
 ## Install
 
 The XLL supports **64-bit Excel for Windows only**, using double precision over the static
-C library. It is not published and is not signed. The add-in
-is never code-signed. There is no signing step or certificate placeholder in the build.
+C library. It is not signed. The add-in is never code-signed. There is no signing step or
+certificate placeholder in the build.
 
 Do these steps by hand on your computer, on Windows.
 

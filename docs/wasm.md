@@ -1,6 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The workspace member `wasm/` (crate `ricemath-lindblad-wasm`, not published) builds a WebAssembly
+The workspace member `wasm/` (crate `ricemath-lindblad-wasm`) builds a WebAssembly
 module with a plain C ABI: no wasm-bindgen and no import. It uses the core crate and the detail
 record of the C library `capi/` (see `docs/c-api.md`).
 
