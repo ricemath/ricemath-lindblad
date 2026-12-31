@@ -1,0 +1,23 @@
+# Plain names without independent numerical reference rows.
+new	constructor or complex pair: input checks and direct field identities in tests/edge_inputs.rs
+dim	exact stored dimension: compared as integers in tests/properties.rs
+jump_count	exact channel count: compared as integers in tests/properties.rs
+hamiltonian	stored input slice: compared directly in tests/edge_inputs.rs
+jump	stored channel slice: pinned in tests/plain_api.rs; boundary indices in tests/edge_inputs.rs
+rate	stored coefficient: pinned and compared by bits in tests/properties.rs
+real	unchecked complex arithmetic: direct IEEE edge checks and pins in tests/plain_api.rs
+zero	unchecked complex arithmetic: direct IEEE edge checks and pins in tests/plain_api.rs
+one	unchecked complex arithmetic: direct IEEE edge checks and pins in tests/plain_api.rs
+conj	unchecked complex arithmetic: direct IEEE edge checks and pins in tests/plain_api.rs
+norm_sqr	unchecked complex arithmetic: direct IEEE edge checks and pins in tests/plain_api.rs
+abs	unchecked complex arithmetic: direct IEEE edge checks and pins in tests/plain_api.rs
+scale	unchecked complex arithmetic: direct IEEE edge checks and pins in tests/plain_api.rs
+div_real	unchecked complex arithmetic: direct IEEE edge checks and pins in tests/plain_api.rs
+mul_neg_i	unchecked complex arithmetic: direct IEEE edge checks and pins in tests/plain_api.rs
+max_part	unchecked complex arithmetic: direct IEEE edge checks and pins in tests/plain_api.rs
+is_finite	unchecked complex arithmetic: direct IEEE edge checks and pins in tests/plain_api.rs
+version	gives C version text; capi/tests/replay.rs
+error_kind	classifies C integer status; capi/tests/replay.rs
+error_kind_name	gives C status text; capi/tests/replay.rs
+batch_kernel	gives kernel text; tests/batch.rs
+force_scalar_kernel	boolean control; tests/batch.rs

@@ -174,6 +174,11 @@ pub fn jump_probabilities<T: Float>(
         set(out, k, p);
         total = total + p;
     }
+    if total.is_nan() {
+        return Err(Error::NoValue {
+            reason: "jump probabilities contain NaN",
+        });
+    }
     Ok(total)
 }
 
@@ -246,7 +251,7 @@ pub fn apply_jump<T: Float>(
     normalize_into(d, &v, out).ok_or(Error::NoValue {
         reason: "zero jump ket",
     })?;
-    Ok(())
+    crate::generator::check_result(d, out)
 }
 
 /// Normalizes the first `d` entries without input checks; returns `None` for zero.

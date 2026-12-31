@@ -23,7 +23,7 @@ func QubitRelaxation[T Float](gamma1, gammaPhi, omega T, rho0 []Complex[T], t T,
 	rotation := NewComplex(cos(phase), -sin(phase))
 	ground0, excited0 := hermitianAt(rho0, 0, 0).Re, hermitianAt(rho0, 1, 1).Re
 	writeQubit(out, ground0+T(excited0*remain), hermitianAt(rho0, 1, 0).Mul(rotation).Scale(envelope), T(excited0*decay))
-	return nil
+	return checkResult(out[:4])
 }
 
 func qubitChecks[T Float](gamma1, gammaPhi, omega T, rho0 []Complex[T], t T, out []Complex[T]) error {
@@ -55,7 +55,7 @@ func DrivenQubitSteadyState[T Float](omegaRabi, detuning, gamma1, gammaPhi T, ou
 	driveDecay := T(drive * decay)
 	coherence := NewComplex(-(T(driveDecay*delta) / den), -(T(driveDecay*gamma2) / den))
 	writeQubit(out, (T(decayQuad*2)+weight)/den, coherence, weight/den)
-	return nil
+	return checkResult(out[:4])
 }
 
 // QubitThermalRelaxation writes the 2x2 state after relaxation toward a thermal bath, with down/up rates gamma1*(nbar+1) and gamma1*nbar; the real trace of rho0 is kept.

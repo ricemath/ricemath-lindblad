@@ -221,6 +221,10 @@ pub fn driven_qubit_steady_state_batch<T: Float>(
     want("gamma_phi", n, gamma_phi.len())?;
     want("out", n * 4, out.len())?;
     let done = kernel::fast_driven(omega_rabi, detuning, gamma1, gamma_phi, out);
+    for (index, lane) in out.chunks_exact(4).take(done).enumerate() {
+        crate::generator::check_result(4, lane)
+            .map_err(|error| BatchError::Lane { index, error })?;
+    }
     let lanes = omega_rabi
         .iter()
         .zip(detuning)

@@ -94,7 +94,7 @@ pub fn lindblad_rhs<T: Float>(
     check_room("out", out.len(), d * d)?;
     check_room("work", work.len(), 2 * d * d)?;
     rhs_into(model, rho, out, work);
-    Ok(())
+    check_result(d * d, out)
 }
 
 /// Builds the matrix that maps a flattened state to its rate of change.
@@ -158,7 +158,7 @@ pub fn liouvillian<T: Float>(
     check_room("out", out.len(), d * d * d * d)?;
     check_room("work", work.len(), d * d)?;
     liouvillian_into(model, out, work);
-    Ok(())
+    check_result(d * d * d * d, out)
 }
 
 /// Builds the energy matrix including survival loss between jumps.
@@ -217,7 +217,7 @@ pub fn effective_hamiltonian<T: Float>(
     let d = model.dim();
     check_room("out", out.len(), d * d)?;
     heff_into(model, out);
-    Ok(())
+    check_result(d * d, out)
 }
 
 /// `(L^dagger L)_ij` of the `d x d` matrix `l` (the sum over the row index ascending).
@@ -360,6 +360,17 @@ pub(crate) fn heff_into<T: Float>(model: &Model<'_, T>, out: &mut [Complex<T>]) 
             let half = acc.scale(T::HALF);
             set(out, i * d + j, herm_at(h, d, i, j) + half.mul_neg_i());
         }
+    }
+}
+
+/// Rejects NaN from arithmetic overflow in a computed matrix prefix.
+pub(crate) fn check_result<T: Float>(n: usize, out: &[Complex<T>]) -> Result<(), Error> {
+    if out.iter().take(n).all(|z| !z.re.is_nan() && !z.im.is_nan()) {
+        Ok(())
+    } else {
+        Err(Error::NoValue {
+            reason: "the computed matrix contains NaN",
+        })
     }
 }
 
