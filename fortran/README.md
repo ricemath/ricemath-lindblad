@@ -18,8 +18,6 @@ You need a Fortran compiler (`gfortran`), the Fortran package manager `fpm`, and
 fpm run --link-flag "-Ltarget/release -lricemath_lindblad_capi -ldl -lpthread -lm"
 ```
 
-There is no release of the package yet. Build it from a checkout.
-
 ## Example
 
 This program finds the purity of a qubit state and the norm of a vector.
@@ -800,7 +798,7 @@ Fortran call: `rm_lindblad_jump_trajectory`
 
 Newest first. The notes show only what a Fortran user can see.
 
-- **Unreleased:** The Fortran module `ricemath_lindblad` has all 41 functions in double precision. It has no release yet. Build it from a checkout.
+- The Fortran module `ricemath_lindblad` has all 41 functions in double precision.
 - The Rust crate `ricemath-lindblad` 0.1.1 and 0.1.0 are on crates.io. They are not part of the Fortran module.
 
 ## Source

@@ -14,6 +14,12 @@ The package calls the C library through FFI. It keeps no native state after a ca
 ## Install
 
 You need PHP 8.2 or later and the FFI extension.
+```sh
+composer require ricemath/lindblad:0.1.2
+```
+
+If the registry does not have this version, build it from the source:
+
 Copy the `php/` folder from a checkout of this repository.
 Build the C library:
 
@@ -44,7 +50,6 @@ Use a Composer path repository in your own project. Put this in your `composer.j
 ```
 
 Run `composer update` in your project.
-The package is not on Packagist.
 
 The loader checks three places, in this order.
 It loads the file named by `RICEMATH_LINDBLAD_LIB` when that variable is set.
