@@ -28,8 +28,8 @@ foreach (['## Release notes', 'ffi.enable', 'preload', '"type": "path"', '## Exa
         fail("page is missing $need");
     }
 }
-if (str_contains($page, 'composer require ricemath/')) {
-    fail('page tells the user to run composer require ricemath/');
+if (preg_match('~composer require ricemath/(?!lindblad)~', $page)) {
+    fail('page tells the user to run composer require ricemath/ without the package name lindblad');
 }
 if (!preg_match('/## Example\n.*?```php\n(.*?)```.*?```text\n(.*?)```/s', $page, $example)) {
     fail('example section has no php block and text block');

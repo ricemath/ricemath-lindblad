@@ -8,7 +8,7 @@ It uses dense matrices with up to 16 levels. The matrix exponential accepts up t
 All formulas use `hbar = 1`. Choose a time unit; rates and angular frequencies use its inverse.
 
 This package is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release.
-The package is not on a Swift package index. Use it from the source, as below.
+Use it from the source, as below.
 
 ## Install
 
