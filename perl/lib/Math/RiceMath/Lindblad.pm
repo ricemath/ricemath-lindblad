@@ -68,7 +68,7 @@ Math::RiceMath::Lindblad - Calculate how a small open quantum system changes in 
 
 =head1 VERSION
 
-This document describes version v0.1.1.
+This document describes version v0.1.2.
 
 =head1 SYNOPSIS
 
