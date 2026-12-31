@@ -1,7 +1,7 @@
 // Isolated checks of the language selector and required tools; no native library is needed.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,11 +41,11 @@ function fixture(check) {
     git('update-ref', 'refs/remotes/origin/main', 'HEAD');
     const stub = (name, status) => {
       const path = join(directory, 'bin', name);
-      writeFileSync(path, `#!/bin/sh\necho CALL:${name} "$@"\nexit ${status}\n`);
+      writeFileSync(path, `#!/bin/sh\nprintf '%s\\n' '${name}' "$@" >> '${directory}/calls'\necho CALL:${name} "$@"\nexit ${status}\n`);
       chmodSync(path, 0o755);
     };
     const lint = (...args) => run('/bin/sh', ['tools/lint.sh', ...args], directory, env);
-    check({ directory, git, stub, lint });
+    check({ directory, git, stub, lint, env });
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -62,6 +62,7 @@ test('untracked language file selects and checks only that language', () => fixt
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout, /lint: wasm is done/);
   assert.doesNotMatch(result.stdout, /lint: php/);
+  assert.match(readFileSync(join(directory, 'calls'), 'utf8'), /wasm\/new.js/);
 }));
 test('committed and tracked changes select only their language', () => fixture(({ directory, git, stub, lint }) => {
   stub('php', 0);
@@ -97,3 +98,32 @@ test('all checks continue after failure and list checks without tools', () => fi
   assert.match(result.stdout, /lint: wasm has findings/);
   assert.match(result.stdout, /lint: php is done/);
 }));
+
+for (const language of ['matlab', 'excel']) {
+  const tools = language === 'matlab' ? ['mh_style', 'mh_lint', 'mh_metric'] : ['tsc', 'eslint', 'prettier'];
+  for (const failure of [undefined, ...tools]) {
+    test(`${language} invokes moved checks and propagates ${failure ?? 'no'} failure`, () => fixture(({ directory, stub, lint, env }) => {
+      mkdirSync(join(directory, language));
+      symlinkSync('/bin/bash', join(directory, 'bin/bash'));
+      stub('python3', 0);
+      env.RICEMATH_JS_TOOLS = join(directory, 'js');
+      mkdirSync(join(directory, 'js/node_modules/@types/node'), { recursive: true });
+      for (const tool of tools) stub(tool, tool === failure ? 9 : 0);
+      const result = lint(language);
+      assert.equal(result.status, failure === undefined ? 0 : 1, result.stdout + result.stderr);
+      const calls = readFileSync(join(directory, 'calls'), 'utf8');
+      for (const tool of tools.slice(0, failure === undefined ? tools.length : tools.indexOf(failure) + 1)) {
+        assert.ok(calls.includes(tool), calls);
+      }
+      if (failure !== undefined) {
+        assert.match(result.stdout, new RegExp(`lint: ${language} has findings`));
+        for (const later of tools.slice(tools.indexOf(failure) + 1)) assert.ok(!calls.includes(later), calls);
+      }
+      if (language === 'excel' && failure === undefined) {
+        assert.match(calls, /excel\/eslint.config.mjs/);
+        assert.match(calls, /--max-warnings\n0/);
+        assert.match(calls, /--check\nexcel/);
+      }
+    }));
+  }
+}

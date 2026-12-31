@@ -6,3 +6,4 @@ Focused selector tests fail as expected without tools/lint.sh; implementing the 
 Six isolated Node regressions now pass, including clean/shared history, untracked selection, findings, missing tools and all-language continuation. Moved independent checks; the full language lint run is underway.
 First full lint run exposed a sandbox cache restriction and a COBOL format mismatch: these sources use free format. Corrected format and switched Perl discovery to tracked/untracked git paths to avoid altered find output.
 All 75 focused selector/prerequisite tests pass. Corrected XLL header discovery to use the compiler installation rather than a filesystem scan; next add moved-command invocation/failure tests.
+Added explicit tests of moved MATLAB and Excel checks, including each linter failure stopping later commands. Package tests are Node-based, so no new Rust test requires external tools in the crate archive.
