@@ -1,1 +1,2 @@
 - Add tools/lint.sh for independent language checks, changed-folder selection, mandatory tools, and isolated regression tests; run all language checks in the gate.
+- Exclude deleted tracked files from lint inputs while checking new files in the same language folder.
