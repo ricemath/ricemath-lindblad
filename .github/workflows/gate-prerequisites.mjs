@@ -54,7 +54,7 @@ function runGate({ missing = [], rustupFailure = false, scoped = false } = {}) {
       }
       writeExecutable(bin, tool, body);
     }
-    if (missing.includes('@types/node')) rmSync(join(root, '.local/share/ricemath-js-tools/node_modules/@types/node'));
+    if (missing.includes('@types/node')) rmSync(join(root, '.local/share/ricemath-js-tools/node_modules/@types/node'), { recursive: true });
     // Execute the actual startup prefix. No build or whole-gate command runs in these tests.
     const boundary = source.indexOf('\npython3 -I tools/parts.py --write');
     assert.ok(boundary > 0);
