@@ -53,18 +53,6 @@ fn first_calls<T: Float>() -> Vec<(&'static str, String)> {
     ];
     let psi = [a, Complex::new(f(-0.413), f(0.719))];
     pins! {
-        Complex::new(f(0.317), f(-0.219));
-        Complex::real(f(-0.713));
-        Complex::<T>::zero();
-        Complex::<T>::one();
-        a.conj();
-        a.norm_sqr();
-        a.abs();
-        a.scale(f(0.731));
-        a.div_real(f(-0.337));
-        a.mul_neg_i();
-        a.max_part();
-        a.is_finite();
         Model::new(2, &h, &lower, &rates);
         m.dim();
         m.jump_count();
@@ -117,9 +105,31 @@ fn first_calls<T: Float>() -> Vec<(&'static str, String)> {
         with(&[z; 4], |out| driven_qubit_steady_state_batch(&[f(0.731)], &[f(-0.319)], &[f(0.713)], &[f(0.193)], out));
     }.to_vec()
 }
+fn other_calls<T: Float>() -> Vec<(&'static str, String)> {
+    let f = T::from_f64;
+    let a = Complex::new(f(0.317), f(-0.219));
+    pins! {
+        Complex::new(f(0.317), f(-0.219));
+        Complex::real(f(-0.713));
+        Complex::<T>::zero();
+        Complex::<T>::one();
+        a.conj();
+        a.norm_sqr();
+        a.abs();
+        a.scale(f(0.731));
+        a.div_real(f(-0.337));
+        a.mul_neg_i();
+        a.max_part();
+        a.is_finite();
+    }
+    .to_vec()
+}
 fn calls() -> String {
     let mut out = String::new();
-    for (precision, calls) in [("f64", first_calls::<f64>()), ("f32", first_calls::<f32>())] {
+    for (precision, calls) in [
+        ("f64", [first_calls::<f64>(), other_calls::<f64>()].concat()),
+        ("f32", [first_calls::<f32>(), other_calls::<f32>()].concat()),
+    ] {
         for (call, result) in calls {
             let call: Vec<&str> = call.split_whitespace().collect();
             out += &(precision.to_string() + " " + &call.join(" ") + "\t" + &result + "\n");

@@ -233,7 +233,7 @@ pub fn driven_qubit_steady_state<T: Float>(
         coherence,
         weight / denominator,
     );
-    Ok(())
+    crate::generator::check_result(4, out)
 }
 
 /// Computes qubit relaxation with both energy loss and thermal excitation.

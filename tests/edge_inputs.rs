@@ -226,6 +226,22 @@ fn probe<T: Float>(row: &Row, v: &V<T>, args: &[f64]) {
     });
 }
 fn numerical_edges<T: Float>(names: &[&str]) {
+    let tiny = T::MIN_POSITIVE * T::EPSILON;
+    let special = [
+        T::NAN,
+        T::INFINITY,
+        -T::INFINITY,
+        T::ZERO,
+        -T::ZERO,
+        tiny,
+        -tiny,
+        T::MIN_POSITIVE,
+        T::MAX,
+        -T::MAX,
+        T::ONE,
+        -T::ONE,
+    ]
+    .map(Float::to_f64);
     for row in FUNCTIONS.iter().filter(|row| names.contains(&row.0)) {
         let good = base::<T>(row.0);
         let [o, r, w] = row.3;
@@ -245,8 +261,8 @@ fn numerical_edges<T: Float>(names: &[&str]) {
         );
         for i in 0..good.s.len() {
             for j in i..good.s.len() {
-                for x in SPECIAL {
-                    for y in SPECIAL {
+                for x in special {
+                    for y in special {
                         let mut v = good.clone();
                         v.s[j] = T::from_f64(y);
                         v.s[i] = T::from_f64(x);
@@ -265,7 +281,7 @@ fn numerical_edges<T: Float>(names: &[&str]) {
                 2 * slice(&mut good.clone(), name).len()
             };
             for i in 0..n {
-                for x in SPECIAL {
+                for x in special {
                     let mut v = good.clone();
                     if *name == "rates" {
                         v.rates[i] = T::from_f64(x);
