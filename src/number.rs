@@ -241,6 +241,7 @@ mod tests {
 
     #[test]
     fn exact_arithmetic_and_its_limits() {
+        assert_eq!((1_i64, 3_i64).to_fraction(), Fraction::new(1, 3));
         let one_third = Fraction::new(1, 3);
         let one_sixth = Fraction::new(1, 6);
         assert_eq!(
