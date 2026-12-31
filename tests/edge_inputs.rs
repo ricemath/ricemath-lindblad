@@ -275,45 +275,48 @@ fn numerical_edges<T: Float>(names: &[&str]) {
                 }
             }
         }
-        for name in row.2 {
-            let n = if *name == "rates" {
-                good.rates.len()
-            } else if *name == "u" {
-                good.u.len()
-            } else {
-                2 * slice(&mut good.clone(), name).len()
-            };
-            for i in 0..n {
-                for x in special {
-                    let mut v = good.clone();
-                    if *name == "rates" {
-                        v.rates[i] = T::from_f64(x);
-                    } else if *name == "u" {
-                        v.u[i] = T::from_f64(x);
+        slice_edges(row, &good, &special);
+    }
+}
+fn slice_edges<T: Float>(row: &Row, good: &V<T>, special: &[f64; 12]) {
+    for name in row.2 {
+        let n = if *name == "rates" {
+            good.rates.len()
+        } else if *name == "u" {
+            good.u.len()
+        } else {
+            2 * slice(&mut good.clone(), name).len()
+        };
+        for i in 0..n {
+            for &x in special {
+                let mut v = good.clone();
+                if *name == "rates" {
+                    v.rates[i] = T::from_f64(x);
+                } else if *name == "u" {
+                    v.u[i] = T::from_f64(x);
+                } else {
+                    let z = &mut slice(&mut v, name)[i / 2];
+                    if i % 2 == 0 {
+                        z.re = T::from_f64(x);
                     } else {
-                        let z = &mut slice(&mut v, name)[i / 2];
-                        if i % 2 == 0 {
-                            z.re = T::from_f64(x);
-                        } else {
-                            z.im = T::from_f64(x);
-                        }
+                        z.im = T::from_f64(x);
                     }
-                    probe(row, &v, &[x]);
                 }
+                probe(row, &v, &[x]);
             }
         }
-        for name in row
-            .2
-            .iter()
-            .filter(|name| **name != "rates" && **name != "u")
-        {
-            let n = slice(&mut good.clone(), name).len();
-            for i in 0..n {
-                for sign in [-1.0, 1.0] {
-                    let mut v = good.clone();
-                    slice(&mut v, name)[i] = Complex::new(T::MAX, T::MAX * T::from_f64(sign));
-                    probe(row, &v, &[]);
-                }
+    }
+    for name in row
+        .2
+        .iter()
+        .filter(|name| **name != "rates" && **name != "u")
+    {
+        let n = slice(&mut good.clone(), name).len();
+        for i in 0..n {
+            for sign in [-1.0, 1.0] {
+                let mut v = good.clone();
+                slice(&mut v, name)[i] = Complex::new(T::MAX, T::MAX * T::from_f64(sign));
+                probe(row, &v, &[]);
             }
         }
     }

@@ -97,7 +97,7 @@ func checkUniforms[T Float](uniforms []T) error {
 			return invalid("uniforms", "must be finite and strictly between 0 and 1")
 		}
 	}
-	return checkResult(out[:d])
+	return nil
 }
 
 func nextUniform[T Float](uniforms []T) (sample T, rest []T, err error) {
@@ -128,14 +128,14 @@ func trajEvolve[T Float](d int, x []Complex[T], t T, phi, work []Complex[T]) (T,
 	for i := range d {
 		sum += get(phi, i).NormSqr()
 	}
-	return sum, nil
+	return sum, checkResult(phi[:d])
 }
 
 func trajNormalize[T Float](d int, psi, out []Complex[T]) error {
 	if _, ok := normalizeInto(d, psi, out); !ok {
 		return &NoValueError{Reason: "zero ket"}
 	}
-	return nil
+	return checkResult(out[:d])
 }
 
 func waitingTime[T Float](d int, x []Complex[T], rem, r T, phi, work []Complex[T]) (T, error) {
