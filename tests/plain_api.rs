@@ -131,3 +131,5 @@ fn the_version_of_libm_is_exact() {
 // not here: batch_kernel: returns a kernel name; tests/batch.rs checks it.
 // not here: force_scalar_kernel: boolean control tested in tests/batch.rs.
 // not here: version: C ABI metadata; capi/tests/replay.rs checks it.
+// not here: error_kind: C status classification tested in capi/tests/replay.rs.
+// not here: error_kind_name: C status text tested in capi/tests/replay.rs.

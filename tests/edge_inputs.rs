@@ -275,3 +275,47 @@ fn model_methods() {
 }
 // not here: batch_kernel: reports the selected kernel name without numerical input.
 // not here: force_scalar_kernel: boolean control, exercised in tests/batch.rs.
+
+// not here: version: C metadata has no numerical input; capi/tests/replay.rs checks it.
+// not here: error_kind: C status classification; capi/tests/replay.rs checks its integer domain.
+// not here: error_kind_name: C status text; capi/tests/replay.rs checks it.
+// Complex operations deliberately follow unchecked IEEE arithmetic, as documented in
+// docs/methods/complex.md (each Range and errors paragraph); only these calls permit NaN.
+#[test]
+fn complex_ieee_edges() {
+    for x in SPECIAL {for y in SPECIAL {for s in SPECIAL {
+        let result=catch_unwind(|| {
+            let a=Complex::new(x,y);
+            (Complex::real(x),Complex::<f64>::zero(),Complex::<f64>::one(),a.conj(),a.norm_sqr(),a.abs(),a.scale(s),a.div_real(s),a.mul_neg_i(),a.max_part(),a.is_finite())
+        });
+        assert!(result.is_ok(),"complex methods panicked: {x:?},{y:?},{s:?}");
+    }}}
+}
+#[test]
+fn batch_edges() {
+    for x in SPECIAL {for y in SPECIAL {for z in SPECIAL {
+        run("bloch_state_batch",&[x,y,z],|| {
+            let mut out=[Complex::zero();4];
+            batch::bloch_state_batch(&[x],&[y],&[z],&mut out).map(|()|out)
+        });
+    }}}
+    for row in &FUNCTIONS {if row.0=="driven_qubit_steady_state" {
+        for i in 0..4 {for x in SPECIAL {
+            let mut a=[0.713,0.319,0.617,0.193]; a[i]=x;
+            run("driven_qubit_steady_state_batch",&a,|| {
+                let mut out=[Complex::zero();4];
+                batch::driven_qubit_steady_state_batch(&[a[0]],&[a[1]],&[a[2]],&[a[3]],&mut out).map(|()|out)
+            });
+        }}
+    }}
+    for i in 0..8 {for x in SPECIAL {
+        run("bloch_vector_batch",&[x],|| {
+            let mut rho=[Complex::real(0.5),Complex::zero(),Complex::zero(),Complex::real(0.5)];
+            if i%2==0 {rho[i/2].re=x;} else {rho[i/2].im=x;}
+            let mut out=[0.0;3]; batch::bloch_vector_batch(&rho,&mut out).map(|()|out)
+        });
+    }}
+    assert!(batch::bloch_state_batch(&[0.1],&[],&[0.3],&mut []).is_err());
+    assert!(batch::bloch_vector_batch::<f64>(&[],&mut [0.0;3]).is_err());
+    assert!(batch::driven_qubit_steady_state_batch(&[0.1],&[],&[0.3],&[0.2],&mut []).is_err());
+}
