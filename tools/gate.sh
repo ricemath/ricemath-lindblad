@@ -6,6 +6,7 @@ set -euo pipefail
 # Every tool folder the gate adds, once, before any build.
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 cd "$(dirname "$0")/.."
+ROOT="$PWD"
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -319,7 +320,7 @@ PYEOF
 
 step "crate package test: unpack the .crate file and run its tests with no python3, node or git"
 rm -f target/package/ricemath-lindblad-*.crate
-cargo package --no-verify --allow-dirty --offline
+cargo package --no-verify --allow-dirty --offline --config "patch.crates-io.ricemath-core.path='$ROOT/vendor/generated/num-core'"
 crates=(target/package/ricemath-lindblad-*.crate)
 if [ "${#crates[@]}" -ne 1 ] || [ ! -f "${crates[0]}" ]; then fail "expected exactly one .crate file"; fi
 pkg_tmp=$(mktemp -d)
@@ -342,7 +343,7 @@ python3 -I -c 'import shutil, sys
 shutil.rmtree(sys.argv[1], ignore_errors=True)' "$pkg_target"
 pkg_log="$pkg_tmp/test.log"
 set +e
-(cd "$pkg_tmp"/unpacked/ricemath-lindblad-* && PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_target" cargo test --offline > "$pkg_log" 2>&1)
+(cd "$pkg_tmp"/unpacked/ricemath-lindblad-* && PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$pkg_target" cargo test --offline --config "patch.crates-io.ricemath-core.path='$ROOT/vendor/generated/num-core'" > "$pkg_log" 2>&1)
 pkg_status=$?
 set -e
 if [ "$pkg_status" -ne 0 ]; then
