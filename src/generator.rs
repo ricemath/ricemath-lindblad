@@ -363,6 +363,17 @@ pub(crate) fn heff_into<T: Float>(model: &Model<'_, T>, out: &mut [Complex<T>]) 
     }
 }
 
+/// Rejects NaN from arithmetic overflow in a computed matrix prefix.
+pub(crate) fn check_result<T: Float>(n: usize, out: &[Complex<T>]) -> Result<(), Error> {
+    if out.iter().take(n).all(|z| !z.re.is_nan() && !z.im.is_nan()) {
+        Ok(())
+    } else {
+        Err(Error::NoValue {
+            reason: "the computed matrix contains NaN",
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{effective_hamiltonian, lindblad_rhs, liouvillian};
@@ -448,16 +459,5 @@ mod tests {
             effective_hamiltonian(&model, &mut out[..2]),
             Err(Error::InvalidInput { name: "out", .. })
         ));
-    }
-}
-
-/// Rejects NaN from arithmetic overflow in a computed matrix prefix.
-pub(crate) fn check_result<T: Float>(n: usize, out: &[Complex<T>]) -> Result<(), Error> {
-    if out.iter().take(n).all(|z| !z.re.is_nan() && !z.im.is_nan()) {
-        Ok(())
-    } else {
-        Err(Error::NoValue {
-            reason: "the computed matrix contains NaN",
-        })
     }
 }

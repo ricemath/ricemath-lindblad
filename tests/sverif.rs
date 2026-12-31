@@ -4249,8 +4249,12 @@ mod second {
 
     /// D7.4: each error branch with a literal reason in `src/`, and the test that reaches it. The
     /// argument checks (`check_*`) are covered per function by the edge table, not listed here.
-    const BRANCHES: [(&str, &str); 16] = [
+    const BRANCHES: [(&str, &str); 17] = [
         ("jump limit", "edge_trajectory"),
+        (
+            "the computed matrix contains NaN",
+            "every_error_branch_is_listed_and_reached",
+        ),
         (
             "jump probabilities contain NaN",
             "every_error_branch_is_listed_and_reached",
@@ -4305,6 +4309,7 @@ mod second {
         // branches that no other test reaches are reached here.
         let sources = [
             include_str!("../src/adaptive.rs"),
+            include_str!("../src/generator.rs"),
             include_str!("../src/expm.rs"),
             include_str!("../src/jumps.rs"),
             include_str!("../src/observe.rs"),
@@ -4353,6 +4358,11 @@ mod second {
         let jump = [C::real(f64::MAX)];
         let rates = [0.0];
         let m = Model::new(1, &h, &jump, &rates).unwrap();
+        let huge = C::new(f64::MAX, f64::MAX);
+        no_value(
+            expectation(1, &[huge], &[huge]),
+            "the computed matrix contains NaN",
+        );
         no_value(
             jump_probabilities(&m, &[C::one()], &mut [0.0]),
             "jump probabilities contain NaN",
