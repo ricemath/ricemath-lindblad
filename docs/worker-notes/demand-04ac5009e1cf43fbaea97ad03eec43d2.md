@@ -14,3 +14,4 @@ Focused Rust gate-scope (1 test) and lint-standard (4 tests) pass; parts check a
 All 16 script tests pass through mw-test (5 seconds), including empty HOME/system PATH and a package copy without tools/. The final lint run has passed XLL; checking remaining languages and the total elapsed time.
 All 16 language checks passed in the serial --all run: exit 0, real 163.65 seconds. This meets the three-minute requirement. Full gate remains reserved for merge tests as instructed.
 The final script limits execution to two independent languages at a time, with separate scratch directories, for headroom below the time limit. All 85 focused Node tests pass, including the new package and environment guards.
+The two-worker --all run passed in 91.53 seconds. Final review found two remaining independent checks (C99/C++ headers and MATLAB MEX source analysis); moved these into the same script and extended failure tests before the last validation.
