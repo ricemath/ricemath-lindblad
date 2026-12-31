@@ -1,0 +1,1 @@
+- Add docs/assistant/functions.json and questions.tsv, tools/check_assistant.py with a gate step, and ship assistant.json in the Python wheel.
