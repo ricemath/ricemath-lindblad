@@ -100,9 +100,14 @@ fn every_plain_function_has_a_report_or_a_factual_gap() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let gaps = std::fs::read_to_string(root.join("docs/validation-gaps.tsv")).unwrap();
     for name in api_names::plain_functions() {
-        let gap = gaps.lines().filter(|line| !line.starts_with('#'))
+        let gap = gaps
+            .lines()
+            .filter(|line| !line.starts_with('#'))
             .filter_map(|line| line.split_once('\t'))
-            .any(|(key,reason)|key==name && !reason.trim().is_empty());
-        assert!(reported().contains(&name.as_str()) || gap, "validation report lacks {name}");
+            .any(|(key, reason)| key == name && !reason.trim().is_empty());
+        assert!(
+            reported().contains(&name.as_str()) || gap,
+            "validation report lacks {name}"
+        );
     }
 }

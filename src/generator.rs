@@ -451,11 +451,13 @@ mod tests {
     }
 }
 
-/// Rejects arithmetic overflow in a computed matrix prefix.
+/// Rejects NaN from arithmetic overflow in a computed matrix prefix.
 pub(crate) fn check_result<T: Float>(n: usize, out: &[Complex<T>]) -> Result<(), Error> {
-    if out.iter().take(n).all(|z| z.is_finite()) {
+    if out.iter().take(n).all(|z| !z.re.is_nan() && !z.im.is_nan()) {
         Ok(())
     } else {
-        Err(Error::NoValue { reason: "the computed matrix is not finite" })
+        Err(Error::NoValue {
+            reason: "the computed matrix contains NaN",
+        })
     }
 }

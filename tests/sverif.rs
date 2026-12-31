@@ -1648,7 +1648,12 @@ fn later_fixture_keys() -> std::collections::HashSet<(String, String, Vec<u32>)>
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data");
     let mut keys = std::collections::HashSet::new();
     for entry in std::fs::read_dir(dir).expect("tests/data") {
-        let text = std::fs::read_to_string(entry.expect("entry").path()).expect("data file");
+        let path = entry.expect("entry").path();
+        // Plain-call pins are checked by plain_api.rs; they are not oracle fixtures.
+        if path.file_name().is_some_and(|name| name == "plain_api.tsv") {
+            continue;
+        }
+        let text = std::fs::read_to_string(path).expect("data file");
         let mut lines = text
             .lines()
             .filter(|l| !l.starts_with('#') && !l.is_empty());
@@ -3142,6 +3147,10 @@ fn manifest_lists_every_data_file() {
     let mut files = 0;
     for entry in std::fs::read_dir(dir).expect("tests/data") {
         let name = entry.expect("entry").file_name();
+        // The baseline pins have their own reader and are not generated oracle values.
+        if name == "plain_api.tsv" {
+            continue;
+        }
         let line_end = format!("  tests/data/{}", name.to_string_lossy());
         assert!(
             manifest.lines().any(|l| l.ends_with(&line_end)),

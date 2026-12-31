@@ -1,18 +1,36 @@
 //! Every plain numerical call handles special scalars, slice elements and wrong lengths without panic or NaN.
 #[cfg(test)]
 mod common;
-use ricemath_lindblad::*;
-use ricemath_lindblad::qubit::{qubit_relaxation as relax, qubit_thermal_relaxation as thermal_relax, driven_qubit_steady_state as driven};
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
+use ricemath_lindblad::qubit::{
+    driven_qubit_steady_state as driven, qubit_relaxation as relax,
+    qubit_thermal_relaxation as thermal_relax,
+};
+use ricemath_lindblad::*;
 use std::panic::catch_unwind;
-const SPECIAL: [f64;12] = [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 0.0, -0.0,
-    5.0e-324, -5.0e-324, f64::MIN_POSITIVE, f64::MAX, f64::MIN, 1.0, -1.0];
-fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R,E>) {
+const SPECIAL: [f64; 12] = [
+    f64::NAN,
+    f64::INFINITY,
+    f64::NEG_INFINITY,
+    0.0,
+    -0.0,
+    5.0e-324,
+    -5.0e-324,
+    f64::MIN_POSITIVE,
+    f64::MAX,
+    f64::MIN,
+    1.0,
+    -1.0,
+];
+fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
     let result = catch_unwind(AssertUnwindSafe(call));
     let result = result.unwrap_or_else(|_| panic!("panic in {name}{a:?}"));
     if let Ok(value) = result {
-        assert!(!a.iter().any(|x| x.is_nan()), "{name}{a:?}: NaN was accepted");
+        assert!(
+            !a.iter().any(|x| x.is_nan()),
+            "{name}{a:?}: NaN was accepted"
+        );
         let text = format!("{value:?}");
         assert!(!text.contains("NaN"), "{name}{a:?} gave {text}");
     }
@@ -148,13 +166,21 @@ fn invoke<T: Float>(f: &str, v: &V<T>, (out, rout, work): Out<'_, T>) -> Result<
         "complex_expm" => complex_expm(d, &v.a, s[0], out, work),
         "expectation" => expectation(d, &v.a, &v.rho).map(|value| scalar = format!("{value:?}")),
         "trace_of" => trace_of(d, &v.rho).map(|value| scalar = format!("{value:?}")),
-        "hermiticity_defect" => hermiticity_defect(d, &v.rho).map(|value| scalar = format!("{value:?}")),
+        "hermiticity_defect" => {
+            hermiticity_defect(d, &v.rho).map(|value| scalar = format!("{value:?}"))
+        }
         "purity_of" => purity_of(d, &v.rho).map(|value| scalar = format!("{value:?}")),
         "hermitian_eigenvalues" => hermitian_eigenvalues(d, &v.a, rout, work),
         "hermitian_eigensystem" => hermitian_eigensystem(d, &v.a, rout, out, work),
-        "von_neumann_entropy" => von_neumann_entropy(d, &v.rho, work).map(|value| scalar = format!("{value:?}")),
-        "trace_distance" => trace_distance(d, &v.rho, &v.b, work).map(|value| scalar = format!("{value:?}")),
-        "state_fidelity" => state_fidelity(d, &v.rho, &v.b, work).map(|value| scalar = format!("{value:?}")),
+        "von_neumann_entropy" => {
+            von_neumann_entropy(d, &v.rho, work).map(|value| scalar = format!("{value:?}"))
+        }
+        "trace_distance" => {
+            trace_distance(d, &v.rho, &v.b, work).map(|value| scalar = format!("{value:?}"))
+        }
+        "state_fidelity" => {
+            state_fidelity(d, &v.rho, &v.b, work).map(|value| scalar = format!("{value:?}"))
+        }
         "lindblad_rhs" => lindblad_rhs(&m()?, &v.rho, out, work),
         "liouvillian" => liouvillian(&m()?, out, work),
         "effective_hamiltonian" => effective_hamiltonian(&m()?, out),
@@ -165,15 +191,19 @@ fn invoke<T: Float>(f: &str, v: &V<T>, (out, rout, work): Out<'_, T>) -> Result<
         "evolve_rk4_driven" => {
             evolve_rk4_driven(&m()?, &v.h1, s[0], &v.rho, s[1], v.steps, out, work)
         }
-        "evolve_adaptive" => evolve_adaptive(&m()?, &v.rho, s[0], s[1], out, work).map(|value| scalar = format!("{value:?}")),
-        "jump_probabilities" => jump_probabilities(&m()?, &v.psi, rout).map(|value| scalar = format!("{value:?}")),
+        "evolve_adaptive" => evolve_adaptive(&m()?, &v.rho, s[0], s[1], out, work)
+            .map(|value| scalar = format!("{value:?}")),
+        "jump_probabilities" => {
+            jump_probabilities(&m()?, &v.psi, rout).map(|value| scalar = format!("{value:?}"))
+        }
         "apply_jump" => apply_jump(&m()?, v.which, &v.psi, out),
         "normalize_ket" => normalize_ket(d, &v.psi, out).map(|value| scalar = format!("{value:?}")),
-        "no_jump_evolve" => no_jump_evolve(&m()?, &v.psi, s[0], out, work).map(|value| scalar = format!("{value:?}")),
-        "jump_trajectory" => jump_trajectory(&m()?, &v.psi, s[0], &v.u, out, work).map(|value| scalar = format!("{value:?}")),
-        "two_time_correlation" => {
-            two_time_correlation(&m()?, &v.a, &v.b, &v.rho, s[0], work).map(|value| scalar = format!("{value:?}"))
-        }
+        "no_jump_evolve" => no_jump_evolve(&m()?, &v.psi, s[0], out, work)
+            .map(|value| scalar = format!("{value:?}")),
+        "jump_trajectory" => jump_trajectory(&m()?, &v.psi, s[0], &v.u, out, work)
+            .map(|value| scalar = format!("{value:?}")),
+        "two_time_correlation" => two_time_correlation(&m()?, &v.a, &v.b, &v.rho, s[0], work)
+            .map(|value| scalar = format!("{value:?}")),
         "correlation_series" => correlation_series(&m()?, &v.a, &v.b, &v.rho, s[0], out, work),
         other => panic!("not in the dispatcher: {other}"),
     };
@@ -182,95 +212,238 @@ fn invoke<T: Float>(f: &str, v: &V<T>, (out, rout, work): Out<'_, T>) -> Result<
 }
 
 fn probe<T: Float>(row: &Row, v: &V<T>, args: &[f64]) {
-    let [o,r,w] = row.3;
-    run(row.0, args, || invoke(row.0, v, (&mut common::zeros(o), &mut vec![T::ZERO;r], &mut common::zeros(w))));
+    let [o, r, w] = row.3;
+    run(row.0, args, || {
+        invoke(
+            row.0,
+            v,
+            (
+                &mut common::zeros(o),
+                &mut vec![T::ZERO; r],
+                &mut common::zeros(w),
+            ),
+        )
+    });
 }
 fn numerical_edges<T: Float>(names: &[&str]) {
     for row in FUNCTIONS.iter().filter(|row| names.contains(&row.0)) {
         let good = base::<T>(row.0);
-        let [o,r,w] = row.3;
-        assert!(invoke(row.0, &good, (&mut common::zeros(o), &mut vec![T::ZERO;r], &mut common::zeros(w))).is_ok(), "{} baseline", row.0);
+        let [o, r, w] = row.3;
+        assert!(
+            invoke(
+                row.0,
+                &good,
+                (
+                    &mut common::zeros(o),
+                    &mut vec![T::ZERO; r],
+                    &mut common::zeros(w)
+                )
+            )
+            .is_ok(),
+            "{} baseline",
+            row.0
+        );
         for i in 0..good.s.len() {
             for j in i..good.s.len() {
-                for x in SPECIAL { for y in SPECIAL {
-                    let mut v = good.clone(); v.s[j] = T::from_f64(y); v.s[i] = T::from_f64(x);
-                    let args = if i == j {vec![x]} else {vec![x,y]};
-                    probe(row, &v, &args);
-                }}
+                for x in SPECIAL {
+                    for y in SPECIAL {
+                        let mut v = good.clone();
+                        v.s[j] = T::from_f64(y);
+                        v.s[i] = T::from_f64(x);
+                        let args = if i == j { vec![x] } else { vec![x, y] };
+                        probe(row, &v, &args);
+                    }
+                }
             }
         }
         for name in row.2 {
-            let n = if *name == "rates" {good.rates.len()} else if *name == "u" {good.u.len()} else {2*slice(&mut good.clone(),name).len()};
-            for i in 0..n { for x in SPECIAL {
-                let mut v = good.clone();
-                if *name == "rates" {v.rates[i]=T::from_f64(x);}
-                else if *name == "u" {v.u[i]=T::from_f64(x);}
-                else {let z=&mut slice(&mut v,name)[i/2]; if i%2==0 {z.re=T::from_f64(x);} else {z.im=T::from_f64(x);}}
-                probe(row, &v, &[x]);
-            }}
+            let n = if *name == "rates" {
+                good.rates.len()
+            } else if *name == "u" {
+                good.u.len()
+            } else {
+                2 * slice(&mut good.clone(), name).len()
+            };
+            for i in 0..n {
+                for x in SPECIAL {
+                    let mut v = good.clone();
+                    if *name == "rates" {
+                        v.rates[i] = T::from_f64(x);
+                    } else if *name == "u" {
+                        v.u[i] = T::from_f64(x);
+                    } else {
+                        let z = &mut slice(&mut v, name)[i / 2];
+                        if i % 2 == 0 {
+                            z.re = T::from_f64(x);
+                        } else {
+                            z.im = T::from_f64(x);
+                        }
+                    }
+                    probe(row, &v, &[x]);
+                }
+            }
         }
     }
 }
 #[test]
 fn scalar_and_operator_edges() {
-    let names = ["destroy","create","number_operator","spin_z","spin_raise","spin_lower","spin_x","spin_y","thermal_state","coherent_ket","qubit_relaxation","qubit_thermal_relaxation","driven_qubit_steady_state","bloch_vector","bloch_state"];
-    numerical_edges::<f64>(&names); numerical_edges::<f32>(&names);
+    let names = [
+        "destroy",
+        "create",
+        "number_operator",
+        "spin_z",
+        "spin_raise",
+        "spin_lower",
+        "spin_x",
+        "spin_y",
+        "thermal_state",
+        "coherent_ket",
+        "qubit_relaxation",
+        "qubit_thermal_relaxation",
+        "driven_qubit_steady_state",
+        "bloch_vector",
+        "bloch_state",
+    ];
+    numerical_edges::<f64>(&names);
+    numerical_edges::<f32>(&names);
 }
 #[test]
 fn observation_edges() {
-    let names = ["expectation","trace_of","hermiticity_defect","purity_of","hermitian_eigenvalues","hermitian_eigensystem","von_neumann_entropy","trace_distance","state_fidelity"];
-    numerical_edges::<f64>(&names); numerical_edges::<f32>(&names);
+    let names = [
+        "expectation",
+        "trace_of",
+        "hermiticity_defect",
+        "purity_of",
+        "hermitian_eigenvalues",
+        "hermitian_eigensystem",
+        "von_neumann_entropy",
+        "trace_distance",
+        "state_fidelity",
+    ];
+    numerical_edges::<f64>(&names);
+    numerical_edges::<f32>(&names);
 }
 #[test]
 fn dynamics_edges() {
-    let names = ["lindblad_rhs","liouvillian","effective_hamiltonian","steady_state","propagator","evolve_exact","evolve_rk4","evolve_rk4_driven","evolve_adaptive","complex_expm","two_time_correlation","correlation_series"];
-    numerical_edges::<f64>(&names); numerical_edges::<f32>(&names);
+    let names = [
+        "lindblad_rhs",
+        "liouvillian",
+        "effective_hamiltonian",
+        "steady_state",
+        "propagator",
+        "evolve_exact",
+        "evolve_rk4",
+        "evolve_rk4_driven",
+        "evolve_adaptive",
+        "complex_expm",
+        "two_time_correlation",
+        "correlation_series",
+    ];
+    numerical_edges::<f64>(&names);
+    numerical_edges::<f32>(&names);
 }
 #[test]
 fn jump_edges() {
-    let names = ["normalize_ket","jump_probabilities","apply_jump","no_jump_evolve","jump_trajectory"];
-    numerical_edges::<f64>(&names); numerical_edges::<f32>(&names);
+    let names = [
+        "normalize_ket",
+        "jump_probabilities",
+        "apply_jump",
+        "no_jump_evolve",
+        "jump_trajectory",
+    ];
+    numerical_edges::<f64>(&names);
+    numerical_edges::<f32>(&names);
 }
 #[test]
 fn integer_edges_and_wrong_lengths() {
     for row in &FUNCTIONS {
         let good = base::<f64>(row.0);
         if row.4 != 0 {
-            for d in [usize::MIN,usize::MAX,1,MAX_DIM+1] {probe(row, &V {d,..good.clone()}, &[]);}
+            for d in [usize::MIN, usize::MAX, 1, MAX_DIM + 1] {
+                probe(row, &V { d, ..good.clone() }, &[]);
+            }
         }
         if row.0.contains("rk4") {
-            for steps in [usize::MIN,usize::MAX,1_048_577] {probe(row, &V {steps,..good.clone()}, &[]);}
+            for steps in [usize::MIN, usize::MAX, 1_048_577] {
+                probe(
+                    row,
+                    &V {
+                        steps,
+                        ..good.clone()
+                    },
+                    &[],
+                );
+            }
         }
         if row.0 == "apply_jump" {
-            for which in [usize::MIN,usize::MAX,1] {probe(row, &V {which,..good.clone()}, &[]);}
+            for which in [usize::MIN, usize::MAX, 1] {
+                probe(
+                    row,
+                    &V {
+                        which,
+                        ..good.clone()
+                    },
+                    &[],
+                );
+            }
         }
-        for name in row.2 { for length in [0,1,5] {
-            let mut v=good.clone();
-            if *name=="rates" {v.rates.resize(length,1.0);}
-            else if *name=="u" {v.u.resize(length,0.5);}
-            else {slice(&mut v,name).resize(length,Complex::zero());}
-            probe(row,&v,&[]);
-        }}
-        for k in 0..3 { for length in [0,1] {
-            let [mut o, mut r, mut w]=row.3;
-            match k {0=>o=length,1=>r=length,_=>w=length}
-            run(row.0,&[],||invoke(row.0,&good,(&mut common::zeros(o),&mut vec![0.0;r],&mut common::zeros(w))));
-        }}
+        for name in row.2 {
+            for length in [0, 1, 5] {
+                let mut v = good.clone();
+                if *name == "rates" {
+                    v.rates.resize(length, 1.0);
+                } else if *name == "u" {
+                    v.u.resize(length, 0.5);
+                } else {
+                    slice(&mut v, name).resize(length, Complex::zero());
+                }
+                probe(row, &v, &[]);
+            }
+        }
+        for k in 0..3 {
+            for length in [0, 1] {
+                let [mut o, mut r, mut w] = row.3;
+                match k {
+                    0 => o = length,
+                    1 => r = length,
+                    _ => w = length,
+                }
+                run(row.0, &[], || {
+                    invoke(
+                        row.0,
+                        &good,
+                        (
+                            &mut common::zeros(o),
+                            &mut vec![0.0; r],
+                            &mut common::zeros(w),
+                        ),
+                    )
+                });
+            }
+        }
     }
 }
 #[test]
 fn model_methods() {
-    let h=[Complex::<f64>::zero();4];
-    let m=Model::new(2,&h,&[],&[]).unwrap();
-    assert_eq!(m.dim(),2); assert_eq!(m.jump_count(),0); assert_eq!(m.hamiltonian(),h);
-    for k in [usize::MIN,usize::MAX,usize::MAX/4] {
-        run("Model::jump",&[],||Ok::<_,Error>(m.jump(k)));
-        run("Model::rate",&[],||Ok::<_,Error>(m.rate(k)));
+    let h = [Complex::<f64>::zero(); 4];
+    let m = Model::new(2, &h, &[], &[]).unwrap();
+    assert_eq!(m.dim(), 2);
+    assert_eq!(m.jump_count(), 0);
+    assert_eq!(m.hamiltonian(), h);
+    for k in [usize::MIN, usize::MAX, usize::MAX / 4] {
+        run("Model::jump", &[], || Ok::<_, Error>(m.jump(k)));
+        run("Model::rate", &[], || Ok::<_, Error>(m.rate(k)));
     }
     for x in SPECIAL {
-        run("Model::new",&[x],||Model::new(1,&[Complex::real(x)],&[],&[]).map(|m|m.dim()));
-        run("Model::new",&[x],||Model::new(1,&[Complex::zero()],&[Complex::real(x)],&[0.7]).map(|m|m.dim()));
-        run("Model::new",&[x],||Model::new(1,&[Complex::zero()],&[Complex::one()],&[x]).map(|m|m.dim()));
+        run("Model::new", &[x], || {
+            Model::new(1, &[Complex::real(x)], &[], &[]).map(|m| m.dim())
+        });
+        run("Model::new", &[x], || {
+            Model::new(1, &[Complex::zero()], &[Complex::real(x)], &[0.7]).map(|m| m.dim())
+        });
+        run("Model::new", &[x], || {
+            Model::new(1, &[Complex::zero()], &[Complex::one()], &[x]).map(|m| m.dim())
+        });
     }
 }
 // not here: batch_kernel: reports the selected kernel name without numerical input.
@@ -283,39 +456,86 @@ fn model_methods() {
 // docs/methods/complex.md (each Range and errors paragraph); only these calls permit NaN.
 #[test]
 fn complex_ieee_edges() {
-    for x in SPECIAL {for y in SPECIAL {for s in SPECIAL {
-        let result=catch_unwind(|| {
-            let a=Complex::new(x,y);
-            (Complex::real(x),Complex::<f64>::zero(),Complex::<f64>::one(),a.conj(),a.norm_sqr(),a.abs(),a.scale(s),a.div_real(s),a.mul_neg_i(),a.max_part(),a.is_finite())
-        });
-        assert!(result.is_ok(),"complex methods panicked: {x:?},{y:?},{s:?}");
-    }}}
+    for x in SPECIAL {
+        for y in SPECIAL {
+            for s in SPECIAL {
+                let result = catch_unwind(|| {
+                    let a = Complex::new(x, y);
+                    (
+                        Complex::real(x),
+                        Complex::<f64>::zero(),
+                        Complex::<f64>::one(),
+                        a.conj(),
+                        a.norm_sqr(),
+                        a.abs(),
+                        a.scale(s),
+                        a.div_real(s),
+                        a.mul_neg_i(),
+                        a.max_part(),
+                        a.is_finite(),
+                    )
+                });
+                assert!(
+                    result.is_ok(),
+                    "complex methods panicked: {x:?},{y:?},{s:?}"
+                );
+            }
+        }
+    }
 }
 #[test]
 fn batch_edges() {
-    for x in SPECIAL {for y in SPECIAL {for z in SPECIAL {
-        run("bloch_state_batch",&[x,y,z],|| {
-            let mut out=[Complex::zero();4];
-            batch::bloch_state_batch(&[x],&[y],&[z],&mut out).map(|()|out)
-        });
-    }}}
-    for row in &FUNCTIONS {if row.0=="driven_qubit_steady_state" {
-        for i in 0..4 {for x in SPECIAL {
-            let mut a=[0.713,0.319,0.617,0.193]; a[i]=x;
-            run("driven_qubit_steady_state_batch",&a,|| {
-                let mut out=[Complex::zero();4];
-                batch::driven_qubit_steady_state_batch(&[a[0]],&[a[1]],&[a[2]],&[a[3]],&mut out).map(|()|out)
+    for x in SPECIAL {
+        for y in SPECIAL {
+            for z in SPECIAL {
+                run("bloch_state_batch", &[x, y, z], || {
+                    let mut out = [Complex::zero(); 4];
+                    batch::bloch_state_batch(&[x], &[y], &[z], &mut out).map(|()| out)
+                });
+            }
+        }
+    }
+    for row in &FUNCTIONS {
+        if row.0 == "driven_qubit_steady_state" {
+            for i in 0..4 {
+                for x in SPECIAL {
+                    let mut a = [0.713, 0.319, 0.617, 0.193];
+                    a[i] = x;
+                    run("driven_qubit_steady_state_batch", &a, || {
+                        let mut out = [Complex::zero(); 4];
+                        batch::driven_qubit_steady_state_batch(
+                            &[a[0]],
+                            &[a[1]],
+                            &[a[2]],
+                            &[a[3]],
+                            &mut out,
+                        )
+                        .map(|()| out)
+                    });
+                }
+            }
+        }
+    }
+    for i in 0..8 {
+        for x in SPECIAL {
+            run("bloch_vector_batch", &[x], || {
+                let mut rho = [
+                    Complex::real(0.5),
+                    Complex::zero(),
+                    Complex::zero(),
+                    Complex::real(0.5),
+                ];
+                if i % 2 == 0 {
+                    rho[i / 2].re = x;
+                } else {
+                    rho[i / 2].im = x;
+                }
+                let mut out = [0.0; 3];
+                batch::bloch_vector_batch(&rho, &mut out).map(|()| out)
             });
-        }}
-    }}
-    for i in 0..8 {for x in SPECIAL {
-        run("bloch_vector_batch",&[x],|| {
-            let mut rho=[Complex::real(0.5),Complex::zero(),Complex::zero(),Complex::real(0.5)];
-            if i%2==0 {rho[i/2].re=x;} else {rho[i/2].im=x;}
-            let mut out=[0.0;3]; batch::bloch_vector_batch(&rho,&mut out).map(|()|out)
-        });
-    }}
-    assert!(batch::bloch_state_batch(&[0.1],&[],&[0.3],&mut []).is_err());
-    assert!(batch::bloch_vector_batch::<f64>(&[],&mut [0.0;3]).is_err());
-    assert!(batch::driven_qubit_steady_state_batch(&[0.1],&[],&[0.3],&[0.2],&mut []).is_err());
+        }
+    }
+    assert!(batch::bloch_state_batch(&[0.1], &[], &[0.3], &mut []).is_err());
+    assert!(batch::bloch_vector_batch::<f64>(&[], &mut [0.0; 3]).is_err());
+    assert!(batch::driven_qubit_steady_state_batch(&[0.1], &[], &[0.3], &[0.2], &mut []).is_err());
 }

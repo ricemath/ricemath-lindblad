@@ -30,7 +30,7 @@ func SteadyState[T Float](model *Model[T], out, work []Complex[T]) error {
 	for i := range n {
 		set(out, i, get(right, i))
 	}
-	return nil
+	return checkResult(out[:n])
 }
 
 func l1[T Float](z Complex[T]) T { return abs(z.Re) + abs(z.Im) }

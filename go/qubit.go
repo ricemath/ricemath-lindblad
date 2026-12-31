@@ -23,7 +23,7 @@ func QubitRelaxation[T Float](gamma1, gammaPhi, omega T, rho0 []Complex[T], t T,
 	rotation := NewComplex(cos(phase), -sin(phase))
 	ground0, excited0 := hermitianAt(rho0, 0, 0).Re, hermitianAt(rho0, 1, 1).Re
 	writeQubit(out, ground0+T(excited0*remain), hermitianAt(rho0, 1, 0).Mul(rotation).Scale(envelope), T(excited0*decay))
-	return nil
+	return checkResult(out[:4])
 }
 
 func qubitChecks[T Float](gamma1, gammaPhi, omega T, rho0 []Complex[T], t T, out []Complex[T]) error {

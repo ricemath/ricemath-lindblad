@@ -139,7 +139,7 @@ pub fn qubit_relaxation<T: Float>(
         (coherence0 * rotation).scale(envelope),
         excited0 * decay,
     );
-    Ok(())
+    crate::generator::check_result(4, out)
 }
 
 /// Computes the settled state of a driven, damped qubit.

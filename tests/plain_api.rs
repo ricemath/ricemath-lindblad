@@ -2,36 +2,55 @@
 #[cfg(test)]
 mod common;
 use core::fmt::Debug;
+use ricemath_lindblad::batch::{
+    bloch_state_batch, bloch_vector_batch, driven_qubit_steady_state_batch,
+};
 use ricemath_lindblad::*;
-use ricemath_lindblad::batch::{bloch_state_batch, bloch_vector_batch, driven_qubit_steady_state_batch};
 use std::collections::BTreeMap;
 
 macro_rules! pins {
     ($($call:expr;)+) => { [$((stringify!($call), text(&$call))),+] };
 }
-fn text(value: &impl Debug) -> String { format!("{value:?}") }
+fn text(value: &impl Debug) -> String {
+    format!("{value:?}")
+}
 fn with<T: Clone, R>(out: &[T], call: impl FnOnce(&mut [T]) -> R) -> (R, Vec<T>) {
     let mut out = out.to_vec();
     (call(&mut out), out)
 }
 fn table(text: &str) -> BTreeMap<String, String> {
-    text.lines().filter_map(|line| line.split_once('\t'))
-        .map(|(call,result)| (call.to_string(), result.to_string())).collect()
+    text.lines()
+        .filter_map(|line| line.split_once('\t'))
+        .map(|(call, result)| (call.to_string(), result.to_string()))
+        .collect()
 }
 fn changes(old: &str, new: &str) -> Vec<String> {
     let new = table(new);
-    table(old).into_iter().filter(|(call,result)| new.get(call) != Some(result))
-        .map(|(call,result)| format!("{call}: was {result}, is {:?}",new.get(&call))).collect()
+    table(old)
+        .into_iter()
+        .filter(|(call, result)| new.get(call) != Some(result))
+        .map(|(call, result)| format!("{call}: was {result}, is {:?}", new.get(&call)))
+        .collect()
 }
 fn first_calls<T: Float>() -> Vec<(&'static str, String)> {
     let f = T::from_f64;
     let z = Complex::<T>::zero();
     let a = Complex::new(f(0.317), f(-0.219));
-    let h = [Complex::real(f(0.137)), a, a.conj(), Complex::real(f(-0.293))];
+    let h = [
+        Complex::real(f(0.137)),
+        a,
+        a.conj(),
+        Complex::real(f(-0.293)),
+    ];
     let lower = [z, Complex::real(f(0.813)), z, z];
     let rates = [f(0.713)];
     let m = Model::new(2, &h, &lower, &rates).unwrap();
-    let rho = [Complex::real(f(0.613)), a.scale(f(0.3)), a.conj().scale(f(0.3)), Complex::real(f(0.387))];
+    let rho = [
+        Complex::real(f(0.613)),
+        a.scale(f(0.3)),
+        a.conj().scale(f(0.3)),
+        Complex::real(f(0.387)),
+    ];
     let psi = [a, Complex::new(f(-0.413), f(0.719))];
     pins! {
         Complex::new(f(0.317), f(-0.219));
@@ -101,7 +120,7 @@ fn first_calls<T: Float>() -> Vec<(&'static str, String)> {
 fn calls() -> String {
     let mut out = String::new();
     for (precision, calls) in [("f64", first_calls::<f64>()), ("f32", first_calls::<f32>())] {
-        for (call,result) in calls {
+        for (call, result) in calls {
             let call: Vec<&str> = call.split_whitespace().collect();
             out += &(precision.to_string() + " " + &call.join(" ") + "\t" + &result + "\n");
         }
@@ -111,13 +130,18 @@ fn calls() -> String {
 #[test]
 fn the_plain_calls_and_their_bits_are_unchanged() {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/plain_api.tsv");
-    if std::env::var_os("WRITE_PINS").is_some() { std::fs::write(path, calls()).unwrap(); }
+    if std::env::var_os("WRITE_PINS").is_some() {
+        std::fs::write(path, calls()).unwrap();
+    }
     let changed = changes(&std::fs::read_to_string(path).unwrap(), &calls());
     assert!(changed.is_empty(), "{}", changed.join("\n"));
 }
 #[test]
 fn a_changed_or_absent_call_is_named() {
-    assert_eq!(changes("f(1.0)\t2.0\n", "f(1.0)\t2.0\ng(1.0)\t3.0\n"), ["";0]);
+    assert_eq!(
+        changes("f(1.0)\t2.0\n", "f(1.0)\t2.0\ng(1.0)\t3.0\n"),
+        [""; 0]
+    );
     for new in ["f(1.0)\t2.0000000000000004\n", ""] {
         assert!(changes("f(1.0)\t2.0\n", new)[0].starts_with("f(1.0): was 2.0"));
     }
@@ -125,7 +149,10 @@ fn a_changed_or_absent_call_is_named() {
 #[test]
 fn the_version_of_libm_is_exact() {
     let cargo = include_str!("../Cargo.toml");
-    assert!(cargo.contains("\"=0.2.16\""), "libm needs `=0.2.16` in Cargo.toml");
+    assert!(
+        cargo.contains("\"=0.2.16\""),
+        "libm needs `=0.2.16` in Cargo.toml"
+    );
 }
 
 // not here: batch_kernel: returns a kernel name; tests/batch.rs checks it.
