@@ -156,6 +156,8 @@ Jump operators are dimensionless. The crate converts no units.
 The qubit basis is ground, then excited. Oscillator basis index `n` is the Fock state `|n>`.
 
 The index below lists every function. Each name links to its section.
+- [`ExactNumber`](#exactnumber): returns the accepted exact integer or ratio input forms.
+- [`Fraction`](#fraction): returns a reduced exact rational value with a positive denominator.
 The error columns give the largest error found against an independent 60-digit calculation, in units of `eps * scale`, for f64 and f32.
 The source is [docs/validation-report.json](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/validation-report.json). "not measured" means that no such comparison exists yet.
 
