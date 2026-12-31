@@ -169,7 +169,7 @@ pub fn evolve_exact<T: Float>(
         }
         set(out, r, sum);
     }
-    Ok(())
+    crate::generator::check_result(n, out)
 }
 
 /// Relates two measurement matrices at a chosen time delay.
@@ -274,6 +274,7 @@ pub fn correlation_series<T: Float>(
     product(model.dim(), b, rho, x);
     for value in out {
         *value = correlation_trace(model.dim(), a, x);
+        crate::generator::check_result(1, core::slice::from_ref(value))?;
         product(n, p, x, y);
         core::mem::swap(&mut x, &mut y);
     }

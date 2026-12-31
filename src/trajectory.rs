@@ -280,11 +280,12 @@ fn evolve<T: Float>(
     let (e, scratch) = rest.split_at_mut(d * d);
     crate::expm::expm_into(d, g, t, e, scratch)?;
     multiply(d, e, x, phi);
+    crate::generator::check_result(d, phi)?;
     Ok((0..d).fold(T::ZERO, |s, i| s + get(phi, i).norm_sqr()))
 }
 fn normalize<T: Float>(d: usize, psi: &[Complex<T>], out: &mut [Complex<T>]) -> Result<(), Error> {
     crate::jumps::normalize_into(d, psi, out).ok_or(Error::NoValue { reason: "zero ket" })?;
-    Ok(())
+    crate::generator::check_result(d, out)
 }
 fn next_uniform<T: Float>(numbers: &mut impl Iterator<Item = T>) -> Result<T, Error> {
     numbers.next().ok_or(Error::NoValue {

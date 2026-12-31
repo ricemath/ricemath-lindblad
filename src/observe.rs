@@ -99,6 +99,7 @@ pub fn expectation<T: Float>(
             sum = sum + get(op, i * d + j) * get(rho, j * d + i);
         }
     }
+    crate::generator::check_result(1, core::slice::from_ref(&sum))?;
     Ok(sum)
 }
 
@@ -152,6 +153,7 @@ pub fn trace_of<T: Float>(d: usize, a: &[Complex<T>]) -> Result<Complex<T>, Erro
     for i in 0..d {
         sum = sum + get(a, i * d + i);
     }
+    crate::generator::check_result(1, core::slice::from_ref(&sum))?;
     Ok(sum)
 }
 
@@ -265,6 +267,7 @@ pub fn purity_of<T: Float>(d: usize, rho: &[Complex<T>]) -> Result<T, Error> {
             sum = sum + get(rho, i * d + j) * get(rho, j * d + i);
         }
     }
+    crate::generator::check_result(1, core::slice::from_ref(&sum))?;
     Ok(sum.re)
 }
 
