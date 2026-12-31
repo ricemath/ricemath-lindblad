@@ -1,0 +1,1 @@
+- Restore the direct Excel ESLint gate command with its existing configuration and options; test success, findings, and a missing linter.

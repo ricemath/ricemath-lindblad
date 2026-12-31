@@ -292,6 +292,35 @@ test('named steps do not skip a missing tool or Rust target', () => {
   assertGateContract(readFileSync(gate, 'utf8'));
 });
 
+test('Excel gate retains its ESLint configuration and fails on findings or a missing tool', () => {
+  const source = readFileSync(gate, 'utf8');
+  const body = stepBody(source, 'Excel: eslint (typescript-eslint strict)');
+  const command = 'eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests';
+  assert.ok(body.split('\n').includes(command));
+  for (const status of [0, 9, undefined]) {
+    const root = mkdtempSync(join(tmpdir(), 'lindblad-excel-eslint-'));
+    try {
+      const bin = join(root, 'bin');
+      mkdirSync(bin);
+      if (status !== undefined) writeExecutable(bin, 'eslint', [
+        'printf "ARG:%s\\n" "$@"', `exit ${status}`,
+      ].join('\n'));
+      const result = spawnSync('/bin/bash', ['-euc', [
+        'step() { :; }', body, 'echo ESLINT_PASSED',
+      ].join('\n')], { cwd: root, env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000 });
+      assert.ifError(result.error);
+      assert.equal(result.status, status ?? 127, result.stdout + result.stderr);
+      assert.equal(result.stdout.includes('ESLINT_PASSED'), status === 0);
+      if (status !== undefined) assert.deepEqual(result.stdout.split('\n').filter((line) => line.startsWith('ARG:')), [
+        'ARG:--config', 'ARG:excel/eslint.config.mjs', 'ARG:--max-warnings', 'ARG:0',
+        'ARG:excel/src', 'ARG:excel/tests',
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
 function pinProgram() {
   const source = readFileSync(gate, 'utf8');
   const start = source.indexOf('step "workflow actions are pinned by full commit hash"');
