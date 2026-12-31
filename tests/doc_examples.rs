@@ -377,6 +377,33 @@ fn worked_examples_rust_blocks_match_executable_tests() {
         .filter_map(|tail| tail.split_once("```").map(|(body, _)| body))
         .collect();
     assert_eq!(blocks.len(), 3);
+    let python_blocks: Vec<_> = text
+        .split("```python\n")
+        .skip(1)
+        .filter_map(|tail| tail.split_once("```").map(|(body, _)| body))
+        .collect();
+    assert_eq!(python_blocks.len(), 3);
+    let python_calls = [
+        "rm.thermal_state(4, 0.5, rho)\nket = [0j] * 4\nrm.coherent_ket(4, 0.5 + 0j, ket)",
+        "rm.expectation(2, projector, rho).real\ntrace = rm.trace_of(2, rho).real\npurity = rm.purity_of(2, rho)",
+        "rm.qubit_relaxation(1.0, 0.0, 0.0, rho0, 1.0, rho)",
+    ];
+    for (block, expected) in python_blocks.iter().zip(python_calls) {
+        assert!(block.contains(expected), "Python example inputs or calls changed");
+    }
+    let outputs: Vec<_> = text
+        .split("Printed result:\n\n```text\n")
+        .skip(1)
+        .filter_map(|tail| tail.split_once("```").map(|(output, _)| output))
+        .collect();
+    assert_eq!(
+        outputs,
+        [
+            "thermal p0 = 0.675\nc1/c0 = 0.5, norm = 1.0\n",
+            "excited population = 0.25\ntrace = 1.0, purity = 0.75\n",
+            "excited population = 0.367879\n",
+        ]
+    );
     for (index, (name, output)) in [
         (
             "worked_examples_oscillator",
