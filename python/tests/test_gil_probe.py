@@ -67,3 +67,16 @@ def test_compare_finds_a_wrong_pair() -> None:
         compare(before=False, after=False, free_threaded=True) is None,
         "the pair is wrong",
     )
+
+
+def test_free_threaded_wheel_runs_the_probe() -> None:
+    """Given a free-threaded wheel, when CI tests it, then the fresh-process probe runs."""
+    root = Path(__file__).resolve().parents[2]
+    workflow = (root / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
+    job = workflow.split("\n  freethreaded:\n", 1)[1].split("\n  publish:\n", 1)[0]
+    commands = [line for line in job.splitlines() if "python -m pytest " in line]
+    require(len(commands) == 1, "expected one free-threaded wheel test command")
+    require(
+        '"$GITHUB_WORKSPACE"/python/tests/test_gil_probe.py' in commands[0],
+        "the installed free-threaded wheel must run the GIL probe tests",
+    )
