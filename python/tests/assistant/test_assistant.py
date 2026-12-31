@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """The wheel carries assistant.json, equal to docs/assistant/functions.json."""
 
@@ -7,9 +6,16 @@ from importlib import resources
 from pathlib import Path
 
 import pyrmathlindblad as rm
-from test_replay import require
+import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
+
+def require(condition: object, message: str) -> None:
+    """Fail with context even when Python assertions are optimized away."""
+    if not condition:
+        pytest.fail(message)
+
+
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_package_has_assistant_json() -> None:
