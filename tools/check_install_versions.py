@@ -81,7 +81,9 @@ def self_test() -> int:
     stale = check_text("example.md", "The package is not on NuGet yet.")
     if stale != ["example.md:1: stale registry absence text"]:
         failures.append(("stale registry text", stale))
-    fallback = check_text("example.md", "If the registry does not have this version, build it from the source.")
+    fallback = check_text(
+        "example.md", "If the registry does not have this version, build it from the source."
+    )
     if fallback:
         failures.append(("source fallback", fallback))
     for label, errors in failures:
