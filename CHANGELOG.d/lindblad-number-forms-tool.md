@@ -1,0 +1,1 @@
+- Tools: `tools/gen_number_forms.py` writes the `_f32` and `_ratio` forms of each public function and checks them in the gate (`--check`); a module with no list passes.
