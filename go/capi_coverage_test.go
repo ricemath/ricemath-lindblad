@@ -26,6 +26,15 @@ func cNames(header string) []string {
 	var out []string
 	for _, m := range cDeclRE.FindAllStringSubmatch(header, -1) {
 		n := strings.TrimSuffix(m[1], "_f32")
+		// The number forms of this language come with their own task.
+		for _, suffix := range []string{"_ratio", "_i64"} {
+			if strings.HasSuffix(n, suffix) {
+				base := strings.TrimSuffix(n, suffix)
+				if strings.Contains(header, "rm_lindblad_"+base+"(") {
+					n = base
+				}
+			}
+		}
 		if !seen[n] {
 			seen[n] = true
 			out = append(out, n)

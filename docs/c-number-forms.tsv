@@ -1,0 +1,45 @@
+function	f32	ratio	i64	reason
+rm_lindblad_complex_expm	rm_lindblad_complex_expm_f32	rm_lindblad_complex_expm_ratio	rm_lindblad_complex_expm_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+rm_lindblad_lindblad_rhs	rm_lindblad_lindblad_rhs_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_liouvillian	rm_lindblad_liouvillian_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_effective_hamiltonian	rm_lindblad_effective_hamiltonian_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_evolve_adaptive	rm_lindblad_evolve_adaptive_f32	rm_lindblad_evolve_adaptive_ratio	rm_lindblad_evolve_adaptive_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+rm_lindblad_normalize_ket	rm_lindblad_normalize_ket_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_jump_probabilities	rm_lindblad_jump_probabilities_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_apply_jump	rm_lindblad_apply_jump_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_expectation	rm_lindblad_expectation_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_trace_of	rm_lindblad_trace_of_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_hermiticity_defect	rm_lindblad_hermiticity_defect_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_purity_of	rm_lindblad_purity_of_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_hermitian_eigenvalues	rm_lindblad_hermitian_eigenvalues_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_von_neumann_entropy	rm_lindblad_von_neumann_entropy_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_trace_distance	rm_lindblad_trace_distance_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_hermitian_eigensystem	rm_lindblad_hermitian_eigensystem_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_state_fidelity	rm_lindblad_state_fidelity_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_destroy	rm_lindblad_destroy_f32	-	-	No ratio/integer form: uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+rm_lindblad_create	rm_lindblad_create_f32	-	-	No ratio/integer form: uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+rm_lindblad_number_operator	rm_lindblad_number_operator_f32	-	-	No ratio/integer form: uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+rm_lindblad_thermal_state	rm_lindblad_thermal_state_f32	rm_lindblad_thermal_state_ratio	rm_lindblad_thermal_state_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+rm_lindblad_coherent_ket	rm_lindblad_coherent_ket_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_spin_z	rm_lindblad_spin_z_f32	-	-	No ratio/integer form: uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+rm_lindblad_spin_raise	rm_lindblad_spin_raise_f32	-	-	No ratio/integer form: uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+rm_lindblad_spin_lower	rm_lindblad_spin_lower_f32	-	-	No ratio/integer form: uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+rm_lindblad_spin_x	rm_lindblad_spin_x_f32	-	-	No ratio/integer form: uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+rm_lindblad_spin_y	rm_lindblad_spin_y_f32	-	-	No ratio/integer form: uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+rm_lindblad_propagator	rm_lindblad_propagator_f32	rm_lindblad_propagator_ratio	rm_lindblad_propagator_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+rm_lindblad_evolve_exact	rm_lindblad_evolve_exact_f32	rm_lindblad_evolve_exact_ratio	rm_lindblad_evolve_exact_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+rm_lindblad_two_time_correlation	rm_lindblad_two_time_correlation_f32	rm_lindblad_two_time_correlation_ratio	rm_lindblad_two_time_correlation_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+rm_lindblad_correlation_series	rm_lindblad_correlation_series_f32	rm_lindblad_correlation_series_ratio	rm_lindblad_correlation_series_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+rm_lindblad_evolve_rk4	rm_lindblad_evolve_rk4_f32	rm_lindblad_evolve_rk4_ratio	rm_lindblad_evolve_rk4_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+rm_lindblad_evolve_rk4_driven	rm_lindblad_evolve_rk4_driven_f32	rm_lindblad_evolve_rk4_driven_ratio	rm_lindblad_evolve_rk4_driven_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+rm_lindblad_steady_state	rm_lindblad_steady_state_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_no_jump_evolve	rm_lindblad_no_jump_evolve_f32	rm_lindblad_no_jump_evolve_ratio	rm_lindblad_no_jump_evolve_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+rm_lindblad_jump_trajectory	rm_lindblad_jump_trajectory_f32	rm_lindblad_jump_trajectory_ratio	rm_lindblad_jump_trajectory_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+rm_lindblad_qubit_relaxation	rm_lindblad_qubit_relaxation_f32	rm_lindblad_qubit_relaxation_ratio	rm_lindblad_qubit_relaxation_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+rm_lindblad_driven_qubit_steady_state	rm_lindblad_driven_qubit_steady_state_f32	rm_lindblad_driven_qubit_steady_state_ratio	rm_lindblad_driven_qubit_steady_state_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+rm_lindblad_qubit_thermal_relaxation	rm_lindblad_qubit_thermal_relaxation_f32	rm_lindblad_qubit_thermal_relaxation_ratio	rm_lindblad_qubit_thermal_relaxation_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+rm_lindblad_bloch_vector	rm_lindblad_bloch_vector_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+rm_lindblad_bloch_state	rm_lindblad_bloch_state_f32	rm_lindblad_bloch_state_ratio	rm_lindblad_bloch_state_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+bloch_state_batch	-	-	-	No plain C binding for these array inputs.
+bloch_vector_batch	-	-	-	No plain C binding for these array inputs.
+driven_qubit_steady_state_batch	-	-	-	No plain C binding for these array inputs.

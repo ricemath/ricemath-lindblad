@@ -2216,7 +2216,7 @@ fn binding_core_results() {
         .lines()
         .filter(|l| l.contains("rm_lindblad_") && l.trim_end().ends_with(");"))
         .count();
-    assert_eq!(declared, 85, "D5.2 header surface");
+    assert_eq!(declared, 115, "D5.2 header surface");
 }
 #[test]
 fn go_fixture_replay_names_every_function() {

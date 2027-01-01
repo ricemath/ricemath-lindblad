@@ -1,6 +1,29 @@
 //! Stateless C boundary for the Lindblad library.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
+mod number_forms;
+pub use number_forms::*;
+/// An exact signed C ratio; a zero denominator is rejected.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+#[rustfmt::skip]
+pub struct RmRatio {
+    #[doc = "Numerator."] pub num: i64,
+    #[doc = "Denominator."] pub den: i64,
+}
+fn ratio_real(value: RmRatio) -> Option<f64> {
+    use ricemath_lindblad::{ExactNumber, Fraction};
+    let fraction = Fraction::new(i128::from(value.num), i128::from(value.den))?;
+    if fraction.denom() == 1 {
+        if let Ok(integer) = i64::try_from(fraction.numer()) {
+            integer.to_f64()
+        } else {
+            u64::try_from(fraction.numer()).ok()?.to_f64()
+        }
+    } else {
+        fraction.to_f64()
+    }
+}
 use ricemath_lindblad::operators;
 use ricemath_lindblad::{propagate, qubit, rk4, steady, trajectory};
 #[rustfmt::skip]

@@ -125,7 +125,13 @@ static void check_exports(const char *path) {
     *end = '\0';
     s = end + 1;
     if (strstr(name, "_f32") != NULL || strncmp(name, "error_kind", 10) == 0 || strcmp(name, "version") == 0) { continue; }
-    for (size_t k = 0; k < ROWS; k++) { known = known || (strncmp(want[k].proc, "xll_", 4) == 0 && strcmp(want[k].proc + 4, name) == 0); }
+    /* The number forms of this language come with their own task. */
+    size_t plain_len = strlen(name);
+    const char *suffix = strrchr(name, '_');
+    if (suffix != NULL && (strcmp(suffix, "_ratio") == 0 || strcmp(suffix, "_i64") == 0)) {
+      plain_len = (size_t)(suffix - name);
+    }
+    for (size_t k = 0; k < ROWS; k++) { known = known || (strncmp(want[k].proc, "xll_", 4) == 0 && strlen(want[k].proc + 4) == plain_len && strncmp(want[k].proc + 4, name, plain_len) == 0); }
     if (!known) { (void)printf("FAIL: no UDF row for export rm_lindblad_%s\n", name); failures++; }
   }
 }
