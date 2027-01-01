@@ -4516,3 +4516,20 @@ fn fresh_generator_excludes_plain_call_pins() {
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[test]
+fn recheck_grade_is_lowest_open_finding() {
+    // Given current findings, when the final grade is read, then it is the worst open grade.
+    let report = repo_text!("docs/sverif/report.md");
+    let (_, findings) = report.split_once("## Current findings").expect("current findings");
+    let (findings, _) = findings.split_once("## Statements").expect("statements");
+    let grades: Vec<&str> = findings.lines().filter(|line| line.starts_with("| "))
+        .filter_map(|line| {
+            let cells: Vec<_> = line.split('|').map(str::trim).collect();
+            (cells.get(2) == Some(&"open")).then(|| *cells.get(3).expect("grade"))
+        }).collect();
+    assert!(grades.iter().all(|g| matches!(*g, "A" | "B" | "C" | "D" | "F")));
+    let worst = grades.into_iter().max().unwrap_or("A");
+    let last = report.lines().last().expect("last report line");
+    assert_eq!(last, format!("SVERIF: {worst} 2027-01-01 b7661328cc976d865e4be15c3e28524758da2bdb"));
+}
