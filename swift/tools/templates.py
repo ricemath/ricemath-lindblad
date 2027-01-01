@@ -123,7 +123,8 @@ final class Native<R: BinaryFloatingPoint> {
 
     func read(into values: inout [R]) {
         if bytes > 0 {
-            values.withUnsafeMutableBytes { $0.baseAddress!.copyMemory(from: raw, byteCount: bytes) }
+            values.withUnsafeMutableBytes { \
+$0.baseAddress!.copyMemory(from: raw, byteCount: bytes) }
         }
     }
 }
