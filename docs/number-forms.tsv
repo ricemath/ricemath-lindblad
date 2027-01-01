@@ -1,10 +1,10 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
 adaptive	evolve_adaptive	yes	native	-	rounded	yes		&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, 0.0001, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]	uncertain: to do
-batch/kernel	batch_kernel	-	-	-	-	-			no real number
-batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
 batch	bloch_state_batch	yes	native	-	rounded	yes		&[0.0], &[0.0], &[-1.0], &mut out	no exact closed form for batch inputs
 batch	bloch_vector_batch	yes	native	-	-	-		&[Complex::real(1.0), Complex::zero(), Complex::zero(), Complex::zero()], &mut out	ratio forms do not accept batches of input values
 batch	driven_qubit_steady_state_batch	yes	native	-	rounded	yes		&[0.0], &[1.0], &[1.0], &[0.5], &mut out	no exact closed form for batch inputs
+batch/kernel	batch_kernel	-	-	-	-	-			no real number
+batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
 expm	complex_expm	yes	native	-	rounded	yes		2, &[Complex::<f64>::zero(); 4], 0.5, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]	uncertain: to do
 generator	lindblad_rhs	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
 generator	liouvillian	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert

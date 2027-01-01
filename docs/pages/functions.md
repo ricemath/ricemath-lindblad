@@ -7,6 +7,8 @@
 This library calculates how a small <abbr title="A system described by quantum mechanics, such as an atom or a few energy levels.">quantum system</abbr> changes as it exchanges energy or information with its surroundings.
 It can predict what you will measure later or what the system settles into.
 
+For a function `name`, the plain form takes `f64`; `name_f32` takes `f32` and rounds one time; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when the function has an exact formula. A 64-bit integer that `f64` cannot hold is an error. For example, `thermal_state(2, 0.5, &mut out)` gives diagonal entries `2/3` and `1/3`; the `f32` input `0.5_f32` gives the same values as `f32`; and `thermal_state_ratio(2, (1, 2), &mut out)` uses an exact input ratio. The complete list is in `docs/number-forms.tsv`.
+
 **What you can do with it:**
 
 - [Build a model](#modelnew) from an energy table and descriptions of the surroundings.
