@@ -4,3 +4,5 @@ Run focused tests through mw-test; leave whole-gate and remote-host verification
 Keep fixture data and task planning unchanged.
 Confirmed both tests use fresh("generated"), sharing a mutable sample directory during parallel execution. mw-test cannot collect Rust tests here (passes unsupported --collect-only to Cargo); use focused Cargo commands. Add an isolation regression before fixing the helper.
 Isolation regression failed before the fix: repeated names returned the same bib_isolation path (0 passed, 1 failed). The helper now includes process id and an atomic per-process sequence; bibliography production code is unchanged. Running all bibliography tests in parallel next.
+All 15 bibliography tests passed after the repair (1.01 seconds total); rustfmt and the production bibliography --check passed. Checking parallel scheduling and no-default-features mode; both-host merge gates and red-base database verification are outside this checkout and remain with the factory.
+Eight-thread execution passed all 15 tests in 0.86 seconds. Clippy caught std_instead_of_core on the new atomic import; corrected it to core and rerunning the focused lint check.

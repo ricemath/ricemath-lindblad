@@ -2,10 +2,10 @@
 //! Each case copies the sample, runs `--write`, changes one thing and expects `--check` to
 //! fail with the name and what to write.
 
+use core::sync::atomic::{AtomicUsize, Ordering};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
