@@ -77,4 +77,11 @@ input folder is absent from a distribution, and still fail for a missing file in
 Additional repaired regression: `fresh_generator_excludes_plain_call_pins` failed on the new
 `tests/data/plain_api.tsv` schema before the generator fix. That table pins calls rather than oracle
 values and is now excluded by name, matching the independent Rust fixture-key reader. Unknown or
-malformed oracle tables still fail. No fixture, oracle value, tolerance or generated page was edited.
+malformed oracle tables still fail. The fresh artifact was regenerated through `tools/sverif/fresh_points.py` and its 286 rows reproduce exactly; protected fixtures, tolerances and generated pages were not hand edited.
+
+Focused validation: `mw-test --full tests/sverif.rs tests/batch.rs tests/doc_examples.rs`;
+81 verification tests pass, zero ignored. `python3 -I tools/check_specs.py`,
+`python3 -I tools/check_fixtures.py`, `python3 -I tools/lint/check_lints.py`, focused Clippy,
+formatting, bibliography, all binding generators named by the gate and complete number-form
+checks pass. `python3 -I tools/sverif/fresh_points.py --check --upstream-src scipy` reports
+`286 rows; reproducible check: True; scipy: present; O/S pade: 5`.

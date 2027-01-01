@@ -20,9 +20,14 @@ assigned. The complete disposition, including every skipped or partial obligatio
 - D1.11: remains unavailable: this task prohibits fetching the missing upstream inventory.
 - Fresh generator: `fresh_generator_excludes_plain_call_pins` exposed a KeyError in `data_keys` on
   the newer plain-call pins. The generator now excludes that non-oracle table, matching the Rust
-  reader. Oracle values, fixtures and tolerances are unchanged.
+  reader. The 286-row artifact is regenerated through its generator and reproduces exactly; protected
+  fixtures and tolerance policy are unchanged.
 - Repository audits now read inputs at runtime from `CARGO_MANIFEST_DIR`; missing repository
   folders print one skip line, while missing files in an existing folder still fail.
+- Focused repair validation: 81 verification tests pass with zero ignored; batch and documentation
+  tests pass in the same focused command. Oracle regeneration reports 286 rows, reproducible check
+  true, scipy present and five O/S Pade comparisons. Spec, fixture-manifest, lint, Clippy, formatting,
+  bibliography, binding-generator and complete number-form checks pass.
 - Full gate execution belongs to merge testing and is forbidden in this run. Historical GATE GREEN
   statements below do not establish a gate result for this head.
 
