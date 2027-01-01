@@ -570,3 +570,8 @@ pub fn spin_y<T: Float>(d: usize, out: &mut [Complex<T>]) -> Result<(), Error> {
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/operators.rs"]
+mod forms;
+pub use forms::*;

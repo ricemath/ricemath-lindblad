@@ -307,3 +307,8 @@ fn correlation_trace<T: Float>(d: usize, a: &[Complex<T>], x: &[Complex<T>]) -> 
         sum + get(a, k) * get(x, k % d * d + k / d)
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/propagate.rs"]
+mod forms;
+pub use forms::*;

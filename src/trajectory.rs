@@ -326,6 +326,11 @@ fn jump_weight<T: Float>(
     (0..model.dim()).fold(T::ZERO, |s, i| s + get(v, i).norm_sqr()) * model.rate(k)
 }
 
+#[rustfmt::skip]
+#[path = "generated/trajectory.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutant_tests {
     use super::*;

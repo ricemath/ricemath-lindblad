@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+lindblad_rhs	yes	native	-	-	-			?
+liouvillian	yes	native	-	-	-			?
+effective_hamiltonian	yes	native	-	-	-			?

@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+destroy	yes	native	-	-	-			?
+create	yes	native	-	-	-			?
+number_operator	yes	native	-	-	-			?
+thermal_state	yes	native	-	rounded	yes		2, 0.0, &mut rho	?
+coherent_ket	yes	native	-	-	-			?
+spin_z	yes	native	-	-	-			?
+spin_raise	yes	native	-	-	-			?
+spin_lower	yes	native	-	-	-			?
+spin_x	yes	native	-	-	-			?
+spin_y	yes	native	-	-	-			?

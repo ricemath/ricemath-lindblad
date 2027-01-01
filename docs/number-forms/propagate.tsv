@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+propagator	yes	native	-	rounded	yes		?	?
+evolve_exact	yes	native	-	rounded	yes		?	?
+two_time_correlation	yes	native	-	rounded	yes		?	?
+correlation_series	yes	native	-	rounded	yes		?	?

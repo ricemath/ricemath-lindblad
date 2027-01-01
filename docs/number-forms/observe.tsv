@@ -1,0 +1,10 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+expectation	yes	native	-	-	-			?
+trace_of	yes	native	-	-	-			?
+hermiticity_defect	yes	native	-	-	-			?
+purity_of	yes	native	-	-	-			?
+hermitian_eigenvalues	yes	native	-	-	-			?
+von_neumann_entropy	yes	native	-	-	-			?
+trace_distance	yes	native	-	-	-			?
+hermitian_eigensystem	yes	native	-	-	-			?
+state_fidelity	yes	native	-	-	-			?

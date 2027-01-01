@@ -236,3 +236,8 @@ fn evolve_with<T: Float>(
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/rk4.rs"]
+mod forms;
+pub use forms::*;

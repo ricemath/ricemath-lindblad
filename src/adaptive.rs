@@ -259,6 +259,11 @@ fn trial_step<T: Float>(
     norm
 }
 
+#[rustfmt::skip]
+#[path = "generated/adaptive.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutant_tests {
     use super::*;

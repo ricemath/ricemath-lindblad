@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+qubit_relaxation	yes	native	-	rounded	yes		?	?
+driven_qubit_steady_state	yes	native	-	rounded	yes		0.0, 1.0, 1.0, 0.5, &mut out	?
+qubit_thermal_relaxation	yes	native	-	rounded	yes		?	?
+bloch_vector	yes	native	-	-	-			?
+bloch_state	yes	native	-	rounded	yes		0.0, 0.0, -1.0, &mut rho	?
