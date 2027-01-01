@@ -3,3 +3,4 @@ I will preserve dispatch behavior, generated wrappers, and public exports.
 I will run focused Python tests and lint checks; the full gate is reserved for merge tests.
 Reproduced 17 pyright errors. Added explicit type narrowing and removed redundant signature assignment; mw-test misroutes Python paths to Cargo, so focused Python execution needs the Python runner.
 Pyright now reports zero errors. Refurb reports no findings. Strict Ruff uncovered existing assertions and a missing generated copyright; corrected without adding lint exceptions.
+Strict Python Ruff and formatting pass; targeted pyright has zero errors and public verifytypes is 100%. Language coverage, cargo fmt, and lint baseline checks pass. Focused tests are running with mw-test.run because its CLI chooses Cargo for this project.
