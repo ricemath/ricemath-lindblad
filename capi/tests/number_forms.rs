@@ -90,22 +90,22 @@ fn checked_number_inputs_and_native_f32_range() {
 fn index_coverage_and_generator_are_current() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
-        .expect("repository");
+        .unwrap_or_else(|| panic!("repository root absent"));
     let result = std::process::Command::new("python3")
         .args(["-I", "tools/gen_c_number_forms.py", "--check"])
         .current_dir(root)
         .output()
-        .expect("number-form generator");
+        .unwrap_or_else(|e| panic!("number-form generator: {e:?}"));
     assert!(
         result.status.success(),
         "{}{}",
         String::from_utf8_lossy(&result.stdout),
         String::from_utf8_lossy(&result.stderr)
     );
-    let table = std::fs::read_to_string(root.join("docs/c-number-forms.tsv")).expect("C inventory");
+    let table = std::fs::read_to_string(root.join("docs/c-number-forms.tsv")).unwrap_or_else(|e| panic!("C inventory: {e:?}"));
     let header =
-        std::fs::read_to_string(root.join("capi/include/ricemath_lindblad.h")).expect("C header");
-    let index = std::fs::read_to_string(root.join("docs/number-forms.tsv")).expect("shared index");
+        std::fs::read_to_string(root.join("capi/include/ricemath_lindblad.h")).unwrap_or_else(|e| panic!("C header: {e:?}"));
+    let index = std::fs::read_to_string(root.join("docs/number-forms.tsv")).unwrap_or_else(|e| panic!("shared index: {e:?}"));
     for line in table.lines().skip(1) {
         let cells: Vec<_> = line.split('\t').collect();
         for name in &cells[1..4] {

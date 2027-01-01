@@ -248,6 +248,8 @@ def example_test(name: str, params: list, scalars: dict, form: str) -> str:
         "    // SAFETY: buffers are live, disjoint, and have the declared capacities.\n"
     )
     text += f"    let code = unsafe {{ {name}({', '.join(plain)}, core::ptr::null_mut()) }};\n"
+    if form != "i64":
+        text += "    assert_eq!(code, 0);\n"
     text += (
         "    // SAFETY: the checked form uses the same valid caller buffers.\n"
         f"    let checked = unsafe {{ {name}_{form}({', '.join(args)}, core::ptr::null_mut()) }};\n"

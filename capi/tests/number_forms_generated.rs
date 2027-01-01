@@ -11,6 +11,7 @@ fn rm_lindblad_complex_expm_ratio_example() {
     let mut work = [zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_complex_expm(2, zeros.as_ptr(), 4, 0.5, expected.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_complex_expm_ratio(2, zeros.as_ptr(), 4, RmRatio { num: 1, den: 2 }, actual.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -50,6 +51,7 @@ fn rm_lindblad_complex_expm_f32_example() {
     let mut single_work = [single_zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_complex_expm(2, zeros.as_ptr(), 4, 0.5, expected.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_complex_expm_f32(2, single_zeros.as_ptr(), 4, 0.5, single_actual.as_mut_ptr(), 4, single_work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -71,6 +73,7 @@ fn rm_lindblad_evolve_adaptive_ratio_example() {
     let mut count = 0;
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_evolve_adaptive(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 4, 0.5, 0.0001, expected.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, &mut count, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_evolve_adaptive_ratio(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 4, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 10000 }, actual.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, &mut count, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -118,6 +121,7 @@ fn rm_lindblad_evolve_adaptive_f32_example() {
     let mut single_work = [single_zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_evolve_adaptive(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 4, 0.5, 0.0001, expected.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, &mut count, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_evolve_adaptive_f32(2, single_zeros.as_ptr(), 4, single_zeros.as_ptr(), 0, single_rates.as_ptr(), 0, single_ground.as_ptr(), 4, 0.5, 0.0001, single_actual.as_mut_ptr(), 4, single_work.as_mut_ptr(), 4096, &mut count, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -134,6 +138,7 @@ fn rm_lindblad_thermal_state_ratio_example() {
     let mut expected = [zero; 16];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_thermal_state(2, 0.5, expected.as_mut_ptr(), 4, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_thermal_state_ratio(2, RmRatio { num: 1, den: 2 }, actual.as_mut_ptr(), 4, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -167,6 +172,7 @@ fn rm_lindblad_thermal_state_f32_example() {
     let mut single_actual = [single_zero; 16];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_thermal_state(2, 0.5, expected.as_mut_ptr(), 4, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_thermal_state_f32(2, 0.5, single_actual.as_mut_ptr(), 4, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -186,6 +192,7 @@ fn rm_lindblad_propagator_ratio_example() {
     let mut work = [zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_propagator(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, 0.5, expected.as_mut_ptr(), 16, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_propagator_ratio(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, RmRatio { num: 1, den: 2 }, actual.as_mut_ptr(), 16, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -228,6 +235,7 @@ fn rm_lindblad_propagator_f32_example() {
     let mut single_work = [single_zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_propagator(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, 0.5, expected.as_mut_ptr(), 16, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_propagator_f32(2, single_zeros.as_ptr(), 4, single_zeros.as_ptr(), 0, single_rates.as_ptr(), 0, 0.5, single_actual.as_mut_ptr(), 16, single_work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -248,6 +256,7 @@ fn rm_lindblad_evolve_exact_ratio_example() {
     let mut work = [zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_evolve_exact(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 4, 0.5, expected.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_evolve_exact_ratio(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 4, RmRatio { num: 1, den: 2 }, actual.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -293,6 +302,7 @@ fn rm_lindblad_evolve_exact_f32_example() {
     let mut single_work = [single_zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_evolve_exact(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 4, 0.5, expected.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_evolve_exact_f32(2, single_zeros.as_ptr(), 4, single_zeros.as_ptr(), 0, single_rates.as_ptr(), 0, single_ground.as_ptr(), 4, 0.5, single_actual.as_mut_ptr(), 4, single_work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -313,6 +323,7 @@ fn rm_lindblad_two_time_correlation_ratio_example() {
     let mut work = [zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_two_time_correlation(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 4, ground.as_ptr(), 4, ground.as_ptr(), 4, 0.5, work.as_mut_ptr(), 4096, expected.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_two_time_correlation_ratio(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 4, ground.as_ptr(), 4, ground.as_ptr(), 4, RmRatio { num: 1, den: 2 }, work.as_mut_ptr(), 4096, actual.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -358,6 +369,7 @@ fn rm_lindblad_two_time_correlation_f32_example() {
     let mut single_work = [single_zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_two_time_correlation(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 4, ground.as_ptr(), 4, ground.as_ptr(), 4, 0.5, work.as_mut_ptr(), 4096, expected.as_mut_ptr(), core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_two_time_correlation_f32(2, single_zeros.as_ptr(), 4, single_zeros.as_ptr(), 0, single_rates.as_ptr(), 0, single_ground.as_ptr(), 4, single_ground.as_ptr(), 4, single_ground.as_ptr(), 4, 0.5, single_work.as_mut_ptr(), 4096, single_actual.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -378,6 +390,7 @@ fn rm_lindblad_correlation_series_ratio_example() {
     let mut work = [zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_correlation_series(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 4, ground.as_ptr(), 4, ground.as_ptr(), 4, 0.5, expected.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_correlation_series_ratio(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 4, ground.as_ptr(), 4, ground.as_ptr(), 4, RmRatio { num: 1, den: 2 }, actual.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -423,6 +436,7 @@ fn rm_lindblad_correlation_series_f32_example() {
     let mut single_work = [single_zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_correlation_series(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 4, ground.as_ptr(), 4, ground.as_ptr(), 4, 0.5, expected.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_correlation_series_f32(2, single_zeros.as_ptr(), 4, single_zeros.as_ptr(), 0, single_rates.as_ptr(), 0, single_ground.as_ptr(), 4, single_ground.as_ptr(), 4, single_ground.as_ptr(), 4, 0.5, single_actual.as_mut_ptr(), 4, single_work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -443,6 +457,7 @@ fn rm_lindblad_evolve_rk4_ratio_example() {
     let mut work = [zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_evolve_rk4(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 4, 0.5, 4, expected.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_evolve_rk4_ratio(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 4, RmRatio { num: 1, den: 2 }, 4, actual.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -488,6 +503,7 @@ fn rm_lindblad_evolve_rk4_f32_example() {
     let mut single_work = [single_zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_evolve_rk4(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 4, 0.5, 4, expected.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_evolve_rk4_f32(2, single_zeros.as_ptr(), 4, single_zeros.as_ptr(), 0, single_rates.as_ptr(), 0, single_ground.as_ptr(), 4, 0.5, 4, single_actual.as_mut_ptr(), 4, single_work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -508,6 +524,7 @@ fn rm_lindblad_evolve_rk4_driven_ratio_example() {
     let mut work = [zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_evolve_rk4_driven(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, zeros.as_ptr(), 4, 0.5, ground.as_ptr(), 4, 0.5, 4, expected.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_evolve_rk4_driven_ratio(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, zeros.as_ptr(), 4, RmRatio { num: 1, den: 2 }, ground.as_ptr(), 4, RmRatio { num: 1, den: 2 }, 4, actual.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -553,6 +570,7 @@ fn rm_lindblad_evolve_rk4_driven_f32_example() {
     let mut single_work = [single_zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_evolve_rk4_driven(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, zeros.as_ptr(), 4, 0.5, ground.as_ptr(), 4, 0.5, 4, expected.as_mut_ptr(), 4, work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_evolve_rk4_driven_f32(2, single_zeros.as_ptr(), 4, single_zeros.as_ptr(), 0, single_rates.as_ptr(), 0, single_zeros.as_ptr(), 4, 0.5, single_ground.as_ptr(), 4, 0.5, 4, single_actual.as_mut_ptr(), 4, single_work.as_mut_ptr(), 4096, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -574,6 +592,7 @@ fn rm_lindblad_no_jump_evolve_ratio_example() {
     let mut survival = 0.0;
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_no_jump_evolve(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 2, 0.5, expected.as_mut_ptr(), 2, work.as_mut_ptr(), 4096, &mut survival, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_no_jump_evolve_ratio(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 2, RmRatio { num: 1, den: 2 }, actual.as_mut_ptr(), 2, work.as_mut_ptr(), 4096, &mut survival, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -622,6 +641,7 @@ fn rm_lindblad_no_jump_evolve_f32_example() {
     let mut single_survival = 0_f32;
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_no_jump_evolve(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 2, 0.5, expected.as_mut_ptr(), 2, work.as_mut_ptr(), 4096, &mut survival, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_no_jump_evolve_f32(2, single_zeros.as_ptr(), 4, single_zeros.as_ptr(), 0, single_rates.as_ptr(), 0, single_ground.as_ptr(), 2, 0.5, single_actual.as_mut_ptr(), 2, single_work.as_mut_ptr(), 4096, &mut single_survival, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -643,6 +663,7 @@ fn rm_lindblad_jump_trajectory_ratio_example() {
     let mut count = 0;
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_jump_trajectory(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 2, 0.5, rates.as_ptr(), 1, expected.as_mut_ptr(), 2, work.as_mut_ptr(), 4096, &mut count, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_jump_trajectory_ratio(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 2, RmRatio { num: 1, den: 2 }, rates.as_ptr(), 1, actual.as_mut_ptr(), 2, work.as_mut_ptr(), 4096, &mut count, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -690,6 +711,7 @@ fn rm_lindblad_jump_trajectory_f32_example() {
     let mut single_work = [single_zero; 4096];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_jump_trajectory(2, zeros.as_ptr(), 4, zeros.as_ptr(), 0, rates.as_ptr(), 0, ground.as_ptr(), 2, 0.5, rates.as_ptr(), 1, expected.as_mut_ptr(), 2, work.as_mut_ptr(), 4096, &mut count, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_jump_trajectory_f32(2, single_zeros.as_ptr(), 4, single_zeros.as_ptr(), 0, single_rates.as_ptr(), 0, single_ground.as_ptr(), 2, 0.5, single_rates.as_ptr(), 1, single_actual.as_mut_ptr(), 2, single_work.as_mut_ptr(), 4096, &mut count, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -707,6 +729,7 @@ fn rm_lindblad_qubit_relaxation_ratio_example() {
     let mut expected = [zero; 16];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_qubit_relaxation(1.0, 0.5, 0.5, ground.as_ptr(), 4, 0.5, expected.as_mut_ptr(), 4, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_qubit_relaxation_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }, ground.as_ptr(), 4, RmRatio { num: 1, den: 2 }, actual.as_mut_ptr(), 4, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -743,6 +766,7 @@ fn rm_lindblad_qubit_relaxation_f32_example() {
     let mut single_actual = [single_zero; 16];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_qubit_relaxation(1.0, 0.5, 0.5, ground.as_ptr(), 4, 0.5, expected.as_mut_ptr(), 4, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_qubit_relaxation_f32(1.0, 0.5, 0.5, single_ground.as_ptr(), 4, 0.5, single_actual.as_mut_ptr(), 4, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -759,6 +783,7 @@ fn rm_lindblad_driven_qubit_steady_state_ratio_example() {
     let mut expected = [zero; 16];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_driven_qubit_steady_state(0.5, 0.5, 1.0, 0.5, expected.as_mut_ptr(), 4, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_driven_qubit_steady_state_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 2 }, actual.as_mut_ptr(), 4, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -792,6 +817,7 @@ fn rm_lindblad_driven_qubit_steady_state_f32_example() {
     let mut single_actual = [single_zero; 16];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_driven_qubit_steady_state(0.5, 0.5, 1.0, 0.5, expected.as_mut_ptr(), 4, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_driven_qubit_steady_state_f32(0.5, 0.5, 1.0, 0.5, single_actual.as_mut_ptr(), 4, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -809,6 +835,7 @@ fn rm_lindblad_qubit_thermal_relaxation_ratio_example() {
     let mut expected = [zero; 16];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_qubit_thermal_relaxation(1.0, 0.5, 0.5, 0.5, ground.as_ptr(), 4, 0.5, expected.as_mut_ptr(), 4, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_qubit_thermal_relaxation_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }, ground.as_ptr(), 4, RmRatio { num: 1, den: 2 }, actual.as_mut_ptr(), 4, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -845,6 +872,7 @@ fn rm_lindblad_qubit_thermal_relaxation_f32_example() {
     let mut single_actual = [single_zero; 16];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_qubit_thermal_relaxation(1.0, 0.5, 0.5, 0.5, ground.as_ptr(), 4, 0.5, expected.as_mut_ptr(), 4, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_qubit_thermal_relaxation_f32(1.0, 0.5, 0.5, 0.5, single_ground.as_ptr(), 4, 0.5, single_actual.as_mut_ptr(), 4, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -861,6 +889,7 @@ fn rm_lindblad_bloch_state_ratio_example() {
     let mut expected = [zero; 16];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_bloch_state(0.5, 0.0, -0.5, expected.as_mut_ptr(), 4, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_bloch_state_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 0, den: 1 }, RmRatio { num: -1, den: 2 }, actual.as_mut_ptr(), 4, core::ptr::null_mut()) };
     assert_eq!(checked, code);
@@ -894,6 +923,7 @@ fn rm_lindblad_bloch_state_f32_example() {
     let mut single_actual = [single_zero; 16];
     // SAFETY: buffers are live, disjoint, and have the declared capacities.
     let code = unsafe { rm_lindblad_bloch_state(0.5, 0.0, -0.5, expected.as_mut_ptr(), 4, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     // SAFETY: the checked form uses the same valid caller buffers.
     let checked = unsafe { rm_lindblad_bloch_state_f32(0.5, 0.0, -0.5, single_actual.as_mut_ptr(), 4, core::ptr::null_mut()) };
     assert_eq!(checked, code);
