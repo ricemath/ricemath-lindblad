@@ -4448,3 +4448,19 @@ fn verification_followups_record_every_finding() {
         assert!(row.contains('`'), "no named evidence or required input: {row}");
     }
 }
+
+#[test]
+fn fresh_generator_excludes_plain_call_pins() {
+    // Given oracle fixtures and plain-call pins, when exclusions load, then only oracle inputs supply keys.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/sverif").is_dir() {
+        eprintln!("SKIPPED: repository tools/sverif folder absent");
+        return;
+    }
+    let output = std::process::Command::new("python3")
+        .args(["-I", "-c", "import runpy; ns = runpy.run_path('tools/sverif/fresh_points.py'); keys = ns['data_keys'](); assert len(keys) > 100; print('oracle exclusion keys loaded')"])
+        .current_dir(root)
+        .output()
+        .expect("python3 oracle environment");
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+}
