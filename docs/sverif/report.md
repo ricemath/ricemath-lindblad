@@ -54,7 +54,7 @@ there is no inferred lack of a compiler. The remaining unexecuted checks are ide
 | F1 | closed | - | `fresh_oracle_covers_all_functions`, `fresh_points_f64`, `fresh_points_f32` pass: 41 scalar operations, O/X; 286 total artifact rows including batch/method routes. |
 | F2 | closed | - | `c_fixture_replay_covers_missing_functions` passes; C `replay::replay_f32` and `replay::replay_f64` pass. |
 | F3 | closed | - | `public_functions_have_doc_evidence_or_finding` and the focused doc-example target pass. Complete usage coverage is a separate limit L5. |
-| F4 | closed | - | `public_support_api_usage`, `multi_jump_model_accessors`, `complex_arithmetic_matches_integer_reference` pass. Compile-fail declarations remain in src/float.rs and src/error.rs; their fresh rustdoc execution is reserved for merge testing. |
+| F4 | closed | - | `public_support_api_usage`, `multi_jump_model_accessors`, `complex_arithmetic_matches_integer_reference` pass. Source review confirms `src/float.rs:10` seals the trait with the private supertrait and `src/error.rs:39` marks Error non_exhaustive. Compile-fail declarations remain; fresh rustdoc execution is reserved for merge testing. |
 | F5 | closed | - | `spec_entries_with_read_none_say_the_text_was_not_read` passes: 17 YAML files, 41 explicit no-text disclosures. `read: none` stays none; disclosure is not literature validation. |
 | F6 | closed | - | `root_exports_compile` passes for all 41 scalar root imports. |
 | F7 | closed | - | `public_item_doc_gaps_are_all_in_findings` passes the units-presence screen; semantic completeness remains L3. |
@@ -140,9 +140,9 @@ means execution or permitted source evidence is unavailable. No such state count
 | D4.17 | yes | d4_17_thermal_bloch_properties: nbar=0 reduction, input trace 2, thermal populations, Hermiticity and Bloch round trips. |
 | D4.18, D4.19 | yes | periodic_drive_and_correlation_identities_and_edges. |
 | D4.20 | yes | `fresh_points_f64` and `fresh_points_f32` replay all scalar rows in the 286-row artifact against O/X with precision-specific bounds; batch and method-route rows are checked separately. |
-| D5.1 | PASS | C, wasm, Go and ctypes each run all 41 operations in both precisions; the pyo3 package is outside D5.1. |
-| D5.2 | PASS | capi/tests/sverif.c calls all 82 mathematical declarations; `binding_core_results` counts 85 declarations in the header. |
-| D5.3 | yes (review) | `positioned_codes_keep_exact_kind_names` passes for low-byte kinds 0..5 and positioned codes; `capi/src/lib.rs` run catches panic as kind 4 and kind-name mapping includes kind 5/unknown. D5.3 expressly permits defensive-path review; these are not induced public panic/unknown witnesses. |
+| D5.1 | inventory | C, wasm, Go and ctypes declare all 41 operations in both precisions; pyo3 is outside D5.1. C replay and wasm contract checks execute here; Go/ctypes execution remains pending (F16). |
+| D5.2 | partial | `cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only capi/tests/sverif.c` passes: all 82 mathematical calls compile against the header. `binding_core_results` counts 85 declarations. Fresh C runtime/export verification remains pending (F16). |
+| D5.3 | yes (review) | `positioned_codes_keep_exact_kind_names` passes for low-byte kinds 0..5 and positioned codes; `capi/src/lib.rs:104` run catches panic as kind 4 and `capi/src/lib.rs:179` maps names for kind 5/unknown. D5.3 expressly permits defensive-path review; these are not induced public panic/unknown witnesses. |
 | D5.4 | partial | `replay::threads_repeat_the_serial_run` passes for four concurrent callers, success and error rows. It compares Out (code, field and output bits), but not all numeric presence/detail fields; complete concurrent detail isolation remains L2. |
 | D5.5, D5.6 | yes | `mw-test --full wasm/tests/sverif.mjs` passes: all 41 methods and `call`, both precisions, error status, code, input, reason and detail. |
 | D5.7, D5.8 | pending | `go/sverif_test.go` contains witnesses, but mw-test interpreted the Go path as a Rust filter and collected zero tests, both at root and in go/. No Go execution result is claimed; F16 remains open. |
