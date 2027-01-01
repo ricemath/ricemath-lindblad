@@ -4,6 +4,8 @@
 import importlib
 import os
 import re
+import struct
+import sysconfig
 import tomllib
 import zipfile
 from pathlib import Path
@@ -36,7 +38,16 @@ def test_installed_wheel_uses_pyo3() -> None:
     path = Path(location).resolve()
     require(".abi3." in path.name and "site-packages" in path.parts, str(path))
     require(ROOT / "python" not in path.parents, str(path))
+    require(path.is_relative_to(Path(sysconfig.get_path("platlib")).resolve()), str(path))
     require(rm.destroy is native.destroy and rm.destroy_f32 is native.destroy_f32)
+    actual, expected = [0j] * 4, [0j] * 4
+    rm.thermal_state(2, 0.5, actual)
+    native.thermal_state(2, 0.5, expected)
+    require(
+        b"".join(struct.pack(">dd", value.real, value.imag) for value in actual)
+        == b"".join(struct.pack(">dd", value.real, value.imag) for value in expected),
+        "plain scalar dispatch differs from the installed compiled backend",
+    )
 
 
 @installed
