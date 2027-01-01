@@ -36,6 +36,9 @@ def public_functions(root: Path) -> dict[str, Path]:
     """Return `name` or `Type::name` for each public function of src/, with its file."""
     found: dict[str, Path] = {}
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms inherit the source of their plain function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         owner, skip = None, False
         for line in path.read_text(encoding="utf-8").splitlines():
             if re.match(r"^(pub(\([a-z]+\))? )?mod \w+ \{", line):

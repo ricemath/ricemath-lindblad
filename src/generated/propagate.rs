@@ -66,4 +66,31 @@ pub fn correlation_series_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn propagator_forms() {
+        assert_eq!(propagator_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), (1, 2), &mut [Complex::<f64>::zero(); 16], &mut [Complex::<f64>::zero(); 72]), super::super::propagator(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), 0.5, &mut [Complex::<f64>::zero(); 16], &mut [Complex::<f64>::zero(); 72]));
+        let big = propagator_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), 9_007_199_254_740_993_i64, &mut [Complex::<f64>::zero(); 16], &mut [Complex::<f64>::zero(); 72]);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn evolve_exact_forms() {
+        assert_eq!(evolve_exact_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], (1, 2), &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]), super::super::evolve_exact(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]));
+        let big = evolve_exact_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 9_007_199_254_740_993_i64, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn two_time_correlation_forms() {
+        assert_eq!(two_time_correlation_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], (1, 2), &mut [Complex::<f64>::zero(); 72]), super::super::two_time_correlation(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, &mut [Complex::<f64>::zero(); 72]));
+        let big = two_time_correlation_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 9_007_199_254_740_993_i64, &mut [Complex::<f64>::zero(); 72]);
+        assert_eq!(big.err(), Some(number::refused("tau")));
+    }
+
+    #[test]
+    fn correlation_series_forms() {
+        assert_eq!(correlation_series_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], (1, 2), &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]), super::super::correlation_series(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]));
+        let big = correlation_series_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 9_007_199_254_740_993_i64, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]);
+        assert_eq!(big.err(), Some(number::refused("dtau")));
+    }
 }

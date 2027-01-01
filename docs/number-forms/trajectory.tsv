@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-no_jump_evolve	yes	native	-	rounded	yes		?	?
-jump_trajectory	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+no_jump_evolve	yes	native	-	rounded	yes		&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero()], 0.5, &mut [Complex::<f64>::zero(); 2], &mut [Complex::<f64>::zero(); 72]	uncertain: to do
+jump_trajectory	yes	native	-	rounded	yes		&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero()], 0.5, &[0.5], &mut [Complex::<f64>::zero(); 2], &mut [Complex::<f64>::zero(); 72]	uncertain: to do

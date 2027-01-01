@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-complex_expm	yes	native	-	rounded	yes		?	?
+complex_expm	yes	native	-	rounded	yes		2, &[Complex::<f64>::zero(); 4], 0.5, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]	uncertain: to do

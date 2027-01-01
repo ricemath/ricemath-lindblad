@@ -23,4 +23,10 @@ pub fn evolve_adaptive_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn evolve_adaptive_forms() {
+        assert_eq!(evolve_adaptive_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], (1, 2), (1, 10_000), &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]), super::super::evolve_adaptive(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, 0.000_1, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]));
+        let big = evolve_adaptive_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 9_007_199_254_740_993_i64, (1, 10_000), &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
 }

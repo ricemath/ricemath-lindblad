@@ -1,11 +1,11 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-destroy	yes	native	-	-	-			?
-create	yes	native	-	-	-			?
-number_operator	yes	native	-	-	-			?
-thermal_state	yes	native	-	rounded	yes		2, 0.0, &mut rho	?
-coherent_ket	yes	native	-	-	-			?
-spin_z	yes	native	-	-	-			?
-spin_raise	yes	native	-	-	-			?
-spin_lower	yes	native	-	-	-			?
-spin_x	yes	native	-	-	-			?
-spin_y	yes	native	-	-	-			?
+destroy	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+create	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+number_operator	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+thermal_state	yes	native	-	rounded	yes		2, 0.5, &mut [Complex::<f64>::zero(); 4]	uncertain: to do
+coherent_ket	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+spin_z	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+spin_raise	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+spin_lower	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+spin_x	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+spin_y	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs

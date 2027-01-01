@@ -40,4 +40,17 @@ pub fn evolve_rk4_driven_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn evolve_rk4_forms() {
+        assert_eq!(evolve_rk4_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], (1, 2), 4, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]), super::super::evolve_rk4(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, 4, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]));
+        let big = evolve_rk4_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 9_007_199_254_740_993_i64, 4, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn evolve_rk4_driven_forms() {
+        assert_eq!(evolve_rk4_driven_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::zero(); 4], (1, 2), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], (1, 2), 4, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]), super::super::evolve_rk4_driven(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::zero(); 4], 0.5, &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, 4, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]));
+        let big = evolve_rk4_driven_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::zero(); 4], 9_007_199_254_740_993_i64, &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], (1, 2), 4, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]);
+        assert_eq!(big.err(), Some(number::refused("omega")));
+    }
 }

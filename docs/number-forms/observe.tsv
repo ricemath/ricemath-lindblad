@@ -1,10 +1,10 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-expectation	yes	native	-	-	-			?
-trace_of	yes	native	-	-	-			?
-hermiticity_defect	yes	native	-	-	-			?
-purity_of	yes	native	-	-	-			?
-hermitian_eigenvalues	yes	native	-	-	-			?
-von_neumann_entropy	yes	native	-	-	-			?
-trace_distance	yes	native	-	-	-			?
-hermitian_eigensystem	yes	native	-	-	-			?
-state_fidelity	yes	native	-	-	-			?
+expectation	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+trace_of	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+hermiticity_defect	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+purity_of	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+hermitian_eigenvalues	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+von_neumann_entropy	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+trace_distance	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+hermitian_eigensystem	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+state_fidelity	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs

@@ -22,4 +22,10 @@ pub fn complex_expm_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn complex_expm_forms() {
+        assert_eq!(complex_expm_ratio(2, &[Complex::<f64>::zero(); 4], (1, 2), &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]), super::super::complex_expm(2, &[Complex::<f64>::zero(); 4], 0.5, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]));
+        let big = complex_expm_ratio(2, &[Complex::<f64>::zero(); 4], 9_007_199_254_740_993_i64, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
 }

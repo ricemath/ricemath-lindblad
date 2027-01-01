@@ -40,4 +40,17 @@ pub fn jump_trajectory_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn no_jump_evolve_forms() {
+        assert_eq!(no_jump_evolve_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero()], (1, 2), &mut [Complex::<f64>::zero(); 2], &mut [Complex::<f64>::zero(); 72]), super::super::no_jump_evolve(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero()], 0.5, &mut [Complex::<f64>::zero(); 2], &mut [Complex::<f64>::zero(); 72]));
+        let big = no_jump_evolve_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero()], 9_007_199_254_740_993_i64, &mut [Complex::<f64>::zero(); 2], &mut [Complex::<f64>::zero(); 72]);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn jump_trajectory_forms() {
+        assert_eq!(jump_trajectory_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero()], (1, 2), &[(1, 2)], &mut [Complex::<f64>::zero(); 2], &mut [Complex::<f64>::zero(); 72], &mut [0.0; 64]), super::super::jump_trajectory(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero()], 0.5, &[0.5], &mut [Complex::<f64>::zero(); 2], &mut [Complex::<f64>::zero(); 72]));
+        let big = jump_trajectory_ratio(&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero()], 9_007_199_254_740_993_i64, &[(1, 2)], &mut [Complex::<f64>::zero(); 2], &mut [Complex::<f64>::zero(); 72], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
 }

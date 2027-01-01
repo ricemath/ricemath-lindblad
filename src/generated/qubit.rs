@@ -67,16 +67,30 @@ mod tests {
     use super::*;
 
     #[test]
+    fn qubit_relaxation_forms() {
+        assert_eq!(qubit_relaxation_ratio(1_i64, (1, 2), (1, 2), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], (1, 2), &mut [Complex::<f64>::zero(); 4]), super::super::qubit_relaxation(1.0, 0.5, 0.5, &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, &mut [Complex::<f64>::zero(); 4]));
+        let big = qubit_relaxation_ratio(9_007_199_254_740_993_i64, (1, 2), (1, 2), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], (1, 2), &mut [Complex::<f64>::zero(); 4]);
+        assert_eq!(big.err(), Some(number::refused("gamma1")));
+    }
+
+    #[test]
     fn driven_qubit_steady_state_forms() {
-        assert_eq!(driven_qubit_steady_state_ratio(0_i64, 1_i64, 1_i64, (1, 2), &mut out), super::super::driven_qubit_steady_state(0.0, 1.0, 1.0, 0.5, &mut out));
-        let big = driven_qubit_steady_state_ratio(9_007_199_254_740_993_i64, 1_i64, 1_i64, (1, 2), &mut out);
+        assert_eq!(driven_qubit_steady_state_ratio((1, 2), (1, 2), 1_i64, (1, 2), &mut [Complex::<f64>::zero(); 4]), super::super::driven_qubit_steady_state(0.5, 0.5, 1.0, 0.5, &mut [Complex::<f64>::zero(); 4]));
+        let big = driven_qubit_steady_state_ratio(9_007_199_254_740_993_i64, (1, 2), 1_i64, (1, 2), &mut [Complex::<f64>::zero(); 4]);
         assert_eq!(big.err(), Some(number::refused("omega_rabi")));
     }
 
     #[test]
+    fn qubit_thermal_relaxation_forms() {
+        assert_eq!(qubit_thermal_relaxation_ratio(1_i64, (1, 2), (1, 2), (1, 2), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], (1, 2), &mut [Complex::<f64>::zero(); 4]), super::super::qubit_thermal_relaxation(1.0, 0.5, 0.5, 0.5, &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, &mut [Complex::<f64>::zero(); 4]));
+        let big = qubit_thermal_relaxation_ratio(9_007_199_254_740_993_i64, (1, 2), (1, 2), (1, 2), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], (1, 2), &mut [Complex::<f64>::zero(); 4]);
+        assert_eq!(big.err(), Some(number::refused("gamma1")));
+    }
+
+    #[test]
     fn bloch_state_forms() {
-        assert_eq!(bloch_state_ratio(0_i64, 0_i64, -1_i64, &mut rho), super::super::bloch_state(0.0, 0.0, -1.0, &mut rho));
-        let big = bloch_state_ratio(9_007_199_254_740_993_i64, 0_i64, -1_i64, &mut rho);
+        assert_eq!(bloch_state_ratio((1, 2), 0_i64, (-1, 2), &mut [Complex::<f64>::zero(); 4]), super::super::bloch_state(0.5, 0.0, -0.5, &mut [Complex::<f64>::zero(); 4]));
+        let big = bloch_state_ratio(9_007_199_254_740_993_i64, 0_i64, (-1, 2), &mut [Complex::<f64>::zero(); 4]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 }

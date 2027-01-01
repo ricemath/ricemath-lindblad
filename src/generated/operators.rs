@@ -22,8 +22,8 @@ mod tests {
 
     #[test]
     fn thermal_state_forms() {
-        assert_eq!(thermal_state_ratio(2, 0_i64, &mut rho), super::super::thermal_state(2, 0.0, &mut rho));
-        let big = thermal_state_ratio(2, 9_007_199_254_740_993_i64, &mut rho);
+        assert_eq!(thermal_state_ratio(2, (1, 2), &mut [Complex::<f64>::zero(); 4]), super::super::thermal_state(2, 0.5, &mut [Complex::<f64>::zero(); 4]));
+        let big = thermal_state_ratio(2, 9_007_199_254_740_993_i64, &mut [Complex::<f64>::zero(); 4]);
         assert_eq!(big.err(), Some(number::refused("nbar")));
     }
 }
