@@ -8,7 +8,6 @@ import sys
 from collections.abc import Callable
 from fractions import Fraction
 from functools import wraps
-from typing import Any
 
 from . import _errors, _functions, _native
 from ._number_forms import FORMS
@@ -49,7 +48,7 @@ def _ratio(value: object) -> _native.Ratio:
 
 def _factory(row: str, suffix: str, plain: Callable, single: Callable) -> Callable:
     """Create one wrapper from generated routes and the existing signature."""
-    name = row.split()[0]
+    name = row.split(maxsplit=1)[0]
     scalars, ratio_name, _ = FORMS[name]
     if not scalars:
         return plain
@@ -57,7 +56,7 @@ def _factory(row: str, suffix: str, plain: Callable, single: Callable) -> Callab
     ratio_call = _functions.factory(row, "_ratio") if ratio_name else None
 
     @wraps(plain)
-    def dispatch(*args: Any, **kwargs: Any) -> Any:
+    def dispatch(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
         values = [bound.arguments[key] for key in scalars]
         converted = [_checked_float(value) for value in values]

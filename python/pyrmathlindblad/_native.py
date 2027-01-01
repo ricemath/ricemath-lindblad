@@ -160,19 +160,28 @@ def load() -> ct.CDLL:
             }
             args = [kinds[kind] for _, kind in fields(row)] + [ct.POINTER(Detail)]
             bind(lib, row.split()[0] + suffix, args, ct.c_int32)
+    _bind_ratios(lib)
+    for name, (args, result) in FIXED.items():
+        bind(lib, name, args, result)
+    return lib
+
+
+def _bind_ratios(lib: ct.CDLL) -> None:
+    """Bind generated scalar ratio routes with double precision buffers."""
     for row in PROTOTYPES:
         name = row.split()[0]
         if FORMS[name][1]:
             kinds = {
-                "s": ct.c_size_t, "r": Ratio, "z": Complex,
-                "i": ct.POINTER(Complex), "o": ct.POINTER(Complex),
-                "v": ct.POINTER(ct.c_double), "u": ct.POINTER(ct.c_size_t),
+                "s": ct.c_size_t,
+                "r": Ratio,
+                "z": Complex,
+                "i": ct.POINTER(Complex),
+                "o": ct.POINTER(Complex),
+                "v": ct.POINTER(ct.c_double),
+                "u": ct.POINTER(ct.c_size_t),
             }
             args = [kinds[kind] for _, kind in fields(row)] + [ct.POINTER(Detail)]
             bind(lib, name + "_ratio", args, ct.c_int32)
-    for name, (args, result) in FIXED.items():
-        bind(lib, name, args, result)
-    return lib
 
 
 def bind(lib: ct.CDLL, name: str, args: list, result: type | None) -> None:

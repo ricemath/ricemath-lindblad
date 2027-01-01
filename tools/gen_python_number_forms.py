@@ -22,9 +22,14 @@ def render() -> dict[Path, str]:
     )
     with (ROOT / "docs/number-forms.tsv").open() as stream:
         rows = {row["function"]: row for row in csv.DictReader(stream, delimiter="\t")}
-    lines = [MARK, '"""Private scalar routes from the shared number-form index."""\n\n', "FORMS = {\n"]
+    lines = [
+        MARK,
+        "# fmt: off\n",
+        '"""Private scalar routes from the shared number-form index."""\n\n',
+        "FORMS = {\n",
+    ]
     hints = (ROOT / "tools/python/number_forms.pyi.in").read_text()
-    hints = MARK + hints.replace(
+    hints = hints.replace(
         "from . import _errors, _native",
         "from . import _errors, _native\nfrom ._number_types import RealInput as RealInput",
     )
@@ -34,7 +39,9 @@ def render() -> dict[Path, str]:
         real = tuple(p.split(":")[0] for p in params if p.endswith(":r"))
         ratio = name + "_ratio" if real and row["ratio"] != "-" else ""
         integer = name + "_i64" if real and row["integer"] != "-" else ""
-        lines.append(f"    {name!r}: ({real!r}, {ratio!r}, {integer!r}),\n")
+        lines.append(
+            f"    {name!r}: (\n        {real!r},\n        {ratio!r}, {integer!r},\n    ),\n"
+        )
         if real:
             pattern = r"(def " + name + r"(?:_f32)?\([\s\S]*?\) ->)"
             hints = re.sub(
@@ -45,6 +52,18 @@ def render() -> dict[Path, str]:
                 hints,
             )
     lines.append("}\n")
+    tree = ast.parse(hints)
+    prefix = hints[: hints.index("def ")]
+    definitions = []
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            args = [ast.unparse(arg) for arg in node.args.args]
+            head = f"def {node.name}(" + ", ".join(args) + ")"
+            tail = f" -> {ast.unparse(node.returns)}: ...\n"
+            if len(head + tail) > 100:
+                head = f"def {node.name}(\n" + "".join(f"    {arg},\n" for arg in args) + ")"
+            definitions.append(head + tail)
+    hints = MARK + prefix + "".join(definitions)
     return {PACKAGE / "_number_forms.py": "".join(lines), PACKAGE / "__init__.pyi": hints}
 
 

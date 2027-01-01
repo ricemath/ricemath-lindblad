@@ -21,8 +21,11 @@ for _row in _native.PROTOTYPES:
     for _suffix in ("", "_f32"):
         _name = _row.split(maxsplit=1)[0] + _suffix
         _function = _functions.factory(_row, _suffix) if _pyo3 is None else getattr(_pyo3, _name)
-        _single = (_functions.factory(_row, "_f32") if _pyo3 is None
-                   else getattr(_pyo3, _row.split()[0] + "_f32"))
+        _single = (
+            _functions.factory(_row, "_f32")
+            if _pyo3 is None
+            else getattr(_pyo3, _row.split()[0] + "_f32")
+        )
         globals()[_name] = _dispatch._factory(_row, _suffix, _function, _single)
 __all__: list[str] = []
 __all__ += [name for name in globals() if not name.startswith("_")]
