@@ -78,6 +78,13 @@ for (const row of rows) {
     continue;
   }
   const values = example(row, entry);
+  if (entry.name === 'steady_state') values[0] = {
+    ...model, jumps: [0, 0, 1, 0, 0, 0, 0, 0], rates: [1],
+  };
+  if (entry.name === 'apply_jump') values[2] = [0, 0, 1, 0];
+  if (entry.name === 'apply_jump') values[0] = {
+    ...model, jumps: [0, 0, 1, 0, 0, 0, 0, 0], rates: [1],
+  };
   for (const [type, functions] of Object.entries({ f64: m.f64, f32: m.f32 })) {
     for (const [column, suffix] of [['f32', 'F32'], ['ratio', 'Ratio'], ['integer', 'I64']]) {
       const name = entry.member + suffix;
@@ -139,7 +146,7 @@ test('F32 rounds scalar, complex, buffer and model inputs and rejects overflow',
 test('ratio rounds once, accepts signed limits, and preserves representable wide integers', () => {
   // This ratio exposes double rounding if its parts first become JavaScript numbers.
   const n = (1n << 62n) + 513n, d = (1n << 62n) + 1n;
-  const next = 1 + 2 ** -52;
+  const next = 1;
   assert.deepEqual(m.f64.thermalStateRatio(2, { num: n, den: d }), m.f64.thermalState(2, next));
   assert.deepEqual(m.f64.thermalStateRatio(2, { num: -n, den: -d }), m.f64.thermalState(2, next));
   assert.deepEqual(m.f64.thermalStateRatio(2, 1n << 60n), m.f64.thermalState(2, 2 ** 60));

@@ -32,12 +32,14 @@ def render() -> dict[str, str]:
             if column == "ratio" and row[column] != "rounded":
                 sys.exit(f"{name}: exact output needs an exact WASM ABI")
             forms.append(suffix)
+            number_type = "RatioInput" if suffix == "Ratio" else "bigint"
             args = ", ".join(
-                f"{p}: {'RatioInput' if suffix == 'Ratio' and i in real else 'bigint' if suffix == 'I64' and i in real else t}"
+                f"{p}: {number_type if suffix != 'F32' and i in real else t}"
                 for i, (p, t) in enumerate(parts)
             )
             declarations.append(f"  {member}{suffix}({args}): {result};\n")
-        entries.append(f"  ['{member}', [{', '.join(map(str, real))}], {str('F32' in forms).lower()}, {str('Ratio' in forms).lower()}, {str('I64' in forms).lower()}],\n")
+        flags = ", ".join(str(suffix in forms).lower() for suffix in ("F32", "Ratio", "I64"))
+        entries.append(f"  ['{member}', [{', '.join(map(str, real))}], {flags}],\n")
     source = source.replace("/* NUMBER_FORM_ENTRIES */", "".join(entries).rstrip())
     types = types.replace("/* NUMBER_FORM_TYPES */", "".join(declarations).rstrip())
     return {"wasm/js/lindblad.js": MARK + source, "wasm/js/lindblad.d.ts": MARK + types}
