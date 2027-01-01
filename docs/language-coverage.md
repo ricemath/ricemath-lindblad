@@ -10,36 +10,6 @@ have yet are in `tools/language_gaps.txt`; that list only becomes shorter.
 | --- | --- | --- |
 | go | lindblad_rhs | the name is RHS (a generic function of the `Model` type) |
 | excel-xll | version | the name is not a spreadsheet function: a UDF of the add-in returns numbers, and this function returns text |
-| wasm | bloch_state_ratio | the forms of this language come with its own task |
-| wasm | complex_expm_ratio | the forms of this language come with its own task |
-| wasm | correlation_series_ratio | the forms of this language come with its own task |
-| wasm | driven_qubit_steady_state_ratio | the forms of this language come with its own task |
-| wasm | evolve_adaptive_ratio | the forms of this language come with its own task |
-| wasm | evolve_exact_ratio | the forms of this language come with its own task |
-| wasm | evolve_rk4_driven_ratio | the forms of this language come with its own task |
-| wasm | evolve_rk4_ratio | the forms of this language come with its own task |
-| wasm | jump_trajectory_ratio | the forms of this language come with its own task |
-| wasm | no_jump_evolve_ratio | the forms of this language come with its own task |
-| wasm | propagator_ratio | the forms of this language come with its own task |
-| wasm | qubit_relaxation_ratio | the forms of this language come with its own task |
-| wasm | qubit_thermal_relaxation_ratio | the forms of this language come with its own task |
-| wasm | thermal_state_ratio | the forms of this language come with its own task |
-| wasm | two_time_correlation_ratio | the forms of this language come with its own task |
-| wasm | bloch_state_i64 | the forms of this language come with its own task |
-| wasm | complex_expm_i64 | the forms of this language come with its own task |
-| wasm | correlation_series_i64 | the forms of this language come with its own task |
-| wasm | driven_qubit_steady_state_i64 | the forms of this language come with its own task |
-| wasm | evolve_adaptive_i64 | the forms of this language come with its own task |
-| wasm | evolve_exact_i64 | the forms of this language come with its own task |
-| wasm | evolve_rk4_driven_i64 | the forms of this language come with its own task |
-| wasm | evolve_rk4_i64 | the forms of this language come with its own task |
-| wasm | jump_trajectory_i64 | the forms of this language come with its own task |
-| wasm | no_jump_evolve_i64 | the forms of this language come with its own task |
-| wasm | propagator_i64 | the forms of this language come with its own task |
-| wasm | qubit_relaxation_i64 | the forms of this language come with its own task |
-| wasm | qubit_thermal_relaxation_i64 | the forms of this language come with its own task |
-| wasm | thermal_state_i64 | the forms of this language come with its own task |
-| wasm | two_time_correlation_i64 | the forms of this language come with its own task |
 | go | bloch_state_ratio | the forms of this language come with its own task |
 | go | complex_expm_ratio | the forms of this language come with its own task |
 | go | correlation_series_ratio | the forms of this language come with its own task |

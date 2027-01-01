@@ -132,6 +132,9 @@ function nearestRatio(num, den) {
   let a = num < 0n ? -num : num;
   let b = den < 0n ? -den : den;
   if (a === 0n) return 0;
+  if (a % b === 0n && BigInt(Number(a / b)) !== a / b) {
+    bad('integer is not representable in double precision');
+  }
   let exponent = a.toString(2).length - b.toString(2).length;
   if (exponent >= 0 ? a < (b << BigInt(exponent)) : (a << BigInt(-exponent)) < b) exponent--;
   const shift = 52 - exponent;

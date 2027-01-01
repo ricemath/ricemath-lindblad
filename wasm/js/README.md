@@ -1361,10 +1361,46 @@ A failed call throws `LindbladError`, a subclass of `Error`. It has these fields
 
 ## Number types
 
-- Every number is a JavaScript number. Complex numbers are pairs `{ re, im }`, or two entries in a buffer.
-- Both precisions return copied `Float64Array` values. The `f32` computations and rounding happen in the module.
-- All formulas use `hbar = 1`. Times and rates use one consistent unit that you choose.
-- A `bigint` appears only in the fields `expected`, `found` and `index` of `error.detail`.
+Plain calls take JavaScript numbers. Use `m.f64` for double precision or `m.f32` for
+single precision. Both return copied `Float64Array` buffers; each component of a
+single-precision result is a single-precision value held in a JavaScript number.
+Complex numbers use `{ re, im }` or interleaved real and imaginary buffer entries.
+
+The ending `F32` selects single-precision computation on either object. It rounds
+real inputs with `Math.fround`, including buffer and model components. Counts such
+as dimensions and step counts stay integers. A finite value outside the range of
+single precision gives an error.
+
+```js
+console.log(m.f64.blochStateF32(0, 0, -1)[0]); // -> 1
+```
+
+The ending `Ratio` takes each scalar real input as a signed 64-bit `bigint` or a
+ratio `{ num, den }` with signed 64-bit `bigint` parts. You can mix both forms.
+A ratio is rounded once to double precision before the plain call. An integer
+that double precision cannot hold exactly, a zero denominator, or a part outside
+the signed 64-bit range gives an error. Buffers, complex values and models keep
+their plain types. The ending `I64` takes only `bigint` for these scalar inputs.
+Results use the precision of the object on which you call the form. The current
+number-form table has no exact ratio outputs for this binding; all results have
+the plain return types. A future exact output would use `{ num, den }`.
+
+```js
+console.log(m.f64.blochStateRatio(0n, { num: 0n, den: 1n }, -1n)[0]); // -> 1
+console.log(m.f64.blochStateI64(0n, 0n, -1n)[0]); // -> 1
+```
+
+All present named functions have an `F32` form. `Ratio` and `I64` exist for calls
+with scalar real inputs. They do not exist for functions whose only real inputs
+are inside a complex value, matrix, ket or model: the present binding carries
+those as numeric buffers and structures, without exact-number scratch storage
+in the library. Dimension-only calls already take integer counts. Batch functions
+and batch kernels are absent from this binding because its ABI has no batch
+operation or caller-owned batch scratch buffers. The table's `-` forms stay absent.
+
+<!-- NUMBER_FORM_EXCEPTIONS -->
+
+All formulas use `hbar = 1`. Times and rates use one consistent unit that you choose.
 
 ## Accuracy
 
