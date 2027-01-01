@@ -70,6 +70,11 @@ def parse() -> list[dict]:
         if not m:
             continue
         doc, ret, name, args = m.groups()
+        # The number forms of this language come with their own task.
+        if name.endswith(("_ratio", "_i64")) and re.search(
+            rf"\brm_lindblad_{name.rsplit('_', 1)[0]}\(", HEADER.read_text()
+        ):
+            continue
         if ret != "int32_t" or name in SKIPPED:
             continue
         single = name.endswith("_f32")

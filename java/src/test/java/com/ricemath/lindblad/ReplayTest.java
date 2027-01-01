@@ -49,6 +49,13 @@ public final class ReplayTest {
         while (declarations.find()) {
             String symbol = declarations.group(1);
             String name = declarations.group(2);
+            // The number forms of this language come with their own task.
+            if (name.endsWith("_ratio") || name.endsWith("_i64")) {
+                String plain = name.substring(0, name.lastIndexOf('_'));
+                require(header.contains("rm_lindblad_" + plain + "("), symbol);
+                method(plain, false);
+                continue;
+            }
             boolean single = name.endsWith("_f32");
             String base = single ? name.substring(0, name.length() - 4) : name;
             Method javaMethod = method(base, single);

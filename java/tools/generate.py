@@ -205,6 +205,11 @@ def generate() -> str:
     for comment, name, params in re.findall(
         r"/\* ([^\n]*?) \*/ int32_t rm_lindblad_(\w+)\(([^;]+)\);", HEADER.read_text()
     ):
+        # The number forms of this language come with their own task.
+        if name.endswith(("_ratio", "_i64")) and re.search(
+            rf"\brm_lindblad_{name.rsplit('_', 1)[0]}\(", HEADER.read_text()
+        ):
+            continue
         if name in {"error_kind", "error_kind_name", "version"}:
             continue
         chunks.append(render_wrapper(comment, name, params))

@@ -91,6 +91,11 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     files = {"miss_hit.cfg": "enable: false\n"}
     bound, adapters = [], []
     for help_text, _result, name, args in re.findall(pattern, header):
+        # The number forms of this language come with their own task.
+        if name.endswith(("_ratio", "_i64")) and re.search(
+            rf"\brm_lindblad_{name.rsplit('_', 1)[0]}\(", header
+        ):
+            continue
         if name.endswith("_f32"):
             continue
         bound.append(name)

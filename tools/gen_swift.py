@@ -177,6 +177,11 @@ def parse_functions() -> list[Func]:
     """Read the numerical functions of the header."""
     found: list[Func] = []
     for comment, cname, params in DECL.findall(HEADER.read_text()):
+        # The number forms of this language come with their own task.
+        if cname.endswith(("_ratio", "_i64")) and re.search(
+            rf"\brm_lindblad_{cname.rsplit('_', 1)[0]}\(", HEADER.read_text()
+        ):
+            continue
         if cname in HELPERS:
             continue
         pairs = [p.rsplit(" ", 1) for p in params.split(", ")]

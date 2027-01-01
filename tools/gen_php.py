@@ -629,6 +629,9 @@ def parse_funcs(text: str) -> list[Func]:
             params_text=match.group("params").strip(),
         )
         for match in FUNC_RE.finditer(text)
+        # The number forms of this language come with their own task.
+        if not (match.group("name").endswith(("_ratio", "_i64"))
+                and re.search(rf"\b{match.group('name').rsplit('_', 1)[0]}\(", text))
     ]
 
 

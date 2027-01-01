@@ -74,6 +74,15 @@ internal static class Program
                 continue;
             }
 
+            // The number forms of this language come with their own task.
+            if (name.EndsWith("_ratio", StringComparison.Ordinal) || name.EndsWith("_i64", StringComparison.Ordinal))
+            {
+                string plain = name[..name.LastIndexOf('_')];
+                Check.Require(header.Contains("rm_lindblad_" + plain + "(", StringComparison.Ordinal), symbol);
+                Replay.Method(plain, false);
+                continue;
+            }
+
             bool single = name.EndsWith("_f32", StringComparison.Ordinal);
             MethodInfo method = Replay.Method(single ? name[..^4] : name, single);
             Check.Require(readme.Contains("`" + method.Name + "(", StringComparison.Ordinal), "undocumented " + symbol);
@@ -96,7 +105,7 @@ internal static class Program
             Check.Require(method.GetParameters().Length == expected, symbol + " parameter count");
         }
 
-        Check.Require(seen.Count == 85, "header coverage count: " + seen.Count);
+        Check.Require(seen.Count == 115, "header coverage count: " + seen.Count);
         Console.WriteLine($"C# coverage: {seen.Count} C functions");
     }
 

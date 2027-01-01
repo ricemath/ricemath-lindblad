@@ -184,6 +184,10 @@ def render_tsv(names: list[str], methods: list[Method]) -> str:
     rows = ["# function<TAB>reason: C functions that this package does not call"]
     seen = set()
     for name in names:
+        # The number forms of this language come with their own task.
+        if name.endswith(("_ratio", "_i64")) and name.rsplit("_", 1)[0] in names:
+            rows.append(f"rm_lindblad_{name}\tthe forms of this language come with its own task")
+            continue
         base = name.removesuffix("_f32")
         if camel(base) not in have and base not in seen:
             seen.add(base)
