@@ -1,0 +1,1 @@
+- Add generated JavaScript F32, Ratio and I64 forms with checked signed 64-bit inputs, single-rounding ratios, TypeScript declarations, table coverage and unchanged plain fixture replay.
