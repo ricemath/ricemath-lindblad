@@ -147,6 +147,13 @@ def check_page(name: str, text: str, ref: dict[str, str | None]) -> list[str]:
 def run(root: Path) -> list[str]:
     """Check functions.md against the crate root and each user page of the repository."""
     names = root_functions((root / "src/lib.rs").read_text())
+    # Generated forms share the page of their plain function.
+    generated = {
+        name
+        for path in (root / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)\(", path.read_text(), M)
+    }
+    names = [name for name in names if name not in generated]
     ftext = (root / "docs/pages/functions.md").read_text()
     errs = [f"docs/pages/functions.md: {e}" for e in check_functions(ftext, names)]
     ref: dict[str, str | None] = {

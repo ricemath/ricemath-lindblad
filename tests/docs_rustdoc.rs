@@ -17,6 +17,9 @@ import runpy
 check = runpy.run_path('tools/lint/check_fn_docs.py')
 count = 0
 for path in sorted(pathlib.Path('src').rglob('*.rs')):
+    # Generated forms inherit the documentation of their plain function.
+    if 'generated' in path.relative_to('src').parts:
+        continue
     source = path.read_text()
     code = check['mask_non_code'](source)
     declarations = list(check['FUNCTION'].finditer(code))

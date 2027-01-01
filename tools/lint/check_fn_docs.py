@@ -112,6 +112,9 @@ def main() -> int:
     """Check every src/**/*.rs file; print actionable diagnostics and return a failing status."""
     failed = False
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        # Generated forms inherit the documentation of their plain function.
+        if "generated" in path.relative_to(ROOT / "src").parts:
+            continue
         for line, name, missing in check_source(path.read_text(encoding="utf-8")):
             print(f"{path.relative_to(ROOT)}:{line}: {name}: missing "
                   + ", ".join(f"# {heading}" for heading in missing))
