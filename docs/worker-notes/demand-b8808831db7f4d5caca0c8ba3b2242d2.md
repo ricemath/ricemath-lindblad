@@ -11,3 +11,4 @@ Cargo fmt and workspace clippy passed. Language coverage and assistant self-test
 Focused tests: 1383 passed, one example failed because Fraction(float) used an oversized binary denominator; changed the example conversion to Fraction(decimal text). New non-example checks pass in 5 seconds.
 207 number-form and README tests passed in 7 seconds; Ruff, generated-source checks, lint baseline and 100% public type completeness pass. Building the offline wheel for compiled-backend validation.
 Offline wheel built and installed; 173 compiled-backend tests passed in 15 seconds, including fixture replay and plain result bits. Wheel backend check run by hand and passed. Remaining affected Python files running through mw-test.
+Affected Python run: 1434 passed, 5 skipped; three failures lacked gate-produced build/SVERIF artifacts. Preparing those existing artifacts and rerunning the three affected checks. All code lints and coverage checks remain green.
