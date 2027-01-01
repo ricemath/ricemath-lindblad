@@ -1,5 +1,36 @@
 # SVERIF recheck 2: evidence against docs/sverif/dod.md
 
+## Open-findings repair status
+
+This section supersedes the historical open/closed labels and gate claims below. No new grade is
+assigned. The complete disposition, including every skipped or partial obligation, is in the
+"Open-findings repair evidence" section of `docs/sverif/followups.md`.
+
+- F5: repaired as a checked disclosure that no source text was read; no locator was invented.
+- F10a: repaired by the crate-level physical-state assumptions and
+  `crate_doc_distinguishes_physical_states_from_unchecked_matrices` (failed before the doc repair).
+- F18: repaired by `spec/batch.toml` and `f18_batch_functions_have_a_spec` (failed before the spec
+  repair); the existing spec checker now validates the batch contracts and their route test names.
+  No verification test remains ignored.
+- F17: all-function edge/buffer, overflow and f32-loss tests pass. The sweep-cap search is not a
+  nonconvergence proof. The second-route properties are not 60-digit independent S routes for all
+  functions, and the literal error inventory retains documented unwitnessed defensive branches.
+- F10/D7.2: stored bound checks pass; the original eight-times-mirror-error calibration is still
+  unproved. Existing limits are preserved, rather than increased to accommodate results.
+- D1.11: remains unavailable: this task prohibits fetching the missing upstream inventory.
+- Fresh generator: `fresh_generator_excludes_plain_call_pins` exposed a KeyError in `data_keys` on
+  the newer plain-call pins. The generator now excludes that non-oracle table, matching the Rust
+  reader. The 286-row artifact is regenerated through its generator and reproduces exactly; protected
+  fixtures and tolerance policy are unchanged.
+- Repository audits now read inputs at runtime from `CARGO_MANIFEST_DIR`; missing repository
+  folders print one skip line, while missing files in an existing folder still fail.
+- Focused repair validation: 81 verification tests pass with zero ignored; batch and documentation
+  tests pass in the same focused command. Oracle regeneration reports 286 rows, reproducible check
+  true, scipy present and five O/S Pade comparisons. Spec, fixture-manifest, lint, Clippy, formatting,
+  bibliography, binding-generator and complete number-form checks pass.
+- Full gate execution belongs to merge testing and is forbidden in this run. Historical GATE GREEN
+  statements below do not establish a gate result for this head.
+
 Base: 2bdba071003288384ada5572aaa539ee20999cd1. Rechecked after the six R2 fix rows.
 This recheck changes only this report and docs/sverif/followups.md (and its worker notes).
 Current results: the findings, the statement table and "Recheck 2 after the six R2 fix rows".
@@ -71,18 +102,18 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D2.13 | yes | fresh_points_f64/f32: fresh rows for the five spin functions. |
 | D2.14 | yes | method_routes_match_independent_replays: generated replay of the stop rule with each eps, both sides of the threshold; X (eigh) covers eigenvalues only. |
 | D2.15, D2.16, D2.17, D2.18 | yes | fresh_points_f64/f32: fidelity (with a rank-deficient pair), thermal qubit, Bloch, driven RK4 and both correlations, each with O and X. |
-| D3.1, D3.2 | partial | the error_names_* tests and expm_edges_and_errors cover a sample of arguments and functions, not all 41; subnormal, largest-finite and usize::MAX inputs have no witness (F17, grade C). |
+| D3.1, D3.2 | yes | `every_public_function_is_in_the_edge_table` and `invalid_and_extreme_values_of_every_function` cover all 41 scalar functions in both precisions. |
 | D3.3 | yes | edge_checks_in_both_precisions: shapes, rates, empty and zero-rate models. |
 | D3.4 | yes | edge_checks_in_both_precisions: half, equal and twice 64 eps m on an upper entry and an imaginary diagonal. |
-| D3.5, D3.6 | partial | the error_names_* and periodic drive tests reject short buffers for a sample; sentinel tails have no witness and there is no all-function inventory (F17, grade C). |
+| D3.5, D3.6 | yes | `short_buffers_are_refused_and_long_buffers_keep_their_tail` and the argument-order inventory cover all 41 functions; correlation_series uses the entire output as its sample count. |
 | D3.7 | yes | edge_oscillator_expm_and_rk4 and coherent_magnitude_boundaries: next value above 64 and the largest nbar in both types. |
 | D3.8 | yes | edge_oscillator_expm_and_rk4 and expm_edges_and_errors: tiny and signed time, f32-only overflow, huge norm. |
 | D3.9, D3.10, D3.11 | yes | edge_oscillator_expm_and_rk4 (D3.9) and edge_solver_limits: step and tolerance endpoints, attempt limit, nonunique system and pivot threshold. |
 | D3.12 | yes | error_names_of_edges and fresh relaxation rows: zero accepted, negative rates named. |
 | D3.13 | yes | edge_checks_in_both_precisions: signed detuning and drive, scales 2^+-900 (f64) and 2^+-100 (f32). |
 | D3.14, D3.15, D3.16, D3.17 | yes | edge_kets_and_jump_indices, edge_trajectory and survival_jump_decisions_and_ensemble. |
-| D3.18 | partial | edge_checks_in_both_precisions: zero, repeated, near-degenerate, scaled and overflow cases; no input is known that reaches the 64-sweep limit (F17, grade C). |
-| D3.19, D3.20, D3.21, D3.22, D3.23 | partial | edge_checks_in_both_precisions and periodic_drive_and_correlation_identities_and_edges pass; both Error variants have witnesses; thermal overflow, Bloch points outside the ball, correlation NoValue and f32-only loss throughout the API have no witness (F17, grade C). |
+| D3.18 | partial | `no_input_found_that_reaches_the_sweep_limit` searches 640 matrices per precision; no cap-reaching input is known. The 64-sweep runtime guard remains unproved by a public nonconvergence witness. |
+| D3.19, D3.20, D3.21, D3.22, D3.23 | yes | `overflow_outside_ball_and_novalue_propagation`, `value_lost_only_in_single_precision` and existing edge tests cover overflow, outside-ball inputs and propagation in both precisions. |
 | D4.1, D4.2, D4.3 | yes | generator_and_evolution_identities (Liouvillian columns, trace, Hermiticity, effective Hamiltonian) and ladder_identities_d1_to_16. |
 | D4.4 | yes | d4_04_oscillator_identities: d=1..16; weights nonnegative, normalized, nonincreasing; vacuum at nbar=0; within d/nbar of I/d at nbar=1e6; coherent unit norm, annihilation identity below the last level and the boundary residual. |
 | D4.5 | yes | d4_05_observation_identities: d=1..16; identity expectation, complex linearity, Hermiticity defect, pure purity 1 and purity of I/d. |
@@ -110,16 +141,16 @@ Each old SKIPPED/no statement was reconsidered against the fixes, focused tests 
 | D5.11 | PASS | Fixture replay: C (capi/tests/replay.rs), wasm, Python (test_every_function_covered) and Go (tests/sverif.rs go_fixture_replay_names_every_function, which checks that each name appears). |
 | D5.12 | PASS | Core parity on the fresh rows in all four bindings. |
 | D6.1 | partial | public_item_doc_gaps_are_all_in_findings screens 66 public items for a unit or dimensionless statement; gaps of F7 were closed in R3. Presence only: ranges, shapes, header and binding docs were not judged. |
-| D6.2 | partial | Every public item carries a no-text-read statement in rustdoc (F5, rustdoc part closed in R3); all spec read values are still none (F5, grade C). |
+| D6.2 | yes | `spec_entries_with_read_none_say_the_text_was_not_read` checks explicit no-text disclosure in all 41 scalar citations; batch contracts also disclose their provenance. |
 | D6.3 | partial | Every public item has an f32 statement (F8, closed in R3). Presence only was checked; no rounding probe. |
 | D6.4 | partial | Every public item has a rustdoc code block (F9 and F3, closed in R3). Binding examples run in the gate but are not mapped item by item. |
-| D6.5 | partial | Checklist reviewed with locators; the physical-state versus unchecked-input distinction is only in per-function notes (F10a, grade C). |
+| D6.5 | yes | The convention checklist below is supplemented by the crate-level physical-state distinction, checked by `crate_doc_distinguishes_physical_states_from_unchecked_matrices`. |
 | D7.1 | yes | check_fixtures matches the 17 MANIFEST files, the 12 of tests/data included; manifest_lists_every_data_file checks that each is listed. The fresh generator takes no value from the crate. |
 | D7.2 | partial | fresh_rows_follow_route_and_bound_policy pins k and the method allowance; replay uses (k*eps+method)*scale. d7_2_spec_bounds_recomputed_from_c8 recomputes k and scale of both fixture files; the 8x mirror-error part is not recomputed (F10). |
-| D7.3 | partial | fresh_rows_follow_route_and_bound_policy: every row has O and X, within 512 binary64 eps*scale (no X dropped). Route S is present for complex_expm and, as the route_steady rows, for steady_state; the other functions have none (F17, grade C). |
-| D7.4 | partial | All 41 functions run; no test is ignored. cargo llvm-cov on this test file: 167 of 167 functions, 1640 of 1676 lines; the error-branch inventory is incomplete (F17, grade C); the coverage counts date from recheck 2. |
+| D7.3 | partial | O/X and Taylor/Pade checks remain. `second::every_function_has_a_second_route_that_agrees` adds properties, including comparisons through other public functions; it does not establish independent high-precision S coverage for every function. |
+| D7.4 | partial | The enabled F18 witness closes batch-spec coverage. `second::every_error_branch_is_listed_and_reached` inventories reasons but explicitly lists defensive branches with no public witness; no mutation run is authorized. |
 | D7.5 | yes | fresh_inputs_are_excluded_from_every_fixture_set covers tests/fixtures and tests/data; O is independent of the crate; trajectory margins and bounds are recorded in each row. |
-| D7.6 | yes | See the Gate section. |
+| D7.6 | pending | No gate was run in this repair session: the run instructions reserve it for merge testing. Historical gate evidence is retained below only as history. |
 
 ## SVERIF-FIX-2 binding replay coverage
 

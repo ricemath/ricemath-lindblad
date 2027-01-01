@@ -2,6 +2,7 @@
 //! Each case copies the sample, runs `--write`, changes one thing and expects `--check` to
 //! fail with the name and what to write.
 
+use core::sync::atomic::{AtomicUsize, Ordering};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -44,7 +45,12 @@ fn run(tree: &Path, flag: &str) -> Option<(bool, String)> {
 
 /// A fresh written copy of the sample, or None when the tool cannot run here.
 fn fresh(name: &str) -> Option<PathBuf> {
-    let tree = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("bib_{name}"));
+    // Names can repeat across parallel tests; keep each copy private to its caller.
+    static NEXT_SAMPLE: AtomicUsize = AtomicUsize::new(0);
+    let sample = NEXT_SAMPLE.fetch_add(1, Ordering::Relaxed);
+    let process = std::process::id();
+    let tree =
+        Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("bib_{name}_{process}_{sample}"));
     drop(fs::remove_dir_all(&tree));
     copy_tree(&root().join("tests/bibliography/sample"), &tree);
     let (ok, err) = run(&tree, "--write")?;
@@ -65,6 +71,26 @@ fn fails(name: &str, file: &str, change: impl Fn(String) -> String, needle: &str
     let (ok, err) = run(&tree, "--check").unwrap();
     assert!(!ok, "{name}: the check passed");
     assert!(err.contains(needle), "{name}: {needle:?} not in {err}");
+}
+
+#[test]
+fn samples_with_the_same_name_are_isolated() {
+    // Given repeated sample names, when one copy changes, then the other still passes.
+    let Some(first) = fresh("isolation") else {
+        return;
+    };
+    let Some(second) = fresh("isolation") else {
+        return;
+    };
+    assert_ne!(first, second, "each sample must have its own directory");
+    edit(&first, "src/lib.rs", |text| {
+        format!("{text}\npub fn delta() {{}}\n")
+    });
+    let (ok, err) = run(&first, "--check").unwrap();
+    assert!(!ok, "the changed sample must fail");
+    assert!(err.contains("delta: public function without an entry"));
+    let (ok, err) = run(&second, "--check").unwrap();
+    assert!(ok, "the other sample must remain unchanged: {err}");
 }
 
 #[test]
@@ -239,5 +265,61 @@ fn generated_forms_inherit_citations_but_handwritten_forms_need_entries() {
     assert!(
         err.contains("delta_ratio: public function without an entry"),
         "{err}"
+    );
+}
+
+#[test]
+fn interrupted_bibliography_write_preserves_the_previous_file() {
+    // Given an existing output, when staging fails, then its previous text survives.
+    let Some(tree) = fresh("interrupted") else {
+        return;
+    };
+    let script = r#"
+import importlib.util
+import pathlib
+import sys
+from unittest.mock import patch
+tool, tree = sys.argv[1:]
+spec = importlib.util.spec_from_file_location("bibliography", tool)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+path = pathlib.Path(tree) / "docs/bibliography/works.bib"
+path.write_text(path.read_text(encoding="utf-8") + "% hand edit\n", encoding="utf-8")
+before = path.read_bytes()
+mode = path.stat().st_mode
+original = pathlib.Path.write_text
+
+def interrupted(target, text, **kwargs):
+    original(target, "partial", **kwargs)
+    raise OSError("interrupted write")
+
+for flag in ("--write", "--check"):
+    sys.argv = [tool, flag, "--root", tree]
+    try:
+        with patch.object(pathlib.Path, "write_text", interrupted):
+            module.main()
+    except OSError:
+        pass
+    else:
+        raise AssertionError("write should fail")
+    assert path.read_bytes() == before, "failed write replaced the previous output"
+    assert not list(path.parent.glob("*.tmp")), "staging file was not cleaned up"
+assert module.main() == 0
+assert path.read_bytes() != before, "successful check should repair generated output"
+assert path.stat().st_mode == mode, "replacement changed the file permissions"
+modified = path.stat().st_mtime_ns
+assert module.main() == 0
+assert path.stat().st_mtime_ns == modified, "unchanged output should not be rewritten"
+"#;
+    let out = Command::new("python3")
+        .args(["-I", "-c", script])
+        .arg(root().join("tools/bibliography.py"))
+        .arg(&tree)
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "atomic output failed: {}",
+        String::from_utf8_lossy(&out.stderr)
     );
 }

@@ -457,6 +457,9 @@ def data_keys() -> set[tuple[str, str, tuple[float, ...]]]:
     """
     keys = set()
     for path in sorted((ROOT / "tests" / "data").glob("*.tsv")):
+        # This generated table pins public calls, not numerical oracle inputs.
+        if path.name == "plain_api.tsv":
+            continue
         lines = [v for v in path.read_text().splitlines() if v and not v.startswith("#")]
         header = lines[0].split("\t")
         for line in lines[1:]:
