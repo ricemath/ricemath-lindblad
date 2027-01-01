@@ -102,10 +102,12 @@ fn index_coverage_and_generator_are_current() {
         String::from_utf8_lossy(&result.stdout),
         String::from_utf8_lossy(&result.stderr)
     );
-    let table = std::fs::read_to_string(root.join("docs/c-number-forms.tsv")).unwrap_or_else(|e| panic!("C inventory: {e:?}"));
-    let header =
-        std::fs::read_to_string(root.join("capi/include/ricemath_lindblad.h")).unwrap_or_else(|e| panic!("C header: {e:?}"));
-    let index = std::fs::read_to_string(root.join("docs/number-forms.tsv")).unwrap_or_else(|e| panic!("shared index: {e:?}"));
+    let table = std::fs::read_to_string(root.join("docs/c-number-forms.tsv"))
+        .unwrap_or_else(|e| panic!("C inventory: {e:?}"));
+    let header = std::fs::read_to_string(root.join("capi/include/ricemath_lindblad.h"))
+        .unwrap_or_else(|e| panic!("C header: {e:?}"));
+    let index = std::fs::read_to_string(root.join("docs/number-forms.tsv"))
+        .unwrap_or_else(|e| panic!("shared index: {e:?}"));
     for line in table.lines().skip(1) {
         let cells: Vec<_> = line.split('\t').collect();
         for name in &cells[1..4] {
