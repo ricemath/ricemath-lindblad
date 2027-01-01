@@ -1398,7 +1398,9 @@ in the library. Dimension-only calls already take integer counts. Batch function
 and batch kernels are absent from this binding because its ABI has no batch
 operation or caller-owned batch scratch buffers. The table's `-` forms stay absent.
 
-<!-- NUMBER_FORM_EXCEPTIONS -->
+The excluded operations are `bloch_state_batch`, `bloch_vector_batch`,
+`driven_qubit_steady_state_batch`, `batch_kernel` and `force_scalar_kernel`.
+They need batch buffers or kernel controls which the present ABI does not expose.
 
 All formulas use `hbar = 1`. Times and rates use one consistent unit that you choose.
 
