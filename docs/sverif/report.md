@@ -6,9 +6,10 @@ Grade C is the lowest grade of the open findings below; no numerical defect was 
 executed checks. Closed means the named, limited finding has evidence; it does not close a broader
 statement whose remaining obligation is explicitly retained as a limit.
 
-No library code, fixtures, generated values, dependencies, plan or project controls were changed.
-Only the report, follow-ups, verification report-contract tests, changelog part and required worker
-notes change. No outside text or prohibited source was read. Missing upstream material is a source
+This recheck changes no library code, fixtures, generated values, dependencies, plan or project
+controls. It edits only the report, follow-ups, verification report-contract tests, changelog part
+and required worker notes. Repairs already present on entry are preserved; consequently the
+comparison with the supplied base also includes those inherited source/spec/generator repairs. No outside text or prohibited source was read. Missing upstream material is a source
 limit, not an inferred validation result. No machine path is required to reproduce the commands.
 
 ## Commands and observed results
@@ -31,6 +32,21 @@ limit, not an inferred validation result. No machine path is required to reprodu
   because its binary was absent; the local wasm release artifact was then built offline. These
   invocation failures are not passing evidence. No full gate, coverage or mutation command was run.
 
+## Final focused validation
+
+After the report and test updates, `mw-test --full tests/sverif.rs tests/batch.rs tests/doc_examples.rs`
+exits 0: 82 verification tests pass, zero failed or ignored, 12.04 seconds; batch and documentation
+targets pass. `recheck_grade_is_lowest_open_finding` checks the final grade against every open
+finding; `verification_followups_record_every_finding` checks that every open finding has exactly
+the same follow-up and every closed finding has named evidence. `cargo clippy --offline --locked
+-j 2 --test sverif -- -D warnings` passes. Statement inventory comparison finds all 114 required
+D1–D7 statements, including batch additions, with none missing.
+
+Runner limitations: Go and Python path invocations selected Rust test filters and collected zero
+tests. The bare `mw-test --full --doc` invocation was rejected because it requires named test files.
+These outcomes supply no Go/Python/rustdoc pass. Native and wasm artifacts can be built offline;
+there is no inferred lack of a compiler. The remaining unexecuted checks are identified in F16/L5/L8.
+
 ## Current findings
 
 | Id | Status | Grade | Evidence / remaining obligation |
@@ -51,7 +67,7 @@ limit, not an inferred validation result. No machine path is required to reprodu
 | F13 | closed | - | `method_routes_match_independent_replays` and `edge_*` pass for the specified method/stop and solver witnesses; sweep exhaustion is retained in F17. |
 | F14 | closed | - | `every_public_function_is_in_the_edge_table`, `invalid_and_extreme_values_of_every_function`, `short_buffers_are_refused_and_long_buffers_keep_their_tail` pass in both precisions. |
 | F15 | closed | - | All `d4_04_oscillator_identities` through `d4_17_thermal_bloch_properties` pass in both precisions. |
-| F16 | open | C | `binding_core_results` passes and supplies fresh core transport rows. C/wasm/Go/Python execution is being rechecked; a dispatch-name inventory alone does not establish fresh binding parity. |
+| F16 | open | C | `binding_core_results` passes and supplies fresh core transport rows. Wasm fresh parity passes. The focused runner could not execute C sverif.c, Go or Python parity by their supplied paths; C fixture replay passes, but is not fresh-point parity. These remaining binding executions belong to merge testing; a dispatch-name inventory alone is not parity. |
 | F17 | open | C | D3.1/.2/.5/.6 and D3.20/.22/.23 witnesses pass. D3.18 sweep exhaustion, D7.3 complete independent high-precision S coverage and D7.4 unwitnessed defensive branches remain unproved. `second::every_error_branch_is_listed_and_reached` explicitly permits a none entry for zero jump weights. |
 | F18 | closed | - | `f18_batch_functions_have_a_spec` and `python3 -I tools/check_specs.py` pass; spec/batch.toml covers all five functions, contracts and route names. |
 | L1 | open | C | D1.11 source limit: `docs/sverif/dod.md` supplies no permitted upstream inventory; offline and provenance rules prohibit supplying an invented crosswalk. Needs a licensed, permitted inventory, not a forbidden source. |
@@ -127,10 +143,10 @@ means execution or permitted source evidence is unavailable. No such state count
 | D5.1 | PASS | C, wasm, Go and ctypes each run all 41 operations in both precisions; the pyo3 package is outside D5.1. |
 | D5.2 | PASS | capi/tests/sverif.c calls all 82 mathematical declarations; `binding_core_results` counts 85 declarations in the header. |
 | D5.3 | yes (review) | `positioned_codes_keep_exact_kind_names` passes for low-byte kinds 0..5 and positioned codes; `capi/src/lib.rs` run catches panic as kind 4 and kind-name mapping includes kind 5/unknown. D5.3 expressly permits defensive-path review; these are not induced public panic/unknown witnesses. |
-| D5.4 | partial | `replay::threads_repeat_the_serial_run` passes for four concurrent callers, success and error rows. It compares Out, including code/field/reason and outputs, but not all numeric presence/detail fields; complete concurrent detail isolation remains L2. |
+| D5.4 | partial | `replay::threads_repeat_the_serial_run` passes for four concurrent callers, success and error rows. It compares Out (code, field and output bits), but not all numeric presence/detail fields; complete concurrent detail isolation remains L2. |
 | D5.5, D5.6 | yes | `mw-test --full wasm/tests/sverif.mjs` passes: all 41 methods and `call`, both precisions, error status, code, input, reason and detail. |
 | D5.7, D5.8 | pending | `go/sverif_test.go` contains witnesses, but mw-test interpreted the Go path as a Rust filter and collected zero tests, both at root and in go/. No Go execution result is claimed; F16 remains open. |
-| D5.9, D5.10 | pending | Python declared-surface/parity/status witnesses are in `python/tests/test_sverif.py`; current execution is recorded below. File presence alone does not close F16. |
+| D5.9, D5.10 | pending | `mw-test --full python/tests/test_sverif.py` selected a Rust filter and collected zero tests. Python declared-surface/parity/status and LibraryNotFoundError runtime results are not claimed; F16 remains open. |
 | D5.11 | partial | C `replay::replay_f64` and `replay::replay_f32` pass; `go_fixture_replay_names_every_function` checks names, not execution. Complete Go/Python/wasm fixture replay remains for merge testing. |
 | D5.12 | partial | `binding_core_results` and wasm fresh parity pass; C/Go/Python fresh parity is not yet established in this recheck (F16). |
 | D6.1 | partial | public_item_doc_gaps_are_all_in_findings screens 66 public items for a unit or dimensionless statement; gaps of F7 were closed in R3. Presence only: ranges, shapes, header and binding docs were not judged. |

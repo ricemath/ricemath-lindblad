@@ -8,7 +8,7 @@ Only open obligations are listed. Closed-finding evidence is in report.md. No ta
 | Id | Status | Grade | Required evidence / useful existing check |
 |---|---|---|---|
 | F10 | open | C | `d7_2_spec_bounds_recomputed_from_c8` and `fresh_rows_follow_route_and_bound_policy` pass stored bound policy. The original eight-times-independent-mirror-error calibration and all scale/call-site semantics remain unproved (D7.2). |
-| F16 | open | C | `binding_core_results` passes and supplies fresh core transport rows. C/wasm/Go/Python execution is being rechecked; a dispatch-name inventory alone does not establish fresh binding parity. |
+| F16 | open | C | `binding_core_results` passes and supplies fresh core transport rows. Wasm fresh parity passes. The focused runner could not execute C sverif.c, Go or Python parity by their supplied paths; C fixture replay passes, but is not fresh-point parity. These remaining binding executions belong to merge testing; a dispatch-name inventory alone is not parity. |
 | F17 | open | C | D3.1/.2/.5/.6 and D3.20/.22/.23 witnesses pass. D3.18 sweep exhaustion, D7.3 complete independent high-precision S coverage and D7.4 unwitnessed defensive branches remain unproved. `second::every_error_branch_is_listed_and_reached` explicitly permits a none entry for zero jump weights. |
 | L1 | open | C | D1.11 source limit: `docs/sverif/dod.md` supplies no permitted upstream inventory; offline and provenance rules prohibit supplying an invented crosswalk. Needs a licensed, permitted inventory, not a forbidden source. |
 | L2 | open | C | D5.4: `replay::threads_repeat_the_serial_run` is useful concurrency evidence, but does not compare the entire numeric detail structure. Add a concurrent caller-owned full-detail witness. |
