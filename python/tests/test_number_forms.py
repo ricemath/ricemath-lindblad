@@ -73,7 +73,7 @@ def test_index_examples(name: str, form: str) -> None:
             actual[key] = numpy.float32(value)
             expected[key] = float(actual[key])
         else:
-            actual[key] = Fraction(value)
+            actual[key] = Fraction(str(value))
     if form == "mixed":
         key = FORMS[name][0][-1]
         actual[key] = float(actual[key])
