@@ -10,6 +10,7 @@ bibliography page are not in git: `--check` writes them and does not compare the
 import argparse
 import re
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -498,6 +499,21 @@ def generated(root: Path) -> dict[Path, str]:
     return files
 
 
+def write_generated(path: Path, text: str) -> None:
+    """Replace an output atomically so readers never see a partial generated file."""
+    if path.is_file() and path.read_text(encoding="utf-8") == text:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(
+        prefix=f".{path.name}.", suffix=".tmp", dir=path.parent
+    ) as folder:
+        staged = Path(folder) / path.name
+        staged.write_text(text, encoding="utf-8")
+        if path.is_file():
+            staged.chmod(path.stat().st_mode)
+        staged.replace(path)
+
+
 def main() -> int:
     """Run `--check` or `--write`."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -508,15 +524,12 @@ def main() -> int:
     root = Path(args.root)
     if args.write:
         for path, text in generated(root).items():
-            if not path.is_file() or path.read_text(encoding="utf-8") != text:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text, encoding="utf-8")
+            write_generated(path, text)
     if args.check:
         faults = Register(root).faults()
         for path, text in generated(root).items():
             if path.relative_to(root).as_posix() in MADE:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text, encoding="utf-8")
+                write_generated(path, text)
             elif not path.is_file() or path.read_text(encoding="utf-8") != text:
                 faults.append(
                     f"{path.relative_to(root)}: differs from `--write`; run "

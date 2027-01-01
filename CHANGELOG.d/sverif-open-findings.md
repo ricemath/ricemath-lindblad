@@ -1,0 +1,4 @@
+- State the physical-state assumptions for entropy and fidelity bounds in the crate documentation, with a regression test.
+- Add checked batch contracts and enable the formerly ignored batch-spec witness; record proof and remaining verification limits without assigning a grade.
+- Read verification audit inputs at runtime and report absent repository folders when testing a distribution.
+- Exclude plain-call pins from the fresh oracle input inventory, fixing its KeyError; regenerate and reproduce the fresh artifact without weakening bounds.

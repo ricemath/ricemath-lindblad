@@ -1,0 +1,53 @@
+# Batch contracts. These extend the scalar YAML specifications without changing them.
+name = "batch"
+module = "batch"
+status = "implemented"
+types = ["f32", "f64"]
+provenance = "No source text was read for these slice adapters and kernel-selection helpers."
+
+[[functions]]
+name = "bloch_state_batch"
+signature = "pub fn bloch_state_batch<T: Float>(x: &[T], y: &[T], z: &[T], out: &mut [Complex<T>]) -> Result<(), BatchError>"
+formula = "For lane i, scalar bloch_state(x[i], y[i], z[i]) writes out[4*i..4*i+4]."
+range = "y.len() and z.len() equal x.len(); out.len() equals 4*x.len(). Scalar finite-coordinate checks apply per lane; no positivity check."
+
+[[functions]]
+name = "bloch_vector_batch"
+signature = "pub fn bloch_vector_batch<T: Float>(rho: &[Complex<T>], out: &mut [T]) -> Result<(), BatchError>"
+formula = "For lane i, scalar bloch_vector(rho[4*i..4*i+4]) writes out[3*i..3*i+3]."
+range = "out.len() is a multiple of 3; rho.len() equals 4*(out.len()/3). Scalar finite-entry and Hermiticity checks apply per lane."
+
+[[functions]]
+name = "driven_qubit_steady_state_batch"
+signature = "pub fn driven_qubit_steady_state_batch<T: Float>(omega_rabi: &[T], detuning: &[T], gamma1: &[T], gamma_phi: &[T], out: &mut [Complex<T>]) -> Result<(), BatchError>"
+formula = "For lane i, scalar driven_qubit_steady_state with the four entries writes out[4*i..4*i+4]."
+range = "All input lengths equal omega_rabi.len(); out.len() equals four times that length. Scalar signed-drive, signed-detuning, nonnegative-rate and NoValue rules apply per lane."
+
+[[functions]]
+name = "batch_kernel"
+signature = "pub fn batch_kernel() -> &'static str"
+formula = "Return scalar, avx2 or neon according to the compiled feature, platform availability and scalar override."
+range = "No arguments; reports selection, not a numerical value."
+
+[[functions]]
+name = "force_scalar_kernel"
+signature = "pub fn force_scalar_kernel(on: bool)"
+formula = "true forces scalar selection; false restores automatic selection through a process-wide atomic flag."
+range = "Both boolean values accepted; callers coordinate changes to the process-wide test hook."
+
+[errors]
+length = "Validate slice lengths in signature order before writing; Length records name, expected and actual. Empty batches succeed."
+lane = "Run every lane; an invalid lane leaves its output unchanged; return Lane with the first failing index and its scalar Error. Other lanes complete."
+rounding = "Each successful lane has the scalar result bits, under scalar and automatic selection, including f32."
+
+[validation.O]
+source = "Independent 60-digit mpmath closed forms in tools/sverif/fresh_points.py; no core or binding calls."
+tests = ["tests/sverif.rs::batch_fresh_points_f64", "tests/sverif.rs::batch_fresh_points_f32"]
+
+[validation.X]
+source = "Independent float64 numpy/scipy evaluations in tools/sverif/fresh_points.py; both precisions use their recorded bounds."
+tests = ["tests/sverif.rs::batch_fresh_points_f64", "tests/sverif.rs::batch_fresh_points_f32"]
+
+[validation.P]
+source = "Scalar parity, independent lane order, round trip, length and lane errors, chunk boundaries and kernel selection. Control helpers are nonnumeric and have property witnesses only; O/X do not apply to them."
+tests = ["tests/sverif.rs::batch_lane_errors", "tests/sverif.rs::batch_length_errors", "tests/sverif.rs::batch_chunk_boundaries", "tests/sverif.rs::batch_edge_lanes", "tests/sverif.rs::batch_lane_order", "tests/sverif.rs::batch_roundtrip", "tests/sverif.rs::batch_kernel_names", "tests/batch.rs::fixture_rows_f64", "tests/batch.rs::fixture_rows_f32"]
