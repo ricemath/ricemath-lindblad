@@ -6,19 +6,25 @@ fn checked_number_inputs_and_native_f32_range() {
     let mut out = [RmLindbladComplex { re: -7.0, im: -7.0 }; 4];
     let mut expected = out;
     // SAFETY: disjoint live buffers have the declared lengths; detail may be null.
-    unsafe {
+    {
         assert_eq!(
-            rm_lindblad_thermal_state(2, 0.5, expected.as_mut_ptr(), 4, core::ptr::null_mut()),
+            // SAFETY: buffers are disjoint and valid for the stated lengths.
+            unsafe {
+                rm_lindblad_thermal_state(2, 0.5, expected.as_mut_ptr(), 4, core::ptr::null_mut())
+            },
             0
         );
         assert_eq!(
-            rm_lindblad_thermal_state_ratio(
-                2,
-                RmRatio { num: 1, den: 2 },
-                out.as_mut_ptr(),
-                4,
-                core::ptr::null_mut()
-            ),
+            // SAFETY: buffers are disjoint and valid for the stated lengths.
+            unsafe {
+                rm_lindblad_thermal_state_ratio(
+                    2,
+                    RmRatio { num: 1, den: 2 },
+                    out.as_mut_ptr(),
+                    4,
+                    core::ptr::null_mut(),
+                )
+            },
             0
         );
         for (a, b) in out.iter().zip(expected) {
@@ -33,24 +39,30 @@ fn checked_number_inputs_and_native_f32_range() {
             },
         ] {
             assert_eq!(
-                rm_lindblad_thermal_state_ratio(
-                    2,
-                    value,
-                    out.as_mut_ptr(),
-                    4,
-                    core::ptr::null_mut()
-                ) & 255,
+                // SAFETY: buffers are disjoint and valid for the stated lengths.
+                unsafe {
+                    rm_lindblad_thermal_state_ratio(
+                        2,
+                        value,
+                        out.as_mut_ptr(),
+                        4,
+                        core::ptr::null_mut(),
+                    )
+                } & 255,
                 1
             );
         }
         assert_eq!(
-            rm_lindblad_thermal_state_i64(
-                2,
-                9_007_199_254_740_993,
-                out.as_mut_ptr(),
-                4,
-                core::ptr::null_mut()
-            ) & 255,
+            // SAFETY: buffers are disjoint and valid for the stated lengths.
+            unsafe {
+                rm_lindblad_thermal_state_i64(
+                    2,
+                    9_007_199_254_740_993,
+                    out.as_mut_ptr(),
+                    4,
+                    core::ptr::null_mut(),
+                )
+            } & 255,
             1
         );
         let mut single = [RmLindbladComplex {
@@ -58,13 +70,16 @@ fn checked_number_inputs_and_native_f32_range() {
             im: -7_f32,
         }; 4];
         assert_eq!(
-            rm_lindblad_thermal_state_f32(
-                2,
-                f32::INFINITY,
-                single.as_mut_ptr(),
-                4,
-                core::ptr::null_mut()
-            ) & 255,
+            // SAFETY: buffers are disjoint and valid for the stated lengths.
+            unsafe {
+                rm_lindblad_thermal_state_f32(
+                    2,
+                    f32::INFINITY,
+                    single.as_mut_ptr(),
+                    4,
+                    core::ptr::null_mut(),
+                )
+            } & 255,
             1
         );
         assert_eq!(single[0].re.to_bits(), (-7_f32).to_bits());

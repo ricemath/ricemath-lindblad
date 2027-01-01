@@ -12,12 +12,8 @@ have yet are in `tools/language_gaps.txt`; that list only becomes shorter.
 | excel-xll | version | the name is not a spreadsheet function: a UDF of the add-in returns numbers, and this function returns text |
 | wasm | *_ratio | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
-| python | *_ratio | the forms of this language come with its own task |
-| python | *_i64 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
-| ada | *_ratio | the forms of this language come with its own task |
-| ada | *_i64 | the forms of this language come with its own task |
 | r | *_ratio | the forms of this language come with its own task |
 | r | *_i64 | the forms of this language come with its own task |
 | java | *_ratio | the forms of this language come with its own task |

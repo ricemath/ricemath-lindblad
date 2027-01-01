@@ -43,7 +43,8 @@ def checks(params: list[tuple[str, str]], form: str) -> list[str]:
                 f"    if {p}.is_null() "
                 f"{{\n        // SAFETY: detail follows the boundary contract.\n"
                 f"        return unsafe "
-                f'{{ finish(Err(Fault {{ code: positioned(3, Some({pos})), field: "{p}", reason: "the pointer is null" }}), detail) }};\n '
+                f'{{ finish(Err(Fault {{ code: positioned(3, Some({pos})), '
+                f'field: "{p}", reason: "the pointer is null" }}), detail) }};\n '
                 f"   }}\n"
             )
     for pos, (p, kind) in enumerate(params):
@@ -57,7 +58,9 @@ def checks(params: list[tuple[str, str]], form: str) -> list[str]:
                 f"    let Some({p}) = {call} else "
                 f"{{\n        // SAFETY: detail follows the boundary contract.\n"
                 f"        return unsafe "
-                f'{{ finish(Err(Fault {{ code: positioned(1, Some({pos})), field: "{p}", reason: "zero denominator or integer not representable in double" }}), detail) }};\n '
+                f'{{ finish(Err(Fault {{ code: positioned(1, Some({pos})), '
+                f'field: "{p}", reason: "zero denominator or integer not representable '
+                f'in double" }}), detail) }};\n '
                 f"   }};\n"
             )
     return source
@@ -237,10 +240,10 @@ def example_test(name: str, params: list, scalars: dict, form: str) -> str:
     text += (
         "    // SAFETY: buffers are live, disjoint, and have the declared capacities.\n"
     )
-    text += "    unsafe {\n"
-    text += f"        let code = {name}({', '.join(plain)}, core::ptr::null_mut());\n"
-    text += f"        assert_eq!({name}_{form}({', '.join(args)}, core::ptr::null_mut()), code);\n"
-    text += "    }\n"
+    text += f"    let code = unsafe {{ {name}({', '.join(plain)}, core::ptr::null_mut()) }};\n"
+    text += "    // SAFETY: the checked form uses the same valid caller buffers.\n"
+        f"    let checked = unsafe {{ {name}_{form}({', '.join(args)}, core::ptr::null_mut()) }};\n"
+        "    assert_eq!(checked, code);\n"
     text += f"    for (a, b) in {actual}.iter().zip(expected) {{\n"
     if form == "f32":
         text += "        assert!((f64::from(a.re) - b.re).abs() < 0.00001);\n"
