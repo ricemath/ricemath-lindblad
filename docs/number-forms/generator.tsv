@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+lindblad_rhs	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+liouvillian	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+effective_hamiltonian	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert

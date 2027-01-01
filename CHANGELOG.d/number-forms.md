@@ -1,0 +1,1 @@
+- Complete number-form lists for eleven Rust modules, preserving native f32 support and adding fifteen ratio and integer wrappers at module and crate-root paths. Generated examples and bitwise output tests verify agreement with the existing functions; generated forms inherit their plain function's documentation and citations.

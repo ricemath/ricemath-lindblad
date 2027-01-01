@@ -1,0 +1,10 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+expectation	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+trace_of	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+hermiticity_defect	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+purity_of	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+hermitian_eigenvalues	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+von_neumann_entropy	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+trace_distance	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+hermitian_eigensystem	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+state_fidelity	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert

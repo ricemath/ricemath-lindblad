@@ -1,0 +1,3 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+evolve_rk4	yes	native	-	rounded	yes		&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, 4, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]	uncertain: to do
+evolve_rk4_driven	yes	native	-	rounded	yes		&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::zero(); 4], 0.5, &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, 4, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]	uncertain: to do

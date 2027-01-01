@@ -404,3 +404,8 @@ pub fn bloch_state<T: Float>(x: T, y: T, z: T, out: &mut [Complex<T>]) -> Result
     );
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/qubit.rs"]
+mod forms;
+pub use forms::*;

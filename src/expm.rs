@@ -268,6 +268,11 @@ fn entries_finite<T: Float>(nn: usize, p: &[Complex<T>]) -> bool {
     true
 }
 
+#[rustfmt::skip]
+#[path = "generated/expm.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{halve_until_half, set_identity};

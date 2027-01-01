@@ -8,27 +8,37 @@ fn readme_function_index_covers_root_exports() {
     // Given the root exports, when a reader scans the index, then every function has one row.
     let root = include_str!("../src/lib.rs");
     let readme = include_str!("../README.md");
-    for line in root.lines().filter(|line| line.starts_with("pub use ")) {
-        let Some((module, exports)) = line.trim_end_matches(';').split_once("::") else {
+    // Generated forms share their plain function's README section.
+    let generated: std::collections::BTreeSet<String> =
+        std::fs::read_dir(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"))
+            .unwrap()
+            .map(|entry| std::fs::read_to_string(entry.unwrap().path()).unwrap())
+            .flat_map(|source| {
+                source
+                    .lines()
+                    .filter_map(|line| line.strip_prefix("pub fn ")?.split_once('('))
+                    .map(|(name, _)| name.to_owned())
+                    .collect::<Vec<_>>()
+            })
+            .collect();
+    for declaration in root.split("\npub use ").skip(1) {
+        let line = declaration.split(';').next().unwrap();
+        let Some((module, exports)) = line.split_once("::") else {
             continue;
         };
-        if [
-            "pub use complex",
-            "pub use error",
-            "pub use float",
-            "pub use model",
-            "pub use types",
-        ]
-        .contains(&module)
-        {
+        if ["complex", "error", "float", "model", "number", "types"].contains(&module) {
             continue;
         }
-        for name in exports.trim_matches(['{', '}']).split(", ") {
+        for name in exports.trim_matches(['{', '}']).split(',').map(str::trim) {
+            if name.is_empty() || generated.contains(name) {
+                continue;
+            }
             assert_eq!(
                 readme
                     .matches(&format!("- [`{name}`](#{name}): returns "))
                     .count(),
-                1
+                1,
+                "README row for {name}"
             );
         }
     }

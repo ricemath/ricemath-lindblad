@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+destroy	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+create	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+number_operator	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+thermal_state	yes	native	-	rounded	yes		2, 0.5, &mut [Complex::<f64>::zero(); 4]	uncertain: to do
+coherent_ket	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+spin_z	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+spin_raise	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+spin_lower	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+spin_x	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+spin_y	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
