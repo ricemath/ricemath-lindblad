@@ -7,3 +7,4 @@ Strict Python Ruff and formatting pass; targeted pyright has zero errors and pub
 Cargo clippy with -D warnings passes. Assistant self-test and descriptions pass. Combined focused test run reached 167 passing cases before the 60-second fixture replay limit; split the existing replay from new number-form tests.
 Focused number-form tests pass: 167 in 7.19 seconds. Rebuilt the wheel offline and installed it in the gate environment; checking compiled-backend signatures and package imports next.
 Existing fixture replay passes: 6 passed, 1 wheel-only skip in 48.94 seconds. Importer tests pass: 1233 in 15.19 seconds. Wheel probe initially needed its missing working directory; created the gate directory and reran.
+Wheel probe confirms installed pyo3 module and identical plain-call bits. Wheel tests had 185 passes and one fallback-copy failure because its C-library environment was missing; reran with the wheel-bundled C library explicitly selected.
