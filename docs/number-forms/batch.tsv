@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+bloch_state_batch	yes	native	-	rounded	yes		&[0.0], &[0.0], &[-1.0], &mut out	?
+bloch_vector_batch	yes	native	-	-	-			?
+driven_qubit_steady_state_batch	yes	native	-	rounded	yes		&[0.0], &[1.0], &[1.0], &[0.5], &mut out	?

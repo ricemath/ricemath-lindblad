@@ -239,3 +239,8 @@ pub fn driven_qubit_steady_state_batch<T: Float>(
         done,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;
