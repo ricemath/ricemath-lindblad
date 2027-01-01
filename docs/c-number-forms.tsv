@@ -40,3 +40,6 @@ rm_lindblad_driven_qubit_steady_state	rm_lindblad_driven_qubit_steady_state_f32	
 rm_lindblad_qubit_thermal_relaxation	rm_lindblad_qubit_thermal_relaxation_f32	rm_lindblad_qubit_thermal_relaxation_ratio	rm_lindblad_qubit_thermal_relaxation_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
 rm_lindblad_bloch_vector	rm_lindblad_bloch_vector_f32	-	-	No ratio/integer form: uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
 rm_lindblad_bloch_state	rm_lindblad_bloch_state_f32	rm_lindblad_bloch_state_ratio	rm_lindblad_bloch_state_i64	Scalar inputs only; arrays and complex values retain their double precision ABI.
+bloch_state_batch	-	-	-	No plain C binding for these array inputs.
+bloch_vector_batch	-	-	-	No plain C binding for these array inputs.
+driven_qubit_steady_state_batch	-	-	-	No plain C binding for these array inputs.
