@@ -17,6 +17,11 @@
 //! [`MAX_DIM`]; the Liouvillian is `d^2 x d^2` for the row-major vectorization
 //! `vec(rho)_{i d + j} = rho_ij`. The functions take output and work slices from the caller.
 //!
+//! Physical-state identities require a positive semidefinite matrix with trace one.
+//! Functions that accept unchecked matrix inputs need not satisfy these identities; for example,
+//! entropy and fidelity need not have their physical-state bounds for such inputs. Hermiticity
+//! checks alone do not establish positivity or normalization. See each function's input rules.
+//!
 //! The crate has 41 public functions: the 25 of release 0.1 and 16 added later. Each one is
 //! reachable at the crate root, for example `ricemath_lindblad::lindblad_rhs`, and by its
 //! module path. The file `docs/validation-report.json` in the repository holds the result of
