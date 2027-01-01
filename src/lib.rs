@@ -144,6 +144,15 @@ pub use rk4::{evolve_rk4, evolve_rk4_driven};
 pub use steady::steady_state;
 pub use trajectory::{jump_trajectory, no_jump_evolve};
 
+// Generated number forms are also reachable at the crate root.
+pub use adaptive::{evolve_adaptive_ratio};
+pub use expm::{complex_expm_ratio};
+pub use operators::{thermal_state_ratio};
+pub use propagate::{propagator_ratio, evolve_exact_ratio, two_time_correlation_ratio, correlation_series_ratio};
+pub use qubit::{qubit_relaxation_ratio, driven_qubit_steady_state_ratio, qubit_thermal_relaxation_ratio, bloch_state_ratio};
+pub use rk4::{evolve_rk4_ratio, evolve_rk4_driven_ratio};
+pub use trajectory::{no_jump_evolve_ratio, jump_trajectory_ratio};
+
 /// The crate version, from `Cargo.toml`.
 ///
 /// # Examples
