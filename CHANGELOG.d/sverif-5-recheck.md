@@ -1,0 +1,1 @@
+- Recheck verification repairs with fresh oracle reproduction and focused witnesses; replace historical statuses with current evidence, retain grade C for remaining proof limits, and check the report grade and follow-up consistency.
