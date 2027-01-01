@@ -43,7 +43,9 @@ RESULT_UNITS = {
     "hermitian_eigensystem": "values: unit of the matrix; vectors: no unit",
 }
 SECTION = re.compile(r"^### (.+?)\n(.*?)(?=^#{1,3} |\Z)", re.MULTILINE | re.DOTALL)
-PLAIN = re.compile(r"^\*\*In plain words:\*\*[ ]*(.*?)(?:\n\n|\Z)", re.MULTILINE | re.DOTALL)
+PLAIN = re.compile(
+    r"^\*\*In plain words:\*\*[ ]*(.*?)(?:\n\n|\Z)", re.MULTILINE | re.DOTALL
+)
 
 
 def load_module(name: str, path: Path) -> ModuleType:
@@ -187,7 +189,8 @@ def parse_functions() -> list[Func]:
         pairs = [p.rsplit(" ", 1) for p in params.split(", ")]
         names = {name for _, name in pairs}
         parsed = tuple(
-            Param(ctype.strip(), name, classify(ctype, name, names)) for ctype, name in pairs
+            Param(ctype.strip(), name, classify(ctype, name, names))
+            for ctype, name in pairs
         )
         found.append(Func(comment, cname, parsed))
     return found
@@ -233,7 +236,9 @@ def wrapper(func: Func) -> str:
                 lines.append(f'        try requireEven({param.swift}, "{param.cname}")')
             lines.append(f"        let p_{param.swift} = Native({param.swift})")
         elif param.role == "scalar_out":
-            init = f"{func.ccpx}(re: 0, im: 0)" if param.is_complex else f"{func.real}(0)"
+            init = (
+                f"{func.ccpx}(re: 0, im: 0)" if param.is_complex else f"{func.real}(0)"
+            )
             if param.ctype.startswith("size_t"):
                 init = "0"
             lines.append(f"        var o_{param.swift} = {init}")
@@ -309,7 +314,9 @@ def dispatch_call(func: Func) -> list[str]:
         else:
             parts.append("[Double(v_result)]")
     present = {p.cname for p in func.params if p.role == "array"}
-    parts.extend(f"v_{camel(n)}.map {{ Double($0) }}" for n in RESULT_ARRAYS if n in present)
+    parts.extend(
+        f"v_{camel(n)}.map {{ Double($0) }}" for n in RESULT_ARRAYS if n in present
+    )
     return [call, "        return " + (" + ".join(parts) if parts else "[]")]
 
 
@@ -339,14 +346,18 @@ def unit_of(func: Func, param: Param) -> str:
 
 def input_text(func: Func) -> str:
     """Describe the inputs of a function with their units."""
-    items = [f"`{p.swift}` ({unit_of(func, p)})" for p in public_params(func) if p.is_input]
+    items = [
+        f"`{p.swift}` ({unit_of(func, p)})" for p in public_params(func) if p.is_input
+    ]
     return "; ".join(items) if items else "none"
 
 
 def result_text(func: Func) -> str:
     """Describe the result of a function with its unit."""
     unit = RESULT_UNITS.get(func.base, "no unit")
-    names = [p.swift for p in public_params(func) if p.role == "array" and not p.is_input]
+    names = [
+        p.swift for p in public_params(func) if p.role == "array" and not p.is_input
+    ]
     names = [n for n in names if n != "work"]
     out = func.scalar_out
     shown = ([out.swift] if out else []) + names
@@ -372,7 +383,9 @@ def plain_words() -> dict[str, str]:
 def section(func: Func, plain: dict[str, str]) -> str:
     """Render the page section of one function."""
     paragraph = plain.get(norm(func.base)) or f"**In plain words:** {func.comment}"
-    signature = declaration(func).strip().removesuffix(" {").replace("public static ", "")
+    signature = (
+        declaration(func).strip().removesuffix(" {").replace("public static ", "")
+    )
     return (
         f"### {func.swift}\n\n`Lindblad.{signature}`\n\n{paragraph}\n\n"
         f"**Inputs:** {input_text(func)}.\n\n**Result:** {result_text(func)}.\n\n"
@@ -397,7 +410,8 @@ def page_region(funcs: list[Func]) -> str:
         ),
     ]
     rows.extend(
-        f"| `{short_call(f)}` | {input_text(f)} | {result_text(f)} | {f.comment} |" for f in doubles
+        f"| `{short_call(f)}` | {input_text(f)} | {result_text(f)} | {f.comment} |"
+        for f in doubles
     )
     plain = plain_words()
     sections = "\n".join(section(f, plain) for f in doubles)

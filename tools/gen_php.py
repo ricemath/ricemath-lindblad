@@ -198,7 +198,9 @@ class Func:
         """Return whether this function uses 32-bit floats."""
         if self.name.endswith("_f32"):
             return True
-        return any("float" in item.typ or "Complex_f32" in item.typ for item in self.params)
+        return any(
+            "float" in item.typ or "Complex_f32" in item.typ for item in self.params
+        )
 
 
 @dataclass(frozen=True)
@@ -232,7 +234,9 @@ def _load(path: Path, name: str) -> ModuleType:
 
 
 _TOOLS = Path(__file__).resolve().parent
-camel = _load(_TOOLS.parent / "java" / "tools" / "generate.py", "rm_java_generate").camel
+camel = _load(
+    _TOOLS.parent / "java" / "tools" / "generate.py", "rm_java_generate"
+).camel
 norm = _load(_TOOLS / "check_pages.py", "rm_check_pages").norm
 
 
@@ -430,7 +434,9 @@ def prepare(func: Func, param: Param) -> list[str]:
         target = box_name(param)
         lines = [f"        {target} = Native::realOut($ffi, {length}, {mark});"]
     elif "Complex" in param.typ:
-        lines = [f"        ${name}Native = Native::complexValue($ffi, ${name}, {mark});"]
+        lines = [
+            f"        ${name}Native = Native::complexValue($ffi, ${name}, {mark});"
+        ]
     return lines
 
 
@@ -630,8 +636,10 @@ def parse_funcs(text: str) -> list[Func]:
         )
         for match in FUNC_RE.finditer(text)
         # The number forms of this language come with their own task.
-        if not (match.group("name").endswith(("_ratio", "_i64"))
-                and re.search(rf"\b{match.group('name').rsplit('_', 1)[0]}\(", text))
+        if not (
+            match.group("name").endswith(("_ratio", "_i64"))
+            and re.search(rf"\b{match.group('name').rsplit('_', 1)[0]}\(", text)
+        )
     ]
 
 
@@ -695,7 +703,9 @@ def cell(text: str) -> str:
 
 def input_cell(func: Func) -> str:
     """Describe public inputs and their units."""
-    parts = [f"`{name}` ({UNITS.get(name, 'no unit')})" for _, name in public_params(func)]
+    parts = [
+        f"`{name}` ({UNITS.get(name, 'no unit')})" for _, name in public_params(func)
+    ]
     if not parts:
         return "none"
     return "; ".join(parts)
@@ -730,7 +740,9 @@ def function_block(funcs: list[Func], pages: list[PageFn]) -> str:
         "| --- | --- | --- |",
     ]
     for stem, grouped in groups(funcs):
-        names = ", ".join(f"`{item.name.removeprefix('rm_lindblad_')}`" for item in grouped)
+        names = ", ".join(
+            f"`{item.name.removeprefix('rm_lindblad_')}`" for item in grouped
+        )
         primary = next((item for item in grouped if not item.single), grouped[0])
         page = by_norm.get(norm(stem))
         rows.append(
@@ -772,7 +784,11 @@ def main() -> None:
     decl = declarations(unique_typedefs(header), funcs)
     store(root / "php/src/declarations.h", decl, check=check)
     store(root / "php/src/Lindblad.php", php_source(funcs), check=check)
-    store(readme_path, splice(readme_path.read_text(), function_block(funcs, pages)), check=check)
+    store(
+        readme_path,
+        splice(readme_path.read_text(), function_block(funcs, pages)),
+        check=check,
+    )
 
 
 if __name__ == "__main__":

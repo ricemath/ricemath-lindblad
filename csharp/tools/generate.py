@@ -66,7 +66,9 @@ def parse() -> list[dict]:
     """Read the function list from the C header."""
     funcs = []
     for line in HEADER.read_text().splitlines():
-        m = re.match(r"/\* (.*?) \*/ (int32_t|const char \*) rm_lindblad_(\w+)\((.*)\);$", line)
+        m = re.match(
+            r"/\* (.*?) \*/ (int32_t|const char \*) rm_lindblad_(\w+)\((.*)\);$", line
+        )
         if not m:
             continue
         doc, ret, name, args = m.groups()
@@ -78,7 +80,11 @@ def parse() -> list[dict]:
         if ret != "int32_t" or name in SKIPPED:
             continue
         single = name.endswith("_f32")
-        params = [] if args == "void" else [Param(p, single=single) for p in args.split(", ")]
+        params = (
+            []
+            if args == "void"
+            else [Param(p, single=single) for p in args.split(", ")]
+        )
         ptrs = {p.name for p in params if p.ptr}
         base = name[:-4] if single else name
         funcs.append(
@@ -104,7 +110,11 @@ def _span_param(p: Param, public: list, native: list, checks: list) -> None:
 
 def _result_param(p: Param) -> tuple:
     if p.complex:
-        return ("Complex32" if p.single else "Complex", "default", f"({p.real}*)&result")
+        return (
+            "Complex32" if p.single else "Complex",
+            "default",
+            f"({p.real}*)&result",
+        )
     if p.ctype == "size_t":
         return ("long", "0", "&result")
     return (p.real, "0", "&result")
@@ -186,8 +196,10 @@ def gen_native(funcs: list[dict]) -> str:
     ]
     for f in funcs:
         args = ", ".join(f"{native_type(p)} {p.cs}" for p in f["params"])
-        out += [f'    [LibraryImport(Library, EntryPoint = "rm_lindblad_{f["name"]}")] {CDECL}',
-                f"    internal static partial int {pascal(f['name'])}({args});"]
+        out += [
+            f'    [LibraryImport(Library, EntryPoint = "rm_lindblad_{f["name"]}")] {CDECL}',
+            f"    internal static partial int {pascal(f['name'])}({args});",
+        ]
     out += [
         "",
         f'    [LibraryImport(Library, EntryPoint = "rm_lindblad_version")] {CDECL}',
@@ -200,17 +212,29 @@ def gen_native(funcs: list[dict]) -> str:
 
 def gen_math(funcs: list[dict]) -> str:
     """Generate LindbladMath.g.cs."""
-    out = [MARK, "using System.Runtime.InteropServices;\n", "namespace RiceMath.Lindblad;\n",
-           "public static unsafe partial class LindbladMath", "{"]
+    out = [
+        MARK,
+        "using System.Runtime.InteropServices;\n",
+        "namespace RiceMath.Lindblad;\n",
+        "public static unsafe partial class LindbladMath",
+        "{",
+    ]
     for f in funcs:
         public, native, ret, checks = layout(f)
         rt = ret[0] if ret else "void"
         out.append(f"    /// <summary>{esc(f['doc'])}</summary>")
-        out.extend((f"    public static {rt} {pascal(f['base'])}({', '.join(public)})", "    {"))
+        out.extend(
+            (
+                f"    public static {rt} {pascal(f['base'])}({', '.join(public)})",
+                "    {",
+            )
+        )
         out.extend(f'        RequireEven({c}.Length, "{c}");' for c in checks)
         out.append("        NativeDetail detail = default;")
         if ret:
-            out.append(f"        {'nuint' if ret[0] == 'long' else ret[0]} result = {ret[1]};")
+            out.append(
+                f"        {'nuint' if ret[0] == 'long' else ret[0]} result = {ret[1]};"
+            )
         all_names = {x.name for x in f["params"]}
         spans = [p for p in f["params"] if p.ptr and p.name + "_len" in all_names]
         call = f"Native.{pascal(f['name'])}({', '.join(native)})"
@@ -229,7 +253,8 @@ def gen_math(funcs: list[dict]) -> str:
         if any("Span<" in x for x in public):
             arr = [re.sub(r"(?:ReadOnly)?Span<(\w+)>", r"\1[]", x) for x in public]
             names = [
-                ("(" + x.rsplit(" ", 1)[0] + ")" if "Span<" in x else "") + x.split()[-1]
+                ("(" + x.rsplit(" ", 1)[0] + ")" if "Span<" in x else "")
+                + x.split()[-1]
                 for x in public
             ]
             call = f"{pascal(f['base'])}({', '.join(names)})"
@@ -243,10 +268,17 @@ def gen_math(funcs: list[dict]) -> str:
 
 def gen_dispatch(funcs: list[dict]) -> str:
     """Generate Dispatch.g.cs."""
-    out = [MARK, "using RiceMath.Lindblad;\n", "namespace RiceMath.Lindblad.Tests;\n",
-           "internal static class Dispatch", "{",
-           "    internal static object? Run(string name, bool single, object?[] a)", "    {",
-           '        switch (name + (single ? "|f32" : "|f64"))', "        {"]
+    out = [
+        MARK,
+        "using RiceMath.Lindblad;\n",
+        "namespace RiceMath.Lindblad.Tests;\n",
+        "internal static class Dispatch",
+        "{",
+        "    internal static object? Run(string name, bool single, object?[] a)",
+        "    {",
+        '        switch (name + (single ? "|f32" : "|f64"))',
+        "        {",
+    ]
     for f in funcs:
         args = []
         i = 0
@@ -270,7 +302,9 @@ def gen_dispatch(funcs: list[dict]) -> str:
         call = f"LindbladMath.{pascal(f['base'])}({', '.join(args)})"
         suffix = "f32" if f["single"] else "f64"
         body = "return " + call if ret else call + "; return null"
-        out.extend((f'            case "{f["base"]}|{suffix}":', f"                {body};"))
+        out.extend(
+            (f'            case "{f["base"]}|{suffix}":', f"                {body};")
+        )
     out += [
         "            default:",
         "                throw new ArgumentException(name);",
@@ -286,9 +320,15 @@ def main() -> int:
     """Write the generated files, or with --check compare them."""
     funcs = parse()
     assert len(funcs) == 82, len(funcs)
-    outputs = {NATIVE: gen_native(funcs), MATH: gen_math(funcs), DISPATCH: gen_dispatch(funcs)}
+    outputs = {
+        NATIVE: gen_native(funcs),
+        MATH: gen_math(funcs),
+        DISPATCH: gen_dispatch(funcs),
+    }
     if "--check" in sys.argv:
-        bad = [str(p) for p, t in outputs.items() if not p.exists() or p.read_text() != t]
+        bad = [
+            str(p) for p, t in outputs.items() if not p.exists() or p.read_text() != t
+        ]
         if bad:
             print("stale generated files: " + ", ".join(bad))
             return 1

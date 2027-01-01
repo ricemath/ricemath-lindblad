@@ -77,7 +77,9 @@ class Method:
 
 def parse_doc(block: str) -> tuple[str, dict[str, str]]:
     """Return the summary and the `@param` texts of a Javadoc block."""
-    lines = [re.sub(r"^\s*(/\*\*|\*/|\*)?\s?", "", ln).strip() for ln in block.splitlines()]
+    lines = [
+        re.sub(r"^\s*(/\*\*|\*/|\*)?\s?", "", ln).strip() for ln in block.splitlines()
+    ]
     lines = [ln.removesuffix("*/").strip() for ln in lines]
     summary = next((ln for ln in lines if ln and not ln.startswith("@")), "")
     docs = {}
@@ -139,7 +141,9 @@ def render_function(method: Method) -> str:
     """Return the Kotlin source of one wrapper function."""
     lines = ["/**", f" * {method.summary}"]
     lines += [f" * @param {n} {method.docs.get(n, 'input')}" for _, n in method.params]
-    lines.extend((" * @throws LindbladException when the native call rejects its input", " */"))
+    lines.extend(
+        (" * @throws LindbladException when the native call rejects its input", " */")
+    )
     args = ", ".join(n for _, n in method.params)
     kind = result_type(method)
     tail = "" if kind == "Unit" else f": {kind}"
@@ -186,7 +190,9 @@ def render_tsv(names: list[str], methods: list[Method]) -> str:
     for name in names:
         # The number forms of this language come with their own task.
         if name.endswith(("_ratio", "_i64")) and name.rsplit("_", 1)[0] in names:
-            rows.append(f"rm_lindblad_{name}\tthe forms of this language come with its own task")
+            rows.append(
+                f"rm_lindblad_{name}\tthe forms of this language come with its own task"
+            )
             continue
         base = name.removesuffix("_f32")
         if camel(base) not in have and base not in seen:
@@ -197,7 +203,9 @@ def render_tsv(names: list[str], methods: list[Method]) -> str:
 
 def java_sections(text: str) -> dict[str, str]:
     """Map each `###` name of the Java page to its section body."""
-    found = re.finditer(r"^### (\w+)\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL)
+    found = re.finditer(
+        r"^### (\w+)\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL
+    )
     return {m.group(1): m.group(2) for m in found}
 
 
@@ -212,7 +220,9 @@ def section_facts(body: str | None, method: Method) -> tuple[str, str, str]:
     result = f"`{result_type(method)}`"
     if body is None:
         return method.summary, names, result
-    plain = re.search(r"^\*\*In plain words:\*\*.*?(?:\n\n|\Z)", body, re.MULTILINE | re.DOTALL)
+    plain = re.search(
+        r"^\*\*In plain words:\*\*.*?(?:\n\n|\Z)", body, re.MULTILINE | re.DOTALL
+    )
     inputs = re.search(r"^\*\*Inputs:\*\*\n((?:- .*\n?)+)", body, re.MULTILINE)
     res = re.search(r"^\*\*Result:\*\* (.*)$", body, re.MULTILINE)
     text = plain.group(0).strip() if plain else f"**In plain words:** {method.summary}"
@@ -226,7 +236,10 @@ def section_facts(body: str | None, method: Method) -> tuple[str, str, str]:
 def render_page_block(methods: list[Method], page: str) -> str:
     """Return the function table and one section for each function."""
     sections = java_sections(page)
-    rows = ["| Function | Inputs, with units | Result, with unit |", "| --- | --- | --- |"]
+    rows = [
+        "| Function | Inputs, with units | Result, with unit |",
+        "| --- | --- | --- |",
+    ]
     parts = []
     names = []
     for method in methods:
@@ -269,7 +282,9 @@ def main(argv: list[str]) -> int:
     for path, text in outputs().items():
         if "--check" in argv:
             if not path.exists() or path.read_text() != text:
-                print(f"gen_kotlin: {path.relative_to(ROOT)} differs; run tools/gen_kotlin.py")
+                print(
+                    f"gen_kotlin: {path.relative_to(ROOT)} differs; run tools/gen_kotlin.py"
+                )
                 bad = 1
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
