@@ -251,8 +251,10 @@ def test_installed_wheel_replays_through_pyo3() -> None:
         pytest.skip("runs in the wheel step of tools/gate.sh")
     require(rm.BACKEND == "pyo3", rm.BACKEND)
     native = importlib.import_module("pyrmathlindblad._native_pyo3")
+    native_file = native.__file__
+    assert native_file is not None
     require(
-        Path(native.__file__).resolve().is_relative_to(Path(sysconfig.get_paths()["platlib"])),
+        Path(native_file).resolve().is_relative_to(Path(sysconfig.get_paths()["platlib"])),
         "installed compiled module is outside this environment",
     )
     actual, expected = [0j] * 4, [0j] * 4

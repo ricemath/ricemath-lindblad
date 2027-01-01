@@ -37,14 +37,21 @@ def _example(name: str) -> dict:
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             values = [build(arg) for arg in node.args]
             if node.func.id == "Model":
-                return rm.Model(*values)
+                d, h, jumps, rates = values
+                assert isinstance(d, int)
+                assert isinstance(h, list)
+                assert isinstance(jumps, list)
+                assert isinstance(rates, list)
+                return rm.Model(d, h, jumps, rates)
             assert node.func.id == "repeat"
+            assert isinstance(values[1], int)
             return [values[0]] * values[1]
         if isinstance(node, (ast.List, ast.Tuple)):
             return [build(arg) for arg in node.elts]
         return ast.literal_eval(node)
 
     values = build(ast.parse("(" + text + ",)", mode="eval").body)
+    assert isinstance(values, list)
     return inspect.signature(getattr(rm, name)).bind(*values).arguments
 
 
@@ -70,6 +77,7 @@ def test_index_examples(name: str, form: str) -> None:
         if form == "integer":
             actual[key] = expected[key] = int(value)
         elif form == "f32":
+            assert numpy is not None
             actual[key] = numpy.float32(value)
             expected[key] = float(actual[key])
         else:

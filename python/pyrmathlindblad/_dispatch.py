@@ -8,12 +8,13 @@ import sys
 from collections.abc import Callable
 from fractions import Fraction
 from functools import wraps
+from typing import SupportsFloat, TypeGuard
 
 from . import _errors, _functions, _native
 from ._number_forms import FORMS
 
 
-def _is_float32(value: object) -> bool:
+def _is_float32(value: object) -> TypeGuard[SupportsFloat]:
     """Recognize the optional scalar only when NumPy is already imported."""
     numpy = sys.modules.get("numpy")
     return numpy is not None and isinstance(value, numpy.float32)
@@ -38,8 +39,8 @@ def _checked_float(value: object) -> float:
 
 def _ratio(value: object) -> _native.Ratio:
     """Convert normalized fractions to the signed 64-bit C ratio ABI."""
-    _checked_float(value)
-    fraction = Fraction(value)
+    checked = _checked_float(value)
+    fraction = Fraction(value) if isinstance(value, (float, int, Fraction)) else Fraction(checked)
     if not all(-(2**63) <= part < 2**63 for part in (fraction.numerator, fraction.denominator)):
         message = "ratio numerator and denominator must fit signed 64-bit integers"
         raise OverflowError(message)
@@ -72,7 +73,7 @@ def _factory(row: str, suffix: str, plain: Callable, single: Callable) -> Callab
                 message = "real input exceeds the range of f32"
                 raise OverflowError(message)
             function = single
-        elif use_ratio:
+        elif use_ratio and ratio_call is not None:
             converted = [_ratio(value) for value in values]
             function = ratio_call
         else:
@@ -82,12 +83,11 @@ def _factory(row: str, suffix: str, plain: Callable, single: Callable) -> Callab
         try:
             return function(*bound.args, **bound.kwargs)
         except _errors.LindbladError as error:
-            module = sys.modules.get(__package__ + "._native_pyo3")
+            module = sys.modules.get(f"{__package__}._native_pyo3")
             if module is None:
                 raise
             translated = getattr(module, type(error).__name__)(str(error))
             translated.__dict__.update(vars(error))
             raise translated from error
 
-    dispatch.__signature__ = signature
     return dispatch

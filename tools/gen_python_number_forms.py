@@ -63,6 +63,7 @@ def render() -> dict[Path, str]:
         if isinstance(node, ast.FunctionDef):
             args = [ast.unparse(arg) for arg in node.args.args]
             head = f"def {node.name}(" + ", ".join(args) + ")"
+            assert node.returns is not None
             tail = f" -> {ast.unparse(node.returns)}: ...\n"
             if len(head + tail) > 100:
                 head = f"def {node.name}(\n" + "".join(f"    {arg},\n" for arg in args) + ")"
