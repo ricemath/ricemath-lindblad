@@ -156,9 +156,13 @@ test('F32 rounds scalar, complex, buffer and model inputs and rejects overflow',
 test('ratio rounds once, accepts signed limits, and preserves representable wide integers', () => {
   // This ratio exposes double rounding if its parts first become JavaScript numbers.
   const n = (1n << 62n) + 513n, d = (1n << 62n) + 1n;
-  const next = 1;
-  assert.deepEqual(m.f64.thermalStateRatio(2, { num: n, den: d }), m.f64.thermalState(2, next));
-  assert.deepEqual(m.f64.thermalStateRatio(2, { num: -n, den: -d }), m.f64.thermalState(2, next));
+  const nearest = 1;
+  assert.deepEqual(m.f64.thermalStateRatio(2, { num: n, den: d }), m.f64.thermalState(2, nearest));
+  assert.deepEqual(m.f64.thermalStateRatio(2, { num: -n, den: -d }), m.f64.thermalState(2, nearest));
+  for (const [num, expected] of [[(1n << 53n) + 1n, 1], [(1n << 53n) + 3n, 1 + 2 ** -51]]) {
+    assert.deepEqual(m.f64.thermalStateRatio(2, { num, den: 1n << 53n }), m.f64.thermalState(2, expected));
+  }
+  assert.deepEqual(m.f64.thermalStateRatio(2, { num: -1n, den: -(1n << 63n) }), m.f64.thermalState(2, 2 ** -63));
   assert.deepEqual(m.f64.thermalStateRatio(2, 1n << 60n), m.f64.thermalState(2, 2 ** 60));
   assert.deepEqual(m.f64.thermalStateRatio(2, { num: -(1n << 63n), den: -(1n << 63n) }), m.f64.thermalState(2, 1));
   assert.deepEqual(m.f64.thermalStateRatio(2, { num: 0n, den: (1n << 63n) - 1n }), m.f64.thermalState(2, 0));
