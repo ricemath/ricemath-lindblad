@@ -48,15 +48,15 @@ mod tests {
 
     #[test]
     fn bloch_state_batch_forms() {
-        assert_eq!(bloch_state_batch_ratio(&[0_i64], &[0_i64], &[-1_i64], &mut out, &mut [0.0; 64]), super::super::bloch_state_batch(&[0.0], &[0.0], &[-1.0], &mut out));
-        let big = bloch_state_batch_ratio(&[9_007_199_254_740_993_i64], &[0_i64], &[-1_i64], &mut out, &mut [0.0; 64]);
+        assert_eq!(bloch_state_batch_ratio(&[0_i64], &[0_i64], &[-1_i64], &mut [Complex::<f64>::zero(); 4], &mut [0.0; 64]), Ok(super::super::bloch_state_batch(&[0.0], &[0.0], &[-1.0], &mut [Complex::<f64>::zero(); 4])));
+        let big = bloch_state_batch_ratio(&[9_007_199_254_740_993_i64], &[0_i64], &[-1_i64], &mut [Complex::<f64>::zero(); 4], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn driven_qubit_steady_state_batch_forms() {
-        assert_eq!(driven_qubit_steady_state_batch_ratio(&[0_i64], &[1_i64], &[1_i64], &[(1, 2)], &mut out, &mut [0.0; 64]), super::super::driven_qubit_steady_state_batch(&[0.0], &[1.0], &[1.0], &[0.5], &mut out));
-        let big = driven_qubit_steady_state_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &[1_i64], &[(1, 2)], &mut out, &mut [0.0; 64]);
+        assert_eq!(driven_qubit_steady_state_batch_ratio(&[0_i64], &[1_i64], &[1_i64], &[(1, 2)], &mut [Complex::<f64>::zero(); 4], &mut [0.0; 64]), Ok(super::super::driven_qubit_steady_state_batch(&[0.0], &[1.0], &[1.0], &[0.5], &mut [Complex::<f64>::zero(); 4])));
+        let big = driven_qubit_steady_state_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &[1_i64], &[(1, 2)], &mut [Complex::<f64>::zero(); 4], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("omega_rabi")));
     }
 }

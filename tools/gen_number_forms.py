@@ -571,7 +571,9 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    nested = f.result.startswith("Result<") and not f.result.endswith(", Error>")
+    expected = f"Ok({plain})" if nested else plain if checked else f"Ok({plain})"
+    lines = [f"        assert_eq!({call}, {expected});"]
     big = call_args(f, args, "ratio", first)
     if BIG not in big:
         return lines
