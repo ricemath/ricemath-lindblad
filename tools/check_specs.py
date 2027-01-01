@@ -144,17 +144,25 @@ def check_batch_spec(errors: list[str]) -> None:
         errors.append("spec/batch.toml: expected implemented batch module")
     if spec.get("types") != ["f32", "f64"] or not spec.get("provenance"):
         errors.append("spec/batch.toml: missing types or provenance")
+    if set(spec.get("errors", {})) != {"length", "lane", "rounding"}:
+        errors.append("spec/batch.toml: missing length, lane or rounding contract")
+    check_batch_entries(entries, errors)
+    check_batch_routes(spec.get("validation", {}), errors)
+
+
+def check_batch_entries(entries: list[dict[str, str]], errors: list[str]) -> None:
+    """Require a signature and mathematical contract for each batch entry."""
     for entry in entries:
         name = entry.get("name", "")
         if not entry.get("signature", "").startswith(f"pub fn {name}(") and not entry.get(
                 "signature", "").startswith(f"pub fn {name}<"):
             errors.append(f"spec/batch.toml: missing signature for {name}")
-        for key in ("formula", "range"):
-            if not entry.get(key):
-                errors.append(f"spec/batch.toml: {name} has no {key}")
-    if set(spec.get("errors", {})) != {"length", "lane", "rounding"}:
-        errors.append("spec/batch.toml: missing length, lane or rounding contract")
-    validation = spec.get("validation", {})
+        errors.extend(f"spec/batch.toml: {name} has no {key}"
+                      for key in ("formula", "range") if not entry.get(key))
+
+
+def check_batch_routes(validation: dict, errors: list[str]) -> None:
+    """Require all three routes and test functions that exist."""
     if set(validation) != {"O", "X", "P"}:
         errors.append("spec/batch.toml: expected routes O, X and P")
     for route, evidence in validation.items():
