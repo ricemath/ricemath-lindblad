@@ -10,6 +10,7 @@ import struct
 import sys
 from fractions import Fraction
 from pathlib import Path
+from typing import cast
 
 import pyrmathlindblad as rm
 import pytest
@@ -17,7 +18,7 @@ from pyrmathlindblad import _functions, _native
 from pyrmathlindblad._dispatch import _factory as _dispatch_factory
 from pyrmathlindblad._dispatch import _is_float32
 from pyrmathlindblad._number_forms import FORMS
-from test_replay import arguments, read_rows
+from test_replay import arguments, read_rows, require
 
 ROOT = Path(__file__).resolve().parents[2]
 with (ROOT / "docs/number-forms.tsv").open() as _stream:
@@ -37,21 +38,19 @@ def _example(name: str) -> dict:
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             values = [build(arg) for arg in node.args]
             if node.func.id == "Model":
-                d, h, jumps, rates = values
-                assert isinstance(d, int)
-                assert isinstance(h, list)
-                assert isinstance(jumps, list)
-                assert isinstance(rates, list)
-                return rm.Model(d, h, jumps, rates)
-            assert node.func.id == "repeat"
-            assert isinstance(values[1], int)
-            return [values[0]] * values[1]
+                return rm.Model(
+                    cast("int", values[0]),
+                    cast("list[complex]", values[1]),
+                    cast("list[complex]", values[2]),
+                    cast("list[float]", values[3]),
+                )
+            require(node.func.id == 'repeat', "number-form contract")
+            return [values[0]] * cast("int", values[1])
         if isinstance(node, (ast.List, ast.Tuple)):
             return [build(arg) for arg in node.elts]
         return ast.literal_eval(node)
 
-    values = build(ast.parse("(" + text + ",)", mode="eval").body)
-    assert isinstance(values, list)
+    values = cast("list[object]", build(ast.parse("(" + text + ",)", mode="eval").body))
     return inspect.signature(getattr(rm, name)).bind(*values).arguments
 
 
@@ -70,14 +69,13 @@ def _bits(value: object) -> object:
 @pytest.mark.parametrize("form", ["fraction", "integer", "f32", "mixed"])
 def test_index_examples(name: str, form: str) -> None:
     """Given an indexed example, when dispatched, then its native form agrees by bits."""
-    numpy = pytest.importorskip("numpy") if form == "f32" else None
     actual, expected = _example(name), _example(name)
     for key in FORMS[name][0]:
         value = actual[key]
         if form == "integer":
             actual[key] = expected[key] = int(value)
         elif form == "f32":
-            assert numpy is not None
+            numpy = pytest.importorskip("numpy")
             actual[key] = numpy.float32(value)
             expected[key] = float(actual[key])
         else:
@@ -98,10 +96,10 @@ def test_index_examples(name: str, form: str) -> None:
         with pytest.raises(type(error)):
             getattr(rm, name)(**actual)
     else:
-        assert _bits(getattr(rm, name)(**actual)) == _bits(result)
+        require(_bits(getattr(rm, name)(**actual)) == _bits(result), "number-form contract")
         for key in ("out", "values", "vectors"):
             if key in expected:
-                assert _bits(actual[key]) == _bits(expected[key])
+                require(_bits(actual[key]) == _bits(expected[key]), "number-form contract")
 
 
 @pytest.mark.parametrize("name", SCALARS)
@@ -113,24 +111,24 @@ def test_invalid_real_inputs(name: str, value: object) -> None:
     before = list(params.get("out", []))
     with pytest.raises((TypeError, ValueError, OverflowError)):
         getattr(rm, name)(**params)
-    assert params.get("out", []) == before
+    require(params.get('out', []) == before, "number-form contract")
 
 
 def test_coverage_and_declared_exceptions() -> None:
     """Given every indexed form, when checked, then routes or page reasons account for it."""
     page = (ROOT / "python/README.md").read_text().split("## Number types\n", 1)[1]
-    assert set(FORMS) == {row.split()[0] for row in _native.PROTOTYPES}
+    require(set(FORMS) == {row.split()[0] for row in _native.PROTOTYPES}, "number-form contract")
     for name, row in INDEX.items():
         if name not in FORMS:
-            assert f"`{name}`" in page
+            require(f'`{name}`' in page, "number-form contract")
             continue
         scalars, ratio, integer = FORMS[name]
-        assert hasattr(rm, name)
-        assert hasattr(rm, name + "_f32")
-        assert bool(ratio) == (bool(scalars) and row["ratio"] != "-")
-        assert bool(integer) == (bool(scalars) and row["integer"] != "-")
-        assert all(name + ending not in rm.__all__ for ending in ("_ratio", "_i64"))
-    assert "No exact scalar result" in page
+        require(hasattr(rm, name), "number-form contract")
+        require(hasattr(rm, name + '_f32'), "number-form contract")
+        require(bool(ratio) == (bool(scalars) and row['ratio'] != '-'), "number-form contract")
+        require(bool(integer) == (bool(scalars) and row['integer'] != '-'), "number-form contract")
+        require(all((name + ending not in rm.__all__ for ending in ('_ratio', '_i64'))), "number-form contract")
+    require('No exact scalar result' in page, "number-form contract")
 
 
 def test_zero_denominator() -> None:
@@ -151,15 +149,15 @@ def test_f32_overflow(name: str) -> None:
 def test_optional_numpy_is_not_imported(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given no NumPy module, when dispatch checks a value, then it stays unloaded."""
     monkeypatch.delitem(sys.modules, "numpy", raising=False)
-    assert not _is_float32(0.5)
-    assert "numpy" not in sys.modules
+    require(not _is_float32(0.5), "number-form contract")
+    require('numpy' not in sys.modules, "number-form contract")
     for path in (ROOT / "python/pyrmathlindblad").glob("*.py"):
         tree = ast.parse(path.read_text())
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
-                assert all(alias.name.split(".")[0] != "numpy" for alias in node.names)
+                require(all((alias.name.split('.')[0] != 'numpy' for alias in node.names)), "number-form contract")
             if isinstance(node, ast.ImportFrom):
-                assert node.module != "numpy"
+                require(node.module != 'numpy', "number-form contract")
 
 
 def test_dispatch_routes(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -174,19 +172,19 @@ def test_dispatch_routes(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(_functions, "invoke", record)
     function = _dispatch_factory(row, "", lambda *_, **__: "plain", lambda *_, **__: "single")
-    assert function(2, 0.5, []) == "plain"
-    assert function(2, numpy.float32(0.5), []) == "single"
-    assert function(2, Fraction(1, 2), []) == "ratio"
-    assert function(2, 1, []) == "ratio"
+    require(function(2, 0.5, []) == 'plain', "number-form contract")
+    require(function(2, numpy.float32(0.5), []) == 'single', "number-form contract")
+    require(function(2, Fraction(1, 2), []) == 'ratio', "number-form contract")
+    require(function(2, 1, []) == 'ratio', "number-form contract")
     mixed = _dispatch_factory(
         "bloch_state x:r y:r z:r out:O",
         "",
         lambda *_, **__: "plain",
         lambda *_, **__: "single",
     )
-    assert mixed(1, Fraction(0), 0.0, []) == "plain"
-    assert mixed(numpy.float32(0), numpy.float32(0), numpy.float32(0), []) == "single"
-    assert calls
+    require(mixed(1, Fraction(0), 0.0, []) == 'plain', "number-form contract")
+    require(mixed(numpy.float32(0), numpy.float32(0), numpy.float32(0), []) == 'single', "number-form contract")
+    require(calls, "number-form contract")
 
 
 @pytest.mark.parametrize("name", list(FORMS))
@@ -202,8 +200,8 @@ def test_existing_f32_form(name: str) -> None:
         next(r for r in _native.PROTOTYPES if r.startswith(name + " ")), "_f32"
     )
     _, args2, kwargs2 = arguments(row)
-    assert _bits(native(*args2, **kwargs2)) == _bits(result)
-    assert _bits(kwargs2.get("out")) == _bits(kwargs.get("out"))
+    require(_bits(native(*args2, **kwargs2)) == _bits(result), "number-form contract")
+    require(_bits(kwargs2.get('out')) == _bits(kwargs.get('out')), "number-form contract")
 
 
 def test_fraction_dispatch() -> None:
@@ -211,7 +209,7 @@ def test_fraction_dispatch() -> None:
     actual, expected = [0j] * 4, [0j] * 4
     rm.thermal_state(2, Fraction(1, 2), actual)
     rm.thermal_state(2, 0.5, expected)
-    assert actual == expected
+    require(actual == expected, "number-form contract")
 
 
 def test_large_integer_is_rejected() -> None:

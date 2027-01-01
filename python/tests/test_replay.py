@@ -252,7 +252,8 @@ def test_installed_wheel_replays_through_pyo3() -> None:
     require(rm.BACKEND == "pyo3", rm.BACKEND)
     native = importlib.import_module("pyrmathlindblad._native_pyo3")
     native_file = native.__file__
-    assert native_file is not None
+    if native_file is None:
+        pytest.fail("installed compiled module has no file")
     require(
         Path(native_file).resolve().is_relative_to(Path(sysconfig.get_paths()["platlib"])),
         "installed compiled module is outside this environment",
