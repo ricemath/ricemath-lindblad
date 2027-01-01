@@ -1,0 +1,1 @@
+- Python real scalars now dispatch by numeric type to plain, single or checked ratio forms, with generated hints and coverage tests.

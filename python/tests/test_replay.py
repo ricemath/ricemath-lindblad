@@ -7,6 +7,7 @@ import inspect
 import os
 import re
 import struct
+import sysconfig
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -250,8 +251,29 @@ def test_installed_wheel_replays_through_pyo3() -> None:
         pytest.skip("runs in the wheel step of tools/gate.sh")
     require(rm.BACKEND == "pyo3", rm.BACKEND)
     native = importlib.import_module("pyrmathlindblad._native_pyo3")
+    native_file = native.__file__
+    if native_file is None:
+        pytest.fail("installed compiled module has no file")
+    require(
+        Path(native_file).resolve().is_relative_to(Path(sysconfig.get_paths()["platlib"])),
+        "installed compiled module is outside this environment",
+    )
+    actual, expected = [0j] * 4, [0j] * 4
+    rm.thermal_state(2, 0.5, actual)
+    native.thermal_state(2, 0.5, expected)
+    require(
+        [struct.pack(">dd", z.real, z.imag) for z in actual]
+        == [struct.pack(">dd", z.real, z.imag) for z in expected],
+        "plain package call differs from compiled module",
+    )
     for name in FUNCTIONS:
-        require(getattr(rm, name) is getattr(native, name), name)
+        require(
+            (
+                getattr(rm, name) is getattr(native, name)
+                or getattr(getattr(rm, name), "__wrapped__", None) is getattr(native, name)
+            ),
+            name,
+        )
 
 
 def test_every_function_covered() -> None:

@@ -761,7 +761,7 @@ PYEOF
     cd target/wheel-run
     unset RICEMATH_LINDBLAD_LIB PYTHONPATH
     venv_python="$OLDPWD/target/wheel-venv/bin/python"
-    "$venv_python" -c 'import sys, pyrmathlindblad as rm; f = rm._pyo3.__file__; sys.exit(0 if rm.BACKEND == "pyo3" and "wheel-venv" in f else "gate: ERROR: pyrmathlindblad._native_pyo3 of the wheel is not in use: " + str(f))'
+    "$venv_python" -c 'import sys, sysconfig, struct, pyrmathlindblad as rm; from pathlib import Path; f = rm._pyo3.__file__; a, b = [0j] * 4, [0j] * 4; rm.thermal_state(2, 0.5, a); rm._pyo3.thermal_state(2, 0.5, b); bits = lambda values: b"".join(struct.pack(">dd", z.real, z.imag) for z in values); sys.exit(0 if rm.BACKEND == "pyo3" and Path(f).resolve().is_relative_to(Path(sysconfig.get_path("platlib")).resolve()) and bits(a) == bits(b) else "gate: ERROR: installed compiled backend or scalar dispatch check failed: " + str(f))'
     pyo3_file=$("$venv_python" -c 'import pyrmathlindblad; print(pyrmathlindblad._pyo3.__file__)')
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_LINDBLAD_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       RICEMATH_LINDBLAD_WHEEL="$OLDPWD/${wheels[0]}" RICEMATH_LINDBLAD_PYO3="$pyo3_file" \
