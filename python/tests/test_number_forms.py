@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Check numeric dispatch without adding public function names."""
 
@@ -44,7 +45,7 @@ def _example(name: str) -> dict:
                     cast("list[complex]", values[2]),
                     cast("list[float]", values[3]),
                 )
-            require(node.func.id == 'repeat', "number-form contract")
+            require(node.func.id == "repeat", "number-form contract")
             return [values[0]] * cast("int", values[1])
         if isinstance(node, (ast.List, ast.Tuple)):
             return [build(arg) for arg in node.elts]
@@ -111,7 +112,7 @@ def test_invalid_real_inputs(name: str, value: object) -> None:
     before = list(params.get("out", []))
     with pytest.raises((TypeError, ValueError, OverflowError)):
         getattr(rm, name)(**params)
-    require(params.get('out', []) == before, "number-form contract")
+    require(params.get("out", []) == before, "number-form contract")
 
 
 def test_coverage_and_declared_exceptions() -> None:
@@ -120,15 +121,18 @@ def test_coverage_and_declared_exceptions() -> None:
     require(set(FORMS) == {row.split()[0] for row in _native.PROTOTYPES}, "number-form contract")
     for name, row in INDEX.items():
         if name not in FORMS:
-            require(f'`{name}`' in page, "number-form contract")
+            require(f"`{name}`" in page, "number-form contract")
             continue
         scalars, ratio, integer = FORMS[name]
         require(hasattr(rm, name), "number-form contract")
-        require(hasattr(rm, name + '_f32'), "number-form contract")
-        require(bool(ratio) == (bool(scalars) and row['ratio'] != '-'), "number-form contract")
-        require(bool(integer) == (bool(scalars) and row['integer'] != '-'), "number-form contract")
-        require(all((name + ending not in rm.__all__ for ending in ('_ratio', '_i64'))), "number-form contract")
-    require('No exact scalar result' in page, "number-form contract")
+        require(hasattr(rm, name + "_f32"), "number-form contract")
+        require(bool(ratio) == (bool(scalars) and row["ratio"] != "-"), "number-form contract")
+        require(bool(integer) == (bool(scalars) and row["integer"] != "-"), "number-form contract")
+        require(
+            all(name + ending not in rm.__all__ for ending in ("_ratio", "_i64")),
+            "number-form contract",
+        )
+    require("No exact scalar result" in page, "number-form contract")
 
 
 def test_zero_denominator() -> None:
@@ -150,14 +154,17 @@ def test_optional_numpy_is_not_imported(monkeypatch: pytest.MonkeyPatch) -> None
     """Given no NumPy module, when dispatch checks a value, then it stays unloaded."""
     monkeypatch.delitem(sys.modules, "numpy", raising=False)
     require(not _is_float32(0.5), "number-form contract")
-    require('numpy' not in sys.modules, "number-form contract")
+    require("numpy" not in sys.modules, "number-form contract")
     for path in (ROOT / "python/pyrmathlindblad").glob("*.py"):
         tree = ast.parse(path.read_text())
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
-                require(all((alias.name.split('.')[0] != 'numpy' for alias in node.names)), "number-form contract")
+                require(
+                    all(alias.name.split(".")[0] != "numpy" for alias in node.names),
+                    "number-form contract",
+                )
             if isinstance(node, ast.ImportFrom):
-                require(node.module != 'numpy', "number-form contract")
+                require(node.module != "numpy", "number-form contract")
 
 
 def test_dispatch_routes(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -172,18 +179,21 @@ def test_dispatch_routes(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(_functions, "invoke", record)
     function = _dispatch_factory(row, "", lambda *_, **__: "plain", lambda *_, **__: "single")
-    require(function(2, 0.5, []) == 'plain', "number-form contract")
-    require(function(2, numpy.float32(0.5), []) == 'single', "number-form contract")
-    require(function(2, Fraction(1, 2), []) == 'ratio', "number-form contract")
-    require(function(2, 1, []) == 'ratio', "number-form contract")
+    require(function(2, 0.5, []) == "plain", "number-form contract")
+    require(function(2, numpy.float32(0.5), []) == "single", "number-form contract")
+    require(function(2, Fraction(1, 2), []) == "ratio", "number-form contract")
+    require(function(2, 1, []) == "ratio", "number-form contract")
     mixed = _dispatch_factory(
         "bloch_state x:r y:r z:r out:O",
         "",
         lambda *_, **__: "plain",
         lambda *_, **__: "single",
     )
-    require(mixed(1, Fraction(0), 0.0, []) == 'plain', "number-form contract")
-    require(mixed(numpy.float32(0), numpy.float32(0), numpy.float32(0), []) == 'single', "number-form contract")
+    require(mixed(1, Fraction(0), 0.0, []) == "plain", "number-form contract")
+    require(
+        mixed(numpy.float32(0), numpy.float32(0), numpy.float32(0), []) == "single",
+        "number-form contract",
+    )
     require(calls, "number-form contract")
 
 
@@ -197,11 +207,12 @@ def test_existing_f32_form(name: str) -> None:
     function, args, kwargs = arguments(row)
     result = function(*args, **kwargs)
     native = _functions.factory(
-        next(r for r in _native.PROTOTYPES if r.startswith(name + " ")), "_f32"
+        next(r for r in _native.PROTOTYPES if r.startswith(name + " ")),
+        "_f32",
     )
     _, args2, kwargs2 = arguments(row)
     require(_bits(native(*args2, **kwargs2)) == _bits(result), "number-form contract")
-    require(_bits(kwargs2.get('out')) == _bits(kwargs.get('out')), "number-form contract")
+    require(_bits(kwargs2.get("out")) == _bits(kwargs.get("out")), "number-form contract")
 
 
 def test_fraction_dispatch() -> None:
