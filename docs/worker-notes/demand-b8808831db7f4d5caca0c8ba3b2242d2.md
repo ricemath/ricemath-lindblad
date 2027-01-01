@@ -6,3 +6,4 @@ Pyright now reports zero errors. Refurb reports no findings. Strict Ruff uncover
 Strict Python Ruff and formatting pass; targeted pyright has zero errors and public verifytypes is 100%. Language coverage, cargo fmt, and lint baseline checks pass. Focused tests are running with mw-test.run because its CLI chooses Cargo for this project.
 Cargo clippy with -D warnings passes. Assistant self-test and descriptions pass. Combined focused test run reached 167 passing cases before the 60-second fixture replay limit; split the existing replay from new number-form tests.
 Focused number-form tests pass: 167 in 7.19 seconds. Rebuilt the wheel offline and installed it in the gate environment; checking compiled-backend signatures and package imports next.
+Existing fixture replay passes: 6 passed, 1 wheel-only skip in 48.94 seconds. Importer tests pass: 1233 in 15.19 seconds. Wheel probe initially needed its missing working directory; created the gate directory and reran.
