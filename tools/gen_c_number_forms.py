@@ -36,17 +36,16 @@ def entries() -> list[tuple[str, list[tuple[str, str]], dict[str, str]]]:
 
 def checks(params: list[tuple[str, str]], form: str) -> list[str]:
     """Render null checks and checked scalar conversions in argument order."""
-    source = []
-    for pos, (p, kind) in enumerate(params):
-        if kind not in {"real", "size", "complex"}:
-            source.append(
-                f"    if {p}.is_null() "
-                f"{{\n        // SAFETY: detail follows the boundary contract.\n"
-                f"        return unsafe "
-                f"{{ finish(Err(Fault {{ code: positioned(3, Some({pos})), "
-                f'field: "{p}", reason: "the pointer is null" }}), detail) }};\n '
-                f"   }}\n"
-            )
+    source = [
+        f"    if {p}.is_null() "
+        f"{{\n        // SAFETY: detail follows the boundary contract.\n"
+        f"        return unsafe "
+        f"{{ finish(Err(Fault {{ code: positioned(3, Some({pos})), "
+        f'field: "{p}", reason: "the pointer is null" }}), detail) }};\n '
+        f"   }}\n"
+        for pos, (p, kind) in enumerate(params)
+        if kind not in {"real", "size", "complex"}
+    ]
     for pos, (p, kind) in enumerate(params):
         if kind == "real":
             call = (
