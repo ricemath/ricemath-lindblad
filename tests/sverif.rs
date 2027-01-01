@@ -976,7 +976,6 @@ fn recheck4_closed_findings_other_inputs() {
     other_inputs::<f32>();
 }
 #[test]
-#[ignore = "F18"]
 fn f18_batch_functions_have_a_spec() {
     // D1.13 and D6.7: AGENTS.md section 6 point 3 asks for a spec with routes O, X and P for every
     // public function. No file of spec/ names a batch function (found: none), so this fails.
@@ -4397,4 +4396,15 @@ mod second {
             "the steady state is not unique",
         );
     }
+}
+
+#[test]
+fn crate_doc_distinguishes_physical_states_from_unchecked_matrices() {
+    // Given crate documentation, when conventions are read, then physical-state assumptions are explicit.
+    let source = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/lib.rs"),
+    ).expect("crate documentation");
+    let doc = source.lines().take_while(|line| line.starts_with("//!")).collect::<Vec<_>>().join("\n");
+    assert!(doc.contains("Physical-state identities require a positive semidefinite matrix with trace one"));
+    assert!(doc.contains("unchecked matrix inputs need not satisfy these identities"));
 }
