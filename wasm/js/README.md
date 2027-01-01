@@ -4,7 +4,7 @@
 
 This library helps you work out how a small quantum system changes when it is not alone. Such a system leaks energy to its surroundings. For example, an atom in an excited state sends out light and falls to its ground state. The library takes a description of the system and gives you the state at a later time, or the state it settles into at the end. It also gives you a way to follow one random history of the system. Physicists, students and engineers who build quantum devices use it. A concrete example: you give it a two-level atom that decays at the rate 1. It tells you that after one unit of time the chance to find the atom still excited is about 0.37. The library works for `f32` and `f64` numbers. It uses no heap memory, and it has no other dependency.
 
-This package is the library `ricemath-lindblad` as a WebAssembly module (`lindblad.wasm`) with a plain JavaScript wrapper. The wrapper computes nothing. Every number comes from the packaged `.wasm` file. The package has type declarations for TypeScript.
+This package is the library `ricemath-lindblad` as a WebAssembly module (`lindblad.wasm`) with a plain JavaScript wrapper. The wrapper converts number types and copies results. Every library function is evaluated by the packaged `.wasm` file. The package has type declarations for TypeScript.
 
 ## Install
 
@@ -1361,10 +1361,48 @@ A failed call throws `LindbladError`, a subclass of `Error`. It has these fields
 
 ## Number types
 
-- Every number is a JavaScript number. Complex numbers are pairs `{ re, im }`, or two entries in a buffer.
-- Both precisions return copied `Float64Array` values. The `f32` computations and rounding happen in the module.
-- All formulas use `hbar = 1`. Times and rates use one consistent unit that you choose.
-- A `bigint` appears only in the fields `expected`, `found` and `index` of `error.detail`.
+Plain calls take JavaScript numbers. Use `m.f64` for double precision or `m.f32` for
+single precision. Both return copied `Float64Array` buffers; each component of a
+single-precision result is a single-precision value held in a JavaScript number.
+Complex numbers use `{ re, im }` or interleaved real and imaginary buffer entries.
+
+The ending `F32` selects single-precision computation on either object. It rounds
+real inputs with `Math.fround`, including buffer and model components. Counts such
+as dimensions and step counts stay integers. A finite value outside the range of
+single precision gives an error.
+
+```js
+console.log(m.f64.blochStateF32(0, 0, -1)[0]); // -> 1
+```
+
+The ending `Ratio` takes each scalar real input as a signed 64-bit `bigint` or a
+ratio `{ num, den }` with signed 64-bit `bigint` parts. You can mix both forms.
+A ratio is rounded once to double precision before the plain call. An integer
+that double precision cannot hold exactly, a zero denominator, or a part outside
+the signed 64-bit range gives an error. Buffers, complex values and models keep
+their plain types. The ending `I64` takes only `bigint` for these scalar inputs.
+Results use the precision of the object on which you call the form. The current
+number-form table has no exact ratio outputs for this binding; all results have
+the plain return types. A future exact output would use `{ num, den }`.
+
+```js
+console.log(m.f64.blochStateRatio(0n, { num: 0n, den: 1n }, -1n)[0]); // -> 1
+console.log(m.f64.blochStateI64(0n, 0n, -1n)[0]); // -> 1
+```
+
+All present named functions have an `F32` form. `Ratio` and `I64` exist for calls
+with scalar real inputs. They do not exist for functions whose only real inputs
+are inside a complex value, matrix, ket or model: the present binding carries
+those as numeric buffers and structures, without exact-number scratch storage
+in the library. Dimension-only calls already take integer counts. Batch functions
+and batch kernels are absent from this binding because its ABI has no batch
+operation or caller-owned batch scratch buffers. The table's `-` forms stay absent.
+
+The excluded operations are `bloch_state_batch`, `bloch_vector_batch`,
+`driven_qubit_steady_state_batch`, `batch_kernel` and `force_scalar_kernel`.
+They need batch buffers or kernel controls which the present ABI does not expose.
+
+All formulas use `hbar = 1`. Times and rates use one consistent unit that you choose.
 
 ## Accuracy
 
@@ -1385,7 +1423,7 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 
 ## Technical notes
 
-- The wrapper `lindblad.js` only copies the buffers in and out of the module and turns a failed status into a `LindbladError`. The module is the C boundary of the library, built for `wasm32-unknown-unknown`.
+- The wrapper `lindblad.js` converts number types, copies buffers in and out of the module, and turns a failed status into a `LindbladError`. The module is the C boundary of the library, built for `wasm32-unknown-unknown`.
 - The functions, the buffer layout and the errors are also in [docs/wasm.md](https://github.com/ricemath/ricemath-lindblad/blob/main/docs/wasm.md).
 - A test runs each example of this page on the built package and compares its printed result with the block after it.
 

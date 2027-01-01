@@ -143,6 +143,14 @@ await test("Given the wrapper f64 members, when custom functions are listed, the
   const table: Record<string, unknown> = { ...f };
   for (const member of Object.keys(engine().f64)) {
     if (member === "call") continue;
+    // Excel cells cannot carry bigint ratios; precision forms use its existing number functions.
+    if (/(F32|Ratio|I64)$/.test(member)) {
+      const plain = member.replace(/(F32|Ratio|I64)$/, "");
+      const name = plain.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
+      assert.equal(typeof table[name], "function", `no plain custom function for ${member}`);
+      assert.ok(name in bound, `plain custom function ${name} is not replayed`);
+      continue;
+    }
     const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
     assert.equal(typeof table[name], "function", `no custom function for member ${member}`);
     assert.ok(name in bound, `custom function ${name} is not replayed`);
