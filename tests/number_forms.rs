@@ -1,0 +1,134 @@
+//! Generated number forms preserve the plain API and its output bits.
+#[cfg(test)]
+mod common;
+
+use core::fmt::Debug;
+use ricemath_lindblad::*;
+
+fn compare_outputs<T: Debug + Eq, const N: usize>(
+    plain: impl FnOnce(&mut [Complex<f64>]) -> Result<T, Error>,
+    ratio: impl FnOnce(&mut [Complex<f64>]) -> Result<T, Error>,
+) {
+    let (mut expected, mut actual) = ([Complex::zero(); N], [Complex::zero(); N]);
+    let result = plain(&mut expected);
+    assert!(result.is_ok(), "example must succeed: {result:?}");
+    assert_eq!(ratio(&mut actual), result);
+    for (a, b) in actual.iter().zip(expected) {
+        assert_eq!(a.re.to_bits(), b.re.to_bits());
+        assert_eq!(a.im.to_bits(), b.im.to_bits());
+    }
+}
+
+#[test]
+fn assigned_lists_and_examples_are_complete_and_current() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools").is_dir() || !root.join("docs/number-forms").is_dir() {
+        println!("number-form repository check omitted: generator folders are absent");
+        return;
+    }
+    let result = std::process::Command::new("python3")
+        .args(["-I", "tools/gen_number_forms.py", "--check"])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
+}
+
+#[test]
+fn qubit_and_thermal_ratio_outputs_have_the_plain_bits() {
+    let z = Complex::zero();
+    let rho = [Complex::real(0.5), Complex::real(0.25), Complex::real(0.25), Complex::real(0.5)];
+    compare_outputs::<_, 4>(
+        |out| thermal_state(2, 0.5, out),
+        |out| thermal_state_ratio(2, (1, 2), out),
+    );
+    compare_outputs::<_, 4>(
+        |out| qubit_relaxation(1.0, 0.5, -0.5, &rho, 0.5, out),
+        |out| qubit_relaxation_ratio(1_i32, (1, 2), (-1, 2), &rho, (1, 2), out),
+    );
+    compare_outputs::<_, 4>(
+        |out| driven_qubit_steady_state(0.5, -0.5, 1.0, 0.5, out),
+        |out| driven_qubit_steady_state_ratio((1, 2), (-1, 2), 1_i64, (1, 2), out),
+    );
+    compare_outputs::<_, 4>(
+        |out| qubit_thermal_relaxation(1.0, 0.5, 0.5, -0.5, &rho, 0.5, out),
+        |out| qubit_thermal_relaxation_ratio(1_i32, (1, 2), (1, 2), (-1, 2), &rho, (1, 2), out),
+    );
+    compare_outputs::<_, 4>(
+        |out| bloch_state(0.5, 0.0, -0.5, out),
+        |out| bloch_state_ratio((1, 2), 0_i64, (-1, 2), out),
+    );
+    let mut out = [z; 4];
+    assert!(thermal_state_ratio(2, (1, 0), &mut out).is_err());
+    assert!(thermal_state_ratio(2, 9_007_199_254_740_993_i64, &mut out).is_err());
+    assert_eq!(thermal_state_ratio(2, -1_i32, &mut out), thermal_state(2, -1.0, &mut out));
+    compare_outputs::<_, 4>(
+        |out| qubit_relaxation(0.0, 0.0, 0.0, &rho, 0.0, out),
+        |out| qubit_relaxation_ratio(0_i32, 0_i64, 0_i32, &rho, 0_i64, out),
+    );
+}
+
+#[test]
+fn matrix_evolution_and_correlation_ratio_outputs_have_the_plain_bits() {
+    let z = Complex::zero();
+    let h = [Complex::real(-0.5), z, z, Complex::real(0.5)];
+    let lower = [z, Complex::one(), z, z];
+    let model = Model::new(2, &h, &lower, &[1.0]).unwrap();
+    let rho = [z, z, z, Complex::one()];
+    compare_outputs::<_, 4>(
+        |out| complex_expm(2, &h, 0.5, out, &mut [z; 8]),
+        |out| complex_expm_ratio(2, &h, (1, 2), out, &mut [z; 8]),
+    );
+    compare_outputs::<_, 16>(
+        |out| propagator(&model, 0.5, out, &mut [z; 48]),
+        |out| propagator_ratio(&model, (1, 2), out, &mut [z; 48]),
+    );
+    compare_outputs::<_, 4>(
+        |out| evolve_exact(&model, &rho, 0.5, out, &mut [z; 64]),
+        |out| evolve_exact_ratio(&model, &rho, (1, 2), out, &mut [z; 64]),
+    );
+    compare_outputs::<_, 4>(
+        |out| evolve_adaptive(&model, &rho, 0.5, 0.0001, out, &mut [z; 48]),
+        |out| evolve_adaptive_ratio(&model, &rho, (1, 2), (1, 10_000), out, &mut [z; 48]),
+    );
+    compare_outputs::<_, 4>(
+        |out| evolve_rk4(&model, &rho, 0.5, 4, out, &mut [z; 20]),
+        |out| evolve_rk4_ratio(&model, &rho, (1, 2), 4, out, &mut [z; 20]),
+    );
+    compare_outputs::<_, 4>(
+        |out| evolve_rk4_driven(&model, &h, 0.5, &rho, 0.5, 4, out, &mut [z; 20]),
+        |out| evolve_rk4_driven_ratio(&model, &h, (1, 2), &rho, (1, 2), 4, out, &mut [z; 20]),
+    );
+    compare_outputs::<_, 4>(
+        |out| correlation_series(&model, &rho, &rho, &rho, 0.5, out, &mut [z; 72]),
+        |out| correlation_series_ratio(&model, &rho, &rho, &rho, (1, 2), out, &mut [z; 72]),
+    );
+    let plain = two_time_correlation(&model, &rho, &rho, &rho, 0.5, &mut [z; 72]).unwrap();
+    let ratio = two_time_correlation_ratio(&model, &rho, &rho, &rho, (1, 2), &mut [z; 72]).unwrap();
+    assert_eq!(ratio.re.to_bits(), plain.re.to_bits());
+    assert_eq!(ratio.im.to_bits(), plain.im.to_bits());
+}
+
+#[test]
+fn trajectory_ratio_outputs_have_the_plain_bits() {
+    let z = Complex::zero();
+    let h = [z; 4];
+    let lower = [z, Complex::one(), z, z];
+    let model = Model::new(2, &h, &lower, &[1.0]).unwrap();
+    let psi = [z, Complex::one()];
+    compare_outputs::<_, 2>(
+        |out| no_jump_evolve(&model, &psi, 0.5, out, &mut [z; 16]).map(f64::to_bits),
+        |out| no_jump_evolve_ratio(&model, &psi, (1, 2), out, &mut [z; 16]).map(f64::to_bits),
+    );
+    for uniforms in [[0.5, 0.5, 0.5], [0.75, 0.5, 0.5]] {
+        compare_outputs::<_, 2>(
+            |out| jump_trajectory(&model, &psi, 0.5, &uniforms, out, &mut [z; 20]),
+            |out| jump_trajectory_ratio(&model, &psi, (1, 2), &[(3, 4), (1, 2), (1, 2)], out, &mut [z; 20]),
+        );
+    }
+}
