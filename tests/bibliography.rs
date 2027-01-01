@@ -283,24 +283,32 @@ spec = importlib.util.spec_from_file_location("bibliography", sys.argv[1])
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 path = pathlib.Path(sys.argv[2]) / "docs/bibliography/works.bib"
+path.write_text(path.read_text(encoding="utf-8") + "% hand edit\n", encoding="utf-8")
 before = path.read_bytes()
+mode = path.stat().st_mode
 original = pathlib.Path.write_text
 
 def interrupted(target, text, **kwargs):
     original(target, "partial", **kwargs)
     raise OSError("interrupted write")
 
-try:
-    with patch.object(pathlib.Path, "write_text", interrupted):
-        module.write_generated(path, "replacement")
-except OSError:
-    pass
-else:
-    raise AssertionError("write should fail")
-assert path.read_bytes() == before, "failed write replaced the previous output"
-assert not list(path.parent.glob("*.tmp")), "staging file was not cleaned up"
-module.write_generated(path, "replacement")
-assert path.read_text(encoding="utf-8") == "replacement"
+for flag in ("--write", "--check"):
+    sys.argv = [sys.argv[1], flag, "--root", sys.argv[-1]]
+    try:
+        with patch.object(pathlib.Path, "write_text", interrupted):
+            module.main()
+    except OSError:
+        pass
+    else:
+        raise AssertionError("write should fail")
+    assert path.read_bytes() == before, "failed write replaced the previous output"
+    assert not list(path.parent.glob("*.tmp")), "staging file was not cleaned up"
+assert module.main() == 0
+assert path.read_bytes() != before, "successful check should repair generated output"
+assert path.stat().st_mode == mode, "replacement changed the file permissions"
+modified = path.stat().st_mtime_ns
+assert module.main() == 0
+assert path.stat().st_mtime_ns == modified, "unchanged output should not be rewritten"
 "#;
     let out = Command::new("python3")
         .args(["-I", "-c", script])
