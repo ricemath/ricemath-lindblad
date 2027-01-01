@@ -70,6 +70,14 @@ function round(value) {
   return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, k === 'd' ? v : round(v)]));
 }
 
+function outcome(call) {
+  try { return call(); }
+  catch (error) {
+    assert.ok(error instanceof LindbladError);
+    return { status: error.status, input: error.input, reason: error.reason };
+  }
+}
+
 // Reuse each table example in both precision objects; require absent operations to have a page reason.
 for (const row of rows) {
   const entry = members.find(x => x.name === row.function);
@@ -102,7 +110,9 @@ for (const row of rows) {
           const plain = suffix === 'I64' ? values.map((v, i) => scalarNames.has(entry.args[i]) ? Math.trunc(v) : v) : values;
           const args = plain.map((v, i) => scalarNames.has(entry.args[i])
             ? (Number.isInteger(v) ? BigInt(v) : exact(v)) : v);
-          assert.deepEqual(functions[name](...args), functions[entry.member](...plain));
+          // An integral adaptive tolerance is outside the plain API's valid interval;
+          // its I64 form must preserve that observable validation error.
+          assert.deepEqual(outcome(() => functions[name](...args)), outcome(() => functions[entry.member](...plain)));
         }
       });
     }
