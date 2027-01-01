@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-normalize_ket	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
-jump_probabilities	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
-apply_jump	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert complex slices or model inputs
+normalize_ket	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+jump_probabilities	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+apply_jump	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
