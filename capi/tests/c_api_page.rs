@@ -10,7 +10,8 @@ fn read(rel: &str) -> String {
 /// Names of the public C functions of the header, without the `_f32` forms.
 fn public_names() -> Vec<String> {
     let mut out = Vec::new();
-    for part in read("capi/include/ricemath_lindblad.h")
+    let header = read("capi/include/ricemath_lindblad.h");
+    for part in header
         .split("rm_lindblad_")
         .skip(1)
     {
@@ -18,6 +19,12 @@ fn public_names() -> Vec<String> {
             .chars()
             .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
             .collect();
+        // Number forms share the plain operation's section and the Number types section.
+        if name.ends_with("_ratio") || name.ends_with("_i64") {
+            let base = name.rsplit_once('_').unwrap().0;
+            assert!(header.contains(&format!("rm_lindblad_{base}(")));
+            continue;
+        }
         if part[name.len()..].starts_with('(') && !name.ends_with("_f32") && !out.contains(&name) {
             out.push(name);
         }

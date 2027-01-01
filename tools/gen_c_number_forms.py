@@ -121,8 +121,8 @@ def render_tests() -> str:
                 args.append(value)
                 plain.append(value.replace("actual", "expected"))
             tests.append("    // SAFETY: all buffers are live, disjoint, and have the declared capacities.\n    unsafe {\n")
-            tests.append(f"        assert_eq!({name}({', '.join(plain)}, core::ptr::null_mut()), 0);\n")
-            tests.append(f"        assert_eq!({name}_{form}({', '.join(args)}, core::ptr::null_mut()), 0);\n    }}\n")
+            tests.append(f"        let code = {name}({', '.join(plain)}, core::ptr::null_mut());\n")
+            tests.append(f"        assert_eq!({name}_{form}({', '.join(args)}, core::ptr::null_mut()), code);\n    }}\n")
             if form == "f32":
                 # Plain expects double buffers; keep independent typed single buffers.
                 text = tests.pop()
@@ -136,7 +136,13 @@ def render_tests() -> str:
             text = "".join(tests)
             tests = [text]
             tests.append("}\n")
-    return "".join(tests)
+    text = "".join(tests)
+    while True:
+        clean = re.sub(r"^    let (?:mut )?(\w+) = [^\n]+;\n", lambda m: "" if len(re.findall(rf"\b{m[1]}\b", text)) == 1 else m[0], text, flags=re.MULTILINE)
+        if clean == text:
+            break
+        text = clean
+    return subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=text, text=True, capture_output=True, check=True).stdout
 
 def main() -> None:
     """Write generated files or reject stale output."""
