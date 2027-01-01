@@ -11,10 +11,7 @@ fn read(rel: &str) -> String {
 fn public_names() -> Vec<String> {
     let mut out = Vec::new();
     let header = read("capi/include/ricemath_lindblad.h");
-    for part in header
-        .split("rm_lindblad_")
-        .skip(1)
-    {
+    for part in header.split("rm_lindblad_").skip(1) {
         let name: String = part
             .chars()
             .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')

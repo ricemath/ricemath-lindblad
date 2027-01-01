@@ -3,7 +3,6 @@
 import csv
 import re
 import runpy
-import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -79,9 +78,8 @@ def render() -> tuple[str, str]:
         if not available:
             continue
         if row["ratio"] != "rounded":
-            raise ValueError(
-                f"{name}: exact formula needs an exact C result implementation"
-            )
+            message = f"{name}: exact formula needs an exact C result implementation"
+            raise ValueError(message)
         for form, real_type in (("ratio", "RmRatio"), ("i64", "i64")):
             if form == "i64" and row["integer"] == "-":
                 continue
@@ -106,8 +104,107 @@ def render() -> tuple[str, str]:
     return "".join(source), "".join(table)
 
 
+BASE_SETUP = "    let zero = RmLindbladComplex { re: 0.0, im: 0.0 };\n    let ground = [RmLindbladComplex { re: 1.0, im: 0.0 }, zero, zero, zero];\n    let zeros = [zero; 4];\n    let rates = [0.5];\n    let mut actual = [zero; 16];\n    let mut expected = [zero; 16];\n    let mut work = [zero; 4096];\n    let mut count = 0;\n    let mut survival = 0.0;\n"
+SINGLE_SETUP = "    let single_zero = RmLindbladComplex { re: 0_f32, im: 0_f32 };\n    let single_zeros = [single_zero; 4];\n    let single_ground = [RmLindbladComplex { re: 1_f32, im: 0_f32 }, single_zero, single_zero, single_zero];\n    let single_rates = [0.5_f32];\n    let mut single_actual = [single_zero; 16];\n    let mut single_work = [single_zero; 4096];\n    let mut single_survival = 0_f32;\n"
+
+
+def buffer_arg(name: str, param: str, kind: str) -> str:
+    """Give an allocation-free caller buffer matching the indexed example shape."""
+    if kind == "input":
+        zero = param in {"h", "h1", "jumps"} or (
+            param == "a" and name.endswith("complex_expm")
+        )
+        return "zeros.as_ptr()" if zero else "ground.as_ptr()"
+    if kind == "output":
+        return "work.as_mut_ptr()" if param == "work" else "actual.as_mut_ptr()"
+    if param == "out_len":
+        if name.endswith("propagator"):
+            return "16"
+        return "2" if name.endswith(("no_jump_evolve", "jump_trajectory")) else "4"
+    sizes = {
+        "d": "2",
+        "n": "2",
+        "psi_len": "2",
+        "psi0_len": "2",
+        "rates_len": "0",
+        "jumps_len": "0",
+        "uniforms_len": "1",
+        "work_len": "4096",
+    }
+    return {"rin": "rates.as_ptr()", "sout": "&mut count", "rout": "&mut survival"}.get(
+        kind, sizes.get(param, "4")
+    )
+
+
+def test_arguments(
+    name: str, params: list, scalars: dict, form: str
+) -> tuple[list, list]:
+    """Build identical native and checked input values."""
+    plain, args = [], []
+    for param, kind in params:
+        if kind != "real":
+            value = buffer_arg(name, param, kind)
+            args.append(value)
+            plain.append(value.replace("actual", "expected"))
+            continue
+        value = scalars[param]
+        if form == "i64":
+            value = Fraction(1 if param == "tol" else int(value))
+        plain.append(repr(float(value)))
+        if form == "ratio":
+            args.append(
+                f"RmRatio {{ num: {value.numerator}, den: {value.denominator} }}"
+            )
+        else:
+            args.append(str(int(value)) if form == "i64" else repr(float(value)))
+    return plain, args
+
+
+def trim_declarations(text: str) -> str:
+    """Remove unused caller buffers without adding warning exceptions."""
+    while True:
+        original = text
+        for match in re.finditer(
+            r"^    let (?:mut )?(\w+) = [^\n]+;\n", text, re.MULTILINE
+        ):
+            if len(re.findall(rf"\b{match[1]}\b", text)) == 1:
+                text = text.replace(match[0], "")
+        if original == text:
+            return text
+
+
+def example_test(name: str, params: list, scalars: dict, form: str) -> str:
+    """Compare a generated call with its original C operation."""
+    plain, args = test_arguments(name, params, scalars, form)
+    setup = BASE_SETUP
+    actual = "actual"
+    if form == "f32":
+        setup += SINGLE_SETUP
+        args = [
+            re.sub(r"\b(zeros|ground|rates|work|actual|survival)\b", r"single_\1", x)
+            for x in args
+        ]
+        actual = "single_actual"
+    text = f"#[test]\n#[rustfmt::skip]\nfn {name}_{form}_example() {{\n" + setup
+    text += (
+        "    // SAFETY: buffers are live, disjoint, and have the declared capacities.\n"
+    )
+    text += "    unsafe {\n"
+    text += f"        let code = {name}({', '.join(plain)}, core::ptr::null_mut());\n"
+    text += f"        assert_eq!({name}_{form}({', '.join(args)}, core::ptr::null_mut()), code);\n"
+    text += "    }\n"
+    text += f"    for (a, b) in {actual}.iter().zip(expected) {{\n"
+    if form == "f32":
+        text += "        assert!((f64::from(a.re) - b.re).abs() < 0.00001);\n"
+        text += "        assert!((f64::from(a.im) - b.im).abs() < 0.00001);\n"
+    else:
+        text += "        assert_eq!(a.re.to_bits(), b.re.to_bits());\n"
+        text += "        assert_eq!(a.im.to_bits(), b.im.to_bits());\n"
+    return trim_declarations(text + "    }\n}\n")
+
+
 def render_tests() -> str:
-    """Exercise each generated form against the plain operation using indexed scalar examples."""
+    """Exercise all scalar forms using the indexed examples."""
     api = runpy.run_path(str(ROOT / "tools/gen_number_forms.py"))
     tests = [MARK, "use ricemath_lindblad_capi::*;\n"]
     for name, params, row in entries():
@@ -124,124 +221,11 @@ def render_tests() -> str:
             )
         )
         scalars = {p: Fraction(examples[p]) for p, k in params if k == "real"}
-        for form in ("ratio", "i64", "f32"):
-            tests.append(f"#[test]\nfn {name}_{form}_example() {{\n")
-            tests.append(
-                "    let zero = RmLindbladComplex { re: 0.0, im: 0.0 };\n"
-                "    let ground = [RmLindbladComplex { re: 1.0, im: 0.0 }, zero, zero, zero];\n"
-                "    let zeros = [zero; 4];\n    let rates = [0.5];\n"
-                "    let mut actual = [zero; 16];\n    let mut expected = [zero; 16];\n"
-                "    let mut work = [zero; 4096];\n    let mut count = 0;\n    let mut survival = 0.0;\n"
-            )
-            args = []
-            plain = []
-            for p, kind in params:
-                if kind == "real":
-                    value = scalars[p]
-                    if form == "i64":
-                        value = Fraction(int(value))
-                        if p == "tol":
-                            value = Fraction(1)
-                    plain.append(f"{float(value)!r}")
-                    args.append(
-                        f"RmRatio {{ num: {value.numerator}, den: {value.denominator} }}"
-                        if form == "ratio"
-                        else str(int(value))
-                        if form == "i64"
-                        else f"{float(value)!r}"
-                    )
-                    continue
-                if kind == "input":
-                    value = (
-                        "zeros.as_ptr()"
-                        if p in {"h", "h1", "jumps"}
-                        or (p == "a" and name.endswith("complex_expm"))
-                        else "ground.as_ptr()"
-                    )
-                elif kind == "rin":
-                    value = "rates.as_ptr()"
-                elif kind == "output":
-                    value = (
-                        "work.as_mut_ptr()" if p == "work" else "actual.as_mut_ptr()"
-                    )
-                elif kind == "sout":
-                    value = "&mut count"
-                elif kind == "rout":
-                    value = "&mut survival"
-                elif p in {"d", "n", "psi_len", "psi0_len"}:
-                    value = "2"
-                elif p in {"rates_len", "jumps_len"}:
-                    value = "0"
-                elif p == "uniforms_len":
-                    value = "1"
-                elif p == "work_len":
-                    value = "4096"
-                elif p == "out_len":
-                    value = (
-                        "16"
-                        if name.endswith("propagator")
-                        else "2"
-                        if name.endswith(("no_jump_evolve", "jump_trajectory"))
-                        else "4"
-                    )
-                else:
-                    value = "4"
-                args.append(value)
-                plain.append(value.replace("actual", "expected"))
-            tests.append(
-                "    // SAFETY: all buffers are live, disjoint, and have the declared capacities.\n    unsafe {\n"
-            )
-            tests.append(
-                f"        let code = {name}({', '.join(plain)}, core::ptr::null_mut());\n"
-            )
-            tests.append(
-                f"        assert_eq!({name}_{form}({', '.join(args)}, core::ptr::null_mut()), code);\n    }}\n"
-            )
-            if form == "f32":
-                # Plain expects double buffers; keep independent typed single buffers.
-                text = tests.pop()
-                text = (
-                    text.replace("zeros.as_ptr()", "single_zeros.as_ptr()")
-                    .replace("ground.as_ptr()", "single_ground.as_ptr()")
-                    .replace("rates.as_ptr()", "single_rates.as_ptr()")
-                    .replace("work.as_mut_ptr()", "single_work.as_mut_ptr()")
-                    .replace("actual.as_mut_ptr()", "single_actual.as_mut_ptr()")
-                    .replace("&mut survival", "&mut single_survival")
-                )
-                tests.insert(
-                    len(tests) - 2,
-                    "    let single_zero = RmLindbladComplex { re: 0_f32, im: 0_f32 };\n    let single_zeros = [single_zero; 4];\n    let single_ground = [RmLindbladComplex { re: 1_f32, im: 0_f32 }, single_zero, single_zero, single_zero];\n    let single_rates = [0.5_f32];\n    let mut single_actual = [single_zero; 16];\n    let mut single_work = [single_zero; 4096];\n    let mut single_survival = 0_f32;\n",
-                )
-                tests.append(text)
-                tests.append(
-                    "    for (a, b) in single_actual.iter().zip(expected) {\n        assert!((f64::from(a.re) - b.re).abs() < 0.00001);\n        assert!((f64::from(a.im) - b.im).abs() < 0.00001);\n    }\n"
-                )
-            else:
-                tests.append(
-                    "    for (a, b) in actual.iter().zip(expected) {\n        assert_eq!(a.re.to_bits(), b.re.to_bits());\n        assert_eq!(a.im.to_bits(), b.im.to_bits());\n    }\n"
-                )
-            # Only declare used variables: warnings remain errors.
-            text = "".join(tests)
-            tests = [text]
-            tests.append("}\n")
-    text = "".join(tests)
-    while True:
-        clean = re.sub(
-            r"^    let (?:mut )?(\w+) = [^\n]+;\n",
-            lambda m: "" if len(re.findall(rf"\b{m[1]}\b", text)) == 1 else m[0],
-            text,
-            flags=re.MULTILINE,
+        tests.extend(
+            example_test(name, params, scalars, form)
+            for form in ("ratio", "i64", "f32")
         )
-        if clean == text:
-            break
-        text = clean
-    return subprocess.run(
-        ["rustfmt", "--edition", "2024", "--emit", "stdout"],
-        input=text,
-        text=True,
-        capture_output=True,
-        check=True,
-    ).stdout
+    return "".join(tests)
 
 
 def main() -> None:
@@ -255,13 +239,10 @@ def main() -> None:
         path = ROOT / name
         if "--check" in sys.argv:
             if not path.exists() or path.read_text() != text:
-                raise SystemExit(f"stale: {name}")
+                message = f"stale: {name}"
+                raise SystemExit(message)
         else:
             path.write_text(text)
-    if "--check" not in sys.argv:
-        subprocess.run(
-            [sys.executable, "-I", str(ROOT / "tools/gen_capi.py")], check=True
-        )
     print("C number forms: current")
 
 
