@@ -63,7 +63,7 @@ def _bits(value: object) -> object:
 @pytest.mark.parametrize("form", ["fraction", "integer", "f32", "mixed"])
 def test_index_examples(name: str, form: str) -> None:
     """Given an indexed example, when dispatched, then its native form agrees by bits."""
-    numpy = pytest.importorskip("numpy")
+    numpy = pytest.importorskip("numpy") if form == "f32" else None
     actual, expected = _example(name), _example(name)
     for key in FORMS[name][0]:
         value = actual[key]
@@ -131,10 +131,13 @@ def test_zero_denominator() -> None:
         Fraction(1, 0)
 
 
-def test_f32_overflow() -> None:
+@pytest.mark.parametrize("name", SCALARS)
+def test_f32_overflow(name: str) -> None:
     """Given an input above the single range, when called, then conversion fails."""
+    params = _example(name)
+    params[FORMS[name][0][0]] = 2.0**128
     with pytest.raises(OverflowError, match="range of f32"):
-        rm.thermal_state_f32(2, 2.0**128, [0j] * 4)
+        getattr(rm, name + "_f32")(**params)
 
 
 def test_optional_numpy_is_not_imported(monkeypatch: pytest.MonkeyPatch) -> None:

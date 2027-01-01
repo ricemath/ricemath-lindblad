@@ -9,3 +9,4 @@ Initial dispatch regressions pass. Added indexed example coverage, loss/overflow
 Broader baseline checks: 1174 passed; replay failures were missing environment only. Addressed lint findings and added per-form indexed examples.
 Cargo fmt and workspace clippy passed. Language coverage and assistant self-test passed. Finishing generated formatting and Python replay checks.
 Focused tests: 1383 passed, one example failed because Fraction(float) used an oversized binary denominator; changed the example conversion to Fraction(decimal text). New non-example checks pass in 5 seconds.
+207 number-form and README tests passed in 7 seconds; Ruff, generated-source checks, lint baseline and 100% public type completeness pass. Building the offline wheel for compiled-backend validation.
