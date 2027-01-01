@@ -23,7 +23,10 @@ export declare class LindbladError extends Error {
   reason: string;
   detail: ErrorDetail;
 }
+/** Signed 64-bit integers or ratios; ratios are rounded once to double precision. */
+export type RatioInput = bigint | Readonly<{ num: bigint; den: bigint }>;
 export interface Functions {
+/* NUMBER_FORM_TYPES */
   call(name: string, args: RealBuffer): Float64Array;
   complexExpm(n: number, a: RealBuffer, t: number): Float64Array;
   lindbladRhs(model: Model, rho: RealBuffer): Float64Array;

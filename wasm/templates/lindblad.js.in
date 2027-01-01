@@ -66,6 +66,99 @@ const members = [
   ['blochState', 'bloch_state', ['x', 'y', 'z'], 'buffer'],
 ];
 
+
+// Scalar positions come from the declared binding; availability comes from number-forms.tsv.
+/** @type {Array<[string, number[], boolean, boolean, boolean]>} */
+const numberForms = [
+/* NUMBER_FORM_ENTRIES */
+];
+
+/** @param {unknown} value @returns {bigint} */
+function integer64(value) {
+  if (typeof value !== 'bigint' || value < -(1n << 63n) || value >= (1n << 63n)) {
+    bad('expected a signed 64-bit bigint');
+  }
+  return value;
+}
+
+/** Convert a ratio with one rounding to nearest, ties to even.
+ * The bounded inputs make every nonzero result a normal finite double.
+ * @param {bigint} num @param {bigint} den @returns {number}
+ */
+function nearestRatio(num, den) {
+  if (den === 0n) bad('ratio denominator must not be zero');
+  const negative = (num < 0n) !== (den < 0n);
+  let a = num < 0n ? -num : num;
+  let b = den < 0n ? -den : den;
+  if (a === 0n) return 0;
+  let exponent = a.toString(2).length - b.toString(2).length;
+  if (exponent >= 0 ? a < (b << BigInt(exponent)) : (a << BigInt(-exponent)) < b) exponent--;
+  const shift = 52 - exponent;
+  if (shift >= 0) a <<= BigInt(shift); else b <<= BigInt(-shift);
+  let significand = a / b;
+  const twiceRemainder = 2n * (a % b);
+  if (twiceRemainder > b || (twiceRemainder === b && significand % 2n !== 0n)) significand++;
+  const result = Number(significand) * 2 ** (exponent - 52);
+  return negative ? -result : result;
+}
+
+/** @param {unknown} value @param {boolean} whole @returns {number} */
+function ratioNumber(value, whole) {
+  if (typeof value === 'bigint' || whole) {
+    const integer = integer64(value);
+    const result = Number(integer);
+    if (BigInt(result) !== integer) bad('integer is not representable in double precision');
+    return result;
+  }
+  if (!value || typeof value !== 'object' || !('num' in value) || !('den' in value)) {
+    bad('expected a bigint or a ratio with bigint parts');
+  }
+  return nearestRatio(integer64(value.num), integer64(value.den));
+}
+
+/** Round real components while preserving counts in model objects.
+ * @param {unknown} value @returns {unknown}
+ */
+function singleInput(value) {
+  if (typeof value === 'number') {
+    const rounded = Math.fround(value);
+    if (Number.isFinite(value) && !Number.isFinite(rounded)) bad('value is outside the range of f32');
+    return rounded;
+  }
+  if (Array.isArray(value) || value instanceof Float32Array || value instanceof Float64Array) {
+    return Array.from(value, x => singleInput(x));
+  }
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === 'd' ? item : singleInput(item)]));
+  }
+  bad('expected a number, complex value, model or numeric buffer');
+}
+
+/** @param {Functions} plain @param {Functions} single @returns {Functions} */
+function withNumberForms(plain, single) {
+  const doubleMembers = /** @type {Record<string, (...a: unknown[]) => unknown>} */ (/** @type {unknown} */ (plain));
+  const singleMembers = /** @type {Record<string, (...a: unknown[]) => unknown>} */ (/** @type {unknown} */ (single));
+  /** @type {Array<[string, (...a: unknown[]) => unknown]>} */
+  const forms = [];
+  for (const [member, real, hasSingle, hasRatio, hasInteger] of numberForms) {
+    const description = members.find(([name]) => name === member);
+    if (!description) bad('number form has no plain member');
+    const names = description[2];
+    if (hasSingle) forms.push([member + 'F32', (...args) => {
+      if (args.length !== names.length) bad('wrong argument count');
+      return singleMembers[member](...args.map((v, i) =>
+        ['d', 'n', 'which', 'steps', 'samples'].includes(names[i]) ? v : singleInput(v)));
+    }]);
+    for (const [suffix, exists] of /** @type {Array<[string, boolean]>} */ ([['Ratio', hasRatio], ['I64', hasInteger]])) {
+      if (exists) forms.push([member + suffix, (...args) => {
+        if (args.length !== names.length) bad('wrong argument count');
+        return doubleMembers[member](...args.map((v, i) => real.includes(i) ? ratioNumber(v, suffix === 'I64') : v));
+      }]);
+    }
+  }
+  return /** @type {Functions} */ (Object.freeze({ ...plain, ...Object.fromEntries(forms) }));
+}
+
 /** @param {string} reason @returns {never} */
 function bad(reason) {
   throw new LindbladError(STATUS.BAD_CALL, 'bad_call', Object.freeze({
@@ -197,5 +290,7 @@ export async function load(given) {
       }]);
     return /** @type {Functions} */ (Object.freeze(Object.fromEntries([['call', call], ...named])));
   };
-  return Object.freeze({ version, exports, functionNames, f64: precision(false), f32: precision(true) });
+  const double = precision(false), single = precision(true);
+  return Object.freeze({ version, exports, functionNames,
+    f64: withNumberForms(double, single), f32: withNumberForms(single, single) });
 }
