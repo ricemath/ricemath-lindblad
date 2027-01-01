@@ -81,7 +81,7 @@ def test_index_examples(name: str, form: str) -> None:
     native = getattr(rm._pyo3, name + suffix) if rm._pyo3 else _functions.factory(row, suffix)
     try:
         result = native(**expected)
-    except (rm.LindbladError, _functions.check.__globals__["LindbladError"] if False else rm.LindbladError) as error:
+    except rm.LindbladError as error:
         with pytest.raises(type(error)):
             getattr(rm, name)(**actual)
     else:
@@ -148,8 +148,6 @@ def test_dispatch_routes(monkeypatch: pytest.MonkeyPatch) -> None:
         return "ratio"
 
     monkeypatch.setattr(_functions, "invoke", record)
-    function = _dispatch._factory(row, "", lambda **_: "plain", lambda **_: "single")
-    # Factories call invoke positionally; plain backends receive bound positional arguments.
     function = _dispatch._factory(row, "", lambda *_, **__: "plain", lambda *_, **__: "single")
     assert function(2, 0.5, []) == "plain"
     assert function(2, numpy.float32(0.5), []) == "single"
@@ -161,10 +159,14 @@ def test_dispatch_routes(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_existing_f32_form(name: str) -> None:
     """Given each existing function, when replayed in single precision, then bits agree."""
     rows, _ = read_rows()
-    row = next(row for row in rows if row.name == name and row.precision == "f32" and not row.status)
+    row = next(
+        row for row in rows if row.name == name and row.precision == "f32" and not row.status
+    )
     function, args, kwargs = arguments(row)
     result = function(*args, **kwargs)
-    native = _functions.factory(next(r for r in _native.PROTOTYPES if r.startswith(name + " ")), "_f32")
+    native = _functions.factory(
+        next(r for r in _native.PROTOTYPES if r.startswith(name + " ")), "_f32"
+    )
     _, args2, kwargs2 = arguments(row)
     assert _bits(native(*args2, **kwargs2)) == _bits(result)
     assert _bits(kwargs2.get("out")) == _bits(kwargs.get("out"))

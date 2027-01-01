@@ -251,7 +251,13 @@ def test_installed_wheel_replays_through_pyo3() -> None:
     require(rm.BACKEND == "pyo3", rm.BACKEND)
     native = importlib.import_module("pyrmathlindblad._native_pyo3")
     for name in FUNCTIONS:
-        require(getattr(rm, name) is getattr(native, name), name)
+        require(
+            (
+                getattr(rm, name) is getattr(native, name)
+                or getattr(getattr(rm, name), "__wrapped__", None) is getattr(native, name)
+            ),
+            name,
+        )
 
 
 def test_every_function_covered() -> None:

@@ -46,8 +46,19 @@ def test_replay_goes_through_pyo3() -> None:
 
     native = importlib.import_module(NAME)
     for name, (function, _, _) in test_replay.FUNCTIONS.items():
-        require(function is getattr(native, name), name)
-        require(getattr(rm, name + "_f32") is getattr(native, name + "_f32"), name)
+        require(
+            function is getattr(native, name)
+            or getattr(function, "__wrapped__", None) is getattr(native, name),
+            name,
+        )
+        require(
+            (
+                getattr(rm, name + "_f32") is getattr(native, name + "_f32")
+                or getattr(getattr(rm, name + "_f32"), "__wrapped__", None)
+                is getattr(native, name + "_f32")
+            ),
+            name,
+        )
 
 
 def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:

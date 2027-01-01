@@ -3,168 +3,168 @@
 """Private scalar routes from the shared number-form index."""
 
 FORMS = {
-    'complex_expm': (
-        ('t',),
-        'complex_expm_ratio', 'complex_expm_i64',
+    "complex_expm": (
+        ("t",),
+        "complex_expm_ratio", "complex_expm_i64",
     ),
-    'lindblad_rhs': (
+    "lindblad_rhs": (
         (),
-        '', '',
+        "", "",
     ),
-    'liouvillian': (
+    "liouvillian": (
         (),
-        '', '',
+        "", "",
     ),
-    'effective_hamiltonian': (
+    "effective_hamiltonian": (
         (),
-        '', '',
+        "", "",
     ),
-    'evolve_adaptive': (
-        ('t', 'tol'),
-        'evolve_adaptive_ratio', 'evolve_adaptive_i64',
+    "evolve_adaptive": (
+        ("t", "tol"),
+        "evolve_adaptive_ratio", "evolve_adaptive_i64",
     ),
-    'normalize_ket': (
+    "normalize_ket": (
         (),
-        '', '',
+        "", "",
     ),
-    'jump_probabilities': (
+    "jump_probabilities": (
         (),
-        '', '',
+        "", "",
     ),
-    'apply_jump': (
+    "apply_jump": (
         (),
-        '', '',
+        "", "",
     ),
-    'expectation': (
+    "expectation": (
         (),
-        '', '',
+        "", "",
     ),
-    'trace_of': (
+    "trace_of": (
         (),
-        '', '',
+        "", "",
     ),
-    'hermiticity_defect': (
+    "hermiticity_defect": (
         (),
-        '', '',
+        "", "",
     ),
-    'purity_of': (
+    "purity_of": (
         (),
-        '', '',
+        "", "",
     ),
-    'hermitian_eigenvalues': (
+    "hermitian_eigenvalues": (
         (),
-        '', '',
+        "", "",
     ),
-    'von_neumann_entropy': (
+    "von_neumann_entropy": (
         (),
-        '', '',
+        "", "",
     ),
-    'trace_distance': (
+    "trace_distance": (
         (),
-        '', '',
+        "", "",
     ),
-    'hermitian_eigensystem': (
+    "hermitian_eigensystem": (
         (),
-        '', '',
+        "", "",
     ),
-    'state_fidelity': (
+    "state_fidelity": (
         (),
-        '', '',
+        "", "",
     ),
-    'destroy': (
+    "destroy": (
         (),
-        '', '',
+        "", "",
     ),
-    'create': (
+    "create": (
         (),
-        '', '',
+        "", "",
     ),
-    'number_operator': (
+    "number_operator": (
         (),
-        '', '',
+        "", "",
     ),
-    'thermal_state': (
-        ('nbar',),
-        'thermal_state_ratio', 'thermal_state_i64',
+    "thermal_state": (
+        ("nbar",),
+        "thermal_state_ratio", "thermal_state_i64",
     ),
-    'coherent_ket': (
+    "coherent_ket": (
         (),
-        '', '',
+        "", "",
     ),
-    'spin_z': (
+    "spin_z": (
         (),
-        '', '',
+        "", "",
     ),
-    'spin_raise': (
+    "spin_raise": (
         (),
-        '', '',
+        "", "",
     ),
-    'spin_lower': (
+    "spin_lower": (
         (),
-        '', '',
+        "", "",
     ),
-    'spin_x': (
+    "spin_x": (
         (),
-        '', '',
+        "", "",
     ),
-    'spin_y': (
+    "spin_y": (
         (),
-        '', '',
+        "", "",
     ),
-    'propagator': (
-        ('t',),
-        'propagator_ratio', 'propagator_i64',
+    "propagator": (
+        ("t",),
+        "propagator_ratio", "propagator_i64",
     ),
-    'evolve_exact': (
-        ('t',),
-        'evolve_exact_ratio', 'evolve_exact_i64',
+    "evolve_exact": (
+        ("t",),
+        "evolve_exact_ratio", "evolve_exact_i64",
     ),
-    'two_time_correlation': (
-        ('tau',),
-        'two_time_correlation_ratio', 'two_time_correlation_i64',
+    "two_time_correlation": (
+        ("tau",),
+        "two_time_correlation_ratio", "two_time_correlation_i64",
     ),
-    'correlation_series': (
-        ('dtau',),
-        'correlation_series_ratio', 'correlation_series_i64',
+    "correlation_series": (
+        ("dtau",),
+        "correlation_series_ratio", "correlation_series_i64",
     ),
-    'evolve_rk4': (
-        ('t',),
-        'evolve_rk4_ratio', 'evolve_rk4_i64',
+    "evolve_rk4": (
+        ("t",),
+        "evolve_rk4_ratio", "evolve_rk4_i64",
     ),
-    'evolve_rk4_driven': (
-        ('omega', 't'),
-        'evolve_rk4_driven_ratio', 'evolve_rk4_driven_i64',
+    "evolve_rk4_driven": (
+        ("omega", "t"),
+        "evolve_rk4_driven_ratio", "evolve_rk4_driven_i64",
     ),
-    'steady_state': (
+    "steady_state": (
         (),
-        '', '',
+        "", "",
     ),
-    'no_jump_evolve': (
-        ('t',),
-        'no_jump_evolve_ratio', 'no_jump_evolve_i64',
+    "no_jump_evolve": (
+        ("t",),
+        "no_jump_evolve_ratio", "no_jump_evolve_i64",
     ),
-    'jump_trajectory': (
-        ('t',),
-        'jump_trajectory_ratio', 'jump_trajectory_i64',
+    "jump_trajectory": (
+        ("t",),
+        "jump_trajectory_ratio", "jump_trajectory_i64",
     ),
-    'qubit_relaxation': (
-        ('gamma1', 'gamma_phi', 'omega', 't'),
-        'qubit_relaxation_ratio', 'qubit_relaxation_i64',
+    "qubit_relaxation": (
+        ("gamma1", "gamma_phi", "omega", "t"),
+        "qubit_relaxation_ratio", "qubit_relaxation_i64",
     ),
-    'driven_qubit_steady_state': (
-        ('omega_rabi', 'detuning', 'gamma1', 'gamma_phi'),
-        'driven_qubit_steady_state_ratio', 'driven_qubit_steady_state_i64',
+    "driven_qubit_steady_state": (
+        ("omega_rabi", "detuning", "gamma1", "gamma_phi"),
+        "driven_qubit_steady_state_ratio", "driven_qubit_steady_state_i64",
     ),
-    'qubit_thermal_relaxation': (
-        ('gamma1', 'nbar', 'gamma_phi', 'omega', 't'),
-        'qubit_thermal_relaxation_ratio', 'qubit_thermal_relaxation_i64',
+    "qubit_thermal_relaxation": (
+        ("gamma1", "nbar", "gamma_phi", "omega", "t"),
+        "qubit_thermal_relaxation_ratio", "qubit_thermal_relaxation_i64",
     ),
-    'bloch_vector': (
+    "bloch_vector": (
         (),
-        '', '',
+        "", "",
     ),
-    'bloch_state': (
-        ('x', 'y', 'z'),
-        'bloch_state_ratio', 'bloch_state_i64',
+    "bloch_state": (
+        ("x", "y", "z"),
+        "bloch_state_ratio", "bloch_state_i64",
     ),
 }

@@ -426,7 +426,7 @@ print(out)
 **Call:**
 
 ```text
-def thermal_state(d: int, nbar: float, out: B) -> None:
+def thermal_state(d: int, nbar: RealInput, out: B) -> None:
 ```
 
 Also available as `thermal_state_f32`, with the same arguments and result type.
@@ -708,7 +708,7 @@ print(out)
 **Call:**
 
 ```text
-def propagator(model: Model, t: float, out: B, work: B) -> None:
+def propagator(model: Model, t: RealInput, out: B, work: B) -> None:
 ```
 
 Also available as `propagator_f32`, with the same arguments and result type.
@@ -754,7 +754,7 @@ print(f"{out[15].real:.6f}")
 **Call:**
 
 ```text
-def evolve_exact(model: Model, rho0: C, t: float, out: B, work: B) -> None:
+def evolve_exact(model: Model, rho0: C, t: RealInput, out: B, work: B) -> None:
 ```
 
 Also available as `evolve_exact_f32`, with the same arguments and result type.
@@ -802,7 +802,7 @@ print(f"{out[3].real:.6f}")
 **Call:**
 
 ```text
-def evolve_rk4(model: Model, rho0: C, t: float, steps: int, out: B, work: B) -> None:
+def evolve_rk4(model: Model, rho0: C, t: RealInput, steps: int, out: B, work: B) -> None:
 ```
 
 Also available as `evolve_rk4_f32`, with the same arguments and result type.
@@ -850,7 +850,7 @@ print(f"{out[3].real:.6f}")
 **Call:**
 
 ```text
-def evolve_rk4_driven(model: Model, h1: C, omega: float, rho0: C, t: float, steps: int, out: B, work: B) -> None:
+def evolve_rk4_driven(model: Model, h1: C, omega: RealInput, rho0: C, t: RealInput, steps: int, out: B, work: B) -> None:
 ```
 
 Also available as `evolve_rk4_driven_f32`, with the same arguments and result type.
@@ -901,7 +901,7 @@ print(f"{out[3].real:.6f}")
 **Call:**
 
 ```text
-def evolve_adaptive(model: Model, rho0: C, t: float, tol: float, out: B, work: B) -> int:
+def evolve_adaptive(model: Model, rho0: C, t: RealInput, tol: RealInput, out: B, work: B) -> int:
 ```
 
 Also available as `evolve_adaptive_f32`, with the same arguments and result type.
@@ -953,7 +953,7 @@ True
 **Call:**
 
 ```text
-def complex_expm(n: int, a: C, t: float, out: B, work: B) -> None:
+def complex_expm(n: int, a: C, t: RealInput, out: B, work: B) -> None:
 ```
 
 Also available as `complex_expm_f32`, with the same arguments and result type.
@@ -1043,7 +1043,7 @@ print([round(z.real, 6) for z in out])
 **Call:**
 
 ```text
-def driven_qubit_steady_state(omega_rabi: float, detuning: float, gamma1: float, gamma_phi: float, out: B) -> None:
+def driven_qubit_steady_state(omega_rabi: RealInput, detuning: RealInput, gamma1: RealInput, gamma_phi: RealInput, out: B) -> None:
 ```
 
 Also available as `driven_qubit_steady_state_f32`, with the same arguments and result type.
@@ -1086,7 +1086,7 @@ print(f"{out[3].real:.6f}")
 **Call:**
 
 ```text
-def qubit_relaxation(gamma1: float, gamma_phi: float, omega: float, rho0: C, t: float, out: B) -> None:
+def qubit_relaxation(gamma1: RealInput, gamma_phi: RealInput, omega: RealInput, rho0: C, t: RealInput, out: B) -> None:
 ```
 
 Also available as `qubit_relaxation_f32`, with the same arguments and result type.
@@ -1131,7 +1131,7 @@ print(f"{out[3].real:.6f}")
 **Call:**
 
 ```text
-def qubit_thermal_relaxation(gamma1: float, nbar: float, gamma_phi: float, omega: float, rho0: C, t: float, out: B) -> None:
+def qubit_thermal_relaxation(gamma1: RealInput, nbar: RealInput, gamma_phi: RealInput, omega: RealInput, rho0: C, t: RealInput, out: B) -> None:
 ```
 
 Also available as `qubit_thermal_relaxation_f32`, with the same arguments and result type.
@@ -1219,7 +1219,7 @@ print(out)
 **Call:**
 
 ```text
-def bloch_state(x: float, y: float, z: float, out: B) -> None:
+def bloch_state(x: RealInput, y: RealInput, z: RealInput, out: B) -> None:
 ```
 
 Also available as `bloch_state_f32`, with the same arguments and result type.
@@ -1261,7 +1261,7 @@ print(out)
 **Call:**
 
 ```text
-def no_jump_evolve(model: Model, psi: C, t: float, out: B, work: B) -> float:
+def no_jump_evolve(model: Model, psi: C, t: RealInput, out: B, work: B) -> float:
 ```
 
 Also available as `no_jump_evolve_f32`, with the same arguments and result type.
@@ -1308,7 +1308,7 @@ print(f"{survival:.6f}")
 **Call:**
 
 ```text
-def jump_trajectory(model: Model, psi0: C, t: float, uniforms: Sequence[float], out: B, work: B) -> int:
+def jump_trajectory(model: Model, psi0: C, t: RealInput, uniforms: Sequence[float], out: B, work: B) -> int:
 ```
 
 Also available as `jump_trajectory_f32`, with the same arguments and result type.
@@ -1873,7 +1873,7 @@ print(value)
 **Call:**
 
 ```text
-def two_time_correlation(model: Model, a: C, b: C, rho: C, tau: float, work: B) -> complex:
+def two_time_correlation(model: Model, a: C, b: C, rho: C, tau: RealInput, work: B) -> complex:
 ```
 
 Also available as `two_time_correlation_f32`, with the same arguments and result type.
@@ -1922,7 +1922,7 @@ print(f"{value.real:.6f}")
 **Call:**
 
 ```text
-def correlation_series(model: Model, a: C, b: C, rho: C, dtau: float, out: B, work: B) -> None:
+def correlation_series(model: Model, a: C, b: C, rho: C, dtau: RealInput, out: B, work: B) -> None:
 ```
 
 Also available as `correlation_series_f32`, with the same arguments and result type.
@@ -2022,18 +2022,64 @@ found: None
 
 ## Number types
 
-Float and complex arguments use Python `float` and `complex`.
-The default functions calculate with binary64 (64-bit floating-point numbers).
-Each `_f32` form rounds its inputs to binary32 (32-bit floating-point numbers).
-It returns those results exactly as Python floats or complex numbers.
-Binary32 has less precision and a smaller range than binary64.
-The two forms need not return the same bits.
-Dimensions, steps and channel indices are non-negative Python integers.
-For `evolve_adaptive`, epsilon is `2**-52` in binary64 and `2**-23` in binary32.
-The qubit basis is ground first, then excited.
-Its z coordinate is excited population minus ground population.
-Dephasing gives a coherence decay rate of `gamma1/2 + gamma_phi`.
-The package version is `rm.__version__`.
+A real scalar accepts `float`, `int`, `fractions.Fraction`, or `numpy.float32`
+(the `RealInput` type in the hints). All Python floats keep the existing binary64
+results. Integers and Fractions together select the rounded C ratio form.
+A float beside them selects binary64; each integer must be exactly representable.
+`2**53 + 1` raises `ValueError`, including when it is a Fraction with denominator 1.
+Booleans raise `TypeError`. Fractions need a nonzero denominator; Python rejects
+`Fraction(1, 0)` with `ZeroDivisionError`. The normalized numerator and denominator
+must fit signed 64-bit integers for the C ratio call.
+
+When every real scalar is `numpy.float32`, the call selects binary32. NumPy is
+optional and the package never imports it. The existing `_f32` names remain for
+arrays, structures, complex inputs, and callers without NumPy. Finite scalar
+inputs above the binary32 range raise `OverflowError` on those explicit forms.
+Results use Python floats and complex numbers, including results written to caller
+buffers. No exact scalar result exists in this index: its ratio forms are rounded.
+If an exact scalar result is added to the index, it needs a Fraction result binding.
+
+```python
+from fractions import Fraction
+import pyrmathlindblad as rm
+
+for value in (0.5, 1, Fraction(1, 2)):
+    out = [0j] * 4
+    rm.thermal_state(2, value, out)
+    print([round(z.real, 6) for z in out])
+out = [0j] * 4
+rm.thermal_state_f32(2, 0.5, out)
+print([round(z.real, 6) for z in out])
+```
+
+```text
+[0.75, 0.0, 0.0, 0.25]
+[0.666667, 0.0, 0.0, 0.333333]
+[0.75, 0.0, 0.0, 0.25]
+[0.75, 0.0, 0.0, 0.25]
+```
+
+With NumPy already imported, `rm.thermal_state(2, numpy.float32(0.5), out)`
+prints the same last list when formatted as above. Mixed binary32 and binary64
+scalars select binary64.
+
+Arrays, complex numbers and `Model` fields retain their existing representation;
+the library allocates no conversion buffers. They do not get ratio or integer forms
+when the index marks them absent. A scalar time, tolerance, rate or Bloch coordinate
+beside such an input can still select its indexed ratio form. Dimensions, steps and
+channel indices keep their integer meaning and do not select a number form.
+
+The array-only `bloch_state_batch`, `bloch_vector_batch` and
+`driven_qubit_steady_state_batch` have no Python binding: this binding carries
+individual caller buffers, with no batch input conversion interface.
+`batch_kernel` and `force_scalar_kernel` are internal Rust controls with no Python
+binding and no real-number forms in the index.
+
+Binary32 has less precision and a smaller range than binary64. The forms need not
+return the same bits. For `evolve_adaptive`, epsilon is `2**-52` in binary64 and
+`2**-23` in binary32. The qubit basis is ground first, then excited; its z coordinate
+is excited population minus ground population. Dephasing gives a coherence decay
+rate of `gamma1/2 + gamma_phi`. The package version is `rm.__version__`.
 
 ## Accuracy
 
