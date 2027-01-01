@@ -133,11 +133,23 @@ fn trajectory_ratio_outputs_have_the_plain_bits() {
         |out| no_jump_evolve(&model, &psi, 0.5, out, &mut [z; 16]).map(f64::to_bits),
         |out| no_jump_evolve_ratio(&model, &psi, (1, 2), out, &mut [z; 16]).map(f64::to_bits),
     );
-    for ratios in [[(1, 2), (1, 2), (1, 2)], [(3, 4), (1, 2), (1, 2)]] {
-        let uniforms = ratios.map(|(n, d)| f64::from(n) / f64::from(d));
+    for (uniforms, ratios) in [
+        ([0.5, 0.5, 0.5], [(1, 2), (1, 2), (1, 2)]),
+        ([0.75, 0.5, 0.5], [(3, 4), (1, 2), (1, 2)]),
+    ] {
         compare_outputs::<_, 2>(
             |out| jump_trajectory(&model, &psi, 0.5, &uniforms, out, &mut [z; 20]),
-            |out| jump_trajectory_ratio(&model, &psi, (1, 2), &ratios, out, &mut [z; 20]),
+            |out| {
+                jump_trajectory_ratio(
+                    &model,
+                    &psi,
+                    (1, 2),
+                    &ratios,
+                    out,
+                    &mut [z; 20],
+                    &mut [0.0; 3],
+                )
+            },
         );
     }
 }
