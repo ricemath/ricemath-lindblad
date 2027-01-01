@@ -4470,29 +4470,48 @@ fn crate_doc_distinguishes_physical_states_from_unchecked_matrices() {
 #[test]
 fn verification_followups_record_every_finding() {
     // Given the findings and skipped obligations, when follow-ups are read, then each has evidence or a limit.
-    let text = repo_text!("docs/sverif/followups.md");
-    let (_, current) = text
-        .split_once("## Open-findings repair evidence")
+    let report = repo_text!("docs/sverif/report.md");
+    let followups = repo_text!("docs/sverif/followups.md");
+    let (_, current) = report
+        .split_once("## Current findings")
         .expect("current evidence");
-    for id in (1..=18).map(|n| format!("F{n}")).chain(
-        [
-            "F10a", "D1.11", "D3.18", "D5.3", "D5.4", "D6.1", "D6.2", "D6.3", "D6.4", "D7.2",
-            "D7.3", "D7.4", "D7.6",
-        ]
-        .map(str::to_owned),
-    ) {
+    let (current, _) = current.split_once("## Statements").expect("statements");
+    for id in (1..=18)
+        .map(|n| format!("F{n}"))
+        .chain(["F10a"].map(str::to_owned))
+    {
         let prefix = format!("| {id} |");
-        let row = current
-            .lines()
-            .find(|line| line.starts_with(&prefix))
-            .unwrap_or_else(|| panic!("missing follow-up: {id}"));
         assert!(
-            row.contains("| repaired |") || row.contains("| open |"),
-            "{row}"
+            current.lines().any(|line| line.starts_with(&prefix)),
+            "missing: {id}"
         );
+    }
+    for row in current
+        .lines()
+        .filter(|line| line.starts_with("| ") && !line.starts_with("| Id"))
+    {
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        let (id, status, evidence) = (cells[1], cells[2], cells[4]);
+        assert!(matches!(status, "closed" | "open"), "{row}");
         assert!(
-            row.contains('`'),
+            evidence.contains('`'),
             "no named evidence or required input: {row}"
+        );
+        let prefix = format!("| {id} |");
+        let followup = followups.lines().find(|line| line.starts_with(&prefix));
+        assert_eq!(
+            followup,
+            (status == "open").then_some(row),
+            "follow-up status: {id}"
+        );
+    }
+    for row in followups
+        .lines()
+        .filter(|line| line.starts_with("| ") && !line.starts_with("| Id"))
+    {
+        assert!(
+            current.lines().any(|line| line == row),
+            "ungraded follow-up: {row}"
         );
     }
 }
@@ -4514,5 +4533,34 @@ fn fresh_generator_excludes_plain_call_pins() {
         output.status.success(),
         "{}",
         String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn recheck_grade_is_lowest_open_finding() {
+    // Given current findings, when the final grade is read, then it is the worst open grade.
+    let report = repo_text!("docs/sverif/report.md");
+    let (_, findings) = report
+        .split_once("## Current findings")
+        .expect("current findings");
+    let (findings, _) = findings.split_once("## Statements").expect("statements");
+    let grades: Vec<&str> = findings
+        .lines()
+        .filter(|line| line.starts_with("| "))
+        .filter_map(|line| {
+            let cells: Vec<_> = line.split('|').map(str::trim).collect();
+            (cells.get(2) == Some(&"open")).then(|| *cells.get(3).expect("grade"))
+        })
+        .collect();
+    assert!(
+        grades
+            .iter()
+            .all(|g| matches!(*g, "A" | "B" | "C" | "D" | "F"))
+    );
+    let worst = grades.into_iter().max().unwrap_or("A");
+    let last = report.lines().last().expect("last report line");
+    assert_eq!(
+        last,
+        format!("SVERIF: {worst} 2027-01-01 b7661328cc976d865e4be15c3e28524758da2bdb")
     );
 }
