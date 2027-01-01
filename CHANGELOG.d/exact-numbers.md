@@ -1,0 +1,1 @@
+- Add an exact-number gate check and in-memory lexical regression tests for all 23 hand-written Rust source files; no hand-written source file is outside the scope, and existing source numbers are unchanged.
