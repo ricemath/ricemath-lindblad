@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 const PREFIX: &str = "rm_lindblad_";
-const FORMS: [&str; 5] = ["_u", "_propagate", "_f32", "_batch", "_exact"];
+const FORMS: [&str; 7] = ["_u", "_propagate", "_f32", "_batch", "_exact", "_ratio", "_i64"];
 fn read(name: &str) -> String {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(name)).unwrap_or_default()
 }
