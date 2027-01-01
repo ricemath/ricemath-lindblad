@@ -27,7 +27,7 @@ fn assigned_lists_and_examples_are_complete_and_current() {
         return;
     }
     let result = std::process::Command::new("python3")
-        .args(["-I", "tools/gen_number_forms.py", "--check"])
+        .args(["-I", "tools/gen_number_forms.py", "--check", "--complete"])
         .current_dir(root)
         .output()
         .unwrap();
@@ -152,4 +152,19 @@ fn trajectory_ratio_outputs_have_the_plain_bits() {
             },
         );
     }
+}
+
+#[test]
+fn exact_numbers_refuse_integers_f64_cannot_hold() {
+    let limit = 9_007_199_254_740_992_i64;
+    assert_eq!(limit.to_f64(), Some(9_007_199_254_740_992.0));
+    assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
+    assert_eq!(u64::MAX.to_f64(), None);
+    assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
+    assert_eq!(7_u32.to_f64(), Some(7.0));
+    assert_eq!(
+        (1_i64, 3_i64).to_f64(),
+        Fraction::new(1, 3).and_then(Fraction::to_float)
+    );
+    assert_eq!((1_i64, 0_i64).to_f64(), None);
 }
