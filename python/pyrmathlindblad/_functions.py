@@ -45,7 +45,7 @@ def factory(row: str, suffix: str) -> Callable[..., object]:
 def invoke(row: str, suffix: str, signature: Signature, *args: object, **kwargs: object) -> object:
     """Marshal one call and copy successful outputs back to caller buffers."""
     name = row.split(maxsplit=1)[0]
-    comp, real = (C32, ct.c_float) if suffix else (Complex, ct.c_double)
+    comp, real = (C32, ct.c_float) if suffix == "_f32" else (Complex, ct.c_double)
     declaration = fields(row)
     bound = signature.bind(*args, **kwargs).arguments
     if "model" in bound:

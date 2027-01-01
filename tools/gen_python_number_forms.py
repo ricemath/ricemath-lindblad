@@ -22,4 +22,44 @@ def render() -> dict[Path, str]:
     )
     with (ROOT / "docs/number-forms.tsv").open() as stream:
         rows = {row["function"]: row for row in csv.DictReader(stream, delimiter="\t")}
-    lines = [MARK, '"""Private scalar routes from the shared number-form index."""\n\n']
+    lines = [MARK, '"""Private scalar routes from the shared number-form index."""\n\n', "FORMS = {\n"]
+    hints = (ROOT / "tools/python/number_forms.pyi.in").read_text()
+    hints = MARK + hints.replace(
+        "from . import _errors, _native",
+        "from . import _errors, _native\nfrom ._number_types import RealInput as RealInput",
+    )
+    for entry in declaration.split("|"):
+        name, *params = entry.split()
+        row = rows[name]
+        real = tuple(p.split(":")[0] for p in params if p.endswith(":r"))
+        ratio = name + "_ratio" if real and row["ratio"] != "-" else ""
+        integer = name + "_i64" if real and row["integer"] != "-" else ""
+        lines.append(f"    {name!r}: ({real!r}, {ratio!r}, {integer!r}),\n")
+        if real:
+            pattern = r"(def " + name + r"(?:_f32)?\([\s\S]*?\) ->)"
+            hints = re.sub(
+                pattern,
+                lambda m, real=real: re.sub(
+                    r"\b(" + "|".join(real) + r"): float\b", r"\1: RealInput", m[0]
+                ),
+                hints,
+            )
+    lines.append("}\n")
+    return {PACKAGE / "_number_forms.py": "".join(lines), PACKAGE / "__init__.pyi": hints}
+
+
+def main() -> None:
+    """Write generated sources, or report stale files for --check."""
+    stale = []
+    for path, text in render().items():
+        if "--check" in sys.argv:
+            if not path.exists() or path.read_text() != text:
+                stale.append(str(path.relative_to(ROOT)))
+        else:
+            path.write_text(text)
+    if stale:
+        raise SystemExit("stale Python number forms: " + ", ".join(stale))
+
+
+if __name__ == "__main__":
+    main()
