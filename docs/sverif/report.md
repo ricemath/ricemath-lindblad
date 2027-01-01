@@ -23,6 +23,7 @@ limit, not an inferred validation result. No machine path is required to reprodu
 - `python3 -I tools/check_fixtures.py`: 17 files match tests/fixtures/MANIFEST.
 - In `capi/`, `mw-test --full tests/replay.rs tests/mutants_12_zeros.rs`: 4 replay tests and
   3 staging/kind-name tests pass, no ignored tests. The replay includes concurrent success/error calls.
+- `mw-test --full wasm/tests/sverif.mjs`: passes after the offline wasm release build (41 methods, both precisions, fresh parity and error mapping).
 - The new `recheck_grade_is_lowest_open_finding` failed against the old report (missing current
   findings), before report replacement. Final focused results are recorded below after rerunning.
 - Initial binding invocation from the root failed because the runner selected the wrong Cargo
@@ -127,11 +128,11 @@ means execution or permitted source evidence is unavailable. No such state count
 | D5.2 | PASS | capi/tests/sverif.c calls all 82 mathematical declarations; `binding_core_results` counts 85 declarations in the header. |
 | D5.3 | yes (review) | `positioned_codes_keep_exact_kind_names` passes for low-byte kinds 0..5 and positioned codes; `capi/src/lib.rs` run catches panic as kind 4 and kind-name mapping includes kind 5/unknown. D5.3 expressly permits defensive-path review; these are not induced public panic/unknown witnesses. |
 | D5.4 | partial | `replay::threads_repeat_the_serial_run` passes for four concurrent callers, success and error rows. It compares Out, including code/field/reason and outputs, but not all numeric presence/detail fields; complete concurrent detail isolation remains L2. |
-| D5.5, D5.6 | PASS | wasm/tests/sverif.mjs: all 41 methods and `call`, both precisions, error status, code, input, reason and detail. |
-| D5.7, D5.8 | PASS | go/sverif_test.go: all 41 operations, model accessors, complex constructors, both error types. |
-| D5.9, D5.10 | PASS | python/tests/test_sverif.py: 82 callables, five exception classes; test_part1.py `test_package` covers LibraryNotFoundError. |
-| D5.11 | PASS | Fixture replay: C (capi/tests/replay.rs), wasm, Python (test_every_function_covered) and Go (tests/sverif.rs go_fixture_replay_names_every_function, which checks that each name appears). |
-| D5.12 | PASS | Core parity on the fresh rows in all four bindings. |
+| D5.5, D5.6 | yes | `mw-test --full wasm/tests/sverif.mjs` passes: all 41 methods and `call`, both precisions, error status, code, input, reason and detail. |
+| D5.7, D5.8 | pending | `go/sverif_test.go` contains witnesses, but mw-test interpreted the Go path as a Rust filter and collected zero tests, both at root and in go/. No Go execution result is claimed; F16 remains open. |
+| D5.9, D5.10 | pending | Python declared-surface/parity/status witnesses are in `python/tests/test_sverif.py`; current execution is recorded below. File presence alone does not close F16. |
+| D5.11 | partial | C `replay::replay_f64` and `replay::replay_f32` pass; `go_fixture_replay_names_every_function` checks names, not execution. Complete Go/Python/wasm fixture replay remains for merge testing. |
+| D5.12 | partial | `binding_core_results` and wasm fresh parity pass; C/Go/Python fresh parity is not yet established in this recheck (F16). |
 | D6.1 | partial | public_item_doc_gaps_are_all_in_findings screens 66 public items for a unit or dimensionless statement; gaps of F7 were closed in R3. Presence only: ranges, shapes, header and binding docs were not judged. |
 | D6.2 | yes | `spec_entries_with_read_none_say_the_text_was_not_read` checks explicit no-text disclosure in all 41 scalar citations; batch contracts also disclose their provenance. |
 | D6.3 | partial | `value_lost_only_in_single_precision` and `batch_lane_bits_equal_scalar` pass. They do not classify and check every documented coefficient-rounding rule; L4 remains. |
