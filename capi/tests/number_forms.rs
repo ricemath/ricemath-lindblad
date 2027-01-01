@@ -111,14 +111,14 @@ fn index_coverage_and_generator_are_current() {
     for line in table.lines().skip(1) {
         let cells: Vec<_> = line.split('\t').collect();
         for name in &cells[1..4] {
-            if *name != "-" {
-                assert!(header.contains(&format!("{name}(")), "missing {name}");
-            } else {
+            if *name == "-" {
                 assert!(
                     !cells[4].is_empty(),
                     "unexplained missing form: {}",
                     cells[0]
                 );
+            } else {
+                assert!(header.contains(&format!("{name}(")), "missing {name}");
             }
         }
     }

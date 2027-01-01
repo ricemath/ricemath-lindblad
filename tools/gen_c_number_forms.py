@@ -152,7 +152,7 @@ BASE_SETUP = (
     "ground = [RmLindbladComplex { re: 1.0, im: 0.0 }, zero, zero, "
     "zero];\n    let zeros = [zero; 4];\n    let rates = [0.5];\n    "
     "let mut actual = [zero; 16];\n    let mut expected = [zero; 16];\n "
-    "   let mut work = [zero; 4096];\n    let mut count = 0;\n    let "
+    "   let mut work = [zero; 256];\n    let mut count = 0;\n    let "
     "mut survival = 0.0;\n"
 )
 SINGLE_SETUP = (
@@ -162,7 +162,7 @@ SINGLE_SETUP = (
     "{ re: 1_f32, im: 0_f32 }, single_zero, single_zero, "
     "single_zero];\n    let single_rates = [0.5_f32];\n    let mut "
     "single_actual = [single_zero; 16];\n    let mut single_work = "
-    "[single_zero; 4096];\n    let mut single_survival = 0_f32;\n"
+    "[single_zero; 256];\n    let mut single_survival = 0_f32;\n"
 )
 
 
@@ -187,11 +187,13 @@ def buffer_arg(name: str, param: str, kind: str) -> str:
         "rates_len": "0",
         "jumps_len": "0",
         "uniforms_len": "1",
-        "work_len": "4096",
+        "work_len": "256",
     }
-    return {"rin": "rates.as_ptr()", "sout": "&mut count", "rout": "&mut survival"}.get(
-        kind, sizes.get(param, "4")
-    )
+    return {
+        "rin": "rates.as_ptr()",
+        "sout": "&raw mut count",
+        "rout": "&raw mut survival",
+    }.get(kind, sizes.get(param, "4"))
 
 
 def test_arguments(
