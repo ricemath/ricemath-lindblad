@@ -992,16 +992,7 @@ fn recheck4_closed_findings_other_inputs() {
 fn f18_batch_functions_have_a_spec() {
     // D1.13 and D6.7: AGENTS.md section 6 point 3 asks for a spec with routes O, X and P for every
     // public function. Each batch entry must state its validation routes.
-    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
-    if !std::path::Path::new(dir).is_dir() {
-        eprintln!("SKIPPED: repository spec folder absent");
-        return;
-    }
-    let mut specs = String::new();
-    for e in std::fs::read_dir(dir).expect("spec/") {
-        let p = e.expect("entry").path();
-        specs += &std::fs::read_to_string(p).unwrap_or_default();
-    }
+    let specs = repo_text!("spec/batch.toml");
     for name in [
         "batch_kernel",
         "force_scalar_kernel",
@@ -1009,7 +1000,11 @@ fn f18_batch_functions_have_a_spec() {
         "bloch_vector_batch",
         "driven_qubit_steady_state_batch",
     ] {
-        assert!(specs.contains(name), "{name} is in no spec file");
+        assert!(specs.contains(&format!("name = \"{name}\"")), "{name} is in no spec file");
+        assert!(specs.contains(&format!("pub fn {name}")), "{name} signature absent");
+    }
+    for route in ["O", "X", "P"] {
+        assert!(specs.contains(&format!("[validation.{route}]")), "missing route {route}");
     }
 }
 fn bound(scale: f64) -> f64 {

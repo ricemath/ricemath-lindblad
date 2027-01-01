@@ -11,6 +11,7 @@ exist (a part is an error), and then its test file exists.
 import pathlib
 import re
 import sys
+import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ["generator", "operators", "observe", "expm", "rk4", "adaptive", "steady", "qubit",
@@ -120,9 +121,57 @@ def check_spec(spec: pathlib.Path, fns: dict[str, str], owner: dict[str, str],
     return check_fixture(where, top["fixture"], listed, errors)
 
 
+def check_batch_spec(errors: list[str]) -> None:
+    """Check batch adapters and control helpers against their TOML contracts."""
+    path = ROOT / "spec" / "batch.toml"
+    if not path.is_file():
+        errors.append("spec/batch.toml: missing batch contracts")
+        return
+    try:
+        spec = tomllib.loads(path.read_text(encoding="utf-8"))
+    except tomllib.TOMLDecodeError as exc:
+        errors.append(f"spec/batch.toml: {exc}")
+        return
+    sources = "\n".join((ROOT / name).read_text(encoding="utf-8")
+                        for name in ("src/batch.rs", "src/batch/kernel.rs"))
+    public = set(re.findall(r"^pub fn (\w+)", sources, re.MULTILINE))
+    entries = spec.get("functions", [])
+    names = [entry.get("name") for entry in entries]
+    if set(names) != public or len(names) != len(public):
+        errors.append("spec/batch.toml: contracts must name every public batch function once")
+    if (spec.get("name"), spec.get("module"), spec.get("status")) != (
+            "batch", "batch", "implemented"):
+        errors.append("spec/batch.toml: expected implemented batch module")
+    if spec.get("types") != ["f32", "f64"] or not spec.get("provenance"):
+        errors.append("spec/batch.toml: missing types or provenance")
+    for entry in entries:
+        name = entry.get("name", "")
+        if not entry.get("signature", "").startswith(f"pub fn {name}(") and not entry.get(
+                "signature", "").startswith(f"pub fn {name}<"):
+            errors.append(f"spec/batch.toml: missing signature for {name}")
+        for key in ("formula", "range"):
+            if not entry.get(key):
+                errors.append(f"spec/batch.toml: {name} has no {key}")
+    if set(spec.get("errors", {})) != {"length", "lane", "rounding"}:
+        errors.append("spec/batch.toml: missing length, lane or rounding contract")
+    validation = spec.get("validation", {})
+    if set(validation) != {"O", "X", "P"}:
+        errors.append("spec/batch.toml: expected routes O, X and P")
+    for route, evidence in validation.items():
+        if not evidence.get("source") or not evidence.get("tests"):
+            errors.append(f"spec/batch.toml: {route} needs source and tests")
+        for test in evidence.get("tests", []):
+            filename, separator, name = test.partition("::")
+            test_path = ROOT / filename
+            if not separator or not test_path.is_file() or f"fn {name}(" not in (
+                    test_path.read_text(encoding="utf-8") if test_path.is_file() else ""):
+                errors.append(f"spec/batch.toml: no test {test}")
+
+
 def main() -> int:
     """Run the check; return the exit code."""
     errors: list[str] = []
+    check_batch_spec(errors)
     fns = module_functions(errors)
     owner: dict[str, str] = {}
     fixture_functions: set[str] = set()
@@ -138,7 +187,7 @@ def main() -> int:
     if errors:
         return 1
     print(f"check_specs: {len(specs)} specs, {len(owner)} functions, {len(fns)} implemented,"
-          " all consistent")
+          " all consistent; batch contracts checked")
     return 0
 
 

@@ -50,4 +50,4 @@ tests = ["tests/sverif.rs::batch_fresh_points_f64", "tests/sverif.rs::batch_fres
 
 [validation.P]
 source = "Scalar parity, independent lane order, round trip, length and lane errors, chunk boundaries and kernel selection. Control helpers are nonnumeric and have property witnesses only; O/X do not apply to them."
-tests = ["tests/sverif.rs::batch_lane_errors", "tests/sverif.rs::batch_length_errors", "tests/sverif.rs::batch_chunk_boundaries", "tests/sverif.rs::batch_edge_values", "tests/sverif.rs::batch_lane_order", "tests/sverif.rs::batch_roundtrip", "tests/sverif.rs::batch_kernel_name", "tests/batch.rs::fixture_rows_f64", "tests/batch.rs::fixture_rows_f32"]
+tests = ["tests/sverif.rs::batch_lane_errors", "tests/sverif.rs::batch_length_errors", "tests/sverif.rs::batch_chunk_boundaries", "tests/sverif.rs::batch_edge_lanes", "tests/sverif.rs::batch_lane_order", "tests/sverif.rs::batch_roundtrip", "tests/sverif.rs::batch_kernel_names", "tests/batch.rs::fixture_rows_f64", "tests/batch.rs::fixture_rows_f32"]
