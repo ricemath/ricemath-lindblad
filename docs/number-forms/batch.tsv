@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+bloch_state_batch	yes	native	-	rounded	yes		&[0.0], &[0.0], &[-1.0], &mut [Complex::<f64>::zero(); 4]	no exact closed form for batch inputs
+bloch_vector_batch	yes	native	-	-	-		&[Complex::real(1.0), Complex::zero(), Complex::zero(), Complex::zero()], &mut [0.0; 3]	ratio forms do not accept batches of input values
+driven_qubit_steady_state_batch	yes	native	-	rounded	yes		&[0.0], &[1.0], &[1.0], &[0.5], &mut [Complex::<f64>::zero(); 4]	no exact closed form for batch inputs

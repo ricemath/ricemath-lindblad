@@ -27,7 +27,7 @@ fn assigned_lists_and_examples_are_complete_and_current() {
         return;
     }
     let result = std::process::Command::new("python3")
-        .args(["-I", "tools/gen_number_forms.py", "--check"])
+        .args(["-I", "tools/gen_number_forms.py", "--check", "--complete"])
         .current_dir(root)
         .output()
         .unwrap();
@@ -152,4 +152,77 @@ fn trajectory_ratio_outputs_have_the_plain_bits() {
             },
         );
     }
+}
+
+#[test]
+fn exact_numbers_refuse_integers_f64_cannot_hold() {
+    let limit = 9_007_199_254_740_992_i64;
+    assert_eq!(limit.to_f64(), Some(9_007_199_254_740_992.0));
+    assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
+    assert_eq!(u64::MAX.to_f64(), None);
+    assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
+    assert_eq!(7_u32.to_f64(), Some(7.0));
+    assert_eq!(
+        (1_i64, 3_i64).to_f64(),
+        Fraction::new(1, 3).and_then(Fraction::to_float)
+    );
+    assert_eq!((1_i64, 0_i64).to_f64(), None);
+}
+
+fn number_forms_tool(root: &std::path::Path, args: &[&str]) -> (bool, String) {
+    let run = std::process::Command::new("python3")
+        .arg("-I")
+        .arg(root.join("tools/gen_number_forms.py"))
+        .args(args)
+        .output()
+        .unwrap();
+    let text = [run.stdout, run.stderr].concat();
+    (run.status.success(), String::from_utf8(text).unwrap())
+}
+
+#[test]
+fn check_names_new_functions_and_open_cells() {
+    let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !here.join("tools").is_dir() {
+        println!("number-form generator check omitted: tools folder is absent");
+        return;
+    }
+    let root = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms-check");
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::create_dir_all(root.join("tools")).unwrap();
+    std::fs::copy(
+        here.join("tools/gen_number_forms.py"),
+        root.join("tools/gen_number_forms.py"),
+    )
+    .unwrap();
+    let source = root.join("src/a.rs");
+    std::fs::write(
+        &source,
+        "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n",
+    )
+    .unwrap();
+    assert!(number_forms_tool(&root, &["--write", "a"]).0);
+    assert_eq!(
+        number_forms_tool(&root, &["--check"]),
+        (
+            true,
+            "number forms: ok, 1 modules; without a list: none\n".into()
+        )
+    );
+    let text = std::fs::read_to_string(&source).unwrap();
+    std::fs::write(
+        &source,
+        format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n"),
+    )
+    .unwrap();
+    let (ok, message) = number_forms_tool(&root, &["--check"]);
+    assert!(!ok && message.contains("a.tsv: is old"), "{message}");
+    assert!(number_forms_tool(&root, &["--write", "a"]).0);
+    let (ok, message) = number_forms_tool(&root, &["--check"]);
+    assert!(
+        !ok && message.contains("twice: replace the `?`"),
+        "{message}"
+    );
+    std::fs::remove_dir_all(root).unwrap();
 }

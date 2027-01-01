@@ -2409,6 +2409,8 @@ Each function's rustdoc and [specification](https://github.com/ricemath/ricemath
 
 ## Number types
 
+For a function `name`, the plain form takes `f64`. `name_f32` takes `f32` and rounds the result once; `name_u` takes measured numbers; `name_ratio` takes integers and exact ratios. A ratio result is exact when the function has an exact formula. A 64-bit integer that `f64` cannot hold is an error instead of being rounded. For example, `thermal_state(2, 0.5, &mut out)` gives diagonal entries `2/3` and `1/3`; using `0.5_f32` gives those values as `f32`; and `thermal_state_ratio(2, (1, 2), &mut out)` accepts the exact input ratio and gives the same state. The complete list is in `docs/number-forms.tsv`.
+
 The sealed `Float` trait supports `f32` and `f64`. Choose `Complex::<f32>` or `Complex::<f64>`.
 Use the same type for rates, times and tolerances. All transcendental math uses `libm`.
 The library allocates nothing. No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.

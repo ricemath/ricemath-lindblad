@@ -1,0 +1,47 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+adaptive	evolve_adaptive	yes	native	-	rounded	yes		&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, 0.0001, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]	uncertain: to do
+batch	bloch_state_batch	yes	native	-	rounded	yes		&[0.0], &[0.0], &[-1.0], &mut [Complex::<f64>::zero(); 4]	no exact closed form for batch inputs
+batch	bloch_vector_batch	yes	native	-	-	-		&[Complex::real(1.0), Complex::zero(), Complex::zero(), Complex::zero()], &mut [0.0; 3]	ratio forms do not accept batches of input values
+batch	driven_qubit_steady_state_batch	yes	native	-	rounded	yes		&[0.0], &[1.0], &[1.0], &[0.5], &mut [Complex::<f64>::zero(); 4]	no exact closed form for batch inputs
+batch/kernel	batch_kernel	-	-	-	-	-			no real number
+batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
+expm	complex_expm	yes	native	-	rounded	yes		2, &[Complex::<f64>::zero(); 4], 0.5, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]	uncertain: to do
+generator	lindblad_rhs	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+generator	liouvillian	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+generator	effective_hamiltonian	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+jumps	normalize_ket	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+jumps	jump_probabilities	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+jumps	apply_jump	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+observe	expectation	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+observe	trace_of	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+observe	hermiticity_defect	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+observe	purity_of	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+observe	hermitian_eigenvalues	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+observe	von_neumann_entropy	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+observe	trace_distance	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+observe	hermitian_eigensystem	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+observe	state_fidelity	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+operators	destroy	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+operators	create	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+operators	number_operator	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+operators	thermal_state	yes	native	-	rounded	yes		2, 0.5, &mut [Complex::<f64>::zero(); 4]	uncertain: to do
+operators	coherent_ket	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+operators	spin_z	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+operators	spin_raise	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+operators	spin_lower	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+operators	spin_x	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+operators	spin_y	yes	native	-	-	-			uncertain: dimension is an exact count with no measured input; ratio and integer: dimension already takes an integer and the complex output uses native Float
+propagate	propagator	yes	native	-	rounded	yes		&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), 0.5, &mut [Complex::<f64>::zero(); 16], &mut [Complex::<f64>::zero(); 72]	uncertain: to do
+propagate	evolve_exact	yes	native	-	rounded	yes		&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]	uncertain: to do
+propagate	two_time_correlation	yes	native	-	rounded	yes		&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, &mut [Complex::<f64>::zero(); 72]	uncertain: to do
+propagate	correlation_series	yes	native	-	rounded	yes		&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]	uncertain: to do
+qubit	qubit_relaxation	yes	native	-	rounded	yes		1.0, 0.5, 0.5, &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, &mut [Complex::<f64>::zero(); 4]	uncertain: to do
+qubit	driven_qubit_steady_state	yes	native	-	rounded	yes		0.5, 0.5, 1.0, 0.5, &mut [Complex::<f64>::zero(); 4]	uncertain: to do
+qubit	qubit_thermal_relaxation	yes	native	-	rounded	yes		1.0, 0.5, 0.5, 0.5, &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, &mut [Complex::<f64>::zero(); 4]	uncertain: to do
+qubit	bloch_vector	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+qubit	bloch_state	yes	native	-	rounded	yes		0.5, 0.0, -0.5, &mut [Complex::<f64>::zero(); 4]	uncertain: to do
+rk4	evolve_rk4	yes	native	-	rounded	yes		&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, 4, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]	uncertain: to do
+rk4	evolve_rk4_driven	yes	native	-	rounded	yes		&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::zero(); 4], 0.5, &[Complex::<f64>::one(), Complex::<f64>::zero(), Complex::<f64>::zero(), Complex::<f64>::zero()], 0.5, 4, &mut [Complex::<f64>::zero(); 4], &mut [Complex::<f64>::zero(); 72]	uncertain: to do
+steady	steady_state	yes	native	-	-	-			uncertain: to do; ratio and integer: real inputs are carried in complex values or models that the generator does not convert
+trajectory	no_jump_evolve	yes	native	-	rounded	yes		&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero()], 0.5, &mut [Complex::<f64>::zero(); 2], &mut [Complex::<f64>::zero(); 72]	uncertain: to do
+trajectory	jump_trajectory	yes	native	-	rounded	yes		&Model::new(2, &[Complex::<f64>::zero(); 4], &[], &[]).unwrap(), &[Complex::<f64>::one(), Complex::<f64>::zero()], 0.5, &[0.5], &mut [Complex::<f64>::zero(); 2], &mut [Complex::<f64>::zero(); 72]	uncertain: to do
