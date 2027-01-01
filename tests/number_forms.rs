@@ -184,6 +184,7 @@ fn number_forms_tool(root: &std::path::Path, args: &[&str]) -> (bool, String) {
 fn check_names_new_functions_and_open_cells() {
     let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     if !here.join("tools").is_dir() {
+        println!("number-form generator check omitted: tools folder is absent");
         return;
     }
     let root = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms-check");
