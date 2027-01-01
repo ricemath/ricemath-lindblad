@@ -279,10 +279,11 @@ import importlib.util
 import pathlib
 import sys
 from unittest.mock import patch
-spec = importlib.util.spec_from_file_location("bibliography", sys.argv[1])
+tool, tree = sys.argv[1:]
+spec = importlib.util.spec_from_file_location("bibliography", tool)
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
-path = pathlib.Path(sys.argv[2]) / "docs/bibliography/works.bib"
+path = pathlib.Path(tree) / "docs/bibliography/works.bib"
 path.write_text(path.read_text(encoding="utf-8") + "% hand edit\n", encoding="utf-8")
 before = path.read_bytes()
 mode = path.stat().st_mode
@@ -293,7 +294,7 @@ def interrupted(target, text, **kwargs):
     raise OSError("interrupted write")
 
 for flag in ("--write", "--check"):
-    sys.argv = [sys.argv[1], flag, "--root", sys.argv[-1]]
+    sys.argv = [tool, flag, "--root", tree]
     try:
         with patch.object(pathlib.Path, "write_text", interrupted):
             module.main()

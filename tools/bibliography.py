@@ -499,7 +499,6 @@ def generated(root: Path) -> dict[Path, str]:
     return files
 
 
-
 def write_generated(path: Path, text: str) -> None:
     """Replace an output atomically so readers never see a partial generated file."""
     if path.is_file() and path.read_text(encoding="utf-8") == text:
