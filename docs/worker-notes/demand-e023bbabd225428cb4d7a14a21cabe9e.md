@@ -7,3 +7,4 @@ Plan:
 - Fixed `E501` in `swift/tools/templates.py` line 126 using a backslash line continuation inside `SUPPORT`, preserving `SUPPORT` byte-for-byte.
 - Verified `ruff check --config tools/lint/ruff.toml swift/tools/templates.py`, `ruff format --config tools/lint/ruff.toml --diff swift/tools/templates.py`, `python3 -I tools/gen_swift.py --check`, `python3 -I tools/lint/check_lints.py`, `python3 -I tools/lint/check_lints.py --self-test`, `python3 -I tools/check_fixtures.py`, and `sh tools/lint.sh swift` all pass.
 - Running `cargo clippy --workspace --all-targets -- -D warnings` and `mw-test tests/lint_standard.rs` now.
+- `cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings` and `cargo test --offline --locked -j 2 --test lint_standard` both passed. Final verification and commit next.
