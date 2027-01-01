@@ -267,3 +267,50 @@ fn generated_forms_inherit_citations_but_handwritten_forms_need_entries() {
         "{err}"
     );
 }
+
+#[test]
+fn interrupted_bibliography_write_preserves_the_previous_file() {
+    // Given an existing output, when staging fails, then its previous text survives.
+    let Some(tree) = fresh("interrupted") else {
+        return;
+    };
+    let script = r#"
+import importlib.util
+import pathlib
+import sys
+from unittest.mock import patch
+spec = importlib.util.spec_from_file_location("bibliography", sys.argv[1])
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+path = pathlib.Path(sys.argv[2]) / "docs/bibliography/works.bib"
+before = path.read_bytes()
+original = pathlib.Path.write_text
+
+def interrupted(target, text, **kwargs):
+    original(target, "partial", **kwargs)
+    raise OSError("interrupted write")
+
+try:
+    with patch.object(pathlib.Path, "write_text", interrupted):
+        module.write_generated(path, "replacement")
+except OSError:
+    pass
+else:
+    raise AssertionError("write should fail")
+assert path.read_bytes() == before, "failed write replaced the previous output"
+assert not list(path.parent.glob("*.tmp")), "staging file was not cleaned up"
+module.write_generated(path, "replacement")
+assert path.read_text(encoding="utf-8") == "replacement"
+"#;
+    let out = Command::new("python3")
+        .args(["-I", "-c", script])
+        .arg(root().join("tools/bibliography.py"))
+        .arg(&tree)
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "atomic output failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
