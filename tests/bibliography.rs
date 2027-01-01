@@ -5,6 +5,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -44,7 +45,12 @@ fn run(tree: &Path, flag: &str) -> Option<(bool, String)> {
 
 /// A fresh written copy of the sample, or None when the tool cannot run here.
 fn fresh(name: &str) -> Option<PathBuf> {
-    let tree = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("bib_{name}"));
+    // Names can repeat across parallel tests; keep each copy private to its caller.
+    static NEXT_SAMPLE: AtomicUsize = AtomicUsize::new(0);
+    let sample = NEXT_SAMPLE.fetch_add(1, Ordering::Relaxed);
+    let process = std::process::id();
+    let tree =
+        Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("bib_{name}_{process}_{sample}"));
     drop(fs::remove_dir_all(&tree));
     copy_tree(&root().join("tests/bibliography/sample"), &tree);
     let (ok, err) = run(&tree, "--write")?;
