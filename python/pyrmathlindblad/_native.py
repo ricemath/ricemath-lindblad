@@ -148,7 +148,7 @@ def load() -> ct.CDLL:
         )
         raise LibraryNotFoundError(message)
     for row in PROTOTYPES:
-        for suffix, real, comp in [("", ct.c_double, Complex), ("_f32", ct.c_float, C32)]:
+        for suffix, real, comp in (("", ct.c_double, Complex), ("_f32", ct.c_float, C32)):
             kinds = {
                 "s": ct.c_size_t,
                 "r": real,
