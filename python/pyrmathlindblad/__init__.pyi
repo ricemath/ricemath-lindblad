@@ -4,8 +4,8 @@ from collections.abc import MutableSequence, Sequence
 from typing import TypeAlias
 
 from . import _errors, _native
-from ._number_types import RealInput as RealInput
 from ._functions import Model as Model
+from ._number_types import RealInput as RealInput
 
 InvalidInputError: type[_errors.InvalidInputError]
 Kind: type[_errors.Kind]

@@ -3,11 +3,10 @@
 
 import ast
 import csv
+import importlib
 import inspect
-import os
 import re
 import struct
-import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -16,6 +15,7 @@ import pyrmathlindblad as rm
 import pytest
 from pyrmathlindblad import _functions, _native
 from pyrmathlindblad._dispatch import _factory as _dispatch_factory
+from pyrmathlindblad._dispatch import _is_float32
 from pyrmathlindblad._number_forms import FORMS
 from test_replay import arguments, read_rows
 
@@ -80,7 +80,7 @@ def test_index_examples(name: str, form: str) -> None:
     row = next(row for row in _native.PROTOTYPES if row.startswith(name + " "))
     suffix = "_f32" if form == "f32" else ""
     native = (
-        getattr(getattr(rm, "_pyo3"), name + suffix)
+        getattr(importlib.import_module("pyrmathlindblad._native_pyo3"), name + suffix)
         if rm.BACKEND == "pyo3"
         else _functions.factory(row, suffix)
     )
@@ -137,11 +137,18 @@ def test_f32_overflow() -> None:
         rm.thermal_state_f32(2, 2.0**128, [0j] * 4)
 
 
-def test_optional_numpy_is_not_imported() -> None:
-    """Given no NumPy import, when the package loads, then NumPy remains unloaded."""
-    code = "import sys; import pyrmathlindblad; assert 'numpy' not in sys.modules"
-    options = {"check": True, "timeout": 5, "env": os.environ}
-    subprocess.run([sys.executable, "-c", code], **options)
+def test_optional_numpy_is_not_imported(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given no NumPy module, when dispatch checks a value, then it stays unloaded."""
+    monkeypatch.delitem(sys.modules, "numpy", raising=False)
+    assert not _is_float32(0.5)
+    assert "numpy" not in sys.modules
+    for path in (ROOT / "python/pyrmathlindblad").glob("*.py"):
+        tree = ast.parse(path.read_text())
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                assert all(alias.name.split(".")[0] != "numpy" for alias in node.names)
+            if isinstance(node, ast.ImportFrom):
+                assert node.module != "numpy"
 
 
 def test_dispatch_routes(monkeypatch: pytest.MonkeyPatch) -> None:

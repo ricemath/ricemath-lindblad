@@ -31,8 +31,8 @@ def render() -> dict[Path, str]:
     ]
     hints = (ROOT / "tools/python/number_forms.pyi.in").read_text()
     hints = hints.replace(
-        "from . import _errors, _native",
-        "from . import _errors, _native\nfrom ._number_types import RealInput as RealInput",
+        "from ._functions import Model as Model",
+        "from ._functions import Model as Model\nfrom ._number_types import RealInput as RealInput",
     )
     for entry in declaration.split("|"):
         name, *params = entry.split()
@@ -40,8 +40,11 @@ def render() -> dict[Path, str]:
         real = tuple(p.split(":")[0] for p in params if p.endswith(":r"))
         ratio = name + "_ratio" if real and row["ratio"] != "-" else ""
         integer = name + "_i64" if real and row["integer"] != "-" else ""
+        real_text = "(" + ", ".join(json.dumps(key) for key in real)
+        real_text += ("," if len(real) == 1 else "") + ")"
         lines.append(
-            f"    {name!r}: (\n        {real!r},\n        {ratio!r}, {integer!r},\n    ),\n"
+            f"    {json.dumps(name)}: (\n        {real_text},\n"
+            f"        {json.dumps(ratio)}, {json.dumps(integer)},\n    ),\n"
         )
         if real:
             pattern = r"(def " + name + r"(?:_f32)?\([\s\S]*?\) ->)"

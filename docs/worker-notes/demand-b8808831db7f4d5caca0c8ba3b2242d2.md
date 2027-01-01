@@ -7,3 +7,4 @@ Added initial dispatch regression tests before implementation; building the C pr
 Regression confirmed: 2^53 + 1 was silently accepted. Generated routes and checked dispatch now written; next validate all routes and documented signatures.
 Initial dispatch regressions pass. Added indexed example coverage, loss/overflow checks, unchanged-backend replay checks and Number types documentation.
 Broader baseline checks: 1174 passed; replay failures were missing environment only. Addressed lint findings and added per-form indexed examples.
+Cargo fmt and workspace clippy passed. Language coverage and assistant self-test passed. Finishing generated formatting and Python replay checks.
