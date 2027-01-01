@@ -22,7 +22,6 @@ use ricemath_lindblad::{
     jump_probabilities, jump_trajectory, no_jump_evolve, normalize_ket, steady_state,
 };
 
-
 // Repository audits run in the checkout; distributions may omit their input folders.
 // An absent folder is a documented skip; a missing file in a present folder is an error.
 macro_rules! repo_text {
@@ -1000,11 +999,20 @@ fn f18_batch_functions_have_a_spec() {
         "bloch_vector_batch",
         "driven_qubit_steady_state_batch",
     ] {
-        assert!(specs.contains(&format!("name = \"{name}\"")), "{name} is in no spec file");
-        assert!(specs.contains(&format!("pub fn {name}")), "{name} signature absent");
+        assert!(
+            specs.contains(&format!("name = \"{name}\"")),
+            "{name} is in no spec file"
+        );
+        assert!(
+            specs.contains(&format!("pub fn {name}")),
+            "{name} signature absent"
+        );
     }
     for route in ["O", "X", "P"] {
-        assert!(specs.contains(&format!("[validation.{route}]")), "missing route {route}");
+        assert!(
+            specs.contains(&format!("[validation.{route}]")),
+            "missing route {route}"
+        );
     }
 }
 fn bound(scale: f64) -> f64 {
@@ -1689,8 +1697,16 @@ fn fresh_inputs_are_excluded_from_every_fixture_set() {
     // Given every fixture file, when fresh inputs are compared on the f32 grid, then none is shared.
     let mut seen = std::collections::HashSet::new();
     for text in [
-        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values.tsv")).expect("fixture"),
-        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values_f32.tsv")).expect("fixture"),
+        std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/values.tsv"
+        ))
+        .expect("fixture"),
+        std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/values_f32.tsv"
+        ))
+        .expect("fixture"),
     ] {
         let mut lines = text
             .lines()
@@ -3015,8 +3031,16 @@ fn d7_2_spec_bounds_recomputed_from_c8() {
     // Given the C8 rule, when each fixture row's bound columns are recomputed, then k is a power of two of at least 32 and scale covers max(1, max |o|).
     let mut checked = 0_usize;
     for text in [
-        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values.tsv")).expect("fixture"),
-        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values_f32.tsv")).expect("fixture"),
+        std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/values.tsv"
+        ))
+        .expect("fixture"),
+        std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/values_f32.tsv"
+        ))
+        .expect("fixture"),
     ] {
         let mut lines = text
             .lines()
@@ -3157,7 +3181,11 @@ fn complex_arithmetic_matches_integer_reference() {
 #[test]
 fn manifest_lists_every_data_file() {
     // Given the files of tests/data, when the MANIFEST is read, then it names each of them (D7.1).
-    let manifest = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/MANIFEST")).expect("fixture");
+    let manifest = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/MANIFEST"
+    ))
+    .expect("fixture");
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data");
     let mut files = 0;
     for entry in std::fs::read_dir(dir).expect("tests/data") {
@@ -4426,9 +4454,16 @@ fn crate_doc_distinguishes_physical_states_from_unchecked_matrices() {
     // Given crate documentation, when conventions are read, then physical-state assumptions are explicit.
     let source = std::fs::read_to_string(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/lib.rs"),
-    ).expect("crate documentation");
-    let doc = source.lines().take_while(|line| line.starts_with("//!")).collect::<Vec<_>>().join("\n");
-    assert!(doc.contains("Physical-state identities require a positive semidefinite matrix with trace one"));
+    )
+    .expect("crate documentation");
+    let doc = source
+        .lines()
+        .take_while(|line| line.starts_with("//!"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(doc.contains(
+        "Physical-state identities require a positive semidefinite matrix with trace one"
+    ));
     assert!(doc.contains("unchecked matrix inputs need not satisfy these identities"));
 }
 
@@ -4436,16 +4471,29 @@ fn crate_doc_distinguishes_physical_states_from_unchecked_matrices() {
 fn verification_followups_record_every_finding() {
     // Given the findings and skipped obligations, when follow-ups are read, then each has evidence or a limit.
     let text = repo_text!("docs/sverif/followups.md");
-    let (_, current) = text.split_once("## Open-findings repair evidence").expect("current evidence");
-    for id in (1..=18).map(|n| format!("F{n}")).chain([
-        "F10a", "D1.11", "D3.18", "D5.3", "D5.4", "D6.1", "D6.2",
-        "D6.3", "D6.4", "D7.2", "D7.3", "D7.4", "D7.6",
-    ].map(str::to_owned)) {
+    let (_, current) = text
+        .split_once("## Open-findings repair evidence")
+        .expect("current evidence");
+    for id in (1..=18).map(|n| format!("F{n}")).chain(
+        [
+            "F10a", "D1.11", "D3.18", "D5.3", "D5.4", "D6.1", "D6.2", "D6.3", "D6.4", "D7.2",
+            "D7.3", "D7.4", "D7.6",
+        ]
+        .map(str::to_owned),
+    ) {
         let prefix = format!("| {id} |");
-        let row = current.lines().find(|line| line.starts_with(&prefix))
+        let row = current
+            .lines()
+            .find(|line| line.starts_with(&prefix))
             .unwrap_or_else(|| panic!("missing follow-up: {id}"));
-        assert!(row.contains("| repaired |") || row.contains("| open |"), "{row}");
-        assert!(row.contains('`'), "no named evidence or required input: {row}");
+        assert!(
+            row.contains("| repaired |") || row.contains("| open |"),
+            "{row}"
+        );
+        assert!(
+            row.contains('`'),
+            "no named evidence or required input: {row}"
+        );
     }
 }
 
@@ -4462,5 +4510,9 @@ fn fresh_generator_excludes_plain_call_pins() {
         .current_dir(root)
         .output()
         .expect("python3 oracle environment");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
