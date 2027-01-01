@@ -169,6 +169,15 @@ def test_dispatch_routes(monkeypatch: pytest.MonkeyPatch) -> None:
     assert function(2, 0.5, []) == "plain"
     assert function(2, numpy.float32(0.5), []) == "single"
     assert function(2, Fraction(1, 2), []) == "ratio"
+    assert function(2, 1, []) == "ratio"
+    mixed = _dispatch_factory(
+        "bloch_state x:r y:r z:r out:O",
+        "",
+        lambda *_, **__: "plain",
+        lambda *_, **__: "single",
+    )
+    assert mixed(1, Fraction(0), 0.0, []) == "plain"
+    assert mixed(numpy.float32(0), numpy.float32(0), numpy.float32(0), []) == "single"
     assert calls
 
 
