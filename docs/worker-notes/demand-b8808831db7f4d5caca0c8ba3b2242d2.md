@@ -4,3 +4,4 @@ I will run focused Python tests and lint checks; the full gate is reserved for m
 Reproduced 17 pyright errors. Added explicit type narrowing and removed redundant signature assignment; mw-test misroutes Python paths to Cargo, so focused Python execution needs the Python runner.
 Pyright now reports zero errors. Refurb reports no findings. Strict Ruff uncovered existing assertions and a missing generated copyright; corrected without adding lint exceptions.
 Strict Python Ruff and formatting pass; targeted pyright has zero errors and public verifytypes is 100%. Language coverage, cargo fmt, and lint baseline checks pass. Focused tests are running with mw-test.run because its CLI chooses Cargo for this project.
+Cargo clippy with -D warnings passes. Assistant self-test and descriptions pass. Combined focused test run reached 167 passing cases before the 60-second fixture replay limit; split the existing replay from new number-form tests.
