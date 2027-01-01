@@ -4431,3 +4431,20 @@ fn crate_doc_distinguishes_physical_states_from_unchecked_matrices() {
     assert!(doc.contains("Physical-state identities require a positive semidefinite matrix with trace one"));
     assert!(doc.contains("unchecked matrix inputs need not satisfy these identities"));
 }
+
+#[test]
+fn verification_followups_record_every_finding() {
+    // Given the findings and skipped obligations, when follow-ups are read, then each has evidence or a limit.
+    let text = repo_text!("docs/sverif/followups.md");
+    let (_, current) = text.split_once("## Open-findings repair evidence").expect("current evidence");
+    for id in (1..=18).map(|n| format!("F{n}")).chain([
+        "F10a", "D1.11", "D3.18", "D5.3", "D5.4", "D6.1", "D6.2",
+        "D6.3", "D6.4", "D7.2", "D7.3", "D7.4", "D7.6",
+    ].map(str::to_owned)) {
+        let prefix = format!("| {id} |");
+        let row = current.lines().find(|line| line.starts_with(&prefix))
+            .unwrap_or_else(|| panic!("missing follow-up: {id}"));
+        assert!(row.contains("| repaired |") || row.contains("| open |"), "{row}");
+        assert!(row.contains('`'), "no named evidence or required input: {row}");
+    }
+}
