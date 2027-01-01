@@ -68,6 +68,26 @@ fn fails(name: &str, file: &str, change: impl Fn(String) -> String, needle: &str
 }
 
 #[test]
+fn samples_with_the_same_name_are_isolated() {
+    // Given repeated sample names, when one copy changes, then the other still passes.
+    let Some(first) = fresh("isolation") else {
+        return;
+    };
+    let Some(second) = fresh("isolation") else {
+        return;
+    };
+    assert_ne!(first, second, "each sample must have its own directory");
+    edit(&first, "src/lib.rs", |text| {
+        format!("{text}\npub fn delta() {{}}\n")
+    });
+    let (ok, err) = run(&first, "--check").unwrap();
+    assert!(!ok, "the changed sample must fail");
+    assert!(err.contains("delta: public function without an entry"));
+    let (ok, err) = run(&second, "--check").unwrap();
+    assert!(ok, "the other sample must remain unchanged: {err}");
+}
+
+#[test]
 fn the_sample_passes_after_write() {
     // Given the sample, when --write and then --check run, then the check passes.
     let Some(tree) = fresh("pass") else { return };
