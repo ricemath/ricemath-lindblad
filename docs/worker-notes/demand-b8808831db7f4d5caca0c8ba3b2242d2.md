@@ -6,3 +6,4 @@ Added initial dispatch regression tests before implementation; building the C pr
 - 2027-01-01T19:50:22Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: CHANGELOG.d/sverif-open-findings.md, docs/number-forms.tsv, docs/number-forms/propagate.tsv, docs/number-forms/trajectory.tsv, docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-b8808831db7f4d5caca0c8ba3b2242d2.md, python/tests/test_number_forms.py, spec/batch.toml, src/lib.rs, tests/bibliography.rs, tests/sverif.rs.
 Regression confirmed: 2^53 + 1 was silently accepted. Generated routes and checked dispatch now written; next validate all routes and documented signatures.
 Initial dispatch regressions pass. Added indexed example coverage, loss/overflow checks, unchanged-backend replay checks and Number types documentation.
+Broader baseline checks: 1174 passed; replay failures were missing environment only. Addressed lint findings and added per-form indexed examples.

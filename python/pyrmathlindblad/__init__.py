@@ -3,7 +3,8 @@
 
 import importlib as _importlib
 
-from . import _dispatch, _errors, _functions, _native
+from . import _errors, _functions, _native
+from ._dispatch import _factory as _dispatch_factory
 
 try:
     _pyo3 = _importlib.import_module("._native_pyo3", __name__)
@@ -26,6 +27,6 @@ for _row in _native.PROTOTYPES:
             if _pyo3 is None
             else getattr(_pyo3, _row.split()[0] + "_f32")
         )
-        globals()[_name] = _dispatch._factory(_row, _suffix, _function, _single)
+        globals()[_name] = _dispatch_factory(_row, _suffix, _function, _single)
 __all__: list[str] = []
 __all__ += [name for name in globals() if not name.startswith("_")]

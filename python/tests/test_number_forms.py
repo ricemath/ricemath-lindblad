@@ -14,7 +14,8 @@ from pathlib import Path
 
 import pyrmathlindblad as rm
 import pytest
-from pyrmathlindblad import _dispatch, _functions, _native
+from pyrmathlindblad import _functions, _native
+from pyrmathlindblad._dispatch import _factory as _dispatch_factory
 from pyrmathlindblad._number_forms import FORMS
 from test_replay import arguments, read_rows
 
@@ -78,7 +79,11 @@ def test_index_examples(name: str, form: str) -> None:
         actual[key] = float(actual[key])
     row = next(row for row in _native.PROTOTYPES if row.startswith(name + " "))
     suffix = "_f32" if form == "f32" else ""
-    native = getattr(rm._pyo3, name + suffix) if rm._pyo3 else _functions.factory(row, suffix)
+    native = (
+        getattr(getattr(rm, "_pyo3"), name + suffix)
+        if rm.BACKEND == "pyo3"
+        else _functions.factory(row, suffix)
+    )
     try:
         result = native(**expected)
     except rm.LindbladError as error:
@@ -112,7 +117,8 @@ def test_coverage_and_declared_exceptions() -> None:
             assert f"`{name}`" in page
             continue
         scalars, ratio, integer = FORMS[name]
-        assert hasattr(rm, name) and hasattr(rm, name + "_f32")
+        assert hasattr(rm, name)
+        assert hasattr(rm, name + "_f32")
         assert bool(ratio) == (bool(scalars) and row["ratio"] != "-")
         assert bool(integer) == (bool(scalars) and row["integer"] != "-")
         assert all(name + ending not in rm.__all__ for ending in ("_ratio", "_i64"))
@@ -134,7 +140,8 @@ def test_f32_overflow() -> None:
 def test_optional_numpy_is_not_imported() -> None:
     """Given no NumPy import, when the package loads, then NumPy remains unloaded."""
     code = "import sys; import pyrmathlindblad; assert 'numpy' not in sys.modules"
-    subprocess.run([sys.executable, "-c", code], check=True, timeout=5, env=os.environ)
+    options = {"check": True, "timeout": 5, "env": os.environ}
+    subprocess.run([sys.executable, "-c", code], **options)
 
 
 def test_dispatch_routes(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -148,7 +155,7 @@ def test_dispatch_routes(monkeypatch: pytest.MonkeyPatch) -> None:
         return "ratio"
 
     monkeypatch.setattr(_functions, "invoke", record)
-    function = _dispatch._factory(row, "", lambda *_, **__: "plain", lambda *_, **__: "single")
+    function = _dispatch_factory(row, "", lambda *_, **__: "plain", lambda *_, **__: "single")
     assert function(2, 0.5, []) == "plain"
     assert function(2, numpy.float32(0.5), []) == "single"
     assert function(2, Fraction(1, 2), []) == "ratio"
