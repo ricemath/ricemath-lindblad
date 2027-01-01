@@ -139,12 +139,11 @@ def render() -> tuple[str, str]:
     with (ROOT / "docs/number-forms.tsv").open() as stream:
         rows = csv.DictReader(stream, delimiter="\t")
         existing = {row["function"] for _, _, row in entries()}
-        for row in rows:
-            if row["f64"] != "-" and row["function"] not in existing:
-                table.append(
-                    row["function"]
-                    + "\t-\t-\t-\tNo plain C binding for these array inputs.\n"
-                )
+        table.extend(
+            row["function"] + "\t-\t-\t-\tNo plain C binding for these array inputs.\n"
+            for row in rows
+            if row["f64"] != "-" and row["function"] not in existing
+        )
     return "".join(source).replace("h1_len", "drive_len"), "".join(table)
 
 

@@ -21,3 +21,4 @@ src/simd/x86_64.rs
 src/steady.rs
 src/trajectory.rs
 src/types.rs
+capi/src/number_forms.rs
