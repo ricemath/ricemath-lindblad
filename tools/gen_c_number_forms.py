@@ -43,7 +43,7 @@ def checks(params: list[tuple[str, str]], form: str) -> list[str]:
                 f"    if {p}.is_null() "
                 f"{{\n        // SAFETY: detail follows the boundary contract.\n"
                 f"        return unsafe "
-                f'{{ finish(Err(Fault {{ code: positioned(3, Some({pos})), '
+                f"{{ finish(Err(Fault {{ code: positioned(3, Some({pos})), "
                 f'field: "{p}", reason: "the pointer is null" }}), detail) }};\n '
                 f"   }}\n"
             )
@@ -58,7 +58,7 @@ def checks(params: list[tuple[str, str]], form: str) -> list[str]:
                 f"    let Some({p}) = {call} else "
                 f"{{\n        // SAFETY: detail follows the boundary contract.\n"
                 f"        return unsafe "
-                f'{{ finish(Err(Fault {{ code: positioned(1, Some({pos})), '
+                f"{{ finish(Err(Fault {{ code: positioned(1, Some({pos})), "
                 f'field: "{p}", reason: "zero denominator or integer not representable '
                 f'in double" }}), detail) }};\n '
                 f"   }};\n"
@@ -111,20 +111,28 @@ def render() -> tuple[str, str]:
             )
             source.extend(
                 [
-                    f"/// The `{form}` form of `{name}`; scalar inputs are checked "
-                    f"before rounding.\n",
-                    "///\n/// # Safety\n/// Pointers obey the same contract as the "
-                    "plain C function.\n",
+                    (
+                        f"/// The `{form}` form of `{name}`; scalar inputs are checked "
+                        f"before rounding.\n"
+                    ),
+                    (
+                        "///\n/// # Safety\n/// Pointers obey the same contract as the "
+                        "plain C function.\n"
+                    ),
                     "#[unsafe(no_mangle)]\n#[rustfmt::skip]\n",
-                    f'pub unsafe extern "C" fn {name}_{form}({args}, detail: *mut '
-                    f"RmLindbladErrorDetail) -> i32 {{\n",
+                    (
+                        f'pub unsafe extern "C" fn {name}_{form}({args}, detail: *mut '
+                        f"RmLindbladErrorDetail) -> i32 {{\n"
+                    ),
                 ]
             )
             source.extend(checks(params, form))
             source.extend(
                 [
-                    "    // SAFETY: checked scalars and caller-owned buffers retain the "
-                    "plain contract.\n",
+                    (
+                        "    // SAFETY: checked scalars and caller-owned buffers retain the "
+                        "plain contract.\n"
+                    ),
                     f"    unsafe {{ {name}({', '.join(p for p, _ in params)}, detail) }}\n}}\n",
                 ]
             )
@@ -241,9 +249,11 @@ def example_test(name: str, params: list, scalars: dict, form: str) -> str:
         "    // SAFETY: buffers are live, disjoint, and have the declared capacities.\n"
     )
     text += f"    let code = unsafe {{ {name}({', '.join(plain)}, core::ptr::null_mut()) }};\n"
-    text += "    // SAFETY: the checked form uses the same valid caller buffers.\n"
+    text += (
+        "    // SAFETY: the checked form uses the same valid caller buffers.\n"
         f"    let checked = unsafe {{ {name}_{form}({', '.join(args)}, core::ptr::null_mut()) }};\n"
         "    assert_eq!(checked, code);\n"
+    )
     text += f"    for (a, b) in {actual}.iter().zip(expected) {{\n"
     if form == "f32":
         text += "        assert!((f64::from(a.re) - b.re).abs() < 0.00001);\n"

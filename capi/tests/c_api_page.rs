@@ -18,7 +18,7 @@ fn public_names() -> Vec<String> {
             .collect();
         // Number forms share the plain operation's section and the Number types section.
         if name.ends_with("_ratio") || name.ends_with("_i64") {
-            let base = name.rsplit_once('_').unwrap().0;
+            let base = name.rsplit_once('_').expect("form suffix").0;
             assert!(header.contains(&format!("rm_lindblad_{base}(")));
             continue;
         }
