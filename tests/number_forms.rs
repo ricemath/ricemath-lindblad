@@ -42,7 +42,12 @@ fn assigned_lists_and_examples_are_complete_and_current() {
 #[test]
 fn qubit_and_thermal_ratio_outputs_have_the_plain_bits() {
     let z = Complex::zero();
-    let rho = [Complex::real(0.5), Complex::real(0.25), Complex::real(0.25), Complex::real(0.5)];
+    let rho = [
+        Complex::real(0.5),
+        Complex::real(0.25),
+        Complex::real(0.25),
+        Complex::real(0.5),
+    ];
     compare_outputs::<_, 4>(
         |out| thermal_state(2, 0.5, out),
         |out| thermal_state_ratio(2, (1, 2), out),
@@ -66,7 +71,10 @@ fn qubit_and_thermal_ratio_outputs_have_the_plain_bits() {
     let mut out = [z; 4];
     assert!(thermal_state_ratio(2, (1, 0), &mut out).is_err());
     assert!(thermal_state_ratio(2, 9_007_199_254_740_993_i64, &mut out).is_err());
-    assert_eq!(thermal_state_ratio(2, -1_i32, &mut out), thermal_state(2, -1.0, &mut out));
+    assert_eq!(
+        thermal_state_ratio(2, -1_i32, &mut out),
+        thermal_state(2, -1.0, &mut out)
+    );
     compare_outputs::<_, 4>(
         |out| qubit_relaxation(0.0, 0.0, 0.0, &rho, 0.0, out),
         |out| qubit_relaxation_ratio(0_i32, 0_i64, 0_i32, &rho, 0_i64, out),
@@ -125,10 +133,11 @@ fn trajectory_ratio_outputs_have_the_plain_bits() {
         |out| no_jump_evolve(&model, &psi, 0.5, out, &mut [z; 16]).map(f64::to_bits),
         |out| no_jump_evolve_ratio(&model, &psi, (1, 2), out, &mut [z; 16]).map(f64::to_bits),
     );
-    for uniforms in [[0.5, 0.5, 0.5], [0.75, 0.5, 0.5]] {
+    for ratios in [[(1, 2), (1, 2), (1, 2)], [(3, 4), (1, 2), (1, 2)]] {
+        let uniforms = ratios.map(|(n, d)| f64::from(n) / f64::from(d));
         compare_outputs::<_, 2>(
             |out| jump_trajectory(&model, &psi, 0.5, &uniforms, out, &mut [z; 20]),
-            |out| jump_trajectory_ratio(&model, &psi, (1, 2), &[(3, 4), (1, 2), (1, 2)], out, &mut [z; 20]),
+            |out| jump_trajectory_ratio(&model, &psi, (1, 2), &ratios, out, &mut [z; 20]),
         );
     }
 }

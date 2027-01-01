@@ -217,3 +217,27 @@ fn a_spec_may_not_say_more_than_the_register() {
         "the register says less",
     );
 }
+
+#[test]
+fn generated_forms_inherit_citations_but_handwritten_forms_need_entries() {
+    let Some(tree) = fresh("generated") else {
+        return;
+    };
+    fs::create_dir_all(tree.join("src/generated")).unwrap();
+    fs::write(
+        tree.join("src/generated/forms.rs"),
+        "pub fn alpha_ratio() {}\npub fn alpha_f32() {}\n",
+    )
+    .unwrap();
+    let (ok, err) = run(&tree, "--check").unwrap();
+    assert!(ok, "generated forms must inherit citations: {err}");
+    edit(&tree, "src/lib.rs", |text| {
+        format!("{text}\npub fn delta_ratio() {{}}\n")
+    });
+    let (ok, err) = run(&tree, "--check").unwrap();
+    assert!(!ok, "handwritten forms still require entries");
+    assert!(
+        err.contains("delta_ratio: public function without an entry"),
+        "{err}"
+    );
+}
